@@ -1,0 +1,6 @@
+declare module '$env/dynamic/public' {
+  export const PUBLIC_LOG_LEVEL: string;
+}
+declare module '$env/dynamic/private' {
+  export const LOG_LEVEL: string;
+}

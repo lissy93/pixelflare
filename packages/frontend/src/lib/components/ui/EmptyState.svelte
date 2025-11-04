@@ -1,0 +1,40 @@
+<script lang="ts">
+  let {
+    icon,
+    title,
+    description,
+    actionText,
+    actionHref
+  }: {
+    icon?: any;
+    title: string;
+    description?: string;
+    actionText?: string;
+    actionHref?: string;
+  } = $props();
+</script>
+
+<div class="flex flex-col items-center justify-center p-12 text-center">
+  {#if icon}
+    {@const Icon = icon}
+    <div class="mb-4 opacity-50">
+      <Icon class="w-16 h-16" />
+    </div>
+  {/if}
+
+  <h3 class="mb-2 text-lg font-semibold">
+    {title}
+  </h3>
+
+  {#if description}
+    <p class="mb-6 text-sm opacity-70 max-w-md">
+      {description}
+    </p>
+  {/if}
+
+  {#if actionText && actionHref}
+    <a href={actionHref} class="btn btn-primary">
+      {actionText}
+    </a>
+  {/if}
+</div>

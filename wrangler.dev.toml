@@ -1,0 +1,61 @@
+# PixelFlare CDN - Local Development Configuration
+# Use this for local development: wrangler dev --config wrangler.dev.toml
+
+name = "pixflare-api-dev"
+main = "packages/api/src/index.ts"
+compatibility_date = "2024-11-01"
+
+# ============================================================================
+# Local Development Bindings
+# ============================================================================
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "pixflare-images-local"
+preview_bucket_name = "pixflare-images-local"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pixflare-db-local"
+database_id = "local"
+migrations_dir = "packages/database/migrations"
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "local-kv"
+preview_id = "local-kv"
+
+[[queues.producers]]
+binding = "VARIANT_QUEUE"
+queue = "pixflare-variant-queue-local"
+
+# ============================================================================
+# Local Development Environment Variables
+# ============================================================================
+
+[vars]
+ENVIRONMENT = "development"
+CDN_PUBLIC_HOST = "localhost:8787"
+API_HOST = "localhost:8787"
+APP_HOST = "localhost:5173"
+DEFAULT_VARIANT = "w1024"
+
+# Dev mode - no real Cloudflare Access
+CF_ACCESS_AUD = "dev"
+CF_ACCESS_CERTS_URL = "https://dev.local/certs"
+
+# Turnstile in dev mode (always passes)
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+
+ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
+
+# ============================================================================
+# Development Settings
+# ============================================================================
+
+[observability]
+enabled = false
+
+[dev]
+port = 8787
+local_protocol = "http"

@@ -1,0 +1,92 @@
+# PixelFlare CDN - Wrangler Configuration
+# Multi-service deployment for Workers
+
+# ============================================================================
+# API Worker (Main Service)
+# ============================================================================
+
+name = "pixflare-api"
+main = "packages/api/src/index.ts"
+compatibility_date = "2024-11-01"
+
+[env.production]
+routes = [
+  { pattern = "api.example.com/*", zone_name = "example.com" },
+  { pattern = "cdn.example.com/*", zone_name = "example.com" }
+]
+
+[env.development]
+# Development routes
+
+# ============================================================================
+# Bindings - R2
+# ============================================================================
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "pixflare-images"
+preview_bucket_name = "pixflare-images-preview"
+
+# ============================================================================
+# Bindings - D1 Database
+# ============================================================================
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pixflare-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+preview_database_id = "REPLACE_WITH_PREVIEW_DATABASE_ID"
+migrations_dir = "packages/migrations"
+
+# ============================================================================
+# Bindings - KV Cache
+# ============================================================================
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_ID"
+
+# ============================================================================
+# Bindings - Queue
+# ============================================================================
+
+[[queues.producers]]
+binding = "VARIANT_QUEUE"
+queue = "pixflare-variant-queue"
+
+# ============================================================================
+# Environment Variables
+# ============================================================================
+
+[vars]
+CDN_PUBLIC_HOST = "cdn.example.com"
+API_HOST = "api.example.com"
+APP_HOST = "app.example.com"
+DEFAULT_VARIANT = "w1024"
+
+# Cloudflare Access
+CF_ACCESS_AUD = "REPLACE_WITH_ACCESS_AUD"
+CF_ACCESS_CERTS_URL = "https://example.cloudflareaccess.com/cdn-cgi/access/certs"
+
+# Turnstile
+TURNSTILE_SITE_KEY = "REPLACE_WITH_SITE_KEY"
+
+# Allowed variants (JSON array)
+ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
+
+# ============================================================================
+# Worker Settings
+# ============================================================================
+
+[observability]
+enabled = true
+
+[limits]
+cpu_ms = 50
+
+# ============================================================================
+# SECRETS (Set via wrangler secret put)
+# ============================================================================
+# TURNSTILE_SECRET_KEY
+# API_HASH_SECRET

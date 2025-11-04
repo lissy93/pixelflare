@@ -1,0 +1,14 @@
+name = "pixflare-migrations"
+compatibility_date = "2025-11-04"
+
+# D1 Database configuration for local development
+[[d1_databases]]
+binding = "DB"
+database_name = "pixflare-db-local"
+database_id = "local"
+
+# For remote database (uncomment and add your actual database ID)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "pixflare-db"
+# database_id = "your-database-id-here"

@@ -1,0 +1,225 @@
+/**
+ * PixelFlare CDN - CDN Router
+ *
+ * Public CDN routes for serving images and variants.
+ * Routes:
+ * - /{owner}/{album}/{filename} → default variant
+ * - /{owner}/{album}/{filename}/{variant} → specific variant
+ * - /{shortId} → 301 redirect to canonical URL
+ */
+
+import { Hono } from 'hono';
+import { eq, and } from 'drizzle-orm';
+import type { Env } from '@pixflare/shared/types';
+import { parseCdnPath, buildCdnUrl, buildR2Key, getExtension } from '@pixflare/shared/urls';
+import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/shared/constants';
+import { getDb } from './d1';
+import { images } from '../../database/schema';
+import { getObject, getVariantKey, getOriginalKey } from './r2';
+import { enqueueVariantGeneration } from './queue';
+import { checkCdnRateLimit } from './rate';
+import { shouldGenerateVariant, transformImage } from './variants';
+import { now } from '@pixflare/shared/utils';
+
+export const cdnRouter = new Hono<{ Bindings: Env }>();
+
+/**
+ * Auth check endpoint (for homepage to detect logged-in users)
+ */
+cdnRouter.get('/app/_auth-check', (c) => {
+  // This will be protected by Cloudflare Access at the edge
+  // If the request reaches here, user is authenticated
+  return c.body(null, 204);
+});
+
+/**
+ * Handle CDN requests
+ */
+cdnRouter.get('/*', async (c) => {
+  const pathname = new URL(c.req.url).pathname;
+  const parsed = parseCdnPath(pathname);
+
+  // Short ID redirect
+  if (parsed.isShortId) {
+    const db = getDb(c.env.DB);
+    const imageId = pathname.substring(1); // Remove leading slash
+
+    const result = await db
+      .select()
+      .from(images)
+      .where(eq(images.id, imageId))
+      .limit(1);
+
+    if (result.length === 0) {
+      return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
+    }
+
+    const image = result[0];
+    const canonicalUrl = buildCdnUrl(
+      c.env.CDN_PUBLIC_HOST,
+      image.owner,
+      image.album_slug,
+      image.filename
+    );
+
+    return c.redirect(canonicalUrl, 301);
+  }
+
+  // Full path: /{owner}/{album}/{filename}/{variant?}
+  if (parsed.owner && parsed.album && parsed.filename) {
+    const requestedVariant = (parsed.variant || DEFAULT_VARIANT) as VariantPreset;
+
+    // Validate variant
+    if (!VARIANT_PRESETS.includes(requestedVariant)) {
+      return c.json({
+        code: 'INVALID_VARIANT',
+        message: 'Invalid variant specified',
+        details: { allowed_variants: VARIANT_PRESETS },
+      }, 400);
+    }
+
+    try {
+      return await serveImage(
+        c,
+        parsed.owner,
+        parsed.album,
+        parsed.filename,
+        requestedVariant
+      );
+    } catch (error) {
+      console.error('Error serving image:', error);
+      return c.json({ code: 'INTERNAL_ERROR', message: 'Failed to serve image' }, 500);
+    }
+  }
+
+  // Not a valid CDN path
+  return c.json({ code: 'NOT_FOUND', message: 'Resource not found' }, 404);
+});
+
+/**
+ * Serve an image (original or variant)
+ */
+async function serveImage(
+  c: any,
+  owner: string,
+  album: string,
+  filename: string,
+  variant: VariantPreset
+): Promise<Response> {
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+
+  // Look up image in database
+  const result = await db
+    .select()
+    .from(images)
+    .where(and(
+      eq(images.owner, owner),
+      eq(images.album_slug, album),
+      eq(images.filename, filename),
+      eq(images.deleted_at, null)
+    ))
+    .limit(1);
+
+  if (result.length === 0) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
+  }
+
+  const image = result[0];
+
+  // Check if image is private (future enhancement)
+  if (image.is_private) {
+    // TODO: Verify auth for private images
+    return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
+  }
+
+  // Check if uploaded
+  if (!image.uploaded) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+  }
+
+  // Try to serve variant first
+  const variantKey = getVariantKey(owner, album, filename, variant);
+  let variantObject = await getObject(bucket, variantKey);
+
+  // If variant doesn't exist, generate it
+  if (!variantObject) {
+    // Check rate limit for variant generation (prevent abuse)
+    const clientIp = c.req.header('CF-Connecting-IP') || '0.0.0.0';
+    const rateLimit = await checkCdnRateLimit(
+      c.env.KV_CACHE,
+      clientIp,
+      100, // 100 variant misses per minute
+      60000 // 1 minute window
+    );
+
+    if (!rateLimit.allowed) {
+      return c.json({
+        code: 'RATE_LIMITED',
+        message: 'Too many variant generation requests',
+      }, 429);
+    }
+
+    // Get original image
+    const originalKey = getOriginalKey(owner, album, filename);
+    const originalObject = await getObject(bucket, originalKey);
+
+    if (!originalObject) {
+      return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
+    }
+
+    // Check if we should generate this variant for this content type
+    const contentType = image.content_type || 'image/jpeg';
+    if (!shouldGenerateVariant(contentType, variant)) {
+      // For SVG, just serve the original
+      return new Response(originalObject.body, {
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+          'ETag': originalObject.etag || '',
+        },
+      });
+    }
+
+    // Enqueue variant generation for future requests
+    await enqueueVariantGeneration(
+      c.env.VARIANT_QUEUE,
+      image.id,
+      owner,
+      album,
+      filename,
+      variant
+    );
+
+    // For now, serve the original (variant will be available on next request)
+    // In production, you might want to generate inline for small images
+    return new Response(originalObject.body, {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=3600', // Shorter cache since variant is pending
+        'ETag': originalObject.etag || '',
+        'X-Variant-Status': 'generating',
+      },
+    });
+  }
+
+  // Serve the variant
+  const contentType = image.content_type || 'image/jpeg';
+
+  // Update last_accessed_at (fire and forget)
+  db.update(images)
+    .set({ last_accessed_at: now() })
+    .where(eq(images.id, image.id))
+    .run()
+    .catch(() => {});
+
+  return new Response(variantObject.body, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+      'ETag': variantObject.etag || '',
+      'Content-Disposition': 'inline',
+      'X-Image-ID': image.id,
+    },
+  });
+}

@@ -1,0 +1,38 @@
+name = "pixflare-api"
+main = "src/index.ts"
+compatibility_date = "2025-11-04"
+
+# Use Workers compatibility settings
+workers_dev = true
+
+# Optionally specify the account ID (if known)
+# account_id = ""
+
+# Environment variables (for development)
+[env.development]
+vars = { }
+
+# D1 Database bindings
+[[d1_databases]]
+binding = "DB"
+database_name = "pixflare-db-local"
+database_id = "local"
+
+# For production (uncomment and add your actual database ID)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "pixflare-db"
+# database_id = "your-database-id-here"
+
+# R2 bucket bindings (for CDN assets)
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "pixflare-cdn"
+
+# KV namespaces (for caching)
+# [[kv_namespaces]]
+# binding = "KV"
+# id = ""
+
+# [build]
+# command = "npm run build"

@@ -1,0 +1,55 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  interface Props {
+    label: string;
+    id: string;
+    value?: string;
+    required?: boolean;
+    disabled?: boolean;
+    error?: string;
+    hint?: string;
+    children: Snippet;
+  }
+
+  let {
+    label,
+    id,
+    value = $bindable(''),
+    required = false,
+    disabled = false,
+    error,
+    hint,
+    children
+  }: Props = $props();
+</script>
+
+<div class="form-control w-full">
+  <label for={id} class="label">
+    <span class="label-text font-medium">
+      {label}
+      {#if required}<span class="text-error">*</span>{/if}
+    </span>
+  </label>
+
+  <select
+    {id}
+    bind:value
+    {required}
+    {disabled}
+    class="select select-bordered w-full"
+    class:select-error={error}
+  >
+    {@render children()}
+  </select>
+
+  {#if error}
+    <label for={id} class="label">
+      <span class="label-text-alt text-error">{error}</span>
+    </label>
+  {:else if hint}
+    <label for={id} class="label">
+      <span class="label-text-alt opacity-70 text-wrap">{hint}</span>
+    </label>
+  {/if}
+</div>

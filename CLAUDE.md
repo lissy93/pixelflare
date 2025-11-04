@@ -1,0 +1,1 @@
+- The solution was to run: npx wrangler d1 migrations apply pixflare-db-local --local --config wrangler.dev.toml

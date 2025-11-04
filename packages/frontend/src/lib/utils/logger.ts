@@ -1,0 +1,96 @@
+// src/lib/utils/logger.ts
+import { browser, dev } from '$app/environment';
+import * as publicEnv from '$env/dynamic/public';
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };
+
+function coerceLevel(v: unknown): LogLevel | undefined {
+  if (typeof v !== 'string') return;
+  const s = v.toLowerCase() as LogLevel;
+  return s in ORDER ? s : undefined;
+}
+
+// Single source of truth for level selection
+function resolveEnvLogLevel(): LogLevel | undefined {
+  // In browser, only use PUBLIC_LOG_LEVEL if it exists
+  const publicLogLevel = publicEnv.PUBLIC_LOG_LEVEL;
+  return coerceLevel(publicLogLevel);
+}
+
+let currentLevel: LogLevel | null = null;
+
+export function getLevel(): LogLevel {
+  if (currentLevel) return currentLevel;
+  const fromEnv = resolveEnvLogLevel();
+  currentLevel = fromEnv ?? (dev ? 'debug' : 'warn');
+  return currentLevel;
+}
+
+export function setLevel(level: LogLevel) {
+  currentLevel = level;
+}
+
+export function refreshLevel() {
+  currentLevel = null;
+}
+
+function shouldLog(level: LogLevel) {
+  const active = getLevel();
+  return ORDER[level] >= ORDER[active];
+}
+
+const STYLES = {
+  debug: { badge: 'background:#6366f1;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#818cf8' },
+  info:  { badge: 'background:#3b82f6;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#60a5fa' },
+  warn:  { badge: 'background:#f59e0b;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#fbbf24' },
+  error: { badge: 'background:#ef4444;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#f87171' }
+} as const;
+
+function ts() {
+  const d = new Date();
+  const time = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return `at ${time} on ${date}`;
+}
+
+function printBrowser(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
+  const s = STYLES[level];
+  const where = (context?.component as string) || (context?.url as string) || 'application';
+  console.groupCollapsed(`%c${level.toUpperCase()}`, s.badge, message);
+  if (err) (err instanceof Error ? console.error : console.log)(err);
+  if (context && Object.keys(context).length) console.log('%cContext:', 'font-weight:600;color:#888', context);
+  console.log(`%cLogged ${ts()} in ${where}`, s.text);
+  console.groupEnd();
+}
+
+function printServer(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
+  const method =
+    level === 'debug' ? console.debug :
+    level === 'info'  ? console.info  :
+    level === 'warn'  ? console.warn  :
+                        console.error;
+
+  const ctx = err instanceof Error
+    ? { ...context, errorName: err.name, errorMessage: err.message }
+    : context;
+
+  method(message, ctx ?? undefined);
+  if (err instanceof Error && err.stack) console.error(err.stack);
+}
+
+function log(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
+  if (!shouldLog(level)) return;
+  browser ? printBrowser(level, message, context, err) : printServer(level, message, context, err);
+}
+
+// Public API
+export const logger = {
+  debug: (msg: string, ctx?: Record<string, unknown>) => log('debug', msg, ctx),
+  info:  (msg: string, ctx?: Record<string, unknown>) => log('info', msg, ctx),
+  warn:  (msg: string, ctx?: Record<string, unknown>) => log('warn', msg, ctx),
+  error: (msg: string, err?: unknown, ctx?: Record<string, unknown>) => log('error', msg, ctx, err),
+  getLevel,
+  setLevel,
+  refreshLevel
+};

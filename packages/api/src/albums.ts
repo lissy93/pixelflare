@@ -1,0 +1,236 @@
+/**
+ * PixelFlare CDN - Album Business Logic
+ *
+ * Functions for album management.
+ */
+
+import { eq, and, sql } from 'drizzle-orm';
+import type { Database } from './d1';
+import { albums, images } from '../../database/schema';
+import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
+import { normalizeSlug } from '@pixflare/shared/urls';
+import { now } from '@pixflare/shared/utils';
+import { DEFAULT_ALBUM } from '@pixflare/shared/constants';
+
+/**
+ * List all albums for an owner
+ */
+export async function listAlbums(
+  db: Database,
+  owner: string
+): Promise<AlbumResource[]> {
+  // Get all albums
+  const albumRows = await db
+    .select()
+    .from(albums)
+    .where(eq(albums.owner, owner));
+
+  // Get image counts for each album
+  const countResults = await db
+    .select({
+      album_slug: images.album_slug,
+      count: sql<number>`count(*)`,
+    })
+    .from(images)
+    .where(and(
+      eq(images.owner, owner),
+      eq(images.deleted_at, null)
+    ))
+    .groupBy(images.album_slug);
+
+  const countsByAlbum = new Map<string, number>();
+  for (const result of countResults) {
+    countsByAlbum.set(result.album_slug, result.count);
+  }
+
+  return albumRows.map((album) => ({
+    album: album.album_slug,
+    title: album.title,
+    description: album.description,
+    count: countsByAlbum.get(album.album_slug) || 0,
+    created_at: album.created_at,
+    updated_at: album.updated_at,
+  }));
+}
+
+/**
+ * Get a single album
+ */
+export async function getAlbum(
+  db: Database,
+  owner: string,
+  albumSlug: string
+): Promise<AlbumResource | null> {
+  const slug = normalizeSlug(albumSlug);
+
+  const result = await db
+    .select()
+    .from(albums)
+    .where(and(eq(albums.owner, owner), eq(albums.album_slug, slug)))
+    .limit(1);
+
+  if (result.length === 0) {
+    return null;
+  }
+
+  const album = result[0];
+
+  // Get image count
+  const countResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(images)
+    .where(and(
+      eq(images.owner, owner),
+      eq(images.album_slug, slug),
+      eq(images.deleted_at, null)
+    ));
+
+  const count = countResult[0]?.count || 0;
+
+  return {
+    album: album.album_slug,
+    title: album.title,
+    description: album.description,
+    count,
+    created_at: album.created_at,
+    updated_at: album.updated_at,
+  };
+}
+
+/**
+ * Create a new album
+ */
+export async function createAlbum(
+  db: Database,
+  owner: string,
+  request: CreateAlbumRequest
+): Promise<AlbumResource> {
+  const timestamp = now();
+  const slug = normalizeSlug(request.album);
+
+  // Check if album already exists
+  const existing = await getAlbum(db, owner, slug);
+  if (existing) {
+    throw new Error('Album already exists');
+  }
+
+  await db.insert(albums).values({
+    owner,
+    album_slug: slug,
+    title: request.title,
+    description: request.description || null,
+    created_at: timestamp,
+    updated_at: timestamp,
+  });
+
+  return {
+    album: slug,
+    title: request.title,
+    description: request.description || null,
+    count: 0,
+    created_at: timestamp,
+    updated_at: timestamp,
+  };
+}
+
+/**
+ * Update an album
+ */
+export async function updateAlbum(
+  db: Database,
+  owner: string,
+  albumSlug: string,
+  request: UpdateAlbumRequest
+): Promise<AlbumResource | null> {
+  const slug = normalizeSlug(albumSlug);
+  const timestamp = now();
+
+  const updates: any = {
+    updated_at: timestamp,
+  };
+
+  if (request.title !== undefined) {
+    updates.title = request.title;
+  }
+
+  if (request.description !== undefined) {
+    updates.description = request.description;
+  }
+
+  const result = await db
+    .update(albums)
+    .set(updates)
+    .where(and(eq(albums.owner, owner), eq(albums.album_slug, slug)))
+    .returning();
+
+  if (result.length === 0) {
+    return null;
+  }
+
+  return await getAlbum(db, owner, slug);
+}
+
+/**
+ * Delete an album
+ */
+export async function deleteAlbum(
+  db: Database,
+  owner: string,
+  albumSlug: string
+): Promise<boolean> {
+  const slug = normalizeSlug(albumSlug);
+
+  // Don't allow deleting the default album
+  if (slug === DEFAULT_ALBUM) {
+    throw new Error('Cannot delete default album');
+  }
+
+  // Check if album has images
+  const imageCount = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(images)
+    .where(and(
+      eq(images.owner, owner),
+      eq(images.album_slug, slug),
+      eq(images.deleted_at, null)
+    ));
+
+  if ((imageCount[0]?.count || 0) > 0) {
+    // Move all images to default album
+    await db
+      .update(images)
+      .set({ album_slug: DEFAULT_ALBUM, updated_at: now() })
+      .where(and(eq(images.owner, owner), eq(images.album_slug, slug)));
+  }
+
+  // Delete the album
+  const result = await db
+    .delete(albums)
+    .where(and(eq(albums.owner, owner), eq(albums.album_slug, slug)))
+    .returning();
+
+  return result.length > 0;
+}
+
+/**
+ * Ensure default album exists for user
+ */
+export async function ensureDefaultAlbum(
+  db: Database,
+  owner: string
+): Promise<void> {
+  const timestamp = now();
+
+  try {
+    await db.insert(albums).values({
+      owner,
+      album_slug: DEFAULT_ALBUM,
+      title: 'Images',
+      description: 'Default album for images',
+      created_at: timestamp,
+      updated_at: timestamp,
+    });
+  } catch (error) {
+    // Album already exists, ignore
+  }
+}

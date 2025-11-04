@@ -1,0 +1,33 @@
+{
+  "name": "pixflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.dev.toml",
+    "dev:consumer": "pnpm --filter consumer dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:all": "concurrently \"pnpm dev\" \"pnpm dev:frontend\" --names \"api,frontend\" --prefix-colors \"blue,green\"",
+    "setup:local": "node scripts/setup-local.js",
+    "build": "pnpm --recursive run build",
+    "test": "pnpm --recursive run test",
+    "lint": "pnpm --recursive run lint",
+    "type-check": "pnpm --recursive run type-check",
+    "deploy:api": "wrangler deploy --config wrangler.toml",
+    "deploy:consumer": "wrangler deploy --config wrangler.toml --name pixflare-variant-consumer",
+    "deploy:all": "pnpm build && pnpm deploy:api && pnpm deploy:consumer",
+    "migrate:d1": "wrangler d1 migrations apply DB --remote",
+    "migrate:d1:local": "cd packages/database && wrangler d1 migrations apply pixflare-db-local --local"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.45.4"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

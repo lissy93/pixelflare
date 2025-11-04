@@ -1,0 +1,101 @@
+/**
+ * PixelFlare CDN - Rate Limiting
+ *
+ * KV-based rate limiting for uploads and CDN requests.
+ */
+
+import type { KVNamespace } from '@cloudflare/workers-types';
+
+export interface RateLimitResult {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  resetAt: number;
+}
+
+/**
+ * Check rate limit using token bucket algorithm
+ */
+export async function checkRateLimit(
+  kv: KVNamespace,
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const now = Date.now();
+  const resetAt = now + windowMs;
+
+  // Get current count and expiration
+  const current = await kv.get(key, { type: 'json' }) as { count: number; resetAt: number } | null;
+
+  if (!current || current.resetAt < now) {
+    // Window expired or doesn't exist - create new (ensure TTL is at least 60 seconds)
+    const ttl = Math.max(60, Math.ceil(windowMs / 1000));
+    await kv.put(
+      key,
+      JSON.stringify({ count: 1, resetAt }),
+      { expirationTtl: ttl }
+    );
+
+    return {
+      allowed: true,
+      limit,
+      remaining: limit - 1,
+      resetAt,
+    };
+  }
+
+  // Window still active
+  const newCount = current.count + 1;
+
+  if (newCount > limit) {
+    // Rate limit exceeded
+    return {
+      allowed: false,
+      limit,
+      remaining: 0,
+      resetAt: current.resetAt,
+    };
+  }
+
+  // Update count (ensure TTL is at least 60 seconds for KV)
+  const ttl = Math.max(60, Math.ceil((current.resetAt - now) / 1000));
+  await kv.put(
+    key,
+    JSON.stringify({ count: newCount, resetAt: current.resetAt }),
+    { expirationTtl: ttl }
+  );
+
+  return {
+    allowed: true,
+    limit,
+    remaining: limit - newCount,
+    resetAt: current.resetAt,
+  };
+}
+
+/**
+ * Rate limit for upload requests
+ */
+export async function checkUploadRateLimit(
+  kv: KVNamespace,
+  owner: string,
+  burstLimit: number,
+  burstWindowMs: number
+): Promise<RateLimitResult> {
+  const key = `ratelimit:upload:${owner}`;
+  return checkRateLimit(kv, key, burstLimit, burstWindowMs);
+}
+
+/**
+ * Rate limit for CDN variant misses (per IP)
+ */
+export async function checkCdnRateLimit(
+  kv: KVNamespace,
+  ip: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const key = `ratelimit:cdn:${ip}`;
+  return checkRateLimit(kv, key, limit, windowMs);
+}
