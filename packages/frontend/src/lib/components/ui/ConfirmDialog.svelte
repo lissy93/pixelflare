@@ -1,6 +1,7 @@
 <script lang="ts">
   import { AlertTriangle } from 'lucide-svelte';
   import { fade, fly } from 'svelte/transition';
+  import InlineAlert from './InlineAlert.svelte';
 
   interface Props {
     isOpen: boolean;
@@ -9,6 +10,7 @@
     confirmLabel?: string;
     cancelLabel?: string;
     variant?: 'danger' | 'warning' | 'info';
+    warningMessage?: string;
     onConfirm: () => void;
     onCancel: () => void;
   }
@@ -20,6 +22,7 @@
     confirmLabel = 'Confirm',
     cancelLabel = 'Cancel',
     variant = 'danger',
+    warningMessage,
     onConfirm,
     onCancel
   }: Props = $props();
@@ -105,6 +108,12 @@
         <div class="flex-1 min-w-0">
           <h3 id="dialog-title" class="text-lg font-bold mb-2">{title}</h3>
           <p id="dialog-message" class="opacity-80 text-sm">{message}</p>
+
+          {#if warningMessage}
+            <div class="mt-4">
+              <InlineAlert type="error" message={warningMessage} />
+            </div>
+          {/if}
         </div>
       </div>
 

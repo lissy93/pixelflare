@@ -22,6 +22,8 @@
   }: Props = $props();
 
   let inputValue = $state('');
+  let containerRef: HTMLDivElement;
+  let isFocused = $state(false);
 
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
@@ -73,8 +75,12 @@
   </label>
 
   <div
-    class="input input-bordered w-full flex flex-wrap gap-2 p-2 min-h-12 h-auto"
+    bind:this={containerRef}
+    class="input input-bordered w-full flex flex-wrap gap-2 p-2 min-h-12 h-auto
+           focus-within:input-primary focus-within:outline-none
+           transition-colors duration-200"
     class:input-error={error}
+    onclick={() => containerRef?.querySelector('input')?.focus()}
   >
     {#each tags as tag}
       <div class="badge badge-primary gap-1 pr-1">
@@ -97,10 +103,12 @@
       bind:value={inputValue}
       {placeholder}
       {disabled}
-      class="flex-1 min-w-32 bg-transparent outline-none"
+      class="flex-1 min-w-32 bg-transparent outline-none border-none
+             focus:outline-none focus:border-none focus:shadow-none focus:ring-0"
       onkeydown={handleKeydown}
       oninput={handleInput}
-      onblur={addTag}
+      onblur={() => { isFocused = false; addTag(); }}
+      onfocus={() => isFocused = true}
     />
   </div>
 

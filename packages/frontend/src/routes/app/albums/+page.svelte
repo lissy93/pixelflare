@@ -27,15 +27,20 @@
     creating = true;
 
     try {
-      await createAlbum({
+      const createdAlbum = await createAlbum({
         album: newAlbum.slug,
         title: newAlbum.title,
         description: newAlbum.description || undefined
       });
+
+      // Add the new album to the list immediately
+      albums = [...albums, createdAlbum];
+
       showModal = false;
       newAlbum = { slug: '', title: '', description: '' };
       toast.success('Album created successfully');
-      // Reload the page data
+
+      // Reload the page data to ensure consistency
       await invalidate(() => true);
     } catch (err) {
       handleError(err, {
@@ -73,7 +78,7 @@
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each albums as album}
-        <a href="/app/images?album={album.album}" class="card bg-base-200 shadow-lg hover:shadow-xl transition-shadow">
+        <a href="/app/albums/{album.album}" class="card bg-base-200 shadow-lg hover:shadow-xl transition-shadow">
           <div class="card-body flex-row items-start gap-4">
             <div class="p-3 bg-primary text-primary-content rounded-lg">
               <Folder class="w-6 h-6" />
@@ -102,7 +107,7 @@
     <h3 class="font-bold text-lg mb-4">Create Album</h3>
 
     <form onsubmit={(e) => { e.preventDefault(); handleCreate(); }} class="space-y-4">
-      <div class="form-control">
+      <div class="form-control w-full">
         <label for="slug" class="label">
           <span class="label-text font-medium">Album Slug</span>
         </label>
@@ -111,12 +116,14 @@
           type="text"
           bind:value={newAlbum.slug}
           placeholder="my-album"
-          class="input input-bordered"
+          disabled={creating}
+          class="input input-bordered w-full
+                 focus:input-primary focus:outline-none transition-colors duration-200"
           required
         />
       </div>
 
-      <div class="form-control">
+      <div class="form-control w-full">
         <label for="title" class="label">
           <span class="label-text font-medium">Title</span>
         </label>
@@ -125,12 +132,14 @@
           type="text"
           bind:value={newAlbum.title}
           placeholder="My Album"
-          class="input input-bordered"
+          disabled={creating}
+          class="input input-bordered w-full
+                 focus:input-primary focus:outline-none transition-colors duration-200"
           required
         />
       </div>
 
-      <div class="form-control">
+      <div class="form-control w-full">
         <label for="description" class="label">
           <span class="label-text font-medium">Description (optional)</span>
         </label>
@@ -138,16 +147,21 @@
           id="description"
           bind:value={newAlbum.description}
           rows="3"
-          class="textarea textarea-bordered"
+          disabled={creating}
+          class="textarea textarea-bordered w-full resize-none
+                 focus:textarea-primary focus:outline-none transition-colors duration-200"
         ></textarea>
       </div>
 
       <div class="modal-action">
-        <button type="button" class="btn" onclick={() => showModal = false} disabled={creating}>
+        <button type="button" class="btn btn-ghost min-w-24" onclick={() => showModal = false} disabled={creating}>
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary" disabled={creating}>
-          {creating ? 'Creating...' : 'Create'}
+        <button type="submit" class="btn btn-primary min-w-24" disabled={creating}>
+          {#if creating}
+            <span class="loading loading-spinner loading-sm"></span>
+          {/if}
+          Create
         </button>
       </div>
     </form>

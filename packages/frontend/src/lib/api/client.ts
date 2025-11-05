@@ -135,6 +135,16 @@ export async function uploadImageFile(uploadUrl: string, file: File): Promise<vo
   });
 }
 
+/**
+ * Mark image upload as complete (optional - for verification)
+ */
+export async function completeImageUpload(id: string): Promise<ImageResource> {
+  return apiRequest(`/v1/images/${id}/complete`, {
+    method: 'POST',
+    errorContext: 'Complete image upload'
+  });
+}
+
 // ============================================================================
 // Albums
 // ============================================================================

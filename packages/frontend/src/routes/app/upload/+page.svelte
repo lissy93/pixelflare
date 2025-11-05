@@ -34,6 +34,37 @@
     }
   });
 
+  /**
+   * Extract image dimensions from File
+   */
+  async function extractImageMetadata(file: File): Promise<{ width?: number; height?: number }> {
+    return new Promise((resolve) => {
+      // For SVG, we can't reliably extract dimensions
+      if (file.type === 'image/svg+xml') {
+        resolve({});
+        return;
+      }
+
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve({
+          width: img.naturalWidth,
+          height: img.naturalHeight
+        });
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve({});
+      };
+
+      img.src = url;
+    });
+  }
+
   function handleFileSelect(e: Event) {
     const target = e.target as HTMLInputElement;
     const file = target.files?.[0];
@@ -95,12 +126,19 @@
     uploading = true;
 
     try {
+      // Extract image metadata from file
+      const metadata = selectedFile ? await extractImageMetadata(selectedFile) : {};
+
       // Create image metadata
       const imageResponse = await createImage({
         filename: filename.trim(),
         album: album.trim() || 'images',
         tags: tags,
-        alt: alt.trim() || undefined
+        alt: alt.trim() || undefined,
+        width: metadata.width,
+        height: metadata.height,
+        size_bytes: selectedFile?.size,
+        content_type: selectedFile?.type
       });
 
       // Upload file to signed URL
@@ -110,7 +148,7 @@
 
       toast.success('Image uploaded successfully');
       // Navigate to image detail
-      goto(`/app/images/${imageResponse.id}`);
+      goto(`/app/gallery/${imageResponse.album}/${imageResponse.filename}`);
     } catch (err) {
       handleError(err, {
         operation: 'Upload image',

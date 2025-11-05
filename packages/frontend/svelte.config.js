@@ -8,7 +8,8 @@ const config = {
     adapter: adapter({
       routes: {
         include: ['/*'],
-        exclude: ['<all>']
+        // exclude: ['<all>']
+        exclude: ['<build>', '<files>', '<prerendered>']
       }
     }),
     alias: {

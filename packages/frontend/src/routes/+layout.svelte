@@ -1,5 +1,5 @@
 <script lang="ts">
-  import "../app.css";
+  import '../app.css';
   import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { Toaster } from '$lib/components/ui/Toast';
@@ -23,3 +23,4 @@
 
 <!-- Global toast container -->
 <Toaster />
+

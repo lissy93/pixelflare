@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { Copy, Trash2 } from 'lucide-svelte';
@@ -17,6 +17,8 @@
   let activeTab = $state(0);
 
   onMount(async () => {
+    await tick();
+    console.log('Loading image with ID:', imageId);
     try {
       image = await getImage(imageId);
     } catch (err) {
@@ -70,6 +72,8 @@
 <svelte:head>
   <title>{image?.filename || 'Image'} - PixelFlare CDN</title>
 </svelte:head>
+
+
 
 {#if loading}
   <LoadingSpinner />

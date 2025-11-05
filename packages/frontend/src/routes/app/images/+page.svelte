@@ -1,21 +1,26 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Search, Image as ImageIcon } from 'lucide-svelte';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import EmptyState from '$lib/components/ui/EmptyState.svelte';
-  import ImageCard from '$lib/components/images/ImageCard.svelte';
-  import { listImages, listAlbums, listTags } from '$lib/api/client';
+  import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { Search, MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import { listImages, listAlbums, listTags, updateAlbum, deleteAlbum } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import type { ImageResource } from '$shared/types';
+  import type { ImageResource, AlbumResource } from '$shared/types';
 
   let loading = $state(true);
   let images = $state<ImageResource[]>([]);
-  let albums = $state<string[]>([]);
+  let albums = $state<AlbumResource[]>([]);
   let tags = $state<string[]>([]);
   let filterAlbum = $state('');
   let filterTag = $state('');
   let searchQuery = $state('');
+  let showEditModal = $state(false);
+  let showDeleteDialog = $state(false);
+  let editingAlbum = $state({ slug: '', title: '', description: '' });
+  let updating = $state(false);
 
   onMount(async () => {
     await Promise.all([loadImages(), loadFilters()]);
@@ -44,7 +49,7 @@
   async function loadFilters() {
     try {
       const [albumsRes, tagsRes] = await Promise.all([listAlbums(), listTags()]);
-      albums = albumsRes.data.map(a => a.album);
+      albums = albumsRes.data;
       tags = tagsRes.data.map(t => t.tag);
     } catch (err) {
       handleError(err, {
@@ -100,7 +105,7 @@
     >
       <option value="">All Albums</option>
       {#each albums as album}
-        <option value={album}>{album}</option>
+        <option value={album.album}>{album.title}</option>
       {/each}
     </select>
 
@@ -117,21 +122,5 @@
   </div>
 
   <!-- Images Grid -->
-  {#if loading}
-    <LoadingSpinner />
-  {:else if filteredImages.length === 0}
-    <EmptyState
-      icon={ImageIcon}
-      title="No images found"
-      description="Upload your first image to get started"
-      actionText="Upload Image"
-      actionHref="/app/upload"
-    />
-  {:else}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {#each filteredImages as image}
-        <ImageCard {image} />
-      {/each}
-    </div>
-  {/if}
+  <ImageGrid images={filteredImages} {loading} />
 </div>

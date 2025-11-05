@@ -5,7 +5,7 @@
   let { image }: { image: ImageResource } = $props();
 </script>
 
-<a href="/app/images/{image.id}" class="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow">
+<a href="/app/gallery/{image.album}/{image.filename}" class="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow">
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300">
     {#if image.status.uploaded}

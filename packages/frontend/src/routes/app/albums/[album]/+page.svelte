@@ -1,0 +1,218 @@
+<script lang="ts">
+  import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
+  import { goto, invalidate } from '$app/navigation';
+  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import { updateAlbum, deleteAlbum } from '$lib/api/client';
+  import { handleError } from '$lib/utils/errors';
+  import toast from '$lib/components/ui/Toast';
+  import type { AlbumResource } from '$shared/types';
+
+  let { data } = $props();
+
+  let album = $state<AlbumResource>(data.album);
+  let images = $state(data.images);
+  let showEditModal = $state(false);
+  let showDeleteDialog = $state(false);
+  let editingAlbum = $state({ title: '', description: '' });
+  let updating = $state(false);
+  let deleting = $state(false);
+
+  // Sync data when it changes
+  $effect(() => {
+    album = data.album;
+    images = data.images;
+  });
+
+  function openEditModal() {
+    editingAlbum = {
+      title: album.title,
+      description: album.description || ''
+    };
+    showEditModal = true;
+  }
+
+  function openDeleteDialog() {
+    showDeleteDialog = true;
+  }
+
+  async function handleUpdate() {
+    if (updating) return;
+
+    updating = true;
+
+    try {
+      const updatedAlbum = await updateAlbum(album.album, {
+        title: editingAlbum.title,
+        description: editingAlbum.description || undefined
+      });
+
+      // Update local state immediately
+      album = updatedAlbum;
+
+      showEditModal = false;
+      toast.success('Album updated successfully');
+
+      // Reload data from server to ensure consistency
+      await invalidate(() => true);
+    } catch (err) {
+      handleError(err, {
+        operation: 'Update album',
+        component: 'AlbumPage'
+      });
+      toast.fromError(err);
+    } finally {
+      updating = false;
+    }
+  }
+
+  async function handleDelete() {
+    if (deleting) return;
+
+    deleting = true;
+
+    try {
+      await deleteAlbum(album.album);
+      toast.success('Album deleted successfully');
+      await goto('/app/albums');
+    } catch (err) {
+      handleError(err, {
+        operation: 'Delete album',
+        component: 'AlbumPage'
+      });
+      toast.fromError(err);
+      deleting = false;
+    }
+  }
+</script>
+
+<svelte:head>
+  <title>{album.title} - PixelFlare CDN</title>
+</svelte:head>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-start justify-between gap-4">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-3xl font-bold truncate">
+        {album.title}
+      </h1>
+      {#if album.description}
+        <p class="text-base-content/70 mt-2">{album.description}</p>
+      {/if}
+      <p class="text-sm text-base-content/60 mt-2">
+        {album.count} {album.count === 1 ? 'image' : 'images'}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="/app/upload?album={album.album}" class="btn btn-primary">
+        <Upload class="w-4 h-4" />
+        Upload Image
+      </a>
+
+      <!-- Dropdown Menu -->
+      <div class="dropdown dropdown-end">
+        <button
+          tabindex="0"
+          role="button"
+          class="btn btn-square"
+        >
+          <EllipsisVertical class="w-5 h-5" />
+        </button>
+        <ul
+          tabindex="0"
+          class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg"
+        >
+          <li>
+            <button onclick={openEditModal}>
+              <Pencil class="w-4 h-4" />
+              Edit Album
+            </button>
+          </li>
+          <li>
+            <button onclick={openDeleteDialog} class="text-error">
+              <Trash2 class="w-4 h-4" />
+              Delete Album
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Images Grid -->
+  <ImageGrid
+    {images}
+    emptyTitle="No images in this album"
+    emptyDescription="Upload your first image to this album"
+    emptyActionText="Upload Image"
+    emptyActionHref="/app/upload?album={album.album}"
+  />
+</div>
+
+<!-- Edit Modal -->
+<dialog class="modal" class:modal-open={showEditModal}>
+  <div class="modal-box">
+    <h3 class="font-bold text-lg mb-4">Edit Album</h3>
+
+    <form onsubmit={(e) => { e.preventDefault(); handleUpdate(); }} class="space-y-4">
+      <div class="form-control w-full">
+        <label for="title" class="label">
+          <span class="label-text font-medium">Title</span>
+        </label>
+        <input
+          id="title"
+          type="text"
+          bind:value={editingAlbum.title}
+          placeholder="My Album"
+          disabled={updating}
+          class="input input-bordered w-full
+                 focus:input-primary focus:outline-none transition-colors duration-200"
+          required
+        />
+      </div>
+
+      <div class="form-control w-full">
+        <label for="description" class="label">
+          <span class="label-text font-medium">Description (optional)</span>
+        </label>
+        <textarea
+          id="description"
+          bind:value={editingAlbum.description}
+          rows="3"
+          disabled={updating}
+          class="textarea textarea-bordered w-full resize-none
+                 focus:textarea-primary focus:outline-none transition-colors duration-200"
+        ></textarea>
+      </div>
+
+      <div class="modal-action">
+        <button type="button" class="btn btn-ghost min-w-24" onclick={() => showEditModal = false} disabled={updating}>
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary min-w-24" disabled={updating}>
+          {#if updating}
+            <span class="loading loading-spinner loading-sm"></span>
+          {/if}
+          Save
+        </button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button onclick={() => showEditModal = false}>close</button>
+  </form>
+</dialog>
+
+<!-- Delete Confirmation Dialog -->
+<ConfirmDialog
+  bind:isOpen={showDeleteDialog}
+  title="Delete Album"
+  message="Are you sure you want to delete this album?"
+  confirmLabel="Delete"
+  variant="danger"
+  warningMessage="{album.count} {album.count === 1 ? 'image' : 'images'} will be marked for deletion. This operation cannot be undone."
+  onConfirm={handleDelete}
+  onCancel={() => showDeleteDialog = false}
+/>

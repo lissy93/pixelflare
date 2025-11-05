@@ -212,10 +212,9 @@ export function getUserMessage(error: unknown): string {
     if (appError.message && !appError.message.toLowerCase().includes('stack')) {
       return appError.message;
     }
-
     return 'An error occurred. Please try again';
   } catch {
-    return 'An error occurred. Please try again';
+    return 'An error occurred when throwing the error. That is awkward.';
   }
 }
 
