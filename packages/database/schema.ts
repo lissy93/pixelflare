@@ -89,6 +89,21 @@ export const imageTags = sqliteTable('image_tags', {
 }));
 
 // ============================================================================
+// FAVOURITES
+// ============================================================================
+
+export const favourites = sqliteTable('favourites', {
+  owner: text('owner').notNull().references(() => users.owner),
+  image_id: text('image_id').notNull().references(() => images.id),
+  created_at: text('created_at').notNull(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.owner, table.image_id] }),
+  ownerIdx: index('favourites_owner_idx').on(table.owner),
+  imageIdIdx: index('favourites_image_id_idx').on(table.image_id),
+  createdAtIdx: index('favourites_created_at_idx').on(table.created_at),
+}));
+
+// ============================================================================
 // API_KEYS
 // ============================================================================
 

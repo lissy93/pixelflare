@@ -16,21 +16,23 @@ export function buildCdnUrl(
   filename: string,
   variant?: VariantPreset
 ): string {
-  const baseFilename = stripExtension(filename);
-  const path = `/${owner}/${album}/${baseFilename}`;
+  // Use http:// for localhost, https:// otherwise
+  const protocol = cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
+  const path = `/${owner}/${album}/${filename}`;
 
   if (variant) {
-    return `https://${cdnHost}${path}/${variant}`;
+    return `${protocol}${cdnHost}${path}/${variant}`;
   }
 
-  return `https://${cdnHost}${path}`;
+  return `${protocol}${cdnHost}${path}`;
 }
 
 /**
  * Build CDN short URL using image ID
  */
 export function buildShortUrl(cdnHost: string, imageId: string): string {
-  return `https://${cdnHost}/${imageId}`;
+  const protocol = cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
+  return `${protocol}${cdnHost}/${imageId}`;
 }
 
 /**
@@ -58,9 +60,10 @@ export function buildR2VariantKey(
  * Build API URL for an endpoint
  */
 export function buildApiUrl(apiHost: string, path: string): string {
+  const protocol = apiHost.includes('localhost') || apiHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
   // Ensure path starts with /
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  return `https://${apiHost}${normalizedPath}`;
+  return `${protocol}${apiHost}${normalizedPath}`;
 }
 
 /**

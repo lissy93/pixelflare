@@ -103,6 +103,7 @@ export interface ImageResource {
   };
   alt: string | null;
   is_private: boolean;
+  is_favourited: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -167,6 +168,11 @@ export interface CreateImageRequest {
   strip_metadata?: boolean;
   alt?: string;
   turnstile_token?: string;
+  // Client-provided metadata (extracted in browser)
+  width?: number;
+  height?: number;
+  size_bytes?: number;
+  content_type?: string;
 }
 
 // Image update request

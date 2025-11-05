@@ -6,6 +6,8 @@
  */
 
 import { Hono } from 'hono';
+import { eq } from 'drizzle-orm';
+import { images } from '../../database/schema';
 import type { Env, CreateImageRequest, UpdateImageRequest, GenerateVariantsRequest, CreateAlbumRequest, UpdateAlbumRequest, CreateTagRequest, UpdateTagRequest, CreateApiKeyRequest } from '@pixflare/shared/types';
 import type { AuthContext } from './auth';
 import { authMiddleware, requireScopes } from './auth';
@@ -16,6 +18,7 @@ import { listImages, createImage, getImage, updateImage, deleteImage, requestVar
 import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum, ensureDefaultAlbum } from './albums';
 import { listTags, getTag, createTag, updateTag, deleteTag } from './tags';
 import { listApiKeys, createApiKey, revokeApiKey } from './keys';
+import { addFavourite, removeFavourite, listFavouritedImageIds } from './favourites';
 import { verifyTurnstileToken } from './turnstile';
 import { checkUploadRateLimit } from './rate';
 import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/shared/constants';
@@ -136,7 +139,7 @@ apiRouter.post('/images', requireScopes('write'), async (c) => {
     await ensureDefaultAlbum(db, auth.owner);
 
     // Create image
-    const result = await createImage(db, auth.owner, body, c.env.CDN_PUBLIC_HOST);
+    const result = await createImage(db, auth.owner, body, c.env.CDN_PUBLIC_HOST, c.env.API_HOST);
 
     return c.json(result.image, 201);
   } catch (error) {
@@ -245,6 +248,184 @@ apiRouter.post('/images/:id/variants', requireScopes('write'), async (c) => {
     return c.json(image, 202);
   } catch (error) {
     console.error('Request variants error:', error);
+    return internalError(c);
+  }
+});
+
+/**
+ * PUT /v1/upload/:id - Upload file to R2 (with token authentication)
+ */
+apiRouter.put('/upload/:id', async (c) => {
+  try {
+    const imageId = c.req.param('id');
+    const token = c.req.query('token');
+
+    if (!token) {
+      return c.json({ error: 'Missing upload token' }, 401);
+    }
+
+    // Verify the upload token
+    const { verifyUploadToken } = await import('./r2');
+    if (!verifyUploadToken(token, imageId)) {
+      return c.json({ error: 'Invalid or expired upload token' }, 401);
+    }
+
+    // Get the image record to determine the R2 key
+    const db = getDb(c.env.DB);
+    const { getImageById } = await import('./images');
+    const imageRecord = await getImageById(db, imageId);
+
+    if (!imageRecord) {
+      return notFound(c, 'Image not found');
+    }
+
+    // Get the file from the request body
+    const fileData = await c.req.arrayBuffer();
+
+    if (!fileData || fileData.byteLength === 0) {
+      return badRequest(c, 'No file data provided');
+    }
+
+    // Build the R2 key
+    const { buildR2Key } = await import('@pixflare/shared/urls');
+    const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
+
+    // Upload to R2
+    const { putObject } = await import('./r2');
+    await putObject(c.env.R2_BUCKET, r2Key, fileData, {
+      contentType: imageRecord.content_type || 'application/octet-stream',
+      customMetadata: {
+        imageId: imageRecord.id,
+        owner: imageRecord.owner,
+      },
+    });
+
+    // Mark image as uploaded in database
+    await db
+      .update(images)
+      .set({ uploaded: 1, updated_at: new Date().toISOString() })
+      .where(eq(images.id, imageId))
+      .run();
+
+    return c.json({ success: true, message: 'File uploaded successfully' }, 200);
+  } catch (error) {
+    console.error('Upload error:', error);
+    return internalError(c);
+  }
+});
+
+/**
+ * POST /v1/images/:id/complete - Mark upload as complete (alternative to PUT endpoint)
+ */
+apiRouter.post('/images/:id/complete', requireScopes('write'), async (c) => {
+  try {
+    const auth = c.get('auth');
+    const db = getDb(c.env.DB);
+    const imageId = c.req.param('id');
+
+    // Get the image record
+    const { getImageById } = await import('./images');
+    const imageRecord = await getImageById(db, imageId);
+
+    if (!imageRecord || imageRecord.owner !== auth.owner) {
+      return notFound(c, 'Image not found');
+    }
+
+    // Verify file exists in R2
+    const { buildR2Key } = await import('@pixflare/shared/urls');
+    const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
+    const { objectExists } = await import('./r2');
+
+    const exists = await objectExists(c.env.R2_BUCKET, r2Key);
+    if (!exists) {
+      return badRequest(c, 'File not found in storage');
+    }
+
+    // Mark as uploaded
+    await db
+      .update(images)
+      .set({ uploaded: 1, updated_at: new Date().toISOString() })
+      .where(eq(images.id, imageId))
+      .run();
+
+    // Return updated image resource
+    const { getImage } = await import('./images');
+    const updatedImage = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+
+    return c.json(updatedImage, 200);
+  } catch (error) {
+    console.error('Complete upload error:', error);
+    return internalError(c);
+  }
+});
+
+// ============================================================================
+// FAVOURITES
+// ============================================================================
+
+/**
+ * POST /v1/images/:id/favourite - Add image to favourites
+ */
+apiRouter.post('/images/:id/favourite', requireScopes('write'), async (c) => {
+  try {
+    const auth = c.get('auth');
+    const db = getDb(c.env.DB);
+    const imageId = c.req.param('id');
+
+    // Verify image exists and belongs to user
+    const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+    if (!image) {
+      return notFound(c, 'Image not found');
+    }
+
+    await addFavourite(db, auth.owner, imageId);
+
+    return c.json({ message: 'Added to favourites' }, 200);
+  } catch (error) {
+    console.error('Add favourite error:', error);
+    return internalError(c);
+  }
+});
+
+/**
+ * DELETE /v1/images/:id/favourite - Remove image from favourites
+ */
+apiRouter.delete('/images/:id/favourite', requireScopes('write'), async (c) => {
+  try {
+    const auth = c.get('auth');
+    const db = getDb(c.env.DB);
+    const imageId = c.req.param('id');
+
+    await removeFavourite(db, auth.owner, imageId);
+
+    return c.json({ message: 'Removed from favourites' }, 200);
+  } catch (error) {
+    console.error('Remove favourite error:', error);
+    return internalError(c);
+  }
+});
+
+/**
+ * GET /v1/favourites - List favourited images
+ */
+apiRouter.get('/favourites', requireScopes('read'), async (c) => {
+  try {
+    const auth = c.get('auth');
+    const db = getDb(c.env.DB);
+
+    const imageIds = await listFavouritedImageIds(db, auth.owner);
+
+    // Fetch full image resources for these IDs
+    const images = await Promise.all(
+      imageIds.map(id => getImage(db, auth.owner, id, c.env.CDN_PUBLIC_HOST))
+    );
+
+    // Filter out any null results (in case an image was deleted)
+    const validImages = images.filter(img => img !== null);
+
+    return c.json({ data: validImages });
+  } catch (error) {
+    console.error('List favourites error:', error);
     return internalError(c);
   }
 });

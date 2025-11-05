@@ -146,6 +146,30 @@ export async function completeImageUpload(id: string): Promise<ImageResource> {
 }
 
 // ============================================================================
+// Favourites
+// ============================================================================
+
+export async function addFavourite(imageId: string): Promise<void> {
+  return apiRequest(`/v1/images/${imageId}/favourite`, {
+    method: 'POST',
+    errorContext: 'Add to favourites'
+  });
+}
+
+export async function removeFavourite(imageId: string): Promise<void> {
+  return apiRequest(`/v1/images/${imageId}/favourite`, {
+    method: 'DELETE',
+    errorContext: 'Remove from favourites'
+  });
+}
+
+export async function listFavourites(): Promise<{ data: ImageResource[] }> {
+  return apiRequest('/v1/favourites', {
+    errorContext: 'List favourites'
+  });
+}
+
+// ============================================================================
 // Albums
 // ============================================================================
 

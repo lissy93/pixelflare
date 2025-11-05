@@ -23,10 +23,13 @@ export async function listTags(
       count: sql<number>`count(*)`,
     })
     .from(imageTags)
-    .innerJoin(images, eq(imageTags.image_id, images.id))
+    .innerJoin(images, and(
+      eq(imageTags.image_id, images.id),
+      eq(imageTags.owner, images.owner)
+    ))
     .where(and(
       eq(imageTags.owner, owner),
-      eq(images.deleted_at, null)
+      // eq(images.status.deleted_at, null)
     ))
     .groupBy(imageTags.tag_slug);
 
@@ -71,7 +74,10 @@ export async function getTag(
   const [countResult] = await db
     .select({ count: sql<number>`count(*)` })
     .from(imageTags)
-    .innerJoin(images, eq(imageTags.image_id, images.id))
+    .innerJoin(images, and(
+      eq(imageTags.image_id, images.id),
+      eq(imageTags.owner, images.owner)
+    ))
     .where(and(
       eq(imageTags.owner, owner),
       eq(imageTags.tag_slug, tagSlug),

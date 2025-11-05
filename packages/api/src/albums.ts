@@ -4,7 +4,7 @@
  * Functions for album management.
  */
 
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, isNull } from 'drizzle-orm';
 import type { Database } from './d1';
 import { albums, images } from '../../database/schema';
 import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
@@ -34,7 +34,7 @@ export async function listAlbums(
     .from(images)
     .where(and(
       eq(images.owner, owner),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ))
     .groupBy(images.album_slug);
 
@@ -82,7 +82,7 @@ export async function getAlbum(
     .where(and(
       eq(images.owner, owner),
       eq(images.album_slug, slug),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ));
 
   const count = countResult[0]?.count || 0;
@@ -192,15 +192,23 @@ export async function deleteAlbum(
     .where(and(
       eq(images.owner, owner),
       eq(images.album_slug, slug),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ));
 
   if ((imageCount[0]?.count || 0) > 0) {
-    // Move all images to default album
+    // Mark all images in the album for deletion (soft delete)
+    const deletionTimestamp = now();
     await db
       .update(images)
-      .set({ album_slug: DEFAULT_ALBUM, updated_at: now() })
-      .where(and(eq(images.owner, owner), eq(images.album_slug, slug)));
+      .set({
+        deleted_at: deletionTimestamp,
+        updated_at: deletionTimestamp
+      })
+      .where(and(
+        eq(images.owner, owner),
+        eq(images.album_slug, slug),
+        isNull(images.deleted_at) // Only delete images that aren't already deleted
+      ));
   }
 
   // Delete the album

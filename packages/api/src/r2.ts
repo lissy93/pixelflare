@@ -10,40 +10,64 @@ import type { VariantPreset } from '@pixflare/shared/constants';
 
 /**
  * Generate a signed PUT URL for R2 upload
+ * Returns a URL that the client can use to upload directly to R2 via our upload endpoint
  */
 export async function generateSignedUploadUrl(
-  bucket: R2Bucket,
-  key: string,
+  imageId: string,
+  apiHost: string,
   expiresIn: number = 3600 // 1 hour
 ): Promise<{ url: string; expiresAt: string }> {
-  const object = bucket.get(key);
-
-  // For R2, we use the HTTPMetadata options to create a presigned URL
-  // Note: As of now, R2 doesn't have direct presigned URL support like S3
-  // We'll use a workaround by creating a custom signed URL using Worker routing
-  // In production, you'd implement this with proper signing
-
   const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
-  // This is a placeholder - in real implementation, you'd create a signed URL
-  // or use a separate upload endpoint that validates the token
-  const uploadToken = await generateUploadToken(key, expiresIn);
-  const url = `https://upload.example.com/${key}?token=${uploadToken}`;
+  // Generate a secure upload token
+  const uploadToken = await generateUploadToken(imageId, expiresAt);
+
+  // Ensure apiHost has a protocol
+  const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `http://${apiHost}`;
+
+  // Return URL pointing to our upload endpoint
+  const url = `${hostWithProtocol}/v1/upload/${imageId}?token=${uploadToken}`;
 
   return { url, expiresAt };
 }
 
 /**
  * Generate an upload token (simplified version)
- * In production, this should be a JWT or similar signed token
+ * In production, this should be a JWT or use crypto.subtle for HMAC signing
  */
-async function generateUploadToken(key: string, expiresIn: number): Promise<string> {
+async function generateUploadToken(imageId: string, expiresAt: string): Promise<string> {
   const payload = JSON.stringify({
-    key,
-    exp: Date.now() + expiresIn * 1000,
+    imageId,
+    expiresAt,
   });
 
+  // In production, this should be properly signed with a secret key
+  // For now, we'll use base64 encoding as a placeholder
   return btoa(payload);
+}
+
+/**
+ * Verify upload token
+ */
+export function verifyUploadToken(token: string, imageId: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token));
+
+    // Check if token is for the correct image
+    if (payload.imageId !== imageId) {
+      return false;
+    }
+
+    // Check if token has expired
+    const expiresAt = new Date(payload.expiresAt);
+    if (expiresAt < new Date()) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -9,7 +9,7 @@
  */
 
 import { Hono } from 'hono';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl, buildR2Key, getExtension } from '@pixflare/shared/urls';
 import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/shared/constants';
@@ -117,7 +117,7 @@ async function serveImage(
       eq(images.owner, owner),
       eq(images.album_slug, album),
       eq(images.filename, filename),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ))
     .limit(1);
 

@@ -5,6 +5,7 @@
     CloudUpload,
     Image,
     Folder,
+    Star,
     Tag,
     Key,
     Settings
@@ -56,6 +57,17 @@
       >
         <Folder class="w-5 h-5" />
         <span>Albums</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        href="/app/favourites"
+        class:active={isActive('/app/favourites')}
+        class="flex items-center gap-3"
+      >
+        <Star class="w-5 h-5" />
+        <span>Favourites</span>
       </a>
     </li>
 

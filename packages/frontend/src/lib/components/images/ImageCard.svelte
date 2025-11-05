@@ -2,12 +2,12 @@
   import type { ImageResource, TagResource } from '$shared/types';
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
   import { goto, invalidate } from '$app/navigation';
-  import { Eye, ExternalLink, Link, Pencil, Trash2 } from 'lucide-svelte';
+  import { Eye, ExternalLink, Link, Pencil, Trash2, Star } from 'lucide-svelte';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
-  import { deleteImage, updateImage } from '$lib/api/client';
+  import { deleteImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
 
@@ -22,6 +22,9 @@
   let contextMenuPosition = $state({ x: 0, y: 0 });
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
+  let isHovered = $state(false);
+  let isFavourited = $state(image.is_favourited);
+  let favouriteLoading = $state(false);
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
@@ -100,6 +103,42 @@
     showDeleteDialog = false;
   }
 
+  async function toggleFavourite(e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (favouriteLoading) return;
+
+    favouriteLoading = true;
+    const previousState = isFavourited;
+
+    // Optimistic update
+    isFavourited = !isFavourited;
+
+    try {
+      if (previousState) {
+        await removeFavourite(image.id);
+        toast.success('Removed from favourites');
+      } else {
+        await addFavourite(image.id);
+        toast.success('Added to favourites');
+      }
+
+      // Reload data to keep consistent
+      await invalidate(() => true);
+    } catch (err) {
+      // Revert optimistic update on error
+      isFavourited = previousState;
+      handleError(err, {
+        operation: 'Toggle favourite',
+        component: 'ImageCard'
+      });
+      toast.fromError(err);
+    } finally {
+      favouriteLoading = false;
+    }
+  }
+
   const contextMenuItems: ContextMenuItem[] = [
     {
       label: 'View',
@@ -135,9 +174,11 @@
   href="/app/gallery/{image.album}/{image.filename}"
   class="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow"
   oncontextmenu={handleContextMenu}
+  onmouseenter={() => isHovered = true}
+  onmouseleave={() => isHovered = false}
 >
   <!-- Image Preview -->
-  <figure class="aspect-video bg-base-300">
+  <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
       <img
         src={image.urls.variants.w512 || image.urls.default}
@@ -149,6 +190,24 @@
       <div class="w-full h-full flex items-center justify-center opacity-50">
         <span class="text-sm">Processing...</span>
       </div>
+    {/if}
+
+    <!-- Favourite Star Button -->
+    {#if isHovered || isFavourited}
+      <button
+        class="absolute top-2 right-2 btn btn-circle btn-sm {isFavourited ? 'btn-warning' : 'btn-ghost bg-base-100/80'} transition-all"
+        onclick={toggleFavourite}
+        disabled={favouriteLoading}
+        aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
+      >
+        {#if favouriteLoading}
+          <span class="loading loading-spinner loading-xs"></span>
+        {:else}
+          <Star
+            class="w-4 h-4 {isFavourited ? 'fill-current' : ''}"
+          />
+        {/if}
+      </button>
     {/if}
   </figure>
 

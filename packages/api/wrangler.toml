@@ -17,6 +17,7 @@ vars = { }
 binding = "DB"
 database_name = "pixflare-db-local"
 database_id = "local"
+migrations_dir = "../database/migrations"
 
 # For production (uncomment and add your actual database ID)
 # [[d1_databases]]
@@ -25,9 +26,10 @@ database_id = "local"
 # database_id = "your-database-id-here"
 
 # R2 bucket bindings (for CDN assets)
-# [[r2_buckets]]
-# binding = "BUCKET"
-# bucket_name = "pixflare-cdn"
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "pixflare-cdn-local"
+preview_bucket_name = "pixflare-cdn-local"
 
 # KV namespaces (for caching)
 # [[kv_namespaces]]

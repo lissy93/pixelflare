@@ -4,9 +4,10 @@
  * Core functions for image management.
  */
 
-import { eq, and, desc, sql, inArray } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, isNull } from 'drizzle-orm';
 import type { Database } from './d1';
 import { images, imageTags, users, imageAliases } from '../../database/schema';
+import { getFavouriteStatuses, isFavourited } from './favourites';
 import type {
   Image,
   ImageResource,
@@ -39,7 +40,8 @@ import {
 export function imageToResource(
   image: Image,
   tags: string[],
-  cdnHost: string
+  cdnHost: string,
+  is_favourited: boolean = false
 ): ImageResource {
   const variantsReady = parseJsonSafe<VariantPreset[]>(image.variants_ready, []);
 
@@ -80,6 +82,7 @@ export function imageToResource(
     },
     alt: image.alt,
     is_private: Boolean(image.is_private),
+    is_favourited,
     created_at: image.created_at,
     updated_at: image.updated_at,
   };
@@ -96,11 +99,13 @@ export async function listImages(
 ): Promise<PaginatedResponse<ImageResource>> {
   const limit = Math.min(params.limit || DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT);
 
+  console.log('Listing images with params:', params);
+
   // Build query conditions
   const conditions = [eq(images.owner, owner)];
 
   if (!params.include_deleted) {
-    conditions.push(eq(images.deleted_at, null));
+    conditions.push(isNull(images.deleted_at));
   }
 
   if (params.album) {
@@ -148,9 +153,21 @@ export async function listImages(
     });
   }
 
+  // Fetch favourite statuses for all images
+  const favouriteStatuses = await getFavouriteStatuses(
+    db,
+    owner,
+    filteredImages.map(img => img.id)
+  );
+
   // Convert to resources
   const resources = filteredImages.map((img) =>
-    imageToResource(img, tagsByImageId.get(img.id) || [], cdnHost)
+    imageToResource(
+      img,
+      tagsByImageId.get(img.id) || [],
+      cdnHost,
+      favouriteStatuses.get(img.id) || false
+    )
   );
 
   return {
@@ -166,7 +183,8 @@ export async function createImage(
   db: Database,
   owner: string,
   request: CreateImageRequest,
-  cdnHost: string
+  cdnHost: string,
+  apiHost: string
 ): Promise<{ image: ImageResource; uploadUrl: string; expiresAt: string }> {
   const timestamp = now();
   const albumSlug = request.album ? normalizeSlug(request.album) : DEFAULT_ALBUM;
@@ -186,16 +204,16 @@ export async function createImage(
   // Normalize tags
   const tagSlugs = (request.tags || []).map((tag) => normalizeSlug(tag));
 
-  // Create image record
+  // Create image record with client-provided metadata
   const imageRecord: Image = {
     id,
     owner,
     filename: uniqueFilename,
     album_slug: albumSlug,
-    content_type: null,
-    size_bytes: null,
-    width: null,
-    height: null,
+    content_type: request.content_type || null,
+    size_bytes: request.size_bytes || null,
+    width: request.width || null,
+    height: request.height || null,
     alt: request.alt || null,
     is_private: 0,
     strip_metadata: request.strip_metadata ? 1 : 0,
@@ -209,8 +227,24 @@ export async function createImage(
 
   await db.insert(images).values(imageRecord);
 
-  // Create tag associations
+  // Ensure tags exist and create tag associations
   if (tagSlugs.length > 0) {
+    // Import tags table
+    const { tags } = await import('../../database/schema');
+
+    // Create tags that don't exist yet (ignore duplicates)
+    for (const tagSlug of tagSlugs) {
+      await db.insert(tags).values({
+        owner,
+        tag_slug: tagSlug,
+        description: null,
+        color: null,
+        created_at: timestamp,
+        updated_at: timestamp,
+      }).onConflictDoNothing();
+    }
+
+    // Create tag associations
     const tagRecords = tagSlugs.map((tag) => ({
       image_id: id,
       owner,
@@ -219,9 +253,9 @@ export async function createImage(
     await db.insert(imageTags).values(tagRecords);
   }
 
-  // Generate upload URL (placeholder - will implement properly in Phase 6)
-  const uploadUrl = `https://upload.example.com/${buildR2Key(owner, albumSlug, uniqueFilename)}`;
-  const expiresAt = new Date(Date.now() + 3600 * 1000).toISOString();
+  // Generate upload URL
+  const { generateSignedUploadUrl } = await import('./r2');
+  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost);
 
   const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
   resource.upload = { upload_url: uploadUrl, expires_at: expiresAt };
@@ -231,6 +265,22 @@ export async function createImage(
     uploadUrl,
     expiresAt,
   };
+}
+
+/**
+ * Get a single image record by ID (without owner check, returns raw database row)
+ */
+export async function getImageById(
+  db: Database,
+  imageId: string
+): Promise<Image | null> {
+  const result = await db
+    .select()
+    .from(images)
+    .where(eq(images.id, imageId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
 }
 
 /**
@@ -262,7 +312,10 @@ export async function getImage(
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
-  return imageToResource(image, tags, cdnHost);
+  // Check if favourited
+  const is_favourited = await isFavourited(db, owner, imageId);
+
+  return imageToResource(image, tags, cdnHost, is_favourited);
 }
 
 /**
@@ -351,6 +404,22 @@ export async function updateImage(
     // Insert new tags
     const tagSlugs = request.tags.map((tag) => normalizeSlug(tag));
     if (tagSlugs.length > 0) {
+      // Import tags table
+      const { tags } = await import('../../database/schema');
+
+      // Ensure tags exist (create if needed, ignore duplicates)
+      for (const tagSlug of tagSlugs) {
+        await db.insert(tags).values({
+          owner,
+          tag_slug: tagSlug,
+          description: null,
+          color: null,
+          created_at: timestamp,
+          updated_at: timestamp,
+        }).onConflictDoNothing();
+      }
+
+      // Create tag associations
       const tagRecords = tagSlugs.map((tag) => ({
         image_id: imageId,
         owner,
