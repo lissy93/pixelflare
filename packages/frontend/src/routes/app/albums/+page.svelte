@@ -2,8 +2,8 @@
   import { Folder, Plus } from 'lucide-svelte';
   import { invalidate } from '$app/navigation';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
   import { createAlbum } from '$lib/api/client';
-  import { formatDateTime } from '$lib/utils/format';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { AlbumResource } from '$shared/types';
@@ -52,6 +52,20 @@
       creating = false;
     }
   }
+
+  async function handleAlbumUpdate(updatedAlbum: AlbumResource) {
+    // Update local state immediately for instant UI feedback
+    albums = albums.map(a => a.album === updatedAlbum.album ? updatedAlbum : a);
+    // Also invalidate to ensure server consistency
+    await invalidate('/app/albums');
+  }
+
+  async function handleAlbumDelete(albumSlug: string) {
+    // Remove from local state immediately for instant UI feedback
+    albums = albums.filter(a => a.album !== albumSlug);
+    // Also invalidate to ensure server consistency
+    await invalidate('/app/albums');
+  }
 </script>
 
 <svelte:head>
@@ -77,25 +91,8 @@
     />
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {#each albums as album}
-        <a href="/app/albums/{album.album}" class="card bg-base-200 shadow-lg hover:shadow-xl transition-shadow">
-          <div class="card-body flex-row items-start gap-4">
-            <div class="p-3 bg-primary text-primary-content rounded-lg">
-              <Folder class="w-6 h-6" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <h3 class="font-semibold truncate">{album.title}</h3>
-              {#if album.description}
-                <p class="text-sm opacity-70 line-clamp-2 mt-1">{album.description}</p>
-              {/if}
-              <div class="flex items-center gap-4 mt-2 text-xs opacity-70">
-                <span>{album.count} images</span>
-                <span>•</span>
-                <span>{formatDateTime(album.updated_at)}</span>
-              </div>
-            </div>
-          </div>
-        </a>
+      {#each albums as album (album.album)}
+        <AlbumCard {album} onUpdate={handleAlbumUpdate} onDelete={handleAlbumDelete} />
       {/each}
     </div>
   {/if}

@@ -8,11 +8,12 @@
   import Select from '$lib/components/ui/Select.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
-  import { listImages, deleteImage, updateImage } from '$lib/api/client';
+  import TagChip from '$lib/components/images/TagChip.svelte';
+  import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
   import { formatDateTime, formatBytes } from '$lib/utils/format';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import type { ImageResource } from '$shared/types';
+  import type { ImageResource, TagResource } from '$shared/types';
 
   const album = $page.params.album;
   const filename = $page.params.filename;
@@ -32,16 +33,30 @@
 
   let loading = $state(true);
   let image = $state<ImageResource | null>(null);
+  let tags = $state<TagResource[]>([]);
   let selectedSize = $state<string | null>(null);
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
+
+  // Create a performant tags map for O(1) color lookups
+  let tagsMap = $derived.by(() => {
+    const map = new Map<string, TagResource>();
+    for (const tag of tags) {
+      map.set(tag.tag, tag);
+    }
+    return map;
+  });
 
   onMount(async () => {
     try {
       // Find the image by album and filename
       // Use a reasonable limit since we're filtering client-side
-      const response = await listImages({ album, limit: 200 });
-      const found = response.data.find(img => img.filename === filename);
+      const [imagesRes, tagsRes] = await Promise.all([
+        listImages({ album, limit: 200 }),
+        listTags()
+      ]);
+
+      const found = imagesRes.data.find(img => img.filename === filename);
 
       if (!found) {
         toast.error('Image not found');
@@ -50,6 +65,7 @@
       }
 
       image = found;
+      tags = tagsRes.data;
     } catch (err) {
       console.error('Gallery page error:', err);
       handleError(err, {
@@ -163,8 +179,8 @@
         <h1 class="text-2xl font-bold mb-1">{image.filename}</h1>
         <div class="flex items-center gap-2">
           <span class="badge badge-primary">{image.album}</span>
-          {#each image.tags as tag}
-            <span class="badge badge-ghost">{tag}</span>
+          {#each image.tags as tag (tag)}
+            <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}
         </div>
       </div>

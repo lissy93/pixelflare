@@ -1,17 +1,23 @@
-import { listImages } from '$lib/api/client';
+import { listImages, listTags } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
   try {
-    const response = await listImages({ limit: 12 });
+    const [imagesRes, tagsRes] = await Promise.all([
+      listImages({ limit: 12 }),
+      listTags()
+    ]);
+
     return {
-      images: response.data
+      images: imagesRes.data,
+      tags: tagsRes.data
     };
   } catch (error) {
     handleError(error, { operation: 'Load recent images', component: 'HomePage' });
     return {
-      images: []
+      images: [],
+      tags: []
     };
   }
 };

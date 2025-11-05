@@ -1,27 +1,55 @@
 <script lang="ts">
   import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
+  import { onMount } from 'svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
-  import { updateAlbum, deleteAlbum } from '$lib/api/client';
+  import { updateAlbum, deleteAlbum, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import type { AlbumResource } from '$shared/types';
+  import type { AlbumResource, TagResource } from '$shared/types';
+
+  const DEFAULT_ALBUM = 'images';
 
   let { data } = $props();
 
   let album = $state<AlbumResource>(data.album);
   let images = $state(data.images);
+  let tags = $state<TagResource[]>([]);
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
   let editingAlbum = $state({ title: '', description: '' });
   let updating = $state(false);
   let deleting = $state(false);
 
+  let isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
+
+  // Create a performant tags map for O(1) color lookups
+  let tagsMap = $derived.by(() => {
+    const map = new Map<string, TagResource>();
+    for (const tag of tags) {
+      map.set(tag.tag, tag);
+    }
+    return map;
+  });
+
   // Sync data when it changes
   $effect(() => {
     album = data.album;
     images = data.images;
+  });
+
+  onMount(async () => {
+    try {
+      const tagsRes = await listTags();
+      tags = tagsRes.data;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load tags',
+        component: 'AlbumPage'
+      });
+      // Don't show toast - not critical
+    }
   });
 
   function openEditModal() {
@@ -130,8 +158,14 @@
               Edit Album
             </button>
           </li>
-          <li>
-            <button onclick={openDeleteDialog} class="text-error">
+          <li class="tooltip tooltip-left" data-tip={isDefaultAlbum ? "Cannot delete default album" : ""}>
+            <button
+              onclick={openDeleteDialog}
+              class="text-error"
+              class:opacity-50={isDefaultAlbum}
+              class:cursor-not-allowed={isDefaultAlbum}
+              disabled={isDefaultAlbum}
+            >
               <Trash2 class="w-4 h-4" />
               Delete Album
             </button>
@@ -144,6 +178,7 @@
   <!-- Images Grid -->
   <ImageGrid
     {images}
+    {tagsMap}
     emptyTitle="No images in this album"
     emptyDescription="Upload your first image to this album"
     emptyActionText="Upload Image"

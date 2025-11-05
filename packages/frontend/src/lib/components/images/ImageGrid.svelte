@@ -3,7 +3,7 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import ImageCard from '$lib/components/images/ImageCard.svelte';
-  import type { ImageResource } from '$shared/types';
+  import type { ImageResource, TagResource } from '$shared/types';
 
   interface Props {
     images: ImageResource[];
@@ -12,6 +12,7 @@
     emptyDescription?: string;
     emptyActionText?: string;
     emptyActionHref?: string;
+    tagsMap?: Map<string, TagResource>;
   }
 
   let {
@@ -20,7 +21,8 @@
     emptyTitle = 'No images found',
     emptyDescription = 'Upload your first image to get started',
     emptyActionText = 'Upload Image',
-    emptyActionHref = '/app/upload'
+    emptyActionHref = '/app/upload',
+    tagsMap = new Map()
   }: Props = $props();
 </script>
 
@@ -36,8 +38,8 @@
   />
 {:else}
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {#each images as image}
-      <ImageCard {image} />
+    {#each images as image (image.id)}
+      <ImageCard {image} {tagsMap} />
     {/each}
   </div>
 {/if}

@@ -8,12 +8,12 @@
   import { listImages, listAlbums, listTags, updateAlbum, deleteAlbum } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import type { ImageResource, AlbumResource } from '$shared/types';
+  import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
 
   let loading = $state(true);
   let images = $state<ImageResource[]>([]);
   let albums = $state<AlbumResource[]>([]);
-  let tags = $state<string[]>([]);
+  let tags = $state<TagResource[]>([]);
   let filterAlbum = $state('');
   let filterTag = $state('');
   let searchQuery = $state('');
@@ -50,7 +50,7 @@
     try {
       const [albumsRes, tagsRes] = await Promise.all([listAlbums(), listTags()]);
       albums = albumsRes.data;
-      tags = tagsRes.data.map(t => t.tag);
+      tags = tagsRes.data;
     } catch (err) {
       handleError(err, {
         operation: 'Load filters',
@@ -59,6 +59,15 @@
       // Don't show toast for filter loading failures - it's not critical
     }
   }
+
+  // Create a performant tags map for O(1) color lookups
+  let tagsMap = $derived.by(() => {
+    const map = new Map<string, TagResource>();
+    for (const tag of tags) {
+      map.set(tag.tag, tag);
+    }
+    return map;
+  });
 
   $effect(() => {
     loadImages();
@@ -115,12 +124,12 @@
       class="select select-bordered"
     >
       <option value="">All Tags</option>
-      {#each tags as tag}
-        <option value={tag}>{tag}</option>
+      {#each tags as tag (tag.tag)}
+        <option value={tag.tag}>{tag.tag}</option>
       {/each}
     </select>
   </div>
 
   <!-- Images Grid -->
-  <ImageGrid images={filteredImages} {loading} />
+  <ImageGrid images={filteredImages} {loading} {tagsMap} />
 </div>

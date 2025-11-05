@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
   import { CloudUpload } from 'lucide-svelte';
   import { createImage, uploadImageFile, listAlbums } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -22,6 +23,12 @@
   let errors = $state<{ [key: string]: string }>({});
 
   onMount(async () => {
+    // Set album from URL parameter if provided
+    const albumParam = $page.url.searchParams.get('album');
+    if (albumParam) {
+      album = albumParam;
+    }
+
     try {
       const response = await listAlbums();
       albums = response.data.map(a => a.album);

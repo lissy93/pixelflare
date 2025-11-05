@@ -1,16 +1,27 @@
 <script lang="ts">
   import { CloudUpload, Image as ImageIcon, Folder } from 'lucide-svelte';
   import ImageCard from '$lib/components/images/ImageCard.svelte';
-  import type { ImageResource } from '$shared/types';
+  import type { ImageResource, TagResource } from '$shared/types';
 
   // Get data from load function
   let { data } = $props();
 
   let images = $state<ImageResource[]>(data.images);
+  let tags = $state<TagResource[]>(data.tags);
 
-  // Sync images when data changes
+  // Create a performant tags map for O(1) color lookups
+  let tagsMap = $derived.by(() => {
+    const map = new Map<string, TagResource>();
+    for (const tag of tags) {
+      map.set(tag.tag, tag);
+    }
+    return map;
+  });
+
+  // Sync data when it changes
   $effect(() => {
     images = data.images;
+    tags = data.tags;
 });
 </script>
 
@@ -86,8 +97,8 @@
       </div>
     {:else}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {#each images as image}
-          <ImageCard {image} />
+        {#each images as image (image.id)}
+          <ImageCard {image} {tagsMap} />
         {/each}
       </div>
     {/if}
