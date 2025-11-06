@@ -4,16 +4,16 @@
 
 > Deploy your own Imgur alternative on Cloudflare!
 
-- Quick, easy and free to deploy
-- Web UI and (optional) API access
-- Image can be organised into albums and tags
-- AI-powered search and clarification
-- Built-in image transformations (on-the-fly resizing, cropping, etc)
-- Direct CDN URLs for embedding anywhere
-- Highly performant (served on edge), and cost effective (or free)
-- Automated backups and off-site imports, exports and syncing
-- Images never expire, get compressed or deleted unless you say so
-- Multi-user support, fully internationalized, dark/light themes, mobile-first
+- 🚀 Quick, easy and free to deploy
+- 🌐 Web UI and (optional) API access
+- 🗂️ Image can be categorized and organised into albums and tags
+- 🧠 AI-powered search and clarification
+- 🎨 Built-in image transformations (on-the-fly resizing, cropping, etc)
+- 🔗 Direct CDN URLs for embedding anywhere
+- ⚡ Highly performant (served on edge), and cost effective (or free)
+- 💾 Automated backups and off-site imports, exports and syncing
+- ♾️ Images never expire, get compressed or deleted unless you say so
+- ✨ Multi-user support, fully internationalized, dark/light themes, mobile-first
 
 ---
 

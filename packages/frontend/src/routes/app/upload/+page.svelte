@@ -10,7 +10,7 @@
   import toast from '$lib/components/ui/Toast';
   import Select from '$lib/components/form/Select.svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
-  import ImageEditorModal from '$lib/components/upload/ImageEditorModal.svelte';
+  import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
   import FileUploadCard from '$lib/components/upload/FileUploadCard.svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { Loader2, Upload } from 'lucide-svelte';
@@ -52,7 +52,7 @@
   let bulkTags = $state<string[]>([]);
   let showMetadataEditor = $state(false);
   let editorOpen = $state(false);
-  let editingFile = $state<{id: string, url: string, name: string} | null>(null);
+  let editingFile = $state<{id: string, file: File, name: string} | null>(null);
 
   onMount(async () => {
     // Set album from URL parameter if provided
@@ -149,13 +149,19 @@
   }
 
   function editImage(fileId: string) {
-    const file = uploadStore.files.find(f => f.id === fileId);
-    if (!file || !file.preview) {
-      toast.error('Image preview not available');
+    if (!uppy) return;
+
+    const uppyFile = uppy.getFile(fileId);
+    if (!uppyFile || !uppyFile.data) {
+      toast.error('File not found');
       return;
     }
 
-    editingFile = { id: fileId, url: file.preview, name: file.name };
+    editingFile = {
+      id: fileId,
+      file: uppyFile.data as File,
+      name: uppyFile.name
+    };
     editorOpen = true;
   }
 
@@ -461,7 +467,7 @@
 {#if editingFile}
   <ImageEditorModal
     bind:open={editorOpen}
-    imageUrl={editingFile.url}
+    imageFile={editingFile.file}
     imageName={editingFile.name}
     onSave={handleImageSave}
     onClose={() => {
