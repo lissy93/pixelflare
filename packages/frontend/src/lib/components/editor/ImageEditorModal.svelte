@@ -1,35 +1,25 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { decode, encode, type Image } from 'image-js';
-  import {
-    RotateCw,
-    RotateCwSquare,
-    RotateCcwSquare,
-    FlipHorizontal2,
-    FlipVertical2,
-    Maximize2,
-    Expand,
-    Shrink,
-    Crop,
-    Sparkles,
-    FileDown,
-    Undo,
-    Redo,
-    X,
-    Check,
-    Image as ImageIcon,
-    ScanLine,
-    Contrast,
-    Scan,
-    SlidersHorizontal,
-    Layers,
-    Square,
-    RectangleHorizontal,
-    RectangleVertical
-  } from 'lucide-svelte';
-  import { tooltip } from '$lib/actions/tooltip';
+  import { decode, Image } from 'image-js';
   import toast from '$lib/components/ui/Toast';
+
+  // Import types and utilities
+  import type { Tool, FilterType, PixelAlgorithm, OutputFormat } from './imageEditorTypes';
+  import { createDataUrl, detectImageFormat, validateCropBounds, formatAspectRatio } from './imageEditorUtils';
+
+  // Import operations modules
+  import { rotateImage, flipImage, resizeImage, resizeByPercentage as resizeByPercentageOp, resizeToSquare as resizeToSquareOp, applyQuickFilter as applyQuickFilterOp, cropImage } from './imageProcessing';
+  import { applyParametricFilter, applyAdjustments } from './filterOperations';
+  import { initializeCropDimensions, adjustCropForAspectRatio, handleCropResize } from './cropOperations';
+  import { exportImageAsBlob } from './exportOperations';
+  import { useImageHistory } from './useImageHistory.svelte';
+
+  // Import components
+  import EditorToolbar from './EditorToolbar.svelte';
+  import EditorSidebar from './EditorSidebar.svelte';
+  import QuickActionsPanel from './QuickActionsPanel.svelte';
+  import CropOverlay from './CropOverlay.svelte';
 
   interface Props {
     open: boolean;
@@ -41,25 +31,12 @@
 
   let { open = $bindable(), imageFile, imageName, onSave, onClose }: Props = $props();
 
-  type Tool = 'rotate' | 'resize' | 'crop' | 'filters' | 'compress' | 'adjustments' | null;
-
-  interface ImageState {
-    image: Image | null;
-    dataUrl: string;
-  }
-
-  interface HistoryEntry {
-    image: Image;
-    dataUrl: string;
-  }
+  // Initialize history management
+  const imageHistory = useImageHistory();
 
   // State
   let activeTool = $state<Tool>(null);
-  let currentState = $state<ImageState>({ image: null, dataUrl: '' });
-  let history = $state<HistoryEntry[]>([]);
-  let historyIndex = $state(-1);
   let loading = $state(true);
-  let canvas = $state<HTMLCanvasElement>();
 
   // Tool-specific state
   let resizeWidth = $state(0);
@@ -67,12 +44,12 @@
   let maintainAspect = $state(true);
   let originalAspectRatio = $state(1);
   let quality = $state(0.9);
-  let filterType = $state<'blur' | 'pixelate' | 'denoise'>('blur');
+  let filterType = $state<FilterType>('blur');
   let blurSigma = $state(3);
   let pixelSize = $state(10);
-  let pixelAlgorithm = $state<'center' | 'mean' | 'median'>('mean');
+  let pixelAlgorithm = $state<PixelAlgorithm>('mean');
   let denoiseRadius = $state(3);
-  let outputFormat = $state<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
+  let outputFormat = $state<OutputFormat>('image/jpeg');
   let originalFormat = $state<string>('image/jpeg');
 
   // Filter preview state
@@ -120,23 +97,16 @@
 
       // Detect original format
       const fileType = imageFile.type || 'image/jpeg';
-      if (fileType === 'image/png' || fileType === 'image/jpeg' || fileType === 'image/webp') {
-        originalFormat = fileType;
-        outputFormat = fileType as 'image/jpeg' | 'image/png' | 'image/webp';
-      }
+      originalFormat = fileType;
+      outputFormat = detectImageFormat(fileType);
 
-      currentState = { image: img, dataUrl };
+      imageHistory.setCurrentState({ image: img, dataUrl });
       resizeWidth = img.width;
       resizeHeight = img.height;
       originalAspectRatio = img.width / img.height;
 
-      addToHistory(img, dataUrl);
+      imageHistory.addToHistory(img, dataUrl);
       loading = false;
-
-      // Cleanup
-      return () => {
-        window.removeEventListener('popstate', handlePopState);
-      };
     } catch (error) {
       console.error('Failed to load image:', error);
       toast.error('Failed to load image');
@@ -144,153 +114,65 @@
     }
   });
 
-  async function createDataUrl(img: Image): Promise<string> {
-    const encoded = encode(img, { format: 'png' });
-    const blob = new Blob([encoded], { type: 'image/png' });
-    return URL.createObjectURL(blob);
-  }
-
-  function addToHistory(img: Image, dataUrl: string) {
-    // Remove any future history if we're not at the end
-    if (historyIndex < history.length - 1) {
-      history = history.slice(0, historyIndex + 1);
-    }
-
-    history.push({ image: img.clone(), dataUrl });
-    historyIndex = history.length - 1;
-
-    // Limit history to 20 entries
-    if (history.length > 20) {
-      history.shift();
-      historyIndex--;
-    }
-  }
-
-  async function updateImage(newImage: Image) {
-    const dataUrl = await createDataUrl(newImage);
-    currentState = { image: newImage, dataUrl };
-    addToHistory(newImage, dataUrl);
-  }
-
-  function undo() {
-    if (historyIndex > 0) {
-      historyIndex--;
-      const entry = history[historyIndex];
-      currentState = { image: entry.image.clone(), dataUrl: entry.dataUrl };
-    }
-  }
-
-  function redo() {
-    if (historyIndex < history.length - 1) {
-      historyIndex++;
-      const entry = history[historyIndex];
-      currentState = { image: entry.image.clone(), dataUrl: entry.dataUrl };
-    }
-  }
-
+  // Wrapper functions for quick actions
   async function rotateQuick(degrees: number) {
-    if (!currentState.image) return;
-    const rotated = currentState.image.rotate(degrees);
-    await updateImage(rotated);
+    if (!imageHistory.currentState.image) return;
+    const rotated = rotateImage(imageHistory.currentState.image, degrees);
+    await imageHistory.updateImage(rotated);
     resizeWidth = rotated.width;
     resizeHeight = rotated.height;
     toast.success(`Rotated ${degrees > 0 ? '+' : ''}${degrees}°`);
   }
 
   async function flipQuick(axis: 'horizontal' | 'vertical') {
-    if (!currentState.image) return;
-    const flipped = currentState.image.flip({ axis });
-    await updateImage(flipped);
+    if (!imageHistory.currentState.image) return;
+    const flipped = flipImage(imageHistory.currentState.image, axis);
+    await imageHistory.updateImage(flipped);
     toast.success(`Flipped ${axis}`);
   }
 
   async function applyQuickFilter(type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold') {
-    if (!currentState.image) return;
+    if (!imageHistory.currentState.image) return;
 
-    let filtered: Image;
+    const filtered = applyQuickFilterOp(imageHistory.currentState.image, type);
+
     let message: string;
-
     switch (type) {
-      case 'grayscale':
-        filtered = currentState.image.grey();
-        message = 'Applied grayscale';
-        break;
-      case 'invert':
-        filtered = currentState.image.invert();
-        message = 'Inverted colors';
-        break;
-      case 'contrast':
-        filtered = currentState.image.increaseContrast({ uniform: true });
-        message = 'Enhanced contrast';
-        break;
-      case 'edges':
-        // Edge detection returns a Mask, so we need to convert it back to an image
-        const mask = currentState.image.cannyEdgeDetector();
-        // Convert mask to grayscale image
-        filtered = Image.createFrom(mask, { colorModel: 'GREY' });
-        // Copy mask data to image
-        for (let i = 0; i < mask.size; i++) {
-          const value = mask.getBit(i) ? 255 : 0;
-          filtered.setValueByIndex(i, 0, value);
-        }
-        message = 'Detected edges';
-        break;
-      case 'threshold':
-        // Threshold creates pure black & white (binary)
-        // First convert to greyscale if not already
-        const greyImg = currentState.image.colorModel === 'GREY' ? currentState.image : currentState.image.grey();
-        const thresholdMask = greyImg.threshold({ algorithm: 'otsu' });
-        // Convert mask to grayscale image
-        filtered = Image.createFrom(thresholdMask, { colorModel: 'GREY' });
-        for (let i = 0; i < thresholdMask.size; i++) {
-          const value = thresholdMask.getBit(i) ? 255 : 0;
-          filtered.setValueByIndex(i, 0, value);
-        }
-        message = 'Applied threshold';
-        break;
+      case 'grayscale': message = 'Applied grayscale'; break;
+      case 'invert': message = 'Inverted colors'; break;
+      case 'contrast': message = 'Enhanced contrast'; break;
+      case 'edges': message = 'Detected edges'; break;
+      case 'threshold': message = 'Applied threshold'; break;
     }
 
-    await updateImage(filtered);
+    await imageHistory.updateImage(filtered);
     toast.success(message);
   }
 
   async function applyResize() {
-    if (!currentState.image || resizeWidth <= 0 || resizeHeight <= 0) {
+    if (!imageHistory.currentState.image || resizeWidth <= 0 || resizeHeight <= 0) {
       toast.error('Invalid dimensions');
       return;
     }
 
-    const resized = currentState.image.resize({
-      width: Math.round(resizeWidth),
-      height: Math.round(resizeHeight)
-    });
-    await updateImage(resized);
+    const resized = resizeImage(imageHistory.currentState.image, resizeWidth, resizeHeight);
+    await imageHistory.updateImage(resized);
     toast.success('Resized image');
   }
 
   async function resizeByPercentage(percentage: number) {
-    if (!currentState.image) return;
-    const newWidth = Math.round(currentState.image.width * (percentage / 100));
-    const newHeight = Math.round(currentState.image.height * (percentage / 100));
-
-    const resized = currentState.image.resize({
-      width: newWidth,
-      height: newHeight
-    });
-    await updateImage(resized);
-    resizeWidth = newWidth;
-    resizeHeight = newHeight;
+    if (!imageHistory.currentState.image) return;
+    const resized = resizeByPercentageOp(imageHistory.currentState.image, percentage);
+    await imageHistory.updateImage(resized);
+    resizeWidth = resized.width;
+    resizeHeight = resized.height;
     toast.success(`Resized to ${percentage}%`);
   }
 
   async function resizeToSquare(size: number) {
-    if (!currentState.image) return;
-
-    const resized = currentState.image.resize({
-      width: size,
-      height: size
-    });
-    await updateImage(resized);
+    if (!imageHistory.currentState.image) return;
+    const resized = resizeToSquareOp(imageHistory.currentState.image, size);
+    await imageHistory.updateImage(resized);
     resizeWidth = size;
     resizeHeight = size;
     toast.success(`Resized to ${size}×${size}px`);
@@ -298,57 +180,37 @@
 
   async function updateFilterPreview() {
     // Save base image on first preview
-    if (!filterBaseImage && currentState.image) {
-      filterBaseImage = currentState.image.clone();
+    if (!filterBaseImage && imageHistory.currentState.image) {
+      filterBaseImage = imageHistory.currentState.image.clone();
     }
 
     if (!filterBaseImage) return;
 
-    let filtered: Image;
-
-    switch (filterType) {
-      case 'blur':
-        filtered = filterBaseImage.gaussianBlur({ sigma: blurSigma });
-        break;
-      case 'pixelate':
-        filtered = filterBaseImage.pixelate({
-          cellSize: pixelSize,
-          algorithm: pixelAlgorithm
-        });
-        break;
-      case 'denoise':
-        filtered = filterBaseImage.medianFilter({
-          cellSize: denoiseRadius,
-          borderType: 'reflect101'
-        });
-        break;
-    }
+    const filtered = applyParametricFilter(filterBaseImage, filterType, {
+      blurSigma,
+      pixelSize,
+      pixelAlgorithm,
+      denoiseRadius
+    });
 
     // Update preview only (don't touch history)
     const dataUrl = await createDataUrl(filtered);
-    currentState = { image: filtered, dataUrl };
+    imageHistory.setCurrentState({ image: filtered, dataUrl });
   }
 
-  async function applyParametricFilter() {
-    if (!filterBaseImage || !currentState.image) return;
+  async function applyFilter() {
+    if (!filterBaseImage || !imageHistory.currentState.image) return;
 
     let message: string;
-
     switch (filterType) {
-      case 'blur':
-        message = `Applied blur (σ=${blurSigma})`;
-        break;
-      case 'pixelate':
-        message = `Pixelated (${pixelSize}px)`;
-        break;
-      case 'denoise':
-        message = `Denoised (radius=${denoiseRadius})`;
-        break;
+      case 'blur': message = `Applied blur (σ=${blurSigma})`; break;
+      case 'pixelate': message = `Pixelated (${pixelSize}px)`; break;
+      case 'denoise': message = `Denoised (radius=${denoiseRadius})`; break;
     }
 
     // Commit current preview to history
-    const dataUrl = await createDataUrl(currentState.image);
-    addToHistory(currentState.image, dataUrl);
+    const dataUrl = await createDataUrl(imageHistory.currentState.image);
+    imageHistory.addToHistory(imageHistory.currentState.image, dataUrl);
     toast.success(message);
 
     // Clear base image so next adjustment starts fresh
@@ -359,7 +221,7 @@
     if (filterBaseImage) {
       // Revert to base image
       createDataUrl(filterBaseImage).then(dataUrl => {
-        currentState = { image: filterBaseImage!, dataUrl };
+        imageHistory.setCurrentState({ image: filterBaseImage!, dataUrl });
         filterBaseImage = null;
       });
     }
@@ -367,73 +229,34 @@
 
   async function updateAdjustmentsPreview() {
     // Save base image on first preview
-    if (!adjustmentsBaseImage && currentState.image) {
-      adjustmentsBaseImage = currentState.image.clone();
+    if (!adjustmentsBaseImage && imageHistory.currentState.image) {
+      adjustmentsBaseImage = imageHistory.currentState.image.clone();
     }
 
     if (!adjustmentsBaseImage) return;
 
-    let adjusted: Image = adjustmentsBaseImage;
-
-    // Apply brightness
-    if (brightness !== 0) {
-      const brightnessValue = brightness * 2.55; // Convert -100/100 to -255/255
-      adjusted = adjusted.level({
-        outputMin: Math.max(0, brightnessValue),
-        outputMax: Math.min(adjusted.maxValue, adjusted.maxValue + brightnessValue)
-      });
-    }
-
-    // Apply contrast
-    if (contrastAmount !== 0) {
-      // Map -50 to 50 into input range compression/expansion
-      const factor = 1 + (contrastAmount / 100);
-      const mid = adjusted.maxValue / 2;
-      const inputMin = mid - (mid * factor);
-      const inputMax = mid + (mid * factor);
-      adjusted = adjusted.level({
-        inputMin: Math.max(0, inputMin),
-        inputMax: Math.min(adjusted.maxValue, inputMax)
-      });
-    }
-
-    // Apply gamma
-    if (gamma !== 1) {
-      adjusted = adjusted.level({ gamma });
-    }
-
-    // Apply sharpen
-    if (sharpenAmount > 0) {
-      // Sharpen kernel scaled by amount
-      const center = 1 + (sharpenAmount * 0.8);
-      const edge = -sharpenAmount * 0.2;
-      const kernel = [
-        [0, edge, 0],
-        [edge, center, edge],
-        [0, edge, 0]
-      ];
-      adjusted = adjusted.directConvolution(kernel, { normalize: false });
-    }
-
-    // Apply blur
-    if (blurAmount > 0) {
-      adjusted = adjusted.gaussianBlur({ sigma: blurAmount });
-    }
+    const adjusted = applyAdjustments(adjustmentsBaseImage, {
+      brightness,
+      contrastAmount,
+      gamma,
+      sharpenAmount,
+      blurAmount
+    });
 
     // Update preview only (don't touch history)
     const dataUrl = await createDataUrl(adjusted);
-    currentState = { image: adjusted, dataUrl };
+    imageHistory.setCurrentState({ image: adjusted, dataUrl });
   }
 
-  async function applyAdjustments() {
-    if (!adjustmentsBaseImage || !currentState.image) return;
+  async function applyAdjustmentsAndCommit() {
+    if (!adjustmentsBaseImage || !imageHistory.currentState.image) return;
 
     // Commit current preview to history
-    const dataUrl = await createDataUrl(currentState.image);
-    addToHistory(currentState.image, dataUrl);
+    const dataUrl = await createDataUrl(imageHistory.currentState.image);
+    imageHistory.addToHistory(imageHistory.currentState.image, dataUrl);
     toast.success('Applied adjustments');
 
-    // Clear base image and reset sliders
+    // Clear base image
     adjustmentsBaseImage = null;
   }
 
@@ -441,7 +264,7 @@
     if (adjustmentsBaseImage) {
       // Revert to base image
       createDataUrl(adjustmentsBaseImage).then(dataUrl => {
-        currentState = { image: adjustmentsBaseImage!, dataUrl };
+        imageHistory.setCurrentState({ image: adjustmentsBaseImage!, dataUrl });
         adjustmentsBaseImage = null;
         resetAdjustments();
       });
@@ -460,34 +283,37 @@
   }
 
   function initializeCrop() {
-    if (!currentState.image) return;
+    if (!imageHistory.currentState.image) return;
 
-    // Initialize crop to center 70% of image with better positioning
-    const img = currentState.image;
-    cropWidth = Math.round(img.width * 0.7);
-    cropHeight = Math.round(img.height * 0.7);
-    cropX = Math.round((img.width - cropWidth) / 2);
-    cropY = Math.round((img.height - cropHeight) / 2);
+    const dims = initializeCropDimensions(imageHistory.currentState.image);
+    cropX = dims.x;
+    cropY = dims.y;
+    cropWidth = dims.width;
+    cropHeight = dims.height;
   }
 
   function setCropAspectRatio(ratio: number | null) {
     cropAspectRatio = ratio;
-    if (ratio && currentState.image) {
-      // Adjust height to match ratio
-      cropHeight = Math.round(cropWidth / ratio);
-      // Ensure it fits within image bounds
-      if (cropY + cropHeight > currentState.image.height) {
-        cropHeight = currentState.image.height - cropY;
-        cropWidth = Math.round(cropHeight * ratio);
-      }
+    if (ratio && imageHistory.currentState.image) {
+      const adjusted = adjustCropForAspectRatio(
+        cropX,
+        cropY,
+        cropWidth,
+        cropHeight,
+        ratio,
+        imageHistory.currentState.image.width,
+        imageHistory.currentState.image.height
+      );
+      cropWidth = adjusted.width;
+      cropHeight = adjusted.height;
     }
   }
 
   async function applyCrop() {
-    if (!currentState.image) return;
+    if (!imageHistory.currentState.image) return;
 
     // Validate crop bounds
-    const img = currentState.image;
+    const img = imageHistory.currentState.image;
 
     // Ensure values are numbers, not strings
     const cropXNum = Number(cropX) || 0;
@@ -495,10 +321,14 @@
     const cropWidthNum = Number(cropWidth) || 1;
     const cropHeightNum = Number(cropHeight) || 1;
 
-    const x = Math.max(0, Math.min(cropXNum, img.width - 1));
-    const y = Math.max(0, Math.min(cropYNum, img.height - 1));
-    const w = Math.max(1, Math.min(cropWidthNum, img.width - x));
-    const h = Math.max(1, Math.min(cropHeightNum, img.height - y));
+    const { x, y, width: w, height: h } = validateCropBounds(
+      cropXNum,
+      cropYNum,
+      cropWidthNum,
+      cropHeightNum,
+      img.width,
+      img.height
+    );
 
     console.log('Crop params:', { cropX: cropXNum, cropY: cropYNum, cropWidth: cropWidthNum, cropHeight: cropHeightNum });
     console.log('Validated crop params:', { x, y, width: w, height: h });
@@ -510,13 +340,8 @@
 
     try {
       loading = true;
-      // image-js uses origin: { row, column } instead of { x, y }
-      const cropped = img.crop({
-        origin: { row: y, column: x },
-        width: w,
-        height: h
-      });
-      await updateImage(cropped);
+      const cropped = cropImage(img, x, y, w, h);
+      await imageHistory.updateImage(cropped);
 
       // Update resize dimensions
       resizeWidth = cropped.width;
@@ -527,10 +352,8 @@
 
       toast.success(`Image cropped to ${w}×${h} at (${x},${y})`);
     } catch (err) {
-      handleError(err, {
-        operation: 'Crop image',
-        component: 'ImageEditorModal'
-      });
+      console.error('Failed to crop image:', err);
+      toast.error('Failed to crop image');
     } finally {
       loading = false;
     }
@@ -538,7 +361,7 @@
 
   // Mouse event handlers for draggable crop overlay
   function handleCropMouseDown(e: MouseEvent, handle: string) {
-    if (!currentState.image || !imagePreviewRef) return;
+    if (!imageHistory.currentState.image || !imagePreviewRef) return;
     e.preventDefault();
 
     isDragging = true;
@@ -546,71 +369,32 @@
     dragStartY = e.clientY;
 
     const imgRect = imagePreviewRef.getBoundingClientRect();
-    const scaleX = currentState.image.width / imgRect.width;
-    const scaleY = currentState.image.height / imgRect.height;
+    const scaleX = imageHistory.currentState.image.width / imgRect.width;
+    const scaleY = imageHistory.currentState.image.height / imgRect.height;
 
-    const initialCropX = cropX;
-    const initialCropY = cropY;
-    const initialCropWidth = cropWidth;
-    const initialCropHeight = cropHeight;
+    const initial = { x: cropX, y: cropY, width: cropWidth, height: cropHeight };
 
     function handleMouseMove(moveEvent: MouseEvent) {
-      if (!isDragging || !currentState.image) return;
+      if (!isDragging || !imageHistory.currentState.image) return;
 
       const deltaX = Math.round((moveEvent.clientX - dragStartX) * scaleX);
       const deltaY = Math.round((moveEvent.clientY - dragStartY) * scaleY);
 
-      if (handle === 'move') {
-        // Move the entire crop area
-        cropX = Math.max(0, Math.min(initialCropX + deltaX, currentState.image.width - cropWidth));
-        cropY = Math.max(0, Math.min(initialCropY + deltaY, currentState.image.height - cropHeight));
-      } else {
-        // Resize based on handle direction
-        if (handle.includes('e')) {
-          const newWidth = Math.max(10, initialCropWidth + deltaX);
-          if (cropAspectRatio) {
-            cropWidth = Math.min(newWidth, currentState.image.width - cropX);
-            cropHeight = Math.round(cropWidth / cropAspectRatio);
-          } else {
-            cropWidth = Math.min(newWidth, currentState.image.width - cropX);
-          }
-        }
-        if (handle.includes('w')) {
-          const newWidth = Math.max(10, initialCropWidth - deltaX);
-          const newX = initialCropX + deltaX;
-          if (newX >= 0 && newWidth >= 10) {
-            cropX = newX;
-            if (cropAspectRatio) {
-              cropWidth = newWidth;
-              cropHeight = Math.round(cropWidth / cropAspectRatio);
-            } else {
-              cropWidth = newWidth;
-            }
-          }
-        }
-        if (handle.includes('s')) {
-          const newHeight = Math.max(10, initialCropHeight + deltaY);
-          if (cropAspectRatio) {
-            cropHeight = Math.min(newHeight, currentState.image.height - cropY);
-            cropWidth = Math.round(cropHeight * cropAspectRatio);
-          } else {
-            cropHeight = Math.min(newHeight, currentState.image.height - cropY);
-          }
-        }
-        if (handle.includes('n')) {
-          const newHeight = Math.max(10, initialCropHeight - deltaY);
-          const newY = initialCropY + deltaY;
-          if (newY >= 0 && newHeight >= 10) {
-            cropY = newY;
-            if (cropAspectRatio) {
-              cropHeight = newHeight;
-              cropWidth = Math.round(cropHeight * cropAspectRatio);
-            } else {
-              cropHeight = newHeight;
-            }
-          }
-        }
-      }
+      const result = handleCropResize(
+        handle,
+        deltaX,
+        deltaY,
+        initial,
+        { x: cropX, y: cropY, width: cropWidth, height: cropHeight },
+        cropAspectRatio,
+        imageHistory.currentState.image.width,
+        imageHistory.currentState.image.height
+      );
+
+      cropX = result.x;
+      cropY = result.y;
+      cropWidth = result.width;
+      cropHeight = result.height;
     }
 
     function handleMouseUp() {
@@ -642,51 +426,11 @@
   }
 
   async function handleSave() {
-    if (!currentState.image) return;
+    if (!imageHistory.currentState.image) return;
 
     try {
       loading = true;
-
-      // Create a canvas to convert the image with format and quality control
-      const canvas = document.createElement('canvas');
-      canvas.width = currentState.image.width;
-      canvas.height = currentState.image.height;
-      const ctx = canvas.getContext('2d');
-
-      if (!ctx) {
-        throw new Error('Failed to get canvas context');
-      }
-
-      // Convert image-js image to RGBA if needed (ImageData requires RGBA)
-      let rgbaImage = currentState.image;
-      if (currentState.image.colorModel !== 'RGBA') {
-        rgbaImage = currentState.image.convertColor('RGBA');
-      }
-
-      // Get image data and draw to canvas
-      const imageData = new ImageData(
-        new Uint8ClampedArray(rgbaImage.data),
-        rgbaImage.width,
-        rgbaImage.height
-      );
-      ctx.putImageData(imageData, 0, 0);
-
-      // Convert canvas to blob with selected format and quality
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              resolve(blob);
-            } else {
-              reject(new Error('Failed to create blob'));
-            }
-          },
-          outputFormat,
-          // Quality only applies to JPEG and WebP, ignored for PNG
-          outputFormat === 'image/png' ? undefined : quality
-        );
-      });
-
+      const blob = await exportImageAsBlob(imageHistory.currentState.image, outputFormat, quality);
       onSave(blob);
       toast.success('Image saved');
       handleClose();
@@ -700,7 +444,7 @@
 
   function handleClose() {
     // Clean up data URLs
-    history.forEach(entry => URL.revokeObjectURL(entry.dataUrl));
+    imageHistory.getHistory().forEach(entry => URL.revokeObjectURL(entry.dataUrl));
 
     // If we pushed a state for back button, go back to remove it
     if (window.history.state?.modal === 'image-editor') {
@@ -716,308 +460,48 @@
   <dialog class="modal modal-open">
     <div class="modal-box max-w-full sm:max-w-5xl w-full h-screen sm:h-[90vh] p-0 flex flex-col rounded-none sm:rounded-lg m-0">
       <!-- Top Bar -->
-      <div class="flex items-center justify-between px-4 py-3 border-b border-base-300">
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="btn btn-sm gap-2"
-            onclick={undo}
-            disabled={historyIndex <= 0 || loading}
-            use:tooltip={{ text: historyIndex <= 0 ? 'No changes to undo' : 'Undo', position: 'bottom' }}
-          >
-            <Undo class="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm gap-2"
-            onclick={redo}
-            disabled={historyIndex >= history.length - 1 || loading}
-            use:tooltip={{ text: historyIndex >= history.length - 1 ? 'No changes to redo' : 'Redo', position: 'bottom' }}
-          >
-            <Redo class="w-4 h-4" />
-          </button>
-        </div>
-
-        <h3 class="font-semibold truncate flex-1 text-center px-4">{imageName}</h3>
-
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="btn btn-sm gap-2"
-            onclick={handleClose}
-            disabled={loading}
-          >
-            <X class="w-4 h-4" />
-            Cancel
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-primary gap-2"
-            onclick={handleSave}
-            disabled={loading || !currentState.image}
-          >
-            <Check class="w-4 h-4" />
-            Save
-          </button>
-        </div>
-      </div>
+      <EditorToolbar
+        {imageName}
+        historyIndex={imageHistory.historyIndex}
+        historyLength={imageHistory.history.length}
+        {loading}
+        canSave={!!imageHistory.currentState.image}
+        onUndo={() => imageHistory.undo()}
+        onRedo={() => imageHistory.redo()}
+        onSave={handleSave}
+        onClose={handleClose}
+      />
 
       <div class="flex flex-1 overflow-hidden">
         <!-- Left Sidebar - Tools -->
-        <div class="w-16 bg-base-300 border-r border-base-300 flex flex-col gap-2 p-2 items-center">
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'rotate' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => activeTool = activeTool === 'rotate' ? null : 'rotate'}
-            disabled={loading}
-            use:tooltip={{ text: 'Rotate and Flip', position: 'right' }}
-          >
-            <RotateCw class="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'resize' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => activeTool = activeTool === 'resize' ? null : 'resize'}
-            disabled={loading}
-            use:tooltip={{ text: 'Resize', position: 'right' }}
-          >
-            <Maximize2 class="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'crop' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => {
-              if (activeTool === 'crop') {
-                activeTool = null;
-              } else {
-                activeTool = 'crop';
-                initializeCrop();
-              }
-            }}
-            disabled={loading}
-            use:tooltip={{ text: 'Crop', position: 'right' }}
-          >
-            <Crop class="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'filters' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => activeTool = activeTool === 'filters' ? null : 'filters'}
-            disabled={loading}
-            use:tooltip={{ text: 'Filters', position: 'right' }}
-          >
-            <Sparkles class="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'compress' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => activeTool = activeTool === 'compress' ? null : 'compress'}
-            disabled={loading}
-            use:tooltip={{ text: 'Compression', position: 'right' }}
-          >
-            <FileDown class="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm btn-square {activeTool === 'adjustments' ? 'btn-primary' : 'btn-ghost'}"
-            onclick={() => activeTool = activeTool === 'adjustments' ? null : 'adjustments'}
-            disabled={loading}
-            use:tooltip={{ text: 'Adjustments', position: 'right' }}
-          >
-            <SlidersHorizontal class="w-4 h-4" />
-          </button>
-        </div>
+        <EditorSidebar
+          {activeTool}
+          {loading}
+          onToolSelect={(tool) => {
+            if (tool === 'crop' && activeTool !== 'crop') {
+              activeTool = tool;
+              initializeCrop();
+            } else {
+              activeTool = activeTool === tool ? null : tool;
+            }
+          }}
+        />
 
         <!-- Sub-Sidebar for Quick Presets -->
-        {#if activeTool === 'rotate' && !loading}
-          <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => rotateQuick(-90)}
-              use:tooltip={{ text: 'Rotate 90° CCW', position: 'right' }}
-            >
-              <RotateCcwSquare class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => rotateQuick(90)}
-              use:tooltip={{ text: 'Rotate 90° CW', position: 'right' }}
-            >
-              <RotateCwSquare class="w-4 h-4" />
-            </button>
+        {#if !loading}
+          <QuickActionsPanel
+            {activeTool}
+            onRotate={rotateQuick}
+            onFlip={flipQuick}
+            onResizePercent={resizeByPercentage}
+            onResizeSquare={resizeToSquare}
+            onSetCropAspect={setCropAspectRatio}
+            onQuickFilter={(type) => applyQuickFilter(type as any)}
+          />
+        {/if}
 
-            <div class="divider my-1"></div>
-
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => flipQuick('horizontal')}
-              use:tooltip={{ text: 'Flip Horizontal', position: 'right' }}
-            >
-              <FlipHorizontal2 class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => flipQuick('vertical')}
-              use:tooltip={{ text: 'Flip Vertical', position: 'right' }}
-            >
-              <FlipVertical2 class="w-4 h-4" />
-            </button>
-          </div>
-        {:else if activeTool === 'resize' && !loading}
-          <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
-            <!-- Expand/Shrink Section -->
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => resizeByPercentage(110)}
-              use:tooltip={{ text: 'Expand +10%', position: 'right' }}
-            >
-              <Expand class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => resizeByPercentage(90)}
-              use:tooltip={{ text: 'Shrink -10%', position: 'right' }}
-            >
-              <Shrink class="w-4 h-4" />
-            </button>
-
-            <div class="divider my-1"></div>
-
-            <!-- Preset Sizes -->
-            <button
-              type="button"
-              class="btn btn-xs btn-ghost"
-              onclick={() => resizeToSquare(32)}
-              use:tooltip={{ text: '32×32px', position: 'right' }}
-            >
-              32
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-ghost"
-              onclick={() => resizeToSquare(64)}
-              use:tooltip={{ text: '64×64px', position: 'right' }}
-            >
-              64
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-ghost"
-              onclick={() => resizeToSquare(180)}
-              use:tooltip={{ text: '180×180px', position: 'right' }}
-            >
-              180
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-ghost"
-              onclick={() => resizeToSquare(512)}
-              use:tooltip={{ text: '512×512px', position: 'right' }}
-            >
-              512
-            </button>
-            <button
-              type="button"
-              class="btn btn-xs btn-ghost"
-              onclick={() => resizeToSquare(1024)}
-              use:tooltip={{ text: '1024×1024px', position: 'right' }}
-            >
-              1024
-            </button>
-          </div>
-        {:else if activeTool === 'crop' && !loading}
-          <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => setCropAspectRatio(null)}
-              use:tooltip={{ text: 'Free Crop', position: 'right' }}
-            >
-              <Crop class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => setCropAspectRatio(1)}
-              use:tooltip={{ text: 'Square (1:1)', position: 'right' }}
-            >
-              <Square class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => setCropAspectRatio(16/9)}
-              use:tooltip={{ text: '16:9', position: 'right' }}
-            >
-              <RectangleHorizontal class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => setCropAspectRatio(4/3)}
-              use:tooltip={{ text: '4:3', position: 'right' }}
-            >
-              <RectangleVertical class="w-4 h-4" />
-            </button>
-          </div>
-        {:else if activeTool === 'filters' && !loading}
-          <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => applyQuickFilter('grayscale')}
-              use:tooltip={{ text: 'Grayscale', position: 'right' }}
-            >
-              <ImageIcon class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => applyQuickFilter('invert')}
-              use:tooltip={{ text: 'Invert Colors', position: 'right' }}
-            >
-              <ScanLine class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => applyQuickFilter('contrast')}
-              use:tooltip={{ text: 'Auto Contrast', position: 'right' }}
-            >
-              <Contrast class="w-4 h-4" />
-            </button>
-
-            <div class="divider my-1"></div>
-
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => applyQuickFilter('edges')}
-              use:tooltip={{ text: 'Edge Detect', position: 'right' }}
-            >
-              <Scan class="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm btn-square btn-ghost"
-              onclick={() => applyQuickFilter('threshold')}
-              use:tooltip={{ text: 'Threshold (B&W)', position: 'right' }}
-            >
-              <Layers class="w-4 h-4" />
-            </button>
-          </div>
-        {:else if activeTool === 'adjustments' && !loading}
+        <!-- Adjustments Panel (kept inline) -->
+        {#if activeTool === 'adjustments' && !loading}
           <div class="w-80 bg-base-200 border-r border-base-300 p-4 space-y-4" transition:slide={{ axis: 'x', duration: 200 }}>
             <div class="flex items-center justify-between">
               <h3 class="font-semibold">Adjustments</h3>
@@ -1034,10 +518,11 @@
             <!-- Brightness -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium">Brightness</label>
+                <label for="brightness-slider" class="text-sm font-medium">Brightness</label>
                 <span class="text-xs font-mono">{brightness > 0 ? '+' : ''}{brightness}</span>
               </div>
               <input
+                id="brightness-slider"
                 type="range"
                 min="-100"
                 max="100"
@@ -1051,10 +536,11 @@
             <!-- Contrast -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium">Contrast</label>
+                <label for="contrast-slider" class="text-sm font-medium">Contrast</label>
                 <span class="text-xs font-mono">{contrastAmount > 0 ? '+' : ''}{contrastAmount}</span>
               </div>
               <input
+                id="contrast-slider"
                 type="range"
                 min="-50"
                 max="50"
@@ -1068,10 +554,11 @@
             <!-- Gamma -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium">Gamma</label>
+                <label for="gamma-slider" class="text-sm font-medium">Gamma</label>
                 <span class="text-xs font-mono">{gamma.toFixed(2)}</span>
               </div>
               <input
+                id="gamma-slider"
                 type="range"
                 min="0.1"
                 max="3"
@@ -1085,10 +572,11 @@
             <!-- Sharpen -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium">Sharpen</label>
+                <label for="sharpen-slider" class="text-sm font-medium">Sharpen</label>
                 <span class="text-xs font-mono">{sharpenAmount.toFixed(1)}</span>
               </div>
               <input
+                id="sharpen-slider"
                 type="range"
                 min="0"
                 max="5"
@@ -1102,10 +590,11 @@
             <!-- Blur -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-medium">Blur</label>
+                <label for="blur-slider" class="text-sm font-medium">Blur</label>
                 <span class="text-xs font-mono">{blurAmount.toFixed(1)}</span>
               </div>
               <input
+                id="blur-slider"
                 type="range"
                 min="0"
                 max="10"
@@ -1129,7 +618,7 @@
                 <button
                   type="button"
                   class="btn btn-sm btn-primary flex-1"
-                  onclick={applyAdjustments}
+                  onclick={applyAdjustmentsAndCommit}
                 >
                   Apply
                 </button>
@@ -1146,98 +635,27 @@
           <div class="flex-1 bg-base-100 flex items-center justify-center p-4 overflow-hidden h-full">
             {#if loading}
               <span class="loading loading-spinner loading-lg"></span>
-            {:else if currentState.dataUrl}
+            {:else if imageHistory.currentState.dataUrl}
               <div class="relative inline-block max-w-full h-full overflow-auto flex margin-auto {activeTool === 'crop' ? '' : 'content-center'}">
                 <img
                   bind:this={imagePreviewRef}
-                  src={currentState.dataUrl}
+                  src={imageHistory.currentState.dataUrl}
                   alt={imageName}
                   class="max-w-full max-h-full object-contain block"
                   style="image-rendering: crisp-edges;"
                 />
 
                 <!-- Crop Overlay -->
-                {#if activeTool === 'crop' && currentState.image && imagePreviewRef}
-                  {@const imgRect = imagePreviewRef.getBoundingClientRect()}
-                  {@const scaleX = imgRect.width / currentState.image.width}
-                  {@const scaleY = imgRect.height / currentState.image.height}
-                  {@const overlayX = cropX * scaleX}
-                  {@const overlayY = cropY * scaleY}
-                  {@const overlayWidth = cropWidth * scaleX}
-                  {@const overlayHeight = cropHeight * scaleY}
-
-                  <div
-                    class="absolute inset-0 pointer-events-none"
-                    style="width: {imgRect.width}px; height: {imgRect.height}px;"
-                  >
-                    <!-- Dark overlay outside crop area -->
-                    <svg class="absolute inset-0 w-full h-full">
-                      <defs>
-                        <mask id="crop-mask">
-                          <rect x="0" y="0" width="100%" height="100%" fill="white"/>
-                          <rect
-                            x={overlayX}
-                            y={overlayY}
-                            width={overlayWidth}
-                            height={overlayHeight}
-                            fill="black"
-                          />
-                        </mask>
-                      </defs>
-                      <rect
-                        x="0"
-                        y="0"
-                        width="100%"
-                        height="100%"
-                        fill="black"
-                        opacity="0.5"
-                        mask="url(#crop-mask)"
-                      />
-                    </svg>
-
-                    <!-- Crop rectangle with handles -->
-                    <div
-                      class="absolute border-2 border-primary cursor-move pointer-events-auto"
-                      style="left: {overlayX}px; top: {overlayY}px; width: {overlayWidth}px; height: {overlayHeight}px;"
-                      onmousedown={(e) => handleCropMouseDown(e, 'move')}
-                    >
-                      <!-- Corner handles -->
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-nw-resize -left-1.5 -top-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'nw'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-ne-resize -right-1.5 -top-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'ne'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-sw-resize -left-1.5 -bottom-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'sw'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-se-resize -right-1.5 -bottom-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'se'); }}
-                      ></div>
-
-                      <!-- Edge handles -->
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-n-resize left-1/2 -translate-x-1/2 -top-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'n'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-s-resize left-1/2 -translate-x-1/2 -bottom-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 's'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-w-resize top-1/2 -translate-y-1/2 -left-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'w'); }}
-                      ></div>
-                      <div
-                        class="absolute w-3 h-3 bg-primary rounded-full cursor-e-resize top-1/2 -translate-y-1/2 -right-1.5"
-                        onmousedown={(e) => { e.stopPropagation(); handleCropMouseDown(e, 'e'); }}
-                      ></div>
-                    </div>
-                  </div>
+                {#if activeTool === 'crop' && imageHistory.currentState.image && imagePreviewRef}
+                  <CropOverlay
+                    {cropX}
+                    {cropY}
+                    {cropWidth}
+                    {cropHeight}
+                    image={imageHistory.currentState.image}
+                    imageElement={imagePreviewRef}
+                    onMouseDown={handleCropMouseDown}
+                  />
                 {/if}
               </div>
             {/if}
@@ -1249,8 +667,9 @@
               {#if activeTool === 'resize'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
-                    <label class="text-sm">Width:</label>
+                    <label for="resize-width" class="text-sm">Width:</label>
                     <input
+                      id="resize-width"
                       type="number"
                       class="input input-sm input-bordered w-24"
                       value={resizeWidth}
@@ -1259,8 +678,9 @@
                     />
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="text-sm">Height:</label>
+                    <label for="resize-height" class="text-sm">Height:</label>
                     <input
+                      id="resize-height"
                       type="number"
                       class="input input-sm input-bordered w-24"
                       value={resizeHeight}
@@ -1288,33 +708,36 @@
               {:else if activeTool === 'crop'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium">X:</label>
+                    <label for="crop-x" class="text-sm font-medium">X:</label>
                     <input
+                      id="crop-x"
                       type="number"
                       min="0"
-                      max={currentState.image ? currentState.image.width - 1 : 0}
+                      max={imageHistory.currentState.image ? imageHistory.currentState.image.width - 1 : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropX}
                     />
                     <span class="text-xs opacity-70">px</span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium">Y:</label>
+                    <label for="crop-y" class="text-sm font-medium">Y:</label>
                     <input
+                      id="crop-y"
                       type="number"
                       min="0"
-                      max={currentState.image ? currentState.image.height - 1 : 0}
+                      max={imageHistory.currentState.image ? imageHistory.currentState.image.height - 1 : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropY}
                     />
                     <span class="text-xs opacity-70">px</span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium">Width:</label>
+                    <label for="crop-width" class="text-sm font-medium">Width:</label>
                     <input
+                      id="crop-width"
                       type="number"
                       min="1"
-                      max={currentState.image ? currentState.image.width : 0}
+                      max={imageHistory.currentState.image ? imageHistory.currentState.image.width : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropWidth}
                       oninput={() => {
@@ -1326,11 +749,12 @@
                     <span class="text-xs opacity-70">px</span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium">Height:</label>
+                    <label for="crop-height" class="text-sm font-medium">Height:</label>
                     <input
+                      id="crop-height"
                       type="number"
                       min="1"
-                      max={currentState.image ? currentState.image.height : 0}
+                      max={imageHistory.currentState.image ? imageHistory.currentState.image.height : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropHeight}
                       oninput={() => {
@@ -1343,7 +767,7 @@
                   </div>
                   {#if cropAspectRatio}
                     <span class="badge badge-sm">
-                      Locked {cropAspectRatio === 1 ? '1:1' : cropAspectRatio === 16/9 ? '16:9' : cropAspectRatio === 4/3 ? '4:3' : cropAspectRatio.toFixed(2)}
+                      Locked {formatAspectRatio(cropAspectRatio)}
                     </span>
                   {/if}
                   <button
@@ -1448,7 +872,7 @@
                     <button
                       type="button"
                       class="btn btn-sm btn-primary"
-                      onclick={applyParametricFilter}
+                      onclick={applyFilter}
                     >
                       Apply
                     </button>
