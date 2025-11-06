@@ -7,10 +7,12 @@
 - Quick, easy and free to deploy
 - Web UI and (optional) API access
 - Image can be organised into albums and tags
+- AI-powered search and clarification
 - Built-in image transformations (on-the-fly resizing, cropping, etc)
-- Images never expire (unless you manually delete them!)
-- Easy bulk export images to any other storage provider
+- Direct CDN URLs for embedding anywhere
 - Highly performant (served on edge), and cost effective (or free)
+- Automated backups and off-site imports, exports and syncing
+- Images never expire, get compressed or deleted unless you say so
 - Multi-user support, fully internationalized, dark/light themes, mobile-first
 
 ---
@@ -49,6 +51,18 @@ We're using SvelteKit, Hono, Drizzle and.... Cloudflare.
 - Protection -  Cloudflare Turnstile on bulk upload, Cloudflare WAF rules for rate-limiting
 - Deployment - Terraform for orchestration, with Wrangler for binding everything together
 - Source and CI/CD - GitHub Actions for deploys and migrations
+
+---
+
+## Usage
+
+> [!NOTE]
+> The hosted instance has some T&Cs. In summary:
+> - We disallow NSFW content
+> - We accept take-down requests
+> - We reserve the right to suspend abusive accounts (we'll warn first)
+
+If that bothers you, just deploy your own instance!
 
 ---
 
