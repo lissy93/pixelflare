@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "mcp__svelte__svelte-autofixer",
+      "Bash(npm run check:*)"
     ],
     "deny": [],
     "ask": []

@@ -1,0 +1,130 @@
+<script lang="ts">
+  import type { FileMetadata } from '$lib/stores/upload.svelte';
+  import TagInput from '$lib/components/form/TagInput.svelte';
+  import Textarea from '$lib/components/form/Textarea.svelte';
+  import Select from '$lib/components/form/Select.svelte';
+  import {
+    LICENSES,
+    VISIBILITY_OPTIONS,
+    EXPIRATION_OPTIONS,
+    NSFW_ALLOWED,
+    NSFW_LOCKED_MESSAGE,
+    LOCKED_VISIBILITY_MESSAGE,
+    LOCKED_EXPIRATION_MESSAGE
+  } from '@pixflare/config';
+
+  interface Props {
+    file: FileMetadata;
+    uploading: boolean;
+    compact?: boolean;
+  }
+
+  let { file = $bindable(), uploading, compact = false }: Props = $props();
+</script>
+
+<div class="space-y-3">
+  <!-- Tags -->
+  <TagInput
+    id={`tags-${file.id}`}
+    label="Tags"
+    bind:tags={file.tags}
+    disabled={uploading}
+  />
+
+  <!-- Alt Text -->
+  <Textarea
+    id={`alt-${file.id}`}
+    label="Alt Text"
+    bind:value={file.alt}
+    rows={compact ? 2 : 3}
+    disabled={uploading}
+    placeholder="Describe the image"
+  />
+
+  <!-- Checkboxes Group -->
+  <div class="space-y-2">
+    <!-- NSFW -->
+    <div class="form-control">
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          bind:checked={file.nsfw}
+          disabled={!NSFW_ALLOWED || uploading}
+          class="checkbox checkbox-sm"
+        />
+        <span class="label-text font-medium tooltip tooltip-right" data-tip={NSFW_LOCKED_MESSAGE}>
+          NSFW
+        </span>
+      </label>
+    </div>
+
+    <!-- Strip Metadata -->
+    <div class="form-control">
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          bind:checked={file.stripMetadata}
+          disabled={uploading}
+          class="checkbox checkbox-sm"
+        />
+        <span class="label-text font-medium tooltip tooltip-right" data-tip="Remove EXIF data from the image on upload">
+          Strip Metadata
+        </span>
+      </label>
+    </div>
+
+    <!-- Preserve Extension -->
+    <div class="form-control">
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          bind:checked={file.preserveExtension}
+          disabled={uploading}
+          class="checkbox checkbox-sm"
+        />
+        <span class="label-text font-medium tooltip tooltip-right" data-tip="Keep the file extension in the filename">
+          Preserve Extension
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <!-- License -->
+  <Select
+    id={`license-${file.id}`}
+    label="License"
+    bind:value={file.license}
+    disabled={uploading}
+    tooltip="Choose a license for this image"
+  >
+    {#each LICENSES as license}
+      <option value={license.key} title={license.description}>{license.name}</option>
+    {/each}
+  </Select>
+
+  <!-- Visibility -->
+  <Select
+    id={`visibility-${file.id}`}
+    label="Visibility"
+    bind:value={file.visibility}
+    disabled={true}
+    tooltip={LOCKED_VISIBILITY_MESSAGE}
+  >
+    {#each VISIBILITY_OPTIONS as visibility}
+      <option value={visibility.key} title={visibility.description}>{visibility.name}</option>
+    {/each}
+  </Select>
+
+  <!-- Expiration -->
+  <Select
+    id={`expiration-${file.id}`}
+    label="Expiration"
+    bind:value={file.expiration}
+    disabled={true}
+    tooltip={LOCKED_EXPIRATION_MESSAGE}
+  >
+    {#each EXPIRATION_OPTIONS as expiration}
+      <option value={expiration.key} title={expiration.description}>{expiration.name}</option>
+    {/each}
+  </Select>
+</div>

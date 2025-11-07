@@ -1,10 +1,8 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
   import type { FileMetadata } from '$lib/stores/upload.svelte';
-  import Input from '$lib/components/form/Input.svelte';
-  import Textarea from '$lib/components/form/Textarea.svelte';
-  import TagInput from '$lib/components/form/TagInput.svelte';
-  import { Check, X, Loader2, Upload, Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import ImageMetadataFields from './ImageMetadataFields.svelte';
+  import { Check, X, LoaderCircle, Upload, Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-svelte';
 
   interface Props {
     file: FileMetadata;
@@ -12,13 +10,14 @@
     onEdit: () => void;
     onRemove: () => void;
     horizontal?: boolean;
+    bulkTags: string[];
   }
 
-  let { file, uploading, onEdit, onRemove, horizontal = false }: Props = $props();
+  let { file, uploading, onEdit, onRemove, horizontal = false, bulkTags }: Props = $props();
   let showMore = $state(false);
 </script>
 
-<div class="card bg-base-200 shadow-lg {showMore ? 'row-span-2' : ''}">
+<div class="card bg-base-200 shadow-md {showMore ? 'row-span-3' : ''}">
   <div class="card-body p-4 {horizontal ? 'md:flex md:flex-row md:gap-6 md:items-start' : ''}">
     <!-- Preview & Status -->
     <div class="relative {horizontal ? 'md:w-80 md:flex-shrink-0' : ''}">
@@ -75,7 +74,7 @@
         </div>
       {:else if file.uploading}
         <div class="absolute top-2 right-2 badge badge-info gap-2">
-          <Loader2 class="w-4 h-4 animate-spin" />
+          <LoaderCircle class="w-4 h-4 animate-spin" />
           {file.progress}%
         </div>
       {:else if file.error}
@@ -106,65 +105,51 @@
     <!-- Metadata Fields -->
     {#if !file.uploaded}
       <div class="space-y-3 {horizontal ? 'md:flex-1 md:mt-0' : 'mt-4'}">
-        <Input
-          id={`filename-${file.id}`}
-          label="Filename"
-          bind:value={file.filename}
-          disabled={uploading}
-          required
-        />
+        <!-- Filename with inline toggle button -->
+        <div class="form-control w-full">
+          <label class="label pb-1" for={`filename-${file.id}`}>
+            <span class="label-text font-medium">
+              Filename
+              <span class="text-error">*</span>
+            </span>
+          </label>
+          <div class="flex gap-2 items-center">
+            <input
+              id={`filename-${file.id}`}
+              type="text"
+              class="input input-sm input-bordered flex-1"
+              bind:value={file.filename}
+              disabled={uploading}
+              required
+            />
+            {#if !horizontal}
+              <div class="tooltip tooltip-left" data-tip={showMore ? 'Hide Details' : 'Show Details'}>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-square"
+                  onclick={() => showMore = !showMore}
+                  disabled={uploading}
+                  aria-label={showMore ? 'Hide Details' : 'Show Details'}
+                >
+                  {#if showMore}
+                    <ChevronUp class="w-4 h-4" />
+                  {:else}
+                    <ChevronDown class="w-4 h-4" />
+                  {/if}
+                </button>
+              </div>
+            {/if}
+          </div>
+        </div>
 
         {#if horizontal}
           <!-- Horizontal layout: always show all fields -->
-          <TagInput
-            id={`tags-${file.id}`}
-            label="Tags"
-            bind:tags={file.tags}
-            disabled={uploading}
-          />
-
-          <Textarea
-            id={`alt-${file.id}`}
-            label="Alt Text"
-            bind:value={file.alt}
-            rows={3}
-            disabled={uploading}
-            placeholder="Describe the image"
-          />
+          <ImageMetadataFields bind:file {uploading} />
         {:else}
           <!-- Normal layout: collapsible details -->
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm w-full gap-2"
-            onclick={() => showMore = !showMore}
-            disabled={uploading}
-          >
-            {#if showMore}
-              <ChevronUp class="w-4 h-4" />
-              Hide Details
-            {:else}
-              <ChevronDown class="w-4 h-4" />
-              Show More
-            {/if}
-          </button>
-
           {#if showMore}
-            <div transition:slide={{ duration: 300 }} class="space-y-3">
-              <TagInput
-                id={`tags-${file.id}`}
-                label="Tags"
-                bind:tags={file.tags}
-                disabled={uploading}
-              />
-
-              <Textarea
-                id={`alt-${file.id}`}
-                label="Alt Text"
-                bind:value={file.alt}
-                rows={2}
-                disabled={uploading}
-                placeholder="Describe the image"
-              />
+            <div transition:slide={{ duration: 300 }}>
+              <ImageMetadataFields bind:file {uploading} compact />
             </div>
           {/if}
         {/if}

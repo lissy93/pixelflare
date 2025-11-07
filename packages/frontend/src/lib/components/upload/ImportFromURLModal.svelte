@@ -228,7 +228,6 @@
                      focus:input-primary focus:outline-none transition-colors duration-200"
               class:input-error={error}
               required
-              autofocus
             />
             {#if error}
               <label for="image-url" class="label">
@@ -251,7 +250,6 @@
                      focus:textarea-primary focus:outline-none transition-colors duration-200"
               class:textarea-error={error}
               required
-              autofocus
             ></textarea>
             {#if error}
               <label for="bulk-urls" class="label">

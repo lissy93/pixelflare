@@ -9,7 +9,7 @@
 - 🗂️ Image can be categorized and organised into albums and tags
 - 🧠 AI-powered search and clarification
 - 🎨 Built-in image transformations (on-the-fly resizing, cropping, etc)
-- 🔗 Direct CDN URLs for embedding anywhere
+- 🔗 Direct CDN URLs for embedding anywhere, in any format, size or variant
 - ⚡ Highly performant (served on edge), and cost effective (or free)
 - 💾 Automated backups and off-site imports, exports and syncing
 - ♾️ Images never expire, get compressed or deleted unless you say so

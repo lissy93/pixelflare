@@ -1,0 +1,19 @@
+{
+  "name": "@pixflare/config",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./uploads": "./src/uploads/index.ts",
+    "./uploads/*": "./src/uploads/*.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "lint": "echo 'Linting config package...'"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

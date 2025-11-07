@@ -1,0 +1,228 @@
+import Uppy from '@uppy/core';
+import ThumbnailGenerator from '@uppy/thumbnail-generator';
+import type { uploadStore as UploadStoreType } from '$lib/stores/upload.svelte';
+import toast from '$lib/components/ui/Toast';
+import { handleError } from '$lib/utils/errors';
+import { MAX_FILE_SIZE, ALLOWED_FILE_TYPES, THUMBNAIL_CONFIG, MAX_BULK_IMPORT } from '@pixflare/config';
+
+/**
+ * Sanitize filename to be URL-safe and filesystem-friendly
+ */
+export function sanitizeFilename(filename: string): string {
+  const i = filename.lastIndexOf('.');
+  const base = (i > 0 ? filename.slice(0, i) : filename)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9_-]+/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'image';
+
+  const ext = (i > 0 ? filename.slice(i) : '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+  return base + ext;
+}
+
+/**
+ * Parse URLs from text (supports newlines, commas, spaces as delimiters)
+ */
+export function parseUrls(text: string): string[] {
+  return text
+    .split(/[\s,]+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .filter(s => {
+      try {
+        const u = new URL(s);
+        return /^https?:$/.test(u.protocol);
+      } catch {
+        return false;
+      }
+    });
+}
+
+/**
+ * Create and configure Uppy instance with file sync
+ */
+export function createUppy(
+  uploadStore: typeof UploadStoreType,
+  sanitizeFn: (filename: string) => string,
+  getBulkSettings: () => {
+    tags: string[];
+    nsfw: boolean;
+    license: any;
+    visibility: any;
+    expiration: any;
+    stripMetadata: boolean;
+    preserveExtension: boolean;
+  }
+) {
+  const syncFromUppy = (uppy: Uppy) => {
+    const files = uppy.getFiles();
+    const bulkSettings = getBulkSettings();
+    uploadStore.updateFilesList(files, sanitizeFn, bulkSettings);
+  };
+
+  const uppy = new Uppy({
+    restrictions: {
+      maxFileSize: MAX_FILE_SIZE,
+      allowedFileTypes: ALLOWED_FILE_TYPES as unknown as string[]
+    },
+    autoProceed: false
+  }).use(ThumbnailGenerator, {
+    thumbnailWidth: THUMBNAIL_CONFIG.width,
+    thumbnailHeight: THUMBNAIL_CONFIG.height,
+    waitForThumbnailsBeforeUpload: false
+  });
+
+  // Unified sync handler for both added and removed
+  uppy.on('files-added', () => syncFromUppy(uppy));
+  uppy.on('file-removed', () => syncFromUppy(uppy));
+  uppy.on('thumbnail:generated', (file, preview) => {
+    uploadStore.updateFilePreview(file.id, preview);
+  });
+
+  return uppy;
+}
+
+/**
+ * Add an image file to Uppy
+ */
+export function addImageFile(uppy: Uppy, file: File) {
+  if (!uppy) {
+    console.error('Uppy not initialized');
+    return;
+  }
+  uppy.addFile({
+    name: file.name,
+    type: file.type,
+    data: file
+  });
+}
+
+/**
+ * Add window event listener with cleanup
+ */
+export function onWindow<K extends keyof WindowEventMap>(
+  type: K,
+  cb: (e: WindowEventMap[K]) => void
+) {
+  window.addEventListener(type, cb as any);
+  return () => window.removeEventListener(type, cb as any);
+}
+
+/**
+ * Import an image from a URL
+ */
+export async function importImageFromURL(
+  uppy: Uppy,
+  url: string,
+  { silent = false }: { silent?: boolean } = {}
+): Promise<void> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('URL does not point to an image');
+
+    const path = new URL(url).pathname;
+    const filename = path.split('/').pop() || `imported-${Date.now()}.${blob.type.split('/')[1]}`;
+    addImageFile(uppy, new File([blob], filename, { type: blob.type }));
+
+    if (!silent) toast.success('Image imported successfully');
+  } catch (err) {
+    handleError(err, {
+      operation: 'Import image from URL',
+      component: 'UploadHelpers'
+    });
+    throw err;
+  }
+}
+
+/**
+ * Import multiple images from URLs
+ */
+export async function importManyImages(
+  uppy: Uppy,
+  urls: string[],
+  maxBulkImport: number = MAX_BULK_IMPORT
+): Promise<void> {
+  if (!urls.length) return;
+
+  const list = urls.slice(0, maxBulkImport);
+  if (urls.length > maxBulkImport) {
+    toast.warning(`Limiting import to ${maxBulkImport} images`);
+  }
+  toast.info(`Importing ${list.length} image(s)...`);
+
+  let ok = 0, bad = 0;
+  for (const u of list) {
+    try {
+      await importImageFromURL(uppy, u, { silent: true });
+      ok++;
+    } catch (e) {
+      console.error('Import failed', u, e);
+      bad++;
+    }
+  }
+
+  if (ok) toast.success(`Successfully imported ${ok} image(s)`);
+  if (bad) toast.error(`Failed to import ${bad} image(s)`);
+}
+
+/**
+ * Handle paste events for images and URLs
+ */
+export async function handleImagePaste(
+  e: ClipboardEvent,
+  uppy: Uppy | null
+): Promise<void> {
+  if (!uppy) return;
+
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+
+  const items = e.clipboardData?.items;
+  const text = e.clipboardData?.getData('text/plain')?.trim();
+  if (!items && !text) return;
+
+  e.preventDefault();
+
+  try {
+    // Check for images first
+    let pastedImages = 0;
+    if (items) {
+      const itemsArray = Array.from(items);
+      for (let i = 0; i < itemsArray.length; i++) {
+        const item = itemsArray[i];
+        if (!item.type.startsWith('image/')) continue;
+        const blob = item.getAsFile();
+        if (!blob) continue;
+        const ext = item.type.split('/')[1];
+        addImageFile(uppy, new File([blob], `pasted-${Date.now()}-${i}.${ext}`, { type: item.type }));
+        pastedImages++;
+      }
+    }
+
+    if (pastedImages > 0) {
+      toast.success(`${pastedImages} image${pastedImages > 1 ? 's' : ''} pasted from clipboard`);
+      return;
+    }
+
+    // Then check for URLs
+    if (text && (!items || !Array.from(items).some(i => i.type.startsWith('image/')))) {
+      const urls = parseUrls(text);
+      if (urls.length === 1) {
+        await importImageFromURL(uppy, urls[0]);
+      } else if (urls.length > 1) {
+        await importManyImages(uppy, urls);
+      } else {
+        toast.error('No valid image URLs found in clipboard');
+      }
+    }
+  } catch (err) {
+    handleError(err, {
+      operation: 'Paste from clipboard',
+      component: 'UploadHelpers'
+    });
+  }
+}

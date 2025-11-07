@@ -23,6 +23,9 @@ importers:
 
   packages/api:
     dependencies:
+      '@pixflare/config':
+        specifier: workspace:*
+        version: link:../config
       '@pixflare/shared':
         specifier: workspace:*
         version: link:../shared
@@ -48,6 +51,12 @@ importers:
       wrangler:
         specifier: ^4.45.3
         version: 4.45.3(@cloudflare/workers-types@4.20251014.0)
+
+  packages/config:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
 
   packages/consumer:
     dependencies:
@@ -89,6 +98,9 @@ importers:
 
   packages/frontend:
     dependencies:
+      '@pixflare/config':
+        specifier: workspace:*
+        version: link:../config
       '@pixflare/shared':
         specifier: workspace:*
         version: link:../shared

@@ -6,6 +6,18 @@ import type { UppyFile, Meta } from '@uppy/core';
 import { createImage, uploadImageFile } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import toast from '$lib/components/ui/Toast';
+import { stripExtension } from '@pixflare/shared/urls';
+import {
+  DEFAULT_NSFW,
+  DEFAULT_LICENSE,
+  DEFAULT_VISIBILITY,
+  DEFAULT_EXPIRATION,
+  DEFAULT_STRIP_METADATA,
+  DEFAULT_PRESERVE_EXTENSION,
+  type LicenseKey,
+  type VisibilityKey,
+  type ExpirationKey
+} from '@pixflare/config';
 
 export interface FileMetadata {
   id: string;
@@ -13,6 +25,19 @@ export interface FileMetadata {
   filename: string;
   alt: string;
   tags: string[];
+  tagsManuallyModified: boolean; // Track if user has manually changed tags
+  nsfw: boolean;
+  nsfwManuallyModified?: boolean;
+  license: LicenseKey;
+  licenseManuallyModified?: boolean;
+  visibility: VisibilityKey;
+  visibilityManuallyModified?: boolean;
+  expiration: ExpirationKey;
+  expirationManuallyModified?: boolean;
+  stripMetadata: boolean;
+  stripMetadataManuallyModified?: boolean;
+  preserveExtension: boolean;
+  preserveExtensionManuallyModified?: boolean;
   preview?: string;
   uploading: boolean;
   progress: number;
@@ -21,14 +46,26 @@ export interface FileMetadata {
   imageId?: string;
 }
 
-class UploadStore {
+export class UploadStore {
   files = $state<FileMetadata[]>([]);
   uploading = $state(false);
 
   /**
    * Update files list from Uppy instance
    */
-  updateFilesList(uppyFiles: UppyFile<Meta, Record<string, never>>[], sanitizeFilename: (name: string) => string) {
+  updateFilesList(
+    uppyFiles: UppyFile<Meta, Record<string, never>>[],
+    sanitizeFilename: (name: string) => string,
+    bulkSettings?: {
+      tags: string[];
+      nsfw: boolean;
+      license: LicenseKey;
+      visibility: VisibilityKey;
+      expiration: ExpirationKey;
+      stripMetadata: boolean;
+      preserveExtension: boolean;
+    }
+  ) {
     this.files = uppyFiles.map(file => {
       const existing = this.files.find(f => f.id === file.id);
       return existing || {
@@ -36,7 +73,14 @@ class UploadStore {
         name: file.name,
         filename: sanitizeFilename(file.name),
         alt: '',
-        tags: [],
+        tags: bulkSettings?.tags ?? [],
+        tagsManuallyModified: false,
+        nsfw: bulkSettings?.nsfw ?? DEFAULT_NSFW,
+        license: bulkSettings?.license ?? DEFAULT_LICENSE,
+        visibility: bulkSettings?.visibility ?? DEFAULT_VISIBILITY,
+        expiration: bulkSettings?.expiration ?? DEFAULT_EXPIRATION,
+        stripMetadata: bulkSettings?.stripMetadata ?? DEFAULT_STRIP_METADATA,
+        preserveExtension: bulkSettings?.preserveExtension ?? DEFAULT_PRESERVE_EXTENSION,
         preview: file.preview,
         uploading: false,
         progress: 0,
@@ -145,11 +189,21 @@ class UploadStore {
         const fileData = uppyFile.data as File;
         const metadata = await this.extractImageMetadata(fileData);
 
+        // Handle preserveExtension flag - strip extension if false
+        const filename = fileMetadata.preserveExtension
+          ? fileMetadata.filename.trim()
+          : stripExtension(fileMetadata.filename.trim());
+
         const imageResponse = await createImage({
-          filename: fileMetadata.filename.trim(),
+          filename,
           album: album.trim(),
           tags: fileMetadata.tags,
           alt: fileMetadata.alt.trim() || undefined,
+          nsfw: fileMetadata.nsfw,
+          license: fileMetadata.license,
+          visibility: fileMetadata.visibility,
+          expiration: fileMetadata.expiration,
+          strip_metadata: fileMetadata.stripMetadata,
           width: metadata.width,
           height: metadata.height,
           size_bytes: fileData.size,

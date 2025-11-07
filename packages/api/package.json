@@ -11,6 +11,7 @@
     "lint": "echo 'Linting API package...'"
   },
   "dependencies": {
+    "@pixflare/config": "workspace:*",
     "@pixflare/shared": "workspace:*",
     "hono": "^4.6.14",
     "drizzle-orm": "^0.36.4"

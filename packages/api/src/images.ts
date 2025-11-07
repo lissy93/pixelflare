@@ -33,6 +33,14 @@ import {
   VARIANT_PRESETS,
   type VariantPreset,
 } from '@pixflare/shared/constants';
+import {
+  DEFAULT_NSFW,
+  DEFAULT_LICENSE,
+  DEFAULT_VISIBILITY,
+  DEFAULT_EXPIRATION,
+  EXPIRATION_OPTIONS,
+  type ExpirationKey,
+} from '@pixflare/config';
 
 /**
  * Convert database image row to API resource
@@ -81,6 +89,10 @@ export function imageToResource(
       variants_ready: variantsReady,
     },
     alt: image.alt,
+    nsfw: Boolean(image.nsfw),
+    license: image.license,
+    visibility: image.visibility,
+    expiration_date: image.expiration_date,
     is_private: Boolean(image.is_private),
     is_favourited,
     created_at: image.created_at,
@@ -204,6 +216,13 @@ export async function createImage(
   // Normalize tags
   const tagSlugs = (request.tags || []).map((tag) => normalizeSlug(tag));
 
+  // Calculate expiration date from expiration key
+  const expirationKey = (request.expiration as ExpirationKey) || DEFAULT_EXPIRATION;
+  const expirationOption = EXPIRATION_OPTIONS.find(opt => opt.key === expirationKey);
+  const expirationDate = expirationOption?.duration
+    ? new Date(Date.now() + expirationOption.duration).toISOString()
+    : null;
+
   // Create image record with client-provided metadata
   const imageRecord: Image = {
     id,
@@ -217,6 +236,10 @@ export async function createImage(
     alt: request.alt || null,
     is_private: 0,
     strip_metadata: request.strip_metadata ? 1 : 0,
+    nsfw: request.nsfw ? 1 : 0,
+    license: request.license || DEFAULT_LICENSE,
+    visibility: request.visibility || DEFAULT_VISIBILITY,
+    expiration_date: expirationDate,
     uploaded: 0,
     variants_ready: '[]',
     deleted_at: null,
@@ -381,6 +404,30 @@ export async function updateImage(
   // Handle alt text
   if (request.alt !== undefined) {
     updates.alt = request.alt;
+  }
+
+  // Handle NSFW flag
+  if (request.nsfw !== undefined) {
+    updates.nsfw = request.nsfw ? 1 : 0;
+  }
+
+  // Handle license
+  if (request.license !== undefined) {
+    updates.license = request.license;
+  }
+
+  // Handle visibility
+  if (request.visibility !== undefined) {
+    updates.visibility = request.visibility;
+  }
+
+  // Handle expiration
+  if (request.expiration !== undefined) {
+    const expirationKey = request.expiration as ExpirationKey;
+    const expirationOption = EXPIRATION_OPTIONS.find(opt => opt.key === expirationKey);
+    updates.expiration_date = expirationOption?.duration
+      ? new Date(Date.now() + expirationOption.duration).toISOString()
+      : null;
   }
 
   // Handle privacy setting

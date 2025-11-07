@@ -1,0 +1,123 @@
+/**
+ * Composable for managing bulk upload settings
+ * Automatically applies bulk settings to files that haven't been manually modified
+ */
+
+import { untrack } from 'svelte';
+import type { UploadStore } from '$lib/stores/upload.svelte';
+import {
+  DEFAULT_NSFW,
+  DEFAULT_LICENSE,
+  DEFAULT_VISIBILITY,
+  DEFAULT_EXPIRATION,
+  DEFAULT_STRIP_METADATA,
+  DEFAULT_PRESERVE_EXTENSION,
+  type LicenseKey,
+  type VisibilityKey,
+  type ExpirationKey
+} from '@pixflare/config';
+
+export function useUploadBulkSettings(uploadStore: UploadStore) {
+  // Bulk settings state - using object to preserve reactivity
+  const state = $state({
+    bulkTags: [] as string[],
+    bulkNsfw: DEFAULT_NSFW,
+    bulkLicense: DEFAULT_LICENSE as LicenseKey,
+    bulkVisibility: DEFAULT_VISIBILITY as VisibilityKey,
+    bulkExpiration: DEFAULT_EXPIRATION as ExpirationKey,
+    bulkStripMetadata: DEFAULT_STRIP_METADATA,
+    bulkPreserveExtension: DEFAULT_PRESERVE_EXTENSION,
+    previousBulkTags: [] as string[],
+    previousBulkLicense: DEFAULT_LICENSE as LicenseKey
+  });
+
+  // Automatically apply bulk settings to all files whenever they change
+  $effect(() => {
+    // Track changes to bulk settings only (not file changes)
+    const bulkSettings = {
+      nsfw: state.bulkNsfw,
+      license: state.bulkLicense,
+      visibility: state.bulkVisibility,
+      expiration: state.bulkExpiration,
+      stripMetadata: state.bulkStripMetadata,
+      preserveExtension: state.bulkPreserveExtension
+    };
+
+    // Use untrack to read files without subscribing to file changes
+    untrack(() => {
+      if (uploadStore.files.length > 0) {
+        uploadStore.files = uploadStore.files.map((file: import('$lib/stores/upload.svelte').FileMetadata) => {
+          const updates: Partial<typeof file> = {};
+
+          // Checkboxes always apply to all files
+          updates.nsfw = bulkSettings.nsfw;
+          updates.stripMetadata = bulkSettings.stripMetadata;
+          updates.preserveExtension = bulkSettings.preserveExtension;
+
+          // License only updates files that match the previous bulk license
+          if (file.license === state.previousBulkLicense) {
+            updates.license = bulkSettings.license;
+          }
+
+          // Visibility and expiration only apply if not manually modified
+          if (!file.visibilityManuallyModified) updates.visibility = bulkSettings.visibility;
+          if (!file.expirationManuallyModified) updates.expiration = bulkSettings.expiration;
+
+          return { ...file, ...updates };
+        });
+      }
+
+      // Update previous license for next change
+      state.previousBulkLicense = bulkSettings.license;
+    });
+  });
+
+  // Automatically apply bulk tags to all files (while preserving custom tags)
+  $effect(() => {
+    // Track changes to bulk tags only
+    const currentBulkTags = state.bulkTags;
+
+    // Use untrack to read files without subscribing to file changes
+    untrack(() => {
+      if (uploadStore.files.length > 0) {
+        // Find new tags that were added (not in previous bulk tags)
+        const newTags = currentBulkTags.filter(tag => !state.previousBulkTags.includes(tag));
+
+        // Find tags that were removed (in previous but not in current)
+        const removedTags = state.previousBulkTags.filter(tag => !currentBulkTags.includes(tag));
+
+        uploadStore.files = uploadStore.files.map((file: import('$lib/stores/upload.svelte').FileMetadata) => {
+          // Start with current file tags
+          let updatedTags = [...file.tags];
+
+          // Add new bulk tags (if not already present)
+          newTags.forEach(tag => {
+            if (!updatedTags.includes(tag)) {
+              updatedTags.push(tag);
+            }
+          });
+
+          // Remove tags that were removed from bulk tags
+          updatedTags = updatedTags.filter(tag => !removedTags.includes(tag));
+
+          // Ensure all current bulk tags are present
+          currentBulkTags.forEach(tag => {
+            if (!updatedTags.includes(tag)) {
+              updatedTags.push(tag);
+            }
+          });
+
+          return {
+            ...file,
+            tags: updatedTags
+          };
+        });
+      }
+
+      // Update previous bulk tags
+      state.previousBulkTags = [...currentBulkTags];
+    });
+  });
+
+  return state;
+}

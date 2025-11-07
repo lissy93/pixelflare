@@ -39,6 +39,10 @@ export interface Image {
   alt: string | null;
   is_private: number; // 0 or 1 (SQLite boolean)
   strip_metadata: number; // 0 or 1
+  nsfw: number; // 0 or 1 (SQLite boolean)
+  license: string; // License key from config
+  visibility: string; // Visibility key from config
+  expiration_date: string | null; // ISO timestamp when image expires, null for forever
   uploaded: number; // 0 or 1
   variants_ready: string; // JSON array of variant names
   deleted_at: string | null;
@@ -102,6 +106,10 @@ export interface ImageResource {
     variants_ready: VariantPreset[];
   };
   alt: string | null;
+  nsfw: boolean;
+  license: string;
+  visibility: string;
+  expiration_date: string | null;
   is_private: boolean;
   is_favourited: boolean;
   created_at: string;
@@ -167,6 +175,10 @@ export interface CreateImageRequest {
   tags?: string[];
   strip_metadata?: boolean;
   alt?: string;
+  nsfw?: boolean;
+  license?: string;
+  visibility?: string;
+  expiration?: string; // Expiration key from config (will be converted to expiration_date)
   turnstile_token?: string;
   // Client-provided metadata (extracted in browser)
   width?: number;
@@ -181,6 +193,10 @@ export interface UpdateImageRequest {
   album?: string;
   tags?: string[];
   alt?: string;
+  nsfw?: boolean;
+  license?: string;
+  visibility?: string;
+  expiration?: string; // Expiration key from config
   is_private?: boolean;
 }
 

@@ -9,6 +9,7 @@
     disabled?: boolean;
     error?: string;
     hint?: string;
+    tooltip?: string;
     children: Snippet;
   }
 
@@ -20,13 +21,14 @@
     disabled = false,
     error,
     hint,
+    tooltip,
     children
   }: Props = $props();
 </script>
 
 <div class="form-control w-full">
   <label for={id} class="label">
-    <span class="label-text font-medium">
+    <span class="label-text font-medium" class:tooltip={tooltip} class:tooltip-right={tooltip} data-tip={tooltip}>
       {label}
       {#if required}<span class="text-error">*</span>{/if}
     </span>

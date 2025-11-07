@@ -14,6 +14,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
+  import { LICENSES, VISIBILITY_OPTIONS, EXPIRATION_OPTIONS } from '@pixflare/config';
 
   const album = $page.params.album;
   const filename = $page.params.filename;
@@ -146,6 +147,20 @@
     showDeleteDialog = false;
   }
 
+  // Helper functions to get friendly names
+  function getLicenseName(key: string): string {
+    return LICENSES.find(l => l.key === key)?.name || key;
+  }
+
+  function getVisibilityName(key: string): string {
+    return VISIBILITY_OPTIONS.find(v => v.key === key)?.name || key;
+  }
+
+  function getExpirationName(key: string | null): string {
+    if (!key) return 'Never';
+    return EXPIRATION_OPTIONS.find(e => e.key === key)?.name || key;
+  }
+
   const embedCodes = $derived.by(() => {
     if (!image) return [];
     const url = getImageUrl(image.urls.default);
@@ -232,6 +247,40 @@
                 <div class="flex justify-between">
                   <dt class="opacity-70">Dimensions</dt>
                   <dd>{image.info.width} × {image.info.height}</dd>
+                </div>
+              {/if}
+              {#if image.info.content_type}
+                <div class="flex justify-between">
+                  <dt class="opacity-70">Content Type</dt>
+                  <dd>{image.info.content_type}</dd>
+                </div>
+              {/if}
+              <div class="flex justify-between">
+                <dt class="opacity-70">License</dt>
+                <dd>{getLicenseName(image.license)}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="opacity-70">Visibility</dt>
+                <dd>{getVisibilityName(image.visibility)}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="opacity-70">Expiration</dt>
+                <dd>{getExpirationName(image.expiration_date)}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="opacity-70">NSFW</dt>
+                <dd>
+                  {#if image.nsfw}
+                    <span class="badge badge-warning badge-sm">Yes</span>
+                  {:else}
+                    <span class="badge badge-ghost badge-sm">No</span>
+                  {/if}
+                </dd>
+              </div>
+              {#if image.alt}
+                <div class="flex justify-between gap-2">
+                  <dt class="opacity-70">Alt Text</dt>
+                  <dd class="text-right">{image.alt}</dd>
                 </div>
               {/if}
             </dl>
