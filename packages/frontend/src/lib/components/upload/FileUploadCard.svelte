@@ -2,7 +2,7 @@
   import { slide } from 'svelte/transition';
   import type { FileMetadata } from '$lib/stores/upload.svelte';
   import ImageMetadataFields from './ImageMetadataFields.svelte';
-  import { Check, X, LoaderCircle, Upload, Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { Check, X, LoaderCircle, Upload, Pencil, Trash2, ChevronDown, ChevronUp, CircleX } from 'lucide-svelte';
 
   interface Props {
     file: FileMetadata;
@@ -96,8 +96,8 @@
 
     <!-- Error Message -->
     {#if file.error}
-      <div class="alert alert-error mt-4">
-        <X class="w-5 h-5" />
+      <div class="alert alert-soft alert-error mt-4">
+        <CircleX class="w-5 h-5" />
         <span class="text-sm">{file.error}</span>
       </div>
     {/if}

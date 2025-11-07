@@ -15,6 +15,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
   import { LICENSES, VISIBILITY_OPTIONS, EXPIRATION_OPTIONS } from '@pixflare/config';
+  import { EMBED_FORMATS, formatEmbedCode } from '$lib/utils/embedCodes';
 
   const album = $page.params.album;
   const filename = $page.params.filename;
@@ -36,6 +37,7 @@
   let image = $state<ImageResource | null>(null);
   let tags = $state<TagResource[]>([]);
   let selectedSize = $state<string | null>(null);
+  let embedFormat = $state('url');
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
 
@@ -161,16 +163,11 @@
     return EXPIRATION_OPTIONS.find(e => e.key === key)?.name || key;
   }
 
-  const embedCodes = $derived.by(() => {
-    if (!image) return [];
+  const embedCode = $derived.by(() => {
+    if (!image) return '';
     const url = getImageUrl(image.urls.default);
     const alt = image.alt || image.filename;
-    return [
-      { label: 'Direct URL', value: url },
-      { label: 'Markdown', value: `![${alt}](${url})` },
-      { label: 'HTML', value: `<img src="${url}" alt="${alt}" />` },
-      { label: 'BBCode', value: `[img]${url}[/img]` }
-    ];
+    return formatEmbedCode(url, embedFormat, alt);
   });
 </script>
 
@@ -299,14 +296,20 @@
               id="size-select"
             />
 
-            <!-- Embed Codes List -->
-            <div class="space-y-3 mt-6">
-              {#each embedCodes as embed}
-                <CopyInput
-                  value={embed.value}
-                  label={embed.label}
-                />
-              {/each}
+            <!-- Embed Format Selector -->
+            <Select
+              bind:value={embedFormat}
+              options={EMBED_FORMATS}
+              label="Embed Format"
+              id="embed-format-select"
+            />
+
+            <!-- Embed Code -->
+            <div class="mt-6">
+              <CopyInput
+                value={embedCode}
+                label={EMBED_FORMATS.find(f => f.value === embedFormat)?.label || 'Embed Code'}
+              />
             </div>
           </div>
         </div>

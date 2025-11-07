@@ -13,6 +13,7 @@
   import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
   import UploadSettings from '$lib/components/upload/UploadSettings.svelte';
   import UploadFooter from '$lib/components/upload/UploadFooter.svelte';
+  import UploadProgressList from '$lib/components/upload/UploadProgressList.svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import {
     sanitizeFilename,
@@ -103,10 +104,28 @@
     uploadStore.reset();
   }
 
+  function viewAlbum() {
+    goto(`/app/images?album=${selectedAlbum}`);
+  }
+
+  function uploadMore() {
+    clearAll();
+  }
+
   function afterUpload(successCount: number, failCount: number) {
     if (successCount) {
       toast.success(`Successfully uploaded ${successCount} image(s)`);
-      setTimeout(() => goto(`/app/albums/${selectedAlbum}`), 1500);
+
+      // For single successful upload, redirect to image details page
+      if (isSingleFile && successCount === 1) {
+        const uploadedFile = uploadStore.files[0];
+        if (uploadedFile?.album && uploadedFile?.filename) {
+          setTimeout(() => goto(`/app/gallery/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
+          return;
+        }
+      }
+
+      // For bulk uploads, stay on page to show results
     }
     if (failCount) toast.error(`Failed to upload ${failCount} image(s)`);
   }
@@ -255,7 +274,10 @@
   <!-- Files Display: Different layouts for single vs multiple files -->
   {#if hasAnyFiles}
     <div class="space-y-4 mb-12">
-      {#if isSingleFile}
+      {#if uploadStore.uploading || hasUploaded}
+        <!-- Upload Progress/Results List -->
+        <UploadProgressList files={uploadStore.files} />
+      {:else if isSingleFile}
         <!-- Single File Layout: Horizontal card + full dropzone -->
         {#each uploadStore.files as file (file.id)}
           <FileUploadCard
@@ -320,10 +342,13 @@
       {hasUploaded}
       {hasErrors}
       {pendingCount}
+      albumName={selectedAlbum}
       onClearCompleted={clearCompleted}
       onRetryFailed={retryFailed}
       onCancel={clearAll}
       onUpload={uploadFiles}
+      onViewAlbum={viewAlbum}
+      onUploadMore={uploadMore}
     />
   {/if}
 </div>

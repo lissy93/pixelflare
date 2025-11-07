@@ -32,7 +32,7 @@ async function apiRequest<T>(
   options: RequestInit & { errorContext?: string; timeout?: number } = {}
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  const { errorContext, timeout = 8000, ...fetchOptions } = options;
+  const { errorContext, timeout = 12000, ...fetchOptions } = options;
 
   const headers = new Headers(fetchOptions.headers);
   headers.set('Accept', 'application/json');

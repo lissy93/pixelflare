@@ -5,6 +5,7 @@
 import type { UppyFile, Meta } from '@uppy/core';
 import { createImage, uploadImageFile } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
+import { extractUploadError } from '$lib/utils/uploadErrors';
 import toast from '$lib/components/ui/Toast';
 import { stripExtension } from '@pixflare/shared/urls';
 import {
@@ -44,6 +45,8 @@ export interface FileMetadata {
   uploaded: boolean;
   error: string | null;
   imageId?: string;
+  imageUrl?: string;
+  album?: string;
 }
 
 export class UploadStore {
@@ -211,6 +214,8 @@ export class UploadStore {
         });
 
         fileMetadata.imageId = imageResponse.id;
+        fileMetadata.imageUrl = imageResponse.urls.default;
+        fileMetadata.album = album;
 
         if (imageResponse.upload) {
           await uploadImageFile(imageResponse.upload.upload_url, fileData, (progress) => {
@@ -226,7 +231,7 @@ export class UploadStore {
 
       } catch (err) {
         fileMetadata.uploading = false;
-        fileMetadata.error = err instanceof Error ? err.message : 'Upload failed';
+        fileMetadata.error = extractUploadError(err);
         this.files = [...this.files];
 
         handleError(err, {
