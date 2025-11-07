@@ -9,6 +9,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
+import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import { cdnRouter } from './cdn-router';
 import { apiRouter } from './api-router';
@@ -53,4 +54,30 @@ app.onError((err, c) => {
   }, 500);
 });
 
-export default app;
+// Scheduled handler for cron jobs
+const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, ctx) => {
+  console.log('Running scheduled cleanup job...');
+
+  try {
+    const { getDb } = await import('./d1');
+    const { cleanupOldDeletedImages } = await import('./images');
+
+    const db = getDb(env.DB);
+    const r2Bucket = env.R2_BUCKET;
+
+    // Delete images older than 24 hours (24 * 60 * 60 * 1000 ms)
+    const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+    const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, MAX_AGE_MS);
+
+    console.log(`Cleanup complete: Permanently deleted ${deletedCount} images`);
+  } catch (error) {
+    console.error('Scheduled cleanup job failed:', error);
+  }
+};
+
+// Export both the fetch handler and scheduled handler
+export default {
+  fetch: app.fetch,
+  scheduled,
+};

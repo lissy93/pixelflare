@@ -115,6 +115,13 @@ export async function deleteImage(id: string): Promise<ImageResource> {
   });
 }
 
+export async function restoreImage(id: string): Promise<ImageResource> {
+  return apiRequest(`/v1/images/${id}/restore`, {
+    method: 'POST',
+    errorContext: 'Restore image'
+  });
+}
+
 export async function generateVariants(
   id: string,
   data: GenerateVariantsRequest

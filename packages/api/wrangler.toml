@@ -36,5 +36,9 @@ preview_bucket_name = "pixflare-cdn-local"
 # binding = "KV"
 # id = ""
 
+# Scheduled tasks (cron triggers)
+[triggers]
+crons = ["0 * * * *"]  # Run every hour at minute 0
+
 # [build]
 # command = "npm run build"

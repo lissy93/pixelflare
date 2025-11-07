@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { Trash2, Pencil } from 'lucide-svelte';
+  import { Trash2, Pencil, Album } from 'lucide-svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import Select from '$lib/components/ui/Select.svelte';
@@ -190,7 +190,10 @@
       <div>
         <h1 class="text-2xl font-bold mb-1">{image.filename}</h1>
         <div class="flex items-center gap-2">
-          <span class="badge badge-primary">{image.album}</span>
+          <a href="/app/gallery/{image.album}" class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all">
+            <Album class="w-3 h-3" />
+            {image.album}
+          </a>
           {#each image.tags as tag (tag)}
             <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}

@@ -5,6 +5,7 @@
  */
 
 import { eq, and, desc, sql, inArray, isNull } from 'drizzle-orm';
+import type { R2Bucket } from '@cloudflare/workers-types';
 import type { Database } from './d1';
 import { images, imageTags, users, imageAliases } from '../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
@@ -516,6 +517,41 @@ export async function deleteImage(
 }
 
 /**
+ * Restore a soft-deleted image by clearing the deleted_at timestamp
+ */
+export async function restoreImage(
+  db: Database,
+  owner: string,
+  imageId: string,
+  cdnHost: string
+): Promise<ImageResource | null> {
+  const timestamp = now();
+
+  const result = await db
+    .update(images)
+    .set({
+      deleted_at: null,
+      updated_at: timestamp,
+    })
+    .where(and(eq(images.id, imageId), eq(images.owner, owner)))
+    .returning();
+
+  if (result.length === 0) {
+    return null;
+  }
+
+  // Fetch tags
+  const tagsResult = await db
+    .select()
+    .from(imageTags)
+    .where(eq(imageTags.image_id, imageId));
+
+  const tags = tagsResult.map((t) => t.tag_slug);
+
+  return imageToResource(result[0], tags, cdnHost);
+}
+
+/**
  * Request variant generation
  */
 export async function requestVariants(
@@ -535,6 +571,97 @@ export async function requestVariants(
   // For now, just return the image as-is
 
   return image;
+}
+
+/**
+ * Permanently delete an image (hard delete)
+ * Removes the R2 file and database records
+ */
+export async function hardDeleteImage(
+  db: Database,
+  r2Bucket: R2Bucket,
+  imageId: string
+): Promise<boolean> {
+  // Get the image data first
+  const imageData = await getImageById(db, imageId);
+
+  if (!imageData) {
+    return false;
+  }
+
+  // Delete from R2 storage
+  const r2Key = buildR2Key(imageData.owner, imageData.album_slug, imageData.filename);
+
+  try {
+    await r2Bucket.delete(r2Key);
+
+    // Also delete all variants if they exist
+    const variantsReady = parseJsonSafe<VariantPreset[]>(imageData.variants_ready, []);
+    for (const variant of variantsReady) {
+      const variantKey = buildR2Key(imageData.owner, imageData.album_slug, imageData.filename, variant);
+      await r2Bucket.delete(variantKey);
+    }
+  } catch (error) {
+    console.error(`Failed to delete R2 object for image ${imageId}:`, error);
+    // Continue with database deletion even if R2 deletion fails
+  }
+
+  // Delete tag associations
+  await db.delete(imageTags).where(eq(imageTags.image_id, imageId));
+
+  // Delete favourites
+  const { favourites } = await import('../../database/schema');
+  await db.delete(favourites).where(eq(favourites.image_id, imageId));
+
+  // Delete image aliases
+  await db.delete(imageAliases).where(eq(imageAliases.image_id, imageId));
+
+  // Finally, delete the image record itself
+  await db.delete(images).where(eq(images.id, imageId));
+
+  return true;
+}
+
+/**
+ * Find and permanently delete images that have been soft-deleted for more than the specified duration
+ * Returns the number of images deleted
+ */
+export async function cleanupOldDeletedImages(
+  db: Database,
+  r2Bucket: R2Bucket,
+  maxAgeMs: number
+): Promise<number> {
+  const cutoffTime = new Date(Date.now() - maxAgeMs).toISOString();
+
+  // Find all images where deleted_at is older than the cutoff time
+  const oldDeletedImages = await db
+    .select()
+    .from(images)
+    .where(
+      and(
+        sql`${images.deleted_at} IS NOT NULL`,
+        sql`${images.deleted_at} < ${cutoffTime}`
+      )
+    );
+
+  console.log(`Found ${oldDeletedImages.length} images to permanently delete (deleted before ${cutoffTime})`);
+
+  let deletedCount = 0;
+
+  for (const image of oldDeletedImages) {
+    try {
+      const success = await hardDeleteImage(db, r2Bucket, image.id);
+      if (success) {
+        deletedCount++;
+        console.log(`Permanently deleted image: ${image.id} (${image.filename})`);
+      }
+    } catch (error) {
+      console.error(`Failed to hard delete image ${image.id}:`, error);
+      // Continue with other images even if one fails
+    }
+  }
+
+  return deletedCount;
 }
 
 /**

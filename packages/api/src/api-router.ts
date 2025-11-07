@@ -14,7 +14,7 @@ import { authMiddleware, requireScopes } from './auth';
 import { devAuthMiddleware } from './dev-auth';
 import { getDb } from './d1';
 import { badRequest, notFound, conflict, tooManyRequests, parseJsonBody, validateRequired, internalError } from './responses';
-import { listImages, createImage, getImage, updateImage, deleteImage, requestVariants, ensureUser } from './images';
+import { listImages, createImage, getImage, updateImage, deleteImage, restoreImage, requestVariants, ensureUser } from './images';
 import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum, ensureDefaultAlbum } from './albums';
 import { listTags, getTag, createTag, updateTag, deleteTag } from './tags';
 import { listApiKeys, createApiKey, revokeApiKey } from './keys';
@@ -215,6 +215,28 @@ apiRouter.delete('/images/:id', requireScopes('delete'), async (c) => {
     return c.json(image);
   } catch (error) {
     console.error('Delete image error:', error);
+    return internalError(c);
+  }
+});
+
+/**
+ * POST /v1/images/:id/restore - Restore a soft-deleted image
+ */
+apiRouter.post('/images/:id/restore', requireScopes('write'), async (c) => {
+  try {
+    const auth = c.get('auth');
+    const db = getDb(c.env.DB);
+    const imageId = c.req.param('id');
+
+    const image = await restoreImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+
+    if (!image) {
+      return notFound(c, 'Image not found');
+    }
+
+    return c.json(image);
+  } catch (error) {
+    console.error('Restore image error:', error);
     return internalError(c);
   }
 });

@@ -1,13 +1,15 @@
 <script lang="ts">
   import type { ImageResource, TagResource } from '$shared/types';
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
+  import { formatExpiresIn } from '$lib/utils/expirationFormat';
   import { goto, invalidate } from '$app/navigation';
-  import { Eye, ExternalLink, Link, Pencil, Trash2, Star } from 'lucide-svelte';
+  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2 } from 'lucide-svelte';
+  import { LICENSES } from '@pixflare/config';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
-  import { deleteImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
+  import { deleteImage, restoreImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
 
@@ -25,6 +27,9 @@
   let isHovered = $state(false);
   let isFavourited = $state(image.is_favourited);
   let favouriteLoading = $state(false);
+  let imageLoadError = $state(false);
+  let isPendingDelete = $state(false);
+  let isPendingRestore = $state(false);
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
@@ -84,6 +89,9 @@
   }
 
   async function confirmDelete() {
+    // Optimistically show pending delete badge
+    isPendingDelete = true;
+
     try {
       await deleteImage(image.id);
       toast.success('Image deleted successfully');
@@ -91,6 +99,8 @@
       // Reload the page data to refresh the image list
       await invalidate(() => true);
     } catch (err) {
+      // Revert optimistic update on error
+      isPendingDelete = false;
       handleError(err, {
         operation: 'Delete image',
         component: 'ImageCard'
@@ -101,6 +111,31 @@
 
   function cancelDelete() {
     showDeleteDialog = false;
+  }
+
+  async function handleRestoreClick() {
+    // Optimistically show restoring badge
+    isPendingRestore = true;
+    isPendingDelete = false;
+
+    try {
+      await restoreImage(image.id);
+      toast.success('Image restored successfully');
+
+      // Reload the page data to refresh the image list
+      await invalidate(() => true);
+    } catch (err) {
+      // Revert optimistic update on error
+      isPendingRestore = false;
+      if (image.status.deleted_at) {
+        isPendingDelete = true;
+      }
+      handleError(err, {
+        operation: 'Restore image',
+        component: 'ImageCard'
+      });
+      toast.fromError(err);
+    }
   }
 
   async function toggleFavourite(e: MouseEvent) {
@@ -139,35 +174,60 @@
     }
   }
 
-  const contextMenuItems: ContextMenuItem[] = [
-    {
-      label: 'View',
-      icon: Eye,
-      action: handleView
-    },
-    {
-      label: 'Open in new tab',
-      icon: ExternalLink,
-      action: handleOpenInNewTab
-    },
-    {
-      label: 'Copy direct link',
-      icon: Link,
-      action: handleCopyDirectLink
-    },
-    {
-      label: 'Edit',
-      icon: Pencil,
-      action: handleEditClick,
-      separator: true
-    },
-    {
-      label: 'Delete',
-      icon: Trash2,
-      action: handleDeleteClick,
-      danger: true
-    }
-  ];
+  const contextMenuItems = $derived<ContextMenuItem[]>(
+    image.status.deleted_at || isPendingDelete
+      ? [
+          {
+            label: 'Restore',
+            icon: Undo2,
+            action: handleRestoreClick
+          },
+          {
+            label: 'View',
+            icon: Eye,
+            action: handleView
+          },
+          {
+            label: 'Open in new tab',
+            icon: ExternalLink,
+            action: handleOpenInNewTab
+          },
+          {
+            label: 'Copy direct link',
+            icon: Link,
+            action: handleCopyDirectLink
+          }
+        ]
+      : [
+          {
+            label: 'View',
+            icon: Eye,
+            action: handleView
+          },
+          {
+            label: 'Open in new tab',
+            icon: ExternalLink,
+            action: handleOpenInNewTab
+          },
+          {
+            label: 'Copy direct link',
+            icon: Link,
+            action: handleCopyDirectLink
+          },
+          {
+            label: 'Edit',
+            icon: Pencil,
+            action: handleEditClick,
+            separator: true
+          },
+          {
+            label: 'Delete',
+            icon: Trash2,
+            action: handleDeleteClick,
+            danger: true
+          }
+        ]
+  );
 </script>
 
 <a
@@ -185,6 +245,7 @@
         alt={image.alt || image.filename}
         class="w-full h-full object-cover"
         loading="lazy"
+        onerror={() => imageLoadError = true}
       />
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
@@ -224,6 +285,59 @@
         <span>{formatBytes(image.info.size_bytes)}</span>
       {/if}
     </div>
+
+    <!-- Status Badges -->
+    {#if isPendingRestore || isPendingDelete || image.status.deleted_at || image.expiration_date || !image.status.uploaded || imageLoadError || (image.license && image.license !== 'none')}
+      <div class="flex flex-wrap gap-1 mt-2">
+        {#if isPendingRestore}
+          <span class="badge badge-info badge-sm gap-1">
+            <Loader class="w-3 h-3 animate-spin" />
+            Restoring
+          </span>
+        {:else if isPendingDelete || image.status.deleted_at}
+          <button
+            class="badge badge-error badge-sm gap-1 hover:badge-error hover:brightness-110 transition-all cursor-pointer"
+            onclick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              goto('/app/recycle-bin');
+            }}
+          >
+            <Trash class="w-3 h-3" />
+            {image.status.uploaded || isPendingDelete ? 'Pending Delete' : 'Deleted'}
+          </button>
+        {/if}
+
+        {#if imageLoadError}
+          <span class="badge badge-error badge-sm gap-1">
+            <CircleAlert class="w-3 h-3" />
+            Error Loading
+          </span>
+        {/if}
+
+        {#if image.expiration_date && new Date(image.expiration_date) > new Date()}
+          <span class="badge badge-warning badge-sm gap-1">
+            <Clock class="w-3 h-3" />
+            Expires in {formatExpiresIn(image.expiration_date)}
+          </span>
+        {/if}
+
+        {#if !image.status.uploaded}
+          <span class="badge badge-info badge-sm gap-1">
+            <Loader class="w-3 h-3 animate-spin" />
+            Processing
+          </span>
+        {/if}
+
+        {#if image.license && image.license !== 'none'}
+          {@const licenseInfo = LICENSES.find(l => l.key === image.license)}
+          <span class="badge badge-ghost badge-sm gap-1" title={licenseInfo?.name || image.license}>
+            <Scale class="w-3 h-3" />
+            {licenseInfo?.key.toUpperCase() || image.license}
+          </span>
+        {/if}
+      </div>
+    {/if}
 
     {#if image.tags.length > 0}
       <div class="flex flex-wrap gap-1 mt-2">
