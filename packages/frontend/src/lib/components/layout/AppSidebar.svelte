@@ -8,6 +8,6 @@
   let { collapsed = false }: Props = $props();
 </script>
 
-<aside class="h-full bg-base-200 w-full {collapsed ? 'overflow-visible' : ''}">
+<aside class="h-full bg-base-200 w-full z-6 {collapsed ? 'overflow-visible' : ''}">
   <SidebarNav {collapsed} />
 </aside>

@@ -76,11 +76,14 @@
 
   <div
     bind:this={containerRef}
+    role="button"
+    tabindex="0"
     class="input input-bordered w-full flex flex-wrap gap-2 p-2 min-h-12 h-auto
            focus-within:input-primary focus-within:outline-none
            transition-colors duration-200"
     class:input-error={error}
     onclick={() => containerRef?.querySelector('input')?.focus()}
+    onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); containerRef?.querySelector('input')?.focus(); } }}
   >
     {#each tags as tag}
       <div class="badge badge-primary gap-1 pr-1">

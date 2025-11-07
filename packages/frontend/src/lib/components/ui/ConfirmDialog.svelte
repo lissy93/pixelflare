@@ -27,7 +27,7 @@
     onCancel
   }: Props = $props();
 
-  let dialogRef: HTMLDivElement;
+  let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
 
   const variantClasses = {
@@ -89,8 +89,10 @@
   >
     <!-- Backdrop -->
     <div
+      role="presentation"
       class="modal-backdrop bg-black/50"
       onclick={handleCancel}
+      onkeydown={(e) => { if (e.key === 'Escape') handleCancel(); }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -129,7 +131,6 @@
           type="button"
           onclick={handleConfirm}
           class="btn {variantClasses[variant]} min-w-24"
-          autofocus
         >
           {confirmLabel}
         </button>

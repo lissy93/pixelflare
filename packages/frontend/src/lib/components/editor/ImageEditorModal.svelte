@@ -20,6 +20,7 @@
   import EditorSidebar from './EditorSidebar.svelte';
   import QuickActionsPanel from './QuickActionsPanel.svelte';
   import CropOverlay from './CropOverlay.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 
   interface Props {
     open: boolean;
@@ -37,6 +38,7 @@
   // State
   let activeTool = $state<Tool>(null);
   let loading = $state(true);
+  let showUnsavedChangesDialog = $state(false);
 
   // Tool-specific state
   let resizeWidth = $state(0);
@@ -433,7 +435,8 @@
       const blob = await exportImageAsBlob(imageHistory.currentState.image, outputFormat, quality);
       onSave(blob);
       toast.success('Image saved');
-      handleClose();
+      // After saving, close directly without checking for unsaved changes
+      closeModal();
     } catch (error) {
       console.error('Failed to save image:', error);
       toast.error('Failed to save image');
@@ -443,6 +446,19 @@
   }
 
   function handleClose() {
+    // Check if there are unsaved changes (historyIndex > 0 means changes were made)
+    const hasUnsavedChanges = imageHistory.historyIndex > 0;
+
+    if (hasUnsavedChanges) {
+      showUnsavedChangesDialog = true;
+      return;
+    }
+
+    // No unsaved changes, close directly
+    closeModal();
+  }
+
+  function closeModal() {
     // Clean up data URLs
     imageHistory.getHistory().forEach(entry => URL.revokeObjectURL(entry.dataUrl));
 
@@ -453,6 +469,15 @@
 
     open = false;
     onClose();
+  }
+
+  function handleConfirmClose() {
+    showUnsavedChangesDialog = false;
+    closeModal();
+  }
+
+  function handleCancelClose() {
+    showUnsavedChangesDialog = false;
   }
 </script>
 
@@ -927,4 +952,16 @@
       <button type="button" onclick={handleClose}>close</button>
     </form>
   </dialog>
+
+  <!-- Unsaved Changes Confirmation Dialog -->
+  <ConfirmDialog
+    bind:isOpen={showUnsavedChangesDialog}
+    title="Unsaved Changes"
+    message="You have unsaved changes. Are you sure you want to close the editor without saving?"
+    confirmLabel="Discard Changes"
+    cancelLabel="Keep Editing"
+    variant="danger"
+    onConfirm={handleConfirmClose}
+    onCancel={handleCancelClose}
+  />
 {/if}

@@ -2,7 +2,7 @@
  * Upload Store - Manages file upload state and logic
  */
 
-import type { UppyFile } from '@uppy/core';
+import type { UppyFile, Meta } from '@uppy/core';
 import { createImage, uploadImageFile } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import toast from '$lib/components/ui/Toast';
@@ -28,7 +28,7 @@ class UploadStore {
   /**
    * Update files list from Uppy instance
    */
-  updateFilesList(uppyFiles: UppyFile[], sanitizeFilename: (name: string) => string) {
+  updateFilesList(uppyFiles: UppyFile<Meta, Record<string, never>>[], sanitizeFilename: (name: string) => string) {
     this.files = uppyFiles.map(file => {
       const existing = this.files.find(f => f.id === file.id);
       return existing || {
@@ -119,7 +119,7 @@ class UploadStore {
    * Upload all files
    */
   async uploadFiles(
-    getFile: (id: string) => UppyFile | undefined,
+    getFile: (id: string) => UppyFile<Meta, Record<string, never>> | undefined,
     album: string,
     onComplete: (successCount: number, failCount: number) => void
   ) {

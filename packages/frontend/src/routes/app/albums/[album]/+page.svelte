@@ -143,13 +143,11 @@
       <div class="dropdown dropdown-end">
         <button
           tabindex="0"
-          role="button"
           class="btn btn-square"
         >
           <EllipsisVertical class="w-5 h-5" />
         </button>
         <ul
-          tabindex="0"
           class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg"
         >
           <li>

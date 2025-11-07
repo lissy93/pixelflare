@@ -132,7 +132,7 @@
           <div class="flex-1 overflow-visible">
             <AppSidebar collapsed={sidebarCollapsed} />
           </div>
-          <div class="p-2 border-t border-base-300">
+          <div class="p-2 border-t border-base-300 z-4">
             <button
               class="btn btn-ghost btn-circle btn-sm w-full"
               onclick={toggleSidebarCollapse}

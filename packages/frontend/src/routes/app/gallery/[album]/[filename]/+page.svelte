@@ -29,7 +29,7 @@
     { value: 'w2048', label: 'XX-Large — 2048px' },
     { value: 'thumb', label: 'Thumbnail — 128×128' },
     { value: 'og-image', label: 'Social — 1200×630' },
-  ] as const;
+  ];
 
   let loading = $state(true);
   let image = $state<ImageResource | null>(null);

@@ -24,10 +24,17 @@
     info: 'alert-info'
   };
 
-  const Icon = $derived(icons[type]);
 </script>
 
 <div role="alert" class={['alert alert-soft ', alertClasses[type], className].filter(Boolean).join(' ')}>
-  <svelte:component this={Icon} class="w-5 h-5 flex-shrink-0" />
+  {#if type === 'error'}
+    <AlertCircle class="w-5 h-5 flex-shrink-0" />
+  {:else if type === 'warning'}
+    <AlertTriangle class="w-5 h-5 flex-shrink-0" />
+  {:else if type === 'success'}
+    <CheckCircle class="w-5 h-5 flex-shrink-0" />
+  {:else}
+    <Info class="w-5 h-5 flex-shrink-0" />
+  {/if}
   <span class="flex-1">{message}</span>
 </div>

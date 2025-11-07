@@ -18,7 +18,7 @@
     onCancel
   }: Props = $props();
 
-  let dialogRef: HTMLDivElement;
+  let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
   let saving = $state(false);
 
@@ -94,8 +94,10 @@
   >
     <!-- Backdrop -->
     <div
+      role="presentation"
       class="modal-backdrop bg-black/50"
       onclick={handleCancel}
+      onkeydown={(e) => { if (e.key === 'Escape') handleCancel(); }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -128,10 +130,11 @@
         <!-- Read-only fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="form-control">
-            <label class="label">
+            <label for="edit-album" class="label">
               <span class="label-text font-medium">Album</span>
             </label>
             <input
+              id="edit-album"
               type="text"
               value={image.album}
               readonly
@@ -141,10 +144,11 @@
           </div>
 
           <div class="form-control">
-            <label class="label">
+            <label for="edit-filename" class="label">
               <span class="label-text font-medium">Filename</span>
             </label>
             <input
+              id="edit-filename"
               type="text"
               value={image.filename}
               readonly
@@ -167,7 +171,7 @@
             class="textarea textarea-bordered w-full h-20 resize-none
                    focus:textarea-primary focus:outline-none transition-colors duration-200"
             maxlength="500"
-          />
+          ></textarea>
           <label for="edit-alt" class="label">
             <span class="label-text-alt opacity-70">
               {editAlt.length}/500 characters

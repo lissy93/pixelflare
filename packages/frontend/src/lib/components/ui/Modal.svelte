@@ -23,7 +23,7 @@
     '2xl': 'max-w-2xl'
   };
 
-  let modalRef: HTMLDivElement;
+  let modalRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
 
   // Handle browser back button and escape key to close modal
@@ -91,8 +91,10 @@
   >
     <!-- Backdrop -->
     <div
+      role="presentation"
       class="modal-backdrop bg-black/50 hidden md:block"
       onclick={onClose}
+      onkeydown={(e) => { if (e.key === 'Escape') onClose(); }}
       transition:fade={{ duration: 200 }}
     ></div>
 
