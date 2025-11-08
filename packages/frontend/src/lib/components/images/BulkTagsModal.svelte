@@ -8,12 +8,14 @@
     isOpen: boolean;
     tagsMap: Map<string, TagResource>;
     onApply: (tags: string[]) => Promise<void>;
+    suggestedTags?: string[];
   }
 
   let {
     isOpen = $bindable(),
     tagsMap,
-    onApply
+    onApply,
+    suggestedTags = []
   }: Props = $props();
 
   let dialogRef = $state<HTMLDivElement>();
@@ -118,6 +120,7 @@
               label=""
               id="tags-input"
               placeholder="Type to add tags..."
+              {suggestedTags}
               disabled={applying}
             />
             <p class="label">

@@ -3,16 +3,20 @@
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
   import { formatExpiresIn } from '$lib/utils/expirationFormat';
   import { goto, invalidate } from '$app/navigation';
+  import { onMount } from 'svelte';
   import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
   import { deleteImage, restoreImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { fade, fly, scale } from 'svelte/transition';
+
+  onMount(() => tagsStore.fetch());
 
   interface Props {
     image: ImageResource;
@@ -415,6 +419,7 @@
   image={image}
   onSave={handleEditSave}
   onCancel={handleEditCancel}
+  suggestedTags={tagsStore.tags}
 />
 
 <!-- Delete Confirmation Dialog -->

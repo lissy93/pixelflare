@@ -21,6 +21,7 @@
     showAlbumSelector?: boolean;
     albums?: string[];
     selectedAlbum?: string;
+    suggestedTags?: string[];
   }
 
   let {
@@ -29,7 +30,8 @@
     compact = false,
     showAlbumSelector = false,
     albums = $bindable([]),
-    selectedAlbum = $bindable('images')
+    selectedAlbum = $bindable('images'),
+    suggestedTags = []
   }: Props = $props();
 </script>
 
@@ -48,6 +50,7 @@
     id={`tags-${file.id}`}
     label="Tags"
     bind:tags={file.tags}
+    {suggestedTags}
     disabled={uploading}
   />
 

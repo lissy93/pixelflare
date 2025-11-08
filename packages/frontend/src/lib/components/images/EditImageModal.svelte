@@ -9,13 +9,15 @@
     image: ImageResource | null;
     onSave: (data: { tags: string[]; alt: string }) => Promise<void>;
     onCancel: () => void;
+    suggestedTags?: string[];
   }
 
   let {
     isOpen = $bindable(),
     image,
     onSave,
-    onCancel
+    onCancel,
+    suggestedTags = []
   }: Props = $props();
 
   let dialogRef = $state<HTMLDivElement>();
@@ -186,6 +188,7 @@
           id="edit-tags"
           placeholder="Add tags (press Enter or comma)"
           hint="Tags help organize and categorize your images"
+          {suggestedTags}
           disabled={saving}
         />
 

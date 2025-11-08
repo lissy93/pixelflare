@@ -16,6 +16,7 @@
   import UploadProgressList from '$lib/components/upload/UploadProgressList.svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { uppyStore } from '$lib/stores/uppy.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
   import {
     sanitizeFilename,
     createUppy,
@@ -87,6 +88,9 @@
     } catch (err) {
       handleError(err, { operation: 'Load albums', component: 'UploadPage' });
     }
+
+    // Fetch tags for autocomplete (silently fails if error)
+    tagsStore.fetch();
 
     // Create or reuse existing uppy instance
     if (!uppyStore.instance) {
@@ -315,6 +319,7 @@
             onEdit={() => editImage(file.id)}
             onRemove={() => removeFile(file.id)}
             bulkTags={bulkSettings.bulkTags}
+            suggestedTags={tagsStore.tags}
             bind:albums
             bind:selectedAlbum
             horizontal
@@ -335,6 +340,7 @@
               onEdit={() => editImage(file.id)}
               onRemove={() => removeFile(file.id)}
               bulkTags={bulkSettings.bulkTags}
+              suggestedTags={tagsStore.tags}
             />
           {/each}
         </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { Tags, Link, Trash2, X, CheckSquare } from 'lucide-svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { updateImage, deleteImage } from '$lib/api/client';
@@ -6,6 +7,9 @@
   import toast from '$lib/components/ui/Toast';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import BulkTagsModal from '$lib/components/images/BulkTagsModal.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
+
+  onMount(() => tagsStore.fetch());
 
   interface Props {
     selectedImages: ImageResource[];
@@ -172,6 +176,7 @@
   bind:isOpen={showTagsModal}
   {tagsMap}
   onApply={handleApplyTags}
+  suggestedTags={tagsStore.tags}
 />
 
 <!-- Delete Confirmation Dialog -->

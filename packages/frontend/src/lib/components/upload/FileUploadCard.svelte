@@ -13,6 +13,7 @@
     bulkTags: string[];
     albums?: string[];
     selectedAlbum?: string;
+    suggestedTags?: string[];
   }
 
   let {
@@ -23,7 +24,8 @@
     horizontal = false,
     bulkTags,
     albums = $bindable([]),
-    selectedAlbum = $bindable('images')
+    selectedAlbum = $bindable('images'),
+    suggestedTags = []
   }: Props = $props();
   let showMore = $state(false);
 </script>
@@ -161,12 +163,13 @@
             showAlbumSelector={true}
             bind:albums
             bind:selectedAlbum
+            {suggestedTags}
           />
         {:else}
           <!-- Normal layout: collapsible details -->
           {#if showMore}
             <div transition:slide={{ duration: 300 }}>
-              <ImageMetadataFields {file} {uploading} compact />
+              <ImageMetadataFields {file} {uploading} compact {suggestedTags} />
             </div>
           {/if}
         {/if}

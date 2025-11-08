@@ -5,6 +5,7 @@
     label: string;
     id: string;
     tags?: string[];
+    suggestedTags?: string[];
     placeholder?: string;
     hint?: string;
     error?: string;
@@ -15,6 +16,7 @@
     label,
     id,
     tags = $bindable([]),
+    suggestedTags = [],
     placeholder = 'Type and press Enter',
     hint,
     error,
@@ -106,6 +108,7 @@
       bind:value={inputValue}
       {placeholder}
       {disabled}
+      list="{id}-suggestions"
       class="flex-1 min-w-32 bg-transparent outline-none border-none
              focus:outline-none focus:border-none focus:shadow-none focus:ring-0"
       onkeydown={handleKeydown}
@@ -114,6 +117,14 @@
       onfocus={() => isFocused = true}
     />
   </div>
+
+  {#if suggestedTags.length > 0}
+    <datalist id="{id}-suggestions">
+      {#each suggestedTags as tag}
+        <option value={tag}></option>
+      {/each}
+    </datalist>
+  {/if}
 
   {#if error}
     <label for={id} class="label">
