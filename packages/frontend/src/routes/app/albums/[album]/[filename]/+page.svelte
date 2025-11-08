@@ -13,6 +13,7 @@
   import ExifViewer from '$lib/components/image-details/ExifViewer.svelte';
   import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
+  import { downloadImage as downloadImageUtil } from '$lib/utils/download';
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
 
@@ -142,26 +143,7 @@
     if (!image) return;
 
     try {
-      // Fetch image as blob to work around CORS download restrictions
-      const response = await fetch(image.urls.default);
-      const blob = await response.blob();
-
-      // Create object URL from blob
-      const blobUrl = URL.createObjectURL(blob);
-
-      // Create temporary anchor element
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = image.filename;
-
-      // Trigger download
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Clean up object URL
-      URL.revokeObjectURL(blobUrl);
-
+      await downloadImageUtil(image.urls.default, image.filename);
       toast.success('Download started');
     } catch (err) {
       console.error('Failed to download image:', err);

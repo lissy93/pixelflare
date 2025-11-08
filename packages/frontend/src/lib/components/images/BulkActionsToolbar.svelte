@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Tags, Link, Trash2, X, CheckSquare } from 'lucide-svelte';
+  import { Tags, Link, Trash2, X, CheckSquare, Download } from 'lucide-svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { updateImage, deleteImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
+  import { downloadImage, downloadImagesAsZip } from '$lib/utils/download';
   import toast from '$lib/components/ui/Toast';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import BulkTagsModal from '$lib/components/images/BulkTagsModal.svelte';
@@ -44,6 +45,32 @@
         component: 'BulkActionsToolbar'
       });
       toast.error('Failed to copy URLs');
+    }
+  }
+
+  async function handleDownload() {
+    try {
+      if (selectedImages.length === 1) {
+        // Single image: direct download
+        const img = selectedImages[0];
+        await downloadImage(img.urls.default, img.filename);
+        toast.success('Download started');
+      } else {
+        // Multiple images: zip download
+        const images = selectedImages.map(img => ({
+          url: img.urls.default,
+          filename: img.filename
+        }));
+        const zipName = `images-${new Date().toISOString().split('T')[0]}.zip`;
+        await downloadImagesAsZip(images, zipName);
+        toast.success(`Downloaded ${selectedImages.length} images as ZIP`);
+      }
+    } catch (err) {
+      handleError(err, {
+        operation: 'Download images',
+        component: 'BulkActionsToolbar'
+      });
+      toast.error('Failed to download images');
     }
   }
 
@@ -137,18 +164,26 @@
     <div class="flex items-center gap-2">
       <button
         class="btn btn-sm btn-primary gap-2"
-        onclick={handleApplyTagsClick}
-      >
-        <Tags class="w-4 h-4" />
-        Apply Tags
-      </button>
-
-      <button
-        class="btn btn-sm gap-2"
         onclick={handleCopyUrls}
       >
         <Link class="w-4 h-4" />
         Copy URLs
+      </button>
+
+      <button
+        class="btn btn-sm btn-accent gap-2"
+        onclick={handleDownload}
+      >
+        <Download class="w-4 h-4" />
+        Download
+      </button>
+
+      <button
+        class="btn btn-sm btn-info gap-2"
+        onclick={handleApplyTagsClick}
+      >
+        <Tags class="w-4 h-4" />
+        Apply Tags
       </button>
 
       <button

@@ -24,6 +24,7 @@
     "@uppy/xhr-upload": "^5.0.2",
     "exifreader": "^4.32.0",
     "image-js": "^1.1.0",
+    "jszip": "^3.10.1",
     "lucide-svelte": "^0.552.0"
   },
   "devDependencies": {
