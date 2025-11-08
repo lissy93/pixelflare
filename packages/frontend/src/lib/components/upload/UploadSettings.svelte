@@ -1,6 +1,7 @@
 <script lang="ts">
   import Select from '$lib/components/form/Select.svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
+  import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import {
     LICENSES,
     VISIBILITY_OPTIONS,
@@ -25,10 +26,11 @@
     stripMetadata: boolean;
     preserveExtension: boolean;
     uploading: boolean;
+    onAlbumsChange?: (albums: string[]) => void;
   }
 
   let {
-    albums,
+    albums = $bindable(),
     selectedAlbum = $bindable(),
     bulkTags = $bindable(),
     nsfw = $bindable(),
@@ -37,7 +39,8 @@
     expiration = $bindable(),
     stripMetadata = $bindable(),
     preserveExtension = $bindable(),
-    uploading
+    uploading,
+    onAlbumsChange
   }: Props = $props();
 </script>
 
@@ -47,18 +50,12 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Album Selection -->
-      <Select
-        id="album"
-        label="Album"
-        bind:value={selectedAlbum}
-        required
+      <AlbumDropdown
+        bind:albums
+        bind:selectedAlbum
         disabled={uploading}
-      >
-        <option value="images">images (default)</option>
-        {#each albums.filter(a => a !== 'images') as album (album)}
-          <option value={album}>{album}</option>
-        {/each}
-      </Select>
+        {onAlbumsChange}
+      />
 
       <!-- Bulk Tags -->
       <TagInput

@@ -17,6 +17,8 @@ export interface FetchOptions extends RequestInit {
   retryDelay?: number;
   /** Custom error message prefix */
   errorContext?: string;
+  /** Custom fetch function (SvelteKit's fetch for SSR/hydration) */
+  fetch?: typeof fetch;
 }
 
 export interface FetchResponse<T> {
@@ -37,6 +39,7 @@ export async function safeFetch<T = unknown>(
     retries = 0,
     retryDelay = 1000,
     errorContext,
+    fetch: customFetch,
     ...fetchOptions
   } = options;
 
@@ -45,7 +48,7 @@ export async function safeFetch<T = unknown>(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const response = await fetchWithTimeout(url, fetchOptions, timeout);
+      const response = await fetchWithTimeout(url, fetchOptions, timeout, customFetch);
       const data = await parseResponse<T>(response);
 
       // Log successful requests in debug mode
@@ -111,13 +114,17 @@ export async function safeFetch<T = unknown>(
 async function fetchWithTimeout(
   url: string,
   options: RequestInit,
-  timeout: number
+  timeout: number,
+  customFetch?: typeof fetch
 ): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
+  // Use custom fetch if provided (SvelteKit's fetch), otherwise use global fetch
+  const fetchFn = customFetch || fetch;
+
   try {
-    const response = await fetch(url, {
+    const response = await fetchFn(url, {
       ...options,
       signal: controller.signal
     });

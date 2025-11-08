@@ -3,6 +3,7 @@
   import TagInput from '$lib/components/form/TagInput.svelte';
   import Textarea from '$lib/components/form/Textarea.svelte';
   import Select from '$lib/components/form/Select.svelte';
+  import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import {
     LICENSES,
     VISIBILITY_OPTIONS,
@@ -17,12 +18,31 @@
     file: FileMetadata;
     uploading: boolean;
     compact?: boolean;
+    showAlbumSelector?: boolean;
+    albums?: string[];
+    selectedAlbum?: string;
   }
 
-  let { file = $bindable(), uploading, compact = false }: Props = $props();
+  let {
+    file = $bindable(),
+    uploading,
+    compact = false,
+    showAlbumSelector = false,
+    albums = $bindable([]),
+    selectedAlbum = $bindable('images')
+  }: Props = $props();
 </script>
 
 <div class="space-y-3">
+  <!-- Album Selector (only in single file mode) -->
+  {#if showAlbumSelector}
+    <AlbumDropdown
+      bind:albums
+      bind:selectedAlbum
+      disabled={uploading}
+    />
+  {/if}
+
   <!-- Tags -->
   <TagInput
     id={`tags-${file.id}`}

@@ -3,14 +3,14 @@ import { listImages, listAlbums } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import { error } from '@sveltejs/kit';
 
-export const load: PageLoad = async ({ params }) => {
+export const load: PageLoad = async ({ params, fetch }) => {
   try {
     const albumSlug = params.album;
 
     // Fetch album details and images
     const [albumsRes, imagesRes] = await Promise.all([
-      listAlbums(),
-      listImages({ album: albumSlug, limit: 100 })
+      listAlbums(fetch),
+      listImages({ album: albumSlug, limit: 100 }, fetch)
     ]);
 
     // Find the specific album

@@ -25,6 +25,7 @@
     handleImagePaste
   } from '$lib/utils/uploadHelpers';
   import { useUploadBulkSettings } from '$lib/utils/uploadBulkSettings.svelte';
+  import { parseUploadDefaults, applyUploadDefaults } from '$lib/utils/uploadDefaults';
 
   // State
   let uppy = $state<Uppy | null>(null);
@@ -56,7 +57,28 @@
   };
 
   onMount(async () => {
-    selectedAlbum = $page.url.searchParams.get('album') ?? 'images';
+    // Parse and apply URL defaults
+    const urlDefaults = parseUploadDefaults($page);
+    const applied = applyUploadDefaults(urlDefaults, {
+      selectedAlbum: 'images',
+      bulkTags: bulkSettings.bulkTags,
+      bulkLicense: bulkSettings.bulkLicense,
+      bulkNsfw: bulkSettings.bulkNsfw,
+      bulkVisibility: bulkSettings.bulkVisibility,
+      bulkExpiration: bulkSettings.bulkExpiration,
+      bulkStripMetadata: bulkSettings.bulkStripMetadata,
+      bulkPreserveExtension: bulkSettings.bulkPreserveExtension
+    });
+
+    // Apply to state
+    selectedAlbum = applied.selectedAlbum;
+    bulkSettings.bulkTags = applied.bulkTags;
+    bulkSettings.bulkLicense = applied.bulkLicense;
+    bulkSettings.bulkNsfw = applied.bulkNsfw;
+    bulkSettings.bulkVisibility = applied.bulkVisibility;
+    bulkSettings.bulkExpiration = applied.bulkExpiration;
+    bulkSettings.bulkStripMetadata = applied.bulkStripMetadata;
+    bulkSettings.bulkPreserveExtension = applied.bulkPreserveExtension;
 
     try {
       const response = await listAlbums();
@@ -286,6 +308,8 @@
             onEdit={() => editImage(file.id)}
             onRemove={() => removeFile(file.id)}
             bulkTags={bulkSettings.bulkTags}
+            bind:albums
+            bind:selectedAlbum
             horizontal
           />
         {/each}
@@ -311,7 +335,7 @@
         <!-- Combined Settings & Add More Files Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
           <UploadSettings
-            {albums}
+            bind:albums
             bind:selectedAlbum
             bind:bulkTags={bulkSettings.bulkTags}
             bind:nsfw={bulkSettings.bulkNsfw}

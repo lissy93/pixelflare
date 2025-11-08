@@ -2,11 +2,11 @@ import { listImages, listTags } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async () => {
+export const load: PageLoad = async ({ fetch }) => {
   try {
     const [imagesRes, tagsRes] = await Promise.all([
-      listImages({ limit: 12 }),
-      listTags()
+      listImages({ limit: 12 }, fetch),
+      listTags(fetch)
     ]);
 
     return {

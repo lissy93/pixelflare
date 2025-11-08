@@ -136,7 +136,7 @@
     emptyTitle="No images with this tag"
     emptyDescription="This tag exists but has no images associated with it"
     emptyActionText="Upload Image"
-    emptyActionHref="/app/upload"
+    emptyActionHref="/app/upload?tag={encodeURIComponent(tag)}"
     onDataChange={handleDataChange}
   />
 </div>

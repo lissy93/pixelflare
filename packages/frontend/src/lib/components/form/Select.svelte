@@ -39,7 +39,9 @@
     bind:value
     {required}
     {disabled}
-    class="select select-bordered w-full"
+    class="select select-bordered w-full
+           focus:select-primary focus:outline-none focus-within:select-primary focus-within:outline-none
+           transition-colors duration-200"
     class:select-error={error}
   >
     {@render children()}

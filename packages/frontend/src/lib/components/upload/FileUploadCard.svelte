@@ -11,9 +11,20 @@
     onRemove: () => void;
     horizontal?: boolean;
     bulkTags: string[];
+    albums?: string[];
+    selectedAlbum?: string;
   }
 
-  let { file, uploading, onEdit, onRemove, horizontal = false, bulkTags }: Props = $props();
+  let {
+    file,
+    uploading,
+    onEdit,
+    onRemove,
+    horizontal = false,
+    bulkTags,
+    albums = $bindable([]),
+    selectedAlbum = $bindable('images')
+  }: Props = $props();
   let showMore = $state(false);
 </script>
 
@@ -117,7 +128,7 @@
             <input
               id={`filename-${file.id}`}
               type="text"
-              class="input input-sm input-bordered flex-1"
+              class="input {horizontal ? 'input-md' : 'input-sm' } input-bordered flex-1"
               bind:value={file.filename}
               disabled={uploading}
               required
@@ -143,8 +154,14 @@
         </div>
 
         {#if horizontal}
-          <!-- Horizontal layout: always show all fields -->
-          <ImageMetadataFields bind:file {uploading} />
+          <!-- Horizontal layout: always show all fields with album selector -->
+          <ImageMetadataFields
+            bind:file
+            {uploading}
+            showAlbumSelector={true}
+            bind:albums
+            bind:selectedAlbum
+          />
         {:else}
           <!-- Normal layout: collapsible details -->
           {#if showMore}
