@@ -1,28 +1,25 @@
 <script lang="ts">
   import { CloudUpload, Image as ImageIcon, Folder } from 'lucide-svelte';
-  import ImageCard from '$lib/components/images/ImageCard.svelte';
+  import { invalidate } from '$app/navigation';
+  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
 
   // Get data from load function
   let { data } = $props();
 
-  let images = $state<ImageResource[]>(data.images);
-  let tags = $state<TagResource[]>(data.tags);
-
   // Create a performant tags map for O(1) color lookups
   let tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
-    for (const tag of tags) {
+    for (const tag of data.tags) {
       map.set(tag.tag, tag);
     }
     return map;
   });
 
-  // Sync data when it changes
-  $effect(() => {
-    images = data.images;
-    tags = data.tags;
-});
+  // Reload function for bulk operations
+  async function handleDataChange() {
+    await invalidate(() => true);
+  }
 </script>
 
 <svelte:head>
@@ -88,7 +85,7 @@
       <a href="/app/images" class="btn btn-sm btn-ghost">View All</a>
     </div>
 
-    {#if images.length === 0}
+    {#if data.images.length === 0}
       <div class="card bg-base-200 shadow-lg">
         <div class="card-body text-center py-12">
           <p class="opacity-70 mb-4">No images yet</p>
@@ -96,11 +93,7 @@
         </div>
       </div>
     {:else}
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {#each images as image (image.id)}
-          <ImageCard {image} {tagsMap} />
-        {/each}
-      </div>
+      <ImageGrid images={data.images} {tagsMap} onDataChange={handleDataChange} />
     {/if}
   </div>
 </div>

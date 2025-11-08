@@ -69,10 +69,6 @@
     return map;
   });
 
-  $effect(() => {
-    loadImages();
-  });
-
   let filteredImages = $derived(
     searchQuery
       ? images.filter(img =>
@@ -131,5 +127,5 @@
   </div>
 
   <!-- Images Grid -->
-  <ImageGrid images={filteredImages} {loading} {tagsMap} />
+  <ImageGrid images={filteredImages} {loading} {tagsMap} onDataChange={loadImages} />
 </div>

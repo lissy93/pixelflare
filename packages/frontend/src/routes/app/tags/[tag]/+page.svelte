@@ -4,7 +4,7 @@
   import { getTag, updateTag, deleteTag } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import ImageCard from '$lib/components/images/ImageCard.svelte';
+  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import TagModal from '$lib/components/tags/TagModal.svelte';
   import { getTagColorClass } from '$lib/constants/colors';
   import type { ImageResource, TagResource } from '$shared/types';
@@ -14,6 +14,11 @@
   let images = $state<ImageResource[]>(data.images);
   let showEditModal = $state(false);
   let tagDetails = $state<TagResource | null>(null);
+
+  // Create tagsMap from tagDetails
+  let tagsMap = $derived(
+    tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map()
+  );
 
   $effect(() => {
     tag = data.tag;
@@ -27,6 +32,11 @@
     } catch (err) {
       handleError(err, { operation: 'Load tag details', component: 'TagDetailPage', tag });
     }
+  }
+
+  // Reload function for bulk operations
+  async function handleDataChange() {
+    await invalidate(() => true);
   }
 
 
@@ -120,27 +130,15 @@
   </div>
 
   <!-- Images Grid -->
-  {#if images.length === 0}
-    <div class="card bg-base-200">
-      <div class="card-body items-center text-center py-12">
-        <Tag class="w-16 h-16 opacity-50 mb-4" />
-        <h2 class="text-xl font-semibold mb-2">No images with this tag</h2>
-        <p class="opacity-70 mb-4">
-          This tag exists but has no images associated with it
-        </p>
-        <div class="flex gap-2">
-          <a href="/app/tags" class="btn btn-ghost">Back to Tags</a>
-          <a href="/app/upload" class="btn btn-primary">Upload Image</a>
-        </div>
-      </div>
-    </div>
-  {:else}
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      {#each images as image (image.id)}
-        <ImageCard {image} />
-      {/each}
-    </div>
-  {/if}
+  <ImageGrid
+    {images}
+    {tagsMap}
+    emptyTitle="No images with this tag"
+    emptyDescription="This tag exists but has no images associated with it"
+    emptyActionText="Upload Image"
+    emptyActionHref="/app/upload"
+    onDataChange={handleDataChange}
+  />
 </div>
 
 <!-- Edit Tag Modal -->

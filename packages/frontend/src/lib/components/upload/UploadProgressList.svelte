@@ -33,7 +33,7 @@
 
   function getImageLink(file: FileMetadata): string {
     if (!file.album || !file.filename) return '#';
-    return `/app/gallery/${file.album}/${file.filename}`;
+    return `/app/${file.album}/${file.filename}`;
   }
 
   function getEmbedCode(file: FileMetadata): string {

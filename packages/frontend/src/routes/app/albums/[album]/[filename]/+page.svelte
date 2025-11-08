@@ -190,7 +190,7 @@
       <div>
         <h1 class="text-2xl font-bold mb-1">{image.filename}</h1>
         <div class="flex items-center gap-2">
-          <a href="/app/gallery/{image.album}" class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all">
+          <a href="/app/albums/{image.album}" class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all">
             <Album class="w-3 h-3" />
             {image.album}
           </a>

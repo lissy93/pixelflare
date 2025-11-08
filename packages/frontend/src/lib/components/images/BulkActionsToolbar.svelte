@@ -1,0 +1,187 @@
+<script lang="ts">
+  import { Tags, Link, Trash2, X, CheckSquare } from 'lucide-svelte';
+  import type { ImageResource, TagResource } from '$shared/types';
+  import { updateImage, deleteImage } from '$lib/api/client';
+  import { handleError } from '$lib/utils/errors';
+  import toast from '$lib/components/ui/Toast';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import BulkTagsModal from '$lib/components/images/BulkTagsModal.svelte';
+
+  interface Props {
+    selectedImages: ImageResource[];
+    tagsMap: Map<string, TagResource>;
+    onClearSelection: () => void;
+    onSelectAll: () => void;
+    totalCount: number;
+    onDataChange?: () => void | Promise<void>;
+  }
+
+  let {
+    selectedImages,
+    tagsMap,
+    onClearSelection,
+    onSelectAll,
+    totalCount,
+    onDataChange
+  }: Props = $props();
+
+  let showDeleteDialog = $state(false);
+  let showTagsModal = $state(false);
+  let isDeleting = $state(false);
+
+  async function handleCopyUrls() {
+    try {
+      const urls = selectedImages.map(img => img.urls.default).join('\n');
+      await navigator.clipboard.writeText(urls);
+      toast.success(`Copied ${selectedImages.length} URL${selectedImages.length > 1 ? 's' : ''} to clipboard`);
+    } catch (err) {
+      handleError(err, {
+        operation: 'Copy URLs',
+        component: 'BulkActionsToolbar'
+      });
+      toast.error('Failed to copy URLs');
+    }
+  }
+
+  function handleApplyTagsClick() {
+    showTagsModal = true;
+  }
+
+  async function handleApplyTags(tags: string[]) {
+    try {
+      // Apply tags to all selected images
+      const promises = selectedImages.map(img =>
+        updateImage(img.id, { tags: [...new Set([...img.tags, ...tags])] })
+      );
+
+      await Promise.all(promises);
+
+      // Reload data (works for all pages via callback)
+      if (onDataChange) {
+        await onDataChange();
+      }
+
+      toast.success(`Applied tags to ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`);
+
+      // Clear selection after data is reloaded
+      onClearSelection();
+    } catch (err) {
+      handleError(err, {
+        operation: 'Apply tags',
+        component: 'BulkActionsToolbar'
+      });
+      toast.fromError(err);
+    }
+  }
+
+  function handleDeleteClick() {
+    showDeleteDialog = true;
+  }
+
+  async function confirmDelete() {
+    isDeleting = true;
+    try {
+      // Delete all selected images
+      const promises = selectedImages.map(img => deleteImage(img.id));
+      await Promise.all(promises);
+
+      // Reload data (works for all pages via callback)
+      if (onDataChange) {
+        await onDataChange();
+      }
+
+      toast.success(`Deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`);
+
+      // Clear selection after data is reloaded
+      onClearSelection();
+    } catch (err) {
+      handleError(err, {
+        operation: 'Delete images',
+        component: 'BulkActionsToolbar'
+      });
+      toast.fromError(err);
+    } finally {
+      isDeleting = false;
+    }
+  }
+
+  function cancelDelete() {
+    showDeleteDialog = false;
+  }
+
+  const allSelected = $derived(selectedImages.length === totalCount);
+</script>
+
+<div class="sticky top-0 z-10 bg-base-200 border border-base-300 rounded-lg p-4 shadow-lg">
+  <div class="flex items-center justify-between gap-4">
+    <!-- Selection Info -->
+    <div class="flex items-center gap-3">
+      <span class="text-sm font-medium">
+        {selectedImages.length} selected
+      </span>
+
+      <button
+        class="btn btn-sm gap-2"
+        onclick={allSelected ? onClearSelection : onSelectAll}
+      >
+        <CheckSquare class="w-4 h-4" />
+        {allSelected ? 'Deselect All' : `Select All (${totalCount})`}
+      </button>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2">
+      <button
+        class="btn btn-sm btn-primary gap-2"
+        onclick={handleApplyTagsClick}
+      >
+        <Tags class="w-4 h-4" />
+        Apply Tags
+      </button>
+
+      <button
+        class="btn btn-sm gap-2"
+        onclick={handleCopyUrls}
+      >
+        <Link class="w-4 h-4" />
+        Copy URLs
+      </button>
+
+      <button
+        class="btn btn-sm btn-error gap-2"
+        onclick={handleDeleteClick}
+        disabled={isDeleting}
+      >
+        <Trash2 class="w-4 h-4" />
+        Delete
+      </button>
+
+      <button
+        class="btn btn-sm btn-circle btn-ghost"
+        onclick={onClearSelection}
+        aria-label="Clear selection"
+      >
+        <X class="w-4 h-4" />
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Tags Modal -->
+<BulkTagsModal
+  bind:isOpen={showTagsModal}
+  {tagsMap}
+  onApply={handleApplyTags}
+/>
+
+<!-- Delete Confirmation Dialog -->
+<ConfirmDialog
+  bind:isOpen={showDeleteDialog}
+  title="Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
+  message="Are you sure you want to delete {selectedImages.length} image{selectedImages.length > 1 ? 's' : ''}? This action cannot be undone."
+  confirmLabel="Delete"
+  cancelLabel="Cancel"
+  variant="danger"
+  onConfirm={confirmDelete}
+  onCancel={cancelDelete}
+/>

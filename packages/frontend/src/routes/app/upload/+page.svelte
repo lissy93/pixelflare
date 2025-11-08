@@ -120,7 +120,7 @@
       if (isSingleFile && successCount === 1) {
         const uploadedFile = uploadStore.files[0];
         if (uploadedFile?.album && uploadedFile?.filename) {
-          setTimeout(() => goto(`/app/gallery/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
+          setTimeout(() => goto(`/app/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
           return;
         }
       }

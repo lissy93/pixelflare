@@ -3,7 +3,7 @@
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
   import { formatExpiresIn } from '$lib/utils/expirationFormat';
   import { goto, invalidate } from '$app/navigation';
-  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2 } from 'lucide-svelte';
+  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -12,13 +12,25 @@
   import { deleteImage, restoreImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { fade, fly, scale } from 'svelte/transition';
 
   interface Props {
     image: ImageResource;
     tagsMap?: Map<string, TagResource>;
+    isSelected?: boolean;
+    isRangePreview?: boolean;
+    onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
+    onHover?: (shiftKey: boolean) => void;
   }
 
-  let { image, tagsMap = new Map() }: Props = $props();
+  let {
+    image,
+    tagsMap = new Map(),
+    isSelected = false,
+    isRangePreview = false,
+    onToggleSelection,
+    onHover
+  }: Props = $props();
 
   let showContextMenu = $state(false);
   let contextMenuPosition = $state({ x: 0, y: 0 });
@@ -38,8 +50,18 @@
     showContextMenu = true;
   }
 
+  function handleSelectionToggle(e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    onToggleSelection?.(e.shiftKey, e.ctrlKey || e.metaKey);
+  }
+
+  function handleMouseMove(e: MouseEvent) {
+    onHover?.(e.shiftKey);
+  }
+
   function handleView() {
-    goto(`/app/gallery/${image.album}/${image.filename}`);
+    goto(`/app/${image.album}/${image.filename}`);
   }
 
   function handleOpenInNewTab() {
@@ -231,12 +253,19 @@
 </script>
 
 <a
-  href="/app/gallery/{image.album}/{image.filename}"
-  class="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow"
+  href="/app/albums/{image.album}/{image.filename}"
+  class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 {isSelected ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100' : isRangePreview ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100' : ''}"
   oncontextmenu={handleContextMenu}
   onmouseenter={() => isHovered = true}
   onmouseleave={() => isHovered = false}
+  onmousemove={handleMouseMove}
 >
+  {#if isSelected}
+    <div
+      class="absolute inset-0 pointer-events-none rounded-2xl"
+      in:scale={{ duration: 200, start: 0.95 }}
+    ></div>
+  {/if}
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
@@ -253,10 +282,31 @@
       </div>
     {/if}
 
+    <!-- Selection Checkbox (shown on hover or when selected) -->
+    {#if onToggleSelection && (isHovered || isSelected)}
+      <div
+        class="absolute top-2 left-2"
+        in:fly={{ x: -6, y: -6, duration: 200, opacity: 0 }}
+        out:fade={{ duration: 150 }}
+      >
+        <button
+          class="w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all {isSelected ? 'bg-primary border-primary' : 'bg-base-100/80 border-base-content/30 hover:border-primary'}"
+          onclick={handleSelectionToggle}
+          aria-label={isSelected ? 'Deselect image' : 'Select image'}
+        >
+          {#if isSelected}
+            <Check class="w-4 h-4 text-primary-content" />
+          {/if}
+        </button>
+      </div>
+    {/if}
+
     <!-- Favourite Star Button -->
     {#if isHovered || isFavourited}
       <button
         class="absolute top-2 right-2 btn btn-circle btn-sm {isFavourited ? 'btn-warning' : 'btn-ghost bg-base-100/80'} transition-all"
+        in:fly={{ x: 6, y: -6, duration: 200, opacity: 0 }}
+        out:fade={{ duration: 150 }}
         onclick={toggleFavourite}
         disabled={favouriteLoading}
         aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
