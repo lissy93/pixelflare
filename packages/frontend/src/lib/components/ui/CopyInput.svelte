@@ -18,7 +18,10 @@
     const success = await copyToClipboard(value);
     if (success) {
       localCopied = true;
-      toast.success('Copied to clipboard');
+      // Only show toast if no onCopy callback is provided (to avoid duplication)
+      if (!onCopy) {
+        toast.success('Copied to clipboard');
+      }
       setTimeout(() => localCopied = false, 1000);
       onCopy?.();
     } else {

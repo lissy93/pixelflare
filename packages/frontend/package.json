@@ -22,6 +22,7 @@
     "@uppy/svelte": "^5.0.2",
     "@uppy/thumbnail-generator": "^5.0.2",
     "@uppy/xhr-upload": "^5.0.2",
+    "exifreader": "^4.32.0",
     "image-js": "^1.1.0",
     "lucide-svelte": "^0.552.0"
   },

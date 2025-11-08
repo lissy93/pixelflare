@@ -14,6 +14,10 @@
 - 💾 Automated backups and off-site imports, exports and syncing
 - ♾️ Images never expire, get compressed or deleted unless you say so
 - ✨ Multi-user support, fully internationalized, dark/light themes, mobile-first
+- 🔏 Privacy options: EXIF stripping, private albums, per-image controls
+- 📊 Stats, like image request counts, top referrers, popular images, cache stats
+
+- Super intuitive web UI, just paste images or URLs directly
 
 ---
 
@@ -48,6 +52,7 @@ We're using SvelteKit, Hono, Drizzle and.... Cloudflare.
 - Metadata - Cloudflare D1 accessed via Drizzle ORM
 - Authentication - Cloudflare Access Zero Trust with GitHub IdP
 - Caching - Cloudflare KV for frequent/recent lookups and rate limit counting
+- Analytics - Cloudflare Analytics engine for user-facing image request counts and stats
 - Protection -  Cloudflare Turnstile on bulk upload, Cloudflare WAF rules for rate-limiting
 - Deployment - Terraform for orchestration, with Wrangler for binding everything together
 - Source and CI/CD - GitHub Actions for deploys and migrations

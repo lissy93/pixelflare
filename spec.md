@@ -546,4 +546,222 @@ Also include a **release** job to tag versions and attach API.md and migration n
 
 ---
 
+Analticys for images:
+
+Love it. Here’s a tight, practical plan to add **per-owner image analytics** that’s cheap, fast, and won’t interfere with normal CDN serving.
+
+---
+
+# Answers
+
+## 1) Data structures
+
+### A) Workers Analytics Engine (primary, per-request sample)
+
+Bind a dataset (e.g. `PIXFLARE_METRICS`) and write one minimal point per request (or sampled, e.g. 1:5):
+
+```ts
+// writeDataPoint
+{
+  // tags / blobs (high-cardinality ok in AE)
+  blobs: {
+    owner: "alice",            // from URL or auth
+    image_id: "j37bs6",
+    variant: "w512",           // or "orig"
+    country: "GB",             // request.cf.country
+    ref: "github.com",         // normalized Referer domain
+    cache: "hit" | "miss",
+    status: "200" | "404" | ...
+  },
+  doubles: {
+    bytes: 482913,             // Content-Length or computed
+    ttfb_ms: 12.3              // optional timing
+  },
+  indexes: {
+    ts: Date.now()             // for time-range queries
+  }
+}
+```
+
+This single dataset powers:
+
+* Overview (reqs/bytes/errors/cache hit) for **today / 7d / 30d**
+* Top images (views/bytes)
+* Countries bar
+* Referrers table
+* Errors by path/image
+
+### B) Optional: tiny D1 rollups (fast “lifetime total” & quick dashboards)
+
+If you want **lifetime totals** or instant “top images” without querying AE, keep a compact table:
+
+```sql
+CREATE TABLE image_totals (
+  owner       TEXT NOT NULL,
+  image_id    TEXT NOT NULL,
+  views       INTEGER NOT NULL DEFAULT 0,
+  bytes       INTEGER NOT NULL DEFAULT 0,
+  updated_at  TEXT NOT NULL,
+  PRIMARY KEY (owner, image_id)
+);
+```
+
+Populate via a **nightly cron Worker** that queries AE (last 24h) and `INSERT ... ON CONFLICT DO UPDATE` to add to totals. (No need to store raw events.)
+
+> Accuracy: “good enough”. No long-term raw storage.
+
+---
+
+## 2) Configuration via Terraform / Wrangler
+
+* **Wrangler**: add Analytics Engine dataset binding (auto-creates on first write):
+
+  ```toml
+  [services.api.analytics_engine_datasets]
+  binding = "PIXFLARE_METRICS"
+  dataset = "pixflare_metrics"
+  ```
+
+  *(Same binding for the front-door API/CDN worker.)*
+
+* **Terraform**: not required for AE (no resource needed).
+  Use TF only if you also want DNS/Access/Turnstile/WAF infra (as you already do).
+
+* **Cron trigger** (if you use rollups): in `wrangler.toml`
+
+  ```toml
+  [triggers]
+  crons = ["0 2 * * *"]  # nightly UTC
+  ```
+
+---
+
+## 3) New services to develop
+
+* **None** beyond your existing API/CDN Worker**.** Just:
+
+  1. **Instrumentation**: write AE datapoint in the CDN handler after you determine owner/image/variant and response (status/bytes/cache).
+  2. **(Optional) Rollup Worker**: add a small handler (can live in the same worker) that runs on a cron to aggregate last 24h from AE → `image_totals` in D1.
+  3. **Stats API**: a few read-only endpoints that query AE (and D1 totals):
+
+     * `/v1/stats/overview?range=7d`
+     * `/v1/stats/top-images?range=30d&limit=50`
+     * `/v1/stats/countries?range=7d`
+     * `/v1/stats/referrers?range=7d`
+     * `/v1/stats/errors?range=7d`
+
+> All queries **must filter by `owner`** extracted from auth and/or route.
+
+---
+
+## 4) Confirmations
+
+**A — Per-user classification**
+✅ Easy. You already parse `{owner}` from the URL for CDN requests. Include it as a tag (`owner`) in every datapoint and filter by it in queries.
+
+**B — No impact to normal ops/perf**
+✅ Instrumentation is **non-blocking** and cheap. Use:
+
+* fire-and-forget AE writes (don’t await errors; sample if needed),
+* guard with a feature flag (env var) so analytics can be disabled instantly,
+* never log request bodies.
+
+**C — Cost ballpark**
+✅ Very low on Free/Pro for typical indie usage. AE is built for Workers and priced to handle lots of small points; your footprint is light (a few blobs + 2 doubles). For **100k images**, what matters is **requests**, not image count. You can also **sample** (e.g. 1:5) and scale up counts in queries to reduce write volume further.
+
+**D — Plan availability**
+✅ Workers Analytics Engine, KV, D1, R2, Queues, Cron Triggers are available on **Free/Pro**. (Logpush/Enterprise-only analytics not required here.)
+
+---
+
+## 5) Summary table (usefulness vs effort)
+
+| Stat                      | Usefulness | Complexity | Overhead | Source                                  |
+| ------------------------- | ---------- | ---------- | -------- | --------------------------------------- |
+| Requests (by range)       | High       | Low        | Low      | AE count(owner, ts)                     |
+| Bytes served              | High       | Low        | Low      | AE sum(bytes)                           |
+| Error rate / codes        | High       | Low        | Low      | AE count(status!=200)                   |
+| Cache hit ratio           | Med-High   | Low        | Low      | AE count(cache="hit/miss")              |
+| Top images (views)        | High       | Low        | Low      | AE group by image_id                    |
+| Top images (bandwidth)    | High       | Low        | Low      | AE sum(bytes) by image_id               |
+| Countries                 | Med        | Low        | Low      | AE group by country                     |
+| Referrers (domain)        | Med        | Low-Med    | Med      | AE group by ref (normalize)             |
+| Errors by path/image      | Med-High   | Low        | Low      | AE where status>=400 group by image_id  |
+| Lifetime totals per image | Med        | Low-Med    | Very Low | D1 `image_totals` via nightly AE rollup |
+
+---
+
+## 6) Recommendations
+
+* **Instrument AE now**, with the minimal schema above.
+* **Do not** store raw logs yourself; **do not** use KV for analytics.
+* Add **nightly rollups to D1** only for lifetime totals (views/bytes). Everything else should query AE directly.
+* Add an **env-controlled sampling rate** (e.g. `ANALYTICS_SAMPLE=5`) and a global **on/off switch**.
+* Normalize referrers to **just the registrable domain** to avoid high cardinality.
+* Build the **Stats** page to query your `/v1/stats/*` endpoints (server does the AE queries, not the browser).
+
+---
+
+# Tiny implementation spec (for dev)
+
+1. **Wrangler binding**
+
+   ```toml
+   [services.api.analytics_engine_datasets]
+   binding = "PIXFLARE_METRICS"
+   dataset = "pixflare_metrics"
+   [services.api.vars]
+   ANALYTICS_ENABLED = "1"
+   ANALYTICS_SAMPLE = "1"   # write every request; set to "5" for 1-in-5
+   ```
+
+2. **Write datapoint (in CDN handler after response decided)**
+
+   ```ts
+   if (env.ANALYTICS_ENABLED === "1" && shouldSample(env.ANALYTICS_SAMPLE)) {
+     const ref = normalizeReferrer(req.headers.get("referer"));
+     const country = req.cf?.country ?? "ZZ";
+     await env.PIXFLARE_METRICS.writeDataPoint({
+       blobs: { owner, image_id, variant, country, ref, cache, status: String(status) },
+       doubles: { bytes, ttfb_ms },
+       indexes: { ts: Date.now() }
+     }).catch(() => {});
+   }
+   ```
+
+3. **Stats API endpoints (Hono)**
+
+   * `GET /v1/stats/overview?range=7d`
+     Returns `{requests, bytes, errors, cache_hit_ratio}` for the authenticated owner.
+
+   * `GET /v1/stats/top-images?range=30d&limit=50`
+     `{ data: [{image_id, views, bytes, filename, urls...}] }` (join D1 to decorate).
+
+   * `GET /v1/stats/countries?range=7d`
+     `{ data: [{country, requests}] }`
+
+   * `GET /v1/stats/referrers?range=7d`
+     `{ data: [{ref, requests}] }`
+
+   * `GET /v1/stats/errors?range=7d`
+     `{ data: [{image_id, status, count}] }`
+
+   > Implement AE queries with time windows (today/7d/30d) and `owner` filter.
+
+4. **Optional nightly rollup (cron)**
+
+   * Query AE for last 24h per `{owner,image_id}` → increment `image_totals`.
+   * Endpoint `/v1/stats/totals` can read from `image_totals` for fast “lifetime totals”.
+
+5. **UI `/app/stats`**
+
+   * Overview tiles, top images table, countries bar, referrers table, errors table.
+   * Range selector: today / 7d / 30d.
+
+
+
+
+
+---
+
 Build to this spec, keep **security (no secret in repo), performance (edge cache, immutable), maintainability (clean modules, types, tests), a11y/SEO/responsiveness** in mind throughout.

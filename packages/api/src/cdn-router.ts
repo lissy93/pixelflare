@@ -177,6 +177,9 @@ async function serveImage(
           'Content-Type': contentType,
           'Cache-Control': CACHE_CONTROL_IMMUTABLE,
           'ETag': originalObject.etag || '',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
         },
       });
     }
@@ -199,6 +202,9 @@ async function serveImage(
         'Cache-Control': 'public, max-age=3600', // Shorter cache since variant is pending
         'ETag': originalObject.etag || '',
         'X-Variant-Status': 'generating',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
       },
     });
   }
@@ -220,6 +226,9 @@ async function serveImage(
       'ETag': variantObject.etag || '',
       'Content-Disposition': 'inline',
       'X-Image-ID': image.id,
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     },
   });
 }

@@ -2,42 +2,26 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { Trash2, Pencil, Album } from 'lucide-svelte';
+  import { Trash2, Pencil, Album, ClipboardCopy, ImageDown } from 'lucide-svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import CopyInput from '$lib/components/ui/CopyInput.svelte';
-  import Select from '$lib/components/ui/Select.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
+  import ImagePreview from '$lib/components/image-details/ImagePreview.svelte';
+  import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
+  import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
+  import ExifViewer from '$lib/components/image-details/ExifViewer.svelte';
   import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
-  import { formatDateTime, formatBytes } from '$lib/utils/format';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
-  import { LICENSES, VISIBILITY_OPTIONS, EXPIRATION_OPTIONS } from '@pixflare/config';
-  import { EMBED_FORMATS, formatEmbedCode } from '$lib/utils/embedCodes';
 
   const album = $page.params.album;
   const filename = $page.params.filename;
 
-  // Define size options with friendly names
-  const SIZE_OPTIONS = [
-    { value: null, label: 'Original — Full resolution' },
-    { value: 'w128', label: 'Tiny — 128px' },
-    { value: 'w256', label: 'Small — 256px' },
-    { value: 'w512', label: 'Medium — 512px' },
-    { value: 'w1024', label: 'Large — 1024px' },
-    { value: 'w1536', label: 'X-Large — 1536px' },
-    { value: 'w2048', label: 'XX-Large — 2048px' },
-    { value: 'thumb', label: 'Thumbnail — 128×128' },
-    { value: 'og-image', label: 'Social — 1200×630' },
-  ];
-
   let loading = $state(true);
   let image = $state<ImageResource | null>(null);
   let tags = $state<TagResource[]>([]);
-  let selectedSize = $state<string | null>(null);
-  let embedFormat = $state('url');
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
 
@@ -82,13 +66,6 @@
       loading = false;
     }
   });
-
-  // Get the URL for the selected size
-  function getImageUrl(baseUrl: string): string {
-    if (!selectedSize) return baseUrl;
-    // Append variant to URL path
-    return `${baseUrl}/${selectedSize}`;
-  }
 
   function openEditModal() {
     showEditModal = true;
@@ -149,26 +126,48 @@
     showDeleteDialog = false;
   }
 
-  // Helper functions to get friendly names
-  function getLicenseName(key: string): string {
-    return LICENSES.find(l => l.key === key)?.name || key;
+  async function copyUrl() {
+    if (!image) return;
+
+    try {
+      await navigator.clipboard.writeText(image.urls.default);
+      toast.success('URL copied to clipboard');
+    } catch (err) {
+      console.error('Failed to copy URL:', err);
+      toast.error('Failed to copy URL');
+    }
   }
 
-  function getVisibilityName(key: string): string {
-    return VISIBILITY_OPTIONS.find(v => v.key === key)?.name || key;
-  }
+  async function downloadImage() {
+    if (!image) return;
 
-  function getExpirationName(key: string | null): string {
-    if (!key) return 'Never';
-    return EXPIRATION_OPTIONS.find(e => e.key === key)?.name || key;
-  }
+    try {
+      // Fetch image as blob to work around CORS download restrictions
+      const response = await fetch(image.urls.default);
+      const blob = await response.blob();
 
-  const embedCode = $derived.by(() => {
-    if (!image) return '';
-    const url = getImageUrl(image.urls.default);
-    const alt = image.alt || image.filename;
-    return formatEmbedCode(url, embedFormat, alt);
-  });
+      // Create object URL from blob
+      const blobUrl = URL.createObjectURL(blob);
+
+      // Create temporary anchor element
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = image.filename;
+
+      // Trigger download
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up object URL
+      URL.revokeObjectURL(blobUrl);
+
+      toast.success('Download started');
+    } catch (err) {
+      console.error('Failed to download image:', err);
+      toast.error('Failed to download image');
+    }
+  }
 </script>
 
 <svelte:head>
@@ -200,6 +199,14 @@
         </div>
       </div>
       <div class="flex gap-2">
+        <button class="btn btn-primary" onclick={copyUrl}>
+          <ClipboardCopy class="w-4 h-4" />
+          Copy URL
+        </button>
+        <button class="btn btn-accent" onclick={downloadImage}>
+          <ImageDown class="w-4 h-4" />
+          Download
+        </button>
         <button class="btn btn-info" onclick={openEditModal}>
           <Pencil class="w-4 h-4" />
           Edit
@@ -213,110 +220,18 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
       <!-- Image Preview -->
-      <div class="card bg-base-200 shadow-lg">
-        <figure class="p-4">
-          <img
-            src={image.urls.default}
-            alt={image.alt || image.filename}
-            class="w-full rounded-lg"
-          />
-        </figure>
-      </div>
+      <ImagePreview {image} />
 
       <!-- Details -->
       <div class="space-y-4">
-        <div class="card bg-base-200 shadow-lg">
-          <div class="card-body">
-            <h2 class="card-title">Details</h2>
-            <dl class="space-y-2 text-sm">
-              <div class="flex justify-between">
-                <dt class="opacity-70">Image ID</dt>
-                <dd class="font-mono">{image.id}</dd>
-              </div>
-              <div class="flex justify-between">
-                <dt class="opacity-70">Created</dt>
-                <dd>{formatDateTime(image.created_at)}</dd>
-              </div>
-              {#if image.info.size_bytes}
-                <div class="flex justify-between">
-                  <dt class="opacity-70">Size</dt>
-                  <dd>{formatBytes(image.info.size_bytes)}</dd>
-                </div>
-              {/if}
-              {#if image.info.width && image.info.height}
-                <div class="flex justify-between">
-                  <dt class="opacity-70">Dimensions</dt>
-                  <dd>{image.info.width} × {image.info.height}</dd>
-                </div>
-              {/if}
-              {#if image.info.content_type}
-                <div class="flex justify-between">
-                  <dt class="opacity-70">Content Type</dt>
-                  <dd>{image.info.content_type}</dd>
-                </div>
-              {/if}
-              <div class="flex justify-between">
-                <dt class="opacity-70">License</dt>
-                <dd>{getLicenseName(image.license)}</dd>
-              </div>
-              <div class="flex justify-between">
-                <dt class="opacity-70">Visibility</dt>
-                <dd>{getVisibilityName(image.visibility)}</dd>
-              </div>
-              <div class="flex justify-between">
-                <dt class="opacity-70">Expiration</dt>
-                <dd>{getExpirationName(image.expiration_date)}</dd>
-              </div>
-              <div class="flex justify-between">
-                <dt class="opacity-70">NSFW</dt>
-                <dd>
-                  {#if image.nsfw}
-                    <span class="badge badge-warning badge-sm">Yes</span>
-                  {:else}
-                    <span class="badge badge-ghost badge-sm">No</span>
-                  {/if}
-                </dd>
-              </div>
-              {#if image.alt}
-                <div class="flex justify-between gap-2">
-                  <dt class="opacity-70">Alt Text</dt>
-                  <dd class="text-right">{image.alt}</dd>
-                </div>
-              {/if}
-            </dl>
-          </div>
-        </div>
+        <!-- Embed Codes -->
+        <EmbedCodesSection {image} />
 
-        <div class="card bg-base-200 shadow-lg">
-          <div class="card-body">
-            <h2 class="card-title mb-4">Embed Codes</h2>
+        <!-- Image Details -->
+        <ImageDetailsSection {image} />
 
-            <!-- Size Selector -->
-            <Select
-              bind:value={selectedSize}
-              options={SIZE_OPTIONS}
-              label="Image Size"
-              id="size-select"
-            />
-
-            <!-- Embed Format Selector -->
-            <Select
-              bind:value={embedFormat}
-              options={EMBED_FORMATS}
-              label="Embed Format"
-              id="embed-format-select"
-            />
-
-            <!-- Embed Code -->
-            <div class="mt-6">
-              <CopyInput
-                value={embedCode}
-                label={EMBED_FORMATS.find(f => f.value === embedFormat)?.label || 'Embed Code'}
-              />
-            </div>
-          </div>
-        </div>
-
+        <!-- EXIF Metadata -->
+        <ExifViewer {image} />
       </div>
     </div>
   </div>
