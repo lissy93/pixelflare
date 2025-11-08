@@ -1,0 +1,69 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import CustomDropzone from '$lib/components/upload/CustomDropzone.svelte';
+  import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
+  import { createUppy, sanitizeFilename, importImageFromURL, importManyImages, handleImagePaste, onWindow } from '$lib/utils/uploadHelpers';
+  import { uploadStore } from '$lib/stores/upload.svelte';
+  import { uppyStore } from '$lib/stores/uppy.svelte';
+
+  let showImportModal = $state(false);
+
+  // Use global uppy instance
+  let uppy = $derived(uppyStore.instance);
+
+  const dropzoneHandlers = {
+    onImportFromURL: () => showImportModal = true,
+    onActualImportFromURL: async (url: string) => {
+      if (uppy) await importImageFromURL(uppy, url);
+    },
+    onActualBulkImport: async (urls: string[]) => {
+      if (uppy) await importManyImages(uppy, urls);
+    }
+  };
+
+  onMount(() => {
+    // Create or reuse existing uppy instance
+    if (!uppyStore.instance) {
+      const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
+        tags: [],
+        nsfw: false,
+        license: 'none',
+        visibility: 'public',
+        expiration: 'forever',
+        stripMetadata: false,
+        preserveExtension: false
+      }));
+
+      // When files are added, redirect to upload page
+      newUppy.on('files-added', () => {
+        if (uploadStore.files.length > 0) {
+          // Small delay to ensure files are synced to store before navigation
+          setTimeout(() => goto('/app/upload'), 50);
+        }
+      });
+
+      uppyStore.setInstance(newUppy);
+    }
+  });
+
+  // Global paste event listener
+  $effect(() => {
+    const off = onWindow('paste', (e) => handleImagePaste(e, uppy));
+    return () => off();
+  });
+</script>
+
+<section>
+  <h2 class="text-2xl font-bold mb-4">Quick Upload</h2>
+
+  <CustomDropzone {uppy} lessPadding hideButtons {...dropzoneHandlers} />
+</section>
+
+<!-- Import from URL Modal -->
+<ImportFromURLModal
+  bind:isOpen={showImportModal}
+  onImport={dropzoneHandlers.onActualImportFromURL}
+  onBulkImport={dropzoneHandlers.onActualBulkImport}
+  onCancel={() => showImportModal = false}
+/>

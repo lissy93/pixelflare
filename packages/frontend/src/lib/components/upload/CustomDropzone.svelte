@@ -4,15 +4,16 @@
   import toast from '$lib/components/ui/Toast/toast.svelte';
 
   interface Props {
-    uppy: Uppy;
+    uppy: Uppy | null;
     onImportFromURL: () => void;
     onActualImportFromURL?: (url: string) => Promise<void>;
     onActualBulkImport?: (urls: string[]) => Promise<void>;
     miniView?: boolean;
     lessPadding?: boolean;
+    hideButtons?: boolean;
   }
 
-  let { uppy, onImportFromURL, onActualImportFromURL, onActualBulkImport, miniView, lessPadding = false }: Props = $props();
+  let { uppy, onImportFromURL, onActualImportFromURL, onActualBulkImport, miniView, lessPadding = false, hideButtons = false }: Props = $props();
 
   let isDragging = $state(false);
   let fileInputRef = $state<HTMLInputElement>();
@@ -34,6 +35,8 @@
     e.preventDefault();
     isDragging = false;
 
+    if (!uppy) return;
+
     const files = e.dataTransfer?.files;
     if (!files || files.length === 0) return;
 
@@ -53,6 +56,8 @@
   }
 
   function handleFileSelect(e: Event) {
+    if (!uppy) return;
+
     const target = e.target as HTMLInputElement;
     const files = target.files;
     if (!files || files.length === 0) return;
@@ -102,6 +107,8 @@
   }
 
   async function handlePaste() {
+    if (!uppy) return;
+
     try {
       // Try to use navigator.clipboard.read() first for image data and text
       const items = await navigator.clipboard.read();
@@ -189,8 +196,37 @@
   class="hidden"
 />
 
-<div class="space-y-4">
-  <!-- Dropzone -->
+{#if !uppy}
+  <!-- Skeleton loader while uppy initializes -->
+  <div class="space-y-4">
+    <div class="card bg-base-200 border-2 border-dashed border-base-content/20 animate-pulse">
+      <div class="card-body items-center text-center p-4 {(miniView || lessPadding) ? 'sm:py-8' : 'sm:py-16'}">
+        {#if miniView}
+          <div class="w-8 h-8 bg-base-300 rounded mb-2"></div>
+          <div class="h-4 bg-base-300 rounded w-32 mb-1"></div>
+          <div class="h-3 bg-base-300 rounded w-56"></div>
+        {:else}
+          <div class="w-16 h-16 bg-base-300 rounded mb-4"></div>
+          <div class="h-7 bg-base-300 rounded w-72 max-w-full mb-2"></div>
+          <div class="h-6 bg-base-300 rounded w-full max-w-2xl {hideButtons ? 'mb-4' : ''}"></div>
+          {#if !hideButtons}
+            <div class="h-4 bg-base-300 rounded w-96 max-w-full"></div>
+          {/if}
+        {/if}
+      </div>
+    </div>
+    {#if !hideButtons}
+      <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
+        <div class="h-10 bg-base-200 rounded animate-pulse"></div>
+        <div class="h-10 bg-base-200 rounded animate-pulse"></div>
+        <div class="h-10 bg-base-200 rounded animate-pulse"></div>
+      </div>
+    {/if}
+  </div>
+{:else}
+  <!-- Actual dropzone -->
+  <div class="space-y-4">
+    <!-- Dropzone -->
   <div
     role="button"
     tabindex="0"
@@ -219,43 +255,49 @@
         <p class="text-md opacity-70 mb-4">
           or click to browse your files, or press {@render pasteShortcut('sm')} to paste images, files or URLs
         </p>
-        <p class="text-xs opacity-50">
-          Supports: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max 100MB per file
-        </p>
+        {#if !hideButtons}
+          <p class="text-xs opacity-50">
+            Supports: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max 100MB per file
+          </p>
+        {/if}
       {/if}
     </div>
   </div>
 
-  <!-- Alternative Upload Methods -->
-  <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
-    <!-- Browse Files Button -->
-    <button
-      type="button"
-      onclick={handleBrowseClick}
-      class="btn {miniView ? 'btn-sm rounded-sm' : ''} btn-secondary btn-soft gap-2"
-    >
-      <Upload class="w-4 h-4" />
-      Browse Files
-    </button>
+  {#if !hideButtons}
+    <!-- Alternative Upload Methods -->
+    <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
+      <!-- Browse Files Button -->
+      <button
+        type="button"
+        onclick={handleBrowseClick}
+        class="btn {miniView ? 'btn-sm rounded-sm' : ''} btn-secondary btn-soft gap-2"
+      >
+        <Upload class="w-4 h-4" />
+        Browse Files
+      </button>
 
-    <!-- Import from URL -->
-    <button
-      type="button"
-      onclick={onImportFromURL}
-      class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
-    >
-      <Link class="w-4 h-4" />
-      Import from URL
-    </button>
+      <!-- Import from URL -->
+      <button
+        type="button"
+        onclick={onImportFromURL}
+        class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
+      >
+        <Link class="w-4 h-4" />
+        Import from URL
+      </button>
 
-    <!-- Paste from Clipboard -->
-    <button
-      type="button"
-      onclick={handlePaste}
-      class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
-    >
-      <Clipboard class="w-4 h-4" />
-      Paste from Clipboard
-    </button>
+      <!-- Paste from Clipboard -->
+      <button
+        type="button"
+        onclick={handlePaste}
+        class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
+      >
+        <Clipboard class="w-4 h-4" />
+        Paste from Clipboard
+      </button>
+    </div>
+  {/if}
+
   </div>
-</div>
+{/if}

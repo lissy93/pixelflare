@@ -15,6 +15,7 @@
   import UploadFooter from '$lib/components/upload/UploadFooter.svelte';
   import UploadProgressList from '$lib/components/upload/UploadProgressList.svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
+  import { uppyStore } from '$lib/stores/uppy.svelte';
   import {
     sanitizeFilename,
     createUppy,
@@ -27,8 +28,8 @@
   import { useUploadBulkSettings } from '$lib/utils/uploadBulkSettings.svelte';
   import { parseUploadDefaults, applyUploadDefaults } from '$lib/utils/uploadDefaults';
 
-  // State
-  let uppy = $state<Uppy | null>(null);
+  // State - use global uppy instance
+  let uppy = $derived(uppyStore.instance);
   let albums = $state<string[]>([]);
   let selectedAlbum = $state('images');
   let editingFile = $state<{id: string, file: File, name: string} | null>(null);
@@ -87,15 +88,20 @@
       handleError(err, { operation: 'Load albums', component: 'UploadPage' });
     }
 
-    uppy = createUppy(uploadStore, sanitizeFilename, () => ({
-      tags: bulkSettings.bulkTags,
-      nsfw: bulkSettings.bulkNsfw,
-      license: bulkSettings.bulkLicense,
-      visibility: bulkSettings.bulkVisibility,
-      expiration: bulkSettings.bulkExpiration,
-      stripMetadata: bulkSettings.bulkStripMetadata,
-      preserveExtension: bulkSettings.bulkPreserveExtension
-    }));
+    // Create or reuse existing uppy instance
+    if (!uppyStore.instance) {
+      const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
+        tags: bulkSettings.bulkTags,
+        nsfw: bulkSettings.bulkNsfw,
+        license: bulkSettings.bulkLicense,
+        visibility: bulkSettings.bulkVisibility,
+        expiration: bulkSettings.bulkExpiration,
+        stripMetadata: bulkSettings.bulkStripMetadata,
+        preserveExtension: bulkSettings.bulkPreserveExtension
+      }));
+
+      uppyStore.setInstance(newUppy);
+    }
   });
 
   // Consolidated event listeners
@@ -115,7 +121,8 @@
   });
 
   onDestroy(() => {
-    uppy?.cancelAll();
+    // Don't cancelAll() since we're using a global uppy instance
+    // Files should persist when navigating between pages
     clearAll();
   });
 
@@ -142,7 +149,7 @@
       if (isSingleFile && successCount === 1) {
         const uploadedFile = uploadStore.files[0];
         if (uploadedFile?.album && uploadedFile?.filename) {
-          setTimeout(() => goto(`/app/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
+          setTimeout(() => goto(`/app/albums/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
           return;
         }
       }
