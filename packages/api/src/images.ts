@@ -4,8 +4,8 @@
  * Core functions for image management.
  */
 
-import { eq, and, desc, sql, inArray, isNull } from 'drizzle-orm';
-import type { R2Bucket } from '@cloudflare/workers-types';
+import { eq, and, desc, sql, inArray, isNull, like, or } from 'drizzle-orm';
+import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
 import type { Database } from './d1';
 import { images, imageTags, users, imageAliases } from '../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
@@ -42,6 +42,55 @@ import {
   EXPIRATION_OPTIONS,
   type ExpirationKey,
 } from '@pixflare/config';
+
+/**
+ * Build FTS5 MATCH query with prefix matching
+ * Note: FTS5 only supports suffix wildcards (term*), not substring matching
+ */
+function buildFtsQuery(searchQuery: string): string {
+  // Sanitize query - remove potentially problematic characters
+  const sanitized = searchQuery
+    .replace(/[^a-zA-Z0-9\s-_]/g, ' ')
+    .trim()
+    .slice(0, 128); // Max 128 chars
+
+  if (!sanitized) return '';
+
+  // Tokenize query - split on whitespace AND special chars (hyphens, underscores)
+  // to match how FTS5 tokenizes (it treats these as word separators)
+  const terms = sanitized.split(/[\s\-_]+/).filter(t => t.length > 0);
+  if (terms.length === 0) return '';
+
+  // Build FTS5 query with field boosting and prefix matching
+  const termQueries = terms.map(term => {
+    const parts = [];
+    const lowerTerm = term.toLowerCase();
+
+    // Filename gets highest priority (boost ~3x via repetition)
+    parts.push(`filename:${lowerTerm}*`);
+    parts.push(`filename:${lowerTerm}*`);
+    parts.push(`filename:${lowerTerm}*`);
+
+    // Alt text (boost ~2x)
+    parts.push(`alt:${lowerTerm}*`);
+    parts.push(`alt:${lowerTerm}*`);
+
+    // Tags and album
+    parts.push(`tags_csv:${lowerTerm}*`);
+    parts.push(`album_slug:${lowerTerm}*`);
+
+    // For longer terms (≥3 chars), also add partial prefix for typo tolerance
+    if (term.length >= 3) {
+      const partial = term.slice(0, Math.floor(term.length * 0.7));
+      parts.push(`filename:${partial}*`);
+    }
+
+    return `(${parts.join(' OR ')})`;
+  });
+
+  // Join all terms with AND - all terms must match somewhere
+  return termQueries.join(' AND ');
+}
 
 /**
  * Convert database image row to API resource
@@ -108,36 +157,186 @@ export async function listImages(
   db: Database,
   owner: string,
   params: ListImagesParams,
-  cdnHost: string
+  cdnHost: string,
+  d1?: D1Database
 ): Promise<PaginatedResponse<ImageResource>> {
   const limit = Math.min(params.limit || DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT);
+  const sort = params.sort || 'recent';
 
   console.log('Listing images with params:', params);
 
-  // Build query conditions
-  const conditions = [eq(images.owner, owner)];
+  let imageRows: Image[];
+  let hasMore = false;
 
-  if (!params.include_deleted) {
-    conditions.push(isNull(images.deleted_at));
+  // Use FTS5 search when search query is provided
+  if (params.search && params.search.trim() && d1) {
+    const ftsQuery = buildFtsQuery(params.search);
+
+    if (!ftsQuery) {
+      // Invalid search query, return empty results
+      return { data: [], next_cursor: null };
+    }
+
+    try {
+      // Build FTS5 search query with bm25 ranking
+      // Note: Use raw D1 API for FTS queries
+      const orderByClause = sort === 'relevance'
+        ? 'bm25(images_fts) ASC' // BM25 ascending (lower scores = more relevant)
+        : sort === 'bytes'
+        ? 'i.size_bytes DESC'
+        : 'i.created_at DESC';
+
+      const deletedClause = params.include_deleted
+        ? '1=1' // Include all
+        : 'i.deleted_at IS NULL';
+
+      const albumClause = params.album
+        ? `AND i.album_slug = ?`
+        : '';
+
+      // Tag filtering via join if specified
+      const tags = Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : [];
+      const tagJoin = tags.length > 0
+        ? `JOIN image_tags it ON it.image_id = i.id`
+        : '';
+
+      const tagClause = tags.length > 0
+        ? `AND it.tag_slug IN (${tags.map(() => '?').join(', ')})`
+        : '';
+
+      // Date range filtering - created_at is ISO 8601 text, so we can use SUBSTR or direct comparison
+      // For date-only comparison, we compare the first 10 chars (YYYY-MM-DD)
+      const dateFromClause = params.dateFrom
+        ? `AND SUBSTR(i.created_at, 1, 10) >= ?`
+        : '';
+
+      const dateToClause = params.dateTo
+        ? `AND SUBSTR(i.created_at, 1, 10) <= ?`
+        : '';
+
+      const queryText = `
+        SELECT i.*, bm25(images_fts) as rank
+        FROM images_fts
+        JOIN images i ON i.id = images_fts.image_id
+        ${tagJoin}
+        WHERE i.owner = ?
+          AND ${deletedClause}
+          ${albumClause}
+          ${tagClause}
+          ${dateFromClause}
+          ${dateToClause}
+          AND images_fts MATCH ?
+        ORDER BY ${orderByClause}
+        LIMIT ?
+      `;
+
+      const queryParams = [
+        owner,
+        ...(params.album ? [normalizeSlug(params.album)] : []),
+        ...tags.map(t => normalizeSlug(t)),
+        ...(params.dateFrom ? [params.dateFrom] : []),
+        ...(params.dateTo ? [params.dateTo] : []),
+        ftsQuery,
+        limit + 1
+      ];
+
+      const results = await d1.prepare(queryText).bind(...queryParams).all<Image>();
+
+      if (!results.success) {
+        console.error('FTS search query failed:', results.error);
+        // Fall back to LIKE-based substring search
+        imageRows = [];
+      } else if (!results.results || results.results.length === 0) {
+        // FTS returned no results, try LIKE-based substring search as fallback
+        imageRows = [];
+      } else {
+        hasMore = results.results.length > limit;
+        imageRows = hasMore ? results.results.slice(0, limit) : results.results;
+      }
+
+      // If FTS returned no results, try substring LIKE search
+      if (imageRows.length === 0) {
+        console.log('FTS returned no results, trying LIKE-based substring search');
+
+        const searchPattern = `%${params.search.toLowerCase()}%`;
+        const likeQueryText = `
+          SELECT i.*
+          FROM images i
+          ${tags.length > 0 ? 'JOIN image_tags it ON it.image_id = i.id' : ''}
+          WHERE i.owner = ?
+            AND ${deletedClause}
+            ${params.album ? 'AND i.album_slug = ?' : ''}
+            ${tagClause}
+            ${params.dateFrom ? 'AND SUBSTR(i.created_at, 1, 10) >= ?' : ''}
+            ${params.dateTo ? 'AND SUBSTR(i.created_at, 1, 10) <= ?' : ''}
+            AND (
+              LOWER(i.filename) LIKE ?
+              OR LOWER(i.alt) LIKE ?
+            )
+          ORDER BY ${orderByClause === 'bm25(images_fts) ASC' ? 'i.created_at DESC' : orderByClause}
+          LIMIT ?
+        `;
+
+        const likeParams = [
+          owner,
+          ...(params.album ? [normalizeSlug(params.album)] : []),
+          ...tags.map(t => normalizeSlug(t)),
+          ...(params.dateFrom ? [params.dateFrom] : []),
+          ...(params.dateTo ? [params.dateTo] : []),
+          searchPattern,
+          searchPattern,
+          limit + 1
+        ];
+
+        const likeResults = await d1.prepare(likeQueryText).bind(...likeParams).all<Image>();
+
+        if (likeResults.success && likeResults.results) {
+          hasMore = likeResults.results.length > limit;
+          imageRows = hasMore ? likeResults.results.slice(0, limit) : likeResults.results;
+        }
+      }
+    } catch (error) {
+      console.error('FTS search error:', error);
+      // Return empty results instead of throwing to prevent 500 errors
+      return { data: [], next_cursor: null };
+    }
+  } else {
+    // Regular listing without FTS (no search query)
+    const conditions = [eq(images.owner, owner)];
+
+    if (!params.include_deleted) {
+      conditions.push(isNull(images.deleted_at));
+    }
+
+    if (params.album) {
+      conditions.push(eq(images.album_slug, normalizeSlug(params.album)));
+    }
+
+    // Date range filtering - created_at is ISO 8601 text (YYYY-MM-DDTHH:MM:SS.sssZ)
+    // Extract date part (first 10 chars) for comparison
+    if (params.dateFrom) {
+      conditions.push(sql`SUBSTR(${images.created_at}, 1, 10) >= ${params.dateFrom}`);
+    }
+
+    if (params.dateTo) {
+      conditions.push(sql`SUBSTR(${images.created_at}, 1, 10) <= ${params.dateTo}`);
+    }
+
+    const orderBy = sort === 'bytes'
+      ? desc(images.size_bytes)
+      : desc(images.created_at);
+
+    const query = db
+      .select()
+      .from(images)
+      .where(and(...conditions))
+      .orderBy(orderBy)
+      .limit(limit + 1);
+
+    const results = await query;
+    hasMore = results.length > limit;
+    imageRows = hasMore ? results.slice(0, limit) : results;
   }
-
-  if (params.album) {
-    conditions.push(eq(images.album_slug, normalizeSlug(params.album)));
-  }
-
-  // TODO: Add cursor-based pagination
-  // For now, use simple limit-based pagination
-
-  let query = db
-    .select()
-    .from(images)
-    .where(and(...conditions))
-    .orderBy(desc(images.created_at))
-    .limit(limit + 1); // Fetch one extra to check if there's more
-
-  const results = await query;
-  const hasMore = results.length > limit;
-  const imageRows = hasMore ? results.slice(0, limit) : results;
 
   // Fetch tags for all images
   const imageIds = imageRows.map((img) => img.id);
@@ -156,13 +355,16 @@ export async function listImages(
     tagsByImageId.set(tagRow.image_id, existing);
   }
 
-  // Filter by tag if specified
+  // Filter by tag(s) if specified
   let filteredImages = imageRows;
   if (params.tag) {
-    const tagSlug = normalizeSlug(params.tag);
+    const tagsToFilter = Array.isArray(params.tag) ? params.tag : [params.tag];
+    const tagSlugs = tagsToFilter.map(t => normalizeSlug(t));
+
     filteredImages = imageRows.filter((img) => {
       const imgTags = tagsByImageId.get(img.id) || [];
-      return imgTags.includes(tagSlug);
+      // Image must have ALL specified tags (AND logic)
+      return tagSlugs.every(tagSlug => imgTags.includes(tagSlug));
     });
   }
 

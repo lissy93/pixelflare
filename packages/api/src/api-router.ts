@@ -66,14 +66,31 @@ apiRouter.get('/images', requireScopes('read'), async (c) => {
     const limit = parseInt(c.req.query('limit') || '50');
     const cursor = c.req.query('cursor') || undefined;
     const album = c.req.query('album') || undefined;
-    const tag = c.req.query('tag') || undefined;
+
+    // Support multiple tags via repeated query params (tag=a&tag=b) or comma-separated (tag=a,b)
+    const tagParam = c.req.query('tag');
+    const tagParams = c.req.queries('tag'); // Array if multiple params
+    let tag: string | string[] | undefined;
+    if (tagParams && tagParams.length > 1) {
+      tag = tagParams;
+    } else if (tagParam && tagParam.includes(',')) {
+      tag = tagParam.split(',').map(t => t.trim()).filter(Boolean);
+    } else {
+      tag = tagParam || undefined;
+    }
+
+    const search = c.req.query('search') || undefined;
+    const sort = (c.req.query('sort') as 'relevance' | 'recent' | 'bytes' | undefined) || undefined;
     const includeDeleted = c.req.query('include_deleted') === 'true';
+    const dateFrom = c.req.query('from') || undefined;
+    const dateTo = c.req.query('to') || undefined;
 
     const result = await listImages(
       db,
       auth.owner,
-      { limit, cursor, album, tag, include_deleted: includeDeleted },
-      c.env.CDN_PUBLIC_HOST
+      { limit, cursor, album, tag, search, sort, include_deleted: includeDeleted, dateFrom, dateTo },
+      c.env.CDN_PUBLIC_HOST,
+      c.env.DB
     );
 
     return c.json(result);
