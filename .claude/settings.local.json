@@ -5,7 +5,8 @@
       "mcp__svelte__svelte-autofixer",
       "Bash(npm run check:*)",
       "Bash(curl:*)",
-      "Bash(pnpm run type-check:*)"
+      "Bash(pnpm run type-check:*)",
+      "Bash(pnpm --filter @pixflare/shared --filter @pixflare/config run build)"
     ],
     "deny": [],
     "ask": []

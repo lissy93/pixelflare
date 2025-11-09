@@ -7,11 +7,11 @@
 import { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { unauthorized } from './responses';
-import { hashApiKey } from './crypto';
-import { getDb } from './d1';
+import { unauthorized } from '../utils/responses';
+import { hashApiKey } from '../lib/crypto';
+import { getDb } from '../lib/db';
 import { eq, and } from 'drizzle-orm';
-import { apiKeys } from '../../database/schema';
+import { apiKeys } from '../../../database/schema';
 
 export interface AuthContext {
   owner: string;

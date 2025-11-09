@@ -5,8 +5,8 @@
  */
 
 import { eq, and, desc } from 'drizzle-orm';
-import type { Database } from './d1';
-import { favourites, images } from '../../database/schema';
+import type { Database } from '../lib/db';
+import { favourites, images } from '../../../database/schema';
 
 /**
  * Add an image to favourites

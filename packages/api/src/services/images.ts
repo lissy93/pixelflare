@@ -6,8 +6,8 @@
 
 import { eq, and, desc, sql, inArray, isNull, like, or, exists } from 'drizzle-orm';
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
-import type { Database } from './d1';
-import { images, imageTags, users, imageAliases, favourites } from '../../database/schema';
+import type { Database } from '../lib/db';
+import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type {
   Image,
@@ -573,7 +573,7 @@ export async function createImage(
   // Ensure tags exist and create tag associations
   if (tagSlugs.length > 0) {
     // Import tags table
-    const { tags } = await import('../../database/schema');
+    const { tags } = await import('../../../database/schema');
 
     // Create tags that don't exist yet (ignore duplicates)
     for (const tagSlug of tagSlugs) {
@@ -597,7 +597,7 @@ export async function createImage(
   }
 
   // Generate upload URL
-  const { generateSignedUploadUrl } = await import('./r2');
+  const { generateSignedUploadUrl } = await import('../lib/storage');
   const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost);
 
   const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
@@ -659,6 +659,20 @@ export async function getImage(
   const is_favourited = await isFavourited(db, owner, imageId);
 
   return imageToResource(image, tags, cdnHost, is_favourited);
+}
+
+/**
+ * Mark an image as uploaded
+ */
+export async function markImageAsUploaded(
+  db: Database,
+  imageId: string
+): Promise<void> {
+  await db
+    .update(images)
+    .set({ uploaded: 1, updated_at: now() })
+    .where(eq(images.id, imageId))
+    .run();
 }
 
 /**
@@ -772,7 +786,7 @@ export async function updateImage(
     const tagSlugs = request.tags.map((tag) => normalizeSlug(tag));
     if (tagSlugs.length > 0) {
       // Import tags table
-      const { tags } = await import('../../database/schema');
+      const { tags } = await import('../../../database/schema');
 
       // Ensure tags exist (create if needed, ignore duplicates)
       for (const tagSlug of tagSlugs) {
@@ -929,7 +943,7 @@ export async function hardDeleteImage(
   await db.delete(imageTags).where(eq(imageTags.image_id, imageId));
 
   // Delete favourites
-  const { favourites } = await import('../../database/schema');
+  const { favourites } = await import('../../../database/schema');
   await db.delete(favourites).where(eq(favourites.image_id, imageId));
 
   // Delete image aliases

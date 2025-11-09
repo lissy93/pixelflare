@@ -2,6 +2,12 @@
   "name": "@pixflare/database",
   "version": "0.1.0",
   "type": "module",
+  "main": "./schema.ts",
+  "types": "./schema.ts",
+  "exports": {
+    ".": "./schema.ts",
+    "./schema": "./schema.ts"
+  },
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate:local": "wrangler d1 migrations apply pixflare-db-local --local --config ../../wrangler.dev.toml",

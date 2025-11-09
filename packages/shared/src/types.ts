@@ -10,73 +10,29 @@ import type { VariantPreset, AcceptedImageType, ExpirationKey, LicenseKey, Visib
 export type { ExpirationKey, LicenseKey, VisibilityKey, VariantPreset, AcceptedImageType };
 
 // ============================================================================
-// Database Models (reflecting D1 schema)
+// Database Models (from Drizzle schema)
 // ============================================================================
 
-export interface User {
-  owner: string;
-  display_name: string | null;
-  email: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Album {
-  owner: string;
-  album_slug: string;
-  title: string;
-  description: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Image {
-  id: string;
-  owner: string;
-  filename: string;
-  album_slug: string;
-  content_type: string | null;
-  size_bytes: number | null;
-  width: number | null;
-  height: number | null;
-  alt: string | null;
-  is_private: number; // 0 or 1 (SQLite boolean)
-  strip_metadata: number; // 0 or 1
-  nsfw: number; // 0 or 1 (SQLite boolean)
-  license: string; // License key from config
-  visibility: string; // Visibility key from config
-  expiration_date: string | null; // ISO timestamp when image expires, null for forever
-  uploaded: number; // 0 or 1
-  variants_ready: string; // JSON array of variant names
-  deleted_at: string | null;
-  created_at: string;
-  updated_at: string;
-  last_accessed_at: string | null;
-}
-
-export interface ImageTag {
-  image_id: string;
-  owner: string;
-  tag_slug: string;
-}
-
-export interface ApiKey {
-  key_id: string;
-  owner: string;
-  key_hash: string;
-  scopes: string; // JSON array of scope strings
-  created_at: string;
-  revoked_at: string | null;
-  last_used_at: string | null;
-}
-
-export interface ImageAlias {
-  alias_owner: string;
-  alias_album_slug: string;
-  alias_filename: string;
-  image_id: string;
-  created_at: string;
-}
+// Re-export database types from database package
+export type {
+  User,
+  NewUser,
+  Album,
+  NewAlbum,
+  Image,
+  NewImage,
+  ImageWithBooleans,
+  Tag,
+  NewTag,
+  ImageTag,
+  NewImageTag,
+  ApiKey,
+  NewApiKey,
+  Favourite,
+  NewFavourite,
+  ImageAlias,
+  NewImageAlias,
+} from '@pixflare/database/schema';
 
 // ============================================================================
 // API Resource Types (JSON response shapes)

@@ -5,6 +5,7 @@
  */
 
 import { sqliteTable, text, integer, primaryKey, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
+import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 
 // ============================================================================
 // USERS
@@ -134,3 +135,66 @@ export const imageAliases = sqliteTable('image_aliases', {
 }, (table) => ({
   pk: primaryKey({ columns: [table.alias_owner, table.alias_album_slug, table.alias_filename] }),
 }));
+
+// ============================================================================
+// TYPE INFERENCE EXPORTS
+// ============================================================================
+
+/**
+ * Inferred types from Drizzle schema
+ * - Select types: for reading from database
+ * - Insert types: for inserting into database
+ */
+
+// Users
+export type User = InferSelectModel<typeof users>;
+export type NewUser = InferInsertModel<typeof users>;
+
+// Albums
+export type Album = InferSelectModel<typeof albums>;
+export type NewAlbum = InferInsertModel<typeof albums>;
+
+// Images (base type with SQLite integers)
+export type Image = InferSelectModel<typeof images>;
+export type NewImage = InferInsertModel<typeof images>;
+
+// Tags
+export type Tag = InferSelectModel<typeof tags>;
+export type NewTag = InferInsertModel<typeof tags>;
+
+// ImageTags
+export type ImageTag = InferSelectModel<typeof imageTags>;
+export type NewImageTag = InferInsertModel<typeof imageTags>;
+
+// Favourites
+export type Favourite = InferSelectModel<typeof favourites>;
+export type NewFavourite = InferInsertModel<typeof favourites>;
+
+// API Keys
+export type ApiKey = InferSelectModel<typeof apiKeys>;
+export type NewApiKey = InferInsertModel<typeof apiKeys>;
+
+// Image Aliases
+export type ImageAlias = InferSelectModel<typeof imageAliases>;
+export type NewImageAlias = InferInsertModel<typeof imageAliases>;
+
+// ============================================================================
+// BOOLEAN CONVERSION HELPER TYPES
+// ============================================================================
+
+/**
+ * Helper type to convert SQLite integer boolean fields to TypeScript booleans
+ * SQLite stores booleans as 0 (false) or 1 (true)
+ */
+type ConvertIntToBool<T, K extends keyof T> = Omit<T, K> & {
+  [P in K]: T[P] extends number | null ? boolean : never;
+};
+
+/**
+ * Image type with boolean fields converted from SQLite integers
+ * Use this for API responses and application logic
+ */
+export type ImageWithBooleans = ConvertIntToBool<
+  Image,
+  'is_private' | 'strip_metadata' | 'nsfw' | 'uploaded'
+>;

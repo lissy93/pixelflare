@@ -11,8 +11,8 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
-import { cdnRouter } from './cdn-router';
-import { apiRouter } from './api-router';
+import { cdnRouter } from './routes/cdn';
+import { apiRouter } from './routes/api';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -59,8 +59,8 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, ctx) 
   console.log('Running scheduled cleanup job...');
 
   try {
-    const { getDb } = await import('./d1');
-    const { cleanupOldDeletedImages } = await import('./images');
+    const { getDb } = await import('./lib/db');
+    const { cleanupOldDeletedImages } = await import('./services/images');
 
     const db = getDb(env.DB);
     const r2Bucket = env.R2_BUCKET;

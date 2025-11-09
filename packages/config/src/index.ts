@@ -1,20 +1,11 @@
 /**
  * PixelFlare Configuration
- *
- * This package contains all hard-coded configuration constants for the PixelFlare CDN.
+ * This package contains all values and defaults which can be configured
+ * Values here are used across API, frontend and other packages
  */
 
-// Re-export upload constraints and defaults
 export * from './upload-constraints.js';
-
-// Re-export pagination
 export * from './pagination.js';
-
-// Re-export image variants
 export * from './image-variants.js';
-
-// Re-export storage settings
 export * from './storage.js';
-
-// Re-export API settings
 export * from './api.js';

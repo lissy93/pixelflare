@@ -16,7 +16,8 @@
     "lint": "echo 'Linting shared package...'"
   },
   "dependencies": {
-    "@pixflare/config": "workspace:*"
+    "@pixflare/config": "workspace:*",
+    "@pixflare/database": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

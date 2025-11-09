@@ -5,8 +5,8 @@
  */
 
 import { eq, and, sql, isNull } from 'drizzle-orm';
-import type { Database } from './d1';
-import { albums, images } from '../../database/schema';
+import type { Database } from '../lib/db';
+import { albums, images } from '../../../database/schema';
 import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
