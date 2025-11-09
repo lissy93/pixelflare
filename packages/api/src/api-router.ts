@@ -452,17 +452,17 @@ apiRouter.get('/favourites', requireScopes('read'), async (c) => {
     const auth = c.get('auth');
     const db = getDb(c.env.DB);
 
-    const imageIds = await listFavouritedImageIds(db, auth.owner);
+    const limitParam = c.req.query('limit');
+    const cursorParam = c.req.query('cursor');
+    const limit = limitParam ? Math.min(parseInt(limitParam, 10), 100) : 50;
 
-    // Fetch full image resources for these IDs
-    const images = await Promise.all(
-      imageIds.map(id => getImage(db, auth.owner, id, c.env.CDN_PUBLIC_HOST))
-    );
+    const result = await listImages(db, auth.owner, {
+      limit,
+      cursor: cursorParam,
+      is_favourited: true
+    }, c.env.CDN_PUBLIC_HOST);
 
-    // Filter out any null results (in case an image was deleted)
-    const validImages = images.filter(img => img !== null);
-
-    return c.json({ data: validImages });
+    return c.json(result);
   } catch (error) {
     console.error('List favourites error:', error);
     return internalError(c);

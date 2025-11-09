@@ -6,3 +6,6 @@
 
 // Re-export everything from uploads
 export * from './uploads/index.js';
+
+// Re-export pagination
+export * from './pagination.js';

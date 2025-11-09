@@ -4,10 +4,10 @@
  * Core functions for image management.
  */
 
-import { eq, and, desc, sql, inArray, isNull, like, or } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, isNull, like, or, exists } from 'drizzle-orm';
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
 import type { Database } from './d1';
-import { images, imageTags, users, imageAliases } from '../../database/schema';
+import { images, imageTags, users, imageAliases, favourites } from '../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type {
   Image,
@@ -168,6 +168,17 @@ export async function listImages(
   let imageRows: Image[];
   let hasMore = false;
 
+  // Fetch cursor image if provided (for pagination)
+  let cursorImage: Image | undefined;
+  if (params.cursor) {
+    const cursorResult = await db
+      .select()
+      .from(images)
+      .where(and(eq(images.id, params.cursor), eq(images.owner, owner)))
+      .limit(1);
+    cursorImage = cursorResult[0];
+  }
+
   // Use FTS5 search when search query is provided
   if (params.search && params.search.trim() && d1) {
     const ftsQuery = buildFtsQuery(params.search);
@@ -214,28 +225,61 @@ export async function listImages(
         ? `AND SUBSTR(i.created_at, 1, 10) <= ?`
         : '';
 
+      // Favourites filtering via join if specified
+      const favJoin = params.is_favourited !== undefined
+        ? `LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?`
+        : '';
+
+      const favClause = params.is_favourited !== undefined
+        ? params.is_favourited
+          ? `AND f.image_id IS NOT NULL`
+          : `AND f.image_id IS NULL`
+        : '';
+
+      // Cursor filtering for pagination
+      const cursorClause = cursorImage
+        ? sort === 'bytes'
+          ? `AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
+          : sort === 'relevance'
+          ? `AND i.id < ?`
+          : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
+        : '';
+
       const queryText = `
         SELECT i.*, bm25(images_fts) as rank
         FROM images_fts
         JOIN images i ON i.id = images_fts.image_id
         ${tagJoin}
+        ${favJoin}
         WHERE i.owner = ?
           AND ${deletedClause}
           ${albumClause}
           ${tagClause}
           ${dateFromClause}
           ${dateToClause}
+          ${favClause}
+          ${cursorClause}
           AND images_fts MATCH ?
         ORDER BY ${orderByClause}
         LIMIT ?
       `;
 
+      const cursorParams = cursorImage
+        ? sort === 'bytes'
+          ? [cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
+          : sort === 'relevance'
+          ? [cursorImage.id]
+          : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
+        : [];
+
       const queryParams = [
         owner,
+        ...(params.is_favourited !== undefined ? [owner] : []),
         ...(params.album ? [normalizeSlug(params.album)] : []),
         ...tags.map(t => normalizeSlug(t)),
         ...(params.dateFrom ? [params.dateFrom] : []),
         ...(params.dateTo ? [params.dateTo] : []),
+        ...cursorParams,
         ftsQuery,
         limit + 1
       ];
@@ -259,16 +303,25 @@ export async function listImages(
         console.log('FTS returned no results, trying LIKE-based substring search');
 
         const searchPattern = `%${params.search.toLowerCase()}%`;
+        const likeCursorClause = cursorImage
+          ? sort === 'bytes'
+            ? `AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
+            : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
+          : '';
+
         const likeQueryText = `
           SELECT i.*
           FROM images i
           ${tags.length > 0 ? 'JOIN image_tags it ON it.image_id = i.id' : ''}
+          ${params.is_favourited !== undefined ? 'LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?' : ''}
           WHERE i.owner = ?
             AND ${deletedClause}
             ${params.album ? 'AND i.album_slug = ?' : ''}
             ${tagClause}
             ${params.dateFrom ? 'AND SUBSTR(i.created_at, 1, 10) >= ?' : ''}
             ${params.dateTo ? 'AND SUBSTR(i.created_at, 1, 10) <= ?' : ''}
+            ${params.is_favourited !== undefined ? (params.is_favourited ? 'AND f.image_id IS NOT NULL' : 'AND f.image_id IS NULL') : ''}
+            ${likeCursorClause}
             AND (
               LOWER(i.filename) LIKE ?
               OR LOWER(i.alt) LIKE ?
@@ -277,12 +330,20 @@ export async function listImages(
           LIMIT ?
         `;
 
+        const likeCursorParams = cursorImage
+          ? sort === 'bytes'
+            ? [cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
+            : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
+          : [];
+
         const likeParams = [
+          ...(params.is_favourited !== undefined ? [owner] : []),
           owner,
           ...(params.album ? [normalizeSlug(params.album)] : []),
           ...tags.map(t => normalizeSlug(t)),
           ...(params.dateFrom ? [params.dateFrom] : []),
           ...(params.dateTo ? [params.dateTo] : []),
+          ...likeCursorParams,
           searchPattern,
           searchPattern,
           limit + 1
@@ -320,6 +381,62 @@ export async function listImages(
 
     if (params.dateTo) {
       conditions.push(sql`SUBSTR(${images.created_at}, 1, 10) <= ${params.dateTo}`);
+    }
+
+    // Favourites filtering
+    if (params.is_favourited !== undefined) {
+      if (params.is_favourited) {
+        // Image must be favourited
+        conditions.push(
+          exists(
+            db
+              .select()
+              .from(favourites)
+              .where(
+                and(
+                  eq(favourites.image_id, images.id),
+                  eq(favourites.owner, owner)
+                )
+              )
+          )
+        );
+      } else {
+        // Image must NOT be favourited
+        conditions.push(
+          sql`NOT EXISTS (
+            SELECT 1 FROM favourites f
+            WHERE f.image_id = ${images.id}
+            AND f.owner = ${owner}
+          )`
+        );
+      }
+    }
+
+    // Cursor filtering for pagination
+    if (cursorImage) {
+      if (sort === 'bytes') {
+        // Sort by size_bytes DESC, then id DESC for tie-breaking
+        conditions.push(
+          or(
+            sql`${images.size_bytes} < ${cursorImage.size_bytes}`,
+            and(
+              eq(images.size_bytes, cursorImage.size_bytes),
+              sql`${images.id} < ${cursorImage.id}`
+            )
+          )
+        );
+      } else {
+        // Sort by created_at DESC, then id DESC for tie-breaking
+        conditions.push(
+          or(
+            sql`${images.created_at} < ${cursorImage.created_at}`,
+            and(
+              eq(images.created_at, cursorImage.created_at),
+              sql`${images.id} < ${cursorImage.id}`
+            )
+          )
+        );
+      }
     }
 
     const orderBy = sort === 'bytes'

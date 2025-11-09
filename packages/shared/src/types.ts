@@ -248,6 +248,7 @@ export interface ListImagesParams {
   album?: string;
   tag?: string | string[]; // Support single tag or array of tags
   include_deleted?: boolean;
+  is_favourited?: boolean;
   search?: string;
   sort?: 'relevance' | 'recent' | 'bytes';
   dateFrom?: string; // ISO date string (YYYY-MM-DD)
