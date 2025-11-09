@@ -319,7 +319,7 @@
             onEdit={() => editImage(file.id)}
             onRemove={() => removeFile(file.id)}
             bulkTags={bulkSettings.bulkTags}
-            suggestedTags={tagsStore.tags}
+            suggestedTags={tagsStore.tagStrings}
             bind:albums
             bind:selectedAlbum
             horizontal
@@ -340,7 +340,7 @@
               onEdit={() => editImage(file.id)}
               onRemove={() => removeFile(file.id)}
               bulkTags={bulkSettings.bulkTags}
-              suggestedTags={tagsStore.tags}
+              suggestedTags={tagsStore.tagStrings}
             />
           {/each}
         </div>

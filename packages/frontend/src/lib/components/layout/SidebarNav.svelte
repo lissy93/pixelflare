@@ -8,7 +8,10 @@
     Star,
     Tag,
     Key,
-    Settings
+    Settings,
+
+    Search
+
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
 
@@ -35,6 +38,7 @@
     { href: '/app/albums', label: 'Albums', icon: Folder },
     { href: '/app/favourites', label: 'Favourites', icon: Star },
     { href: '/app/tags', label: 'Tags', icon: Tag },
+    { href: '/app/search', label: 'Search', icon: Search },
     { href: '/app/keys', label: 'API Keys', icon: Key },
     { href: '/app/settings', label: 'Settings', icon: Settings, bottom: true }
   ];

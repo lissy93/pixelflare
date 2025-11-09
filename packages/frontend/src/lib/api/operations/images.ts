@@ -20,6 +20,10 @@ export async function listImages(
     album?: string;
     tag?: string;
     include_deleted?: boolean;
+    search?: string;
+    sort?: 'relevance' | 'recent' | 'bytes';
+    dateFrom?: string;
+    dateTo?: string;
   },
   fetch?: typeof globalThis.fetch
 ): Promise<PaginatedResponse<ImageResource>> {
@@ -29,6 +33,10 @@ export async function listImages(
   if (params?.album) queryParams.set('album', params.album);
   if (params?.tag) queryParams.set('tag', params.tag);
   if (params?.include_deleted) queryParams.set('include_deleted', 'true');
+  if (params?.search) queryParams.set('search', params.search);
+  if (params?.sort) queryParams.set('sort', params.sort);
+  if (params?.dateFrom) queryParams.set('from', params.dateFrom);
+  if (params?.dateTo) queryParams.set('to', params.dateTo);
 
   const query = queryParams.toString();
   return apiRequest(`/v1/images${query ? `?${query}` : ''}`, {

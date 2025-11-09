@@ -1,6 +1,7 @@
 <script lang="ts">
   import AppSidebar from '$lib/components/layout/AppSidebar.svelte';
   import SidebarNav from '$lib/components/layout/SidebarNav.svelte';
+  import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import { Moon, Sun, Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
@@ -182,6 +183,9 @@
       </main>
     </div>
   </div>
+
+  <!-- Global Keyboard Shortcuts -->
+  <KeyboardShortcuts />
 
   <!-- Mobile Drawer Sidebar -->
   <div class="drawer-side z-50 lg:hidden">

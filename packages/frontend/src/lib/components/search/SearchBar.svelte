@@ -1,0 +1,90 @@
+<script lang="ts">
+  import { Search, X, Loader2, LoaderCircle } from 'lucide-svelte';
+  import { searchStore } from '$lib/stores/search.svelte';
+
+  interface Props {
+    placeholder?: string;
+    autofocus?: boolean;
+    value?: string;
+    onInput?: (query: string) => void;
+    onSubmit?: (query: string) => void;
+    onClear?: () => void;
+  }
+
+  let {
+    placeholder = 'Search images...',
+    autofocus = false,
+    value = '',
+    onInput,
+    onSubmit,
+    onClear
+  }: Props = $props();
+
+  let inputValue = $state(value);
+  let inputElement: HTMLInputElement;
+
+  // Sync with external value changes
+  $effect(() => {
+    inputValue = value;
+  });
+
+  function handleInput(e: Event) {
+    const target = e.target as HTMLInputElement;
+    inputValue = target.value;
+    onInput?.(inputValue);
+  }
+
+  function handleSubmit(e: Event) {
+    e.preventDefault();
+    onSubmit?.(inputValue.trim());
+  }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      inputValue = '';
+      (e.target as HTMLInputElement).blur();
+      onClear?.();
+    }
+  }
+
+  function clearInput() {
+    inputValue = '';
+    onClear?.();
+    inputElement?.focus();
+  }
+</script>
+
+<form onsubmit={handleSubmit} class="relative" role="search">
+  <div class="relative">
+    <!-- Search icon or loading spinner -->
+    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+      {#if searchStore.loading}
+        <LoaderCircle class="w-5 h-5 opacity-50 animate-spin" aria-hidden="true" />
+      {:else}
+        <Search class="w-5 h-5 opacity-50" aria-hidden="true" />
+      {/if}
+    </div>
+    <input
+      bind:this={inputElement}
+      type="search"
+      class="input input-lg w-full px-10 transition-all duration-100 focus:outline-none focus:border-primary focus:border-2"
+      {placeholder}
+      value={inputValue}
+      oninput={handleInput}
+      onkeydown={handleKeydown}
+      {autofocus}
+      aria-label="Search images"
+    />
+  </div>
+
+  <!-- Screen reader status -->
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+    {#if searchStore.loading}
+      Searching...
+    {:else if searchStore.results.length > 0}
+      Found {searchStore.results.length} result{searchStore.results.length === 1 ? '' : 's'}
+    {:else if searchStore.query}
+      No results found
+    {/if}
+  </div>
+</form>

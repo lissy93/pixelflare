@@ -419,7 +419,7 @@
   image={image}
   onSave={handleEditSave}
   onCancel={handleEditCancel}
-  suggestedTags={tagsStore.tags}
+  suggestedTags={tagsStore.tagStrings}
 />
 
 <!-- Delete Confirmation Dialog -->

@@ -211,7 +211,7 @@
   bind:isOpen={showTagsModal}
   {tagsMap}
   onApply={handleApplyTags}
-  suggestedTags={tagsStore.tags}
+  suggestedTags={tagsStore.tagStrings}
 />
 
 <!-- Delete Confirmation Dialog -->
