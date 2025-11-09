@@ -20,7 +20,7 @@
 
   // Check if any filters are active
   const hasFilters = $derived(
-    !!(searchStore.filters.album || searchStore.filters.tag ||
+    !!(searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0) ||
        searchStore.filters.dateFrom || searchStore.filters.dateTo)
   );
 

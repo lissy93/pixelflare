@@ -29,17 +29,19 @@
 </svelte:head>
 
 <div class="space-y-8">
-  <!-- Header -->
-  <div>
-    <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
-    <p class="opacity-70">Welcome to your image CDN</p>
+  <!-- Header with Search -->
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
+      <p class="opacity-70">Welcome to your image CDN</p>
+    </div>
+    <div class="lg:max-w-md w-full">
+      <SearchSection compact={true} />
+    </div>
   </div>
 
   <!-- Quick Upload -->
   <QuickUploadSection />
-
-  <!-- Search -->
-  <SearchSection />
 
   <!-- Recent Images -->
   <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />

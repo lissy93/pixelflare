@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Filter, X, Loader2, Calendar } from 'lucide-svelte';
+  import { Filter, X, Loader2, Calendar, Check } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import { listAlbums } from '$lib/api/client';
@@ -9,9 +9,11 @@
 
   interface Props {
     updateURL: (updates: Record<string, string | undefined>) => void;
+    onApply?: () => void;
+    onClear?: () => void;
   }
 
-  let { updateURL }: Props = $props();
+  let { updateURL, onApply, onClear }: Props = $props();
 
   let albums = $state<AlbumResource[]>([]);
 
@@ -36,9 +38,19 @@
   }
 
   function handleTagClick(tag: string) {
-    const currentTag = searchStore.filters.tag;
-    const newTag = currentTag === tag ? undefined : tag;
-    updateURL({ tag: newTag });
+    const currentTags = searchStore.filters.tags || [];
+    let newTags: string[];
+
+    if (currentTags.includes(tag)) {
+      // Remove tag
+      newTags = currentTags.filter(t => t !== tag);
+    } else {
+      // Add tag
+      newTags = [...currentTags, tag];
+    }
+
+    // Update URL with comma-separated tags or undefined
+    updateURL({ tags: newTags.length > 0 ? newTags.join(',') : undefined });
   }
 
   function handleDateFromChange(e: Event) {
@@ -56,7 +68,7 @@
   function clearAllFilters() {
     updateURL({
       album: undefined,
-      tag: undefined,
+      tags: undefined,
       from: undefined,
       to: undefined,
       sort: undefined
@@ -69,7 +81,7 @@
     <div class="flex items-center justify-between">
       <h3 class="card-title text-lg gap-2">
         Filters
-        {#if searchStore.filters.album || searchStore.filters.tag || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'}
+        {#if searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0) || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'}
           <span class="badge badge-primary badge-sm">Active</span>
         {/if}
         {#if searchStore.loading}
@@ -119,8 +131,9 @@
         <select
           id="album-filter"
           class="select select-bordered select-sm
-                 focus:select-primary focus:outline-none focus-within:select-primary focus-within:outline-none
-                 transition-colors duration-200"
+                 focus:outline-none focus:border-primary
+                 focus-within:outline-none focus-within:border-accent
+                 transition-all duration-200"
           value={searchStore.filters.album || ''}
           onchange={handleAlbumChange}
           disabled={searchStore.loading}
@@ -140,16 +153,17 @@
           </div>
           <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
             {#each tagsStore.tags as tagObj (tagObj.tag)}
+              {@const isSelected = (searchStore.filters.tags || []).includes(tagObj.tag)}
               <button
                 type="button"
                 class="badge badge-lg cursor-pointer transition-all"
-                class:badge-primary={searchStore.filters.tag === tagObj.tag}
-                class:badge-outline={searchStore.filters.tag !== tagObj.tag}
-                class:hover:badge-primary={searchStore.filters.tag !== tagObj.tag}
-                style={tagObj.color && searchStore.filters.tag === tagObj.tag ? `background-color: ${tagObj.color}; border-color: ${tagObj.color};` : tagObj.color && searchStore.filters.tag !== tagObj.tag ? `border-color: ${tagObj.color}; color: ${tagObj.color};` : ''}
+                class:badge-primary={isSelected}
+                class:badge-outline={!isSelected}
+                class:hover:badge-primary={!isSelected}
+                style={tagObj.color && isSelected ? `background-color: ${tagObj.color}; border-color: ${tagObj.color};` : tagObj.color && !isSelected ? `border-color: ${tagObj.color}; color: ${tagObj.color};` : ''}
                 onclick={() => handleTagClick(tagObj.tag)}
                 disabled={searchStore.loading}
-                aria-pressed={searchStore.filters.tag === tagObj.tag}
+                aria-pressed={isSelected}
               >
                 {tagObj.tag}
               </button>
@@ -172,8 +186,9 @@
           <input
             type="date"
             class="input input-bordered input-sm w-full
-                   focus:input-primary focus:outline-none
-                   transition-colors duration-200"
+                   focus:outline-none focus:border-primary
+                   focus-within:outline-none focus-within:border-accent
+                   transition-all duration-200"
             value={searchStore.filters.dateFrom || ''}
             onchange={handleDateFromChange}
             placeholder="From"
@@ -182,8 +197,9 @@
           <input
             type="date"
             class="input input-bordered input-sm w-full
-                   focus:input-primary focus:outline-none
-                   transition-colors duration-200"
+                   focus:outline-none focus:border-primary
+                   focus-within:outline-none focus-within:border-accent
+                   transition-all duration-200"
             value={searchStore.filters.dateTo || ''}
             onchange={handleDateToChange}
             placeholder="To"
@@ -192,16 +208,31 @@
         </div>
       </div>
 
-      <!-- Clear Button -->
-      {#if searchStore.filters.album || searchStore.filters.tag || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'}
-        <button
-          class="btn btn-ghost btn-sm w-full gap-2 mt-4"
-          onclick={clearAllFilters}
-          disabled={searchStore.loading}
-        >
-          <X class="w-4 h-4" />
-          Clear All Filters
-        </button>
+      <!-- Action Buttons -->
+      {#if onApply || onClear}
+        <div class="divider my-2"></div>
+        <div class="flex gap-2">
+          {#if onApply}
+            <button
+              class="btn btn-primary btn-md flex-1 gap-2"
+              onclick={onApply}
+              disabled={searchStore.loading}
+            >
+              <Check class="w-4 h-4" />
+              Apply Filters
+            </button>
+          {/if}
+          {#if onClear}
+            <button
+              class="btn btn-warning btn-md flex-1 gap-2"
+              onclick={onClear}
+              disabled={searchStore.loading}
+            >
+              <X class="w-4 h-4" />
+              Clear
+            </button>
+          {/if}
+        </div>
       {/if}
     </div>
   </div>

@@ -11,7 +11,7 @@ export type SortOption = 'relevance' | 'recent' | 'bytes';
 
 export interface SearchFilters {
   album?: string;
-  tag?: string;
+  tags?: string[]; // Changed from tag (singular) to tags (plural array)
   dateFrom?: string; // ISO date string
   dateTo?: string;   // ISO date string
 }
@@ -97,7 +97,7 @@ class SearchStore {
     }
 
     // If no query and no filters, clear results
-    if (!this.query && !this.filters.album && !this.filters.tag) {
+    if (!this.query && !this.filters.album && (!this.filters.tags || this.filters.tags.length === 0)) {
       this.results = [];
       this.loading = false;
       this.hasMore = false;
@@ -139,7 +139,7 @@ class SearchStore {
       const response = await listImages({
         search: this.query || undefined,
         album: this.filters.album,
-        tag: this.filters.tag,
+        tag: this.filters.tags && this.filters.tags.length > 0 ? this.filters.tags : undefined,
         dateFrom: this.filters.dateFrom,
         dateTo: this.filters.dateTo,
         sort: sortBy,

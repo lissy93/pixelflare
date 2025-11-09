@@ -12,11 +12,27 @@
   // Mobile filter sheet state
   let showFilters = $state(false);
 
+  // Desktop dropdown state
+  let showDesktopFilters = $state(false);
+
   // Get all params from URL
   const urlQuery = $derived($page.url.searchParams.get('q') || '');
   const urlSort = $derived(($page.url.searchParams.get('sort') || 'relevance') as SortOption);
   const urlAlbum = $derived($page.url.searchParams.get('album') || undefined);
-  const urlTag = $derived($page.url.searchParams.get('tag') || undefined);
+
+  // Support multiple tags via 'tags' param (comma-separated) or multiple 'tag' params
+  const urlTags = $derived(() => {
+    const tagsParam = $page.url.searchParams.get('tags');
+    const tagParams = $page.url.searchParams.getAll('tag');
+
+    if (tagsParam) {
+      return tagsParam.split(',').map(t => t.trim()).filter(Boolean);
+    } else if (tagParams.length > 0) {
+      return tagParams;
+    }
+    return [];
+  });
+
   const urlDateFrom = $derived($page.url.searchParams.get('from') || undefined);
   const urlDateTo = $derived($page.url.searchParams.get('to') || undefined);
 
@@ -27,7 +43,8 @@
 
   // Sync store with URL on mount and when URL changes
   $effect(() => {
-    const filtersStr = JSON.stringify({ album: urlAlbum, tag: urlTag, dateFrom: urlDateFrom, dateTo: urlDateTo });
+    const tags = urlTags();
+    const filtersStr = JSON.stringify({ album: urlAlbum, tags, dateFrom: urlDateFrom, dateTo: urlDateTo });
 
     // Only update if URL values differ from previous values
     const queryChanged = urlQuery !== prevQuery;
@@ -46,7 +63,7 @@
     // Update store (directly to avoid triggering extra searches)
     searchStore.filters = {
       album: urlAlbum,
-      tag: urlTag,
+      tags: tags.length > 0 ? tags : undefined,
       dateFrom: urlDateFrom,
       dateTo: urlDateTo
     };
@@ -89,17 +106,22 @@
     goto(`?q=${encodeURIComponent(query)}`);
   }
 
-  function handleRemoveFilter(key: 'album' | 'tag' | 'from' | 'to') {
+  function handleRemoveFilter(key: 'album' | 'from' | 'to') {
     updateURL({ [key]: undefined });
   }
 
   function handleClearAllFilters() {
-    updateURL({ album: undefined, tag: undefined, from: undefined, to: undefined, sort: undefined });
+    updateURL({ album: undefined, tags: undefined, from: undefined, to: undefined, sort: undefined });
   }
 
-  const hasContent = $derived(searchStore.query || searchStore.filters.album || searchStore.filters.tag);
+  function handleRemoveTag(tagToRemove: string) {
+    const newTags = searchStore.filters.tags?.filter(t => t !== tagToRemove) || [];
+    updateURL({ tags: newTags.length > 0 ? newTags.join(',') : undefined });
+  }
+
+  const hasContent = $derived(searchStore.query || searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0));
   const showResults = $derived(searchStore.results.length > 0 || hasContent);
-  const hasActiveFilters = $derived(!!(searchStore.filters.album || searchStore.filters.tag || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'));
+  const hasActiveFilters = $derived(!!(searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0) || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'));
 
   // Example searches for empty state
   const exampleSearches = ['sunset', 'logo', 'screenshot', 'profile'];
@@ -131,7 +153,7 @@
 
     <!-- Mobile Filter Button -->
     <button
-      class="btn btn-square btn-primary lg:hidden"
+      class="btn btn-square btn-lg btn-primary lg:hidden"
       onclick={() => showFilters = true}
     >
       <FilterIcon class="w-5 h-5" />
@@ -144,19 +166,42 @@
     </button>
 
     <!-- Desktop Filter Dropdown Button -->
-    <div class="dropdown dropdown-end hidden lg:block">
-      <label tabindex="0" class="btn btn-square h-full btn-primary">
+    <div class="relative hidden lg:block">
+      <button
+        class="btn btn-square h-full btn-primary"
+        onclick={() => showDesktopFilters = !showDesktopFilters}
+      >
         <FilterIcon class="w-6 h-6" />
         {#if hasActiveFilters}
           <span class="absolute -top-1 -right-1 flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+            {#if searchStore.results.length === 0 && (searchStore.query || hasActiveFilters)}
+              <!-- Red pulsing when no results with filters -->
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+            {:else}
+              <!-- Accent/green when filters active with results -->
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
+            {/if}
           </span>
         {/if}
-      </label>
-      <div tabindex="0" class="dropdown-content z-50 mt-2 w-80 max-h-[80vh] overflow-y-auto">
-        <SearchFilters {updateURL} />
-      </div>
+      </button>
+
+      {#if showDesktopFilters}
+        <!-- Backdrop to close dropdown -->
+        <div class="fixed inset-0 z-40" onclick={() => showDesktopFilters = false}></div>
+
+        <!-- Dropdown content -->
+        <div class="absolute right-0 top-full mt-2 w-80 max-h-[80vh] overflow-y-auto z-50" onclick={(e) => e.stopPropagation()}>
+          <SearchFilters
+            {updateURL}
+            onApply={() => showDesktopFilters = false}
+            onClear={() => {
+              handleClearAllFilters();
+              showDesktopFilters = false;
+            }}
+          />
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -223,14 +268,16 @@
         </button>
       {/if}
 
-      {#if searchStore.filters.tag}
-        <button
-          class="badge badge-lg badge-primary gap-2"
-          onclick={() => handleRemoveFilter('tag')}
-        >
-          Tag: {searchStore.filters.tag}
-          <X class="w-3 h-3" />
-        </button>
+      {#if searchStore.filters.tags && searchStore.filters.tags.length > 0}
+        {#each searchStore.filters.tags as tag}
+          <button
+            class="badge badge-lg badge-primary gap-2"
+            onclick={() => handleRemoveTag(tag)}
+          >
+            Tag: {tag}
+            <X class="w-3 h-3" />
+          </button>
+        {/each}
       {/if}
 
       {#if searchStore.filters.dateFrom}
