@@ -1,5 +1,5 @@
 /**
- * Image visibility configuration
+ * Image visibility options for UI
  */
 
 export type VisibilityKey = 'public' | 'private' | 'unlisted';
@@ -28,12 +28,6 @@ export const VISIBILITY_OPTIONS: readonly Visibility[] = [
     description: 'Only visible to you.',
   },
 ] as const;
-
-/** Default visibility */
-export const DEFAULT_VISIBILITY: VisibilityKey = 'public';
-
-/** Currently disabled/locked visibility option */
-export const LOCKED_VISIBILITY: VisibilityKey = 'public';
 
 /** Message for locked visibility */
 export const LOCKED_VISIBILITY_MESSAGE = 'Visibility is currently set to Public for all uploads on this instance.';

@@ -5,8 +5,7 @@
  */
 
 import { Context } from 'hono';
-import { HTTP_STATUS, ERROR_CODES, type ErrorCode } from '@pixflare/shared/constants';
-import type { ErrorResponse } from '@pixflare/shared/types';
+import { HTTP_STATUS, ERROR_CODES, type ErrorCode, type ErrorResponse } from './constants';
 
 /**
  * Send a standardized error response

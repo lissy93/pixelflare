@@ -29,11 +29,11 @@ import {
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
 import {
   DEFAULT_ALBUM,
-  DEFAULT_PAGE_LIMIT,
-  MAX_PAGE_LIMIT,
   VARIANT_PRESETS,
   type VariantPreset,
-} from '@pixflare/shared/constants';
+  DEFAULT_PAGE_LIMIT,
+  MAX_PAGE_LIMIT,
+} from '@pixflare/config';
 import {
   DEFAULT_NSFW,
   DEFAULT_LICENSE,

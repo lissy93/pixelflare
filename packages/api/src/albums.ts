@@ -10,7 +10,7 @@ import { albums, images } from '../../database/schema';
 import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
-import { DEFAULT_ALBUM } from '@pixflare/shared/constants';
+import { DEFAULT_ALBUM } from '@pixflare/config';
 
 /**
  * List all albums for an owner

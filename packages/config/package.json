@@ -13,6 +13,9 @@
     "type-check": "tsc --noEmit",
     "lint": "echo 'Linting config package...'"
   },
+  "dependencies": {
+    "@pixflare/shared": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "^5.7.2"
   }

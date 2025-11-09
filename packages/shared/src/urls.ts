@@ -4,7 +4,7 @@
  * Helpers to construct CDN and API URLs consistently across packages.
  */
 
-import type { VariantPreset } from './constants';
+import type { VariantPreset } from '@pixflare/config';
 
 /**
  * Build CDN URL for an image variant

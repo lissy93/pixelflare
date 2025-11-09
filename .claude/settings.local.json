@@ -3,7 +3,9 @@
     "allow": [
       "Bash(mkdir:*)",
       "mcp__svelte__svelte-autofixer",
-      "Bash(npm run check:*)"
+      "Bash(npm run check:*)",
+      "Bash(curl:*)",
+      "Bash(pnpm run type-check:*)"
     ],
     "deny": [],
     "ask": []

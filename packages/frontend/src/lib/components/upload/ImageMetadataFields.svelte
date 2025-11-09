@@ -4,15 +4,11 @@
   import Textarea from '$lib/components/form/Textarea.svelte';
   import Select from '$lib/components/form/Select.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import {
-    LICENSES,
-    VISIBILITY_OPTIONS,
-    EXPIRATION_OPTIONS,
-    NSFW_ALLOWED,
-    NSFW_LOCKED_MESSAGE,
-    LOCKED_VISIBILITY_MESSAGE,
-    LOCKED_EXPIRATION_MESSAGE
-  } from '@pixflare/config';
+  import { LICENSES } from '$lib/constants/licenses';
+  import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE } from '$lib/constants/visibility';
+  import { EXPIRATION_OPTIONS, LOCKED_EXPIRATION_MESSAGE } from '$lib/constants/expiration';
+  import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
+  import { NSFW_ALLOWED } from '@pixflare/config';
 
   interface Props {
     file: FileMetadata;

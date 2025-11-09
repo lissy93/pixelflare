@@ -5,8 +5,9 @@
  */
 
 import type { Page } from '@sveltejs/kit';
-import type { LicenseKey, VisibilityKey, ExpirationKey } from '@pixflare/config';
-import { LICENSES, VISIBILITY_OPTIONS, EXPIRATION_OPTIONS } from '@pixflare/config';
+import { LICENSES, type LicenseKey } from '$lib/constants/licenses';
+import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
+import { EXPIRATION_OPTIONS, type ExpirationKey } from '$lib/constants/expiration';
 
 // Valid keys for validation
 const VALID_LICENSE_KEYS = new Set(LICENSES.map(l => l.key));

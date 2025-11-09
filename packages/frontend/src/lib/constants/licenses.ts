@@ -1,5 +1,5 @@
 /**
- * Image license configuration and options
+ * Image license options for UI
  */
 
 export type LicenseKey =
@@ -91,6 +91,3 @@ export const LICENSES: readonly License[] = [
     description: 'Copyleft; derivatives must be GPL (for open-source contexts).',
   },
 ] as const;
-
-/** Default license key */
-export const DEFAULT_LICENSE: LicenseKey = 'none';

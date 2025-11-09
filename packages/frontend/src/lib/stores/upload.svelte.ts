@@ -8,16 +8,16 @@ import { handleError } from '$lib/utils/errors';
 import { extractUploadError } from '$lib/utils/uploadErrors';
 import toast from '$lib/components/ui/Toast';
 import { stripExtension } from '@pixflare/shared/urls';
+import { type LicenseKey } from '$lib/constants/licenses';
+import { type VisibilityKey } from '$lib/constants/visibility';
+import { type ExpirationKey } from '$lib/constants/expiration';
 import {
   DEFAULT_NSFW,
   DEFAULT_LICENSE,
   DEFAULT_VISIBILITY,
   DEFAULT_EXPIRATION,
   DEFAULT_STRIP_METADATA,
-  DEFAULT_PRESERVE_EXTENSION,
-  type LicenseKey,
-  type VisibilityKey,
-  type ExpirationKey
+  DEFAULT_PRESERVE_EXTENSION
 } from '@pixflare/config';
 
 export interface FileMetadata {

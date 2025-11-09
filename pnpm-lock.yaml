@@ -53,6 +53,10 @@ importers:
         version: 4.45.3(@cloudflare/workers-types@4.20251014.0)
 
   packages/config:
+    dependencies:
+      '@pixflare/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       typescript:
         specifier: ^5.7.2
@@ -60,6 +64,9 @@ importers:
 
   packages/consumer:
     dependencies:
+      '@pixflare/config':
+        specifier: workspace:*
+        version: link:../config
       '@pixflare/shared':
         specifier: workspace:*
         version: link:../shared
@@ -200,6 +207,10 @@ importers:
         version: 6.4.1(@types/node@22.19.0)(jiti@2.6.1)(lightningcss@1.30.2)
 
   packages/shared:
+    dependencies:
+      '@pixflare/config':
+        specifier: workspace:*
+        version: link:../config
     devDependencies:
       typescript:
         specifier: ^5.7.2

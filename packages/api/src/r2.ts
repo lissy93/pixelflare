@@ -6,7 +6,7 @@
 
 import type { R2Bucket } from '@cloudflare/workers-types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
-import type { VariantPreset } from '@pixflare/shared/constants';
+import type { VariantPreset } from '@pixflare/config';
 
 /**
  * Generate a signed PUT URL for R2 upload

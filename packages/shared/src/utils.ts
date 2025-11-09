@@ -4,7 +4,7 @@
  * General utility functions used across packages.
  */
 
-import { SHORT_ID_LENGTH } from './constants';
+import { SHORT_ID_LENGTH } from '@pixflare/config';
 
 /**
  * Generate a random short ID (lowercase alphanumeric)

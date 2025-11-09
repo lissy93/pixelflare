@@ -4,7 +4,10 @@
  * Type definitions used across API and frontend packages.
  */
 
-import type { VariantPreset, AcceptedImageType, ErrorCode } from './constants';
+import type { VariantPreset, AcceptedImageType, ExpirationKey, LicenseKey, VisibilityKey } from '@pixflare/config';
+
+// Re-export config types for convenience
+export type { ExpirationKey, LicenseKey, VisibilityKey, VariantPreset, AcceptedImageType };
 
 // ============================================================================
 // Database Models (reflecting D1 schema)
@@ -159,13 +162,6 @@ export interface HealthResponse {
 export interface PaginatedResponse<T> {
   data: T[];
   next_cursor: string | null;
-}
-
-// Error response
-export interface ErrorResponse {
-  code: ErrorCode;
-  message: string;
-  details?: Record<string, unknown>;
 }
 
 // Image creation request

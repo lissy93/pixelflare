@@ -8,8 +8,8 @@
 import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
 import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
-import type { VariantPreset } from '@pixflare/shared/constants';
-import { VARIANT_CONFIG } from '@pixflare/shared/constants';
+import type { VariantPreset } from '@pixflare/config';
+import { VARIANT_CONFIG } from '@pixflare/config';
 import { buildR2Key, buildR2VariantKey, getExtension } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { images } from '../../database/schema';

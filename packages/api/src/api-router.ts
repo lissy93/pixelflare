@@ -21,7 +21,7 @@ import { listApiKeys, createApiKey, revokeApiKey } from './keys';
 import { addFavourite, removeFavourite, listFavouritedImageIds } from './favourites';
 import { verifyTurnstileToken } from './turnstile';
 import { checkUploadRateLimit } from './rate';
-import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/shared/constants';
+import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/config';
 
 export const apiRouter = new Hono<{
   Bindings: Env;

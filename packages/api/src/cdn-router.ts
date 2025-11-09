@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl, buildR2Key, getExtension } from '@pixflare/shared/urls';
-import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/shared/constants';
+import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/config';
 import { getDb } from './d1';
 import { images } from '../../database/schema';
 import { getObject, getVariantKey, getOriginalKey } from './r2';

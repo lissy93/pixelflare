@@ -1,5 +1,5 @@
 /**
- * Image expiration configuration
+ * Image expiration options for UI
  */
 
 export type ExpirationKey = 'forever' | '1hour' | '1day' | '1week' | '1month' | '1year';
@@ -51,12 +51,6 @@ export const EXPIRATION_OPTIONS: readonly Expiration[] = [
     duration: 365 * 24 * 60 * 60 * 1000,
   },
 ] as const;
-
-/** Default expiration */
-export const DEFAULT_EXPIRATION: ExpirationKey = 'forever';
-
-/** Currently disabled/locked expiration option */
-export const LOCKED_EXPIRATION: ExpirationKey = 'forever';
 
 /** Message for locked expiration */
 export const LOCKED_EXPIRATION_MESSAGE = 'Expiration time is currently set to Forever for all uploads on this instance.';

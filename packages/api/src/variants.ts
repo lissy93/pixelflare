@@ -4,8 +4,8 @@
  * Functions for generating and transforming image variants using Cloudflare Images API.
  */
 
-import type { VariantPreset } from '@pixflare/shared/constants';
-import { VARIANT_CONFIG } from '@pixflare/shared/constants';
+import type { VariantPreset } from '@pixflare/config';
+import { VARIANT_CONFIG } from '@pixflare/config';
 
 /**
  * Transform image using Cloudflare Workers Image API

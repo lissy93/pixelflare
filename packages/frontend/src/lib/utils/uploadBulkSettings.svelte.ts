@@ -5,16 +5,16 @@
 
 import { untrack } from 'svelte';
 import type { UploadStore } from '$lib/stores/upload.svelte';
+import { type LicenseKey } from '$lib/constants/licenses';
+import { type VisibilityKey } from '$lib/constants/visibility';
+import { type ExpirationKey } from '$lib/constants/expiration';
 import {
   DEFAULT_NSFW,
   DEFAULT_LICENSE,
   DEFAULT_VISIBILITY,
   DEFAULT_EXPIRATION,
   DEFAULT_STRIP_METADATA,
-  DEFAULT_PRESERVE_EXTENSION,
-  type LicenseKey,
-  type VisibilityKey,
-  type ExpirationKey
+  DEFAULT_PRESERVE_EXTENSION
 } from '@pixflare/config';
 
 export function useUploadBulkSettings(uploadStore: UploadStore) {

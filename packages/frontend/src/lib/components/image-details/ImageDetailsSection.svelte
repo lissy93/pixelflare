@@ -1,6 +1,8 @@
 <script lang="ts">
   import { formatDateTime, formatBytes } from '$lib/utils/format';
-  import { LICENSES, VISIBILITY_OPTIONS, EXPIRATION_OPTIONS } from '@pixflare/config';
+  import { LICENSES } from '$lib/constants/licenses';
+  import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';
+  import { EXPIRATION_OPTIONS } from '$lib/constants/expiration';
   import type { ImageResource } from '$shared/types';
 
   interface Props {

@@ -4,7 +4,7 @@
  * Secure hashing and key generation functions.
  */
 
-import { API_KEY_PREFIX, API_KEY_LENGTH } from '@pixflare/shared/constants';
+import { API_KEY_PREFIX, API_KEY_LENGTH } from '@pixflare/config';
 
 /**
  * Hash an API key with HMAC-SHA256
