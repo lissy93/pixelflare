@@ -4,14 +4,18 @@
   import { goto } from '$app/navigation';
   import { Search, MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { listImages, listAlbums, listTags, updateAlbum, deleteAlbum } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
 
   let loading = $state(true);
+  let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
+  let nextCursor = $state<string | null>(null);
   let albums = $state<AlbumResource[]>([]);
   let tags = $state<TagResource[]>([]);
   let filterAlbum = $state('');
@@ -26,15 +30,30 @@
     await Promise.all([loadImages(), loadFilters()]);
   });
 
-  async function loadImages() {
-    loading = true;
+  async function loadImages(append = false) {
+    if (append) {
+      loadingMore = true;
+    } else {
+      loading = true;
+      images = [];
+      nextCursor = null;
+    }
+
     try {
-      const params: any = { limit: 50 };
+      const params: any = { limit: PAGINATION.DEFAULT_LIMIT };
       if (filterAlbum) params.album = filterAlbum;
       if (filterTag) params.tag = filterTag;
+      if (append && nextCursor) params.cursor = nextCursor;
 
       const response = await listImages(params);
-      images = response.data;
+
+      if (append) {
+        images = [...images, ...response.data];
+      } else {
+        images = response.data;
+      }
+
+      nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load images',
@@ -43,7 +62,12 @@
       toast.fromError(err);
     } finally {
       loading = false;
+      loadingMore = false;
     }
+  }
+
+  function handleLoadMore() {
+    loadImages(true);
   }
 
   async function loadFilters() {
@@ -127,5 +151,15 @@
   </div>
 
   <!-- Images Grid -->
-  <ImageGrid images={filteredImages} {loading} {tagsMap} onDataChange={loadImages} />
+  <ImageGrid images={filteredImages} {loading} {tagsMap} showAlbumBadge={true} onDataChange={loadImages} />
+
+  <!-- Pagination -->
+  {#if !searchQuery}
+    <Pagination
+      hasMore={!!nextCursor}
+      loading={loadingMore}
+      onLoadMore={handleLoadMore}
+      totalShown={images.length}
+    />
+  {/if}
 </div>

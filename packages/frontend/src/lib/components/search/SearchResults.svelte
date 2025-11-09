@@ -56,6 +56,7 @@
   <ImageGrid
     images={results}
     {loading}
+    showAlbumBadge={true}
     emptyTitle="Start searching"
     emptyDescription="Search for images by filename, description, tags, and more"
     emptyActionText="View All Images"

@@ -25,6 +25,6 @@
       </div>
     </div>
   {:else}
-    <ImageGrid {images} {tagsMap} {onDataChange} />
+    <ImageGrid {images} {tagsMap} showAlbumBadge={true} {onDataChange} />
   {/if}
 </section>

@@ -1,17 +1,21 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
   import { Tag, ArrowLeft, Trash2, Edit } from 'lucide-svelte';
-  import { getTag, updateTag, deleteTag } from '$lib/api/client';
+  import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import Pagination from '$lib/components/images/Pagination.svelte';
   import TagModal from '$lib/components/tags/TagModal.svelte';
   import { getTagColorClass } from '$lib/constants/colors';
+  import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
 
   let { data } = $props();
   let tag = $state(data.tag);
   let images = $state<ImageResource[]>(data.images);
+  let nextCursor = $state<string | null>(data.nextCursor);
+  let loadingMore = $state(false);
   let showEditModal = $state(false);
   let tagDetails = $state<TagResource | null>(null);
 
@@ -23,6 +27,7 @@
   $effect(() => {
     tag = data.tag;
     images = data.images;
+    nextCursor = data.nextCursor;
     loadTagDetails();
   });
 
@@ -37,6 +42,30 @@
   // Reload function for bulk operations
   async function handleDataChange() {
     await invalidate(() => true);
+  }
+
+  async function handleLoadMore() {
+    if (loadingMore || !nextCursor) return;
+
+    loadingMore = true;
+    try {
+      const response = await listImages({
+        tag,
+        limit: PAGINATION.DEFAULT_LIMIT,
+        cursor: nextCursor
+      });
+
+      images = [...images, ...response.data];
+      nextCursor = response.next_cursor;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load more images',
+        component: 'TagDetailPage'
+      });
+      toast.fromError(err);
+    } finally {
+      loadingMore = false;
+    }
   }
 
 
@@ -133,11 +162,20 @@
   <ImageGrid
     {images}
     {tagsMap}
+    showAlbumBadge={true}
     emptyTitle="No images with this tag"
     emptyDescription="This tag exists but has no images associated with it"
     emptyActionText="Upload Image"
     emptyActionHref="/app/upload?tag={encodeURIComponent(tag)}"
     onDataChange={handleDataChange}
+  />
+
+  <!-- Pagination -->
+  <Pagination
+    hasMore={!!nextCursor}
+    loading={loadingMore}
+    onLoadMore={handleLoadMore}
+    totalShown={images.length}
   />
 </div>
 

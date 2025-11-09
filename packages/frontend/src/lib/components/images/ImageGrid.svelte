@@ -14,6 +14,7 @@
     emptyActionText?: string;
     emptyActionHref?: string;
     tagsMap?: Map<string, TagResource>;
+    showAlbumBadge?: boolean;
     onDataChange?: () => void | Promise<void>;
   }
 
@@ -25,6 +26,7 @@
     emptyActionText = 'Upload Image',
     emptyActionHref = '/app/upload',
     tagsMap = new Map(),
+    showAlbumBadge = false,
     onDataChange
   }: Props = $props();
 
@@ -183,6 +185,7 @@
         <ImageCard
           {image}
           {tagsMap}
+          {showAlbumBadge}
           isSelected={selectedImageIds.has(image.id)}
           isRangePreview={rangePreview.has(image.id)}
           onToggleSelection={(shiftKey, ctrlKey) => toggleSelection(image.id, shiftKey, ctrlKey)}

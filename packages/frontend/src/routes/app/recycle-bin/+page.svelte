@@ -2,13 +2,17 @@
   import { onMount } from 'svelte';
   import { Search, Trash2 } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import Pagination from '$lib/components/images/Pagination.svelte';
   import { listImages, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
 
   let loading = $state(true);
+  let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
+  let nextCursor = $state<string | null>(null);
   let tags = $state<TagResource[]>([]);
   let searchQuery = $state('');
 
@@ -16,21 +20,37 @@
     await Promise.all([loadDeletedImages(), loadTags()]);
   });
 
-  async function loadDeletedImages() {
-    loading = true;
+  async function loadDeletedImages(append = false) {
+    if (append) {
+      loadingMore = true;
+    } else {
+      loading = true;
+      images = [];
+      nextCursor = null;
+    }
+
     try {
       const response = await listImages({
-        limit: 50,
+        limit: PAGINATION.DEFAULT_LIMIT,
+        cursor: append && nextCursor ? nextCursor : undefined,
         include_deleted: true
       });
 
       // Filter to only show deleted images and sort by most recently deleted first
-      images = response.data
+      const deletedImages = response.data
         .filter(img => img.status.deleted_at !== null)
         .sort((a, b) => {
           if (!a.status.deleted_at || !b.status.deleted_at) return 0;
           return new Date(b.status.deleted_at).getTime() - new Date(a.status.deleted_at).getTime();
         });
+
+      if (append) {
+        images = [...images, ...deletedImages];
+      } else {
+        images = deletedImages;
+      }
+
+      nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load deleted images',
@@ -39,7 +59,12 @@
       toast.fromError(err);
     } finally {
       loading = false;
+      loadingMore = false;
     }
+  }
+
+  function handleLoadMore() {
+    loadDeletedImages(true);
   }
 
   async function loadTags() {
@@ -122,6 +147,16 @@
       <p class="text-sm opacity-50 mt-2">Deleted images will appear here</p>
     </div>
   {:else}
-    <ImageGrid images={filteredImages} {loading} {tagsMap} />
+    <ImageGrid images={filteredImages} {loading} {tagsMap} showAlbumBadge={true} />
+
+    <!-- Pagination (only show when not searching) -->
+    {#if !searchQuery}
+      <Pagination
+        hasMore={!!nextCursor}
+        loading={loadingMore}
+        onLoadMore={handleLoadMore}
+        totalShown={images.length}
+      />
+    {/if}
   {/if}
 </div>

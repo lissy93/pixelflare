@@ -6,6 +6,7 @@
   import SearchResults from '$lib/components/search/SearchResults.svelte';
   import SearchFilters from '$lib/components/search/SearchFilters.svelte';
   import RecentSearches from '$lib/components/search/RecentSearches.svelte';
+  import Pagination from '$lib/components/images/Pagination.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import type { SearchFilters as Filters, SortOption } from '$lib/stores/search.svelte';
 
@@ -334,22 +335,13 @@
         </div>
       {/if}
 
-      <!-- Load More Button -->
-      {#if searchStore.hasMore}
-        <div class="text-center">
-          <button
-            class="btn btn-outline w-full sm:w-auto"
-            onclick={() => searchStore.loadMore()}
-            disabled={searchStore.loading}
-          >
-            {#if searchStore.loading}
-              Loading...
-            {:else}
-              Load More Results
-            {/if}
-          </button>
-        </div>
-      {/if}
+      <!-- Pagination -->
+      <Pagination
+        hasMore={searchStore.hasMore}
+        loading={searchStore.loading}
+        onLoadMore={() => searchStore.loadMore()}
+        totalShown={searchStore.results.length}
+      />
     </div>
   {:else}
     <!-- Empty State: Placeholder + Recent Searches -->

@@ -2,25 +2,46 @@
   import { onMount } from 'svelte';
   import { Star } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import Pagination from '$lib/components/images/Pagination.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { listFavourites, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
 
   let loading = $state(true);
+  let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
+  let nextCursor = $state<string | null>(null);
   let tags = $state<TagResource[]>([]);
 
   onMount(async () => {
     await Promise.all([loadFavourites(), loadTags()]);
   });
 
-  async function loadFavourites() {
-    loading = true;
+  async function loadFavourites(append = false) {
+    if (append) {
+      loadingMore = true;
+    } else {
+      loading = true;
+      images = [];
+      nextCursor = null;
+    }
+
     try {
-      const response = await listFavourites();
-      images = response.data;
+      const response = await listFavourites({
+        limit: PAGINATION.DEFAULT_LIMIT,
+        cursor: append && nextCursor ? nextCursor : undefined
+      });
+
+      if (append) {
+        images = [...images, ...response.data];
+      } else {
+        images = response.data;
+      }
+
+      nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load favourites',
@@ -29,7 +50,12 @@
       toast.fromError(err);
     } finally {
       loading = false;
+      loadingMore = false;
     }
+  }
+
+  function handleLoadMore() {
+    loadFavourites(true);
   }
 
   async function loadTags() {
@@ -77,6 +103,14 @@
       actionHref="/app/images"
     />
   {:else}
-    <ImageGrid {images} {loading} {tagsMap} />
+    <ImageGrid {images} {loading} {tagsMap} showAlbumBadge={true} />
+
+    <!-- Pagination -->
+    <Pagination
+      hasMore={!!nextCursor}
+      loading={loadingMore}
+      onLoadMore={handleLoadMore}
+      totalShown={images.length}
+    />
   {/if}
 </div>

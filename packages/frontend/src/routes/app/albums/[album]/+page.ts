@@ -1,6 +1,7 @@
 import type { PageLoad } from './$types';
 import { listImages, listAlbums } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
+import { PAGINATION } from '@pixflare/config';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, fetch }) => {
@@ -10,7 +11,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
     // Fetch album details and images
     const [albumsRes, imagesRes] = await Promise.all([
       listAlbums(fetch),
-      listImages({ album: albumSlug, limit: 100 }, fetch)
+      listImages({ album: albumSlug, limit: PAGINATION.DEFAULT_LIMIT }, fetch)
     ]);
 
     // Find the specific album
@@ -22,7 +23,8 @@ export const load: PageLoad = async ({ params, fetch }) => {
 
     return {
       album,
-      images: imagesRes.data
+      images: imagesRes.data,
+      nextCursor: imagesRes.next_cursor
     };
   } catch (err: any) {
     if (err.status === 404) {

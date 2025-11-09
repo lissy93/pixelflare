@@ -4,8 +4,9 @@
   import { formatExpiresIn } from '$lib/utils/expirationFormat';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check } from 'lucide-svelte';
+  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check, Album } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
+  import { DEFAULT_ALBUM } from '$shared/constants';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
@@ -23,6 +24,7 @@
     tagsMap?: Map<string, TagResource>;
     isSelected?: boolean;
     isRangePreview?: boolean;
+    showAlbumBadge?: boolean;
     onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
     onHover?: (shiftKey: boolean) => void;
   }
@@ -32,6 +34,7 @@
     tagsMap = new Map(),
     isSelected = false,
     isRangePreview = false,
+    showAlbumBadge = false,
     onToggleSelection,
     onHover
   }: Props = $props();
@@ -65,7 +68,7 @@
   }
 
   function handleView() {
-    goto(`/app/${image.album}/${image.filename}`);
+    goto(`/app/albums/${image.album}/${image.filename}`);
   }
 
   function handleOpenInNewTab() {
@@ -254,22 +257,43 @@
           }
         ]
   );
+
+  function handleKeyDown(e: KeyboardEvent) {
+    // Handle Enter or Space to open image
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleView();
+    }
+    // Handle context menu key (Shift+F10 or the dedicated menu key)
+    else if (e.key === 'F10' && e.shiftKey) {
+      e.preventDefault();
+      const rect = (e.target as HTMLElement).getBoundingClientRect();
+      contextMenuPosition = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      showContextMenu = true;
+    }
+    // Handle Delete key
+    else if (e.key === 'Delete' && !image.status.deleted_at && !isPendingDelete) {
+      e.preventDefault();
+      handleDeleteClick();
+    }
+  }
 </script>
 
-<a
-  href="/app/albums/{image.album}/{image.filename}"
-  class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 {isSelected ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100' : isRangePreview ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100' : ''}"
+<div
+  role="button"
+  tabindex="0"
+  class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
+         focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100
+         {isSelected ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100' : isRangePreview ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100' : ''}"
+  onclick={handleView}
   oncontextmenu={handleContextMenu}
   onmouseenter={() => isHovered = true}
   onmouseleave={() => isHovered = false}
   onmousemove={handleMouseMove}
+  onkeydown={handleKeyDown}
+  aria-label="{image.filename} - {image.alt || 'No description'}"
 >
-  {#if isSelected}
-    <div
-      class="absolute inset-0 pointer-events-none rounded-2xl"
-      in:scale={{ duration: 200, start: 0.95 }}
-    ></div>
-  {/if}
+
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
@@ -393,8 +417,14 @@
       </div>
     {/if}
 
-    {#if image.tags.length > 0}
+    {#if (showAlbumBadge && image.album !== DEFAULT_ALBUM) || image.tags.length > 0}
       <div class="flex flex-wrap gap-1 mt-2">
+        {#if showAlbumBadge && image.album !== DEFAULT_ALBUM}
+          <span class="badge badge-neutral badge-sm gap-1" title="Album: {image.album}">
+            <Album class="w-3 h-3" />
+            {image.album}
+          </span>
+        {/if}
         {#each image.tags.slice(0, 3) as tag (tag)}
           <TagChip {tag} color={tagsMap.get(tag)?.color} />
         {/each}
@@ -404,7 +434,7 @@
       </div>
     {/if}
   </div>
-</a>
+</div>
 
 <!-- Context Menu -->
 <ContextMenu
