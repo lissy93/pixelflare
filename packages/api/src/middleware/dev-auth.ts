@@ -17,8 +17,8 @@ export const devAuthMiddleware = createMiddleware<{
   Bindings: Env;
   Variables: { auth: AuthContext };
 }>(async (c, next) => {
-  // Only use in development
-  const isDev = c.env.ENVIRONMENT === 'development' || !c.env.CF_ACCESS_AUD;
+  // Only use in development (when CF_ACCESS_AUD is not set or is 'dev')
+  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
 
   if (!isDev) {
     return c.json({ error: 'Dev auth is disabled in production' }, 403);

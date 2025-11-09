@@ -12,10 +12,9 @@ import { VARIANT_CONFIG } from '@pixflare/config';
  */
 export async function transformImage(
   originalImage: ArrayBuffer,
-  variant: VariantPreset,
-  contentType: string
+  _variant: VariantPreset,
+  _contentType: string
 ): Promise<ArrayBuffer> {
-  const config = VARIANT_CONFIG[variant];
 
   // For now, return original image
   // In production, you would use @cloudflare/workers-types ImageTransformer
@@ -64,7 +63,7 @@ export function getTransformOptions(variant: VariantPreset): {
  */
 export function shouldGenerateVariant(
   contentType: string,
-  variant: VariantPreset
+  _variant: VariantPreset
 ): boolean {
   // Don't generate variants for SVG (it's vector)
   if (contentType === 'image/svg+xml') {

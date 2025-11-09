@@ -4,13 +4,12 @@
  * Handles Cloudflare Access JWT verification and API key authentication.
  */
 
-import { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
 import { unauthorized } from '../utils/responses';
 import { hashApiKey } from '../lib/crypto';
 import { getDb } from '../lib/db';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import { apiKeys } from '../../../database/schema';
 
 export interface AuthContext {
@@ -18,6 +17,10 @@ export interface AuthContext {
   email?: string;
   isApiKey: boolean;
   scopes?: string[];
+}
+
+interface JwkWithKid extends JsonWebKey {
+  kid: string;
 }
 
 /**
@@ -36,7 +39,7 @@ async function verifyAccessJwt(
       return null;
     }
 
-    const certs = await certsResponse.json<{ keys: JsonWebKey[] }>();
+    const certs = await certsResponse.json<{ keys: JwkWithKid[] }>();
 
     // Decode JWT header to get key ID
     const [headerB64] = jwt.split('.');
@@ -117,7 +120,7 @@ async function verifyApiKey(
       .where(
         and(
           eq(apiKeys.key_hash, hashedKey),
-          eq(apiKeys.revoked_at, null)
+          isNull(apiKeys.revoked_at)
         )
       )
       .limit(1);

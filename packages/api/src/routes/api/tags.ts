@@ -46,7 +46,7 @@ tagsRouter.post('/', requireScopes('write'), async (c) => {
     if (!data) return badRequest(c, 'Invalid JSON body');
 
     const validation = validateRequired(data, ['tag']);
-    if (!validation.valid) return badRequest(c, validation.error);
+    if (!validation.valid) return badRequest(c, 'Missing required fields', { missing: validation.missing });
 
     // Normalize tag slug
     const tagSlug = data.tag.toLowerCase().replace(/[._]/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');

@@ -41,12 +41,14 @@ export async function enqueueVariantGenerationBatch(
   filename: string,
   variants: VariantPreset[]
 ): Promise<void> {
-  const messages: VariantQueueMessage[] = variants.map((variant) => ({
-    image_id: imageId,
-    owner,
-    album_slug: albumSlug,
-    filename,
-    variant,
+  const messages = variants.map((variant) => ({
+    body: {
+      image_id: imageId,
+      owner,
+      album_slug: albumSlug,
+      filename,
+      variant,
+    } as VariantQueueMessage,
   }));
 
   await queue.sendBatch(messages);

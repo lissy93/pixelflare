@@ -169,7 +169,7 @@ export function getVariantKey(
  * This is a simplified version - in production you'd use image parsing libraries
  */
 export async function extractImageDimensions(
-  data: ArrayBuffer
+  _data: ArrayBuffer
 ): Promise<{ width: number; height: number } | null> {
   // This is a placeholder - you'd need to implement actual image parsing
   // using libraries like image-size or by reading image headers

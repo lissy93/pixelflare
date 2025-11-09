@@ -4,7 +4,7 @@
  * Functions for tag management.
  */
 
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, isNull } from 'drizzle-orm';
 import type { Database } from '../lib/db';
 import { tags, imageTags, images, users } from '../../../database/schema';
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/shared/types';
@@ -81,7 +81,7 @@ export async function getTag(
     .where(and(
       eq(imageTags.owner, owner),
       eq(imageTags.tag_slug, tagSlug),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ));
 
   return {
@@ -197,7 +197,7 @@ export async function getImagesByTag(
     .where(and(
       eq(imageTags.owner, owner),
       eq(imageTags.tag_slug, tagSlug),
-      eq(images.deleted_at, null)
+      isNull(images.deleted_at)
     ));
 
   return results.map((r) => r.image_id);

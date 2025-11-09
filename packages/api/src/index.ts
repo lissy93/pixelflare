@@ -55,7 +55,7 @@ app.onError((err, c) => {
 });
 
 // Scheduled handler for cron jobs
-const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, ctx) => {
+const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx) => {
   console.log('Running scheduled cleanup job...');
 
   try {

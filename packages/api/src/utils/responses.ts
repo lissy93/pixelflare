@@ -23,7 +23,7 @@ export function errorResponse(
     ...(details && { details }),
   };
 
-  return c.json(body, statusCode);
+  return c.json(body, statusCode as any);
 }
 
 /**
@@ -103,8 +103,8 @@ export async function parseJsonBody<T>(c: Context): Promise<T | null> {
 /**
  * Validate required fields in an object
  */
-export function validateRequired(
-  obj: Record<string, unknown>,
+export function validateRequired<T extends Record<string, any>>(
+  obj: T,
   fields: string[]
 ): { valid: boolean; missing: string[] } {
   const missing: string[] = [];

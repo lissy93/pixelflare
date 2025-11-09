@@ -11,14 +11,14 @@
 import { Hono } from 'hono';
 import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
-import { parseCdnPath, buildCdnUrl, buildR2Key, getExtension } from '@pixflare/shared/urls';
+import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/config';
 import { getDb } from '../lib/db';
 import { images } from '../../../database/schema';
 import { getObject, getVariantKey, getOriginalKey } from '../lib/storage';
 import { enqueueVariantGeneration } from '../lib/queue';
 import { checkCdnRateLimit } from '../lib/rate-limit';
-import { shouldGenerateVariant, transformImage } from '../lib/variants';
+import { shouldGenerateVariant } from '../lib/variants';
 import { now } from '@pixflare/shared/utils';
 
 export const cdnRouter = new Hono<{ Bindings: Env }>();

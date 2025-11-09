@@ -4,7 +4,7 @@
  * Core functions for image management.
  */
 
-import { eq, and, desc, sql, inArray, isNull, like, or, exists } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
 import type { Database } from '../lib/db';
 import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
@@ -16,26 +16,20 @@ import type {
   UpdateImageRequest,
   ListImagesParams,
   PaginatedResponse,
-  Env,
 } from '@pixflare/shared/types';
 import {
   buildCdnUrl,
-  buildShortUrl,
   buildR2Key,
+  buildR2VariantKey,
   generateUniqueFilename,
   normalizeSlug,
-  stripExtension,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
 import {
   DEFAULT_ALBUM,
-  VARIANT_PRESETS,
   type VariantPreset,
   DEFAULT_PAGE_LIMIT,
   MAX_PAGE_LIMIT,
-} from '@pixflare/config';
-import {
-  DEFAULT_NSFW,
   DEFAULT_LICENSE,
   DEFAULT_VISIBILITY,
   DEFAULT_EXPIRATION,
@@ -420,10 +414,10 @@ export async function listImages(
           or(
             sql`${images.size_bytes} < ${cursorImage.size_bytes}`,
             and(
-              eq(images.size_bytes, cursorImage.size_bytes),
+              sql`${images.size_bytes} = ${cursorImage.size_bytes}`,
               sql`${images.id} < ${cursorImage.id}`
-            )
-          )
+            )!
+          )!
         );
       } else {
         // Sort by created_at DESC, then id DESC for tie-breaking
@@ -431,10 +425,10 @@ export async function listImages(
           or(
             sql`${images.created_at} < ${cursorImage.created_at}`,
             and(
-              eq(images.created_at, cursorImage.created_at),
+              sql`${images.created_at} = ${cursorImage.created_at}`,
               sql`${images.id} < ${cursorImage.id}`
-            )
-          )
+            )!
+          )!
         );
       }
     }
@@ -891,7 +885,7 @@ export async function requestVariants(
   db: Database,
   owner: string,
   imageId: string,
-  variantNames: VariantPreset[],
+  _variantNames: VariantPreset[],
   cdnHost: string
 ): Promise<ImageResource | null> {
   const image = await getImage(db, owner, imageId, cdnHost);
@@ -931,7 +925,7 @@ export async function hardDeleteImage(
     // Also delete all variants if they exist
     const variantsReady = parseJsonSafe<VariantPreset[]>(imageData.variants_ready, []);
     for (const variant of variantsReady) {
-      const variantKey = buildR2Key(imageData.owner, imageData.album_slug, imageData.filename, variant);
+      const variantKey = buildR2VariantKey(imageData.owner, imageData.album_slug, imageData.filename, variant);
       await r2Bucket.delete(variantKey);
     }
   } catch (error) {
