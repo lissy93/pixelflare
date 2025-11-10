@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
-import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/config';
+import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, CACHE_CONTROL_VARIANT_PENDING, DEFAULT_VARIANT, type VariantPreset, RATE_LIMIT_CDN_MAX, RATE_LIMIT_WINDOW_MS } from '@pixflare/config';
 import { getDb } from '@/lib/db';
 import { images } from '../../../database/schema';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
@@ -156,8 +156,8 @@ async function serveImage(
     const rateLimit = await checkCdnRateLimit(
       c.env.KV_CACHE,
       clientIp,
-      100, // 100 variant misses per minute
-      60000 // 1 minute window
+      RATE_LIMIT_CDN_MAX,
+      RATE_LIMIT_WINDOW_MS
     );
 
     if (!rateLimit.allowed) {
@@ -206,7 +206,7 @@ async function serveImage(
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=3600', // Shorter cache since variant is pending
+        'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
         'ETag': originalObject.etag || '',
         'X-Variant-Status': 'generating',
         'Access-Control-Allow-Origin': '*',

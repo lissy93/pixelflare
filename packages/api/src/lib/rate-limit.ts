@@ -5,6 +5,7 @@
  */
 
 import type { KVNamespace } from '@cloudflare/workers-types';
+import { RATE_LIMIT_MIN_TTL_SECONDS } from '@pixflare/config';
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -29,8 +30,8 @@ export async function checkRateLimit(
   const current = await kv.get(key, { type: 'json' }) as { count: number; resetAt: number } | null;
 
   if (!current || current.resetAt < now) {
-    // Window expired or doesn't exist - create new (ensure TTL is at least 60 seconds)
-    const ttl = Math.max(60, Math.ceil(windowMs / 1000));
+    // Window expired or doesn't exist - create new
+    const ttl = Math.max(RATE_LIMIT_MIN_TTL_SECONDS, Math.ceil(windowMs / 1000));
     await kv.put(
       key,
       JSON.stringify({ count: 1, resetAt }),
@@ -58,8 +59,8 @@ export async function checkRateLimit(
     };
   }
 
-  // Update count (ensure TTL is at least 60 seconds for KV)
-  const ttl = Math.max(60, Math.ceil((current.resetAt - now) / 1000));
+  // Update count
+  const ttl = Math.max(RATE_LIMIT_MIN_TTL_SECONDS, Math.ceil((current.resetAt - now) / 1000));
   await kv.put(
     key,
     JSON.stringify({ count: newCount, resetAt: current.resetAt }),

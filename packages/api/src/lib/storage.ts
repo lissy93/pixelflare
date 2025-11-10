@@ -7,15 +7,17 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import type { VariantPreset } from '@pixflare/config';
+import { PRESIGNED_URL_EXPIRATION_SECONDS } from '@pixflare/config';
 
 /**
  * Generate a signed PUT URL for R2 upload
  * Returns a URL that the client can use to upload directly to R2 via our upload endpoint
  */
+
 export async function generateSignedUploadUrl(
   imageId: string,
   apiHost: string,
-  expiresIn: number = 3600 // 1 hour
+  expiresIn: number = PRESIGNED_URL_EXPIRATION_SECONDS
 ): Promise<{ url: string; expiresAt: string }> {
   const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 

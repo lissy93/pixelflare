@@ -5,6 +5,8 @@
  * Outputs JSON logs that can be parsed by log aggregators
  */
 
+import { SLOW_REQUEST_THRESHOLD_MS } from '@pixflare/config';
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface LogContext {
@@ -196,7 +198,7 @@ export async function measureTime<T>(
     const result = await fn();
     const duration = Date.now() - start;
 
-    if (duration > 1000) {
+    if (duration > SLOW_REQUEST_THRESHOLD_MS) {
       logger.warn('Slow operation detected', { operation, duration });
     }
 

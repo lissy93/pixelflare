@@ -9,6 +9,7 @@ import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
 import type { Database } from '@/lib/db';
 import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
+import { MAX_IMAGE_TITLE_TRUNCATION } from '@pixflare/config';
 import type {
   Image,
   ImageResource,
@@ -47,7 +48,7 @@ function buildFtsQuery(searchQuery: string): string {
   const sanitized = searchQuery
     .replace(/[^a-zA-Z0-9\s-_]/g, ' ')
     .trim()
-    .slice(0, 128); // Max 128 chars
+    .slice(0, MAX_IMAGE_TITLE_TRUNCATION);
 
   if (!sanitized) return '';
 

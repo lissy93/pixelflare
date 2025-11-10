@@ -13,12 +13,26 @@ import type { Env } from '@pixflare/shared/types';
 import { cdnRouter } from '@/routes/cdn';
 import { apiRouter } from '@/routes/api';
 import { loggingMiddleware } from '@/middleware/logging';
+import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { createLogger, type Logger } from '@/lib/logger';
 
 const app = new Hono<{ Bindings: Env; Variables: { logger: Logger } }>();
 
 // Global middleware - structured logging
 app.use('*', loggingMiddleware);
+
+// Security headers for API routes
+app.use('/v1/*', securityHeadersAPI);
+
+// Security headers for CDN routes (with caching)
+// Only apply to routes that are NOT /v1/* or /health
+app.use('*', async (c, next) => {
+  const path = c.req.path;
+  if (!path.startsWith('/v1') && path !== '/health') {
+    return securityHeadersCDN(c, next);
+  }
+  await next();
+});
 
 // CORS for API endpoints only
 app.use('/v1/*', cors({
@@ -60,18 +74,16 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx
   try {
     const { getDb } = await import('@/lib/db');
     const { cleanupOldDeletedImages } = await import('@/services/images');
+    const { SOFT_DELETE_RETENTION_MS } = await import('@pixflare/config');
 
     const db = getDb(env.DB);
     const r2Bucket = env.R2_BUCKET;
 
-    // Delete images older than 24 hours (24 * 60 * 60 * 1000 ms)
-    const MAX_AGE_MS = 24 * 60 * 60 * 1000;
-
-    const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, MAX_AGE_MS);
+    const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, SOFT_DELETE_RETENTION_MS);
 
     logger.info('Cleanup job completed successfully', {
       deletedCount,
-      maxAgeMs: MAX_AGE_MS,
+      maxAgeMs: SOFT_DELETE_RETENTION_MS,
     });
   } catch (error) {
     logger.error('Scheduled cleanup job failed', error);

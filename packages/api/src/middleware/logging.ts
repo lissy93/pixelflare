@@ -8,6 +8,7 @@ import { createMiddleware } from 'hono/factory';
 import type { Env } from '@pixflare/shared/types';
 import { createLogger, type Logger } from '@/lib/logger';
 import type { AuthContext } from './auth';
+import { SLOW_REQUEST_THRESHOLD_MS } from '@pixflare/config';
 
 /**
  * Middleware to add request context to logger
@@ -53,7 +54,7 @@ export const loggingMiddleware = createMiddleware<{
     });
 
     // Warn on slow requests
-    if (duration > 1000) {
+    if (duration > SLOW_REQUEST_THRESHOLD_MS) {
       logger.warn('Slow request detected', {
         statusCode,
         duration,

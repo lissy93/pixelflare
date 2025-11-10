@@ -56,6 +56,18 @@ export const MAX_ALT_TEXT_LENGTH = 500;
 /** Maximum owner slug length */
 export const MAX_OWNER_SLUG_LENGTH = 50;
 
+/** Maximum image title length */
+export const MAX_IMAGE_TITLE_LENGTH = 255;
+
+/** Maximum image description length */
+export const MAX_IMAGE_DESCRIPTION_LENGTH = 5000;
+
+/** Maximum tag description length */
+export const MAX_TAG_DESCRIPTION_LENGTH = 200;
+
+/** Maximum image title truncation length (for generated titles) */
+export const MAX_IMAGE_TITLE_TRUNCATION = 128;
+
 /**
  * Validation patterns
  */
