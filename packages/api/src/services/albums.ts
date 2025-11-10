@@ -5,12 +5,13 @@
  */
 
 import { eq, and, sql, isNull } from 'drizzle-orm';
-import type { Database } from '../lib/db';
+import type { Database } from '@/lib/db';
 import { albums, images } from '../../../database/schema';
 import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import { DEFAULT_ALBUM } from '@pixflare/config';
+import { ConflictError, ValidationError } from '@/lib/errors';
 
 /**
  * List all albums for an owner
@@ -111,7 +112,7 @@ export async function createAlbum(
   // Check if album already exists
   const existing = await getAlbum(db, owner, slug);
   if (existing) {
-    throw new Error('Album already exists');
+    throw new ConflictError('Album already exists', { album: slug });
   }
 
   await db.insert(albums).values({
@@ -182,7 +183,7 @@ export async function deleteAlbum(
 
   // Don't allow deleting the default album
   if (slug === DEFAULT_ALBUM) {
-    throw new Error('Cannot delete default album');
+    throw new ValidationError('Cannot delete default album', { album: slug });
   }
 
   // Check if album has images

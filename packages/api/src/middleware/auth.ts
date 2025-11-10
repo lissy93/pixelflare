@@ -6,11 +6,12 @@
 
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { unauthorized } from '../utils/responses';
-import { hashApiKey } from '../lib/crypto';
-import { getDb } from '../lib/db';
+import { unauthorized } from '@/utils/responses';
+import { hashApiKey } from '@/lib/crypto';
+import { getDb } from '@/lib/db';
 import { eq, and, isNull } from 'drizzle-orm';
 import { apiKeys } from '../../../database/schema';
+import { createLogger } from '@/lib/logger';
 
 export interface AuthContext {
   owner: string;
@@ -31,11 +32,13 @@ async function verifyAccessJwt(
   certsUrl: string,
   audience: string
 ): Promise<AccessJwtClaims | null> {
+  const logger = createLogger({ operation: 'verifyAccessJwt' });
+
   try {
     // Fetch Cloudflare Access public keys
     const certsResponse = await fetch(certsUrl);
     if (!certsResponse.ok) {
-      console.error('Failed to fetch Access certs');
+      logger.error('Failed to fetch Access certs', undefined, { certsUrl, status: certsResponse.status });
       return null;
     }
 
@@ -49,7 +52,7 @@ async function verifyAccessJwt(
     // Find matching public key
     const publicKey = certs.keys.find((k) => k.kid === kid);
     if (!publicKey) {
-      console.error('No matching public key found');
+      logger.warn('No matching public key found', { kid });
       return null;
     }
 
@@ -75,7 +78,7 @@ async function verifyAccessJwt(
     );
 
     if (!valid) {
-      console.error('JWT signature verification failed');
+      logger.warn('JWT signature verification failed');
       return null;
     }
 
@@ -85,19 +88,19 @@ async function verifyAccessJwt(
 
     // Verify audience
     if (!payload.aud.includes(audience)) {
-      console.error('JWT audience mismatch');
+      logger.warn('JWT audience mismatch', { expected: audience, actual: payload.aud });
       return null;
     }
 
     // Verify expiration
     if (payload.exp < Date.now() / 1000) {
-      console.error('JWT expired');
+      logger.warn('JWT expired', { exp: payload.exp, now: Date.now() / 1000 });
       return null;
     }
 
     return payload;
   } catch (error) {
-    console.error('Access JWT verification error:', error);
+    logger.error('Access JWT verification failed', error);
     return null;
   }
 }
@@ -109,6 +112,8 @@ async function verifyApiKey(
   key: string,
   env: Env
 ): Promise<{ owner: string; scopes: string[] } | null> {
+  const logger = createLogger({ operation: 'verifyApiKey' });
+
   try {
     const db = getDb(env.DB);
     const hashedKey = await hashApiKey(key, env.API_HASH_SECRET);
@@ -144,7 +149,7 @@ async function verifyApiKey(
       scopes,
     };
   } catch (error) {
-    console.error('API key verification error:', error);
+    logger.error('API key verification failed', error);
     return null;
   }
 }

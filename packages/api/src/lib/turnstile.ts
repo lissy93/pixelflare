@@ -4,6 +4,8 @@
  * Cloudflare Turnstile CAPTCHA verification.
  */
 
+import { createLogger } from './logger';
+
 interface TurnstileResponse {
   success: boolean;
   'error-codes'?: string[];
@@ -47,7 +49,8 @@ export async function verifyTurnstileToken(
 
     return { success: true };
   } catch (error) {
-    console.error('Turnstile verification error:', error);
+    const logger = createLogger({ operation: 'verifyTurnstileToken' });
+    logger.error('Turnstile verification failed', error, { remoteIp });
     return {
       success: false,
       errors: ['Verification request failed'],

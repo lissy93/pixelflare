@@ -6,7 +6,7 @@
 
 import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
-import type { Database } from '../lib/db';
+import type { Database } from '@/lib/db';
 import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type {
@@ -25,6 +25,7 @@ import {
   normalizeSlug,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
+import { createLogger } from '@/lib/logger';
 import {
   DEFAULT_ALBUM,
   type VariantPreset,
@@ -157,7 +158,8 @@ export async function listImages(
   const limit = Math.min(params.limit || DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT);
   const sort = params.sort || 'recent';
 
-  console.log('Listing images with params:', params);
+  const logger = createLogger({ operation: 'listImages', owner });
+  logger.debug('Listing images', { params });
 
   let imageRows: Image[];
   let hasMore = false;
@@ -281,7 +283,7 @@ export async function listImages(
       const results = await d1.prepare(queryText).bind(...queryParams).all<Image>();
 
       if (!results.success) {
-        console.error('FTS search query failed:', results.error);
+        logger.error('FTS search query failed', results.error, { query: params.search });
         // Fall back to LIKE-based substring search
         imageRows = [];
       } else if (!results.results || results.results.length === 0) {
@@ -294,7 +296,7 @@ export async function listImages(
 
       // If FTS returned no results, try substring LIKE search
       if (imageRows.length === 0) {
-        console.log('FTS returned no results, trying LIKE-based substring search');
+        logger.debug('FTS returned no results, trying LIKE-based substring search', { query: params.search });
 
         const searchPattern = `%${params.search.toLowerCase()}%`;
         const likeCursorClause = cursorImage
@@ -351,7 +353,7 @@ export async function listImages(
         }
       }
     } catch (error) {
-      console.error('FTS search error:', error);
+      logger.error('FTS search failed', error, { query: params.search, owner });
       // Return empty results instead of throwing to prevent 500 errors
       return { data: [], next_cursor: null };
     }
@@ -929,7 +931,8 @@ export async function hardDeleteImage(
       await r2Bucket.delete(variantKey);
     }
   } catch (error) {
-    console.error(`Failed to delete R2 object for image ${imageId}:`, error);
+    const logger = createLogger({ operation: 'hardDeleteImage' });
+    logger.error('Failed to delete R2 object', error, { imageId, owner: imageData.owner });
     // Continue with database deletion even if R2 deletion fails
   }
 
@@ -971,7 +974,8 @@ export async function cleanupOldDeletedImages(
       )
     );
 
-  console.log(`Found ${oldDeletedImages.length} images to permanently delete (deleted before ${cutoffTime})`);
+  const logger = createLogger({ operation: 'cleanupOldDeletedImages' });
+  logger.info('Found old deleted images to cleanup', { count: oldDeletedImages.length, cutoffTime });
 
   let deletedCount = 0;
 
@@ -980,10 +984,10 @@ export async function cleanupOldDeletedImages(
       const success = await hardDeleteImage(db, r2Bucket, image.id);
       if (success) {
         deletedCount++;
-        console.log(`Permanently deleted image: ${image.id} (${image.filename})`);
+        logger.info('Permanently deleted image', { imageId: image.id, filename: image.filename });
       }
     } catch (error) {
-      console.error(`Failed to hard delete image ${image.id}:`, error);
+      logger.error('Failed to hard delete image', error, { imageId: image.id, filename: image.filename });
       // Continue with other images even if one fails
     }
   }

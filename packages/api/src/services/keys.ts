@@ -5,10 +5,10 @@
  */
 
 import { eq, and } from 'drizzle-orm';
-import type { Database } from '../lib/db';
+import type { Database } from '@/lib/db';
 import { apiKeys } from '../../../database/schema';
 import type { ApiKeyResource, CreateApiKeyRequest, ApiKeyScope } from '@pixflare/shared/types';
-import { generateApiKey, hashApiKey, generateRandomId } from '../lib/crypto';
+import { generateApiKey, hashApiKey, generateRandomId } from '@/lib/crypto';
 import { now, parseJsonSafe } from '@pixflare/shared/utils';
 
 /**

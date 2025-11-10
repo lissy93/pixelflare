@@ -1,0 +1,74 @@
+/**
+ * PixelFlare CDN - Logging Middleware
+ *
+ * Adds request context to logs and tracks request/response lifecycle
+ */
+
+import { createMiddleware } from 'hono/factory';
+import type { Env } from '@pixflare/shared/types';
+import { createLogger, type Logger } from '@/lib/logger';
+import type { AuthContext } from './auth';
+
+/**
+ * Middleware to add request context to logger
+ */
+export const loggingMiddleware = createMiddleware<{
+  Bindings: Env;
+  Variables: { logger: Logger; auth?: AuthContext };
+}>(async (c, next) => {
+  // Generate or extract request ID
+  const requestId = c.req.header('X-Request-ID') || crypto.randomUUID();
+
+  // Create logger with request context
+  const logger = createLogger({
+    requestId,
+    path: c.req.path,
+    method: c.req.method,
+  });
+
+  // Set logger in context
+  c.set('logger', logger);
+
+  // Add request ID to response headers
+  c.header('X-Request-ID', requestId);
+
+  // Log incoming request
+  logger.info('Incoming request', {
+    userAgent: c.req.header('User-Agent'),
+    ip: c.req.header('CF-Connecting-IP'),
+  });
+
+  const start = Date.now();
+
+  try {
+    await next();
+
+    // Log completed request
+    const duration = Date.now() - start;
+    const statusCode = c.res.status;
+
+    logger.info('Request completed', {
+      statusCode,
+      duration,
+    });
+
+    // Warn on slow requests
+    if (duration > 1000) {
+      logger.warn('Slow request detected', {
+        statusCode,
+        duration,
+      });
+    }
+  } catch (error) {
+    const duration = Date.now() - start;
+    logger.error('Request failed', error, { duration });
+    throw error;
+  }
+});
+
+/**
+ * Get logger from context with optional additional context
+ */
+export function getLogger(c: any): Logger {
+  return c.get('logger') as Logger;
+}

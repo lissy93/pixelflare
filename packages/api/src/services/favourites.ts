@@ -5,7 +5,7 @@
  */
 
 import { eq, and, desc } from 'drizzle-orm';
-import type { Database } from '../lib/db';
+import type { Database } from '@/lib/db';
 import { favourites } from '../../../database/schema';
 
 /**

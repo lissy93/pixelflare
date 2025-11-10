@@ -8,16 +8,17 @@
 
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { logger } from 'hono/logger';
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
-import { cdnRouter } from './routes/cdn';
-import { apiRouter } from './routes/api';
+import { cdnRouter } from '@/routes/cdn';
+import { apiRouter } from '@/routes/api';
+import { loggingMiddleware } from '@/middleware/logging';
+import { createLogger, type Logger } from '@/lib/logger';
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: Env; Variables: { logger: Logger } }>();
 
-// Global middleware
-app.use('*', logger());
+// Global middleware - structured logging
+app.use('*', loggingMiddleware);
 
 // CORS for API endpoints only
 app.use('/v1/*', cors({
@@ -45,22 +46,20 @@ app.notFound((c) => {
   return c.json({ code: 'NOT_FOUND', message: 'Resource not found' }, 404);
 });
 
-// Error handler
-app.onError((err, c) => {
-  console.error('Unhandled error:', err);
-  return c.json({
-    code: 'INTERNAL_ERROR',
-    message: 'An unexpected error occurred',
-  }, 500);
+// Error handler - centralized error handling with proper formatting
+app.onError(async (err, c) => {
+  const { errorHandler } = await import('@/middleware/error-handler');
+  return errorHandler(err, c);
 });
 
 // Scheduled handler for cron jobs
 const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx) => {
-  console.log('Running scheduled cleanup job...');
+  const logger = createLogger({ job: 'cleanup', type: 'scheduled' });
+  logger.info('Starting scheduled cleanup job');
 
   try {
-    const { getDb } = await import('./lib/db');
-    const { cleanupOldDeletedImages } = await import('./services/images');
+    const { getDb } = await import('@/lib/db');
+    const { cleanupOldDeletedImages } = await import('@/services/images');
 
     const db = getDb(env.DB);
     const r2Bucket = env.R2_BUCKET;
@@ -70,9 +69,12 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx
 
     const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, MAX_AGE_MS);
 
-    console.log(`Cleanup complete: Permanently deleted ${deletedCount} images`);
+    logger.info('Cleanup job completed successfully', {
+      deletedCount,
+      maxAgeMs: MAX_AGE_MS,
+    });
   } catch (error) {
-    console.error('Scheduled cleanup job failed:', error);
+    logger.error('Scheduled cleanup job failed', error);
   }
 };
 

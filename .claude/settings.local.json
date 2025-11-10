@@ -6,7 +6,10 @@
       "Bash(npm run check:*)",
       "Bash(curl:*)",
       "Bash(pnpm run type-check:*)",
-      "Bash(pnpm --filter @pixflare/shared --filter @pixflare/config run build)"
+      "Bash(pnpm --filter @pixflare/shared --filter @pixflare/config run build)",
+      "Bash(cat:*)",
+      "Bash(pnpm --filter @pixflare/api add zod)",
+      "Bash(pnpm --filter @pixflare/api run type-check:*)"
     ],
     "deny": [],
     "ask": []

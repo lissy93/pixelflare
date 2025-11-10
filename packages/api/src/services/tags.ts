@@ -5,7 +5,7 @@
  */
 
 import { eq, and, sql, isNull } from 'drizzle-orm';
-import type { Database } from '../lib/db';
+import type { Database } from '@/lib/db';
 import { tags, imageTags, images, users } from '../../../database/schema';
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/shared/types';
 

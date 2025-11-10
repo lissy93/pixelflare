@@ -5,11 +5,12 @@
  */
 
 import { Hono } from 'hono';
-import type { Env, CreateApiKeyRequest } from '@pixflare/shared/types';
-import type { AuthContext } from '../../middleware/auth';
-import { getDb } from '../../lib/db';
-import { badRequest, notFound, parseJsonBody, validateRequired, internalError } from '../../utils/responses';
-import { listApiKeys, createApiKey, revokeApiKey } from '../../services/keys';
+import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from '@/middleware/auth';
+import { getDb } from '@/lib/db';
+import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
+import { validateBody, schemas } from '@/lib/validation';
+import { NotFoundError } from '@/lib/errors';
 
 export const keysRouter = new Hono<{
   Bindings: Env;
@@ -20,64 +21,42 @@ export const keysRouter = new Hono<{
  * GET /keys - List API keys
  */
 keysRouter.get('/', async (c) => {
-  try {
-    const auth = c.get('auth');
-    const db = getDb(c.env.DB);
+  const auth = c.get('auth');
+  const db = getDb(c.env.DB);
 
-    const keys = await listApiKeys(db, auth.owner);
+  const keys = await listApiKeys(db, auth.owner);
 
-    return c.json({ data: keys });
-  } catch (error) {
-    console.error('List keys error:', error);
-    return internalError(c);
-  }
+  return c.json({ data: keys });
 });
 
 /**
  * POST /keys - Create API key
  */
 keysRouter.post('/', async (c) => {
-  try {
-    const auth = c.get('auth');
-    const db = getDb(c.env.DB);
+  const auth = c.get('auth');
+  const db = getDb(c.env.DB);
 
-    const body = await parseJsonBody<CreateApiKeyRequest>(c);
-    if (!body) {
-      return badRequest(c, 'Invalid JSON body');
-    }
+  // Validate request body
+  const body = await validateBody(c, schemas.createApiKey);
 
-    const validation = validateRequired(body, ['scopes']);
-    if (!validation.valid) {
-      return badRequest(c, 'Missing required fields', { missing: validation.missing });
-    }
+  const key = await createApiKey(db, auth.owner, body, c.env.API_HASH_SECRET);
 
-    const key = await createApiKey(db, auth.owner, body, c.env.API_HASH_SECRET);
-
-    return c.json(key, 201);
-  } catch (error) {
-    console.error('Create key error:', error);
-    return internalError(c);
-  }
+  return c.json(key, 201);
 });
 
 /**
  * DELETE /keys/:keyId - Revoke API key
  */
 keysRouter.delete('/:keyId', async (c) => {
-  try {
-    const auth = c.get('auth');
-    const db = getDb(c.env.DB);
-    const keyId = c.req.param('keyId');
+  const auth = c.get('auth');
+  const keyId = c.req.param('keyId');
+  const db = getDb(c.env.DB);
 
-    const revoked = await revokeApiKey(db, auth.owner, keyId);
+  const revoked = await revokeApiKey(db, auth.owner, keyId);
 
-    if (!revoked) {
-      return notFound(c, 'API key not found');
-    }
-
-    return c.body(null, 204);
-  } catch (error) {
-    console.error('Revoke key error:', error);
-    return internalError(c);
+  if (!revoked) {
+    throw new NotFoundError('API key not found');
   }
+
+  return c.body(null, 204);
 });
