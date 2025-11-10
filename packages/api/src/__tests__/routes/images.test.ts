@@ -1,0 +1,140 @@
+/**
+ * Tests for images API routes
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { Hono } from 'hono';
+import { imagesRouter } from '@/routes/api/images';
+import type { Env } from '@pixflare/shared/types';
+import { createMockEnv, createMockAuth, createMockImage, createMockLogger } from '../utils/test-helpers';
+import { errorHandler } from '@/middleware/error-handler';
+
+vi.mock('@/lib/db', () => ({
+  getDb: vi.fn(() => ({})),
+}));
+
+vi.mock('@/middleware/auth', () => ({
+  requireScopes: () => async (c: any, next: any) => await next(),
+}));
+
+const mockListImages = vi.fn();
+const mockGetImage = vi.fn();
+const mockCreateImage = vi.fn();
+const mockUpdateImage = vi.fn();
+const mockDeleteImage = vi.fn();
+const mockRestoreImage = vi.fn();
+const mockRequestVariants = vi.fn();
+const mockEnsureUser = vi.fn();
+
+vi.mock('@/services/images', () => ({
+  listImages: (...args: any[]) => mockListImages(...args),
+  getImage: (...args: any[]) => mockGetImage(...args),
+  createImage: (...args: any[]) => mockCreateImage(...args),
+  updateImage: (...args: any[]) => mockUpdateImage(...args),
+  deleteImage: (...args: any[]) => mockDeleteImage(...args),
+  restoreImage: (...args: any[]) => mockRestoreImage(...args),
+  requestVariants: (...args: any[]) => mockRequestVariants(...args),
+  ensureUser: (...args: any[]) => mockEnsureUser(...args),
+}));
+
+vi.mock('@/services/albums', () => ({
+  ensureDefaultAlbum: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/lib/turnstile', () => ({
+  verifyTurnstileToken: vi.fn().mockResolvedValue({ success: true }),
+}));
+
+vi.mock('@/lib/rate-limit', () => ({
+  checkUploadRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
+vi.mock('@/lib/storage', () => ({
+  generateSignedUploadUrl: vi.fn().mockResolvedValue({
+    url: 'https://r2.example.com/upload',
+    fields: { key: 'test-key' },
+  }),
+}));
+
+vi.mock('@/lib/validation', () => ({
+  validateBody: vi.fn().mockImplementation(async (c, _schema) => {
+    const body = await c.req.json();
+    return body;
+  }),
+  schemas: {},
+}));
+
+describe('imagesRouter', () => {
+  let app: Hono;
+  let mockEnv: any;
+
+  beforeEach(() => {
+    app = new Hono();
+    mockEnv = createMockEnv();
+    app.use('*', async (c, next) => {
+      c.set('auth', createMockAuth());
+      c.set('logger', createMockLogger());
+      await next();
+    });
+    app.route('/images', imagesRouter);
+    app.onError(errorHandler);
+    vi.clearAllMocks();
+
+    mockEnsureUser.mockResolvedValue(undefined);
+  });
+
+  describe('GET /images', () => {
+    it('should list images successfully', async () => {
+      mockListImages.mockResolvedValue({
+        data: [createMockImage(), createMockImage({ id: 'img2' })],
+        cursor: null,
+        has_more: false,
+      });
+
+      const req = new Request('http://localhost/images');
+      const res = await app.fetch(req, mockEnv);
+
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.data).toHaveLength(2);
+    });
+  });
+
+  describe('GET /images/:id', () => {
+    it('should get image by ID', async () => {
+      mockGetImage.mockResolvedValue(createMockImage());
+
+      const req = new Request('http://localhost/images/img123');
+      const res = await app.fetch(req, mockEnv);
+
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.id).toBeDefined();
+    });
+
+    it('should return 404 for non-existent image', async () => {
+      mockGetImage.mockResolvedValue(null);
+
+      const req = new Request('http://localhost/images/nonexistent');
+      const res = await app.fetch(req, mockEnv);
+
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('PATCH /images/:id', () => {
+    it('should update image successfully', async () => {
+      mockUpdateImage.mockResolvedValue(createMockImage({ title: 'Updated' }));
+
+      const req = new Request('http://localhost/images/img123', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Updated' }),
+      });
+      const res = await app.fetch(req, mockEnv);
+
+      expect(res.status).toBe(200);
+    });
+  });
+
+});

@@ -7,7 +7,7 @@
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",
     "type-check": "tsc --noEmit",
-    "test": "vitest",
+    "test": "vitest run",
     "lint": "echo 'Linting API package...'"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.5.29",
     "@cloudflare/workers-types": "^4.20241127.0",
+    "@vitest/coverage-v8": "2.1.9",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
     "wrangler": "^4.45.3"

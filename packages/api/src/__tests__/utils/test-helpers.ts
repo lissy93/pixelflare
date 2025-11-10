@@ -1,0 +1,168 @@
+/**
+ * Test utilities and helpers
+ */
+
+import { vi } from 'vitest';
+import type { Env } from '@pixflare/shared/types';
+import type { Database } from '@/lib/db';
+
+/**
+ * Create a mock database with common methods
+ * All methods return `this` to support chaining, except terminal operations
+ */
+export function createMockDb() {
+  const mockDb: any = {
+    select: vi.fn(),
+    from: vi.fn(),
+    where: vi.fn(),
+    limit: vi.fn(),
+    orderBy: vi.fn(),
+    groupBy: vi.fn(),
+    innerJoin: vi.fn(),
+    leftJoin: vi.fn(),
+    insert: vi.fn(),
+    values: vi.fn(),
+    onConflictDoNothing: vi.fn(),
+    update: vi.fn(),
+    set: vi.fn(),
+    delete: vi.fn(),
+    returning: vi.fn(),
+    run: vi.fn(),
+  };
+
+  // Make all methods chainable by default
+  Object.keys(mockDb).forEach(key => {
+    if (key !== 'returning' && key !== 'run') {
+      mockDb[key].mockReturnValue(mockDb);
+    }
+  });
+
+  // Terminal operations return promises
+  mockDb.returning.mockResolvedValue([]);
+  mockDb.run.mockResolvedValue(undefined);
+
+  return mockDb as Database;
+}
+
+/**
+ * Create a mock environment
+ */
+export function createMockEnv(): Env {
+  return {
+    DB: {} as any,
+    R2_BUCKET: {} as any,
+    KV_CACHE: {} as any,
+    QUEUE_VARIANTS: {} as any,
+    CDN_PUBLIC_HOST: 'https://cdn.example.com',
+    API_HOST: 'https://api.example.com',
+    APP_HOST: 'https://app.example.com',
+    CF_ACCESS_AUD: 'test-aud',
+    CF_ACCESS_TEAM_DOMAIN: 'test.cloudflareaccess.com',
+    TURNSTILE_SECRET_KEY: 'test-turnstile-key',
+    API_HASH_SECRET: 'test-hash-secret',
+  };
+}
+
+/**
+ * Create mock image data
+ */
+export function createMockImage(overrides: Partial<any> = {}) {
+  return {
+    id: 'img_test123',
+    owner: 'user@example.com',
+    album_slug: 'test-album',
+    filename: 'test.jpg',
+    short_id: 'abc123',
+    title: 'Test Image',
+    description: 'Test description',
+    content_type: 'image/jpeg',
+    size_bytes: 1024,
+    width: 800,
+    height: 600,
+    uploaded: 1,
+    variants_generated: '[]',
+    tags: '[]',
+    nsfw: 0,
+    visibility: 'public',
+    license: null,
+    deleted_at: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock album data
+ */
+export function createMockAlbum(overrides: Partial<any> = {}) {
+  return {
+    owner: 'user@example.com',
+    album_slug: 'test-album',
+    title: 'Test Album',
+    description: 'Test description',
+    image_count: 5,
+    total_bytes: 5120,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock tag data
+ */
+export function createMockTag(overrides: Partial<any> = {}) {
+  return {
+    owner: 'user@example.com',
+    tag_slug: 'test-tag',
+    description: 'Test tag',
+    color: '#FF0000',
+    count: 3,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock API key data
+ */
+export function createMockApiKey(overrides: Partial<any> = {}) {
+  return {
+    key_id: 'key_test123',
+    owner: 'user@example.com',
+    key_hash: 'hash123',
+    scopes: '["read","write"]',
+    created_at: new Date().toISOString(),
+    last_used_at: null,
+    revoked_at: null,
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock auth context
+ */
+export function createMockAuth(overrides: Partial<any> = {}) {
+  return {
+    owner: 'user@example.com',
+    email: 'user@example.com',
+    isApiKey: false,
+    scopes: ['read', 'write', 'delete'],
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock logger
+ */
+export function createMockLogger() {
+  return {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    child: vi.fn().mockReturnThis(),
+  };
+}

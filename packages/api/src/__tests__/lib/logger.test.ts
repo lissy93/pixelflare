@@ -1,0 +1,126 @@
+/**
+ * Tests for logger functionality
+ */
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createLogger, Logger } from '@/lib/logger';
+
+describe('Logger', () => {
+  let logger: Logger;
+  let consoleLogSpy: any;
+  let consoleErrorSpy: any;
+  let consoleWarnSpy: any;
+
+  beforeEach(() => {
+    consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    logger = createLogger();
+  });
+
+  afterEach(() => {
+    consoleLogSpy.mockRestore();
+    consoleErrorSpy.mockRestore();
+    consoleWarnSpy.mockRestore();
+  });
+
+  describe('info', () => {
+    it('should log info messages', () => {
+      logger.info('Test message');
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+
+    it('should log info messages with context', () => {
+      logger.info('Test message', { user: 'test' });
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('warn', () => {
+    it('should log warning messages', () => {
+      logger.warn('Warning message');
+      expect(consoleWarnSpy).toHaveBeenCalled();
+    });
+
+    it('should log warning messages with context', () => {
+      logger.warn('Warning message', { user: 'test' });
+      expect(consoleWarnSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('error', () => {
+    it('should log error messages', () => {
+      const error = new Error('Test error');
+      logger.error('Error occurred', error);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+
+    it('should log error messages with context', () => {
+      const error = new Error('Test error');
+      logger.error('Error occurred', error, { operation: 'test' });
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+
+    it('should handle errors without Error object', () => {
+      logger.error('Error occurred', undefined, { operation: 'test' });
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('debug', () => {
+    it('should log debug messages', () => {
+      logger.debug('Debug message');
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+
+    it('should log debug messages with context', () => {
+      logger.debug('Debug message', { detail: 'test' });
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('createLogger with context', () => {
+    it('should create logger with default context', () => {
+      const contextLogger = createLogger({ requestId: 'test-123' });
+      contextLogger.info('Test message');
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+
+    it('should merge context with log-specific context', () => {
+      const contextLogger = createLogger({ requestId: 'test-123' });
+      contextLogger.info('Test message', { additional: 'data' });
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('error formatting', () => {
+    it('should format error with stack trace', () => {
+      const error = new Error('Test error');
+      error.stack = 'Error: Test error\n    at test.js:1:1';
+      logger.error('Error occurred', error);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+
+    it('should handle error without stack trace', () => {
+      const error = new Error('Test error');
+      delete (error as any).stack;
+      logger.error('Error occurred', error);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('production mode', () => {
+    it('should use JSON output in production', () => {
+      const prodLogger = createLogger({ env: 'production' });
+      prodLogger.info('Test message');
+      expect(consoleLogSpy).toHaveBeenCalled();
+    });
+
+    it('should log errors with full details in production', () => {
+      const prodLogger = createLogger({ env: 'production' });
+      const error = new Error('Test error');
+      prodLogger.error('Error occurred', error);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+    });
+  });
+});

@@ -1,0 +1,148 @@
+/**
+ * Tests for storage utilities
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  verifyUploadToken,
+  getVariantKey,
+  getOriginalKey,
+  objectExists,
+  generateSignedUploadUrl
+} from '@/lib/storage';
+
+describe('storage utilities', () => {
+  describe('generateSignedUploadUrl', () => {
+    it('should generate a signed upload URL', async () => {
+      const result = await generateSignedUploadUrl('img123', 'api.example.com', 3600);
+
+      expect(result.url).toBeDefined();
+      expect(result.url).toContain('img123');
+      expect(result.url).toContain('token=');
+      expect(result.expiresAt).toBeDefined();
+    });
+
+    it('should add protocol to host if missing', async () => {
+      const result = await generateSignedUploadUrl('img123', 'api.example.com');
+
+      expect(result.url).toMatch(/^http:\/\//);
+    });
+
+    it('should preserve protocol if provided', async () => {
+      const result = await generateSignedUploadUrl('img123', 'https://api.example.com');
+
+      expect(result.url).toMatch(/^https:\/\//);
+    });
+  });
+
+  describe('verifyUploadToken', () => {
+    it('should verify valid upload token', async () => {
+      const imageId = 'img123';
+      const { url } = await generateSignedUploadUrl(imageId, 'api.example.com');
+      const token = new URL(url).searchParams.get('token')!;
+
+      const isValid = verifyUploadToken(token, imageId);
+
+      expect(isValid).toBe(true);
+    });
+
+    it('should reject invalid upload token', () => {
+      const isValid = verifyUploadToken('invalid-token', 'img123');
+
+      expect(isValid).toBe(false);
+    });
+
+    it('should reject token for wrong image ID', async () => {
+      const { url } = await generateSignedUploadUrl('img123', 'api.example.com');
+      const token = new URL(url).searchParams.get('token')!;
+
+      const isValid = verifyUploadToken(token, 'img456');
+
+      expect(isValid).toBe(false);
+    });
+
+    it('should reject expired token', () => {
+      // Create a token with past expiration
+      const payload = JSON.stringify({
+        imageId: 'img123',
+        expiresAt: new Date(Date.now() - 1000).toISOString()
+      });
+      const token = btoa(payload);
+
+      const isValid = verifyUploadToken(token, 'img123');
+
+      expect(isValid).toBe(false);
+    });
+  });
+
+  describe('getVariantKey', () => {
+    it('should generate correct variant key', () => {
+      const key = getVariantKey('user', 'album', 'test.jpg', 'w512');
+
+      expect(key).toBe('user/album/test/__variants/w512.jpg');
+      expect(key).toContain('user');
+      expect(key).toContain('album');
+      expect(key).toContain('__variants');
+      expect(key).toContain('w512');
+    });
+
+    it('should handle different variant sizes', () => {
+      const variants = ['w128', 'w256', 'w512', 'w1024', 'thumb'];
+
+      for (const variant of variants) {
+        const key = getVariantKey('user', 'album', 'test.jpg', variant as any);
+        expect(key).toContain(variant);
+      }
+    });
+  });
+
+  describe('getOriginalKey', () => {
+    it('should generate correct original key', () => {
+      const key = getOriginalKey('user', 'album', 'test.jpg');
+
+      expect(key).toContain('user');
+      expect(key).toContain('album');
+      expect(key).toContain('test.jpg');
+    });
+
+    it('should not include variant in original key', () => {
+      const key = getOriginalKey('user', 'album', 'test.jpg');
+
+      expect(key).not.toContain('w512');
+      expect(key).not.toContain('thumb');
+    });
+  });
+
+  describe('objectExists', () => {
+    let mockR2: any;
+
+    beforeEach(() => {
+      mockR2 = {
+        head: vi.fn(),
+      };
+    });
+
+    it('should return true when object exists', async () => {
+      mockR2.head.mockResolvedValue({ key: 'test-key' });
+
+      const exists = await objectExists(mockR2, 'test-key');
+
+      expect(exists).toBe(true);
+      expect(mockR2.head).toHaveBeenCalledWith('test-key');
+    });
+
+    it('should return false when object does not exist', async () => {
+      mockR2.head.mockResolvedValue(null);
+
+      const exists = await objectExists(mockR2, 'test-key');
+
+      expect(exists).toBe(false);
+    });
+
+    it('should handle R2 errors gracefully', async () => {
+      mockR2.head.mockRejectedValue(new Error('R2 error'));
+
+      await expect(objectExists(mockR2, 'test-key')).rejects.toThrow('R2 error');
+    });
+  });
+});
