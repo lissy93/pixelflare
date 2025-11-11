@@ -13,8 +13,8 @@
     "migrate:local": "wrangler d1 migrations apply pixflare-db-local --local --config ../../wrangler.dev.toml",
     "migrate:remote": "wrangler d1 migrations apply DB --remote",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --write --ignore-path ../../.prettierignore .",
+    "format:check": "prettier --check --ignore-path ../../.prettierignore ."
   },
   "dependencies": {
     "drizzle-orm": "^0.36.4"

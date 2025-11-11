@@ -27,7 +27,7 @@ export async function checkRateLimit(
   const resetAt = now + windowMs;
 
   // Get current count and expiration
-  const current = (await kv.get(key, { type: 'json' }));
+  const current = await kv.get(key, { type: 'json' });
 
   if (!current || current.resetAt < now) {
     // Window expired or doesn't exist - create new

@@ -1,7 +1,8 @@
 # Build outputs
-.svelte-kit/
-build/
 dist/
+build/
+.wrangler/
+.svelte-kit/
 .output/
 
 # Dependencies
