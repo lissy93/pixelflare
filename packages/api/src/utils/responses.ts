@@ -23,6 +23,7 @@ export function errorResponse(
     ...(details && { details }),
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return c.json(body, statusCode as any);
 }
 
@@ -112,6 +113,7 @@ export async function parseJsonBody<T>(c: Context): Promise<T | null> {
 /**
  * Validate required fields in an object
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function validateRequired<T extends Record<string, any>>(
   obj: T,
   fields: string[]

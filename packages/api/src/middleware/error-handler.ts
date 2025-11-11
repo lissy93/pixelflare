@@ -41,6 +41,7 @@ export async function errorHandler(
   }
 
   // Return error response
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return c.json(apiError.toJSON(), apiError.statusCode as any);
 }
 

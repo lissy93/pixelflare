@@ -70,6 +70,7 @@ export const loggingMiddleware = createMiddleware<{
 /**
  * Get logger from context with optional additional context
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getLogger(c: any): Logger {
   return c.get('logger') as Logger;
 }

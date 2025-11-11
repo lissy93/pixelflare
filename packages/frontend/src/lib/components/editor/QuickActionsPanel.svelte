@@ -27,7 +27,7 @@
     onResizePercent: (percent: number) => void;
     onResizeSquare: (size: number) => void;
     onSetCropAspect: (ratio: number | null) => void;
-    onQuickFilter: (type: string) => void;
+    onQuickFilter: (type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold') => void;
   }
 
   const {

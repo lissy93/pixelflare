@@ -4,6 +4,7 @@ import { Image } from 'image-js';
  * Rotates an image by the specified degrees
  */
 export function rotateImage(image: Image, degrees: number): Image {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return image.rotate(degrees as any); // image-js type issue with RotateAngle
 }
 
@@ -63,6 +64,7 @@ export function applyQuickFilter(
       const filtered = Image.createFrom(mask, { colorModel: 'GREY' });
       for (let i = 0; i < mask.size; i++) {
         const value = mask.getBitByIndex(i) ? 255 : 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         filtered.setValueByIndex(i, 0, value as any);
       }
       return filtered;
@@ -75,6 +77,7 @@ export function applyQuickFilter(
       const filtered = Image.createFrom(thresholdMask, { colorModel: 'GREY' });
       for (let i = 0; i < thresholdMask.size; i++) {
         const value = thresholdMask.getBitByIndex(i) ? 255 : 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         filtered.setValueByIndex(i, 0, value as any);
       }
       return filtered;

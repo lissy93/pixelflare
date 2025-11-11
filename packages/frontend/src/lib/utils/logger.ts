@@ -74,11 +74,13 @@ function printBrowser(
 ) {
   const s = STYLES[level];
   const where = (context?.component as string) || (context?.url as string) || 'application';
+  // eslint-disable-next-line no-console
   console.groupCollapsed(`%c${level.toUpperCase()}`, s.badge, message);
-  if (err) (err instanceof Error ? console.error : console.log)(err);
+  if (err) (err instanceof Error ? console.error : console.warn)(err);
   if (context && Object.keys(context).length)
-    console.log('%cContext:', 'font-weight:600;color:#888', context);
-  console.log(`%cLogged ${ts()} in ${where}`, s.text);
+    console.warn('%cContext:', 'font-weight:600;color:#888', context);
+  console.warn(`%cLogged ${ts()} in ${where}`, s.text);
+  // eslint-disable-next-line no-console
   console.groupEnd();
 }
 
@@ -88,19 +90,21 @@ function printServer(
   context?: Record<string, unknown>,
   err?: unknown
 ) {
-  const method =
-    level === 'debug'
-      ? console.debug
-      : level === 'info'
-        ? console.info
-        : level === 'warn'
-          ? console.warn
-          : console.error;
-
   const ctx =
     err instanceof Error ? { ...context, errorName: err.name, errorMessage: err.message } : context;
 
-  method(message, ctx ?? undefined);
+  // Server-side logging uses appropriate console methods based on level
+  if (level === 'debug') {
+    // eslint-disable-next-line no-console
+    console.debug(message, ctx ?? undefined);
+  } else if (level === 'info') {
+    // eslint-disable-next-line no-console
+    console.info(message, ctx ?? undefined);
+  } else if (level === 'warn') {
+    console.warn(message, ctx ?? undefined);
+  } else {
+    console.error(message, ctx ?? undefined);
+  }
   if (err instanceof Error && err.stack) console.error(err.stack);
 }
 

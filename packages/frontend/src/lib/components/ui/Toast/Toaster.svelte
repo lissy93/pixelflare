@@ -50,6 +50,7 @@
         {#if toast.options.icon}
           {@const Icon = toast.options.icon}
           {#if typeof Icon === 'string'}
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             {@html Icon}
           {:else}
             {@const iconClass = toast.type === 'loading' ? 'w-5 h-5 animate-spin' : 'w-5 h-5'}

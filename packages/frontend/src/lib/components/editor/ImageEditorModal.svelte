@@ -367,14 +367,6 @@
       height: h,
     } = validateCropBounds(cropXNum, cropYNum, cropWidthNum, cropHeightNum, img.width, img.height);
 
-    console.log('Crop params:', {
-      cropX: cropXNum,
-      cropY: cropYNum,
-      cropWidth: cropWidthNum,
-      cropHeight: cropHeightNum,
-    });
-    console.log('Validated crop params:', { x, y, width: w, height: h });
-
     if (w <= 0 || h <= 0) {
       toast.error('Invalid crop dimensions');
       return;
@@ -563,7 +555,7 @@
             onResizePercent={resizeByPercentage}
             onResizeSquare={resizeToSquare}
             onSetCropAspect={setCropAspectRatio}
-            onQuickFilter={(type) => applyQuickFilter(type as any)}
+            onQuickFilter={applyQuickFilter}
           />
         {/if}
 
@@ -571,7 +563,7 @@
         {#if activeTool === 'adjustments' && !loading}
           <div
             class="w-80 bg-base-200 border-r border-base-300 p-4 space-y-4"
-            transition:slide={{ axis: 'x', duration: 200 }}
+            transition:slide={{ axis: 'x' as const, duration: 200 }}
           >
             <div class="flex items-center justify-between">
               <h3 class="font-semibold">Adjustments</h3>

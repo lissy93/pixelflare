@@ -126,6 +126,7 @@ export const ImageResourceSchema = z
           example: null,
           description: 'Soft delete timestamp (null if not deleted)',
         }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         variants_ready: z.array(z.enum(VARIANT_PRESETS as any)).openapi({
           example: ['thumb', 'large'],
           description: 'List of image variants that have been generated',

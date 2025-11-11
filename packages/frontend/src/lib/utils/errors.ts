@@ -151,6 +151,7 @@ export function handleError(
 /**
  * Wrap an async function with error handling
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function withErrorHandling<T extends (...args: any[]) => Promise<any>>(
   fn: T,
   options?: {

@@ -16,7 +16,7 @@ export interface LogContext {
   method?: string;
   statusCode?: number;
   duration?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface LogEntry {
@@ -167,8 +167,8 @@ export class Logger {
       }
     } else {
       // Concise one-line output for non-errors
-      const consoleMethod =
-        entry.level === 'debug' || entry.level === 'info' ? console.log : console[entry.level];
+      // eslint-disable-next-line no-console
+      const consoleMethod = entry.level === 'debug' || entry.level === 'info' ? console.log : console[entry.level];
       consoleMethod(
         `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
       );

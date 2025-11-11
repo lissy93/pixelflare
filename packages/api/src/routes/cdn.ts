@@ -108,6 +108,7 @@ cdnRouter.get('/*', async (c) => {
  * Serve an image (original or variant)
  */
 async function serveImage(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   c: any,
   owner: string,
   album: string,

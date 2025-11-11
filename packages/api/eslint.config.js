@@ -1,3 +1,12 @@
 import baseConfig from '@pixflare/eslint-config/base';
 
-export default baseConfig;
+export default [
+  ...baseConfig,
+  {
+    files: ['**/__tests__/**/*.ts', '**/*.test.ts', '**/*.spec.ts'],
+    rules: {
+      // Allow `any` types in test files for mocking and test utilities
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+];

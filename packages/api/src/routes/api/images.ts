@@ -500,6 +500,7 @@ imagesRouter.openapi(generateVariantsRoute, async (c) => {
   const body = c.req.valid('json');
 
   // Validate variants against allowed presets
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const invalidVariants = body.variants.filter((v: any) => !VARIANT_PRESETS.includes(v));
   if (invalidVariants.length > 0) {
     throw new ValidationError('Invalid variants specified', { invalid: invalidVariants });
@@ -509,6 +510,7 @@ imagesRouter.openapi(generateVariantsRoute, async (c) => {
     db,
     auth.owner,
     imageId,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     body.variants as any,
     c.env.CDN_PUBLIC_HOST
   );

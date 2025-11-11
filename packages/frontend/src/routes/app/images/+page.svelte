@@ -39,7 +39,7 @@
     }
 
     try {
-      const params: any = { limit: PAGINATION.DEFAULT_LIMIT };
+      const params: Record<string, string | number> = { limit: PAGINATION.DEFAULT_LIMIT };
       if (filterAlbum) params.album = filterAlbum;
       if (filterTag) params.tag = filterTag;
       if (append && nextCursor) params.cursor = nextCursor;

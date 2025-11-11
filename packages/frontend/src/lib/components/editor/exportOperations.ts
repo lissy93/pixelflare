@@ -27,7 +27,7 @@ export async function exportImageAsBlob(
 
   // Get image data and draw to canvas
   const imageData = new ImageData(
-    new Uint8ClampedArray((rgbaImage as any).data),
+    new Uint8ClampedArray(rgbaImage.data as ArrayBuffer),
     rgbaImage.width,
     rgbaImage.height
   );

@@ -5,7 +5,7 @@
  */
 
 export interface ErrorDetails {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -33,6 +33,7 @@ export class ApiError extends Error {
 
     // Maintains proper stack trace for where error was thrown (if supported)
     if ('captureStackTrace' in Error) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (Error as any).captureStackTrace(this, this.constructor);
     }
 

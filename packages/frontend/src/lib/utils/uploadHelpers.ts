@@ -8,6 +8,9 @@ import {
   ALLOWED_FILE_TYPES,
   THUMBNAIL_CONFIG,
   MAX_BULK_IMPORT,
+  type LicenseKey,
+  type VisibilityKey,
+  type ExpirationKey,
 } from '@pixflare/config';
 
 /**
@@ -55,9 +58,9 @@ export function createUppy(
   getBulkSettings: () => {
     tags: string[];
     nsfw: boolean;
-    license: any;
-    visibility: any;
-    expiration: any;
+    license: LicenseKey;
+    visibility: VisibilityKey;
+    expiration: ExpirationKey;
     stripMetadata: boolean;
     preserveExtension: boolean;
   }
@@ -112,8 +115,8 @@ export function onWindow<K extends keyof WindowEventMap>(
   type: K,
   cb: (e: WindowEventMap[K]) => void
 ) {
-  window.addEventListener(type, cb as any);
-  return () => window.removeEventListener(type, cb as any);
+  window.addEventListener(type, cb as EventListener);
+  return () => window.removeEventListener(type, cb as EventListener);
 }
 
 /**

@@ -113,6 +113,7 @@ export function validateContentType(contentType: string | undefined): string {
   // Extract base content type (ignore charset and other parameters)
   const baseType = contentType.split(';')[0].trim().toLowerCase();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   if (!ACCEPTED_IMAGE_TYPES.includes(baseType as any)) {
     throw new ValidationError(
       `Invalid content type: ${baseType}. Allowed types: ${ACCEPTED_IMAGE_TYPES.join(', ')}`

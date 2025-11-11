@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { ComponentType } from 'svelte';
+
   const {
     icon,
     title,
@@ -6,7 +8,7 @@
     actionText,
     actionHref,
   }: {
-    icon?: any;
+    icon?: ComponentType;
     title: string;
     description?: string;
     actionText?: string;

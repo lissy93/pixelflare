@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 
 // Type for Svelte 5 components - more permissive to handle lucide-svelte icons
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type IconComponent = Component<any, any> | ((props: any) => any);
 
 export interface MergedToastOptions {
@@ -17,7 +18,7 @@ export interface MergedToastOptions {
   duration: number;
   dismissOnClick: boolean;
   icon?: string | IconComponent;
-  props?: Record<string, any>;
+  props?: Record<string, unknown>;
 }
 
 export type ToastOptions = Partial<MergedToastOptions>;

@@ -133,6 +133,7 @@ export async function updateAlbum(
   const slug = normalizeSlug(albumSlug);
   const timestamp = now();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const updates: any = {
     updated_at: timestamp,
   };

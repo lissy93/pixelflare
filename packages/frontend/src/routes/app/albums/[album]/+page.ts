@@ -26,8 +26,8 @@ export const load: PageLoad = async ({ params, fetch }) => {
       images: imagesRes.data,
       nextCursor: imagesRes.next_cursor,
     };
-  } catch (err: any) {
-    if (err.status === 404) {
+  } catch (err: unknown) {
+    if ((err as { status?: number }).status === 404) {
       throw err;
     }
 

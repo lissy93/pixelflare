@@ -19,8 +19,10 @@
 
   const { image }: Props = $props();
 
+  type ExifData = Record<string, { description?: string; value?: unknown }>;
+
   let loading = $state(true);
-  let exifData = $state<any>(null);
+  let exifData = $state<ExifData | null>(null);
   let error = $state<string | null>(null);
 
   onMount(async () => {
@@ -67,19 +69,19 @@
   }
 
   // Helper to get tag value
-  function getTagValue(tag: any): any {
+  function getTagValue(tag: { description?: string; value?: unknown } | undefined): string | null {
     if (!tag) return null;
-    return tag.description ?? tag.value ?? null;
+    return (tag.description ?? tag.value ?? null) as string | null;
   }
 
   // Group metadata into categories for display
   const categories = $derived.by(() => {
     if (!exifData) return null;
 
-    const groups: Record<string, Record<string, any>> = {};
+    const groups: Record<string, Record<string, string>> = {};
 
     // Camera & Lens Info
-    const camera: Record<string, any> = {};
+    const camera: Record<string, string> = {};
     const make = getTagValue(exifData.Make);
     const model = getTagValue(exifData.Model);
     const lensModel = getTagValue(exifData.LensModel);
@@ -92,7 +94,7 @@
     if (Object.keys(camera).length > 0) groups['Camera'] = camera;
 
     // Exposure Settings
-    const exposure: Record<string, any> = {};
+    const exposure: Record<string, string> = {};
     const iso = getTagValue(exifData.ISOSpeedRatings) || getTagValue(exifData.ISO);
     const fNumber = getTagValue(exifData.FNumber);
     const exposureTime = getTagValue(exifData.ExposureTime);
@@ -171,7 +173,7 @@
     if (Object.keys(exposure).length > 0) groups['Exposure'] = exposure;
 
     // Date & Time
-    const datetime: Record<string, any> = {};
+    const datetime: Record<string, string> = {};
     const dateTimeOriginal = getTagValue(exifData.DateTimeOriginal);
     const createDate = getTagValue(exifData.CreateDate);
     const modifyDate = getTagValue(exifData.ModifyDate);
@@ -191,7 +193,7 @@
     if (Object.keys(datetime).length > 0) groups['Date & Time'] = datetime;
 
     // GPS Location
-    const gps: Record<string, any> = {};
+    const gps: Record<string, string> = {};
     const latitude = getTagValue(exifData.GPSLatitude);
     const longitude = getTagValue(exifData.GPSLongitude);
     const altitude = getTagValue(exifData.GPSAltitude);
@@ -208,7 +210,7 @@
     if (Object.keys(gps).length > 0) groups['Location'] = gps;
 
     // Basic Image Info (JFIF/JPEG metadata) - excluding dimensions as they're shown in Details section
-    const imageInfo: Record<string, any> = {};
+    const imageInfo: Record<string, string> = {};
     const bitsPerSample = getTagValue(exifData['Bits Per Sample']);
     const colorComponents = getTagValue(exifData['Color Components']);
     const xRes = getTagValue(exifData.XResolution);
@@ -230,7 +232,7 @@
     if (Object.keys(imageInfo).length > 0) groups['Image Info'] = imageInfo;
 
     // Additional Info
-    const additional: Record<string, any> = {};
+    const additional: Record<string, string> = {};
     const software = getTagValue(exifData.Software);
     const copyright = getTagValue(exifData.Copyright);
     const artist = getTagValue(exifData.Artist);
@@ -303,7 +305,8 @@
     );
   });
 
-  const categoryIcons: Record<string, any> = {
+  type IconComponent = typeof Camera;
+  const categoryIcons: Record<string, IconComponent> = {
     Camera: Camera,
     Exposure: Aperture,
     'Date & Time': Calendar,
