@@ -4,12 +4,20 @@
  * Core functions for image management.
  */
 
-import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
-import type { Database } from '@/lib/db';
-import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
-import { getFavouriteStatuses, isFavourited } from './favourites';
+import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
 import { MAX_IMAGE_TITLE_TRUNCATION } from '@pixflare/config';
+import {
+  DEFAULT_ALBUM,
+  type VariantPreset,
+  DEFAULT_PAGE_LIMIT,
+  MAX_PAGE_LIMIT,
+  DEFAULT_LICENSE,
+  DEFAULT_VISIBILITY,
+  DEFAULT_EXPIRATION,
+  EXPIRATION_OPTIONS,
+  type ExpirationKey,
+} from '@pixflare/config';
 import type {
   Image,
   ImageResource,
@@ -26,18 +34,10 @@ import {
   normalizeSlug,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
+import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
+import { getFavouriteStatuses, isFavourited } from './favourites';
+import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
-import {
-  DEFAULT_ALBUM,
-  type VariantPreset,
-  DEFAULT_PAGE_LIMIT,
-  MAX_PAGE_LIMIT,
-  DEFAULT_LICENSE,
-  DEFAULT_VISIBILITY,
-  DEFAULT_EXPIRATION,
-  EXPIRATION_OPTIONS,
-  type ExpirationKey,
-} from '@pixflare/config';
 
 /**
  * Build FTS5 MATCH query with prefix matching
@@ -102,6 +102,7 @@ export function imageToResource(
   // Build variant URLs for ready variants
   const variantUrls: Record<string, string> = {};
   for (const variant of variantsReady) {
+    // eslint-disable-next-line security/detect-object-injection -- Safe: variant is from parsed VariantPreset array
     variantUrls[variant] = buildCdnUrl(
       cdnHost,
       image.owner,
@@ -416,7 +417,7 @@ export async function listImages(
             and(
               sql`${images.size_bytes} = ${cursorImage.size_bytes}`,
               sql`${images.id} < ${cursorImage.id}`
-            )!
+            )
           )!
         );
       } else {
@@ -427,7 +428,7 @@ export async function listImages(
             and(
               sql`${images.created_at} = ${cursorImage.created_at}`,
               sql`${images.id} < ${cursorImage.id}`
-            )!
+            )
           )!
         );
       }
@@ -591,7 +592,7 @@ export async function createImage(
 
   // Generate upload URL
   const { generateSignedUploadUrl } = await import('../lib/storage');
-  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost);
+  const { url: uploadUrl, expiresAt } = generateSignedUploadUrl(id, apiHost);
 
   const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
   resource.upload = { upload_url: uploadUrl, expires_at: expiresAt };

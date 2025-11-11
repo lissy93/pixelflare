@@ -40,14 +40,14 @@ describe('logging middleware', () => {
 
   describe('loggingMiddleware', () => {
     it('should create a logger and attach to context', async () => {
-      await loggingMiddleware(mockContext as any, mockNext);
+      await loggingMiddleware(mockContext, mockNext);
 
       expect(mockContext.set).toHaveBeenCalledWith('logger', expect.any(Object));
       expect(mockNext).toHaveBeenCalled();
     });
 
     it('should use existing request ID from header', async () => {
-      await loggingMiddleware(mockContext as any, mockNext);
+      await loggingMiddleware(mockContext, mockNext);
 
       expect(mockContext.req.header).toHaveBeenCalledWith('X-Request-ID');
     });
@@ -55,13 +55,13 @@ describe('logging middleware', () => {
     it('should generate request ID if not provided', async () => {
       mockContext.req.header = vi.fn(() => undefined);
 
-      await loggingMiddleware(mockContext as any, mockNext);
+      await loggingMiddleware(mockContext, mockNext);
 
       expect(mockContext.set).toHaveBeenCalledWith('logger', expect.any(Object));
     });
 
     it('should call next middleware', async () => {
-      await loggingMiddleware(mockContext as any, mockNext);
+      await loggingMiddleware(mockContext, mockNext);
 
       expect(mockNext).toHaveBeenCalled();
     });
@@ -69,7 +69,7 @@ describe('logging middleware', () => {
     it('should handle errors from next middleware', async () => {
       mockNext.mockRejectedValue(new Error('Test error'));
 
-      await expect(loggingMiddleware(mockContext as any, mockNext)).rejects.toThrow('Test error');
+      await expect(loggingMiddleware(mockContext, mockNext)).rejects.toThrow('Test error');
     });
   });
 

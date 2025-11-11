@@ -3,8 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
 import { createMockDb } from '../utils/test-helpers';
+import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
 
 vi.mock('../../../database/schema', () => ({
   apiKeys: {},

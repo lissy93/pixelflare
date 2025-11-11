@@ -4,6 +4,7 @@
  * D1 database schema definition using Drizzle ORM.
  */
 
+import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 import {
   sqliteTable,
   text,
@@ -12,7 +13,6 @@ import {
   uniqueIndex,
   index,
 } from 'drizzle-orm/sqlite-core';
-import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 
 // ============================================================================
 // USERS

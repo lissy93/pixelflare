@@ -6,14 +6,14 @@
 
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
-import { requireScopes } from '@/middleware/auth';
 import { getDb } from '@/lib/db';
-import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum } from '@/services/albums';
-import { ensureUser } from '@/services/images';
-import { schemas } from '@/lib/validation';
 import { NotFoundError } from '@/lib/errors';
 import { AlbumResourceSchema } from '@/lib/openapi-schemas';
+import { schemas } from '@/lib/validation';
+import type { AuthContext } from '@/middleware/auth';
+import { requireScopes } from '@/middleware/auth';
+import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum } from '@/services/albums';
+import { ensureUser } from '@/services/images';
 
 export const albumsRouter = new OpenAPIHono<{
   Bindings: Env;

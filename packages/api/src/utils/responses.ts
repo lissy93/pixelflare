@@ -121,6 +121,7 @@ export function validateRequired<T extends Record<string, any>>(
   const missing: string[] = [];
 
   for (const field of fields) {
+    // eslint-disable-next-line security/detect-object-injection -- Safe: field validation from string array
     if (!(field in obj) || obj[field] === null || obj[field] === undefined || obj[field] === '') {
       missing.push(field);
     }

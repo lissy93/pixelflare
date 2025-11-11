@@ -6,14 +6,14 @@
 
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
+import { getDb } from '@/lib/db';
+import { NotFoundError } from '@/lib/errors';
+import { PaginatedImagesSchema } from '@/lib/openapi-schemas';
+import { schemas } from '@/lib/validation';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
-import { getDb } from '@/lib/db';
 import { addFavourite, removeFavourite } from '@/services/favourites';
 import { getImage, listImages } from '@/services/images';
-import { NotFoundError } from '@/lib/errors';
-import { schemas } from '@/lib/validation';
-import { PaginatedImagesSchema } from '@/lib/openapi-schemas';
 
 export const favouritesRouter = new OpenAPIHono<{
   Bindings: Env;

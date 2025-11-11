@@ -5,11 +5,11 @@
  */
 
 import { eq, and } from 'drizzle-orm';
-import type { Database } from '@/lib/db';
-import { apiKeys } from '../../../database/schema';
 import type { ApiKeyResource, CreateApiKeyRequest, ApiKeyScope } from '@pixflare/shared/types';
-import { generateApiKey, hashApiKey, generateRandomId } from '@/lib/crypto';
 import { now, parseJsonSafe } from '@pixflare/shared/utils';
+import { apiKeys } from '../../../database/schema';
+import { generateApiKey, hashApiKey, generateRandomId } from '@/lib/crypto';
+import type { Database } from '@/lib/db';
 
 /**
  * List API keys for an owner (without plaintext keys)

@@ -3,8 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { errorHandler } from '@/middleware/error-handler';
 import { ValidationError, NotFoundError, InternalError, RateLimitError } from '@/lib/errors';
+import { errorHandler } from '@/middleware/error-handler';
 
 describe('errorHandler middleware', () => {
   let mockContext: any;
@@ -31,10 +31,10 @@ describe('errorHandler middleware', () => {
     };
   });
 
-  it('should handle ValidationError (400)', async () => {
+  it('should handle ValidationError (400)', () => {
     const error = new ValidationError('Invalid input', { field: 'email' });
 
-    await errorHandler(error, mockContext as any);
+    errorHandler(error, mockContext);
 
     expect(mockLogger.warn).toHaveBeenCalledWith(
       'Client error',
@@ -53,10 +53,10 @@ describe('errorHandler middleware', () => {
     );
   });
 
-  it('should handle NotFoundError (404)', async () => {
+  it('should handle NotFoundError (404)', () => {
     const error = new NotFoundError('Resource not found');
 
-    await errorHandler(error, mockContext as any);
+    errorHandler(error, mockContext);
 
     expect(mockLogger.warn).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(
@@ -68,10 +68,10 @@ describe('errorHandler middleware', () => {
     );
   });
 
-  it('should handle RateLimitError (429)', async () => {
+  it('should handle RateLimitError (429)', () => {
     const error = new RateLimitError();
 
-    await errorHandler(error, mockContext as any);
+    errorHandler(error, mockContext);
 
     expect(mockLogger.warn).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(
@@ -82,10 +82,10 @@ describe('errorHandler middleware', () => {
     );
   });
 
-  it('should handle InternalError (500)', async () => {
+  it('should handle InternalError (500)', () => {
     const error = new InternalError('Something went wrong');
 
-    await errorHandler(error, mockContext as any);
+    errorHandler(error, mockContext);
 
     expect(mockLogger.error).toHaveBeenCalledWith(
       'Internal server error',
@@ -102,10 +102,10 @@ describe('errorHandler middleware', () => {
     );
   });
 
-  it('should convert unknown errors to InternalError', async () => {
+  it('should convert unknown errors to InternalError', () => {
     const error = new Error('Unexpected error');
 
-    await errorHandler(error, mockContext as any);
+    errorHandler(error, mockContext);
 
     expect(mockLogger.error).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(

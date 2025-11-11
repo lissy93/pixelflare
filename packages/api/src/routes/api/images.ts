@@ -6,11 +6,22 @@
 
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import { eq } from 'drizzle-orm';
-import { images } from '../../../../database/schema';
+import {
+  RATE_LIMIT_UPLOAD_BURST,
+  RATE_LIMIT_UPLOAD_WINDOW_MS,
+  VARIANT_PRESETS,
+} from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
+import { images } from '../../../../database/schema';
+import { getDb } from '@/lib/db';
+import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
+import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';
+import { checkUploadRateLimit } from '@/lib/rate-limit';
+import { verifyTurnstileToken } from '@/lib/turnstile';
+import { schemas } from '@/lib/validation';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
-import { getDb } from '@/lib/db';
+import { ensureDefaultAlbum } from '@/services/albums';
 import {
   listImages,
   createImage,
@@ -22,17 +33,6 @@ import {
   ensureUser,
   getImageById,
 } from '@/services/images';
-import { ensureDefaultAlbum } from '@/services/albums';
-import { verifyTurnstileToken } from '@/lib/turnstile';
-import { checkUploadRateLimit } from '@/lib/rate-limit';
-import {
-  RATE_LIMIT_UPLOAD_BURST,
-  RATE_LIMIT_UPLOAD_WINDOW_MS,
-  VARIANT_PRESETS,
-} from '@pixflare/config';
-import { schemas } from '@/lib/validation';
-import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
-import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';
 
 export const imagesRouter = new OpenAPIHono<{
   Bindings: Env;

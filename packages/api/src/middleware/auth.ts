@@ -4,14 +4,14 @@
  * Handles Cloudflare Access JWT verification and API key authentication.
  */
 
+import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { unauthorized } from '@/utils/responses';
+import { apiKeys } from '../../../database/schema';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb } from '@/lib/db';
-import { eq, and, isNull } from 'drizzle-orm';
-import { apiKeys } from '../../../database/schema';
 import { createLogger } from '@/lib/logger';
+import { unauthorized } from '@/utils/responses';
 
 export interface AuthContext {
   owner: string;

@@ -2,19 +2,19 @@
  * Tests for albums API routes
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { albumsRouter } from '@/routes/api/albums';
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
-import type { Logger } from '@/lib/logger';
 import {
   createMockEnv,
   createMockAuth,
   createMockAlbum,
   createMockLogger,
 } from '../utils/test-helpers';
+import type { Logger } from '@/lib/logger';
+import type { AuthContext } from '@/middleware/auth';
 import { errorHandler } from '@/middleware/error-handler';
+import { albumsRouter } from '@/routes/api/albums';
 
 vi.mock('@/lib/db', () => ({
   getDb: vi.fn(() => ({})),

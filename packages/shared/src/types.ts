@@ -3,7 +3,7 @@
  *
  * Type definitions used across API and frontend packages.
  */
-
+import type { R2Bucket, D1Database, KVNamespace, Queue } from '@cloudflare/workers-types';
 import type {
   VariantPreset,
   AcceptedImageType,
@@ -233,9 +233,6 @@ export interface AccessJwtClaims {
 // ============================================================================
 // Worker Environment Bindings
 // ============================================================================
-
-// Import Cloudflare Workers types
-import type { R2Bucket, D1Database, KVNamespace, Queue } from '@cloudflare/workers-types';
 
 export interface Env {
   // Bindings

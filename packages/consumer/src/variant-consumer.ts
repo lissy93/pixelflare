@@ -5,11 +5,11 @@
  * Listens to VARIANT_QUEUE and generates image variants.
  */
 
-import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
-import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
+import { drizzle } from 'drizzle-orm/d1';
 import type { VariantPreset } from '@pixflare/config';
 import { VARIANT_CONFIG } from '@pixflare/config';
+import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { images } from '../../database/schema';
@@ -72,13 +72,14 @@ async function processVariantGeneration(
   }
 
   // Get variant configuration
+  // eslint-disable-next-line security/detect-object-injection -- Safe: variant is validated VariantPreset from queue message
   const config = VARIANT_CONFIG[variant];
   const originalData = await originalObject.arrayBuffer();
 
   // Transform the image
   // Note: For production, you'd use Cloudflare Images API or a proper image transformation library
   // For now, we'll store the original as a placeholder variant
-  const transformedData = await transformImage(originalData, variant, config);
+  const transformedData = transformImage(originalData, variant, config);
 
   // Store variant in R2
   const variantKey = buildR2VariantKey(owner, album_slug, filename, variant);
@@ -110,11 +111,11 @@ async function processVariantGeneration(
  * Transform image data
  * This is a placeholder - in production you'd use actual image transformation
  */
-async function transformImage(
+function transformImage(
   data: ArrayBuffer,
   _variant: VariantPreset,
   _config: (typeof VARIANT_CONFIG)[VariantPreset]
-): Promise<ArrayBuffer> {
+): ArrayBuffer {
   // TODO: Implement actual image transformation using:
   // - Cloudflare Images API
   // - Workers Image API (cf.image in fetch)

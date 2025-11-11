@@ -3,8 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/tags';
 import { createMockDb } from '../utils/test-helpers';
+import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/tags';
 
 vi.mock('../../../database/schema', () => ({
   tags: {},

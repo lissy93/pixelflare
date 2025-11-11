@@ -9,12 +9,14 @@ import { VARIANT_CONFIG } from '@pixflare/config';
 
 /**
  * Transform image using Cloudflare Workers Image API
+ * Note: Currently a placeholder that returns original image
+ * TODO: Implement actual image transformation using Cloudflare Images API
  */
-export async function transformImage(
+export function transformImage(
   originalImage: ArrayBuffer,
   _variant: VariantPreset,
   _contentType: string
-): Promise<ArrayBuffer> {
+): ArrayBuffer {
   // For now, return original image
   // In production, you would use @cloudflare/workers-types ImageTransformer
   // or Cloudflare Images service to actually transform the image
@@ -47,6 +49,7 @@ export function getTransformOptions(variant: VariantPreset): {
   fit?: string;
   format?: string;
 } {
+  // eslint-disable-next-line security/detect-object-injection -- Safe: variant is validated VariantPreset type
   const config = VARIANT_CONFIG[variant];
 
   return {

@@ -3,9 +3,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createAlbum, deleteAlbum } from '@/services/albums';
 import { createMockDb } from '../utils/test-helpers';
 import { ConflictError, ValidationError } from '@/lib/errors';
+import { createAlbum, deleteAlbum } from '@/services/albums';
 
 // Mock the database module
 vi.mock('../../../database/schema', () => ({

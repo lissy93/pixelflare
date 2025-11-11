@@ -38,6 +38,11 @@ export default ts.config(
         },
       },
     },
+    rules: {
+      // Disable prefer-const for Svelte files due to Svelte 5 $bindable() rune pattern
+      // $bindable() requires let declarations, not const
+      'prefer-const': 'off',
+    },
   },
 
   // Custom rules - balanced strictness
@@ -55,6 +60,10 @@ export default ts.config(
       'svelte/no-at-html-tags': 'warn',
       'svelte/valid-compile': 'error',
       'svelte/no-unused-svelte-ignore': 'warn',
+
+      // Svelte Accessibility Rules
+      // Note: The recommended config already includes a11y rules
+      // You can see all available a11y rules by running: npx eslint-config-inspector
 
       // General
       'no-console': ['warn', { allow: ['warn', 'error'] }],

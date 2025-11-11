@@ -5,9 +5,9 @@
  */
 
 import { eq, and, sql, isNull } from 'drizzle-orm';
-import type { Database } from '@/lib/db';
-import { tags, imageTags, images, users } from '../../../database/schema';
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/shared/types';
+import { tags, imageTags, images, users } from '../../../database/schema';
+import type { Database } from '@/lib/db';
 
 /**
  * List all tags for an owner with counts

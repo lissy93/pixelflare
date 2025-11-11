@@ -39,6 +39,7 @@ export function generateApiKey(): string {
 
   let key = API_KEY_PREFIX;
   for (let i = 0; i < API_KEY_LENGTH; i++) {
+    // eslint-disable-next-line security/detect-object-injection -- Safe array access with modulo
     key += chars[randomBytes[i] % chars.length];
   }
 
@@ -54,6 +55,7 @@ export function generateRandomId(length: number = 16): string {
 
   let id = '';
   for (let i = 0; i < length; i++) {
+    // eslint-disable-next-line security/detect-object-injection -- Safe array access with modulo
     id += chars[randomBytes[i] % chars.length];
   }
 

@@ -3,6 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Image } from '@pixflare/shared/types';
+import { createMockDb } from '../utils/test-helpers';
 import {
   imageToResource,
   createImage,
@@ -12,8 +14,6 @@ import {
   markImageAsUploaded,
   ensureUser,
 } from '@/services/images';
-import type { Image } from '@pixflare/shared/types';
-import { createMockDb } from '../utils/test-helpers';
 
 describe('images service', () => {
   let mockDb: any;

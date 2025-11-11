@@ -6,12 +6,12 @@
 
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
 import { getDb } from '@/lib/db';
-import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
-import { schemas } from '@/lib/validation';
 import { NotFoundError } from '@/lib/errors';
 import { ApiKeyResourceSchema } from '@/lib/openapi-schemas';
+import { schemas } from '@/lib/validation';
+import type { AuthContext } from '@/middleware/auth';
+import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
 
 export const keysRouter = new OpenAPIHono<{
   Bindings: Env;

@@ -5,10 +5,10 @@
  */
 
 import { createMiddleware } from 'hono/factory';
-import type { Env } from '@pixflare/shared/types';
-import { createLogger, type Logger } from '@/lib/logger';
-import type { AuthContext } from './auth';
 import { SLOW_REQUEST_THRESHOLD_MS } from '@pixflare/config';
+import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from './auth';
+import { createLogger, type Logger } from '@/lib/logger';
 
 /**
  * Middleware to add request context to logger

@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { ValidationError } from '@/lib/errors';
 import {
   validateFilename,
   validateSlug,
@@ -15,7 +16,6 @@ import {
   validateURL,
   validateEmail,
 } from '@/lib/security-validation';
-import { ValidationError } from '@/lib/errors';
 
 describe('security-validation', () => {
   describe('validateFilename', () => {

@@ -3,13 +3,13 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createMockDb } from '../utils/test-helpers';
 import {
   addFavourite,
   removeFavourite,
   isFavourited,
   listFavouritedImageIds,
 } from '@/services/favourites';
-import { createMockDb } from '../utils/test-helpers';
 
 vi.mock('../../../database/schema', () => ({
   favourites: {},

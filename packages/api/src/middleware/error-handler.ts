@@ -6,14 +6,14 @@
 
 import type { Context } from 'hono';
 import type { Env } from '@pixflare/shared/types';
-import type { Logger } from '@/lib/logger';
 import { toApiError } from '@/lib/errors';
+import type { Logger } from '@/lib/logger';
 
 /**
  * Global error handler middleware
  * Catches all errors thrown in routes and formats them consistently
  */
-export async function errorHandler(
+export function errorHandler(
   err: Error,
   c: Context<{ Bindings: Env; Variables: { logger: Logger } }>
 ) {

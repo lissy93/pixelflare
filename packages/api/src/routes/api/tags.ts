@@ -6,13 +6,13 @@
 
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
-import { requireScopes } from '@/middleware/auth';
 import { getDb } from '@/lib/db';
-import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/tags';
-import { schemas } from '@/lib/validation';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { TagResourceSchema } from '@/lib/openapi-schemas';
+import { schemas } from '@/lib/validation';
+import type { AuthContext } from '@/middleware/auth';
+import { requireScopes } from '@/middleware/auth';
+import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/tags';
 
 export const tagsRouter = new OpenAPIHono<{
   Bindings: Env;

@@ -107,6 +107,7 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
 
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
+  // eslint-disable-next-line security/detect-object-injection -- Safe: i is bounded by sizes array length
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }
 

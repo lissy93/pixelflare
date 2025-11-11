@@ -5,24 +5,24 @@
  */
 
 import type { R2Bucket } from '@cloudflare/workers-types';
-import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import type { VariantPreset } from '@pixflare/config';
 import { PRESIGNED_URL_EXPIRATION_SECONDS } from '@pixflare/config';
+import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 
 /**
  * Generate a signed PUT URL for R2 upload
  * Returns a URL that the client can use to upload directly to R2 via our upload endpoint
  */
 
-export async function generateSignedUploadUrl(
+export function generateSignedUploadUrl(
   imageId: string,
   apiHost: string,
   expiresIn: number = PRESIGNED_URL_EXPIRATION_SECONDS
-): Promise<{ url: string; expiresAt: string }> {
+): { url: string; expiresAt: string } {
   const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
   // Generate a secure upload token
-  const uploadToken = await generateUploadToken(imageId, expiresAt);
+  const uploadToken = generateUploadToken(imageId, expiresAt);
 
   // Ensure apiHost has a protocol
   const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `http://${apiHost}`;
@@ -37,7 +37,7 @@ export async function generateSignedUploadUrl(
  * Generate an upload token (simplified version)
  * In production, this should be a JWT or use crypto.subtle for HMAC signing
  */
-async function generateUploadToken(imageId: string, expiresAt: string): Promise<string> {
+function generateUploadToken(imageId: string, expiresAt: string): string {
   const payload = JSON.stringify({
     imageId,
     expiresAt,
@@ -161,9 +161,9 @@ export function getVariantKey(
  * Extract image dimensions from R2 object
  * This is a simplified version - in production you'd use image parsing libraries
  */
-export async function extractImageDimensions(
+export function extractImageDimensions(
   _data: ArrayBuffer
-): Promise<{ width: number; height: number } | null> {
+): { width: number; height: number } | null {
   // This is a placeholder - you'd need to implement actual image parsing
   // using libraries like image-size or by reading image headers
   // For now, return null to indicate dimensions not available

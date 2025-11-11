@@ -2,14 +2,14 @@
  * Tests for tags API routes
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { tagsRouter } from '@/routes/api/tags';
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
-import type { Logger } from '@/lib/logger';
 import { createMockEnv, createMockAuth, createMockLogger } from '../utils/test-helpers';
+import type { Logger } from '@/lib/logger';
+import type { AuthContext } from '@/middleware/auth';
 import { errorHandler } from '@/middleware/error-handler';
+import { tagsRouter } from '@/routes/api/tags';
 
 vi.mock('@/lib/db', () => ({
   getDb: vi.fn(() => ({})),

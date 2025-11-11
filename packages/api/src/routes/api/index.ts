@@ -8,17 +8,17 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
 import type { Env } from '@pixflare/shared/types';
+import { albumsRouter } from './albums';
+import { favouritesRouter } from './favourites';
+import { imagesRouter } from './images';
+import { keysRouter } from './keys';
+import { tagsRouter } from './tags';
+import { getDb } from '@/lib/db';
+import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
 import { devAuthMiddleware } from '@/middleware/dev-auth';
-import { imagesRouter } from './images';
-import { albumsRouter } from './albums';
-import { tagsRouter } from './tags';
-import { keysRouter } from './keys';
-import { favouritesRouter } from './favourites';
-import { getDb } from '@/lib/db';
 import { getImageById, markImageAsUploaded } from '@/services/images';
-import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 
 export const apiRouter = new OpenAPIHono<{
   Bindings: Env;

@@ -5,8 +5,8 @@
  */
 
 import type { Queue } from '@cloudflare/workers-types';
-import type { VariantQueueMessage } from '@pixflare/shared/types';
 import type { VariantPreset } from '@pixflare/config';
+import type { VariantQueueMessage } from '@pixflare/shared/types';
 
 /**
  * Enqueue a variant generation job

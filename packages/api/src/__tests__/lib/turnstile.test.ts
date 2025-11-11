@@ -27,7 +27,7 @@ describe('verifyTurnstileToken', () => {
   it('should return success for valid token', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
+      json: () => ({
         success: true,
         challenge_ts: '2024-01-01T00:00:00Z',
         hostname: 'example.com',
@@ -48,7 +48,7 @@ describe('verifyTurnstileToken', () => {
   it('should return failure for invalid token', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
+      json: () => ({
         success: false,
         'error-codes': ['invalid-input-response'],
       }),
@@ -63,7 +63,7 @@ describe('verifyTurnstileToken', () => {
   it('should handle missing IP address', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({
+      json: () => ({
         success: true,
       }),
     });
@@ -88,7 +88,7 @@ describe('verifyTurnstileToken', () => {
       ok: false,
       status: 500,
       statusText: 'Internal Server Error',
-      json: async () => {
+      json: () => {
         throw new Error('Not JSON');
       },
     });
@@ -102,7 +102,7 @@ describe('verifyTurnstileToken', () => {
   it('should handle malformed JSON response', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => {
+      json: () => {
         throw new Error('Invalid JSON');
       },
     });
@@ -116,7 +116,7 @@ describe('verifyTurnstileToken', () => {
   it('should include remoteip in request body when provided', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ success: true }),
+      json: () => ({ success: true }),
     });
 
     await verifyTurnstileToken('valid-token', 'secret-key', '1.2.3.4');
@@ -133,7 +133,7 @@ describe('verifyTurnstileToken', () => {
   it('should not include remoteip when not provided', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ success: true }),
+      json: () => ({ success: true }),
     });
 
     await verifyTurnstileToken('valid-token', 'secret-key');

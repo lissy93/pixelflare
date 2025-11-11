@@ -7,9 +7,9 @@ import { transformImage, getTransformOptions, shouldGenerateVariant } from '@/li
 
 describe('variants', () => {
   describe('transformImage', () => {
-    it('should return original image (placeholder implementation)', async () => {
+    it('should return original image (placeholder implementation)', () => {
       const original = new ArrayBuffer(100);
-      const result = await transformImage(original, 'w512', 'image/jpeg');
+      const result = transformImage(original, 'w512', 'image/jpeg');
 
       expect(result).toBe(original);
     });

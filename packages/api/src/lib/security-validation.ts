@@ -10,14 +10,12 @@ import {
   ACCEPTED_IMAGE_TYPES,
   FILENAME_PATTERN,
   SLUG_PATTERN,
-} from '@pixflare/config';
-import {
+
   PATH_TRAVERSAL_PATTERN,
   BLOCKED_FILENAME_PATTERNS,
   MAX_PATH_DEPTH,
   MAX_IMAGE_DIMENSION,
-  MIN_IMAGE_DIMENSION,
-} from '@pixflare/config';
+  MIN_IMAGE_DIMENSION} from '@pixflare/config';
 import { ValidationError } from '@/lib/errors';
 
 /**

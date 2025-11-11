@@ -7,13 +7,6 @@
 
 import { z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
-import { ValidationError } from './errors';
-import {
-  validateFilename,
-  validateSlug,
-  validateContentType,
-  sanitizeText,
-} from './security-validation';
 import {
   MAX_FILE_SIZE,
   MAX_IMAGE_TITLE_LENGTH,
@@ -25,6 +18,13 @@ import {
   MAX_API_KEY_EXPIRATION_DAYS,
   type LicenseKey,
 } from '@pixflare/config';
+import { ValidationError } from './errors';
+import {
+  validateFilename,
+  validateSlug,
+  validateContentType,
+  sanitizeText,
+} from './security-validation';
 
 /**
  * Valid license keys (excluding 'none' which gets preprocessed to undefined)
@@ -61,6 +61,7 @@ export async function validateBody<T extends z.ZodTypeAny>(
       const details = error.issues.reduce(
         (acc: Record<string, string>, err) => {
           const field = err.path.join('.');
+          // eslint-disable-next-line security/detect-object-injection -- Safe: field is from Zod validation path
           acc[field] = err.message;
           return acc;
         },
@@ -87,6 +88,7 @@ export function validateQuery<T extends z.ZodTypeAny>(c: Context, schema: T): z.
       const details = error.issues.reduce(
         (acc: Record<string, string>, err) => {
           const field = err.path.join('.');
+          // eslint-disable-next-line security/detect-object-injection -- Safe: field is from Zod validation path
           acc[field] = err.message;
           return acc;
         },

@@ -2,12 +2,12 @@
  * Tests for favourites API routes
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { favouritesRouter } from '@/routes/api/favourites';
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
-import type { AuthContext } from '@/middleware/auth';
 import { createMockEnv, createMockAuth } from '../utils/test-helpers';
+import type { AuthContext } from '@/middleware/auth';
+import { favouritesRouter } from '@/routes/api/favourites';
 
 vi.mock('@/lib/db', () => ({
   getDb: vi.fn(() => ({})),
