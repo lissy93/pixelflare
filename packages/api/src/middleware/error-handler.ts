@@ -18,6 +18,36 @@ export function errorHandler(
   c: Context<{ Bindings: Env; Variables: { logger: Logger } }>
 ) {
   const logger = c.get('logger');
+
+  // Check if this is a ZodError (validation error)
+  if (err && typeof err === 'object' && 'name' in err && err.name === 'ZodError' && 'issues' in err) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ZodError typing requires dynamic access
+    const zodError = err as any;
+    logger.warn('Validation error', {
+      path: c.req.path,
+      method: c.req.method,
+      issues: zodError.issues,
+    });
+
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Request validation failed',
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Zod issue structure is dynamic
+          details: (zodError.issues || []).map((issue: any) => ({
+            path: issue.path,
+            message: issue.message,
+            code: issue.code,
+          })),
+        },
+      },
+      400
+    );
+  }
+
+  // For all other errors, convert to ApiError
   const apiError = toApiError(err);
 
   // Log the error with appropriate level
@@ -40,9 +70,15 @@ export function errorHandler(
     });
   }
 
-  // Return error response
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return c.json(apiError.toJSON(), apiError.statusCode as any);
+  // Return error response wrapped in success: false
+  return c.json(
+    {
+      success: false,
+      error: apiError.toJSON(),
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    apiError.statusCode as any
+  );
 }
 
 /**

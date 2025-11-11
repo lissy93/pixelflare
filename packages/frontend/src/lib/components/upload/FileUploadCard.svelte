@@ -112,6 +112,14 @@
           Failed
         </div>
       {/if}
+
+      {#if file.error && horizontal}
+        <div class="alert alert-soft alert-error mt-4">
+          <CircleX class="w-5 h-5" />
+          <span class="text-sm">{file.error}</span>
+        </div>
+      {/if}
+
     </div>
 
     <!-- Progress Bar -->
@@ -121,7 +129,7 @@
     {/if}
 
     <!-- Error Message -->
-    {#if file.error}
+    {#if file.error && !horizontal}
       <div class="alert alert-soft alert-error mt-4">
         <CircleX class="w-5 h-5" />
         <span class="text-sm">{file.error}</span>

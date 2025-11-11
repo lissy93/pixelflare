@@ -10,13 +10,16 @@ import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { ApiKeyResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { listApiKeys, createApiKey, revokeApiKey } from '@/services/keys';
 
 export const keysRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: validationHook,
+});
 
 /**
  * GET /keys - List API keys

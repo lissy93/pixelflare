@@ -99,14 +99,13 @@ describe('schemas.createImage', () => {
 describe('schemas.updateImage', () => {
   it('should validate valid update data', () => {
     const validData = {
-      title: 'Updated Title',
-      description: 'Updated description',
+      alt: 'Updated alt text',
       tags: ['tag1'],
       license: 'cc-by-nc',
     };
 
     const result = schemas.updateImage.parse(validData);
-    expect(result.title).toBe('Updated Title');
+    expect(result.alt).toBe('Updated alt text');
     expect(result.license).toBe('cc-by-nc');
   });
 

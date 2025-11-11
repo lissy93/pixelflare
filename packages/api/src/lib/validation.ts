@@ -9,7 +9,6 @@ import { z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import {
   MAX_FILE_SIZE,
-  MAX_IMAGE_TITLE_LENGTH,
   MAX_IMAGE_DESCRIPTION_LENGTH,
   MAX_ALBUM_SLUG_LENGTH,
   MAX_ALBUM_TITLE_LENGTH,
@@ -158,6 +157,24 @@ export const schemas = {
           example: 1048576,
           description: `File size in bytes (optional, max ${MAX_FILE_SIZE / 1024 / 1024}MB)`,
         }),
+      width: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .openapi({
+          example: 1920,
+          description: 'Image width in pixels (optional, extracted from file)',
+        }),
+      height: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .openapi({
+          example: 1080,
+          description: 'Image height in pixels (optional, extracted from file)',
+        }),
       album: z
         .string()
         .regex(/^[a-z0-9-]+$/)
@@ -167,29 +184,35 @@ export const schemas = {
           example: 'vacation-2024',
           description: 'Album slug to organize the image (defaults to "images" if not provided)',
         }),
-      title: z
-        .string()
-        .max(MAX_IMAGE_TITLE_LENGTH)
-        .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined))
-        .openapi({
-          example: 'Beautiful Sunset',
-          description: 'Human-readable image title (optional)',
-        }),
-      description: z
-        .string()
-        .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
-        .openapi({
-          example: 'A stunning sunset over the Pacific Ocean',
-          description: 'Detailed image description (optional)',
-        }),
       tags: z
         .array(z.string())
         .optional()
         .openapi({
           example: ['nature', 'sunset', 'beach'],
           description: 'Tags for categorizing the image (optional)',
+        }),
+      strip_metadata: z
+        .boolean()
+        .optional()
+        .openapi({
+          example: true,
+          description: 'Whether to strip EXIF metadata from the image (optional)',
+        }),
+      alt: z
+        .string()
+        .max(MAX_IMAGE_DESCRIPTION_LENGTH)
+        .optional()
+        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
+        .openapi({
+          example: 'A stunning sunset over the Pacific Ocean',
+          description: 'Alt text for accessibility (optional)',
+        }),
+      nsfw: z
+        .boolean()
+        .optional()
+        .openapi({
+          example: false,
+          description: 'Whether the image is NSFW (Not Safe For Work) (optional)',
         }),
       license: z
         .preprocess(
@@ -204,6 +227,13 @@ export const schemas = {
         example: 'public',
         description: 'Image visibility setting (optional, defaults to public)',
       }),
+      expiration: z
+        .string()
+        .optional()
+        .openapi({
+          example: '30d',
+          description: 'Expiration duration key (optional, e.g., "7d", "30d", "never")',
+        }),
       turnstile_token: z.string().optional().openapi({
         example: 'eyJ...',
         description: 'Cloudflare Turnstile token for bot protection (optional)',
@@ -214,22 +244,15 @@ export const schemas = {
   // Image update
   updateImage: z
     .object({
-      title: z
+      filename: z
         .string()
-        .max(MAX_IMAGE_TITLE_LENGTH)
+        .min(1)
+        .max(255)
         .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined))
+        .transform((val) => (val ? validateFilename(val) : undefined))
         .openapi({
-          example: 'Updated Sunset Photo',
-          description: 'Updated image title',
-        }),
-      description: z
-        .string()
-        .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
-        .openapi({
-          example: 'An even more stunning sunset',
-          description: 'Updated image description',
+          example: 'renamed-sunset.jpg',
+          description: 'Updated filename (old URLs will redirect via aliases)',
         }),
       album: z
         .string()
@@ -247,6 +270,22 @@ export const schemas = {
           example: ['nature', 'ocean'],
           description: 'Updated tags (replaces all existing tags)',
         }),
+      alt: z
+        .string()
+        .max(MAX_IMAGE_DESCRIPTION_LENGTH)
+        .optional()
+        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
+        .openapi({
+          example: 'An even more stunning sunset over the Pacific',
+          description: 'Updated alt text for accessibility',
+        }),
+      nsfw: z
+        .boolean()
+        .optional()
+        .openapi({
+          example: false,
+          description: 'Updated NSFW flag',
+        }),
       license: z
         .preprocess(
           (val) => (!val || val === 'none' ? undefined : val),
@@ -260,6 +299,20 @@ export const schemas = {
         example: 'private',
         description: 'Updated visibility setting',
       }),
+      expiration: z
+        .string()
+        .optional()
+        .openapi({
+          example: 'never',
+          description: 'Updated expiration duration key',
+        }),
+      is_private: z
+        .boolean()
+        .optional()
+        .openapi({
+          example: false,
+          description: 'Updated privacy setting',
+        }),
     })
     .openapi('UpdateImageRequest'),
 

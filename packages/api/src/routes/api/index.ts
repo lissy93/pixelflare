@@ -15,6 +15,7 @@ import { keysRouter } from './keys';
 import { tagsRouter } from './tags';
 import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
 import { devAuthMiddleware } from '@/middleware/dev-auth';
@@ -24,20 +25,7 @@ export const apiRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
 }>({
-  defaultHook: (result, c) => {
-    if (!result.success) {
-      return c.json(
-        {
-          code: 'VALIDATION_ERROR',
-          message: 'Request validation failed',
-          details: result.error.flatten(),
-        },
-        400
-      );
-    }
-    // Success case - continue with normal processing
-    return;
-  },
+  defaultHook: validationHook,
 });
 
 // Configure OpenAPI metadata

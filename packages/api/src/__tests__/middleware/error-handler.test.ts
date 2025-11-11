@@ -44,11 +44,14 @@ describe('errorHandler middleware', () => {
       })
     );
     expect(mockContext.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'VALIDATION_ERROR',
-        message: 'Invalid input',
-        details: { field: 'email' },
-      }),
+      {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid input',
+          details: { field: 'email' },
+        },
+      },
       400
     );
   });
@@ -60,10 +63,13 @@ describe('errorHandler middleware', () => {
 
     expect(mockLogger.warn).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'NOT_FOUND',
-        message: 'Resource not found',
-      }),
+      {
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Resource not found',
+        },
+      },
       404
     );
   });
@@ -75,9 +81,12 @@ describe('errorHandler middleware', () => {
 
     expect(mockLogger.warn).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'RATE_LIMIT_EXCEEDED',
-      }),
+      {
+        success: false,
+        error: expect.objectContaining({
+          code: 'RATE_LIMIT_EXCEEDED',
+        }),
+      },
       429
     );
   });
@@ -95,9 +104,12 @@ describe('errorHandler middleware', () => {
       })
     );
     expect(mockContext.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'INTERNAL_ERROR',
-      }),
+      {
+        success: false,
+        error: expect.objectContaining({
+          code: 'INTERNAL_ERROR',
+        }),
+      },
       500
     );
   });
@@ -109,9 +121,12 @@ describe('errorHandler middleware', () => {
 
     expect(mockLogger.error).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'INTERNAL_ERROR',
-      }),
+      {
+        success: false,
+        error: expect.objectContaining({
+          code: 'INTERNAL_ERROR',
+        }),
+      },
       500
     );
   });

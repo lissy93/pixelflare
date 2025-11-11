@@ -19,6 +19,7 @@ import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schema
 import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { schemas } from '@/lib/validation';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { ensureDefaultAlbum } from '@/services/albums';
@@ -37,7 +38,9 @@ import {
 export const imagesRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: validationHook,
+});
 
 // Apply read scope requirement to GET routes
 imagesRouter.use('/', requireScopes('read'));

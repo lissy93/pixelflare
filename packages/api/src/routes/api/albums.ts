@@ -10,6 +10,7 @@ import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { AlbumResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum } from '@/services/albums';
@@ -18,7 +19,9 @@ import { ensureUser } from '@/services/images';
 export const albumsRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: validationHook,
+});
 
 // Apply read scope requirement to GET routes
 albumsRouter.use('/', requireScopes('read'));

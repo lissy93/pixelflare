@@ -10,6 +10,7 @@ import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { TagResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/tags';
@@ -17,7 +18,9 @@ import { listTags, getTag, createTag, updateTag, deleteTag } from '@/services/ta
 export const tagsRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: validationHook,
+});
 
 // Apply read scope requirement to GET routes
 tagsRouter.use('/', requireScopes('read'));

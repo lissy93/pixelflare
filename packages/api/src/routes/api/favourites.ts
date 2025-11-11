@@ -10,6 +10,7 @@ import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { PaginatedImagesSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
+import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { addFavourite, removeFavourite } from '@/services/favourites';
@@ -18,7 +19,9 @@ import { getImage, listImages } from '@/services/images';
 export const favouritesRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: validationHook,
+});
 
 // Apply read scope requirement to GET routes
 favouritesRouter.use('/favourites', requireScopes('read'));
