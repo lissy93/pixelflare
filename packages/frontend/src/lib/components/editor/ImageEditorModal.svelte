@@ -6,12 +6,29 @@
 
   // Import types and utilities
   import type { Tool, FilterType, PixelAlgorithm, OutputFormat } from './imageEditorTypes';
-  import { createDataUrl, detectImageFormat, validateCropBounds, formatAspectRatio } from './imageEditorUtils';
+  import {
+    createDataUrl,
+    detectImageFormat,
+    validateCropBounds,
+    formatAspectRatio,
+  } from './imageEditorUtils';
 
   // Import operations modules
-  import { rotateImage, flipImage, resizeImage, resizeByPercentage as resizeByPercentageOp, resizeToSquare as resizeToSquareOp, applyQuickFilter as applyQuickFilterOp, cropImage } from './imageProcessing';
+  import {
+    rotateImage,
+    flipImage,
+    resizeImage,
+    resizeByPercentage as resizeByPercentageOp,
+    resizeToSquare as resizeToSquareOp,
+    applyQuickFilter as applyQuickFilterOp,
+    cropImage,
+  } from './imageProcessing';
   import { applyParametricFilter, applyAdjustments } from './filterOperations';
-  import { initializeCropDimensions, adjustCropForAspectRatio, handleCropResize } from './cropOperations';
+  import {
+    initializeCropDimensions,
+    adjustCropForAspectRatio,
+    handleCropResize,
+  } from './cropOperations';
   import { exportImageAsBlob } from './exportOperations';
   import { useImageHistory } from './useImageHistory.svelte';
 
@@ -30,7 +47,9 @@
     onClose: () => void;
   }
 
+  /* eslint-disable prefer-const */
   let { open = $bindable(), imageFile, imageName, onSave, onClose }: Props = $props();
+  /* eslint-enable prefer-const */
 
   // Initialize history management
   const imageHistory = useImageHistory();
@@ -56,7 +75,7 @@
 
   // Filter preview state
   let filterBaseImage = $state<Image | null>(null);
-  let filterDebounceTimer = $state<number | null>(null);
+  const _filterDebounceTimer = $state<number | null>(null);
 
   // Adjustments state
   let adjustmentsBaseImage = $state<Image | null>(null);
@@ -133,18 +152,30 @@
     toast.success(`Flipped ${axis}`);
   }
 
-  async function applyQuickFilter(type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold') {
+  async function applyQuickFilter(
+    type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold'
+  ) {
     if (!imageHistory.currentState.image) return;
 
     const filtered = applyQuickFilterOp(imageHistory.currentState.image, type);
 
     let message: string;
     switch (type) {
-      case 'grayscale': message = 'Applied grayscale'; break;
-      case 'invert': message = 'Inverted colors'; break;
-      case 'contrast': message = 'Enhanced contrast'; break;
-      case 'edges': message = 'Detected edges'; break;
-      case 'threshold': message = 'Applied threshold'; break;
+      case 'grayscale':
+        message = 'Applied grayscale';
+        break;
+      case 'invert':
+        message = 'Inverted colors';
+        break;
+      case 'contrast':
+        message = 'Enhanced contrast';
+        break;
+      case 'edges':
+        message = 'Detected edges';
+        break;
+      case 'threshold':
+        message = 'Applied threshold';
+        break;
     }
 
     await imageHistory.updateImage(filtered);
@@ -192,7 +223,7 @@
       blurSigma,
       pixelSize,
       pixelAlgorithm,
-      denoiseRadius
+      denoiseRadius,
     });
 
     // Update preview only (don't touch history)
@@ -205,9 +236,15 @@
 
     let message: string;
     switch (filterType) {
-      case 'blur': message = `Applied blur (σ=${blurSigma})`; break;
-      case 'pixelate': message = `Pixelated (${pixelSize}px)`; break;
-      case 'denoise': message = `Denoised (radius=${denoiseRadius})`; break;
+      case 'blur':
+        message = `Applied blur (σ=${blurSigma})`;
+        break;
+      case 'pixelate':
+        message = `Pixelated (${pixelSize}px)`;
+        break;
+      case 'denoise':
+        message = `Denoised (radius=${denoiseRadius})`;
+        break;
     }
 
     // Commit current preview to history
@@ -222,7 +259,7 @@
   function cancelFilterPreview() {
     if (filterBaseImage) {
       // Revert to base image
-      createDataUrl(filterBaseImage).then(dataUrl => {
+      createDataUrl(filterBaseImage).then((dataUrl) => {
         imageHistory.setCurrentState({ image: filterBaseImage!, dataUrl });
         filterBaseImage = null;
       });
@@ -242,7 +279,7 @@
       contrastAmount,
       gamma,
       sharpenAmount,
-      blurAmount
+      blurAmount,
     });
 
     // Update preview only (don't touch history)
@@ -265,7 +302,7 @@
   function cancelAdjustmentsPreview() {
     if (adjustmentsBaseImage) {
       // Revert to base image
-      createDataUrl(adjustmentsBaseImage).then(dataUrl => {
+      createDataUrl(adjustmentsBaseImage).then((dataUrl) => {
         imageHistory.setCurrentState({ image: adjustmentsBaseImage!, dataUrl });
         adjustmentsBaseImage = null;
         resetAdjustments();
@@ -323,16 +360,19 @@
     const cropWidthNum = Number(cropWidth) || 1;
     const cropHeightNum = Number(cropHeight) || 1;
 
-    const { x, y, width: w, height: h } = validateCropBounds(
-      cropXNum,
-      cropYNum,
-      cropWidthNum,
-      cropHeightNum,
-      img.width,
-      img.height
-    );
+    const {
+      x,
+      y,
+      width: w,
+      height: h,
+    } = validateCropBounds(cropXNum, cropYNum, cropWidthNum, cropHeightNum, img.width, img.height);
 
-    console.log('Crop params:', { cropX: cropXNum, cropY: cropYNum, cropWidth: cropWidthNum, cropHeight: cropHeightNum });
+    console.log('Crop params:', {
+      cropX: cropXNum,
+      cropY: cropYNum,
+      cropWidth: cropWidthNum,
+      cropHeight: cropHeightNum,
+    });
     console.log('Validated crop params:', { x, y, width: w, height: h });
 
     if (w <= 0 || h <= 0) {
@@ -460,7 +500,7 @@
 
   function closeModal() {
     // Clean up data URLs
-    imageHistory.getHistory().forEach(entry => URL.revokeObjectURL(entry.dataUrl));
+    imageHistory.getHistory().forEach((entry) => URL.revokeObjectURL(entry.dataUrl));
 
     // If we pushed a state for back button, go back to remove it
     if (window.history.state?.modal === 'image-editor') {
@@ -483,7 +523,9 @@
 
 {#if open}
   <dialog class="modal modal-open">
-    <div class="modal-box max-w-full sm:max-w-5xl w-full h-screen sm:h-[90vh] p-0 flex flex-col rounded-none sm:rounded-lg m-0">
+    <div
+      class="modal-box max-w-full sm:max-w-5xl w-full h-screen sm:h-[90vh] p-0 flex flex-col rounded-none sm:rounded-lg m-0"
+    >
       <!-- Top Bar -->
       <EditorToolbar
         {imageName}
@@ -527,7 +569,10 @@
 
         <!-- Adjustments Panel (kept inline) -->
         {#if activeTool === 'adjustments' && !loading}
-          <div class="w-80 bg-base-200 border-r border-base-300 p-4 space-y-4" transition:slide={{ axis: 'x', duration: 200 }}>
+          <div
+            class="w-80 bg-base-200 border-r border-base-300 p-4 space-y-4"
+            transition:slide={{ axis: 'x', duration: 200 }}
+          >
             <div class="flex items-center justify-between">
               <h3 class="font-semibold">Adjustments</h3>
               <button
@@ -554,7 +599,10 @@
                 step="1"
                 class="range range-sm range-primary"
                 value={brightness}
-                oninput={(e) => { brightness = parseInt((e.target as HTMLInputElement).value); updateAdjustmentsPreview(); }}
+                oninput={(e) => {
+                  brightness = parseInt((e.target as HTMLInputElement).value);
+                  updateAdjustmentsPreview();
+                }}
               />
             </div>
 
@@ -562,7 +610,9 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label for="contrast-slider" class="text-sm font-medium">Contrast</label>
-                <span class="text-xs font-mono">{contrastAmount > 0 ? '+' : ''}{contrastAmount}</span>
+                <span class="text-xs font-mono"
+                  >{contrastAmount > 0 ? '+' : ''}{contrastAmount}</span
+                >
               </div>
               <input
                 id="contrast-slider"
@@ -572,7 +622,10 @@
                 step="1"
                 class="range range-sm range-primary"
                 value={contrastAmount}
-                oninput={(e) => { contrastAmount = parseInt((e.target as HTMLInputElement).value); updateAdjustmentsPreview(); }}
+                oninput={(e) => {
+                  contrastAmount = parseInt((e.target as HTMLInputElement).value);
+                  updateAdjustmentsPreview();
+                }}
               />
             </div>
 
@@ -590,7 +643,10 @@
                 step="0.1"
                 class="range range-sm range-primary"
                 value={gamma}
-                oninput={(e) => { gamma = parseFloat((e.target as HTMLInputElement).value); updateAdjustmentsPreview(); }}
+                oninput={(e) => {
+                  gamma = parseFloat((e.target as HTMLInputElement).value);
+                  updateAdjustmentsPreview();
+                }}
               />
             </div>
 
@@ -608,7 +664,10 @@
                 step="0.1"
                 class="range range-sm range-primary"
                 value={sharpenAmount}
-                oninput={(e) => { sharpenAmount = parseFloat((e.target as HTMLInputElement).value); updateAdjustmentsPreview(); }}
+                oninput={(e) => {
+                  sharpenAmount = parseFloat((e.target as HTMLInputElement).value);
+                  updateAdjustmentsPreview();
+                }}
               />
             </div>
 
@@ -626,18 +685,17 @@
                 step="0.1"
                 class="range range-sm range-primary"
                 value={blurAmount}
-                oninput={(e) => { blurAmount = parseFloat((e.target as HTMLInputElement).value); updateAdjustmentsPreview(); }}
+                oninput={(e) => {
+                  blurAmount = parseFloat((e.target as HTMLInputElement).value);
+                  updateAdjustmentsPreview();
+                }}
               />
             </div>
 
             <!-- Action Buttons -->
             <div class="pt-2 flex gap-2">
               {#if adjustmentsBaseImage}
-                <button
-                  type="button"
-                  class="btn btn-sm flex-1"
-                  onclick={cancelAdjustmentsPreview}
-                >
+                <button type="button" class="btn btn-sm flex-1" onclick={cancelAdjustmentsPreview}>
                   Cancel
                 </button>
                 <button
@@ -657,11 +715,18 @@
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col overflow-hidden">
           <!-- Image Preview -->
-          <div class="flex-1 bg-base-100 flex items-center justify-center p-4 overflow-hidden h-full">
+          <div
+            class="flex-1 bg-base-100 flex items-center justify-center p-4 overflow-hidden h-full"
+          >
             {#if loading}
               <span class="loading loading-spinner loading-lg"></span>
             {:else if imageHistory.currentState.dataUrl}
-              <div class="relative inline-block max-w-full h-full overflow-auto flex margin-auto {activeTool === 'crop' ? '' : 'content-center'}">
+              <div
+                class="relative inline-block max-w-full h-full overflow-auto flex margin-auto {activeTool ===
+                'crop'
+                  ? ''
+                  : 'content-center'}"
+              >
                 <img
                   bind:this={imagePreviewRef}
                   src={imageHistory.currentState.dataUrl}
@@ -688,7 +753,10 @@
 
           <!-- Tool Options Panel -->
           {#if activeTool && !loading}
-            <div class="bg-base-200 border-t border-base-300 p-4" transition:slide={{ duration: 200 }}>
+            <div
+              class="bg-base-200 border-t border-base-300 p-4"
+              transition:slide={{ duration: 200 }}
+            >
               {#if activeTool === 'resize'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
@@ -721,15 +789,10 @@
                     />
                     <span class="text-sm">Maintain aspect ratio</span>
                   </label>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-primary"
-                    onclick={applyResize}
-                  >
+                  <button type="button" class="btn btn-sm btn-primary" onclick={applyResize}>
                     Apply Resize
                   </button>
                 </div>
-
               {:else if activeTool === 'crop'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
@@ -738,7 +801,9 @@
                       id="crop-x"
                       type="number"
                       min="0"
-                      max={imageHistory.currentState.image ? imageHistory.currentState.image.width - 1 : 0}
+                      max={imageHistory.currentState.image
+                        ? imageHistory.currentState.image.width - 1
+                        : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropX}
                     />
@@ -750,7 +815,9 @@
                       id="crop-y"
                       type="number"
                       min="0"
-                      max={imageHistory.currentState.image ? imageHistory.currentState.image.height - 1 : 0}
+                      max={imageHistory.currentState.image
+                        ? imageHistory.currentState.image.height - 1
+                        : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropY}
                     />
@@ -762,7 +829,9 @@
                       id="crop-width"
                       type="number"
                       min="1"
-                      max={imageHistory.currentState.image ? imageHistory.currentState.image.width : 0}
+                      max={imageHistory.currentState.image
+                        ? imageHistory.currentState.image.width
+                        : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropWidth}
                       oninput={() => {
@@ -779,7 +848,9 @@
                       id="crop-height"
                       type="number"
                       min="1"
-                      max={imageHistory.currentState.image ? imageHistory.currentState.image.height : 0}
+                      max={imageHistory.currentState.image
+                        ? imageHistory.currentState.image.height
+                        : 0}
                       class="input input-sm input-bordered w-24"
                       bind:value={cropHeight}
                       oninput={() => {
@@ -795,15 +866,10 @@
                       Locked {formatAspectRatio(cropAspectRatio)}
                     </span>
                   {/if}
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-primary"
-                    onclick={applyCrop}
-                  >
+                  <button type="button" class="btn btn-sm btn-primary" onclick={applyCrop}>
                     Apply Crop
                   </button>
                 </div>
-
               {:else if activeTool === 'filters'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
@@ -811,7 +877,10 @@
                     <select
                       class="select select-sm select-bordered"
                       bind:value={filterType}
-                      onchange={() => { filterBaseImage = null; updateFilterPreview(); }}
+                      onchange={() => {
+                        filterBaseImage = null;
+                        updateFilterPreview();
+                      }}
                     >
                       <option value="blur">Blur</option>
                       <option value="pixelate">Pixelate</option>
@@ -829,7 +898,10 @@
                         step="0.5"
                         class="range range-sm range-primary w-48"
                         value={blurSigma}
-                        oninput={(e) => { blurSigma = parseFloat((e.target as HTMLInputElement).value); updateFilterPreview(); }}
+                        oninput={(e) => {
+                          blurSigma = parseFloat((e.target as HTMLInputElement).value);
+                          updateFilterPreview();
+                        }}
                       />
                       <span class="text-sm font-mono w-8 text-right">{blurSigma}</span>
                     </div>
@@ -843,7 +915,10 @@
                         step="1"
                         class="range range-sm range-primary w-48"
                         value={pixelSize}
-                        oninput={(e) => { pixelSize = parseInt((e.target as HTMLInputElement).value); updateFilterPreview(); }}
+                        oninput={(e) => {
+                          pixelSize = parseInt((e.target as HTMLInputElement).value);
+                          updateFilterPreview();
+                        }}
                       />
                       <span class="text-sm font-mono w-8 text-right">{pixelSize}</span>
                     </div>
@@ -852,7 +927,13 @@
                       <select
                         class="select select-sm select-bordered"
                         value={pixelAlgorithm}
-                        onchange={(e) => { pixelAlgorithm = (e.target as HTMLSelectElement).value as 'center' | 'mean' | 'median'; updateFilterPreview(); }}
+                        onchange={(e) => {
+                          pixelAlgorithm = (e.target as HTMLSelectElement).value as
+                            | 'center'
+                            | 'mean'
+                            | 'median';
+                          updateFilterPreview();
+                        }}
                       >
                         <option value="center">Center</option>
                         <option value="mean">Mean</option>
@@ -871,7 +952,7 @@
                         value={denoiseRadius}
                         oninput={(e) => {
                           // Update display value immediately
-                          let value = parseInt((e.target as HTMLInputElement).value);
+                          const value = parseInt((e.target as HTMLInputElement).value);
                           denoiseRadius = value % 2 === 0 ? value + 1 : value;
                         }}
                         onchange={() => {
@@ -887,33 +968,21 @@
                   {/if}
 
                   {#if filterBaseImage}
-                    <button
-                      type="button"
-                      class="btn btn-sm"
-                      onclick={cancelFilterPreview}
-                    >
+                    <button type="button" class="btn btn-sm" onclick={cancelFilterPreview}>
                       Cancel
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary"
-                      onclick={applyFilter}
-                    >
+                    <button type="button" class="btn btn-sm btn-primary" onclick={applyFilter}>
                       Apply
                     </button>
                   {:else}
                     <span class="text-sm opacity-70">Adjust sliders to preview</span>
                   {/if}
                 </div>
-
               {:else if activeTool === 'compress'}
                 <div class="flex flex-wrap items-center justify-center gap-4">
                   <div class="flex items-center gap-2">
                     <span class="font-medium">Format:</span>
-                    <select
-                      class="select select-sm select-bordered"
-                      bind:value={outputFormat}
-                    >
+                    <select class="select select-sm select-bordered" bind:value={outputFormat}>
                       <option value="image/jpeg">JPEG</option>
                       <option value="image/png">PNG</option>
                       <option value="image/webp">WebP</option>
@@ -934,7 +1003,9 @@
                         class="range range-sm range-primary w-48"
                         bind:value={quality}
                       />
-                      <span class="text-sm font-mono w-12 text-right">{Math.round(quality * 100)}%</span>
+                      <span class="text-sm font-mono w-12 text-right"
+                        >{Math.round(quality * 100)}%</span
+                      >
                     </div>
                   {:else}
                     <span class="text-sm opacity-70">PNG is lossless (no quality setting)</span>

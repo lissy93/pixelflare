@@ -16,15 +16,9 @@ import { ConflictError, ValidationError } from '@/lib/errors';
 /**
  * List all albums for an owner
  */
-export async function listAlbums(
-  db: Database,
-  owner: string
-): Promise<AlbumResource[]> {
+export async function listAlbums(db: Database, owner: string): Promise<AlbumResource[]> {
   // Get all albums
-  const albumRows = await db
-    .select()
-    .from(albums)
-    .where(eq(albums.owner, owner));
+  const albumRows = await db.select().from(albums).where(eq(albums.owner, owner));
 
   // Get image counts for each album
   const countResults = await db
@@ -33,10 +27,7 @@ export async function listAlbums(
       count: sql<number>`count(*)`,
     })
     .from(images)
-    .where(and(
-      eq(images.owner, owner),
-      isNull(images.deleted_at)
-    ))
+    .where(and(eq(images.owner, owner), isNull(images.deleted_at)))
     .groupBy(images.album_slug);
 
   const countsByAlbum = new Map<string, number>();
@@ -80,11 +71,7 @@ export async function getAlbum(
   const countResult = await db
     .select({ count: sql<number>`count(*)` })
     .from(images)
-    .where(and(
-      eq(images.owner, owner),
-      eq(images.album_slug, slug),
-      isNull(images.deleted_at)
-    ));
+    .where(and(eq(images.owner, owner), eq(images.album_slug, slug), isNull(images.deleted_at)));
 
   const count = countResult[0]?.count || 0;
 
@@ -190,11 +177,7 @@ export async function deleteAlbum(
   const imageCount = await db
     .select({ count: sql<number>`count(*)` })
     .from(images)
-    .where(and(
-      eq(images.owner, owner),
-      eq(images.album_slug, slug),
-      isNull(images.deleted_at)
-    ));
+    .where(and(eq(images.owner, owner), eq(images.album_slug, slug), isNull(images.deleted_at)));
 
   if ((imageCount[0]?.count || 0) > 0) {
     // Mark all images in the album for deletion (soft delete)
@@ -203,13 +186,15 @@ export async function deleteAlbum(
       .update(images)
       .set({
         deleted_at: deletionTimestamp,
-        updated_at: deletionTimestamp
+        updated_at: deletionTimestamp,
       })
-      .where(and(
-        eq(images.owner, owner),
-        eq(images.album_slug, slug),
-        isNull(images.deleted_at) // Only delete images that aren't already deleted
-      ));
+      .where(
+        and(
+          eq(images.owner, owner),
+          eq(images.album_slug, slug),
+          isNull(images.deleted_at) // Only delete images that aren't already deleted
+        )
+      );
   }
 
   // Delete the album
@@ -224,10 +209,7 @@ export async function deleteAlbum(
 /**
  * Ensure default album exists for user
  */
-export async function ensureDefaultAlbum(
-  db: Database,
-  owner: string
-): Promise<void> {
+export async function ensureDefaultAlbum(db: Database, owner: string): Promise<void> {
   const timestamp = now();
 
   try {
@@ -239,7 +221,7 @@ export async function ensureDefaultAlbum(
       created_at: timestamp,
       updated_at: timestamp,
     });
-  } catch (error) {
+  } catch {
     // Album already exists, ignore
   }
 }

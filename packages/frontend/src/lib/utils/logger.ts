@@ -41,39 +41,64 @@ function shouldLog(level: LogLevel) {
 }
 
 const STYLES = {
-  debug: { badge: 'background:#6366f1;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#818cf8' },
-  info:  { badge: 'background:#3b82f6;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#60a5fa' },
-  warn:  { badge: 'background:#f59e0b;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#fbbf24' },
-  error: { badge: 'background:#ef4444;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600', text: 'font-size:11px;color:#f87171' }
+  debug: {
+    badge: 'background:#6366f1;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600',
+    text: 'font-size:11px;color:#818cf8',
+  },
+  info: {
+    badge: 'background:#3b82f6;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600',
+    text: 'font-size:11px;color:#60a5fa',
+  },
+  warn: {
+    badge: 'background:#f59e0b;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600',
+    text: 'font-size:11px;color:#fbbf24',
+  },
+  error: {
+    badge: 'background:#ef4444;color:#fff;padding:0.1rem 0.25rem;border-radius:4px;font-weight:600',
+    text: 'font-size:11px;color:#f87171',
+  },
 } as const;
 
 function ts() {
   const d = new Date();
-  const time = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+  const time = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
   const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   return `at ${time} on ${date}`;
 }
 
-function printBrowser(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
+function printBrowser(
+  level: LogLevel,
+  message: string,
+  context?: Record<string, unknown>,
+  err?: unknown
+) {
   const s = STYLES[level];
   const where = (context?.component as string) || (context?.url as string) || 'application';
   console.groupCollapsed(`%c${level.toUpperCase()}`, s.badge, message);
   if (err) (err instanceof Error ? console.error : console.log)(err);
-  if (context && Object.keys(context).length) console.log('%cContext:', 'font-weight:600;color:#888', context);
+  if (context && Object.keys(context).length)
+    console.log('%cContext:', 'font-weight:600;color:#888', context);
   console.log(`%cLogged ${ts()} in ${where}`, s.text);
   console.groupEnd();
 }
 
-function printServer(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
+function printServer(
+  level: LogLevel,
+  message: string,
+  context?: Record<string, unknown>,
+  err?: unknown
+) {
   const method =
-    level === 'debug' ? console.debug :
-    level === 'info'  ? console.info  :
-    level === 'warn'  ? console.warn  :
-                        console.error;
+    level === 'debug'
+      ? console.debug
+      : level === 'info'
+        ? console.info
+        : level === 'warn'
+          ? console.warn
+          : console.error;
 
-  const ctx = err instanceof Error
-    ? { ...context, errorName: err.name, errorMessage: err.message }
-    : context;
+  const ctx =
+    err instanceof Error ? { ...context, errorName: err.name, errorMessage: err.message } : context;
 
   method(message, ctx ?? undefined);
   if (err instanceof Error && err.stack) console.error(err.stack);
@@ -81,16 +106,20 @@ function printServer(level: LogLevel, message: string, context?: Record<string, 
 
 function log(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
   if (!shouldLog(level)) return;
-  browser ? printBrowser(level, message, context, err) : printServer(level, message, context, err);
+  if (browser) {
+    printBrowser(level, message, context, err);
+  } else {
+    printServer(level, message, context, err);
+  }
 }
 
 // Public API
 export const logger = {
   debug: (msg: string, ctx?: Record<string, unknown>) => log('debug', msg, ctx),
-  info:  (msg: string, ctx?: Record<string, unknown>) => log('info', msg, ctx),
-  warn:  (msg: string, ctx?: Record<string, unknown>) => log('warn', msg, ctx),
+  info: (msg: string, ctx?: Record<string, unknown>) => log('info', msg, ctx),
+  warn: (msg: string, ctx?: Record<string, unknown>) => log('warn', msg, ctx),
   error: (msg: string, err?: unknown, ctx?: Record<string, unknown>) => log('error', msg, ctx, err),
   getLevel,
   setLevel,
-  refreshLevel
+  refreshLevel,
 };

@@ -14,14 +14,8 @@ import { now, parseJsonSafe } from '@pixflare/shared/utils';
 /**
  * List API keys for an owner (without plaintext keys)
  */
-export async function listApiKeys(
-  db: Database,
-  owner: string
-): Promise<ApiKeyResource[]> {
-  const results = await db
-    .select()
-    .from(apiKeys)
-    .where(eq(apiKeys.owner, owner));
+export async function listApiKeys(db: Database, owner: string): Promise<ApiKeyResource[]> {
+  const results = await db.select().from(apiKeys).where(eq(apiKeys.owner, owner));
 
   return results.map((key) => ({
     key_id: key.key_id,
@@ -75,11 +69,7 @@ export async function createApiKey(
 /**
  * Revoke an API key
  */
-export async function revokeApiKey(
-  db: Database,
-  owner: string,
-  keyId: string
-): Promise<boolean> {
+export async function revokeApiKey(db: Database, owner: string, keyId: string): Promise<boolean> {
   const timestamp = now();
 
   const result = await db

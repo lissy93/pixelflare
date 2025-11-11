@@ -20,7 +20,7 @@ const POSITION_CLASSES: Record<TooltipPosition, string> = {
   top: 'tooltip-top',
   bottom: 'tooltip-bottom',
   left: 'tooltip-left',
-  right: 'tooltip-right'
+  right: 'tooltip-right',
 };
 
 export function tooltip(node: HTMLElement, param: TooltipParameter) {
@@ -34,7 +34,7 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
     return {
       text: param.text,
       position: param.position || 'top',
-      delay: param.delay ?? 200
+      delay: param.delay ?? 200,
     };
   }
 
@@ -60,7 +60,7 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
 
   function removeTooltip() {
     node.classList.remove('tooltip');
-    Object.values(POSITION_CLASSES).forEach(cls => node.classList.remove(cls));
+    Object.values(POSITION_CLASSES).forEach((cls) => node.classList.remove(cls));
     node.removeAttribute('data-tip');
   }
 
@@ -130,6 +130,6 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
       node.removeEventListener('mouseleave', handleMouseLeave);
       node.removeEventListener('focus', handleFocus);
       node.removeEventListener('blur', handleBlur);
-    }
+    },
   };
 }

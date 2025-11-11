@@ -8,7 +8,7 @@
     onDataChange: () => Promise<void>;
   }
 
-  let { images, tagsMap, onDataChange }: Props = $props();
+  const { images, tagsMap, onDataChange }: Props = $props();
 </script>
 
 <section>

@@ -2,13 +2,12 @@
  * Toast state management using Svelte 5 runes
  */
 
-import type { Component } from 'svelte';
 import {
   Info as InfoIcon,
   Check as SuccessIcon,
   AlertTriangle as WarningIcon,
   X as ErrorIcon,
-  Loader as LoadingIcon
+  Loader as LoadingIcon,
 } from 'lucide-svelte';
 import type { IconComponent, MergedToastOptions, Toast, ToastOptions, ToastType } from './types';
 import { handleError, getUserMessage } from '$lib/utils/errors';
@@ -30,9 +29,9 @@ const defaultOptions: {
     success: SuccessIcon as unknown as IconComponent,
     warning: WarningIcon as unknown as IconComponent,
     error: ErrorIcon as unknown as IconComponent,
-    loading: LoadingIcon as unknown as IconComponent
+    loading: LoadingIcon as unknown as IconComponent,
   },
-  dismissOnClick: true
+  dismissOnClick: true,
 };
 
 let toastId = 0;
@@ -44,7 +43,7 @@ function mergeToastOptions(type: ToastType, options?: ToastOptions): MergedToast
     duration: options?.duration ?? defaultOptions.duration,
     icon: options?.icon ?? defaultOptions.icons[type],
     dismissOnClick: options?.dismissOnClick ?? defaultOptions.dismissOnClick,
-    props: options?.props
+    props: options?.props,
   };
 }
 
@@ -65,11 +64,7 @@ function removeToastAfterDelay(id: number, delay: number) {
   }
 }
 
-function createToast(
-  message: Toast['message'],
-  type: ToastType,
-  options?: ToastOptions
-): number {
+function createToast(message: Toast['message'], type: ToastType, options?: ToastOptions): number {
   try {
     const id = toastId++;
     const mergedOptions = mergeToastOptions(type, options);
@@ -78,7 +73,7 @@ function createToast(
       id,
       message,
       type,
-      options: mergedOptions
+      options: mergedOptions,
     });
 
     removeToastAfterDelay(id, mergedOptions.duration);
@@ -105,7 +100,7 @@ function updateToast(
         id,
         message,
         type,
-        options: mergedOptions
+        options: mergedOptions,
       };
       removeToastAfterDelay(id, mergedOptions.duration);
     }
@@ -129,7 +124,7 @@ function setDefaultToastOptions(options: {
   if (options.icons) {
     defaultOptions.icons = {
       ...defaultOptions.icons,
-      ...options.icons
+      ...options.icons,
     };
   }
   if (options.dismissOnClick !== undefined) {
@@ -203,7 +198,7 @@ toast.fromError = (error: unknown, options?: ToastOptions) => {
     const userMessage = getUserMessage(error);
     return createToast(userMessage, 'error', {
       duration: 7000, // Longer duration for errors
-      ...options
+      ...options,
     });
   } catch (err) {
     handleError(err, { operation: 'Create error toast' });
@@ -226,7 +221,7 @@ toast.promise = async <T>(
   const id = createToast(messages.loading, 'loading', {
     ...options,
     icon: LoadingIcon as unknown as IconComponent,
-    duration: 0
+    duration: 0,
   });
 
   try {

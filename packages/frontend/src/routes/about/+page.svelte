@@ -5,7 +5,10 @@
 
 <svelte:head>
   <title>About - PixelFlare CDN</title>
-  <meta name="description" content="Learn about PixelFlare CDN, the self-hosted image CDN built on Cloudflare" />
+  <meta
+    name="description"
+    content="Learn about PixelFlare CDN, the self-hosted image CDN built on Cloudflare"
+  />
 </svelte:head>
 
 <div class="flex flex-col min-h-screen">
@@ -13,9 +16,7 @@
 
   <main class="flex-1 bg-base-100">
     <div class="max-w-4xl mx-auto px-4 py-16">
-      <h1 class="mb-8 text-4xl font-extrabold">
-        About PixelFlare
-      </h1>
+      <h1 class="mb-8 text-4xl font-extrabold">About PixelFlare</h1>
 
       <div class="prose prose-lg max-w-none">
         <p class="lead text-lg opacity-80">
@@ -25,18 +26,20 @@
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Why We Built This</h2>
         <p>
-          Traditional image hosting services can be expensive, restrictive, or require complex setup.
-          PixelFlare leverages Cloudflare's generous free tier to provide enterprise-grade image
-          hosting that anyone can deploy in minutes.
+          Traditional image hosting services can be expensive, restrictive, or require complex
+          setup. PixelFlare leverages Cloudflare's generous free tier to provide enterprise-grade
+          image hosting that anyone can deploy in minutes.
         </p>
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Key Features</h2>
         <ul>
           <li>
-            <strong>Global Edge Delivery</strong> - Images served from Cloudflare's network of data centers worldwide
+            <strong>Global Edge Delivery</strong> - Images served from Cloudflare's network of data centers
+            worldwide
           </li>
           <li>
-            <strong>Automatic Transformations</strong> - On-the-fly image resizing, cropping, and format conversion
+            <strong>Automatic Transformations</strong> - On-the-fly image resizing, cropping, and format
+            conversion
           </li>
           <li>
             <strong>Immutable URLs</strong> - Once uploaded, image URLs never change
@@ -53,9 +56,7 @@
         </ul>
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Technology Stack</h2>
-        <p>
-          PixelFlare is built with modern, production-ready technologies:
-        </p>
+        <p>PixelFlare is built with modern, production-ready technologies:</p>
         <ul>
           <li><strong>Cloudflare Workers</strong> - Serverless compute at the edge</li>
           <li><strong>R2 Storage</strong> - S3-compatible object storage</li>
@@ -72,9 +73,7 @@
 
         <div class="alert alert-info mt-8">
           <div>
-            <h3 class="text-xl font-bold">
-              Get Started Today
-            </h3>
+            <h3 class="text-xl font-bold">Get Started Today</h3>
             <p>
               Deploy your own instance in under 5 minutes. Check out our
               <a href="/docs" class="link link-hover font-semibold">documentation</a>

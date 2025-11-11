@@ -4,7 +4,7 @@
   import { Moon, Sun, Menu } from 'lucide-svelte';
   import { browser } from '$app/environment';
 
-  let { transparent = false } = $props();
+  const { transparent = false } = $props();
 
   // Theme management
   let theme = $state<'light' | 'dark'>('light');
@@ -36,7 +36,10 @@
         <Menu class="w-5 h-5" />
       </button>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+      <ul
+        tabindex="0"
+        class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
+      >
         <li><a href="/" class:active={isActive('/')}>Home</a></li>
         <li><a href="/about" class:active={isActive('/about')}>About</a></li>
         <li><a href="/docs" class:active={isActive('/docs')}>Docs</a></li>
@@ -54,11 +57,7 @@
   </div>
 
   <div class="navbar-end gap-2">
-    <button
-      class="btn btn-ghost btn-circle"
-      onclick={toggleTheme}
-      aria-label="Toggle theme"
-    >
+    <button class="btn btn-ghost btn-circle" onclick={toggleTheme} aria-label="Toggle theme">
       {#if theme === 'light'}
         <Moon class="w-5 h-5" />
       {:else}

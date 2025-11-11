@@ -9,10 +9,10 @@
     onDataChange: () => Promise<void>;
   }
 
-  let { images, tagsMap, onDataChange }: Props = $props();
+  const { images, tagsMap, onDataChange }: Props = $props();
 
   // Limit to first 6 favourites for dashboard view
-  let displayImages = $derived(images.slice(0, 6));
+  const displayImages = $derived(images.slice(0, 6));
 </script>
 
 <section>
@@ -28,9 +28,7 @@
           <Heart class="w-12 h-12 opacity-30" />
         </div>
         <p class="opacity-70 mb-2">No favourites yet</p>
-        <p class="text-sm opacity-50">
-          Mark images as favourites to see them here
-        </p>
+        <p class="text-sm opacity-50">Mark images as favourites to see them here</p>
       </div>
     </div>
   {:else}

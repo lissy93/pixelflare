@@ -8,7 +8,12 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
 import type { AuthContext } from '@/middleware/auth';
 import type { Logger } from '@/lib/logger';
-import { createMockEnv, createMockAuth, createMockAlbum, createMockLogger } from '../utils/test-helpers';
+import {
+  createMockEnv,
+  createMockAuth,
+  createMockAlbum,
+  createMockLogger,
+} from '../utils/test-helpers';
 import { errorHandler } from '@/middleware/error-handler';
 
 vi.mock('@/lib/db', () => ({
@@ -66,7 +71,7 @@ describe('albumsRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const json = await res.json() as any;
+      const json = (await res.json()) as any;
       expect(json.data).toEqual(mockAlbums);
     });
   });
@@ -79,7 +84,7 @@ describe('albumsRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json() as any;
+      const data = (await res.json()) as any;
       expect(data.album_slug).toBeDefined();
     });
 
@@ -92,5 +97,4 @@ describe('albumsRouter', () => {
       expect(res.status).toBe(404);
     });
   });
-
 });

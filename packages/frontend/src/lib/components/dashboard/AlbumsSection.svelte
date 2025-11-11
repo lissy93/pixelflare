@@ -6,7 +6,7 @@
     albums: AlbumResource[];
   }
 
-  let { albums }: Props = $props();
+  const { albums }: Props = $props();
 </script>
 
 <section>
@@ -22,9 +22,7 @@
           <Folder class="w-12 h-12 opacity-30" />
         </div>
         <p class="opacity-70 mb-2">No albums yet</p>
-        <p class="text-sm opacity-50">
-          Create albums to organize your images
-        </p>
+        <p class="text-sm opacity-50">Create albums to organize your images</p>
       </div>
     </div>
   {:else}
@@ -42,7 +40,8 @@
               <div class="flex-1 min-w-0">
                 <h3 class="font-semibold truncate">{album.album}</h3>
                 <p class="text-sm opacity-70">
-                  {album.count} {album.count === 1 ? 'image' : 'images'}
+                  {album.count}
+                  {album.count === 1 ? 'image' : 'images'}
                 </p>
               </div>
             </div>

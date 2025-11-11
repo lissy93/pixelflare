@@ -35,13 +35,13 @@ export function addRecentSearch(query: string): void {
     const recent = getRecentSearches();
 
     // Remove existing entry if present
-    const filtered = recent.filter(s => s.query.toLowerCase() !== query.toLowerCase());
+    const filtered = recent.filter((s) => s.query.toLowerCase() !== query.toLowerCase());
 
     // Add new entry at the beginning
-    const updated = [
-      { query: query.trim(), timestamp: Date.now() },
-      ...filtered
-    ].slice(0, MAX_RECENT_SEARCHES);
+    const updated = [{ query: query.trim(), timestamp: Date.now() }, ...filtered].slice(
+      0,
+      MAX_RECENT_SEARCHES
+    );
 
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch (error) {
@@ -70,7 +70,7 @@ export function removeRecentSearch(query: string): void {
 
   try {
     const recent = getRecentSearches();
-    const updated = recent.filter(s => s.query !== query);
+    const updated = recent.filter((s) => s.query !== query);
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch (error) {
     console.warn('Failed to remove recent search:', error);

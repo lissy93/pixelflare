@@ -12,6 +12,7 @@
     disabled?: boolean;
   }
 
+  /* eslint-disable prefer-const */
   let {
     label,
     id,
@@ -20,12 +21,13 @@
     placeholder = 'Type and press Enter',
     hint,
     error,
-    disabled = false
+    disabled = false,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let inputValue = $state('');
   let containerRef: HTMLDivElement;
-  let isFocused = $state(false);
+  let _isFocused = $state(false);
 
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
@@ -67,7 +69,7 @@
   }
 
   function removeTag(tagToRemove: string) {
-    tags = tags.filter(t => t !== tagToRemove);
+    tags = tags.filter((t) => t !== tagToRemove);
   }
 </script>
 
@@ -85,7 +87,12 @@
            transition-colors duration-200"
     class:input-error={error}
     onclick={() => containerRef?.querySelector('input')?.focus()}
-    onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); containerRef?.querySelector('input')?.focus(); } }}
+    onkeydown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        containerRef?.querySelector('input')?.focus();
+      }
+    }}
   >
     {#each tags as tag}
       <div class="badge badge-primary gap-1 pr-1">
@@ -113,8 +120,11 @@
              focus:outline-none focus:border-none focus:shadow-none focus:ring-0"
       onkeydown={handleKeydown}
       oninput={handleInput}
-      onblur={() => { isFocused = false; addTag(); }}
-      onfocus={() => isFocused = true}
+      onblur={() => {
+        _isFocused = false;
+        addTag();
+      }}
+      onfocus={() => (_isFocused = true)}
     />
   </div>
 
@@ -138,6 +148,10 @@
 </div>
 
 <style>
-.border-none:focus-within { border: none !important; }
-.outline-none:focus-within { outline: none !important; }
+  .border-none:focus-within {
+    border: none !important;
+  }
+  .outline-none:focus-within {
+    outline: none !important;
+  }
 </style>

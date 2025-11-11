@@ -1,14 +1,14 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { Search as SearchIcon, X, ChevronDown, Filter as FilterIcon } from 'lucide-svelte';
+  import { Search as SearchIcon, X, Filter as FilterIcon } from 'lucide-svelte';
   import SearchBar from '$lib/components/search/SearchBar.svelte';
   import SearchResults from '$lib/components/search/SearchResults.svelte';
   import SearchFilters from '$lib/components/search/SearchFilters.svelte';
   import RecentSearches from '$lib/components/search/RecentSearches.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
-  import type { SearchFilters as Filters, SortOption } from '$lib/stores/search.svelte';
+  import type { SortOption } from '$lib/stores/search.svelte';
 
   // Mobile filter sheet state
   let showFilters = $state(false);
@@ -27,7 +27,10 @@
     const tagParams = $page.url.searchParams.getAll('tag');
 
     if (tagsParam) {
-      return tagsParam.split(',').map(t => t.trim()).filter(Boolean);
+      return tagsParam
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
     } else if (tagParams.length > 0) {
       return tagParams;
     }
@@ -45,7 +48,12 @@
   // Sync store with URL on mount and when URL changes
   $effect(() => {
     const tags = urlTags();
-    const filtersStr = JSON.stringify({ album: urlAlbum, tags, dateFrom: urlDateFrom, dateTo: urlDateTo });
+    const filtersStr = JSON.stringify({
+      album: urlAlbum,
+      tags,
+      dateFrom: urlDateFrom,
+      dateTo: urlDateTo,
+    });
 
     // Only update if URL values differ from previous values
     const queryChanged = urlQuery !== prevQuery;
@@ -66,7 +74,7 @@
       album: urlAlbum,
       tags: tags.length > 0 ? tags : undefined,
       dateFrom: urlDateFrom,
-      dateTo: urlDateTo
+      dateTo: urlDateTo,
     };
     searchStore.sort = urlSort;
 
@@ -112,20 +120,38 @@
   }
 
   function handleClearAllFilters() {
-    updateURL({ album: undefined, tags: undefined, from: undefined, to: undefined, sort: undefined });
+    updateURL({
+      album: undefined,
+      tags: undefined,
+      from: undefined,
+      to: undefined,
+      sort: undefined,
+    });
   }
 
   function handleRemoveTag(tagToRemove: string) {
-    const newTags = searchStore.filters.tags?.filter(t => t !== tagToRemove) || [];
+    const newTags = searchStore.filters.tags?.filter((t) => t !== tagToRemove) || [];
     updateURL({ tags: newTags.length > 0 ? newTags.join(',') : undefined });
   }
 
-  const hasContent = $derived(searchStore.query || searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0));
+  const hasContent = $derived(
+    searchStore.query ||
+      searchStore.filters.album ||
+      (searchStore.filters.tags && searchStore.filters.tags.length > 0)
+  );
   const showResults = $derived(searchStore.results.length > 0 || hasContent);
-  const hasActiveFilters = $derived(!!(searchStore.filters.album || (searchStore.filters.tags && searchStore.filters.tags.length > 0) || searchStore.filters.dateFrom || searchStore.filters.dateTo || searchStore.sort !== 'relevance'));
+  const hasActiveFilters = $derived(
+    !!(
+      searchStore.filters.album ||
+      (searchStore.filters.tags && searchStore.filters.tags.length > 0) ||
+      searchStore.filters.dateFrom ||
+      searchStore.filters.dateTo ||
+      searchStore.sort !== 'relevance'
+    )
+  );
 
   // Example searches for empty state
-  const exampleSearches = ['sunset', 'logo', 'screenshot', 'profile'];
+  const _exampleSearches = ['sunset', 'logo', 'screenshot', 'profile'];
 </script>
 
 <svelte:head>
@@ -155,12 +181,14 @@
     <!-- Mobile Filter Button -->
     <button
       class="btn btn-square btn-lg btn-primary lg:hidden"
-      onclick={() => showFilters = true}
+      onclick={() => (showFilters = true)}
     >
       <FilterIcon class="w-5 h-5" />
       {#if hasActiveFilters}
         <span class="absolute -top-1 -right-1 flex h-3 w-3">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+          <span
+            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"
+          ></span>
           <span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
         </span>
       {/if}
@@ -170,14 +198,16 @@
     <div class="relative hidden lg:block">
       <button
         class="btn btn-square h-full btn-primary"
-        onclick={() => showDesktopFilters = !showDesktopFilters}
+        onclick={() => (showDesktopFilters = !showDesktopFilters)}
       >
         <FilterIcon class="w-6 h-6" />
         {#if hasActiveFilters}
           <span class="absolute -top-1 -right-1 flex h-3 w-3">
             {#if searchStore.results.length === 0 && (searchStore.query || hasActiveFilters)}
               <!-- Red pulsing when no results with filters -->
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+              <span
+                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"
+              ></span>
               <span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
             {:else}
               <!-- Accent/green when filters active with results -->
@@ -189,13 +219,25 @@
 
       {#if showDesktopFilters}
         <!-- Backdrop to close dropdown -->
-        <div class="fixed inset-0 z-40" onclick={() => showDesktopFilters = false}></div>
+        <div
+          class="fixed inset-0 z-40"
+          role="button"
+          tabindex="0"
+          onclick={() => (showDesktopFilters = false)}
+          onkeydown={(e) => e.key === 'Escape' && (showDesktopFilters = false)}
+        ></div>
 
         <!-- Dropdown content -->
-        <div class="absolute right-0 top-full mt-2 w-80 max-h-[80vh] overflow-y-auto z-50" onclick={(e) => e.stopPropagation()}>
+        <div
+          class="absolute right-0 top-full mt-2 w-80 max-h-[80vh] overflow-y-auto z-50"
+          role="dialog"
+          tabindex="-1"
+          onclick={(e) => e.stopPropagation()}
+          onkeydown={(e) => e.key === 'Escape' && (showDesktopFilters = false)}
+        >
           <SearchFilters
             {updateURL}
-            onApply={() => showDesktopFilters = false}
+            onApply={() => (showDesktopFilters = false)}
             onClear={() => {
               handleClearAllFilters();
               showDesktopFilters = false;
@@ -208,11 +250,25 @@
 
   <!-- Mobile Filter Sheet (bottom sheet) - Shared between results and empty states -->
   {#if showFilters}
-    <div class="lg:hidden fixed inset-0 z-50 bg-black/50" onclick={() => showFilters = false}>
-      <div class="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto bg-base-100 rounded-t-2xl" onclick={(e) => e.stopPropagation()}>
-        <div class="sticky top-0 bg-base-100 border-b border-base-300 p-4 flex items-center justify-between">
+    <div
+      class="lg:hidden fixed inset-0 z-50 bg-black/50"
+      role="button"
+      tabindex="0"
+      onclick={() => (showFilters = false)}
+      onkeydown={(e) => e.key === 'Escape' && (showFilters = false)}
+    >
+      <div
+        class="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto bg-base-100 rounded-t-2xl"
+        role="dialog"
+        tabindex="-1"
+        onclick={(e) => e.stopPropagation()}
+        onkeydown={(e) => e.key === 'Escape' && (showFilters = false)}
+      >
+        <div
+          class="sticky top-0 bg-base-100 border-b border-base-300 p-4 flex items-center justify-between"
+        >
           <h3 class="font-semibold">Filters</h3>
-          <button class="btn btn-ghost btn-sm btn-circle" onclick={() => showFilters = false}>
+          <button class="btn btn-ghost btn-sm btn-circle" onclick={() => (showFilters = false)}>
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -230,7 +286,8 @@
         {#if searchStore.loading}
           Searching...
         {:else}
-          Found <strong>{searchStore.totalResults}</strong> {searchStore.totalResults === 1 ? 'result' : 'results'}
+          Found <strong>{searchStore.totalResults}</strong>
+          {searchStore.totalResults === 1 ? 'result' : 'results'}
           {#if searchStore.query}
             for "<strong>{searchStore.query}</strong>"
           {/if}
@@ -243,7 +300,7 @@
       <!-- Mobile Filter Toggle -->
       <button
         class="btn btn-sm btn-outline lg:hidden gap-2"
-        onclick={() => showFilters = !showFilters}
+        onclick={() => (showFilters = !showFilters)}
       >
         <FilterIcon class="w-4 h-4" />
         Filters
@@ -271,10 +328,7 @@
 
       {#if searchStore.filters.tags && searchStore.filters.tags.length > 0}
         {#each searchStore.filters.tags as tag}
-          <button
-            class="badge badge-lg badge-primary gap-2"
-            onclick={() => handleRemoveTag(tag)}
-          >
+          <button class="badge badge-lg badge-primary gap-2" onclick={() => handleRemoveTag(tag)}>
             Tag: {tag}
             <X class="w-3 h-3" />
           </button>
@@ -292,10 +346,7 @@
       {/if}
 
       {#if searchStore.filters.dateTo}
-        <button
-          class="badge badge-lg badge-primary gap-2"
-          onclick={() => handleRemoveFilter('to')}
-        >
+        <button class="badge badge-lg badge-primary gap-2" onclick={() => handleRemoveFilter('to')}>
           To: {new Date(searchStore.filters.dateTo).toLocaleDateString()}
           <X class="w-3 h-3" />
         </button>
@@ -314,9 +365,7 @@
         </button>
       {/if}
 
-      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}>
-        Clear all
-      </button>
+      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}> Clear all </button>
     </div>
   {/if}
 
@@ -350,9 +399,7 @@
         <div class="card-body text-center">
           <SearchIcon class="w-16 h-16 mx-auto opacity-30" />
           <h3 class="text-xl font-semibold mt-4">Start searching</h3>
-          <p class="opacity-70 mb-4">
-            Search for images by filename, description, tags, and more
-          </p>
+          <p class="opacity-70 mb-4">Search for images by filename, description, tags, and more</p>
 
           <!-- Example Searches -->
           <!-- <div class="flex flex-wrap gap-2 justify-center">
@@ -376,10 +423,10 @@
 <!-- Search Tips Tooltip (future enhancement) -->
 <div class="fixed bottom-4 right-4 z-10">
   <div class="dropdown dropdown-top dropdown-end">
-    <label tabindex="0" class="btn btn-circle btn-sm opacity-50 hover:opacity-100">
+    <button tabindex="0" class="btn btn-circle btn-sm opacity-50 hover:opacity-100">
       <span class="text-xs">?</span>
-    </label>
-    <div tabindex="0" class="dropdown-content card card-compact w-64 p-2 shadow bg-base-100 z-10">
+    </button>
+    <div role="menu" class="dropdown-content card card-compact w-64 p-2 shadow bg-base-100 z-10">
       <div class="card-body">
         <h3 class="font-bold text-sm">Search Tips</h3>
         <ul class="text-xs space-y-1 opacity-70">

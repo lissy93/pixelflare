@@ -13,9 +13,11 @@
   let keys = $state<ApiKeyResource[]>([]);
   let showModal = $state(false);
   let creating = $state(false);
-  let newKey = $state<{ key?: string; scopes: { read: boolean; write: boolean; delete: boolean } }>({
-    scopes: { read: true, write: false, delete: false }
-  });
+  let newKey = $state<{ key?: string; scopes: { read: boolean; write: boolean; delete: boolean } }>(
+    {
+      scopes: { read: true, write: false, delete: false },
+    }
+  );
 
   onMount(async () => {
     await loadKeys();
@@ -25,11 +27,11 @@
     loading = true;
     try {
       const response = await listApiKeys();
-      keys = response.data.filter(k => !k.revoked_at);
+      keys = response.data.filter((k) => !k.revoked_at);
     } catch (err) {
       handleError(err, {
         operation: 'Load API keys',
-        component: 'KeysPage'
+        component: 'KeysPage',
       });
       toast.fromError(err);
     } finally {
@@ -54,7 +56,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Create API key',
-        component: 'KeysPage'
+        component: 'KeysPage',
       });
       toast.fromError(err);
     } finally {
@@ -72,7 +74,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Revoke API key',
-        component: 'KeysPage'
+        component: 'KeysPage',
       });
       toast.fromError(err);
     }
@@ -91,7 +93,7 @@
 <div class="space-y-6">
   <div class="flex items-center justify-between">
     <h1 class="text-3xl font-bold">API Keys</h1>
-    <button class="btn btn-primary" onclick={() => showModal = true}>
+    <button class="btn btn-primary" onclick={() => (showModal = true)}>
       <Plus class="w-4 h-4" />
       New API Key
     </button>
@@ -145,7 +147,13 @@
         <button class="btn btn-primary w-full" onclick={closeModal}>Done</button>
       </div>
     {:else}
-      <form onsubmit={(e) => { e.preventDefault(); handleCreate(); }} class="space-y-4">
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          handleCreate();
+        }}
+        class="space-y-4"
+      >
         <div class="form-control">
           <div class="label">
             <span class="label-text font-medium">Scopes</span>

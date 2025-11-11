@@ -15,12 +15,7 @@
     clickable?: boolean;
   }
 
-  let {
-    tag,
-    color = null,
-    size = 'sm',
-    clickable = true
-  }: Props = $props();
+  const { tag, color = null, size = 'sm', clickable = true }: Props = $props();
 
   // Generate a consistent color based on tag name if no color provided
   function getTagColor(tagName: string): string {
@@ -43,7 +38,7 @@
   }
 
   const sizeClass = $derived(size === 'sm' ? 'badge-sm' : size === 'lg' ? 'badge-lg' : '');
-  const colorClass = $derived(color ? '' : getTagColor(tag));
+  const _colorClass = $derived(color ? '' : getTagColor(tag));
 
   // If custom hex color is provided, use it as background
   const customColorClasses = $derived(color ? `bg-${color}-400 ` : 'bg-slate-400');
@@ -52,7 +47,7 @@
 {#if clickable}
   <a
     href="/app/tags/{encodeURIComponent(tag)}"
-    class="badge {sizeClass} text-black {customColorClasses} hover:brightness-110 transition-all "
+    class="badge {sizeClass} text-black {customColorClasses} hover:brightness-110 transition-all"
     onclick={(e) => e.stopPropagation()}
   >
     <Tag class="w-3 h-4 inline-block align-text-bottom opacity-70" />

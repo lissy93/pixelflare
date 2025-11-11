@@ -11,7 +11,7 @@
     onDelete?: () => void;
   }
 
-  let { tag, onView, onEdit, onDelete }: Props = $props();
+  const { tag, onView, onEdit, onDelete }: Props = $props();
 </script>
 
 <div class="card bg-base-200 hover:bg-base-300 transition-colors">
@@ -23,10 +23,7 @@
           {#if tag.color}
             <span class="w-4 h-4 rounded {getTagColorClass(tag.color)}" aria-hidden="true"></span>
           {/if}
-          <a
-            href="/app/tags/{tag.tag}"
-            class="hover:underline focus:underline focus:outline-none"
-          >
+          <a href="/app/tags/{tag.tag}" class="hover:underline focus:underline focus:outline-none">
             {tag.tag}
           </a>
         </h3>
@@ -36,7 +33,8 @@
           </p>
         {/if}
         <p class="text-sm opacity-70">
-          {tag.count} {tag.count === 1 ? 'image' : 'images'}
+          {tag.count}
+          {tag.count === 1 ? 'image' : 'images'}
         </p>
       </div>
 

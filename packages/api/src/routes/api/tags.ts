@@ -40,7 +40,8 @@ const listTagsRoute = createRoute({
   path: '/',
   tags: ['Tags'],
   summary: 'List all tags',
-  description: 'Returns a list of all tags for the authenticated user, sorted by usage count (descending). Returns 401 if unauthorized.',
+  description:
+    'Returns a list of all tags for the authenticated user, sorted by usage count (descending). Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   responses: {
     200: {
@@ -73,7 +74,8 @@ const createTagRoute = createRoute({
   path: '/',
   tags: ['Tags'],
   summary: 'Create a new tag',
-  description: 'Creates a new tag for organizing images. Tag names are automatically normalized to lowercase slugs. Returns 400 for validation errors, 401 if unauthorized, or 409 if tag already exists.',
+  description:
+    'Creates a new tag for organizing images. Tag names are automatically normalized to lowercase slugs. Returns 400 for validation errors, 401 if unauthorized, or 409 if tag already exists.',
   security: [{ Bearer: ['write'] }],
   request: {
     body: {
@@ -103,7 +105,12 @@ tagsRouter.openapi(createTagRoute, async (c) => {
   const data = c.req.valid('json');
 
   // Normalize tag slug
-  const tagSlug = data.tag.toLowerCase().replace(/[._]/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  const tagSlug = data.tag
+    .toLowerCase()
+    .replace(/[._]/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
   if (!tagSlug) {
     throw new ValidationError('Tag name must contain at least one letter or number');
   }
@@ -121,7 +128,8 @@ const getTagRoute = createRoute({
   path: '/{tag}',
   tags: ['Tags'],
   summary: 'Get tag details',
-  description: 'Returns details about a specific tag, including usage count. Returns 401 if unauthorized or 404 if tag not found.',
+  description:
+    'Returns details about a specific tag, including usage count. Returns 401 if unauthorized or 404 if tag not found.',
   security: [{ Bearer: ['read'] }],
   request: {
     params: z.object({
@@ -168,7 +176,8 @@ const updateTagRoute = createRoute({
   path: '/{tag}',
   tags: ['Tags'],
   summary: 'Update tag details',
-  description: 'Updates a tag\'s description or other metadata. The tag slug cannot be changed. Returns 400 for validation errors, 401 if unauthorized, or 404 if tag not found.',
+  description:
+    "Updates a tag's description or other metadata. The tag slug cannot be changed. Returns 400 for validation errors, 401 if unauthorized, or 404 if tag not found.",
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({
@@ -224,7 +233,8 @@ const deleteTagRoute = createRoute({
   path: '/{tag}',
   tags: ['Tags'],
   summary: 'Delete a tag',
-  description: 'Permanently deletes a tag. This does not delete the images associated with this tag, only the tag association. Returns 401 if unauthorized or 404 if tag not found.',
+  description:
+    'Permanently deletes a tag. This does not delete the images associated with this tag, only the tag association. Returns 401 if unauthorized or 404 if tag not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({

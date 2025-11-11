@@ -11,11 +11,25 @@ import type { Env } from '@pixflare/shared/types';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { getDb } from '@/lib/db';
-import { listImages, createImage, getImage, updateImage, deleteImage, restoreImage, requestVariants, ensureUser, getImageById } from '@/services/images';
+import {
+  listImages,
+  createImage,
+  getImage,
+  updateImage,
+  deleteImage,
+  restoreImage,
+  requestVariants,
+  ensureUser,
+  getImageById,
+} from '@/services/images';
 import { ensureDefaultAlbum } from '@/services/albums';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { checkUploadRateLimit } from '@/lib/rate-limit';
-import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/config';
+import {
+  RATE_LIMIT_UPLOAD_BURST,
+  RATE_LIMIT_UPLOAD_WINDOW_MS,
+  VARIANT_PRESETS,
+} from '@pixflare/config';
 import { schemas } from '@/lib/validation';
 import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
 import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';
@@ -34,7 +48,13 @@ imagesRouter.use(async (c, next) => {
   const method = c.req.method;
   const path = c.req.path;
 
-  if (method === 'POST' && (path.includes('/restore') || path.includes('/variants') || path.includes('/complete') || path.endsWith('/images'))) {
+  if (
+    method === 'POST' &&
+    (path.includes('/restore') ||
+      path.includes('/variants') ||
+      path.includes('/complete') ||
+      path.endsWith('/images'))
+  ) {
     return requireScopes('write')(c, next);
   }
   if (method === 'PATCH') {
@@ -54,7 +74,8 @@ const listImagesRoute = createRoute({
   path: '/',
   tags: ['Images'],
   summary: 'List images',
-  description: 'Returns a paginated list of images with optional filtering by album, tags, search terms, date range, and more. Returns 401 if unauthorized.',
+  description:
+    'Returns a paginated list of images with optional filtering by album, tags, search terms, date range, and more. Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
@@ -120,7 +141,10 @@ imagesRouter.openapi(listImagesRoute, async (c) => {
   if (tagParams && tagParams.length > 1) {
     tag = tagParams;
   } else if (tagParam && tagParam.includes(',')) {
-    tag = tagParam.split(',').map(t => t.trim()).filter(Boolean);
+    tag = tagParam
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
   } else {
     tag = tagParam || undefined;
   }
@@ -154,7 +178,8 @@ const createImageRoute = createRoute({
   path: '/',
   tags: ['Images'],
   summary: 'Create image metadata',
-  description: 'Creates image metadata and returns an upload URL. The image file must be uploaded to the provided URL within 1 hour. Returns 400 for validation errors, 401 if unauthorized, 409 if file already exists, or 429 if rate limit exceeded.',
+  description:
+    'Creates image metadata and returns an upload URL. The image file must be uploaded to the provided URL within 1 hour. Returns 400 for validation errors, 401 if unauthorized, 409 if file already exists, or 429 if rate limit exceeded.',
   security: [{ Bearer: ['write'] }],
   request: {
     body: {
@@ -228,7 +253,8 @@ const getImageRoute = createRoute({
   path: '/{id}',
   tags: ['Images'],
   summary: 'Get image details',
-  description: 'Returns detailed information about a specific image, including URLs for all available variants. Returns 401 if unauthorized or 404 if image not found.',
+  description:
+    'Returns detailed information about a specific image, including URLs for all available variants. Returns 401 if unauthorized or 404 if image not found.',
   security: [{ Bearer: ['read'] }],
   request: {
     params: z.object({
@@ -276,7 +302,8 @@ const updateImageRoute = createRoute({
   path: '/{id}',
   tags: ['Images'],
   summary: 'Update image metadata',
-  description: 'Updates image metadata such as title, description, album, tags, license, or visibility. Returns 400 for validation errors, 401 if unauthorized, or 404 if image not found.',
+  description:
+    'Updates image metadata such as title, description, album, tags, license, or visibility. Returns 400 for validation errors, 401 if unauthorized, or 404 if image not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({
@@ -333,7 +360,8 @@ const deleteImageRoute = createRoute({
   path: '/{id}',
   tags: ['Images'],
   summary: 'Delete an image',
-  description: 'Soft deletes an image. The image is marked as deleted but not immediately removed from storage, allowing it to be restored. Returns 401 if unauthorized or 404 if image not found.',
+  description:
+    'Soft deletes an image. The image is marked as deleted but not immediately removed from storage, allowing it to be restored. Returns 401 if unauthorized or 404 if image not found.',
   security: [{ Bearer: ['delete'] }],
   request: {
     params: z.object({
@@ -381,7 +409,8 @@ const restoreImageRoute = createRoute({
   path: '/{id}/restore',
   tags: ['Images'],
   summary: 'Restore a deleted image',
-  description: 'Restores a previously soft-deleted image. Returns 401 if unauthorized or 404 if image not found.',
+  description:
+    'Restores a previously soft-deleted image. Returns 401 if unauthorized or 404 if image not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({
@@ -429,7 +458,8 @@ const generateVariantsRoute = createRoute({
   path: '/{id}/variants',
   tags: ['Images'],
   summary: 'Request variant generation',
-  description: 'Requests generation of image variants (thumbnails, different sizes). The variants will be generated asynchronously. Returns 400 for invalid variants, 401 if unauthorized, or 404 if image not found.',
+  description:
+    'Requests generation of image variants (thumbnails, different sizes). The variants will be generated asynchronously. Returns 400 for invalid variants, 401 if unauthorized, or 404 if image not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({
@@ -475,7 +505,13 @@ imagesRouter.openapi(generateVariantsRoute, async (c) => {
     throw new ValidationError('Invalid variants specified', { invalid: invalidVariants });
   }
 
-  const image = await requestVariants(db, auth.owner, imageId, body.variants as any, c.env.CDN_PUBLIC_HOST);
+  const image = await requestVariants(
+    db,
+    auth.owner,
+    imageId,
+    body.variants as any,
+    c.env.CDN_PUBLIC_HOST
+  );
 
   if (!image) {
     throw new NotFoundError('Image not found');
@@ -492,7 +528,8 @@ const completeUploadRoute = createRoute({
   path: '/{id}/complete',
   tags: ['Images'],
   summary: 'Mark upload as complete',
-  description: 'Marks an image upload as complete after the file has been uploaded to the provided upload URL. Returns 400 if file not found in storage, 401 if unauthorized, or 404 if image not found.',
+  description:
+    'Marks an image upload as complete after the file has been uploaded to the provided upload URL. Returns 400 if file not found in storage, 401 if unauthorized, or 404 if image not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({

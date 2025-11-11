@@ -54,11 +54,11 @@ function buildFtsQuery(searchQuery: string): string {
 
   // Tokenize query - split on whitespace AND special chars (hyphens, underscores)
   // to match how FTS5 tokenizes (it treats these as word separators)
-  const terms = sanitized.split(/[\s\-_]+/).filter(t => t.length > 0);
+  const terms = sanitized.split(/[\s\-_]+/).filter((t) => t.length > 0);
   if (terms.length === 0) return '';
 
   // Build FTS5 query with field boosting and prefix matching
-  const termQueries = terms.map(term => {
+  const termQueries = terms.map((term) => {
     const parts = [];
     const lowerTerm = term.toLowerCase();
 
@@ -188,58 +188,52 @@ export async function listImages(
     try {
       // Build FTS5 search query with bm25 ranking
       // Note: Use raw D1 API for FTS queries
-      const orderByClause = sort === 'relevance'
-        ? 'bm25(images_fts) ASC' // BM25 ascending (lower scores = more relevant)
-        : sort === 'bytes'
-        ? 'i.size_bytes DESC'
-        : 'i.created_at DESC';
+      const orderByClause =
+        sort === 'relevance'
+          ? 'bm25(images_fts) ASC' // BM25 ascending (lower scores = more relevant)
+          : sort === 'bytes'
+            ? 'i.size_bytes DESC'
+            : 'i.created_at DESC';
 
       const deletedClause = params.include_deleted
         ? '1=1' // Include all
         : 'i.deleted_at IS NULL';
 
-      const albumClause = params.album
-        ? `AND i.album_slug = ?`
-        : '';
+      const albumClause = params.album ? `AND i.album_slug = ?` : '';
 
       // Tag filtering via join if specified
       const tags = Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : [];
-      const tagJoin = tags.length > 0
-        ? `JOIN image_tags it ON it.image_id = i.id`
-        : '';
+      const tagJoin = tags.length > 0 ? `JOIN image_tags it ON it.image_id = i.id` : '';
 
-      const tagClause = tags.length > 0
-        ? `AND it.tag_slug IN (${tags.map(() => '?').join(', ')})`
-        : '';
+      const tagClause =
+        tags.length > 0 ? `AND it.tag_slug IN (${tags.map(() => '?').join(', ')})` : '';
 
       // Date range filtering - created_at is ISO 8601 text, so we can use SUBSTR or direct comparison
       // For date-only comparison, we compare the first 10 chars (YYYY-MM-DD)
-      const dateFromClause = params.dateFrom
-        ? `AND SUBSTR(i.created_at, 1, 10) >= ?`
-        : '';
+      const dateFromClause = params.dateFrom ? `AND SUBSTR(i.created_at, 1, 10) >= ?` : '';
 
-      const dateToClause = params.dateTo
-        ? `AND SUBSTR(i.created_at, 1, 10) <= ?`
-        : '';
+      const dateToClause = params.dateTo ? `AND SUBSTR(i.created_at, 1, 10) <= ?` : '';
 
       // Favourites filtering via join if specified
-      const favJoin = params.is_favourited !== undefined
-        ? `LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?`
-        : '';
+      const favJoin =
+        params.is_favourited !== undefined
+          ? `LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?`
+          : '';
 
-      const favClause = params.is_favourited !== undefined
-        ? params.is_favourited
-          ? `AND f.image_id IS NOT NULL`
-          : `AND f.image_id IS NULL`
-        : '';
+      const favClause =
+        params.is_favourited !== undefined
+          ? params.is_favourited
+            ? `AND f.image_id IS NOT NULL`
+            : `AND f.image_id IS NULL`
+          : '';
 
       // Cursor filtering for pagination
       const cursorClause = cursorImage
         ? sort === 'bytes'
           ? `AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
           : sort === 'relevance'
-          ? `AND i.id < ?`
-          : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
+            ? `AND i.id < ?`
+            : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
         : '';
 
       const queryText = `
@@ -265,23 +259,26 @@ export async function listImages(
         ? sort === 'bytes'
           ? [cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
           : sort === 'relevance'
-          ? [cursorImage.id]
-          : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
+            ? [cursorImage.id]
+            : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
         : [];
 
       const queryParams = [
         owner,
         ...(params.is_favourited !== undefined ? [owner] : []),
         ...(params.album ? [normalizeSlug(params.album)] : []),
-        ...tags.map(t => normalizeSlug(t)),
+        ...tags.map((t) => normalizeSlug(t)),
         ...(params.dateFrom ? [params.dateFrom] : []),
         ...(params.dateTo ? [params.dateTo] : []),
         ...cursorParams,
         ftsQuery,
-        limit + 1
+        limit + 1,
       ];
 
-      const results = await d1.prepare(queryText).bind(...queryParams).all<Image>();
+      const results = await d1
+        .prepare(queryText)
+        .bind(...queryParams)
+        .all<Image>();
 
       if (!results.success) {
         logger.error('FTS search query failed', results.error, { query: params.search });
@@ -297,7 +294,9 @@ export async function listImages(
 
       // If FTS returned no results, try substring LIKE search
       if (imageRows.length === 0) {
-        logger.debug('FTS returned no results, trying LIKE-based substring search', { query: params.search });
+        logger.debug('FTS returned no results, trying LIKE-based substring search', {
+          query: params.search,
+        });
 
         const searchPattern = `%${params.search.toLowerCase()}%`;
         const likeCursorClause = cursorImage
@@ -337,16 +336,19 @@ export async function listImages(
           ...(params.is_favourited !== undefined ? [owner] : []),
           owner,
           ...(params.album ? [normalizeSlug(params.album)] : []),
-          ...tags.map(t => normalizeSlug(t)),
+          ...tags.map((t) => normalizeSlug(t)),
           ...(params.dateFrom ? [params.dateFrom] : []),
           ...(params.dateTo ? [params.dateTo] : []),
           ...likeCursorParams,
           searchPattern,
           searchPattern,
-          limit + 1
+          limit + 1,
         ];
 
-        const likeResults = await d1.prepare(likeQueryText).bind(...likeParams).all<Image>();
+        const likeResults = await d1
+          .prepare(likeQueryText)
+          .bind(...likeParams)
+          .all<Image>();
 
         if (likeResults.success && likeResults.results) {
           hasMore = likeResults.results.length > limit;
@@ -389,12 +391,7 @@ export async function listImages(
             db
               .select()
               .from(favourites)
-              .where(
-                and(
-                  eq(favourites.image_id, images.id),
-                  eq(favourites.owner, owner)
-                )
-              )
+              .where(and(eq(favourites.image_id, images.id), eq(favourites.owner, owner)))
           )
         );
       } else {
@@ -436,9 +433,7 @@ export async function listImages(
       }
     }
 
-    const orderBy = sort === 'bytes'
-      ? desc(images.size_bytes)
-      : desc(images.created_at);
+    const orderBy = sort === 'bytes' ? desc(images.size_bytes) : desc(images.created_at);
 
     const query = db
       .select()
@@ -454,12 +449,10 @@ export async function listImages(
 
   // Fetch tags for all images
   const imageIds = imageRows.map((img) => img.id);
-  const tagsRows = imageIds.length > 0
-    ? await db
-        .select()
-        .from(imageTags)
-        .where(inArray(imageTags.image_id, imageIds))
-    : [];
+  const tagsRows =
+    imageIds.length > 0
+      ? await db.select().from(imageTags).where(inArray(imageTags.image_id, imageIds))
+      : [];
 
   // Group tags by image ID
   const tagsByImageId = new Map<string, string[]>();
@@ -473,12 +466,12 @@ export async function listImages(
   let filteredImages = imageRows;
   if (params.tag) {
     const tagsToFilter = Array.isArray(params.tag) ? params.tag : [params.tag];
-    const tagSlugs = tagsToFilter.map(t => normalizeSlug(t));
+    const tagSlugs = tagsToFilter.map((t) => normalizeSlug(t));
 
     filteredImages = imageRows.filter((img) => {
       const imgTags = tagsByImageId.get(img.id) || [];
       // Image must have ALL specified tags (AND logic)
-      return tagSlugs.every(tagSlug => imgTags.includes(tagSlug));
+      return tagSlugs.every((tagSlug) => imgTags.includes(tagSlug));
     });
   }
 
@@ -486,7 +479,7 @@ export async function listImages(
   const favouriteStatuses = await getFavouriteStatuses(
     db,
     owner,
-    filteredImages.map(img => img.id)
+    filteredImages.map((img) => img.id)
   );
 
   // Convert to resources
@@ -535,7 +528,7 @@ export async function createImage(
 
   // Calculate expiration date from expiration key
   const expirationKey = (request.expiration as ExpirationKey) || DEFAULT_EXPIRATION;
-  const expirationOption = EXPIRATION_OPTIONS.find(opt => opt.key === expirationKey);
+  const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
   const expirationDate = expirationOption?.duration
     ? new Date(Date.now() + expirationOption.duration).toISOString()
     : null;
@@ -574,14 +567,17 @@ export async function createImage(
 
     // Create tags that don't exist yet (ignore duplicates)
     for (const tagSlug of tagSlugs) {
-      await db.insert(tags).values({
-        owner,
-        tag_slug: tagSlug,
-        description: null,
-        color: null,
-        created_at: timestamp,
-        updated_at: timestamp,
-      }).onConflictDoNothing();
+      await db
+        .insert(tags)
+        .values({
+          owner,
+          tag_slug: tagSlug,
+          description: null,
+          color: null,
+          created_at: timestamp,
+          updated_at: timestamp,
+        })
+        .onConflictDoNothing();
     }
 
     // Create tag associations
@@ -610,15 +606,8 @@ export async function createImage(
 /**
  * Get a single image record by ID (without owner check, returns raw database row)
  */
-export async function getImageById(
-  db: Database,
-  imageId: string
-): Promise<Image | null> {
-  const result = await db
-    .select()
-    .from(images)
-    .where(eq(images.id, imageId))
-    .limit(1);
+export async function getImageById(db: Database, imageId: string): Promise<Image | null> {
+  const result = await db.select().from(images).where(eq(images.id, imageId)).limit(1);
 
   return result.length > 0 ? result[0] : null;
 }
@@ -645,10 +634,7 @@ export async function getImage(
   const image = result[0];
 
   // Fetch tags
-  const tagsResult = await db
-    .select()
-    .from(imageTags)
-    .where(eq(imageTags.image_id, imageId));
+  const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
@@ -661,10 +647,7 @@ export async function getImage(
 /**
  * Mark an image as uploaded
  */
-export async function markImageAsUploaded(
-  db: Database,
-  imageId: string
-): Promise<void> {
+export async function markImageAsUploaded(db: Database, imageId: string): Promise<void> {
   await db
     .update(images)
     .set({ uploaded: 1, updated_at: now() })
@@ -755,7 +738,7 @@ export async function updateImage(
   // Handle expiration
   if (request.expiration !== undefined) {
     const expirationKey = request.expiration as ExpirationKey;
-    const expirationOption = EXPIRATION_OPTIONS.find(opt => opt.key === expirationKey);
+    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
     updates.expiration_date = expirationOption?.duration
       ? new Date(Date.now() + expirationOption.duration).toISOString()
       : null;
@@ -767,7 +750,8 @@ export async function updateImage(
   }
 
   // Update image record
-  if (Object.keys(updates).length > 1) { // More than just updated_at
+  if (Object.keys(updates).length > 1) {
+    // More than just updated_at
     await db
       .update(images)
       .set(updates)
@@ -787,14 +771,17 @@ export async function updateImage(
 
       // Ensure tags exist (create if needed, ignore duplicates)
       for (const tagSlug of tagSlugs) {
-        await db.insert(tags).values({
-          owner,
-          tag_slug: tagSlug,
-          description: null,
-          color: null,
-          created_at: timestamp,
-          updated_at: timestamp,
-        }).onConflictDoNothing();
+        await db
+          .insert(tags)
+          .values({
+            owner,
+            tag_slug: tagSlug,
+            description: null,
+            color: null,
+            created_at: timestamp,
+            updated_at: timestamp,
+          })
+          .onConflictDoNothing();
       }
 
       // Create tag associations
@@ -836,10 +823,7 @@ export async function deleteImage(
   }
 
   // Fetch tags
-  const tagsResult = await db
-    .select()
-    .from(imageTags)
-    .where(eq(imageTags.image_id, imageId));
+  const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
@@ -871,10 +855,7 @@ export async function restoreImage(
   }
 
   // Fetch tags
-  const tagsResult = await db
-    .select()
-    .from(imageTags)
-    .where(eq(imageTags.image_id, imageId));
+  const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
@@ -928,7 +909,12 @@ export async function hardDeleteImage(
     // Also delete all variants if they exist
     const variantsReady = parseJsonSafe<VariantPreset[]>(imageData.variants_ready, []);
     for (const variant of variantsReady) {
-      const variantKey = buildR2VariantKey(imageData.owner, imageData.album_slug, imageData.filename, variant);
+      const variantKey = buildR2VariantKey(
+        imageData.owner,
+        imageData.album_slug,
+        imageData.filename,
+        variant
+      );
       await r2Bucket.delete(variantKey);
     }
   } catch (error) {
@@ -968,15 +954,13 @@ export async function cleanupOldDeletedImages(
   const oldDeletedImages = await db
     .select()
     .from(images)
-    .where(
-      and(
-        sql`${images.deleted_at} IS NOT NULL`,
-        sql`${images.deleted_at} < ${cutoffTime}`
-      )
-    );
+    .where(and(sql`${images.deleted_at} IS NOT NULL`, sql`${images.deleted_at} < ${cutoffTime}`));
 
   const logger = createLogger({ operation: 'cleanupOldDeletedImages' });
-  logger.info('Found old deleted images to cleanup', { count: oldDeletedImages.length, cutoffTime });
+  logger.info('Found old deleted images to cleanup', {
+    count: oldDeletedImages.length,
+    cutoffTime,
+  });
 
   let deletedCount = 0;
 
@@ -988,7 +972,10 @@ export async function cleanupOldDeletedImages(
         logger.info('Permanently deleted image', { imageId: image.id, filename: image.filename });
       }
     } catch (error) {
-      logger.error('Failed to hard delete image', error, { imageId: image.id, filename: image.filename });
+      logger.error('Failed to hard delete image', error, {
+        imageId: image.id,
+        filename: image.filename,
+      });
       // Continue with other images even if one fails
     }
   }
@@ -1015,7 +1002,7 @@ export async function ensureUser(
       created_at: timestamp,
       updated_at: timestamp,
     });
-  } catch (error) {
+  } catch {
     // User already exists, ignore
   }
 }

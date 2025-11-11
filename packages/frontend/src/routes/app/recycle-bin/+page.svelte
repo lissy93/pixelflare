@@ -33,12 +33,12 @@
       const response = await listImages({
         limit: PAGINATION.DEFAULT_LIMIT,
         cursor: append && nextCursor ? nextCursor : undefined,
-        include_deleted: true
+        include_deleted: true,
       });
 
       // Filter to only show deleted images and sort by most recently deleted first
       const deletedImages = response.data
-        .filter(img => img.status.deleted_at !== null)
+        .filter((img) => img.status.deleted_at !== null)
         .sort((a, b) => {
           if (!a.status.deleted_at || !b.status.deleted_at) return 0;
           return new Date(b.status.deleted_at).getTime() - new Date(a.status.deleted_at).getTime();
@@ -54,7 +54,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load deleted images',
-        component: 'RecycleBinPage'
+        component: 'RecycleBinPage',
       });
       toast.fromError(err);
     } finally {
@@ -74,14 +74,14 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load tags',
-        component: 'RecycleBinPage'
+        component: 'RecycleBinPage',
       });
       // Don't show toast for tag loading failures - it's not critical
     }
   }
 
   // Create a performant tags map for O(1) color lookups
-  let tagsMap = $derived.by(() => {
+  const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of tags) {
       map.set(tag.tag, tag);
@@ -89,11 +89,9 @@
     return map;
   });
 
-  let filteredImages = $derived(
+  const filteredImages = $derived(
     searchQuery
-      ? images.filter(img =>
-          img.filename.toLowerCase().includes(searchQuery.toLowerCase())
-        )
+      ? images.filter((img) => img.filename.toLowerCase().includes(searchQuery.toLowerCase()))
       : images
   );
 </script>
@@ -107,9 +105,7 @@
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
       <Trash2 class="w-8 h-8 opacity-70" />
-      <h1 class="text-3xl font-bold">
-        Recycle Bin
-      </h1>
+      <h1 class="text-3xl font-bold">Recycle Bin</h1>
     </div>
     {#if images.length > 0}
       <div class="text-sm opacity-70">
@@ -120,8 +116,18 @@
 
   <!-- Info Alert -->
   <div class="alert alert-info">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      class="stroke-current shrink-0 w-6 h-6"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      ></path>
     </svg>
     <span>Deleted images can be restored by right-clicking and selecting "Restore".</span>
   </div>

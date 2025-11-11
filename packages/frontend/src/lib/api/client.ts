@@ -21,40 +21,20 @@ export {
   restoreImage,
   generateVariants,
   uploadImageFile,
-  completeImageUpload
+  completeImageUpload,
 } from './operations/images';
 
 // Re-export favourites endpoints
-export {
-  addFavourite,
-  removeFavourite,
-  listFavourites
-} from './operations/favourites';
+export { addFavourite, removeFavourite, listFavourites } from './operations/favourites';
 
 // Re-export album endpoints
-export {
-  listAlbums,
-  createAlbum,
-  getAlbum,
-  updateAlbum,
-  deleteAlbum
-} from './operations/albums';
+export { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum } from './operations/albums';
 
 // Re-export tag endpoints
-export {
-  listTags,
-  createTag,
-  getTag,
-  updateTag,
-  deleteTag
-} from './operations/tags';
+export { listTags, createTag, getTag, updateTag, deleteTag } from './operations/tags';
 
 // Re-export API key endpoints
-export {
-  listApiKeys,
-  createApiKey,
-  revokeApiKey
-} from './operations/keys';
+export { listApiKeys, createApiKey, revokeApiKey } from './operations/keys';
 
 // Re-export auth endpoints
 export { checkAuth } from './operations/auth';

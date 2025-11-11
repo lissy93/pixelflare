@@ -37,14 +37,24 @@ describe('tags service', () => {
       const selectChain2 = {
         from: vi.fn().mockReturnThis(),
         where: vi.fn().mockResolvedValue([
-          { tag_slug: 'tag1', description: 'Tag 1', color: '#FF0000', created_at: '2024-01-01', updated_at: '2024-01-01' },
-          { tag_slug: 'tag2', description: 'Tag 2', color: '#00FF00', created_at: '2024-01-01', updated_at: '2024-01-01' },
+          {
+            tag_slug: 'tag1',
+            description: 'Tag 1',
+            color: '#FF0000',
+            created_at: '2024-01-01',
+            updated_at: '2024-01-01',
+          },
+          {
+            tag_slug: 'tag2',
+            description: 'Tag 2',
+            color: '#00FF00',
+            created_at: '2024-01-01',
+            updated_at: '2024-01-01',
+          },
         ]),
       };
 
-      (mockDb.select as any)
-        .mockReturnValueOnce(selectChain)
-        .mockReturnValueOnce(selectChain2);
+      (mockDb.select as any).mockReturnValueOnce(selectChain).mockReturnValueOnce(selectChain2);
 
       const tags = await listTags(mockDb, 'user@example.com');
 
@@ -58,7 +68,13 @@ describe('tags service', () => {
       const selectChain = {
         from: vi.fn().mockReturnThis(),
         where: vi.fn().mockResolvedValue([
-          { tag_slug: 'test-tag', description: 'Test', color: '#FF0000', created_at: '2024-01-01', updated_at: '2024-01-01' },
+          {
+            tag_slug: 'test-tag',
+            description: 'Test',
+            color: '#FF0000',
+            created_at: '2024-01-01',
+            updated_at: '2024-01-01',
+          },
         ]),
       };
       mockDb.select = vi.fn().mockReturnValue(selectChain);
@@ -69,9 +85,7 @@ describe('tags service', () => {
         where: vi.fn().mockResolvedValue([{ count: 5 }]),
       };
 
-      (mockDb.select as any)
-        .mockReturnValueOnce(selectChain)
-        .mockReturnValueOnce(countChain);
+      (mockDb.select as any).mockReturnValueOnce(selectChain).mockReturnValueOnce(countChain);
 
       const tag = await getTag(mockDb, 'user@example.com', 'test-tag');
 
@@ -124,7 +138,13 @@ describe('tags service', () => {
       const selectChain = {
         from: vi.fn().mockReturnThis(),
         where: vi.fn().mockResolvedValue([
-          { tag_slug: 'test-tag', description: 'Updated', color: '#00FF00', created_at: '2024-01-01', updated_at: '2024-01-02' },
+          {
+            tag_slug: 'test-tag',
+            description: 'Updated',
+            color: '#00FF00',
+            created_at: '2024-01-01',
+            updated_at: '2024-01-02',
+          },
         ]),
       };
       mockDb.select = vi.fn().mockReturnValue(selectChain);
@@ -135,11 +155,11 @@ describe('tags service', () => {
         where: vi.fn().mockResolvedValue([{ count: 3 }]),
       };
 
-      (mockDb.select as any)
-        .mockReturnValueOnce(selectChain)
-        .mockReturnValueOnce(countChain);
+      (mockDb.select as any).mockReturnValueOnce(selectChain).mockReturnValueOnce(countChain);
 
-      const result = await updateTag(mockDb, 'user@example.com', 'test-tag', { description: 'Updated' });
+      const result = await updateTag(mockDb, 'user@example.com', 'test-tag', {
+        description: 'Updated',
+      });
 
       expect(result?.description).toBe('Updated');
       expect(mockDb.update).toHaveBeenCalled();

@@ -15,6 +15,7 @@
     onCancel: () => void;
   }
 
+  /* eslint-disable prefer-const */
   let {
     isOpen = $bindable(),
     title,
@@ -24,8 +25,9 @@
     variant = 'danger',
     warningMessage,
     onConfirm,
-    onCancel
+    onCancel,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
@@ -33,7 +35,7 @@
   const variantClasses = {
     danger: 'btn-error',
     warning: 'btn-warning',
-    info: 'btn-primary'
+    info: 'btn-primary',
   };
 
   function handleConfirm() {
@@ -92,7 +94,9 @@
       role="presentation"
       class="modal-backdrop bg-black/50"
       onclick={handleCancel}
-      onkeydown={(e) => { if (e.key === 'Escape') handleCancel(); }}
+      onkeydown={(e) => {
+        if (e.key === 'Escape') handleCancel();
+      }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -120,11 +124,7 @@
       </div>
 
       <div class="modal-action mt-6">
-        <button
-          type="button"
-          onclick={handleCancel}
-          class="btn btn-ghost min-w-24"
-        >
+        <button type="button" onclick={handleCancel} class="btn btn-ghost min-w-24">
           {cancelLabel}
         </button>
         <button

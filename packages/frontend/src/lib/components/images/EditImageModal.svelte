@@ -12,13 +12,9 @@
     suggestedTags?: string[];
   }
 
-  let {
-    isOpen = $bindable(),
-    image,
-    onSave,
-    onCancel,
-    suggestedTags = []
-  }: Props = $props();
+  /* eslint-disable prefer-const */
+  let { isOpen = $bindable(), image, onSave, onCancel, suggestedTags = [] }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
@@ -99,7 +95,9 @@
       role="presentation"
       class="modal-backdrop bg-black/50"
       onclick={handleCancel}
-      onkeydown={(e) => { if (e.key === 'Escape') handleCancel(); }}
+      onkeydown={(e) => {
+        if (e.key === 'Escape') handleCancel();
+      }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -128,7 +126,13 @@
       </div>
 
       <!-- Form -->
-      <form onsubmit={(e) => { e.preventDefault(); handleSave(); }} class="space-y-6">
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          handleSave();
+        }}
+        class="space-y-6"
+      >
         <!-- Read-only fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="form-control">
@@ -202,11 +206,7 @@
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={saving}
-            class="btn btn-primary min-w-24"
-          >
+          <button type="submit" disabled={saving} class="btn btn-primary min-w-24">
             {#if saving}
               <span class="loading loading-spinner loading-sm"></span>
             {/if}

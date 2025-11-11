@@ -4,7 +4,7 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import { Toaster } from '$lib/components/ui/Toast';
 
-  let { children } = $props();
+  const { children } = $props();
 
   onMount(() => {
     // Check auth status on mount
@@ -23,4 +23,3 @@
 
 <!-- Global toast container -->
 <Toaster />
-

@@ -91,6 +91,6 @@ export function useImageHistory() {
     undo,
     redo,
     setCurrentState,
-    getHistory
+    getHistory,
   };
 }

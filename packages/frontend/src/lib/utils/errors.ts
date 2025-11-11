@@ -31,7 +31,7 @@ export function toAppError(error: unknown, defaultMessage = 'An error occurred')
     if (error instanceof Error) {
       return {
         message: error.message || defaultMessage,
-        cause: error
+        cause: error,
       };
     }
 
@@ -41,7 +41,7 @@ export function toAppError(error: unknown, defaultMessage = 'An error occurred')
         message: error.message || defaultMessage,
         code: error.code,
         status: error.status,
-        details: error.details
+        details: error.details,
       };
     }
 
@@ -53,9 +53,9 @@ export function toAppError(error: unknown, defaultMessage = 'An error occurred')
     // Fallback for unknown error types
     return {
       message: defaultMessage,
-      details: { originalError: safeStringify(error) }
+      details: { originalError: safeStringify(error) },
     };
-  } catch (err) {
+  } catch {
     // Last resort if even error conversion fails
     return { message: defaultMessage };
   }
@@ -82,11 +82,7 @@ function isErrorLike(value: unknown): value is {
   status?: number;
   details?: Record<string, unknown>;
 } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    ('message' in value || 'code' in value)
-  );
+  return typeof value === 'object' && value !== null && ('message' in value || 'code' in value);
 }
 
 /**
@@ -221,11 +217,7 @@ export function getUserMessage(error: unknown): string {
 /**
  * Assert that a condition is true, throw AppError if not
  */
-export function assert(
-  condition: unknown,
-  message: string,
-  code?: string
-): asserts condition {
+export function assert(condition: unknown, message: string, code?: string): asserts condition {
   if (!condition) {
     const error: AppError = { message, code };
     throw error;

@@ -24,9 +24,7 @@
   <div class="card bg-base-200 shadow-lg">
     <div class="card-body">
       <h2 class="card-title">Storage</h2>
-      <p class="text-sm opacity-70 mb-4">
-        Images are stored in Cloudflare R2 with metadata in D1.
-      </p>
+      <p class="text-sm opacity-70 mb-4">Images are stored in Cloudflare R2 with metadata in D1.</p>
       <div class="alert alert-info">
         <span>
           <strong>Tip:</strong> Export your images using the API or download directly from R2.

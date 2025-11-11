@@ -26,7 +26,8 @@ const listKeysRoute = createRoute({
   path: '/',
   tags: ['API Keys'],
   summary: 'List all API keys',
-  description: 'Returns a list of all API keys for the authenticated user. The key values are not returned (only shown on creation). Returns 401 if unauthorized.',
+  description:
+    'Returns a list of all API keys for the authenticated user. The key values are not returned (only shown on creation). Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   responses: {
     200: {
@@ -60,7 +61,8 @@ const createKeyRoute = createRoute({
   path: '/',
   tags: ['API Keys'],
   summary: 'Create a new API key',
-  description: 'Creates a new API key with specified scopes and optional expiration. The key value is only returned once on creation - store it securely! Returns 400 for validation errors or 401 if unauthorized.',
+  description:
+    'Creates a new API key with specified scopes and optional expiration. The key value is only returned once on creation - store it securely! Returns 400 for validation errors or 401 if unauthorized.',
   security: [{ Bearer: ['write'] }],
   request: {
     body: {
@@ -103,7 +105,8 @@ const revokeKeyRoute = createRoute({
   path: '/{keyId}',
   tags: ['API Keys'],
   summary: 'Revoke an API key',
-  description: 'Permanently revokes an API key. The key will no longer be able to authenticate. Returns 401 if unauthorized or 404 if key not found.',
+  description:
+    'Permanently revokes an API key. The key will no longer be able to authenticate. Returns 401 if unauthorized or 404 if key not found.',
   security: [{ Bearer: ['delete'] }],
   request: {
     params: z.object({

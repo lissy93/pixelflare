@@ -38,7 +38,10 @@ async function verifyAccessJwt(
     // Fetch Cloudflare Access public keys
     const certsResponse = await fetch(certsUrl);
     if (!certsResponse.ok) {
-      logger.error('Failed to fetch Access certs', undefined, { certsUrl, status: certsResponse.status });
+      logger.error('Failed to fetch Access certs', undefined, {
+        certsUrl,
+        status: certsResponse.status,
+      });
       return null;
     }
 
@@ -67,15 +70,13 @@ async function verifyAccessJwt(
 
     // Verify JWT signature
     const [headerAndPayloadB64, signatureB64] = jwt.split('.').slice(0, 2).join('.').split('.');
-    const signature = Uint8Array.from(atob(signatureB64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const signature = Uint8Array.from(
+      atob(signatureB64.replace(/-/g, '+').replace(/_/g, '/')),
+      (c) => c.charCodeAt(0)
+    );
     const data = new TextEncoder().encode(`${headerB64}.${headerAndPayloadB64}`);
 
-    const valid = await crypto.subtle.verify(
-      'RSASSA-PKCS1-v1_5',
-      cryptoKey,
-      signature,
-      data
-    );
+    const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, signature, data);
 
     if (!valid) {
       logger.warn('JWT signature verification failed');
@@ -122,12 +123,7 @@ async function verifyApiKey(
     const result = await db
       .select()
       .from(apiKeys)
-      .where(
-        and(
-          eq(apiKeys.key_hash, hashedKey),
-          isNull(apiKeys.revoked_at)
-        )
-      )
+      .where(and(eq(apiKeys.key_hash, hashedKey), isNull(apiKeys.revoked_at)))
       .limit(1);
 
     if (result.length === 0) {
@@ -223,11 +219,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
     }
 
     // Try Access JWT verification
-    const claims = await verifyAccessJwt(
-      token,
-      c.env.CF_ACCESS_CERTS_URL,
-      c.env.CF_ACCESS_AUD
-    );
+    const claims = await verifyAccessJwt(token, c.env.CF_ACCESS_CERTS_URL, c.env.CF_ACCESS_AUD);
 
     if (claims) {
       const owner = extractOwnerFromClaims(claims);
@@ -249,33 +241,32 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
  * Require specific API key scopes
  */
 export function requireScopes(...requiredScopes: string[]) {
-  return createMiddleware<{ Bindings: Env; Variables: { auth: AuthContext } }>(
-    async (c, next) => {
-      const auth = c.get('auth');
+  return createMiddleware<{ Bindings: Env; Variables: { auth: AuthContext } }>(async (c, next) => {
+    const auth = c.get('auth');
 
-      if (!auth) {
-        return unauthorized(c);
-      }
+    if (!auth) {
+      return unauthorized(c);
+    }
 
-      // Non-API-key auth (Access JWT) has all scopes
-      if (!auth.isApiKey) {
-        return next();
-      }
+    // Non-API-key auth (Access JWT) has all scopes
+    if (!auth.isApiKey) {
+      return next();
+    }
 
-      // Check if API key has required scopes
-      const hasAllScopes = requiredScopes.every((scope) =>
-        auth.scopes?.includes(scope)
-      );
+    // Check if API key has required scopes
+    const hasAllScopes = requiredScopes.every((scope) => auth.scopes?.includes(scope));
 
-      if (!hasAllScopes) {
-        return c.json({
+    if (!hasAllScopes) {
+      return c.json(
+        {
           code: 'FORBIDDEN',
           message: 'Insufficient permissions',
           details: { required_scopes: requiredScopes },
-        }, 403);
-      }
-
-      return next();
+        },
+        403
+      );
     }
-  );
+
+    return next();
+  });
 }

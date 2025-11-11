@@ -9,14 +9,14 @@ export const load: PageLoad = async ({ params, fetch }) => {
     return {
       tag: params.tag,
       images: response.data,
-      nextCursor: response.next_cursor
+      nextCursor: response.next_cursor,
     };
   } catch (error) {
     handleError(error, { operation: 'Load images', component: 'TagDetailPage', tag: params.tag });
     return {
       tag: params.tag,
       images: [],
-      nextCursor: null
+      nextCursor: null,
     };
   }
 };

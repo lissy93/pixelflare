@@ -24,14 +24,14 @@ export const TAG_COLORS = [
   { name: 'Rose', value: 'rose', class: 'bg-rose-400' },
 ] as const;
 
-export type TagColorValue = typeof TAG_COLORS[number]['value'] | null;
+export type TagColorValue = (typeof TAG_COLORS)[number]['value'] | null;
 
 /**
  * Get the Tailwind class for a tag color
  */
 export function getTagColorClass(color: string | null | undefined): string {
   if (!color) return '';
-  const colorDef = TAG_COLORS.find(c => c.value === color);
+  const colorDef = TAG_COLORS.find((c) => c.value === color);
   return colorDef?.class || '';
 }
 

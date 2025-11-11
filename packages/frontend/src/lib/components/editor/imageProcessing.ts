@@ -20,7 +20,7 @@ export function flipImage(image: Image, axis: 'horizontal' | 'vertical'): Image 
 export function resizeImage(image: Image, width: number, height: number): Image {
   return image.resize({
     width: Math.round(width),
-    height: Math.round(height)
+    height: Math.round(height),
   });
 }
 
@@ -95,6 +95,6 @@ export function cropImage(
   return image.crop({
     origin: { row: y, column: x },
     width,
-    height
+    height,
   });
 }

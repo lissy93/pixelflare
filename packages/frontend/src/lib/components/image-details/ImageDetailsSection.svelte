@@ -9,20 +9,20 @@
     image: ImageResource;
   }
 
-  let { image }: Props = $props();
+  const { image }: Props = $props();
 
   // Helper functions to get friendly names
   function getLicenseName(key: string): string {
-    return LICENSES.find(l => l.key === key)?.name || key;
+    return LICENSES.find((l) => l.key === key)?.name || key;
   }
 
   function getVisibilityName(key: string): string {
-    return VISIBILITY_OPTIONS.find(v => v.key === key)?.name || key;
+    return VISIBILITY_OPTIONS.find((v) => v.key === key)?.name || key;
   }
 
   function getExpirationName(key: string | null): string {
     if (!key) return 'Never';
-    return EXPIRATION_OPTIONS.find(e => e.key === key)?.name || key;
+    return EXPIRATION_OPTIONS.find((e) => e.key === key)?.name || key;
   }
 </script>
 

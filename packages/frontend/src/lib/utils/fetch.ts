@@ -54,13 +54,13 @@ export async function safeFetch<T = unknown>(
       // Log successful requests in debug mode
       logger.debug(`${fetchOptions.method || 'GET'} ${url}`, {
         status: response.status,
-        attempt: attempt > 1 ? attempt : undefined
+        attempt: attempt > 1 ? attempt : undefined,
       });
 
       return {
         data,
         status: response.status,
-        headers: response.headers
+        headers: response.headers,
       };
     } catch (error) {
       // If it's a Response object, parse it to get the error details
@@ -84,7 +84,7 @@ export async function safeFetch<T = unknown>(
       if (attempt < maxAttempts) {
         logger.warn(`Request failed, retrying (${attempt}/${maxAttempts})`, {
           url,
-          attempt
+          attempt,
         });
         await sleep(retryDelay * attempt); // Exponential backoff
       }
@@ -126,7 +126,7 @@ async function fetchWithTimeout(
   try {
     const response = await fetchFn(url, {
       ...options,
-      signal: controller.signal
+      signal: controller.signal,
     });
 
     clearTimeout(timeoutId);
@@ -145,7 +145,7 @@ async function fetchWithTimeout(
       const timeoutError: AppError = {
         message: `Request timeout after ${timeout}ms`,
         code: 'TIMEOUT',
-        status: 408
+        status: 408,
       };
       throw timeoutError;
     }
@@ -155,7 +155,7 @@ async function fetchWithTimeout(
       const networkError: AppError = {
         message: 'Network error. Please check your internet connection',
         code: 'NETWORK_ERROR',
-        cause: error
+        cause: error,
       };
       throw networkError;
     }
@@ -178,7 +178,7 @@ async function parseResponseError(response: Response): Promise<AppError> {
         message: json.message || response.statusText || 'Request failed',
         code: json.code,
         status: response.status,
-        details: json.details
+        details: json.details,
       };
     } catch {
       // Fall through to generic error
@@ -188,7 +188,7 @@ async function parseResponseError(response: Response): Promise<AppError> {
   // Generic HTTP error
   return {
     message: response.statusText || 'Request failed',
-    status: response.status
+    status: response.status,
   };
 }
 
@@ -214,7 +214,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
           message: json.message || response.statusText || 'Request failed',
           code: json.code,
           status: response.status,
-          details: json.details
+          details: json.details,
         };
         throw apiError;
       }
@@ -227,7 +227,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
         message: 'Failed to parse JSON response',
         code: 'PARSE_ERROR',
         status: response.status,
-        cause: error instanceof Error ? error : undefined
+        cause: error instanceof Error ? error : undefined,
       };
       throw parseError;
     }
@@ -279,7 +279,7 @@ export async function fetchJSON<T = unknown>(
   const response = await safeFetch<T>(url, {
     ...fetchOptions,
     headers,
-    body: body ? JSON.stringify(body) : undefined
+    body: body ? JSON.stringify(body) : undefined,
   });
 
   return response.data;

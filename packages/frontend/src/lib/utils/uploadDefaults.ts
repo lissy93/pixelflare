@@ -10,9 +10,9 @@ import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibilit
 import { EXPIRATION_OPTIONS, type ExpirationKey } from '$lib/constants/expiration';
 
 // Valid keys for validation
-const VALID_LICENSE_KEYS = new Set(LICENSES.map(l => l.key));
-const VALID_VISIBILITY_KEYS = new Set(VISIBILITY_OPTIONS.map(v => v.key));
-const VALID_EXPIRATION_KEYS = new Set(EXPIRATION_OPTIONS.map(e => e.key));
+const VALID_LICENSE_KEYS = new Set(LICENSES.map((l) => l.key));
+const VALID_VISIBILITY_KEYS = new Set(VISIBILITY_OPTIONS.map((v) => v.key));
+const VALID_EXPIRATION_KEYS = new Set(EXPIRATION_OPTIONS.map((e) => e.key));
 
 export interface UploadDefaults {
   album?: string;
@@ -41,7 +41,10 @@ export function parseUploadDefaults(page: Page): UploadDefaults {
   const tags = params.get('tags');
   if (tag || tags) {
     const tagString = tag || tags || '';
-    defaults.tags = tagString.split(',').map(t => t.trim()).filter(Boolean);
+    defaults.tags = tagString
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
   }
 
   // License (validate against allowed values)
@@ -72,7 +75,8 @@ export function parseUploadDefaults(page: Page): UploadDefaults {
 
   // Preserve Extension (boolean)
   const preserveExtension = params.get('preserveExtension') || params.get('preserve_extension');
-  if (preserveExtension) defaults.preserveExtension = preserveExtension === 'true' || preserveExtension === '1';
+  if (preserveExtension)
+    defaults.preserveExtension = preserveExtension === 'true' || preserveExtension === '1';
 
   return defaults;
 }
@@ -101,6 +105,6 @@ export function applyUploadDefaults(
     bulkVisibility: defaults.visibility ?? current.bulkVisibility,
     bulkExpiration: defaults.expiration ?? current.bulkExpiration,
     bulkStripMetadata: defaults.stripMetadata ?? current.bulkStripMetadata,
-    bulkPreserveExtension: defaults.preserveExtension ?? current.bulkPreserveExtension
+    bulkPreserveExtension: defaults.preserveExtension ?? current.bulkPreserveExtension,
   };
 }

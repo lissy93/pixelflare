@@ -1,10 +1,10 @@
 <script lang="ts">
-  let {
+  const {
     icon,
     title,
     description,
     actionText,
-    actionHref
+    actionHref,
   }: {
     icon?: any;
     title: string;

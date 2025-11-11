@@ -7,7 +7,9 @@
     "dev": "wrangler dev --port 8788",
     "deploy": "wrangler deploy",
     "type-check": "tsc --noEmit",
-    "lint": "echo 'Linting consumer package...'"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@pixflare/config": "workspace:*",
@@ -16,7 +18,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
+    "@pixflare/eslint-config": "workspace:^",
+    "@pixflare/prettier-config": "workspace:^",
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.2",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2",
     "wrangler": "^4.45.3"
   }
 }

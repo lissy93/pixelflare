@@ -1,0 +1,11 @@
+{
+  "name": "@pixflare/prettier-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "prettier": "^3.4.2",
+    "prettier-plugin-svelte": "^3.3.2"
+  }
+}

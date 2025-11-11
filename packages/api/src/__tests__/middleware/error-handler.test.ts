@@ -4,12 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { errorHandler } from '@/middleware/error-handler';
-import {
-  ValidationError,
-  NotFoundError,
-  InternalError,
-  RateLimitError,
-} from '@/lib/errors';
+import { ValidationError, NotFoundError, InternalError, RateLimitError } from '@/lib/errors';
 
 describe('errorHandler middleware', () => {
   let mockContext: any;

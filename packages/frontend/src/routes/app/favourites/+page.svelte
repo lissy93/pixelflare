@@ -32,7 +32,7 @@
     try {
       const response = await listFavourites({
         limit: PAGINATION.DEFAULT_LIMIT,
-        cursor: append && nextCursor ? nextCursor : undefined
+        cursor: append && nextCursor ? nextCursor : undefined,
       });
 
       if (append) {
@@ -45,7 +45,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load favourites',
-        component: 'FavouritesPage'
+        component: 'FavouritesPage',
       });
       toast.fromError(err);
     } finally {
@@ -65,13 +65,13 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load tags',
-        component: 'FavouritesPage'
+        component: 'FavouritesPage',
       });
     }
   }
 
   // Create a performant tags map for O(1) color lookups
-  let tagsMap = $derived.by(() => {
+  const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of tags) {
       map.set(tag.tag, tag);

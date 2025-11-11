@@ -21,7 +21,7 @@ const STATUS_CODE_MESSAGES: Record<number, string> = {
   500: 'Server error - please try again later',
   502: 'Service temporarily unavailable - please try again',
   503: 'Service temporarily unavailable - please try again',
-  504: 'Request timeout - please try again'
+  504: 'Request timeout - please try again',
 };
 
 export function extractUploadError(err: unknown): string {

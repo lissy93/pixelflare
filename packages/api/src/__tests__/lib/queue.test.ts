@@ -3,10 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  enqueueVariantGeneration,
-  enqueueVariantGenerationBatch,
-} from '@/lib/queue';
+import { enqueueVariantGeneration, enqueueVariantGenerationBatch } from '@/lib/queue';
 
 describe('queue', () => {
   let mockQueue: any;

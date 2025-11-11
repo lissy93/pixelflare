@@ -34,7 +34,7 @@ function createAuthStore() {
     logout() {
       // Cloudflare Access logout
       isAuthenticated = false;
-    }
+    },
   };
 }
 

@@ -12,5 +12,5 @@ export const DEFAULT_TIMEOUT = 12000;
 /** Default headers for API requests */
 export const DEFAULT_HEADERS = {
   Accept: 'application/json',
-  'Content-Type': 'application/json'
+  'Content-Type': 'application/json',
 } as const;

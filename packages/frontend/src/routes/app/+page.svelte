@@ -7,10 +7,10 @@
   import AlbumsSection from '$lib/components/dashboard/AlbumsSection.svelte';
   import type { TagResource } from '$shared/types';
 
-  let { data } = $props();
+  const { data } = $props();
 
   // Create a performant tags map for O(1) color lookups
-  let tagsMap = $derived.by(() => {
+  const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of data.tags) {
       map.set(tag.tag, tag);
@@ -51,5 +51,4 @@
 
   <!-- Favourites -->
   <FavouritesSection images={data.favourites} {tagsMap} onDataChange={handleDataChange} />
-
 </div>

@@ -5,7 +5,7 @@
     collapsed?: boolean;
   }
 
-  let { collapsed = false }: Props = $props();
+  const { collapsed = false }: Props = $props();
 </script>
 
 <aside class="h-full bg-base-200 w-full z-6 {collapsed ? 'overflow-visible' : ''}">

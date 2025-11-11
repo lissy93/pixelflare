@@ -3,7 +3,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { addFavourite, removeFavourite, isFavourited, listFavouritedImageIds } from '@/services/favourites';
+import {
+  addFavourite,
+  removeFavourite,
+  isFavourited,
+  listFavouritedImageIds,
+} from '@/services/favourites';
 import { createMockDb } from '../utils/test-helpers';
 
 vi.mock('../../../database/schema', () => ({
@@ -75,11 +80,9 @@ describe('favourites service', () => {
       const selectChain = {
         from: vi.fn().mockReturnThis(),
         where: vi.fn().mockReturnThis(),
-        orderBy: vi.fn().mockResolvedValue([
-          { image_id: 'img1' },
-          { image_id: 'img2' },
-          { image_id: 'img3' },
-        ]),
+        orderBy: vi
+          .fn()
+          .mockResolvedValue([{ image_id: 'img1' }, { image_id: 'img2' }, { image_id: 'img3' }]),
       };
       mockDb.select = vi.fn().mockReturnValue(selectChain);
 

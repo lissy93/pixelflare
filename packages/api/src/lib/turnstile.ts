@@ -30,13 +30,10 @@ export async function verifyTurnstileToken(
       formData.append('remoteip', remoteIp);
     }
 
-    const response = await fetch(
-      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      {
-        method: 'POST',
-        body: formData,
-      }
-    );
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: formData,
+    });
 
     const data = await response.json<TurnstileResponse>();
 

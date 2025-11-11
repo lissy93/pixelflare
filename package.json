@@ -12,6 +12,8 @@
     "build": "pnpm --recursive run build",
     "test": "pnpm --recursive run test",
     "lint": "pnpm --recursive run lint",
+    "format": "pnpm --recursive run format",
+    "format:check": "pnpm --recursive run format:check",
     "type-check": "pnpm --recursive run type-check",
     "deploy:api": "wrangler deploy --config wrangler.toml",
     "deploy:consumer": "wrangler deploy --config wrangler.toml --name pixflare-variant-consumer",

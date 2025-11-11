@@ -8,14 +8,14 @@ export const load: PageLoad = async ({ fetch }) => {
       listImages({ limit: 12 }, fetch),
       listTags(fetch),
       listAlbums(fetch),
-      listFavourites(fetch)
+      listFavourites(fetch),
     ]);
 
     return {
       images: imagesRes.data,
       tags: tagsRes.data,
       albums: albumsRes.data,
-      favourites: favouritesRes.data
+      favourites: favouritesRes.data,
     };
   } catch (error) {
     handleError(error, { operation: 'Load dashboard data', component: 'HomePage' });
@@ -23,7 +23,7 @@ export const load: PageLoad = async ({ fetch }) => {
       images: [],
       tags: [],
       albums: [],
-      favourites: []
+      favourites: [],
     };
   }
 };

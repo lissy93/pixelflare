@@ -12,7 +12,15 @@ import { Hono } from 'hono';
 import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
-import { VARIANT_PRESETS, CACHE_CONTROL_IMMUTABLE, CACHE_CONTROL_VARIANT_PENDING, DEFAULT_VARIANT, type VariantPreset, RATE_LIMIT_CDN_MAX, RATE_LIMIT_WINDOW_MS } from '@pixflare/config';
+import {
+  VARIANT_PRESETS,
+  CACHE_CONTROL_IMMUTABLE,
+  CACHE_CONTROL_VARIANT_PENDING,
+  DEFAULT_VARIANT,
+  type VariantPreset,
+  RATE_LIMIT_CDN_MAX,
+  RATE_LIMIT_WINDOW_MS,
+} from '@pixflare/config';
 import { getDb } from '@/lib/db';
 import { images } from '../../../database/schema';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
@@ -45,11 +53,7 @@ cdnRouter.get('/*', async (c) => {
     const db = getDb(c.env.DB);
     const imageId = pathname.substring(1); // Remove leading slash
 
-    const result = await db
-      .select()
-      .from(images)
-      .where(eq(images.id, imageId))
-      .limit(1);
+    const result = await db.select().from(images).where(eq(images.id, imageId)).limit(1);
 
     if (result.length === 0) {
       return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
@@ -72,28 +76,25 @@ cdnRouter.get('/*', async (c) => {
 
     // Validate variant
     if (!VARIANT_PRESETS.includes(requestedVariant)) {
-      return c.json({
-        code: 'INVALID_VARIANT',
-        message: 'Invalid variant specified',
-        details: { allowed_variants: VARIANT_PRESETS },
-      }, 400);
+      return c.json(
+        {
+          code: 'INVALID_VARIANT',
+          message: 'Invalid variant specified',
+          details: { allowed_variants: VARIANT_PRESETS },
+        },
+        400
+      );
     }
 
     try {
-      return await serveImage(
-        c,
-        parsed.owner,
-        parsed.album,
-        parsed.filename,
-        requestedVariant
-      );
+      return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
     } catch (error) {
       const logger = getLogger(c);
       logger.error('Failed to serve image', error, {
         owner: parsed.owner,
         album: parsed.album,
         filename: parsed.filename,
-        variant: requestedVariant
+        variant: requestedVariant,
       });
       return c.json({ code: 'INTERNAL_ERROR', message: 'Failed to serve image' }, 500);
     }
@@ -120,12 +121,14 @@ async function serveImage(
   const result = await db
     .select()
     .from(images)
-    .where(and(
-      eq(images.owner, owner),
-      eq(images.album_slug, album),
-      eq(images.filename, filename),
-      isNull(images.deleted_at)
-    ))
+    .where(
+      and(
+        eq(images.owner, owner),
+        eq(images.album_slug, album),
+        eq(images.filename, filename),
+        isNull(images.deleted_at)
+      )
+    )
     .limit(1);
 
   if (result.length === 0) {
@@ -147,7 +150,7 @@ async function serveImage(
 
   // Try to serve variant first
   const variantKey = getVariantKey(owner, album, filename, variant);
-  let variantObject = await getObject(bucket, variantKey);
+  const variantObject = await getObject(bucket, variantKey);
 
   // If variant doesn't exist, generate it
   if (!variantObject) {
@@ -161,10 +164,13 @@ async function serveImage(
     );
 
     if (!rateLimit.allowed) {
-      return c.json({
-        code: 'RATE_LIMITED',
-        message: 'Too many variant generation requests',
-      }, 429);
+      return c.json(
+        {
+          code: 'RATE_LIMITED',
+          message: 'Too many variant generation requests',
+        },
+        429
+      );
     }
 
     // Get original image
@@ -183,7 +189,7 @@ async function serveImage(
         headers: {
           'Content-Type': contentType,
           'Cache-Control': CACHE_CONTROL_IMMUTABLE,
-          'ETag': originalObject.etag || '',
+          ETag: originalObject.etag || '',
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type',
@@ -192,14 +198,7 @@ async function serveImage(
     }
 
     // Enqueue variant generation for future requests
-    await enqueueVariantGeneration(
-      c.env.VARIANT_QUEUE,
-      image.id,
-      owner,
-      album,
-      filename,
-      variant
-    );
+    await enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant);
 
     // For now, serve the original (variant will be available on next request)
     // In production, you might want to generate inline for small images
@@ -207,7 +206,7 @@ async function serveImage(
       headers: {
         'Content-Type': contentType,
         'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
-        'ETag': originalObject.etag || '',
+        ETag: originalObject.etag || '',
         'X-Variant-Status': 'generating',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
@@ -230,7 +229,7 @@ async function serveImage(
     headers: {
       'Content-Type': contentType,
       'Cache-Control': CACHE_CONTROL_IMMUTABLE,
-      'ETag': variantObject.etag || '',
+      ETag: variantObject.etag || '',
       'Content-Disposition': 'inline',
       'X-Image-ID': image.id,
       'Access-Control-Allow-Origin': '*',

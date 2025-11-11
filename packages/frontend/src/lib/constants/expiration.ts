@@ -53,4 +53,5 @@ export const EXPIRATION_OPTIONS: readonly Expiration[] = [
 ] as const;
 
 /** Message for locked expiration */
-export const LOCKED_EXPIRATION_MESSAGE = 'Expiration time is currently set to Forever for all uploads on this instance.';
+export const LOCKED_EXPIRATION_MESSAGE =
+  'Expiration time is currently set to Forever for all uploads on this instance.';

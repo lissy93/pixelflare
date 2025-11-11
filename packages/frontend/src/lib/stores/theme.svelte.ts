@@ -53,7 +53,7 @@ function createThemeStore() {
       if (browser) {
         localStorage.setItem('theme', newTheme);
       }
-    }
+    },
   };
 }
 

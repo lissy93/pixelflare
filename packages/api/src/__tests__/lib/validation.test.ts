@@ -256,7 +256,9 @@ describe('validateBody', () => {
       },
     };
 
-    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(ValidationError);
+    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(
+      ValidationError
+    );
   });
 
   it('should throw ValidationError for invalid JSON', async () => {
@@ -266,7 +268,11 @@ describe('validateBody', () => {
       },
     };
 
-    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(ValidationError);
-    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow('Invalid JSON body');
+    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(
+      ValidationError
+    );
+    await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(
+      'Invalid JSON body'
+    );
   });
 });

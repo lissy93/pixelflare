@@ -14,6 +14,7 @@
     oninput?: (e: Event) => void;
   }
 
+  /* eslint-disable prefer-const */
   let {
     label,
     id,
@@ -26,8 +27,9 @@
     hint,
     accept,
     onchange,
-    oninput
+    oninput,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 </script>
 
 <div class="form-control w-full">

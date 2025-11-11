@@ -29,7 +29,7 @@ export async function apiRequest<T>(
     credentials: 'include', // Include cookies for auth
     timeout,
     errorContext: errorContext || `${fetchOptions.method || 'GET'} ${endpoint}`,
-    fetch: customFetch
+    fetch: customFetch,
   });
 
   return response.data;

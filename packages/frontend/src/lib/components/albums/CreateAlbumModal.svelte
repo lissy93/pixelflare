@@ -7,10 +7,8 @@
     onSave: (albumName: string, title: string, description: string) => Promise<void>;
   }
 
-  let {
-    isOpen = $bindable(),
-    onSave
-  }: Props = $props();
+  // eslint-disable-next-line prefer-const
+  let { isOpen = $bindable(), onSave }: Props = $props();
 
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
@@ -193,13 +191,7 @@
 
         <!-- Actions -->
         <div class="card-actions justify-end mt-6">
-          <button
-            class="btn btn-ghost"
-            onclick={handleCancel}
-            disabled={saving}
-          >
-            Cancel
-          </button>
+          <button class="btn btn-ghost" onclick={handleCancel} disabled={saving}> Cancel </button>
           <button
             class="btn btn-primary"
             onclick={handleSave}

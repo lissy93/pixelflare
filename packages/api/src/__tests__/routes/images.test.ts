@@ -8,7 +8,12 @@ import { imagesRouter } from '@/routes/api/images';
 import type { Env } from '@pixflare/shared/types';
 import type { AuthContext } from '@/middleware/auth';
 import type { Logger } from '@/lib/logger';
-import { createMockEnv, createMockAuth, createMockImage, createMockLogger } from '../utils/test-helpers';
+import {
+  createMockEnv,
+  createMockAuth,
+  createMockImage,
+  createMockLogger,
+} from '../utils/test-helpers';
 import { errorHandler } from '@/middleware/error-handler';
 
 vi.mock('@/lib/db', () => ({
@@ -89,7 +94,7 @@ describe('imagesRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json() as any;
+      const data = (await res.json()) as any;
       expect(data.data).toHaveLength(2);
     });
   });
@@ -102,7 +107,7 @@ describe('imagesRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json() as any;
+      const data = (await res.json()) as any;
       expect(data.id).toBeDefined();
     });
 
@@ -130,5 +135,4 @@ describe('imagesRouter', () => {
       expect(res.status).toBe(200);
     });
   });
-
 });

@@ -75,11 +75,17 @@ export function validateSlug(slug: string, maxLength = 50): string {
 
   // Slugs must be lowercase alphanumeric with hyphens/underscores only
   if (!SLUG_PATTERN.test(slug)) {
-    throw new ValidationError('Invalid slug: must be lowercase alphanumeric with hyphens or underscores');
+    throw new ValidationError(
+      'Invalid slug: must be lowercase alphanumeric with hyphens or underscores'
+    );
   }
 
   // Prevent SQL injection patterns (belt and suspenders - Drizzle protects us)
-  if (slug.includes('--') || slug.includes(';') || /union|select|insert|update|delete|drop|create|alter/i.test(slug)) {
+  if (
+    slug.includes('--') ||
+    slug.includes(';') ||
+    /union|select|insert|update|delete|drop|create|alter/i.test(slug)
+  ) {
     throw new ValidationError('Invalid slug: contains disallowed patterns');
   }
 
@@ -135,11 +141,15 @@ export function validateFileSize(size: number): void {
  */
 export function validateImageDimensions(width: number, height: number): void {
   if (width < MIN_IMAGE_DIMENSION || height < MIN_IMAGE_DIMENSION) {
-    throw new ValidationError(`Image dimensions too small (min ${MIN_IMAGE_DIMENSION}x${MIN_IMAGE_DIMENSION}px)`);
+    throw new ValidationError(
+      `Image dimensions too small (min ${MIN_IMAGE_DIMENSION}x${MIN_IMAGE_DIMENSION}px)`
+    );
   }
 
   if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
-    throw new ValidationError(`Image dimensions too large (max ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION}px)`);
+    throw new ValidationError(
+      `Image dimensions too large (max ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION}px)`
+    );
   }
 }
 
@@ -153,10 +163,10 @@ export function verifyImageMagicBytes(buffer: ArrayBuffer, declaredType: string)
   // Check magic bytes based on content type
   switch (declaredType) {
     case 'image/jpeg':
-      return bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 
     case 'image/png':
-      return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+      return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
 
     case 'image/gif':
       return bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46;
@@ -165,10 +175,11 @@ export function verifyImageMagicBytes(buffer: ArrayBuffer, declaredType: string)
       // WebP starts with RIFF
       return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
 
-    case 'image/svg+xml':
+    case 'image/svg+xml': {
       // SVG is XML, check for < character
       const text = new TextDecoder().decode(bytes.slice(0, 100));
       return text.trim().startsWith('<') && text.toLowerCase().includes('svg');
+    }
 
     // For other types, we'll trust the Content-Type (browser validation)
     default:

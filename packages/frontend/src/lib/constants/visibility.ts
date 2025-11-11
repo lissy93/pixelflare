@@ -30,4 +30,5 @@ export const VISIBILITY_OPTIONS: readonly Visibility[] = [
 ] as const;
 
 /** Message for locked visibility */
-export const LOCKED_VISIBILITY_MESSAGE = 'Visibility is currently set to Public for all uploads on this instance.';
+export const LOCKED_VISIBILITY_MESSAGE =
+  'Visibility is currently set to Public for all uploads on this instance.';

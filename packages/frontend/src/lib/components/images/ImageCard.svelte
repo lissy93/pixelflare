@@ -4,7 +4,22 @@
   import { formatExpiresIn } from '$lib/utils/expirationFormat';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check, Album } from 'lucide-svelte';
+  import {
+    Eye,
+    ExternalLink,
+    Link,
+    Pencil,
+    Trash2,
+    Star,
+    Trash,
+    Clock,
+    Loader,
+    CircleAlert,
+    Scale,
+    Undo2,
+    Check,
+    Album,
+  } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
@@ -12,10 +27,16 @@
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
-  import { deleteImage, restoreImage, updateImage, addFavourite, removeFavourite } from '$lib/api/client';
+  import {
+    deleteImage,
+    restoreImage,
+    updateImage,
+    addFavourite,
+    removeFavourite,
+  } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import { fade, fly, scale } from 'svelte/transition';
+  import { fade, fly } from 'svelte/transition';
 
   onMount(() => tagsStore.fetch());
 
@@ -29,14 +50,14 @@
     onHover?: (shiftKey: boolean) => void;
   }
 
-  let {
+  const {
     image,
     tagsMap = new Map(),
     isSelected = false,
     isRangePreview = false,
     showAlbumBadge = false,
     onToggleSelection,
-    onHover
+    onHover,
   }: Props = $props();
 
   let showContextMenu = $state(false);
@@ -79,7 +100,7 @@
     try {
       await navigator.clipboard.writeText(image.urls.default);
       toast.success('Link copied to clipboard');
-    } catch (err) {
+    } catch {
       toast.error('Failed to copy link');
     }
   }
@@ -96,7 +117,7 @@
     try {
       await updateImage(image.id, {
         tags: data.tags,
-        alt: data.alt
+        alt: data.alt,
       });
 
       toast.success('Image updated successfully');
@@ -106,7 +127,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Update image',
-        component: 'ImageCard'
+        component: 'ImageCard',
       });
       toast.fromError(err);
       throw err; // Re-throw so modal knows save failed
@@ -132,7 +153,7 @@
       isPendingDelete = false;
       handleError(err, {
         operation: 'Delete image',
-        component: 'ImageCard'
+        component: 'ImageCard',
       });
       toast.fromError(err);
     }
@@ -161,7 +182,7 @@
       }
       handleError(err, {
         operation: 'Restore image',
-        component: 'ImageCard'
+        component: 'ImageCard',
       });
       toast.fromError(err);
     }
@@ -195,7 +216,7 @@
       isFavourited = previousState;
       handleError(err, {
         operation: 'Toggle favourite',
-        component: 'ImageCard'
+        component: 'ImageCard',
       });
       toast.fromError(err);
     } finally {
@@ -209,52 +230,52 @@
           {
             label: 'Restore',
             icon: Undo2,
-            action: handleRestoreClick
+            action: handleRestoreClick,
           },
           {
             label: 'View',
             icon: Eye,
-            action: handleView
+            action: handleView,
           },
           {
             label: 'Open in new tab',
             icon: ExternalLink,
-            action: handleOpenInNewTab
+            action: handleOpenInNewTab,
           },
           {
             label: 'Copy direct link',
             icon: Link,
-            action: handleCopyDirectLink
-          }
+            action: handleCopyDirectLink,
+          },
         ]
       : [
           {
             label: 'View',
             icon: Eye,
-            action: handleView
+            action: handleView,
           },
           {
             label: 'Open in new tab',
             icon: ExternalLink,
-            action: handleOpenInNewTab
+            action: handleOpenInNewTab,
           },
           {
             label: 'Copy direct link',
             icon: Link,
-            action: handleCopyDirectLink
+            action: handleCopyDirectLink,
           },
           {
             label: 'Edit',
             icon: Pencil,
             action: handleEditClick,
-            separator: true
+            separator: true,
           },
           {
             label: 'Delete',
             icon: Trash2,
             action: handleDeleteClick,
-            danger: true
-          }
+            danger: true,
+          },
         ]
   );
 
@@ -284,16 +305,19 @@
   tabindex="0"
   class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
          focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100
-         {isSelected ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100' : isRangePreview ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100' : ''}"
+         {isSelected
+    ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100'
+    : isRangePreview
+      ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100'
+      : ''}"
   onclick={handleView}
   oncontextmenu={handleContextMenu}
-  onmouseenter={() => isHovered = true}
-  onmouseleave={() => isHovered = false}
+  onmouseenter={() => (isHovered = true)}
+  onmouseleave={() => (isHovered = false)}
   onmousemove={handleMouseMove}
   onkeydown={handleKeyDown}
   aria-label="{image.filename} - {image.alt || 'No description'}"
 >
-
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
@@ -302,7 +326,7 @@
         alt={image.alt || image.filename}
         class="w-full h-full object-cover"
         loading="lazy"
-        onerror={() => imageLoadError = true}
+        onerror={() => (imageLoadError = true)}
       />
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
@@ -318,7 +342,9 @@
         out:fade={{ duration: 150 }}
       >
         <button
-          class="w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all {isSelected ? 'bg-primary border-primary' : 'bg-base-100/80 border-base-content/30 hover:border-primary'}"
+          class="w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all {isSelected
+            ? 'bg-primary border-primary'
+            : 'bg-base-100/80 border-base-content/30 hover:border-primary'}"
           onclick={handleSelectionToggle}
           aria-label={isSelected ? 'Deselect image' : 'Select image'}
         >
@@ -332,7 +358,9 @@
     <!-- Favourite Star Button -->
     {#if isHovered || isFavourited}
       <button
-        class="absolute top-2 right-2 btn btn-circle btn-sm {isFavourited ? 'btn-warning' : 'btn-ghost bg-base-100/80'} transition-all"
+        class="absolute top-2 right-2 btn btn-circle btn-sm {isFavourited
+          ? 'btn-warning'
+          : 'btn-ghost bg-base-100/80'} transition-all"
         in:fly={{ x: 6, y: -6, duration: 200, opacity: 0 }}
         out:fade={{ duration: 150 }}
         onclick={toggleFavourite}
@@ -342,9 +370,7 @@
         {#if favouriteLoading}
           <span class="loading loading-spinner loading-xs"></span>
         {:else}
-          <Star
-            class="w-4 h-4 {isFavourited ? 'fill-current' : ''}"
-          />
+          <Star class="w-4 h-4 {isFavourited ? 'fill-current' : ''}" />
         {/if}
       </button>
     {/if}
@@ -408,7 +434,7 @@
         {/if}
 
         {#if image.license && image.license !== 'none'}
-          {@const licenseInfo = LICENSES.find(l => l.key === image.license)}
+          {@const licenseInfo = LICENSES.find((l) => l.key === image.license)}
           <span class="badge badge-ghost badge-sm gap-1" title={licenseInfo?.name || image.license}>
             <Scale class="w-3 h-3" />
             {licenseInfo?.key.toUpperCase() || image.license}
@@ -446,7 +472,7 @@
 <!-- Edit Image Modal -->
 <EditImageModal
   bind:isOpen={showEditModal}
-  image={image}
+  {image}
   onSave={handleEditSave}
   onCancel={handleEditCancel}
   suggestedTags={tagsStore.tagStrings}

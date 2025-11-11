@@ -9,7 +9,7 @@
     image: ImageResource;
   }
 
-  let { image }: Props = $props();
+  const { image }: Props = $props();
 
   let selectedSize = $state<string | null>(null);
   let embedFormat = $state('url');
@@ -33,12 +33,7 @@
     <h2 class="card-title mb-4">Embed Codes</h2>
 
     <!-- Size Selector -->
-    <Select
-      bind:value={selectedSize}
-      options={SIZE_OPTIONS}
-      label="Image Size"
-      id="size-select"
-    />
+    <Select bind:value={selectedSize} options={SIZE_OPTIONS} label="Image Size" id="size-select" />
 
     <!-- Embed Format Selector -->
     <Select
@@ -52,7 +47,7 @@
     <div class="mt-6">
       <CopyInput
         value={embedCode}
-        label={EMBED_FORMATS.find(f => f.value === embedFormat)?.label || 'Embed Code'}
+        label={EMBED_FORMATS.find((f) => f.value === embedFormat)?.label || 'Embed Code'}
       />
     </div>
   </div>

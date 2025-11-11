@@ -70,7 +70,9 @@ describe('rate limit', () => {
     it('should handle KV get errors gracefully', async () => {
       mockKV.get.mockRejectedValue(new Error('KV error'));
 
-      await expect(checkUploadRateLimit(mockKV, 'user@example.com', 10, 60000)).rejects.toThrow('KV error');
+      await expect(checkUploadRateLimit(mockKV, 'user@example.com', 10, 60000)).rejects.toThrow(
+        'KV error'
+      );
     });
 
     it('should handle missing data as new request', async () => {

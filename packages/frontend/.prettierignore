@@ -1,0 +1,21 @@
+# Build outputs
+.svelte-kit/
+build/
+dist/
+.output/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+
+# Generated files
+vite.config.ts.timestamp-*
+package-lock.json
+pnpm-lock.yaml
+
+# IDE
+.vscode/
+.idea/

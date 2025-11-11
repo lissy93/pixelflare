@@ -18,13 +18,12 @@
 
   onMount(async () => {
     await tick();
-    console.log('Loading image with ID:', imageId);
     try {
       image = await getImage(imageId);
     } catch (err) {
       handleError(err, {
         operation: 'Load image details',
-        component: 'ImageDetailPage'
+        component: 'ImageDetailPage',
       });
       toast.fromError(err);
     } finally {
@@ -37,7 +36,7 @@
     if (success) {
       copied = true;
       toast.success('Copied to clipboard');
-      setTimeout(() => copied = false, 2000);
+      setTimeout(() => (copied = false), 2000);
     } else {
       toast.error('Failed to copy to clipboard');
     }
@@ -53,7 +52,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Delete image',
-        component: 'ImageDetailPage'
+        component: 'ImageDetailPage',
       });
       toast.fromError(err);
     }
@@ -64,7 +63,10 @@
     return [
       { label: 'Direct URL', value: image.urls.default },
       { label: 'Markdown', value: `![${image.alt || image.filename}](${image.urls.default})` },
-      { label: 'HTML', value: `<img src="${image.urls.default}" alt="${image.alt || image.filename}" />` }
+      {
+        label: 'HTML',
+        value: `<img src="${image.urls.default}" alt="${image.alt || image.filename}" />`,
+      },
     ];
   });
 </script>
@@ -72,8 +74,6 @@
 <svelte:head>
   <title>{image?.filename || 'Image'} - PixelFlare CDN</title>
 </svelte:head>
-
-
 
 {#if loading}
   <LoadingSpinner />
@@ -154,7 +154,7 @@
                   role="tab"
                   class="tab"
                   class:tab-active={activeTab === i}
-                  onclick={() => activeTab = i}
+                  onclick={() => (activeTab = i)}
                 >
                   {embed.label}
                 </button>

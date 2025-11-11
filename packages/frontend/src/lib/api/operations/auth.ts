@@ -11,7 +11,7 @@ export async function checkAuth(fetch?: typeof globalThis.fetch): Promise<boolea
     await safeFetch('/app/_auth-check', {
       credentials: 'include',
       errorContext: 'Auth check',
-      fetch
+      fetch,
     });
     return true;
   } catch {

@@ -1,13 +1,10 @@
 <script lang="ts">
   import { dismiss, toasts } from './toast.svelte';
-  import type { MergedToastOptions } from './types';
 
-  let { zIndex = 50 }: { zIndex?: number } = $props();
+  const { zIndex = 50 }: { zIndex?: number } = $props();
 
   // Reactive derived values
-  const toastPositions = $derived(
-    new Set(toasts.map((toast) => toast.options.position))
-  );
+  const toastPositions = $derived(new Set(toasts.map((toast) => toast.options.position)));
 
   const positionGroups = $derived(
     Array.from(toastPositions).map((position) => {
@@ -15,7 +12,7 @@
       return {
         vertical,
         horizontal,
-        toasts: toasts.filter((t) => t.options.position === position)
+        toasts: toasts.filter((t) => t.options.position === position),
       };
     })
   );
@@ -65,7 +62,7 @@
             <span class="text-sm">{toast.message}</span>
           {:else}
             {@const MessageComponent = toast.message}
-            <MessageComponent {toast} {...(toast.options.props || {})} />
+            <MessageComponent {toast} {...toast.options.props || {}} />
           {/if}
         </div>
 

@@ -2,7 +2,17 @@
   import { slide } from 'svelte/transition';
   import type { FileMetadata } from '$lib/stores/upload.svelte';
   import ImageMetadataFields from './ImageMetadataFields.svelte';
-  import { Check, X, LoaderCircle, Upload, Pencil, Trash2, ChevronDown, ChevronUp, CircleX } from 'lucide-svelte';
+  import {
+    Check,
+    X,
+    LoaderCircle,
+    Upload,
+    Pencil,
+    Trash2,
+    ChevronDown,
+    ChevronUp,
+    CircleX,
+  } from 'lucide-svelte';
 
   interface Props {
     file: FileMetadata;
@@ -16,17 +26,19 @@
     suggestedTags?: string[];
   }
 
+  /* eslint-disable prefer-const */
   let {
     file,
     uploading,
     onEdit,
     onRemove,
     horizontal = false,
-    bulkTags,
+    bulkTags: _bulkTags,
     albums = $bindable([]),
     selectedAlbum = $bindable('images'),
-    suggestedTags = []
+    suggestedTags = [],
   }: Props = $props();
+  /* eslint-enable prefer-const */
   let showMore = $state(false);
 </script>
 
@@ -41,7 +53,11 @@
           class="w-full object-cover rounded-lg {horizontal ? 'md:h-80' : 'h-40'}"
         />
       {:else}
-        <div class="w-full bg-base-300 rounded-lg flex items-center justify-center {horizontal ? 'md:h-80' : 'h-40'}">
+        <div
+          class="w-full bg-base-300 rounded-lg flex items-center justify-center {horizontal
+            ? 'md:h-80'
+            : 'h-40'}"
+        >
           <Upload class="w-12 h-12 opacity-30" />
         </div>
       {/if}
@@ -100,10 +116,7 @@
 
     <!-- Progress Bar -->
     {#if file.uploading}
-      <progress
-        class="progress progress-primary w-full mt-4"
-        value={file.progress}
-        max="100"
+      <progress class="progress progress-primary w-full mt-4" value={file.progress} max="100"
       ></progress>
     {/if}
 
@@ -130,17 +143,20 @@
             <input
               id={`filename-${file.id}`}
               type="text"
-              class="input {horizontal ? 'input-md' : 'input-sm' } input-bordered flex-1"
+              class="input {horizontal ? 'input-md' : 'input-sm'} input-bordered flex-1"
               bind:value={file.filename}
               disabled={uploading}
               required
             />
             {#if !horizontal}
-              <div class="tooltip tooltip-left" data-tip={showMore ? 'Hide Details' : 'Show Details'}>
+              <div
+                class="tooltip tooltip-left"
+                data-tip={showMore ? 'Hide Details' : 'Show Details'}
+              >
                 <button
                   type="button"
                   class="btn btn-sm btn-square"
-                  onclick={() => showMore = !showMore}
+                  onclick={() => (showMore = !showMore)}
                   disabled={uploading}
                   aria-label={showMore ? 'Hide Details' : 'Show Details'}
                 >

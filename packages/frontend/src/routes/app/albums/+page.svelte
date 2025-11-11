@@ -10,7 +10,7 @@
   import type { AlbumResource } from '$shared/types';
 
   // Get data from load function
-  let { data } = $props();
+  const { data } = $props();
 
   let albums = $state<AlbumResource[]>(data.albums);
   let showModal = $state(false);
@@ -25,7 +25,7 @@
       const createdAlbum = await createAlbum({
         album: albumName,
         title: title,
-        description: description || undefined
+        description: description || undefined,
       });
 
       // Add the new album to the list immediately
@@ -38,7 +38,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Create album',
-        component: 'AlbumsPage'
+        component: 'AlbumsPage',
       });
       throw err; // Re-throw so modal knows save failed
     }
@@ -46,14 +46,14 @@
 
   async function handleAlbumUpdate(updatedAlbum: AlbumResource) {
     // Update local state immediately for instant UI feedback
-    albums = albums.map(a => a.album === updatedAlbum.album ? updatedAlbum : a);
+    albums = albums.map((a) => (a.album === updatedAlbum.album ? updatedAlbum : a));
     // Also invalidate to ensure server consistency
     await invalidate('/app/albums');
   }
 
   async function handleAlbumDelete(albumSlug: string) {
     // Remove from local state immediately for instant UI feedback
-    albums = albums.filter(a => a.album !== albumSlug);
+    albums = albums.filter((a) => a.album !== albumSlug);
     // Also invalidate to ensure server consistency
     await invalidate('/app/albums');
   }
@@ -66,7 +66,7 @@
 <div class="space-y-6">
   <div class="flex items-center justify-between">
     <h1 class="text-3xl font-bold">Albums</h1>
-    <button class="btn btn-primary" onclick={() => showModal = true}>
+    <button class="btn btn-primary" onclick={() => (showModal = true)}>
       <Plus class="w-4 h-4" />
       New Album
     </button>
@@ -90,7 +90,4 @@
 </div>
 
 <!-- Create Album Modal -->
-<CreateAlbumModal
-  bind:isOpen={showModal}
-  onSave={handleSaveAlbum}
-/>
+<CreateAlbumModal bind:isOpen={showModal} onSave={handleSaveAlbum} />

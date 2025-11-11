@@ -15,7 +15,7 @@
     ScanLine,
     Contrast,
     Scan,
-    Layers
+    Layers,
   } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { Tool } from './imageEditorTypes';
@@ -30,21 +30,29 @@
     onQuickFilter: (type: string) => void;
   }
 
-  let { activeTool, onRotate, onFlip, onResizePercent, onResizeSquare, onSetCropAspect, onQuickFilter }: Props = $props();
+  const {
+    activeTool,
+    onRotate,
+    onFlip,
+    onResizePercent,
+    onResizeSquare,
+    onSetCropAspect,
+    onQuickFilter,
+  }: Props = $props();
 
   const rotateButtons = [
     { degrees: -90, icon: RotateCcwSquare, label: 'Rotate 90° CCW' },
-    { degrees: 90, icon: RotateCwSquare, label: 'Rotate 90° CW' }
+    { degrees: 90, icon: RotateCwSquare, label: 'Rotate 90° CW' },
   ];
 
   const flipButtons = [
     { axis: 'horizontal' as const, icon: FlipHorizontal2, label: 'Flip Horizontal' },
-    { axis: 'vertical' as const, icon: FlipVertical2, label: 'Flip Vertical' }
+    { axis: 'vertical' as const, icon: FlipVertical2, label: 'Flip Vertical' },
   ];
 
   const resizePercentButtons = [
     { percent: 110, icon: Expand, label: 'Expand +10%' },
-    { percent: 90, icon: Shrink, label: 'Shrink -10%' }
+    { percent: 90, icon: Shrink, label: 'Shrink -10%' },
   ];
 
   const resizeSquareSizes = [32, 64, 180, 512, 1024];
@@ -53,23 +61,26 @@
     { ratio: null, icon: Crop, label: 'Free Crop' },
     { ratio: 1, icon: Square, label: 'Square (1:1)' },
     { ratio: 16 / 9, icon: RectangleHorizontal, label: '16:9' },
-    { ratio: 4 / 3, icon: RectangleVertical, label: '4:3' }
+    { ratio: 4 / 3, icon: RectangleVertical, label: '4:3' },
   ];
 
   const filterButtons = [
     { type: 'grayscale', icon: ImageIcon, label: 'Grayscale' },
     { type: 'invert', icon: ScanLine, label: 'Invert Colors' },
-    { type: 'contrast', icon: Contrast, label: 'Auto Contrast' }
+    { type: 'contrast', icon: Contrast, label: 'Auto Contrast' },
   ];
 
   const advancedFilters = [
     { type: 'edges', icon: Scan, label: 'Edge Detect' },
-    { type: 'threshold', icon: Layers, label: 'Threshold (B&W)' }
+    { type: 'threshold', icon: Layers, label: 'Threshold (B&W)' },
   ];
 </script>
 
 {#if activeTool === 'rotate'}
-  <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
+  <div
+    class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2"
+    transition:slide={{ axis: 'x', duration: 200 }}
+  >
     {#each rotateButtons as button}
       {@const Icon = button.icon}
       <button
@@ -96,9 +107,11 @@
       </button>
     {/each}
   </div>
-
 {:else if activeTool === 'resize'}
-  <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
+  <div
+    class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2"
+    transition:slide={{ axis: 'x', duration: 200 }}
+  >
     {#each resizePercentButtons as button}
       {@const Icon = button.icon}
       <button
@@ -124,9 +137,11 @@
       </button>
     {/each}
   </div>
-
 {:else if activeTool === 'crop'}
-  <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
+  <div
+    class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2"
+    transition:slide={{ axis: 'x', duration: 200 }}
+  >
     {#each cropAspects as aspect}
       {@const Icon = aspect.icon}
       <button
@@ -139,9 +154,11 @@
       </button>
     {/each}
   </div>
-
 {:else if activeTool === 'filters'}
-  <div class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2" transition:slide={{ axis: 'x', duration: 200 }}>
+  <div
+    class="w-16 bg-base-200 border-r border-base-300 flex flex-col items-center gap-2 p-2"
+    transition:slide={{ axis: 'x', duration: 200 }}
+  >
     {#each filterButtons as button}
       {@const Icon = button.icon}
       <button

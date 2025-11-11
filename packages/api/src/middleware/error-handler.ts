@@ -13,7 +13,10 @@ import { toApiError } from '@/lib/errors';
  * Global error handler middleware
  * Catches all errors thrown in routes and formats them consistently
  */
-export async function errorHandler(err: Error, c: Context<{ Bindings: Env; Variables: { logger: Logger } }>) {
+export async function errorHandler(
+  err: Error,
+  c: Context<{ Bindings: Env; Variables: { logger: Logger } }>
+) {
   const logger = c.get('logger');
   const apiError = toApiError(err);
 
@@ -45,9 +48,7 @@ export async function errorHandler(err: Error, c: Context<{ Bindings: Env; Varia
  * Helper to wrap async route handlers with error catching
  * This ensures all errors are caught and passed to the error handler
  */
-export function asyncHandler<T extends Context>(
-  fn: (c: T) => Promise<Response | void>
-) {
+export function asyncHandler<T extends Context>(fn: (c: T) => Promise<Response | void>) {
   return async (c: T) => {
     try {
       return await fn(c);

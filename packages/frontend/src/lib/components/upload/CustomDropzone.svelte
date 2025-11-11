@@ -13,13 +13,22 @@
     hideButtons?: boolean;
   }
 
-  let { uppy, onImportFromURL, onActualImportFromURL, onActualBulkImport, miniView, lessPadding = false, hideButtons = false }: Props = $props();
+  const {
+    uppy,
+    onImportFromURL,
+    onActualImportFromURL,
+    onActualBulkImport,
+    miniView,
+    lessPadding = false,
+    hideButtons = false,
+  }: Props = $props();
 
   let isDragging = $state(false);
   let fileInputRef = $state<HTMLInputElement>();
 
   // Detect if user is on Mac
-  const isMac = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+  const isMac =
+    typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
   function handleDragOver(e: DragEvent) {
     e.preventDefault();
@@ -40,13 +49,13 @@
     const files = e.dataTransfer?.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       if (file.type.startsWith('image/')) {
         try {
           uppy.addFile({
             name: file.name,
             type: file.type,
-            data: file
+            data: file,
           });
         } catch (err) {
           console.error('Failed to add file:', err);
@@ -62,13 +71,13 @@
     const files = target.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       if (file.type.startsWith('image/')) {
         try {
           uppy.addFile({
             name: file.name,
             type: file.type,
-            data: file
+            data: file,
           });
         } catch (err) {
           console.error('Failed to add file:', err);
@@ -87,8 +96,8 @@
   function parseUrls(text: string): string[] {
     const potentialUrls = text
       .split(/[\n,\s]+/)
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
 
     const validUrls: string[] = [];
 
@@ -122,12 +131,14 @@
             hasImageData = true;
             const blob = await item.getType(type);
             // Use index and timestamp to ensure unique filenames
-            const file = new File([blob], `pasted-${Date.now()}-${i}.${type.split('/')[1]}`, { type });
+            const file = new File([blob], `pasted-${Date.now()}-${i}.${type.split('/')[1]}`, {
+              type,
+            });
 
             uppy.addFile({
               name: file.name,
               type: file.type,
-              data: file
+              data: file,
             });
             imageCount++;
           }
@@ -159,7 +170,7 @@
               return;
             }
           }
-        } catch (textErr) {
+        } catch {
           // Text reading failed, continue to show warning
         }
       }
@@ -170,7 +181,9 @@
       console.error('Failed to paste from clipboard:', err);
       // If permission denied or API not supported, suggest alternatives
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        toast.error('Clipboard access denied. Please grant clipboard permissions or use Ctrl+V instead.');
+        toast.error(
+          'Clipboard access denied. Please grant clipboard permissions or use Ctrl+V instead.'
+        );
       } else {
         toast.warning('Unable to access clipboard. Try using Ctrl+V or drag & drop files instead.');
       }
@@ -200,7 +213,11 @@
   <!-- Skeleton loader while uppy initializes -->
   <div class="space-y-4">
     <div class="card bg-base-200 border-2 border-dashed border-base-content/20 animate-pulse">
-      <div class="card-body items-center text-center p-4 {(miniView || lessPadding) ? 'sm:py-8' : 'sm:py-16'}">
+      <div
+        class="card-body items-center text-center p-4 {miniView || lessPadding
+          ? 'sm:py-8'
+          : 'sm:py-16'}"
+      >
         {#if miniView}
           <div class="w-8 h-8 bg-base-300 rounded mb-2"></div>
           <div class="h-4 bg-base-300 rounded w-32 mb-1"></div>
@@ -227,77 +244,88 @@
   <!-- Actual dropzone -->
   <div class="space-y-4">
     <!-- Dropzone -->
-  <div
-    role="button"
-    tabindex="0"
-    class="card bg-base-200 border-2 border-dashed transition-all duration-200
-           {isDragging ? 'border-primary bg-primary/10 scale-[0.99]' : 'border-base-content/20 hover:border-primary/50'}"
-    ondragover={handleDragOver}
-    ondragleave={handleDragLeave}
-    ondrop={handleDrop}
-    onclick={handleBrowseClick}
-    onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleBrowseClick(); } }}
-  >
-    <div class="card-body items-center text-center p-4 {(miniView || lessPadding) ? 'sm:py-8' : 'sm:py-16'}">
-      {#if miniView}
-        <Plus class="w-8 h-8 opacity-40 mb-2" />
-        <h3 class="text-base font-semibold mb-1">
-          {isDragging ? 'Drop to add more' : 'Add more images'}
-        </h3>
-        <p class="text-xs opacity-70">
-          Drag & drop, click to browse, or press {@render pasteShortcut('xs')} to paste
-        </p>
-      {:else}
-        <Upload class="w-16 h-16 opacity-40 mb-4" />
-        <h3 class="text-xl font-semibold mb-2">
-          {isDragging ? 'Drop images here' : 'Drag and drop images here'}
-        </h3>
-        <p class="text-md opacity-70 mb-4">
-          or click to browse your files, or press {@render pasteShortcut('sm')} to paste images, files or URLs
-        </p>
-        {#if !hideButtons}
-          <p class="text-xs opacity-50">
-            Supports: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max 100MB per file
+    <div
+      role="button"
+      tabindex="0"
+      class="card bg-base-200 border-2 border-dashed transition-all duration-200
+           {isDragging
+        ? 'border-primary bg-primary/10 scale-[0.99]'
+        : 'border-base-content/20 hover:border-primary/50'}"
+      ondragover={handleDragOver}
+      ondragleave={handleDragLeave}
+      ondrop={handleDrop}
+      onclick={handleBrowseClick}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleBrowseClick();
+        }
+      }}
+    >
+      <div
+        class="card-body items-center text-center p-4 {miniView || lessPadding
+          ? 'sm:py-8'
+          : 'sm:py-16'}"
+      >
+        {#if miniView}
+          <Plus class="w-8 h-8 opacity-40 mb-2" />
+          <h3 class="text-base font-semibold mb-1">
+            {isDragging ? 'Drop to add more' : 'Add more images'}
+          </h3>
+          <p class="text-xs opacity-70">
+            Drag & drop, click to browse, or press {@render pasteShortcut('xs')} to paste
           </p>
+        {:else}
+          <Upload class="w-16 h-16 opacity-40 mb-4" />
+          <h3 class="text-xl font-semibold mb-2">
+            {isDragging ? 'Drop images here' : 'Drag and drop images here'}
+          </h3>
+          <p class="text-md opacity-70 mb-4">
+            or click to browse your files, or press {@render pasteShortcut('sm')} to paste images, files
+            or URLs
+          </p>
+          {#if !hideButtons}
+            <p class="text-xs opacity-50">
+              Supports: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max 100MB per file
+            </p>
+          {/if}
         {/if}
-      {/if}
+      </div>
     </div>
-  </div>
 
-  {#if !hideButtons}
-    <!-- Alternative Upload Methods -->
-    <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
-      <!-- Browse Files Button -->
-      <button
-        type="button"
-        onclick={handleBrowseClick}
-        class="btn {miniView ? 'btn-sm rounded-sm' : ''} btn-secondary btn-soft gap-2"
-      >
-        <Upload class="w-4 h-4" />
-        Browse Files
-      </button>
+    {#if !hideButtons}
+      <!-- Alternative Upload Methods -->
+      <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
+        <!-- Browse Files Button -->
+        <button
+          type="button"
+          onclick={handleBrowseClick}
+          class="btn {miniView ? 'btn-sm rounded-sm' : ''} btn-secondary btn-soft gap-2"
+        >
+          <Upload class="w-4 h-4" />
+          Browse Files
+        </button>
 
-      <!-- Import from URL -->
-      <button
-        type="button"
-        onclick={onImportFromURL}
-        class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
-      >
-        <Link class="w-4 h-4" />
-        Import from URL
-      </button>
+        <!-- Import from URL -->
+        <button
+          type="button"
+          onclick={onImportFromURL}
+          class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft gap-2"
+        >
+          <Link class="w-4 h-4" />
+          Import from URL
+        </button>
 
-      <!-- Paste from Clipboard -->
-      <button
-        type="button"
-        onclick={handlePaste}
-        class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft  gap-2"
-      >
-        <Clipboard class="w-4 h-4" />
-        Paste from Clipboard
-      </button>
-    </div>
-  {/if}
-
+        <!-- Paste from Clipboard -->
+        <button
+          type="button"
+          onclick={handlePaste}
+          class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft gap-2"
+        >
+          <Clipboard class="w-4 h-4" />
+          Paste from Clipboard
+        </button>
+      </div>
+    {/if}
   </div>
 {/if}

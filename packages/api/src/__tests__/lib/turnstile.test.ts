@@ -88,7 +88,9 @@ describe('verifyTurnstileToken', () => {
       ok: false,
       status: 500,
       statusText: 'Internal Server Error',
-      json: async () => { throw new Error('Not JSON'); }
+      json: async () => {
+        throw new Error('Not JSON');
+      },
     });
 
     const result = await verifyTurnstileToken('valid-token', 'secret-key', '1.2.3.4');

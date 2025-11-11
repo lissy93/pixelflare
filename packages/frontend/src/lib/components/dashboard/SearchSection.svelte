@@ -6,7 +6,7 @@
     compact?: boolean;
   }
 
-  let { compact = false }: Props = $props();
+  const { compact = false }: Props = $props();
 
   let searchInput = $state('');
 
@@ -42,7 +42,7 @@
       <input
         type="search"
         placeholder="Search images..."
-        class="input  w-full pl-9 focus:outline-none focus:border-primary transition-all duration-200 bg-base-200 outline-none"
+        class="input w-full pl-9 focus:outline-none focus:border-primary transition-all duration-200 bg-base-200 outline-none"
         bind:value={searchInput}
         oninput={handleInput}
         aria-label="Search images"
@@ -69,9 +69,7 @@
             />
           </div>
         </form>
-        <p class="text-sm opacity-70 mt-2">
-          Search across images, tags, and albums
-        </p>
+        <p class="text-sm opacity-70 mt-2">Search across images, tags, and albums</p>
       </div>
     </div>
   </section>

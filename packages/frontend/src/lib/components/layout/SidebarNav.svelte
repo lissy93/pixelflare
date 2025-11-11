@@ -9,9 +9,7 @@
     Tag,
     Key,
     Settings,
-
-    Search
-
+    Search,
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
 
@@ -27,7 +25,7 @@
     bottom?: boolean;
   }
 
-  let { onNavigate, collapsed = false }: Props = $props();
+  const { onNavigate, collapsed = false }: Props = $props();
 
   const isActive = (path: string) => $page.url.pathname === path;
 
@@ -40,11 +38,11 @@
     { href: '/app/tags', label: 'Tags', icon: Tag },
     { href: '/app/search', label: 'Search', icon: Search },
     { href: '/app/keys', label: 'API Keys', icon: Key },
-    { href: '/app/settings', label: 'Settings', icon: Settings, bottom: true }
+    { href: '/app/settings', label: 'Settings', icon: Settings, bottom: true },
   ];
 
-  const topLinks = navLinks.filter(link => !link.bottom);
-  const bottomLinks = navLinks.filter(link => link.bottom);
+  const topLinks = navLinks.filter((link) => !link.bottom);
+  const bottomLinks = navLinks.filter((link) => link.bottom);
 </script>
 
 <ul class="menu {collapsed ? 'p-2 mx-auto' : 'p-4'} min-h-full flex flex-col">

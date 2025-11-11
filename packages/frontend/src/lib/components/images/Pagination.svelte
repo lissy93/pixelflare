@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Loader2, LoaderCircle } from 'lucide-svelte';
+  import { LoaderCircle } from 'lucide-svelte';
 
   interface Props {
     hasMore: boolean;
@@ -10,14 +10,26 @@
     compact?: boolean;
   }
 
-  let { hasMore, loading = false, onLoadMore, totalShown, totalAvailable, compact = false }: Props = $props();
+  const {
+    hasMore,
+    loading = false,
+    onLoadMore,
+    totalShown,
+    totalAvailable,
+    compact = false,
+  }: Props = $props();
 </script>
 
 {#if hasMore}
-  <div class="flex flex-col items-center gap-4 justify-center" class:mt-4={compact} class:mt-8={!compact}>
+  <div
+    class="flex flex-col items-center gap-4 justify-center"
+    class:mt-4={compact}
+    class:mt-8={!compact}
+  >
     {#if totalShown}
       <p class="text-sm opacity-70">
-        Showing {totalShown} {totalAvailable ? 'of ' + totalAvailable : '' } images
+        Showing {totalShown}
+        {totalAvailable ? 'of ' + totalAvailable : ''} images
       </p>
     {/if}
     <button

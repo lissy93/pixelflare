@@ -10,7 +10,7 @@
     onCopy?: () => void;
   }
 
-  let { value, label, copied = false, onCopy }: Props = $props();
+  const { value, label, copied = false, onCopy }: Props = $props();
 
   let localCopied = $state(false);
 
@@ -22,7 +22,7 @@
       if (!onCopy) {
         toast.success('Copied to clipboard');
       }
-      setTimeout(() => localCopied = false, 1000);
+      setTimeout(() => (localCopied = false), 1000);
       onCopy?.();
     } else {
       toast.error('Failed to copy to clipboard');
@@ -37,7 +37,9 @@
     <label class="label py-1">
       <span class="label-text text-sm font-medium">{label}</span>
       {#if isCopied}
-        <span class="label-text-alt text-success text-xs flex items-center gap-1 transition-opacity">
+        <span
+          class="label-text-alt text-success text-xs flex items-center gap-1 transition-opacity"
+        >
           <Check class="w-3 h-3" />
           Copied
         </span>

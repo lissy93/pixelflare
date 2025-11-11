@@ -10,14 +10,29 @@
 
       <nav>
         <h6 class="footer-title">Resources</h6>
-        <a href="https://github.com/yourusername/pixflare" class="link link-hover" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a
+          href="https://github.com/yourusername/pixflare"
+          class="link link-hover"
+          target="_blank"
+          rel="noopener noreferrer">GitHub</a
+        >
         <a href="/docs/api" class="link link-hover">API Docs</a>
       </nav>
 
       <nav>
         <h6 class="footer-title">Community</h6>
-        <a href="https://github.com/yourusername/pixflare/discussions" class="link link-hover" target="_blank" rel="noopener noreferrer">Discussions</a>
-        <a href="https://github.com/yourusername/pixflare/issues" class="link link-hover" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a
+          href="https://github.com/yourusername/pixflare/discussions"
+          class="link link-hover"
+          target="_blank"
+          rel="noopener noreferrer">Discussions</a
+        >
+        <a
+          href="https://github.com/yourusername/pixflare/issues"
+          class="link link-hover"
+          target="_blank"
+          rel="noopener noreferrer">Issues</a
+        >
       </nav>
 
       <nav>
@@ -33,9 +48,7 @@
       <p class="text-sm">
         Copyright © {new Date().getFullYear()} PixelFlare. All rights reserved.
       </p>
-      <p class="text-sm opacity-70">
-        Built with Cloudflare
-      </p>
+      <p class="text-sm opacity-70">Built with Cloudflare</p>
     </div>
   </aside>
 </footer>

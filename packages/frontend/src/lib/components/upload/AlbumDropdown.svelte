@@ -5,7 +5,7 @@
   import { createAlbum, listAlbums } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-    import { tooltip } from '$lib/actions/tooltip';
+  import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
     albums: string[];
@@ -14,12 +14,14 @@
     onAlbumsChange?: (albums: string[]) => void;
   }
 
+  /* eslint-disable prefer-const */
   let {
     albums = $bindable(),
     selectedAlbum = $bindable(),
     disabled = false,
-    onAlbumsChange
+    onAlbumsChange,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let showCreateModal = $state(false);
 
@@ -32,14 +34,14 @@
       await createAlbum({
         album: albumName,
         title: title,
-        description: description || undefined
+        description: description || undefined,
       });
 
       toast.success(`Album "${title}" created successfully`);
 
       // Reload albums list
       const response = await listAlbums();
-      const newAlbums = response.data.map(a => a.album);
+      const newAlbums = response.data.map((a) => a.album);
       albums = newAlbums;
 
       // Select the newly created album
@@ -52,7 +54,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Create album',
-        component: 'AlbumDropdown'
+        component: 'AlbumDropdown',
       });
       throw err; // Re-throw so modal knows save failed
     }
@@ -61,15 +63,9 @@
 
 <div class="flex gap-2 items-end">
   <div class="flex-1">
-    <Select
-      id="album"
-      label="Album"
-      bind:value={selectedAlbum}
-      required
-      disabled={disabled}
-    >
+    <Select id="album" label="Album" bind:value={selectedAlbum} required {disabled}>
       <option value="images">images (default)</option>
-      {#each albums.filter(a => a !== 'images') as album (album)}
+      {#each albums.filter((a) => a !== 'images') as album (album)}
         <option value={album}>{album}</option>
       {/each}
     </Select>
@@ -79,16 +75,13 @@
     type="button"
     class="btn btn-square btn-primary"
     onclick={handleCreateClick}
-    disabled={disabled}
+    {disabled}
     aria-label="Create new album"
-    use:tooltip={"Create new album"}
+    use:tooltip={'Create new album'}
   >
     <Plus class="w-5 h-5" />
   </button>
 </div>
 
 <!-- Create Album Modal -->
-<CreateAlbumModal
-  bind:isOpen={showCreateModal}
-  onSave={handleSaveAlbum}
-/>
+<CreateAlbumModal bind:isOpen={showCreateModal} onSave={handleSaveAlbum} />

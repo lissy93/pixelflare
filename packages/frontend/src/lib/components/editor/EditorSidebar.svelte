@@ -9,7 +9,7 @@
     onToolSelect: (tool: Tool) => void;
   }
 
-  let { activeTool, loading, onToolSelect }: Props = $props();
+  const { activeTool, loading, onToolSelect }: Props = $props();
 
   const tools = [
     { id: 'rotate' as Tool, icon: RotateCw, label: 'Rotate and Flip' },
@@ -17,7 +17,7 @@
     { id: 'crop' as Tool, icon: Crop, label: 'Crop' },
     { id: 'filters' as Tool, icon: Sparkles, label: 'Filters' },
     { id: 'compress' as Tool, icon: FileDown, label: 'Compression' },
-    { id: 'adjustments' as Tool, icon: SlidersHorizontal, label: 'Adjustments' }
+    { id: 'adjustments' as Tool, icon: SlidersHorizontal, label: 'Adjustments' },
   ];
 </script>
 

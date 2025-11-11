@@ -28,9 +28,7 @@
         {message}
       </p>
 
-      <a href="/" class="btn btn-primary">
-        Go Back Home
-      </a>
+      <a href="/" class="btn btn-primary"> Go Back Home </a>
     </div>
   </div>
 

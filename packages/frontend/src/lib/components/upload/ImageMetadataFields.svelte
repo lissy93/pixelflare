@@ -20,6 +20,7 @@
     suggestedTags?: string[];
   }
 
+  /* eslint-disable prefer-const */
   let {
     file = $bindable(),
     uploading,
@@ -27,18 +28,15 @@
     showAlbumSelector = false,
     albums = $bindable([]),
     selectedAlbum = $bindable('images'),
-    suggestedTags = []
+    suggestedTags = [],
   }: Props = $props();
+  /* eslint-enable prefer-const */
 </script>
 
 <div class="space-y-3">
   <!-- Album Selector (only in single file mode) -->
   {#if showAlbumSelector}
-    <AlbumDropdown
-      bind:albums
-      bind:selectedAlbum
-      disabled={uploading}
-    />
+    <AlbumDropdown bind:albums bind:selectedAlbum disabled={uploading} />
   {/if}
 
   <!-- Tags -->
@@ -86,7 +84,10 @@
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
-        <span class="label-text font-medium tooltip tooltip-right" data-tip="Remove EXIF data from the image on upload">
+        <span
+          class="label-text font-medium tooltip tooltip-right"
+          data-tip="Remove EXIF data from the image on upload"
+        >
           Strip Metadata
         </span>
       </label>
@@ -101,7 +102,10 @@
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
-        <span class="label-text font-medium tooltip tooltip-right" data-tip="Keep the file extension in the filename">
+        <span
+          class="label-text font-medium tooltip tooltip-right"
+          data-tip="Keep the file extension in the filename"
+        >
           Preserve Extension
         </span>
       </label>

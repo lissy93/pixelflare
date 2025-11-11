@@ -6,7 +6,7 @@
     image: ImageResource;
   }
 
-  let { image }: Props = $props();
+  const { image }: Props = $props();
   let showModal = $state(false);
 
   function openModal() {
@@ -20,7 +20,11 @@
 
 <div class="card bg-base-200 shadow-lg h-fit">
   <figure class="p-4">
-    <button type="button" onclick={openModal} class="w-full focus:outline-none focus:ring-2 focus:ring-primary rounded-lg">
+    <button
+      type="button"
+      onclick={openModal}
+      class="w-full focus:outline-none focus:ring-2 focus:ring-primary rounded-lg"
+    >
       <img
         src={image.urls.default}
         alt={image.alt || image.filename}

@@ -27,7 +27,7 @@
   let showEditModal = $state(false);
 
   // Create a performant tags map for O(1) color lookups
-  let tagsMap = $derived.by(() => {
+  const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of tags) {
       map.set(tag.tag, tag);
@@ -41,10 +41,10 @@
       // Use a reasonable limit since we're filtering client-side
       const [imagesRes, tagsRes] = await Promise.all([
         listImages({ album, limit: 200 }),
-        listTags()
+        listTags(),
       ]);
 
-      const found = imagesRes.data.find(img => img.filename === filename);
+      const found = imagesRes.data.find((img) => img.filename === filename);
 
       if (!found) {
         toast.error('Image not found');
@@ -58,7 +58,7 @@
       console.error('Gallery page error:', err);
       handleError(err, {
         operation: 'Load image details',
-        component: 'GalleryImagePage'
+        component: 'GalleryImagePage',
       });
       toast.fromError(err);
       // On error, redirect to images list
@@ -78,21 +78,21 @@
     try {
       await updateImage(image.id, {
         tags: data.tags,
-        alt: data.alt
+        alt: data.alt,
       });
 
       // Update local image state to reflect changes
       image = {
         ...image,
         tags: data.tags,
-        alt: data.alt
+        alt: data.alt,
       };
 
       toast.success('Image updated successfully');
     } catch (err) {
       handleError(err, {
         operation: 'Update image',
-        component: 'GalleryImagePage'
+        component: 'GalleryImagePage',
       });
       toast.fromError(err);
       throw err; // Re-throw so modal knows save failed
@@ -117,7 +117,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Delete image',
-        component: 'GalleryImagePage'
+        component: 'GalleryImagePage',
       });
       toast.fromError(err);
     }
@@ -171,7 +171,10 @@
       <div>
         <h1 class="text-2xl font-bold mb-1">{image.filename}</h1>
         <div class="flex items-center gap-2">
-          <a href="/app/albums/{image.album}" class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all">
+          <a
+            href="/app/albums/{image.album}"
+            class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all"
+          >
             <Album class="w-3 h-3" />
             {image.album}
           </a>
@@ -222,7 +225,7 @@
 <!-- Edit Image Modal -->
 <EditImageModal
   bind:isOpen={showEditModal}
-  image={image}
+  {image}
   onSave={handleEditSave}
   onCancel={handleEditCancel}
 />

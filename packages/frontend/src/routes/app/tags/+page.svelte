@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto, invalidate } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { Tags, Plus } from 'lucide-svelte';
   import { createTag, updateTag, deleteTag } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -9,7 +9,7 @@
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import type { TagResource } from '$shared/types';
 
-  let { data } = $props();
+  const { data } = $props();
   let tags = $state<TagResource[]>(data.tags);
   let showCreateModal = $state(false);
   let showEditModal = $state(false);
@@ -33,12 +33,12 @@
       await deleteTag(tagToDelete.tag);
       toast.success(`Tag "${tagToDelete.tag}" deleted`);
       // Remove the tag from the list
-      tags = tags.filter(t => t.tag !== tagToDelete?.tag);
+      tags = tags.filter((t) => t.tag !== tagToDelete?.tag);
       tagToDelete = null;
     } catch (err) {
       handleError(err, {
         operation: 'Delete tag',
-        component: 'TagsPage'
+        component: 'TagsPage',
       });
       toast.fromError(err);
     }
@@ -68,7 +68,7 @@
       handleError(err, {
         operation: 'Create tag',
         component: 'TagsPage',
-        tag: data.tag
+        tag: data.tag,
       });
       // Show user-friendly toast
       toast.fromError(err);
@@ -84,7 +84,7 @@
       await updateTag(tagToEdit.tag, data);
       toast.success('Tag updated successfully');
       // Update the tag in the list
-      tags = tags.map(t =>
+      tags = tags.map((t) =>
         t.tag === tagToEdit?.tag
           ? { ...t, tag: data.tag, description: data.description, color: data.color }
           : t
@@ -93,7 +93,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Update tag',
-        component: 'TagsPage'
+        component: 'TagsPage',
       });
       toast.fromError(err);
       throw err;
@@ -112,15 +112,9 @@
         <Tags class="w-8 h-8" />
         Tags
       </h1>
-      <p class="opacity-70">
-        Organize and browse images by tags
-      </p>
+      <p class="opacity-70">Organize and browse images by tags</p>
     </div>
-    <button
-      type="button"
-      onclick={() => showCreateModal = true}
-      class="btn btn-primary gap-2"
-    >
+    <button type="button" onclick={() => (showCreateModal = true)} class="btn btn-primary gap-2">
       <Plus class="w-5 h-5" />
       Create Tag
     </button>
@@ -131,9 +125,7 @@
       <div class="card-body items-center text-center py-12">
         <Tags class="w-16 h-16 opacity-50 mb-4" />
         <h2 class="text-xl font-semibold mb-2">No tags yet</h2>
-        <p class="opacity-70 mb-4">
-          Tags will appear here when you add them to images
-        </p>
+        <p class="opacity-70 mb-4">Tags will appear here when you add them to images</p>
         <a href="/app/upload" class="btn btn-primary">Upload Image</a>
       </div>
     </div>
@@ -159,7 +151,7 @@
 <TagModal
   bind:isOpen={showCreateModal}
   mode="create"
-  onClose={() => showCreateModal = false}
+  onClose={() => (showCreateModal = false)}
   onSubmit={handleCreate}
 />
 
@@ -181,7 +173,9 @@
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
   title="Delete Tag"
-  message={tagToDelete ? `Delete tag "${tagToDelete.tag}"? This will remove the tag from all ${tagToDelete.count} image(s).` : ''}
+  message={tagToDelete
+    ? `Delete tag "${tagToDelete.tag}"? This will remove the tag from all ${tagToDelete.count} image(s).`
+    : ''}
   confirmLabel="Delete"
   cancelLabel="Cancel"
   variant="danger"

@@ -14,7 +14,17 @@
     disabled?: boolean;
   }
 
-  let { value = $bindable(), options, label, id, placeholder, required = false, disabled = false }: Props = $props();
+  /* eslint-disable prefer-const */
+  let {
+    value = $bindable(),
+    options,
+    label,
+    id,
+    placeholder,
+    required = false,
+    disabled = false,
+  }: Props = $props();
+  /* eslint-enable prefer-const */
 </script>
 
 <div class="form-control w-full">

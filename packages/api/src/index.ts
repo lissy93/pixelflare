@@ -35,16 +35,19 @@ app.use('*', async (c, next) => {
 });
 
 // CORS for API endpoints only
-app.use('/v1/*', cors({
-  origin: (origin, c) => {
-    const appHost = c.env.APP_HOST;
-    if (origin.includes(appHost)) {
-      return origin;
-    }
-    return null;
-  },
-  credentials: true,
-}));
+app.use(
+  '/v1/*',
+  cors({
+    origin: (origin, c) => {
+      const appHost = c.env.APP_HOST;
+      if (origin.includes(appHost)) {
+        return origin;
+      }
+      return null;
+    },
+    credentials: true,
+  })
+);
 
 // Mount routers
 app.route('/v1', apiRouter); // Private API routes (must be mounted first)

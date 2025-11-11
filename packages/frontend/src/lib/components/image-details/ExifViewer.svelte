@@ -1,14 +1,23 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ExifReader from 'exifreader';
-  import { Camera, MapPin, Calendar, Info, ShieldCheck, ShieldAlert, Aperture, ScanEye } from 'lucide-svelte';
+  import {
+    Camera,
+    MapPin,
+    Calendar,
+    Info,
+    ShieldCheck,
+    ShieldAlert,
+    Aperture,
+    ScanEye,
+  } from 'lucide-svelte';
   import type { ImageResource } from '$shared/types';
 
   interface Props {
     image: ImageResource;
   }
 
-  let { image }: Props = $props();
+  const { image }: Props = $props();
 
   let loading = $state(true);
   let exifData = $state<any>(null);
@@ -109,7 +118,10 @@
     }
     if (focalLength35) exposure['Focal Length (35mm)'] = `${focalLength35}mm`;
     if (exposureCompensation !== null && exposureCompensation !== undefined) {
-      const ev = typeof exposureCompensation === 'string' ? parseFloat(exposureCompensation) : exposureCompensation;
+      const ev =
+        typeof exposureCompensation === 'string'
+          ? parseFloat(exposureCompensation)
+          : exposureCompensation;
       exposure['Exposure Compensation'] = `${ev > 0 ? '+' : ''}${ev} EV`;
     }
     if (exposureMode !== null && exposureMode !== undefined) {
@@ -117,14 +129,43 @@
       exposure['Exposure Mode'] = modes[exposureMode] || exposureMode;
     }
     if (meteringMode !== null && meteringMode !== undefined) {
-      const modes = ['Unknown', 'Average', 'Center-weighted', 'Spot', 'Multi-spot', 'Pattern', 'Partial'];
+      const modes = [
+        'Unknown',
+        'Average',
+        'Center-weighted',
+        'Spot',
+        'Multi-spot',
+        'Pattern',
+        'Partial',
+      ];
       exposure['Metering Mode'] = modes[meteringMode] || meteringMode;
     }
     if (whiteBalance !== null && whiteBalance !== undefined) {
       exposure['White Balance'] = whiteBalance === 0 ? 'Auto' : 'Manual';
     }
     if (lightSource !== null && lightSource !== undefined) {
-      const sources = ['Unknown', 'Daylight', 'Fluorescent', 'Tungsten', 'Flash', 'Fine weather', 'Cloudy', 'Shade', 'Daylight fluorescent', 'Day white fluorescent', 'Cool white fluorescent', 'White fluorescent', 'Standard light A', 'Standard light B', 'Standard light C', 'D55', 'D65', 'D75', 'D50', 'ISO studio tungsten'];
+      const sources = [
+        'Unknown',
+        'Daylight',
+        'Fluorescent',
+        'Tungsten',
+        'Flash',
+        'Fine weather',
+        'Cloudy',
+        'Shade',
+        'Daylight fluorescent',
+        'Day white fluorescent',
+        'Cool white fluorescent',
+        'White fluorescent',
+        'Standard light A',
+        'Standard light B',
+        'Standard light C',
+        'D55',
+        'D65',
+        'D75',
+        'D50',
+        'ISO studio tungsten',
+      ];
       exposure['Light Source'] = sources[lightSource] || lightSource;
     }
     if (Object.keys(exposure).length > 0) groups['Exposure'] = exposure;
@@ -209,7 +250,7 @@
     if (copyright) additional['Copyright'] = copyright;
     if (artist) additional['Artist'] = artist;
     if (flash !== null && flash !== undefined) {
-      additional['Flash'] = (flash & 1) ? 'Fired' : 'Did not fire';
+      additional['Flash'] = flash & 1 ? 'Fired' : 'Did not fire';
     }
     if (orientation) additional['Orientation'] = orientation;
     if (colorSpace !== null && colorSpace !== undefined) {
@@ -231,7 +272,8 @@
       additional['Scene Type'] = sceneType === 1 ? 'Directly photographed' : sceneType;
     }
     if (subjectDistance) {
-      const dist = typeof subjectDistance === 'string' ? parseFloat(subjectDistance) : subjectDistance;
+      const dist =
+        typeof subjectDistance === 'string' ? parseFloat(subjectDistance) : subjectDistance;
       additional['Subject Distance'] = `${dist.toFixed(2)}m`;
     }
     if (digitalZoom && digitalZoom !== 1) {
@@ -248,23 +290,26 @@
 
     // Sensitive metadata fields that should not be present if stripped
     const hasCameraInfo = exifData.Make || exifData.Model || exifData.LensModel;
-    const hasExposureInfo = exifData.ISOSpeedRatings || exifData.ISO || exifData.FNumber || exifData.ExposureTime;
+    const hasExposureInfo =
+      exifData.ISOSpeedRatings || exifData.ISO || exifData.FNumber || exifData.ExposureTime;
     const hasDateTime = exifData.DateTimeOriginal || exifData.CreateDate;
     const hasGPS = exifData.GPSLatitude || exifData.GPSLongitude;
     const hasSoftware = exifData.Software;
     const hasArtist = exifData.Artist || exifData.Copyright;
 
     // If none of the sensitive fields are present, metadata is stripped
-    return !hasCameraInfo && !hasExposureInfo && !hasDateTime && !hasGPS && !hasSoftware && !hasArtist;
+    return (
+      !hasCameraInfo && !hasExposureInfo && !hasDateTime && !hasGPS && !hasSoftware && !hasArtist
+    );
   });
 
   const categoryIcons: Record<string, any> = {
-    'Camera': Camera,
-    'Exposure': Aperture,
+    Camera: Camera,
+    Exposure: Aperture,
     'Date & Time': Calendar,
-    'Location': MapPin,
+    Location: MapPin,
     'Image Info': ScanEye,
-    'Additional': Info,
+    Additional: Info,
   };
 </script>
 
@@ -274,7 +319,9 @@
     <ShieldCheck />
     <div>
       <h3 class="font-bold">Privacy Protected</h3>
-      <div class="text-sm">No sensitive metadata detected. Location, camera info, and dates have been removed.</div>
+      <div class="text-sm">
+        No sensitive metadata detected. Location, camera info, and dates have been removed.
+      </div>
     </div>
   </div>
 {:else if !loading && categories}

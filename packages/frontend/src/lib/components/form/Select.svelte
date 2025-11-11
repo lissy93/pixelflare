@@ -13,6 +13,7 @@
     children: Snippet;
   }
 
+  /* eslint-disable prefer-const */
   let {
     label,
     id,
@@ -22,13 +23,19 @@
     error,
     hint,
     tooltip,
-    children
+    children,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 </script>
 
 <div class="form-control w-full">
   <label for={id} class="label">
-    <span class="label-text font-medium" class:tooltip={tooltip} class:tooltip-right={tooltip} data-tip={tooltip}>
+    <span
+      class="label-text font-medium"
+      class:tooltip
+      class:tooltip-right={tooltip}
+      data-tip={tooltip}
+    >
       {label}
       {#if required}<span class="text-error">*</span>{/if}
     </span>

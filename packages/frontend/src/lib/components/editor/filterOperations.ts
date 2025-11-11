@@ -7,7 +7,12 @@ import type { FilterType, PixelAlgorithm } from './imageEditorTypes';
 export function applyParametricFilter(
   image: Image,
   filterType: FilterType,
-  params: { blurSigma?: number; pixelSize?: number; pixelAlgorithm?: PixelAlgorithm; denoiseRadius?: number }
+  params: {
+    blurSigma?: number;
+    pixelSize?: number;
+    pixelAlgorithm?: PixelAlgorithm;
+    denoiseRadius?: number;
+  }
 ): Image {
   switch (filterType) {
     case 'blur':
@@ -16,13 +21,13 @@ export function applyParametricFilter(
     case 'pixelate':
       return image.pixelate({
         cellSize: params.pixelSize || 10,
-        algorithm: params.pixelAlgorithm || 'mean'
+        algorithm: params.pixelAlgorithm || 'mean',
       });
 
     case 'denoise':
       return image.medianFilter({
         cellSize: params.denoiseRadius || 3,
-        borderType: 'reflect101'
+        borderType: 'reflect101',
       });
   }
 }
@@ -47,20 +52,20 @@ export function applyAdjustments(
     const brightnessValue = params.brightness * 2.55; // Convert -100/100 to -255/255
     adjusted = adjusted.level({
       outputMin: Math.max(0, brightnessValue),
-      outputMax: Math.min(adjusted.maxValue, adjusted.maxValue + brightnessValue)
+      outputMax: Math.min(adjusted.maxValue, adjusted.maxValue + brightnessValue),
     });
   }
 
   // Apply contrast
   if (params.contrastAmount !== 0) {
     // Map -50 to 50 into input range compression/expansion
-    const factor = 1 + (params.contrastAmount / 100);
+    const factor = 1 + params.contrastAmount / 100;
     const mid = adjusted.maxValue / 2;
-    const inputMin = mid - (mid * factor);
-    const inputMax = mid + (mid * factor);
+    const inputMin = mid - mid * factor;
+    const inputMax = mid + mid * factor;
     adjusted = adjusted.level({
       inputMin: Math.max(0, inputMin),
-      inputMax: Math.min(adjusted.maxValue, inputMax)
+      inputMax: Math.min(adjusted.maxValue, inputMax),
     });
   }
 
@@ -72,12 +77,12 @@ export function applyAdjustments(
   // Apply sharpen
   if (params.sharpenAmount > 0) {
     // Sharpen kernel scaled by amount
-    const center = 1 + (params.sharpenAmount * 0.8);
+    const center = 1 + params.sharpenAmount * 0.8;
     const edge = -params.sharpenAmount * 0.2;
     const kernel = [
       [0, edge, 0],
       [edge, center, edge],
-      [0, edge, 0]
+      [0, edge, 0],
     ];
     adjusted = adjusted.directConvolution(kernel, { normalize: false });
   }

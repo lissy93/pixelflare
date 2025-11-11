@@ -21,13 +21,13 @@
     onDataChange?: () => void | Promise<void>;
   }
 
-  let {
+  const {
     selectedImages,
     tagsMap,
     onClearSelection,
     onSelectAll,
     totalCount,
-    onDataChange
+    onDataChange,
   }: Props = $props();
 
   let showDeleteDialog = $state(false);
@@ -36,13 +36,15 @@
 
   async function handleCopyUrls() {
     try {
-      const urls = selectedImages.map(img => img.urls.default).join('\n');
+      const urls = selectedImages.map((img) => img.urls.default).join('\n');
       await navigator.clipboard.writeText(urls);
-      toast.success(`Copied ${selectedImages.length} URL${selectedImages.length > 1 ? 's' : ''} to clipboard`);
+      toast.success(
+        `Copied ${selectedImages.length} URL${selectedImages.length > 1 ? 's' : ''} to clipboard`
+      );
     } catch (err) {
       handleError(err, {
         operation: 'Copy URLs',
-        component: 'BulkActionsToolbar'
+        component: 'BulkActionsToolbar',
       });
       toast.error('Failed to copy URLs');
     }
@@ -57,9 +59,9 @@
         toast.success('Download started');
       } else {
         // Multiple images: zip download
-        const images = selectedImages.map(img => ({
+        const images = selectedImages.map((img) => ({
           url: img.urls.default,
-          filename: img.filename
+          filename: img.filename,
         }));
         const zipName = `images-${new Date().toISOString().split('T')[0]}.zip`;
         await downloadImagesAsZip(images, zipName);
@@ -68,7 +70,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Download images',
-        component: 'BulkActionsToolbar'
+        component: 'BulkActionsToolbar',
       });
       toast.error('Failed to download images');
     }
@@ -81,7 +83,7 @@
   async function handleApplyTags(tags: string[]) {
     try {
       // Apply tags to all selected images
-      const promises = selectedImages.map(img =>
+      const promises = selectedImages.map((img) =>
         updateImage(img.id, { tags: [...new Set([...img.tags, ...tags])] })
       );
 
@@ -92,14 +94,16 @@
         await onDataChange();
       }
 
-      toast.success(`Applied tags to ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`);
+      toast.success(
+        `Applied tags to ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
+      );
 
       // Clear selection after data is reloaded
       onClearSelection();
     } catch (err) {
       handleError(err, {
         operation: 'Apply tags',
-        component: 'BulkActionsToolbar'
+        component: 'BulkActionsToolbar',
       });
       toast.fromError(err);
     }
@@ -113,7 +117,7 @@
     isDeleting = true;
     try {
       // Delete all selected images
-      const promises = selectedImages.map(img => deleteImage(img.id));
+      const promises = selectedImages.map((img) => deleteImage(img.id));
       await Promise.all(promises);
 
       // Reload data (works for all pages via callback)
@@ -121,14 +125,16 @@
         await onDataChange();
       }
 
-      toast.success(`Deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`);
+      toast.success(
+        `Deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
+      );
 
       // Clear selection after data is reloaded
       onClearSelection();
     } catch (err) {
       handleError(err, {
         operation: 'Delete images',
-        component: 'BulkActionsToolbar'
+        component: 'BulkActionsToolbar',
       });
       toast.fromError(err);
     } finally {
@@ -151,10 +157,7 @@
         {selectedImages.length} selected
       </span>
 
-      <button
-        class="btn btn-sm gap-2"
-        onclick={allSelected ? onClearSelection : onSelectAll}
-      >
+      <button class="btn btn-sm gap-2" onclick={allSelected ? onClearSelection : onSelectAll}>
         <CheckSquare class="w-4 h-4" />
         {allSelected ? 'Deselect All' : `Select All (${totalCount})`}
       </button>
@@ -162,35 +165,22 @@
 
     <!-- Actions -->
     <div class="flex items-center gap-2">
-      <button
-        class="btn btn-sm btn-primary gap-2"
-        onclick={handleCopyUrls}
-      >
+      <button class="btn btn-sm btn-primary gap-2" onclick={handleCopyUrls}>
         <Link class="w-4 h-4" />
         Copy URLs
       </button>
 
-      <button
-        class="btn btn-sm btn-accent gap-2"
-        onclick={handleDownload}
-      >
+      <button class="btn btn-sm btn-accent gap-2" onclick={handleDownload}>
         <Download class="w-4 h-4" />
         Download
       </button>
 
-      <button
-        class="btn btn-sm btn-info gap-2"
-        onclick={handleApplyTagsClick}
-      >
+      <button class="btn btn-sm btn-info gap-2" onclick={handleApplyTagsClick}>
         <Tags class="w-4 h-4" />
         Apply Tags
       </button>
 
-      <button
-        class="btn btn-sm btn-error gap-2"
-        onclick={handleDeleteClick}
-        disabled={isDeleting}
-      >
+      <button class="btn btn-sm btn-error gap-2" onclick={handleDeleteClick} disabled={isDeleting}>
         <Trash2 class="w-4 h-4" />
         Delete
       </button>
@@ -218,7 +208,9 @@
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
   title="Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
-  message="Are you sure you want to delete {selectedImages.length} image{selectedImages.length > 1 ? 's' : ''}? This action cannot be undone."
+  message="Are you sure you want to delete {selectedImages.length} image{selectedImages.length > 1
+    ? 's'
+    : ''}? This action cannot be undone."
   confirmLabel="Delete"
   cancelLabel="Cancel"
   variant="danger"

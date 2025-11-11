@@ -18,7 +18,7 @@
     onDataChange?: () => void | Promise<void>;
   }
 
-  let {
+  const {
     images,
     loading = false,
     emptyTitle = 'No images found',
@@ -27,7 +27,7 @@
     emptyActionHref = '/app/upload',
     tagsMap = new Map(),
     showAlbumBadge = false,
-    onDataChange
+    onDataChange,
   }: Props = $props();
 
   // Multi-select state
@@ -36,7 +36,7 @@
   let rangePreview = $state<Set<string>>(new Set());
 
   function toggleSelection(imageId: string, shiftKey: boolean = false, ctrlKey: boolean = false) {
-    const currentIndex = images.findIndex(img => img.id === imageId);
+    const currentIndex = images.findIndex((img) => img.id === imageId);
 
     if (shiftKey && lastSelectedIndex !== null && currentIndex !== -1) {
       // Shift-select: select all images between last selected and current
@@ -80,7 +80,7 @@
       return;
     }
 
-    const currentIndex = images.findIndex(img => img.id === imageId);
+    const currentIndex = images.findIndex((img) => img.id === imageId);
     if (currentIndex === -1) return;
 
     const preview = new Set<string>();
@@ -103,17 +103,15 @@
   }
 
   function selectAll() {
-    selectedImageIds = new Set(images.map(img => img.id));
+    selectedImageIds = new Set(images.map((img) => img.id));
   }
 
   // Get selected images
-  const selectedImages = $derived(
-    images.filter(img => selectedImageIds.has(img.id))
-  );
+  const selectedImages = $derived(images.filter((img) => selectedImageIds.has(img.id)));
 
   // Clear selections for images that no longer exist
   $effect(() => {
-    const imageIds = new Set(images.map(img => img.id));
+    const imageIds = new Set(images.map((img) => img.id));
     const currentSelections = selectedImageIds;
     let hasChanges = false;
 
@@ -170,7 +168,7 @@
     <!-- Bulk Actions Toolbar -->
     {#if selectedImageIds.size > 0}
       <BulkActionsToolbar
-        selectedImages={selectedImages}
+        {selectedImages}
         {tagsMap}
         {onDataChange}
         onClearSelection={clearSelection}

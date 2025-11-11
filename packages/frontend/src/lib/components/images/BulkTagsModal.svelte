@@ -11,12 +11,9 @@
     suggestedTags?: string[];
   }
 
-  let {
-    isOpen = $bindable(),
-    tagsMap,
-    onApply,
-    suggestedTags = []
-  }: Props = $props();
+  /* eslint-disable prefer-const */
+  let { isOpen = $bindable(), tagsMap: _tagsMap, onApply, suggestedTags = [] }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
@@ -133,13 +130,7 @@
 
         <!-- Actions -->
         <div class="card-actions justify-end mt-6">
-          <button
-            class="btn btn-ghost"
-            onclick={handleCancel}
-            disabled={applying}
-          >
-            Cancel
-          </button>
+          <button class="btn btn-ghost" onclick={handleCancel} disabled={applying}> Cancel </button>
           <button
             class="btn btn-primary"
             onclick={handleApply}

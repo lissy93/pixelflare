@@ -61,13 +61,16 @@ apiRouter.doc('/openapi.json', {
 });
 
 // Serve interactive API documentation at /docs
-apiRouter.get('/docs', apiReference({
-  theme: 'purple',
-  // @ts-expect-error - Scalar types don't align perfectly with Hono
-  spec: {
-    url: '/v1/openapi.json',
-  },
-}));
+apiRouter.get(
+  '/docs',
+  apiReference({
+    theme: 'purple',
+    // @ts-expect-error - Scalar types don't align perfectly with Hono
+    spec: {
+      url: '/v1/openapi.json',
+    },
+  })
+);
 
 /**
  * PUT /upload/:id - Upload file to R2 (with token authentication)

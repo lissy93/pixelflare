@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
-  import { onMount } from 'svelte';
+
   import { fly, fade } from 'svelte/transition';
 
   interface Props {
@@ -13,14 +13,21 @@
     actions?: Snippet;
   }
 
-  let { isOpen = $bindable(), title, maxWidth = 'xl', onClose, children, actions }: Props = $props();
+  const {
+    isOpen = $bindable(),
+    title,
+    maxWidth = 'xl',
+    onClose,
+    children,
+    actions,
+  }: Props = $props();
 
   const maxWidthClasses = {
     sm: 'max-w-sm',
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
-    '2xl': 'max-w-2xl'
+    '2xl': 'max-w-2xl',
   };
 
   let modalRef = $state<HTMLDivElement>();
@@ -94,7 +101,9 @@
       role="presentation"
       class="modal-backdrop bg-black/50 hidden md:block"
       onclick={onClose}
-      onkeydown={(e) => { if (e.key === 'Escape') onClose(); }}
+      onkeydown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -102,7 +111,9 @@
     <div
       bind:this={modalRef}
       tabindex="-1"
-      class="modal-box w-full h-full max-w-none max-h-full m-0 rounded-none md:w-auto md:h-auto md:{maxWidthClasses[maxWidth]} md:max-h-[90vh] md:m-auto md:rounded-2xl"
+      class="modal-box w-full h-full max-w-none max-h-full m-0 rounded-none md:w-auto md:h-auto md:{maxWidthClasses[
+        maxWidth
+      ]} md:max-h-[90vh] md:m-auto md:rounded-2xl"
       transition:fly={{ y: 300, duration: 250, opacity: 0.5 }}
     >
       <!-- Header -->

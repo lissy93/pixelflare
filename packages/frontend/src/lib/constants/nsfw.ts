@@ -3,4 +3,5 @@
  */
 
 /** Message for locked NSFW option */
-export const NSFW_LOCKED_MESSAGE = 'Explicit and adult images are not permitted on this instance of PixelFlare';
+export const NSFW_LOCKED_MESSAGE =
+  'Explicit and adult images are not permitted on this instance of PixelFlare';

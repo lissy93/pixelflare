@@ -15,7 +15,7 @@
     onDelete?: (albumSlug: string) => void | Promise<void>;
   }
 
-  let { album, onUpdate, onDelete }: Props = $props();
+  const { album, onUpdate, onDelete }: Props = $props();
 
   let showContextMenu = $state(false);
   let contextMenuPosition = $state({ x: 0, y: 0 });
@@ -50,7 +50,7 @@
   function handleEdit() {
     editingAlbum = {
       title: album.title,
-      description: album.description || ''
+      description: album.description || '',
     };
     showEditModal = true;
   }
@@ -70,7 +70,7 @@
     try {
       const updatedAlbum = await updateAlbum(album.album, {
         title: editingAlbum.title,
-        description: editingAlbum.description || undefined
+        description: editingAlbum.description || undefined,
       });
 
       toast.success('Album updated successfully');
@@ -107,7 +107,7 @@
   const contextMenuItems: ContextMenuItem[] = [
     { label: 'View Album', icon: Eye, action: handleView },
     { label: 'Edit Album', icon: Pencil, action: handleEdit, separator: true },
-    { label: 'Delete Album', icon: Trash2, action: handleDelete, danger: true }
+    { label: 'Delete Album', icon: Trash2, action: handleDelete, danger: true },
   ];
 </script>
 
@@ -148,7 +148,13 @@
   <div class="modal-box">
     <h3 class="font-bold text-lg mb-4">Edit Album</h3>
 
-    <form onsubmit={(e) => { e.preventDefault(); confirmUpdate(); }} class="space-y-4">
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        confirmUpdate();
+      }}
+      class="space-y-4"
+    >
       <div class="form-control w-full">
         <label for="title" class="label">
           <span class="label-text font-medium">Title</span>
@@ -178,7 +184,12 @@
       </div>
 
       <div class="modal-action">
-        <button type="button" class="btn btn-ghost min-w-24" onclick={closeEditModal} disabled={updating}>
+        <button
+          type="button"
+          class="btn btn-ghost min-w-24"
+          onclick={closeEditModal}
+          disabled={updating}
+        >
           Cancel
         </button>
         <button type="submit" class="btn btn-primary min-w-24" disabled={updating}>
@@ -202,7 +213,9 @@
   message="Are you sure you want to delete '{album.title}'?"
   confirmLabel="Delete"
   variant="danger"
-  warningMessage="{album.count} {album.count === 1 ? 'image' : 'images'} will be marked for deletion. This operation cannot be undone."
+  warningMessage="{album.count} {album.count === 1
+    ? 'image'
+    : 'images'} will be marked for deletion. This operation cannot be undone."
   onConfirm={confirmDelete}
   onCancel={closeDeleteDialog}
 />

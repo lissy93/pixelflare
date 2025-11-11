@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search, X, Loader2, LoaderCircle } from 'lucide-svelte';
+  import { Search, LoaderCircle } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
 
   interface Props {
@@ -11,13 +11,13 @@
     onClear?: () => void;
   }
 
-  let {
+  const {
     placeholder = 'Search images...',
     autofocus = false,
     value = '',
     onInput,
     onSubmit,
-    onClear
+    onClear,
   }: Props = $props();
 
   let inputValue = $state(value);
@@ -47,7 +47,7 @@
     }
   }
 
-  function clearInput() {
+  function _clearInput() {
     inputValue = '';
     onClear?.();
     inputElement?.focus();
@@ -64,6 +64,7 @@
         <Search class="w-5 h-5 opacity-50" aria-hidden="true" />
       {/if}
     </div>
+    <!-- svelte-ignore a11y_autofocus -->
     <input
       bind:this={inputElement}
       type="search"

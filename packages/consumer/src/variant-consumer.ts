@@ -10,7 +10,7 @@ import { eq } from 'drizzle-orm';
 import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import type { VariantPreset } from '@pixflare/config';
 import { VARIANT_CONFIG } from '@pixflare/config';
-import { buildR2Key, buildR2VariantKey, getExtension } from '@pixflare/shared/urls';
+import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { images } from '../../database/schema';
 
@@ -18,10 +18,7 @@ export default {
   /**
    * Queue message handler
    */
-  async queue(
-    batch: MessageBatch<VariantQueueMessage>,
-    env: Env
-  ): Promise<void> {
+  async queue(batch: MessageBatch<VariantQueueMessage>, env: Env): Promise<void> {
     const db = drizzle(env.DB);
 
     for (const message of batch.messages) {
@@ -42,18 +39,14 @@ export default {
 async function processVariantGeneration(
   message: VariantQueueMessage,
   env: Env,
-  db: any
+  db: ReturnType<typeof drizzle>
 ): Promise<void> {
   const { image_id, owner, album_slug, filename, variant } = message;
 
-  console.log(`Generating variant ${variant} for image ${image_id}`);
+  console.warn(`Generating variant ${variant} for image ${image_id}`);
 
   // Check if variant already exists
-  const imageResult = await db
-    .select()
-    .from(images)
-    .where(eq(images.id, image_id))
-    .limit(1);
+  const imageResult = await db.select().from(images).where(eq(images.id, image_id)).limit(1);
 
   if (imageResult.length === 0) {
     console.warn(`Image ${image_id} not found, skipping variant generation`);
@@ -65,7 +58,7 @@ async function processVariantGeneration(
 
   // Check if variant already generated
   if (variantsReady.includes(variant)) {
-    console.log(`Variant ${variant} already exists for image ${image_id}`);
+    console.warn(`Variant ${variant} already exists for image ${image_id}`);
     return;
   }
 
@@ -110,7 +103,7 @@ async function processVariantGeneration(
     })
     .where(eq(images.id, image_id));
 
-  console.log(`Successfully generated variant ${variant} for image ${image_id}`);
+  console.warn(`Successfully generated variant ${variant} for image ${image_id}`);
 }
 
 /**
@@ -119,8 +112,8 @@ async function processVariantGeneration(
  */
 async function transformImage(
   data: ArrayBuffer,
-  variant: VariantPreset,
-  config: typeof VARIANT_CONFIG[VariantPreset]
+  _variant: VariantPreset,
+  _config: (typeof VARIANT_CONFIG)[VariantPreset]
 ): Promise<ArrayBuffer> {
   // TODO: Implement actual image transformation using:
   // - Cloudflare Images API

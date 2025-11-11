@@ -65,7 +65,7 @@ describe('tagsRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json() as any;
+      const data = (await res.json()) as any;
       expect(data.data).toHaveLength(2);
     });
   });

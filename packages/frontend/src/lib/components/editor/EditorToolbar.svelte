@@ -14,7 +14,17 @@
     onClose: () => void;
   }
 
-  let { imageName, historyIndex, historyLength, loading, canSave, onUndo, onRedo, onSave, onClose }: Props = $props();
+  const {
+    imageName,
+    historyIndex,
+    historyLength,
+    loading,
+    canSave,
+    onUndo,
+    onRedo,
+    onSave,
+    onClose,
+  }: Props = $props();
 
   const canUndo = $derived(historyIndex > 0 && !loading);
   const canRedo = $derived(historyIndex < historyLength - 1 && !loading);
@@ -45,12 +55,7 @@
   <h3 class="font-semibold truncate flex-1 text-center px-4">{imageName}</h3>
 
   <div class="flex items-center gap-2">
-    <button
-      type="button"
-      class="btn btn-sm gap-2"
-      onclick={onClose}
-      disabled={loading}
-    >
+    <button type="button" class="btn btn-sm gap-2" onclick={onClose} disabled={loading}>
       <X class="w-4 h-4" />
       Cancel
     </button>

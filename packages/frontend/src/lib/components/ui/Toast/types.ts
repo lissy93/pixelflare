@@ -1,38 +1,32 @@
-import type { Component } from "svelte";
+import type { Component } from 'svelte';
 
 // Type for Svelte 5 components - more permissive to handle lucide-svelte icons
 export type IconComponent = Component<any, any> | ((props: any) => any);
 
 export interface MergedToastOptions {
-	position:
-		| "top-start"
-		| "top-center"
-		| "top-end"
-		| "middle-start"
-		| "middle-center"
-		| "middle-end"
-		| "bottom-start"
-		| "bottom-center"
-		| "bottom-end";
-	duration: number;
-	dismissOnClick: boolean;
-	icon?: string | IconComponent;
-	props?: Record<string, any>;
+  position:
+    | 'top-start'
+    | 'top-center'
+    | 'top-end'
+    | 'middle-start'
+    | 'middle-center'
+    | 'middle-end'
+    | 'bottom-start'
+    | 'bottom-center'
+    | 'bottom-end';
+  duration: number;
+  dismissOnClick: boolean;
+  icon?: string | IconComponent;
+  props?: Record<string, any>;
 }
 
-export interface ToastOptions extends Partial<MergedToastOptions> {}
+export type ToastOptions = Partial<MergedToastOptions>;
 
-export type ToastType =
-	| "default"
-	| "info"
-	| "success"
-	| "warning"
-	| "error"
-	| "loading";
+export type ToastType = 'default' | 'info' | 'success' | 'warning' | 'error' | 'loading';
 
 export interface Toast {
-	id: number;
-	message: string | IconComponent;
-	type: ToastType;
-	options: MergedToastOptions;
+  id: number;
+  message: string | IconComponent;
+  type: ToastType;
+  options: MergedToastOptions;
 }

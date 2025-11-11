@@ -113,7 +113,11 @@ export class RateLimitError extends ApiError {
  * 500 - Internal server error
  */
 export class InternalError extends ApiError {
-  constructor(message = 'An unexpected error occurred', details?: ErrorDetails, originalError?: Error) {
+  constructor(
+    message = 'An unexpected error occurred',
+    details?: ErrorDetails,
+    originalError?: Error
+  ) {
     super(message, 500, 'INTERNAL_ERROR', details, false);
 
     // Preserve original error stack if available

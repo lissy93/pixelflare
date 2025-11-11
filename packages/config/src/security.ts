@@ -21,11 +21,9 @@ export const SECURITY_HEADERS = {
 /**
  * Content Security Policy for API responses
  */
-export const CSP_API = [
-  "default-src 'none'",
-  "frame-ancestors 'none'",
-  "base-uri 'none'",
-].join('; ');
+export const CSP_API = ["default-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"].join(
+  '; '
+);
 
 /**
  * Content Security Policy for CDN image delivery
@@ -117,8 +115,8 @@ export const MIN_IMAGE_DIMENSION = 1;
 
 /** Magic bytes for image type validation */
 export const IMAGE_MAGIC_BYTES = {
-  'image/jpeg': [0xFF, 0xD8, 0xFF],
-  'image/png': [0x89, 0x50, 0x4E, 0x47],
+  'image/jpeg': [0xff, 0xd8, 0xff],
+  'image/png': [0x89, 0x50, 0x4e, 0x47],
   'image/gif': [0x47, 0x49, 0x46],
   'image/webp': [0x52, 0x49, 0x46, 0x46], // RIFF
   'image/avif': [0x00, 0x00, 0x00], // ftyp

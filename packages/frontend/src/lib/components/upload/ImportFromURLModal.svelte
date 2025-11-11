@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
-  import { X, Loader2, Link } from 'lucide-svelte';
+  import { X, Loader2 } from 'lucide-svelte';
 
   interface Props {
     isOpen: boolean;
@@ -9,7 +9,9 @@
     onCancel: () => void;
   }
 
+  /* eslint-disable prefer-const */
   let { isOpen = $bindable(), onImport, onBulkImport, onCancel }: Props = $props();
+  /* eslint-enable prefer-const */
 
   type TabMode = 'single' | 'bulk';
 
@@ -32,8 +34,8 @@
   function parseUrls(text: string): string[] {
     const potentialUrls = text
       .split(/[\n,\s]+/)
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
 
     const validUrls: string[] = [];
 
@@ -153,7 +155,9 @@
       role="presentation"
       class="modal-backdrop bg-black/50"
       onclick={handleCancel}
-      onkeydown={(e) => { if (e.key === 'Escape') handleCancel(); }}
+      onkeydown={(e) => {
+        if (e.key === 'Escape') handleCancel();
+      }}
       transition:fade={{ duration: 200 }}
     ></div>
 
@@ -192,7 +196,10 @@
           role="tab"
           class="tab"
           class:tab-active={activeTab === 'single'}
-          onclick={() => { activeTab = 'single'; error = ''; }}
+          onclick={() => {
+            activeTab = 'single';
+            error = '';
+          }}
           disabled={importing}
           aria-selected={activeTab === 'single'}
         >
@@ -203,7 +210,10 @@
           role="tab"
           class="tab"
           class:tab-active={activeTab === 'bulk'}
-          onclick={() => { activeTab = 'bulk'; error = ''; }}
+          onclick={() => {
+            activeTab = 'bulk';
+            error = '';
+          }}
           disabled={importing}
           aria-selected={activeTab === 'bulk'}
         >
@@ -212,7 +222,13 @@
       </div>
 
       <!-- Form -->
-      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">
+      <form
+        onsubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+        class="space-y-4"
+      >
         {#if activeTab === 'single'}
           <div class="form-control w-full">
             <label for="image-url" class="label">

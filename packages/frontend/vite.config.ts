@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [tailwindcss(), sveltekit()],
   resolve: {
     alias: {
-      $shared: '../shared/src'
-    }
-  }
+      $shared: '../shared/src',
+    },
+  },
 });

@@ -3,8 +3,16 @@
   import TagInput from '$lib/components/form/TagInput.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import { LICENSES, type LicenseKey } from '@pixflare/config';
-  import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE, type VisibilityKey } from '$lib/constants/visibility';
-  import { EXPIRATION_OPTIONS, LOCKED_EXPIRATION_MESSAGE, type ExpirationKey } from '$lib/constants/expiration';
+  import {
+    VISIBILITY_OPTIONS,
+    LOCKED_VISIBILITY_MESSAGE,
+    type VisibilityKey,
+  } from '$lib/constants/visibility';
+  import {
+    EXPIRATION_OPTIONS,
+    LOCKED_EXPIRATION_MESSAGE,
+    type ExpirationKey,
+  } from '$lib/constants/expiration';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
   import { NSFW_ALLOWED } from '@pixflare/config';
 
@@ -22,6 +30,7 @@
     onAlbumsChange?: (albums: string[]) => void;
   }
 
+  /* eslint-disable prefer-const */
   let {
     albums = $bindable(),
     selectedAlbum = $bindable(),
@@ -33,8 +42,9 @@
     stripMetadata = $bindable(),
     preserveExtension = $bindable(),
     uploading,
-    onAlbumsChange
+    onAlbumsChange,
   }: Props = $props();
+  /* eslint-enable prefer-const */
 </script>
 
 <div class="card bg-base-200 shadow-sm lg:col-span-2">
@@ -43,20 +53,10 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Album Selection -->
-      <AlbumDropdown
-        bind:albums
-        bind:selectedAlbum
-        disabled={uploading}
-        {onAlbumsChange}
-      />
+      <AlbumDropdown bind:albums bind:selectedAlbum disabled={uploading} {onAlbumsChange} />
 
       <!-- Bulk Tags -->
-      <TagInput
-        id="bulkTags"
-        label="Bulk Tags"
-        bind:tags={bulkTags}
-        disabled={uploading}
-      />
+      <TagInput id="bulkTags" label="Bulk Tags" bind:tags={bulkTags} disabled={uploading} />
 
       <!-- License -->
       <Select
@@ -67,7 +67,9 @@
         tooltip="Choose a license for all images"
       >
         {#each LICENSES as licenseOption}
-          <option value={licenseOption.key} title={licenseOption.description}>{licenseOption.name}</option>
+          <option value={licenseOption.key} title={licenseOption.description}
+            >{licenseOption.name}</option
+          >
         {/each}
       </Select>
 
@@ -80,7 +82,9 @@
         tooltip={LOCKED_VISIBILITY_MESSAGE}
       >
         {#each VISIBILITY_OPTIONS as visibilityOption}
-          <option value={visibilityOption.key} title={visibilityOption.description}>{visibilityOption.name}</option>
+          <option value={visibilityOption.key} title={visibilityOption.description}
+            >{visibilityOption.name}</option
+          >
         {/each}
       </Select>
 
@@ -93,7 +97,9 @@
         tooltip={LOCKED_EXPIRATION_MESSAGE}
       >
         {#each EXPIRATION_OPTIONS as expirationOption}
-          <option value={expirationOption.key} title={expirationOption.description}>{expirationOption.name}</option>
+          <option value={expirationOption.key} title={expirationOption.description}
+            >{expirationOption.name}</option
+          >
         {/each}
       </Select>
 
@@ -108,7 +114,10 @@
               disabled={!NSFW_ALLOWED || uploading}
               class="checkbox checkbox-sm"
             />
-            <span class="label-text font-medium tooltip tooltip-right" data-tip={NSFW_LOCKED_MESSAGE}>NSFW</span>
+            <span
+              class="label-text font-medium tooltip tooltip-right"
+              data-tip={NSFW_LOCKED_MESSAGE}>NSFW</span
+            >
           </label>
         </div>
 
@@ -121,7 +130,10 @@
               disabled={uploading}
               class="checkbox checkbox-sm"
             />
-            <span class="label-text font-medium tooltip tooltip-right" data-tip="Remove EXIF data from images on upload">Strip Metadata</span>
+            <span
+              class="label-text font-medium tooltip tooltip-right"
+              data-tip="Remove EXIF data from images on upload">Strip Metadata</span
+            >
           </label>
         </div>
 
@@ -134,7 +146,10 @@
               disabled={uploading}
               class="checkbox checkbox-sm"
             />
-            <span class="label-text font-medium tooltip tooltip-right" data-tip="Keep the file extension in the filename">Preserve Extension</span>
+            <span
+              class="label-text font-medium tooltip tooltip-right"
+              data-tip="Keep the file extension in the filename">Preserve Extension</span
+            >
           </label>
         </div>
       </div>

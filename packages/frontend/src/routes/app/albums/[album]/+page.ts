@@ -11,11 +11,11 @@ export const load: PageLoad = async ({ params, fetch }) => {
     // Fetch album details and images
     const [albumsRes, imagesRes] = await Promise.all([
       listAlbums(fetch),
-      listImages({ album: albumSlug, limit: PAGINATION.DEFAULT_LIMIT }, fetch)
+      listImages({ album: albumSlug, limit: PAGINATION.DEFAULT_LIMIT }, fetch),
     ]);
 
     // Find the specific album
-    const album = albumsRes.data.find(a => a.album === albumSlug);
+    const album = albumsRes.data.find((a) => a.album === albumSlug);
 
     if (!album) {
       throw error(404, `Album "${albumSlug}" not found`);
@@ -24,7 +24,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
     return {
       album,
       images: imagesRes.data,
-      nextCursor: imagesRes.next_cursor
+      nextCursor: imagesRes.next_cursor,
     };
   } catch (err: any) {
     if (err.status === 404) {
@@ -33,7 +33,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
 
     handleError(err, {
       operation: 'Load album',
-      component: 'AlbumPage'
+      component: 'AlbumPage',
     });
     throw error(500, 'Failed to load album');
   }

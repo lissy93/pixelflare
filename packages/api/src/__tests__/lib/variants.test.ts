@@ -3,11 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import {
-  transformImage,
-  getTransformOptions,
-  shouldGenerateVariant,
-} from '@/lib/variants';
+import { transformImage, getTransformOptions, shouldGenerateVariant } from '@/lib/variants';
 
 describe('variants', () => {
   describe('transformImage', () => {

@@ -15,25 +15,27 @@
     onUploadMore?: () => void;
   }
 
-  let {
+  const {
     uploading,
     hasUploaded,
     hasErrors,
     pendingCount,
-    albumName,
+    albumName: _albumName,
     onClearCompleted,
     onRetryFailed,
     onCancel,
     onUpload,
     onViewAlbum,
-    onUploadMore
+    onUploadMore,
   }: Props = $props();
 
   // Show "complete" state when all uploads are done (no pending files)
   const isComplete = $derived(hasUploaded && pendingCount === 0 && !uploading);
 </script>
 
-<div class="fixed bottom-0 left-0 lg:left-64 right-0 bg-base-100 border-t border-base-300 shadow-sm z-3">
+<div
+  class="fixed bottom-0 left-0 lg:left-64 right-0 bg-base-100 border-t border-base-300 shadow-sm z-3"
+>
   <div class="mx-auto max-w-[96vw] px-4 sm:px-6 lg:px-8 py-3">
     <!-- Toolbar container -->
     <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
@@ -51,11 +53,7 @@
           </button>
         {/if}
         {#if hasUploaded}
-          <button
-            type="button"
-            class="btn btn-md btn-soft btn-info"
-            onclick={onClearCompleted}
-          >
+          <button type="button" class="btn btn-md btn-soft btn-info" onclick={onClearCompleted}>
             <BrushCleaning class="w-4 h-4" />
             Clear Completed
           </button>
@@ -78,20 +76,12 @@
 
         {#if isComplete}
           <!-- Complete state: View Album + Upload More (right-aligned) -->
-          <button
-            type="button"
-            class="btn btn-md btn-primary"
-            onclick={onViewAlbum}
-          >
+          <button type="button" class="btn btn-md btn-primary" onclick={onViewAlbum}>
             <FolderOpen class="w-4 h-4" />
             View Album
           </button>
 
-          <button
-            type="button"
-            class="btn btn-md"
-            onclick={onUploadMore}
-          >
+          <button type="button" class="btn btn-md" onclick={onUploadMore}>
             <Plus class="w-4 h-4" />
             Upload More
           </button>
@@ -115,5 +105,4 @@
       </div>
     </div>
   </div>
-
 </div>

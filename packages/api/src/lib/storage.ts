@@ -75,10 +75,7 @@ export function verifyUploadToken(token: string, imageId: string): boolean {
 /**
  * Check if an object exists in R2
  */
-export async function objectExists(
-  bucket: R2Bucket,
-  key: string
-): Promise<boolean> {
+export async function objectExists(bucket: R2Bucket, key: string): Promise<boolean> {
   const object = await bucket.head(key);
   return object !== null;
 }
@@ -110,10 +107,7 @@ export async function getObjectMetadata(
 /**
  * Get image from R2
  */
-export async function getObject(
-  bucket: R2Bucket,
-  key: string
-): Promise<R2ObjectBody | null> {
+export async function getObject(bucket: R2Bucket, key: string): Promise<R2ObjectBody | null> {
   return await bucket.get(key);
 }
 
@@ -140,10 +134,7 @@ export async function putObject(
 /**
  * Delete object from R2
  */
-export async function deleteObject(
-  bucket: R2Bucket,
-  key: string
-): Promise<void> {
+export async function deleteObject(bucket: R2Bucket, key: string): Promise<void> {
   await bucket.delete(key);
 }
 

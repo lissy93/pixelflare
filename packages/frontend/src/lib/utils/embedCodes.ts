@@ -11,14 +11,10 @@ export const EMBED_FORMATS: EmbedFormat[] = [
   { value: 'url', label: 'Direct URL' },
   { value: 'markdown', label: 'Markdown' },
   { value: 'html', label: 'HTML' },
-  { value: 'bbcode', label: 'BBCode' }
+  { value: 'bbcode', label: 'BBCode' },
 ];
 
-export function formatEmbedCode(
-  url: string,
-  format: string,
-  alt?: string
-): string {
+export function formatEmbedCode(url: string, format: string, alt?: string): string {
   const altText = alt || 'Image';
 
   switch (format) {

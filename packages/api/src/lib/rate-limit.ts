@@ -27,16 +27,15 @@ export async function checkRateLimit(
   const resetAt = now + windowMs;
 
   // Get current count and expiration
-  const current = await kv.get(key, { type: 'json' }) as { count: number; resetAt: number } | null;
+  const current = (await kv.get(key, { type: 'json' })) as {
+    count: number;
+    resetAt: number;
+  } | null;
 
   if (!current || current.resetAt < now) {
     // Window expired or doesn't exist - create new
     const ttl = Math.max(RATE_LIMIT_MIN_TTL_SECONDS, Math.ceil(windowMs / 1000));
-    await kv.put(
-      key,
-      JSON.stringify({ count: 1, resetAt }),
-      { expirationTtl: ttl }
-    );
+    await kv.put(key, JSON.stringify({ count: 1, resetAt }), { expirationTtl: ttl });
 
     return {
       allowed: true,
@@ -61,11 +60,9 @@ export async function checkRateLimit(
 
   // Update count
   const ttl = Math.max(RATE_LIMIT_MIN_TTL_SECONDS, Math.ceil((current.resetAt - now) / 1000));
-  await kv.put(
-    key,
-    JSON.stringify({ count: newCount, resetAt: current.resetAt }),
-    { expirationTtl: ttl }
-  );
+  await kv.put(key, JSON.stringify({ count: newCount, resetAt: current.resetAt }), {
+    expirationTtl: ttl,
+  });
 
   return {
     allowed: true,

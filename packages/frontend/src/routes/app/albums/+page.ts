@@ -6,12 +6,12 @@ export const load: PageLoad = async ({ fetch }) => {
   try {
     const response = await listAlbums(fetch);
     return {
-      albums: response.data
+      albums: response.data,
     };
   } catch (error) {
     handleError(error, { operation: 'Load albums page' });
     return {
-      albums: []
+      albums: [],
     };
   }
 };

@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { onMount, onDestroy, untrack } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import type Uppy from '@uppy/core';
   import { Loader2, Upload } from 'lucide-svelte';
   import { listAlbums } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -24,16 +23,16 @@
     onWindow,
     importImageFromURL,
     importManyImages,
-    handleImagePaste
+    handleImagePaste,
   } from '$lib/utils/uploadHelpers';
   import { useUploadBulkSettings } from '$lib/utils/uploadBulkSettings.svelte';
   import { parseUploadDefaults, applyUploadDefaults } from '$lib/utils/uploadDefaults';
 
   // State - use global uppy instance
-  let uppy = $derived(uppyStore.instance);
+  const uppy = $derived(uppyStore.instance);
   let albums = $state<string[]>([]);
   let selectedAlbum = $state('images');
-  let editingFile = $state<{id: string, file: File, name: string} | null>(null);
+  let editingFile = $state<{ id: string; file: File; name: string } | null>(null);
   let showImportModal = $state(false);
   let fileInputRef = $state<HTMLInputElement>();
 
@@ -43,19 +42,19 @@
   // Derived UI flags
   const isSingleFile = $derived(uploadStore.files.length === 1);
   const hasAnyFiles = $derived(uploadStore.files.length > 0);
-  const hasUploaded = $derived(uploadStore.files.some(f => f.uploaded));
-  const hasErrors = $derived(uploadStore.files.some(f => f.error));
-  const pendingCount = $derived(uploadStore.files.filter(f => !f.uploaded).length);
+  const hasUploaded = $derived(uploadStore.files.some((f) => f.uploaded));
+  const hasErrors = $derived(uploadStore.files.some((f) => f.error));
+  const pendingCount = $derived(uploadStore.files.filter((f) => !f.uploaded).length);
 
   // Dropzone handlers (reused across multiple CustomDropzone instances)
   const dropzoneHandlers = {
-    onImportFromURL: () => showImportModal = true,
+    onImportFromURL: () => (showImportModal = true),
     onActualImportFromURL: async (url: string) => {
       if (uppy) await importImageFromURL(uppy, url);
     },
     onActualBulkImport: async (urls: string[]) => {
       if (uppy) await importManyImages(uppy, urls);
-    }
+    },
   };
 
   onMount(async () => {
@@ -69,7 +68,7 @@
       bulkVisibility: bulkSettings.bulkVisibility,
       bulkExpiration: bulkSettings.bulkExpiration,
       bulkStripMetadata: bulkSettings.bulkStripMetadata,
-      bulkPreserveExtension: bulkSettings.bulkPreserveExtension
+      bulkPreserveExtension: bulkSettings.bulkPreserveExtension,
     });
 
     // Apply to state
@@ -84,7 +83,7 @@
 
     try {
       const response = await listAlbums();
-      albums = response.data.map(a => a.album);
+      albums = response.data.map((a) => a.album);
     } catch (err) {
       handleError(err, { operation: 'Load albums', component: 'UploadPage' });
     }
@@ -101,7 +100,7 @@
         visibility: bulkSettings.bulkVisibility,
         expiration: bulkSettings.bulkExpiration,
         stripMetadata: bulkSettings.bulkStripMetadata,
-        preserveExtension: bulkSettings.bulkPreserveExtension
+        preserveExtension: bulkSettings.bulkPreserveExtension,
       }));
 
       uppyStore.setInstance(newUppy);
@@ -111,17 +110,21 @@
   // Consolidated event listeners
   $effect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      const hasUnuploadedFiles = uploadStore.files.some(f => !f.uploaded);
+      const hasUnuploadedFiles = uploadStore.files.some((f) => !f.uploaded);
       if (uploadStore.uploading || hasUnuploadedFiles) {
         e.preventDefault();
-        e.returnValue = 'Your files are not fully uploaded yet, are you sure you want to close this tab and lose your progress?';
+        e.returnValue =
+          'Your files are not fully uploaded yet, are you sure you want to close this tab and lose your progress?';
         return e.returnValue;
       }
     };
 
     const off1 = onWindow('beforeunload', handleBeforeUnload);
     const off2 = onWindow('paste', (e) => handleImagePaste(e, uppy));
-    return () => { off1(); off2(); };
+    return () => {
+      off1();
+      off2();
+    };
   });
 
   onDestroy(() => {
@@ -133,7 +136,7 @@
   // Helpers
   function clearAll() {
     if (!uppy) return;
-    uploadStore.files.forEach(f => uppy?.removeFile(f.id));
+    uploadStore.files.forEach((f) => uppy?.removeFile(f.id));
     uploadStore.reset();
   }
 
@@ -153,7 +156,10 @@
       if (isSingleFile && successCount === 1) {
         const uploadedFile = uploadStore.files[0];
         if (uploadedFile?.album && uploadedFile?.filename) {
-          setTimeout(() => goto(`/app/albums/${uploadedFile.album}/${uploadedFile.filename}`), 1500);
+          setTimeout(
+            () => goto(`/app/albums/${uploadedFile.album}/${uploadedFile.filename}`),
+            1500
+          );
           return;
         }
       }
@@ -165,11 +171,7 @@
 
   async function uploadFiles() {
     if (!uppy) return;
-    await uploadStore.uploadFiles(
-      (id: string) => uppy?.getFile(id),
-      selectedAlbum,
-      afterUpload
-    );
+    await uploadStore.uploadFiles((id: string) => uppy?.getFile(id), selectedAlbum, afterUpload);
   }
 
   function retryFailed() {
@@ -192,7 +194,7 @@
     editingFile = {
       id: fileId,
       file: uppyFile.data as File,
-      name: uppyFile.name
+      name: uppyFile.name,
     };
   }
 
@@ -218,14 +220,14 @@
 
       const editedFile = new File([blob], originalFile.name, {
         type: 'image/jpeg',
-        lastModified: Date.now()
+        lastModified: Date.now(),
       });
 
       uppy.removeFile(editingFile.id);
       const newFileId = uppy.addFile({
         name: originalFile.name,
         type: editedFile.type,
-        data: editedFile
+        data: editedFile,
       });
 
       uploadStore.updateFile(editingFile.id, { id: newFileId });
@@ -233,7 +235,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Save edited image',
-        component: 'UploadPage'
+        component: 'UploadPage',
       });
     }
   }
@@ -244,7 +246,7 @@
     const files = target.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       if (file.type.startsWith('image/')) {
         try {
           addImageFile(uppy!, file);
@@ -332,7 +334,9 @@
         {/if}
       {:else}
         <!-- Multiple Files Layout: Grid + bulk settings -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-auto">
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-auto"
+        >
           {#each uploadStore.files as file (file.id)}
             <FileUploadCard
               {file}
@@ -397,7 +401,7 @@
     imageFile={editingFile.file}
     imageName={editingFile.name}
     onSave={handleImageSave}
-    onClose={() => editingFile = null}
+    onClose={() => (editingFile = null)}
   />
 {/if}
 
@@ -406,5 +410,5 @@
   bind:isOpen={showImportModal}
   onImport={dropzoneHandlers.onActualImportFromURL}
   onBulkImport={dropzoneHandlers.onActualBulkImport}
-  onCancel={() => showImportModal = false}
+  onCancel={() => (showImportModal = false)}
 />

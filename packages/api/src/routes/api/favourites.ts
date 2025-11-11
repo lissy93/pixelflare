@@ -40,7 +40,8 @@ const addFavouriteRoute = createRoute({
   path: '/images/{id}/favourite',
   tags: ['Favourites'],
   summary: 'Add image to favourites',
-  description: 'Marks an image as favourited. Returns 401 if unauthorized or 404 if image not found.',
+  description:
+    'Marks an image as favourited. Returns 401 if unauthorized or 404 if image not found.',
   security: [{ Bearer: ['write'] }],
   request: {
     params: z.object({
@@ -142,7 +143,8 @@ const listFavouritesRoute = createRoute({
   path: '/favourites',
   tags: ['Favourites'],
   summary: 'List favourited images',
-  description: 'Returns a paginated list of all favourited images for the authenticated user. Returns 401 if unauthorized.',
+  description:
+    'Returns a paginated list of all favourited images for the authenticated user. Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   request: {
     query: schemas.pagination,
@@ -164,11 +166,16 @@ favouritesRouter.openapi(listFavouritesRoute, async (c) => {
   const db = getDb(c.env.DB);
   const { limit, cursor } = c.req.valid('query');
 
-  const result = await listImages(db, auth.owner, {
-    limit,
-    cursor,
-    is_favourited: true
-  }, c.env.CDN_PUBLIC_HOST);
+  const result = await listImages(
+    db,
+    auth.owner,
+    {
+      limit,
+      cursor,
+      is_favourited: true,
+    },
+    c.env.CDN_PUBLIC_HOST
+  );
 
   return c.json(result);
 });

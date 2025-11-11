@@ -1,0 +1,18 @@
+# Build outputs
+dist/
+build/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+
+# Generated files
+package-lock.json
+pnpm-lock.yaml
+
+# IDE
+.vscode/
+.idea/

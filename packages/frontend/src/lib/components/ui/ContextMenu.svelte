@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fade, scale } from 'svelte/transition';
+  import { scale } from 'svelte/transition';
   import type { ComponentType } from 'svelte';
 
   export interface ContextMenuItem {
@@ -16,16 +16,14 @@
     position: { x: number; y: number };
   }
 
-  let {
-    items,
-    isOpen = $bindable(),
-    position
-  }: Props = $props();
+  /* eslint-disable prefer-const */
+  let { items, isOpen = $bindable(), position }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let menuRef = $state<HTMLDivElement | null>(null);
 
   // Adjust position to prevent menu from going off-screen
-  let adjustedPosition = $derived.by(() => {
+  const adjustedPosition = $derived.by(() => {
     if (isOpen && menuRef) {
       const rect = menuRef.getBoundingClientRect();
       const viewportWidth = window.innerWidth;
@@ -73,12 +71,16 @@
     if (isOpen) {
       document.addEventListener('click', handleClickOutside);
       document.addEventListener('keydown', handleEscape);
-      document.addEventListener('contextmenu', () => { isOpen = false; });
+      document.addEventListener('contextmenu', () => {
+        isOpen = false;
+      });
 
       return () => {
         document.removeEventListener('click', handleClickOutside);
         document.removeEventListener('keydown', handleEscape);
-        document.removeEventListener('contextmenu', () => { isOpen = false; });
+        document.removeEventListener('contextmenu', () => {
+          isOpen = false;
+        });
       };
     }
   });

@@ -3,23 +3,30 @@
   import { goto } from '$app/navigation';
   import CustomDropzone from '$lib/components/upload/CustomDropzone.svelte';
   import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
-  import { createUppy, sanitizeFilename, importImageFromURL, importManyImages, handleImagePaste, onWindow } from '$lib/utils/uploadHelpers';
+  import {
+    createUppy,
+    sanitizeFilename,
+    importImageFromURL,
+    importManyImages,
+    handleImagePaste,
+    onWindow,
+  } from '$lib/utils/uploadHelpers';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { uppyStore } from '$lib/stores/uppy.svelte';
 
   let showImportModal = $state(false);
 
   // Use global uppy instance
-  let uppy = $derived(uppyStore.instance);
+  const uppy = $derived(uppyStore.instance);
 
   const dropzoneHandlers = {
-    onImportFromURL: () => showImportModal = true,
+    onImportFromURL: () => (showImportModal = true),
     onActualImportFromURL: async (url: string) => {
       if (uppy) await importImageFromURL(uppy, url);
     },
     onActualBulkImport: async (urls: string[]) => {
       if (uppy) await importManyImages(uppy, urls);
-    }
+    },
   };
 
   onMount(() => {
@@ -32,7 +39,7 @@
         visibility: 'public',
         expiration: 'forever',
         stripMetadata: false,
-        preserveExtension: false
+        preserveExtension: false,
       }));
 
       // When files are added, redirect to upload page
@@ -65,5 +72,5 @@
   bind:isOpen={showImportModal}
   onImport={dropzoneHandlers.onActualImportFromURL}
   onBulkImport={dropzoneHandlers.onActualBulkImport}
-  onCancel={() => showImportModal = false}
+  onCancel={() => (showImportModal = false)}
 />

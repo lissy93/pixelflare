@@ -25,6 +25,6 @@ export function buildPageMeta(meta: PageMeta) {
     ogImage: meta.ogImage,
     ogType: meta.ogType || 'website',
     canonical: meta.canonical,
-    robots: meta.noindex ? 'noindex, nofollow' : 'index, follow'
+    robots: meta.noindex ? 'noindex, nofollow' : 'index, follow',
   };
 }

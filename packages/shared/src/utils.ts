@@ -38,10 +38,7 @@ export function isValidIsoTimestamp(value: string): boolean {
 /**
  * Parse JSON safely with fallback
  */
-export function parseJsonSafe<T>(
-  value: string | null | undefined,
-  fallback: T
-): T {
+export function parseJsonSafe<T>(value: string | null | undefined, fallback: T): T {
   if (!value) {
     return fallback;
   }
@@ -76,7 +73,7 @@ export function toBoolean(value: unknown): boolean {
  * Sleep for a given number of milliseconds
  */
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -120,7 +117,7 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
 export function simpleHash(str: string): number {
   let hash = 5381;
   for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = (hash << 5) + hash + str.charCodeAt(i);
   }
   return hash >>> 0; // Convert to unsigned 32-bit integer
 }
@@ -128,13 +125,14 @@ export function simpleHash(str: string): number {
 /**
  * Debounce function calls
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   waitMs: number
 ): (...args: Parameters<T>) => void {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  return function(...args: Parameters<T>) {
+  return function (...args: Parameters<T>) {
     if (timeoutId !== null) {
       clearTimeout(timeoutId);
     }

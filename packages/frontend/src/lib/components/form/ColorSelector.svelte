@@ -10,6 +10,7 @@
     hint?: string;
   }
 
+  // eslint-disable-next-line prefer-const
   let { id, label, value = $bindable(), disabled = false, hint }: Props = $props();
 </script>
 
@@ -19,7 +20,7 @@
     {#if value}
       <button
         type="button"
-        onclick={() => value = null}
+        onclick={() => (value = null)}
         class="label-text-alt link link-hover"
         {disabled}
       >
@@ -27,22 +28,20 @@
       </button>
     {/if}
   </label>
-  <div class="flex flex-wrap gap-1 ">
+  <div class="flex flex-wrap gap-1">
     {#each TAG_COLORS as tagColor}
       <button
         use:tooltip={tagColor.name}
         type="button"
-        onclick={() => value = tagColor.value}
-        class={
-          [
-            "w-8 h-8 rounded-lg border-2 transition-all cursor-pointer",
-            "focus:outline-primary focus:outline-2 focus:outline-offset-2",
-            getTagColorClass(tagColor.value),
-            value === tagColor.value
-              ? "border-base-content scale-110"
-              : "border-base-300 hover:scale-105"
-          ].join(" ")
-        }
+        onclick={() => (value = tagColor.value)}
+        class={[
+          'w-8 h-8 rounded-lg border-2 transition-all cursor-pointer',
+          'focus:outline-primary focus:outline-2 focus:outline-offset-2',
+          getTagColorClass(tagColor.value),
+          value === tagColor.value
+            ? 'border-base-content scale-110'
+            : 'border-base-300 hover:scale-105',
+        ].join(' ')}
         {disabled}
         title={tagColor.name}
         aria-label={`Select ${tagColor.name}`}

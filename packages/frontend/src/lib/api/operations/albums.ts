@@ -4,30 +4,34 @@
  * CRUD operations for albums
  */
 
-import type {
-  AlbumResource,
-  CreateAlbumRequest,
-  UpdateAlbumRequest
-} from '$shared/types';
+import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '$shared/types';
 import { apiRequest } from '../request';
 
-export async function listAlbums(fetch?: typeof globalThis.fetch): Promise<{ data: AlbumResource[] }> {
+export async function listAlbums(
+  fetch?: typeof globalThis.fetch
+): Promise<{ data: AlbumResource[] }> {
   return apiRequest('/v1/albums', { errorContext: 'List albums', fetch });
 }
 
-export async function createAlbum(data: CreateAlbumRequest, fetch?: typeof globalThis.fetch): Promise<AlbumResource> {
+export async function createAlbum(
+  data: CreateAlbumRequest,
+  fetch?: typeof globalThis.fetch
+): Promise<AlbumResource> {
   return apiRequest('/v1/albums', {
     method: 'POST',
     body: JSON.stringify(data),
     errorContext: 'Create album',
-    fetch
+    fetch,
   });
 }
 
-export async function getAlbum(slug: string, fetch?: typeof globalThis.fetch): Promise<AlbumResource> {
+export async function getAlbum(
+  slug: string,
+  fetch?: typeof globalThis.fetch
+): Promise<AlbumResource> {
   return apiRequest(`/v1/albums/${slug}`, {
     errorContext: 'Get album',
-    fetch
+    fetch,
   });
 }
 
@@ -40,7 +44,7 @@ export async function updateAlbum(
     method: 'PATCH',
     body: JSON.stringify(data),
     errorContext: 'Update album',
-    fetch
+    fetch,
   });
 }
 
@@ -48,6 +52,6 @@ export async function deleteAlbum(slug: string, fetch?: typeof globalThis.fetch)
   return apiRequest(`/v1/albums/${slug}`, {
     method: 'DELETE',
     errorContext: 'Delete album',
-    fetch
+    fetch,
   });
 }

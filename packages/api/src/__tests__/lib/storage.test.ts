@@ -8,7 +8,7 @@ import {
   getVariantKey,
   getOriginalKey,
   objectExists,
-  generateSignedUploadUrl
+  generateSignedUploadUrl,
 } from '@/lib/storage';
 
 describe('storage utilities', () => {
@@ -65,7 +65,7 @@ describe('storage utilities', () => {
       // Create a token with past expiration
       const payload = JSON.stringify({
         imageId: 'img123',
-        expiresAt: new Date(Date.now() - 1000).toISOString()
+        expiresAt: new Date(Date.now() - 1000).toISOString(),
       });
       const token = btoa(payload);
 

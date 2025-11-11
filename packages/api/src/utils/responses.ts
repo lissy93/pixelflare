@@ -29,7 +29,11 @@ export function errorResponse(
 /**
  * Send a 400 Bad Request error
  */
-export function badRequest(c: Context, message: string, details?: Record<string, unknown>): Response {
+export function badRequest(
+  c: Context,
+  message: string,
+  details?: Record<string, unknown>
+): Response {
   return errorResponse(c, ERROR_CODES.INVALID_REQUEST, message, HTTP_STATUS.BAD_REQUEST, details);
 }
 
@@ -72,7 +76,12 @@ export function payloadTooLarge(c: Context, message: string = 'File too large'):
  * Send a 415 Unsupported Media Type error
  */
 export function unsupportedMediaType(c: Context, message: string = 'Invalid file type'): Response {
-  return errorResponse(c, ERROR_CODES.INVALID_FILE_TYPE, message, HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE);
+  return errorResponse(
+    c,
+    ERROR_CODES.INVALID_FILE_TYPE,
+    message,
+    HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE
+  );
 }
 
 /**
@@ -95,7 +104,7 @@ export function internalError(c: Context, message: string = 'Internal server err
 export async function parseJsonBody<T>(c: Context): Promise<T | null> {
   try {
     return await c.req.json<T>();
-  } catch (error) {
+  } catch {
     return null;
   }
 }

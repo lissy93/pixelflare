@@ -11,12 +11,19 @@
   },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "lint": "echo 'Linting config package...'"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@pixflare/shared": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.7.2"
+    "@pixflare/eslint-config": "workspace:^",
+    "@pixflare/prettier-config": "workspace:^",
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2"
   }
 }

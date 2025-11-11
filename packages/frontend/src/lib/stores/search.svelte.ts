@@ -13,7 +13,7 @@ export interface SearchFilters {
   album?: string;
   tags?: string[]; // Changed from tag (singular) to tags (plural array)
   dateFrom?: string; // ISO date string
-  dateTo?: string;   // ISO date string
+  dateTo?: string; // ISO date string
 }
 
 const DEBOUNCE_MS = 300;
@@ -30,7 +30,7 @@ function parseSearchQuery(query: string): { cleaned: string; operators: string[]
   // Extract exact phrases (quoted strings)
   const exactPhrases = cleaned.match(/"([^"]+)"/g);
   if (exactPhrases) {
-    exactPhrases.forEach(phrase => {
+    exactPhrases.forEach((phrase) => {
       operators.push(`exact:${phrase.replace(/"/g, '')}`);
       cleaned = cleaned.replace(phrase, '');
     });
@@ -39,7 +39,7 @@ function parseSearchQuery(query: string): { cleaned: string; operators: string[]
   // Extract exclusions (-word)
   const exclusions = cleaned.match(/-\w+/g);
   if (exclusions) {
-    exclusions.forEach(exclusion => {
+    exclusions.forEach((exclusion) => {
       operators.push(`exclude:${exclusion.substring(1)}`);
       cleaned = cleaned.replace(exclusion, '');
     });
@@ -48,7 +48,7 @@ function parseSearchQuery(query: string): { cleaned: string; operators: string[]
   // Extract field searches (field:value)
   const fieldSearches = cleaned.match(/(\w+):(\w+)/g);
   if (fieldSearches) {
-    fieldSearches.forEach(field => {
+    fieldSearches.forEach((field) => {
       operators.push(field);
       cleaned = cleaned.replace(field, '');
     });
@@ -85,7 +85,7 @@ class SearchStore {
     this.rawQuery = query.trim();
 
     // Parse operators from query
-    const { cleaned, operators } = parseSearchQuery(this.rawQuery);
+    const { cleaned, operators: _operators } = parseSearchQuery(this.rawQuery);
     this.query = cleaned;
 
     this.error = null;
@@ -97,7 +97,11 @@ class SearchStore {
     }
 
     // If no query and no filters, clear results
-    if (!this.query && !this.filters.album && (!this.filters.tags || this.filters.tags.length === 0)) {
+    if (
+      !this.query &&
+      !this.filters.album &&
+      (!this.filters.tags || this.filters.tags.length === 0)
+    ) {
       this.results = [];
       this.loading = false;
       this.hasMore = false;
@@ -144,7 +148,7 @@ class SearchStore {
         dateTo: this.filters.dateTo,
         sort: sortBy,
         limit: SEARCH_LIMIT,
-        cursor: loadMore ? (this.cursor || undefined) : undefined
+        cursor: loadMore ? this.cursor || undefined : undefined,
       });
 
       // Append or replace results
@@ -171,7 +175,7 @@ class SearchStore {
 
       handleError(err, {
         operation: this.query ? 'Search images' : 'List images',
-        component: 'SearchStore'
+        component: 'SearchStore',
       });
       this.error = err instanceof Error ? err.message : 'Search failed';
       if (!loadMore) {

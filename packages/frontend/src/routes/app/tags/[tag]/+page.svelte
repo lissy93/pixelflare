@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
-  import { Tag, ArrowLeft, Trash2, Edit } from 'lucide-svelte';
+  import { ArrowLeft, Edit, Trash2 } from 'lucide-svelte';
   import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
@@ -11,7 +11,7 @@
   import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
 
-  let { data } = $props();
+  const { data } = $props();
   let tag = $state(data.tag);
   let images = $state<ImageResource[]>(data.images);
   let nextCursor = $state<string | null>(data.nextCursor);
@@ -20,9 +20,7 @@
   let tagDetails = $state<TagResource | null>(null);
 
   // Create tagsMap from tagDetails
-  let tagsMap = $derived(
-    tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map()
-  );
+  const tagsMap = $derived(tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map());
 
   $effect(() => {
     tag = data.tag;
@@ -52,7 +50,7 @@
       const response = await listImages({
         tag,
         limit: PAGINATION.DEFAULT_LIMIT,
-        cursor: nextCursor
+        cursor: nextCursor,
       });
 
       images = [...images, ...response.data];
@@ -60,14 +58,13 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load more images',
-        component: 'TagDetailPage'
+        component: 'TagDetailPage',
       });
       toast.fromError(err);
     } finally {
       loadingMore = false;
     }
   }
-
 
   async function handleEdit(data: { tag: string; description?: string; color?: string }) {
     try {
@@ -77,7 +74,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Update tag',
-        component: 'TagDetailPage'
+        component: 'TagDetailPage',
       });
       toast.fromError(err);
       throw err;
@@ -98,7 +95,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Delete tag',
-        component: 'TagDetailPage'
+        component: 'TagDetailPage',
       });
       toast.fromError(err);
     }
@@ -121,7 +118,8 @@
         <div class="flex items-center justify-between gap-3 mb-2">
           <h1 class="text-3xl font-bold flex items-center gap-3">
             {#if tagDetails?.color}
-              <span class="w-4 h-4 rounded {getTagColorClass(tagDetails.color)}" aria-hidden="true"></span>
+              <span class="w-4 h-4 rounded {getTagColorClass(tagDetails.color)}" aria-hidden="true"
+              ></span>
             {/if}
             {tag}
           </h1>
@@ -129,18 +127,14 @@
           <div class="flex gap-2">
             <button
               type="button"
-              onclick={() => showEditModal = true}
+              onclick={() => (showEditModal = true)}
               class="btn btn-primary btn-sm gap-2"
             >
               <Edit class="w-4 h-4" />
               Edit
             </button>
 
-            <button
-              type="button"
-              onclick={handleDelete}
-              class="btn btn-error btn-sm gap-2"
-            >
+            <button type="button" onclick={handleDelete} class="btn btn-error btn-sm gap-2">
               <Trash2 class="w-4 h-4" />
               Delete
             </button>
@@ -152,7 +146,8 @@
         {/if}
 
         <p class="opacity-70">
-          {images.length} {images.length === 1 ? 'image' : 'images'} with this tag
+          {images.length}
+          {images.length === 1 ? 'image' : 'images'} with this tag
         </p>
       </div>
     </div>
@@ -185,7 +180,7 @@
     bind:isOpen={showEditModal}
     mode="edit"
     existingTag={tagDetails}
-    onClose={() => showEditModal = false}
+    onClose={() => (showEditModal = false)}
     onSubmit={handleEdit}
   />
 {/if}

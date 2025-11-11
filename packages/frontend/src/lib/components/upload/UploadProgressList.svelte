@@ -9,7 +9,7 @@
     files: FileMetadata[];
   }
 
-  let { files }: Props = $props();
+  const { files }: Props = $props();
   let embedFormat = $state('url');
 
   function getStatusBadge(file: FileMetadata) {
@@ -118,7 +118,7 @@
             {#if file.uploaded && file.imageUrl}
               <CopyInput
                 value={getEmbedCode(file)}
-                label={EMBED_FORMATS.find(f => f.value === embedFormat)?.label || 'Embed Code'}
+                label={EMBED_FORMATS.find((f) => f.value === embedFormat)?.label || 'Embed Code'}
               />
             {/if}
 

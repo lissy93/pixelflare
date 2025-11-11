@@ -15,7 +15,6 @@ export async function transformImage(
   _variant: VariantPreset,
   _contentType: string
 ): Promise<ArrayBuffer> {
-
   // For now, return original image
   // In production, you would use @cloudflare/workers-types ImageTransformer
   // or Cloudflare Images service to actually transform the image
@@ -61,10 +60,7 @@ export function getTransformOptions(variant: VariantPreset): {
 /**
  * Check if variant should be generated for content type
  */
-export function shouldGenerateVariant(
-  contentType: string,
-  _variant: VariantPreset
-): boolean {
+export function shouldGenerateVariant(contentType: string, _variant: VariantPreset): boolean {
   // Don't generate variants for SVG (it's vector)
   if (contentType === 'image/svg+xml') {
     return false;

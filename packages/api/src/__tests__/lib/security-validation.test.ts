@@ -159,12 +159,12 @@ describe('security-validation', () => {
 
   describe('verifyImageMagicBytes', () => {
     it('should verify JPEG magic bytes', () => {
-      const jpegBytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0]);
+      const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
       expect(verifyImageMagicBytes(jpegBytes.buffer, 'image/jpeg')).toBe(true);
     });
 
     it('should verify PNG magic bytes', () => {
-      const pngBytes = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A]);
+      const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
       expect(verifyImageMagicBytes(pngBytes.buffer, 'image/png')).toBe(true);
     });
 

@@ -8,7 +8,7 @@
     onSelectSearch: (query: string) => void;
   }
 
-  let { onSelectSearch }: Props = $props();
+  const { onSelectSearch }: Props = $props();
 
   let recentSearches = $state<RecentSearch[]>([]);
 
@@ -40,10 +40,7 @@
           <Clock class="w-5 h-5" />
           Recent Searches
         </h3>
-        <button
-          class="btn btn-ghost btn-sm gap-2"
-          onclick={handleClearAll}
-        >
+        <button class="btn btn-ghost btn-sm gap-2" onclick={handleClearAll}>
           <Trash2 class="w-4 h-4" />
           Clear All
         </button>

@@ -9,17 +9,17 @@ const config = {
       routes: {
         include: ['/*'],
         // exclude: ['<all>']
-        exclude: ['<build>', '<files>', '<prerendered>']
-      }
+        exclude: ['<build>', '<files>', '<prerendered>'],
+      },
     }),
     alias: {
       $lib: './src/lib',
       '$lib/*': './src/lib/*',
       $components: './src/lib/components',
       '$components/*': './src/lib/components/*',
-      '$shared/*': '../shared/src/*'
-    }
-  }
+      '$shared/*': '../shared/src/*',
+    },
+  },
 };
 
 export default config;

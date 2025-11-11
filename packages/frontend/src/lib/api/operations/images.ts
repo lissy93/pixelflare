@@ -9,7 +9,7 @@ import type {
   PaginatedResponse,
   CreateImageRequest,
   UpdateImageRequest,
-  GenerateVariantsRequest
+  GenerateVariantsRequest,
 } from '$shared/types';
 import { apiRequest } from '../request';
 
@@ -35,7 +35,7 @@ export async function listImages(
   // Handle multiple tags
   if (params?.tag) {
     if (Array.isArray(params.tag)) {
-      params.tag.forEach(t => queryParams.append('tag', t));
+      params.tag.forEach((t) => queryParams.append('tag', t));
     } else {
       queryParams.set('tag', params.tag);
     }
@@ -50,23 +50,29 @@ export async function listImages(
   const query = queryParams.toString();
   return apiRequest(`/v1/images${query ? `?${query}` : ''}`, {
     errorContext: 'List images',
-    fetch
+    fetch,
   });
 }
 
-export async function createImage(data: CreateImageRequest, fetch?: typeof globalThis.fetch): Promise<ImageResource> {
+export async function createImage(
+  data: CreateImageRequest,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
   return apiRequest('/v1/images', {
     method: 'POST',
     body: JSON.stringify(data),
     errorContext: 'Create image',
-    fetch
+    fetch,
   });
 }
 
-export async function getImage(id: string, fetch?: typeof globalThis.fetch): Promise<ImageResource> {
+export async function getImage(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
   return apiRequest(`/v1/images/${id}`, {
     errorContext: 'Get image',
-    fetch
+    fetch,
   });
 }
 
@@ -79,23 +85,29 @@ export async function updateImage(
     method: 'PATCH',
     body: JSON.stringify(data),
     errorContext: 'Update image',
-    fetch
+    fetch,
   });
 }
 
-export async function deleteImage(id: string, fetch?: typeof globalThis.fetch): Promise<ImageResource> {
+export async function deleteImage(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
   return apiRequest(`/v1/images/${id}`, {
     method: 'DELETE',
     errorContext: 'Delete image',
-    fetch
+    fetch,
   });
 }
 
-export async function restoreImage(id: string, fetch?: typeof globalThis.fetch): Promise<ImageResource> {
+export async function restoreImage(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
   return apiRequest(`/v1/images/${id}/restore`, {
     method: 'POST',
     errorContext: 'Restore image',
-    fetch
+    fetch,
   });
 }
 
@@ -108,7 +120,7 @@ export async function generateVariants(
     method: 'POST',
     body: JSON.stringify(data),
     errorContext: 'Generate variants',
-    fetch
+    fetch,
   });
 }
 
@@ -158,10 +170,13 @@ export async function uploadImageFile(
 /**
  * Mark image upload as complete (optional - for verification)
  */
-export async function completeImageUpload(id: string, fetch?: typeof globalThis.fetch): Promise<ImageResource> {
+export async function completeImageUpload(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
   return apiRequest(`/v1/images/${id}/complete`, {
     method: 'POST',
     errorContext: 'Complete image upload',
-    fetch
+    fetch,
   });
 }

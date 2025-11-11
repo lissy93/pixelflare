@@ -15,7 +15,9 @@
     onSubmit: (data: { tag: string; description?: string; color?: string }) => Promise<void>;
   }
 
+  /* eslint-disable prefer-const */
   let { isOpen = $bindable(), mode, existingTag, onClose, onSubmit }: Props = $props();
+  /* eslint-enable prefer-const */
 
   let tagName = $state(existingTag?.tag || '');
   let description = $state(existingTag?.description || '');
@@ -74,7 +76,11 @@
       const errorDetails = error.details ? JSON.stringify(error.details) : '';
       const combinedError = `${errorMessage} ${errorDetails}`.toLowerCase();
 
-      if (combinedError.includes('unique constraint') || combinedError.includes('sqlite_constraint') || error.status === 409) {
+      if (
+        combinedError.includes('unique constraint') ||
+        combinedError.includes('sqlite_constraint') ||
+        error.status === 409
+      ) {
         serverError = 'A tag with this name already exists. Please choose a different name.';
       } else if (error.status === 400) {
         serverError = error.message || 'Invalid tag data. Please check your input.';
@@ -96,13 +102,15 @@
   }
 </script>
 
-<Modal
-  bind:isOpen
-  title={mode === 'create' ? 'Create New Tag' : 'Edit Tag'}
-  onClose={handleClose}
->
+<Modal bind:isOpen title={mode === 'create' ? 'Create New Tag' : 'Edit Tag'} onClose={handleClose}>
   {#snippet children()}
-    <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-5">
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+      class="space-y-5"
+    >
       <!-- Server Error Alert -->
       {#if serverError}
         <InlineAlert type="error" message={serverError} />
@@ -117,7 +125,9 @@
         required
         disabled={submitting || mode === 'edit'}
         error={errors.tag}
-        hint={mode === 'edit' ? 'Tag name cannot be changed' : 'Use lowercase letters, numbers, and hyphens'}
+        hint={mode === 'edit'
+          ? 'Tag name cannot be changed'
+          : 'Use lowercase letters, numbers, and hyphens'}
       />
 
       <!-- Description -->
@@ -156,7 +166,10 @@
       form="tag-form"
       class="btn btn-primary min-w-32"
       disabled={submitting}
-      onclick={(e) => { e.preventDefault(); handleSubmit(); }}
+      onclick={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
     >
       {#if submitting}
         <span class="loading loading-spinner loading-sm"></span>

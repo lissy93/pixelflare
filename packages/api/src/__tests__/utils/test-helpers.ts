@@ -31,7 +31,7 @@ export function createMockDb() {
   };
 
   // Make all methods chainable by default
-  Object.keys(mockDb).forEach(key => {
+  Object.keys(mockDb).forEach((key) => {
     if (key !== 'returning' && key !== 'run') {
       mockDb[key].mockReturnValue(mockDb);
     }

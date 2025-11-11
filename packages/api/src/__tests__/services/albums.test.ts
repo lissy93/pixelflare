@@ -79,8 +79,12 @@ describe('deleteAlbum', () => {
 
   it('should throw ValidationError when trying to delete default album', async () => {
     // DEFAULT_ALBUM is 'images' not 'default'
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow(ValidationError);
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow('Cannot delete default album');
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow(
+      ValidationError
+    );
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow(
+      'Cannot delete default album'
+    );
   });
 
   it('should allow deleting non-default albums', async () => {

@@ -11,49 +11,36 @@ import { favourites } from '../../../database/schema';
 /**
  * Add an image to favourites
  */
-export async function addFavourite(
-  db: Database,
-  owner: string,
-  imageId: string
-): Promise<void> {
+export async function addFavourite(db: Database, owner: string, imageId: string): Promise<void> {
   const now = new Date().toISOString();
 
-  await db.insert(favourites).values({
-    owner,
-    image_id: imageId,
-    created_at: now,
-  }).onConflictDoNothing();
+  await db
+    .insert(favourites)
+    .values({
+      owner,
+      image_id: imageId,
+      created_at: now,
+    })
+    .onConflictDoNothing();
 }
 
 /**
  * Remove an image from favourites
  */
-export async function removeFavourite(
-  db: Database,
-  owner: string,
-  imageId: string
-): Promise<void> {
-  await db.delete(favourites).where(and(
-    eq(favourites.owner, owner),
-    eq(favourites.image_id, imageId)
-  ));
+export async function removeFavourite(db: Database, owner: string, imageId: string): Promise<void> {
+  await db
+    .delete(favourites)
+    .where(and(eq(favourites.owner, owner), eq(favourites.image_id, imageId)));
 }
 
 /**
  * Check if an image is favourited
  */
-export async function isFavourited(
-  db: Database,
-  owner: string,
-  imageId: string
-): Promise<boolean> {
+export async function isFavourited(db: Database, owner: string, imageId: string): Promise<boolean> {
   const [result] = await db
     .select()
     .from(favourites)
-    .where(and(
-      eq(favourites.owner, owner),
-      eq(favourites.image_id, imageId)
-    ))
+    .where(and(eq(favourites.owner, owner), eq(favourites.image_id, imageId)))
     .limit(1);
 
   return !!result;
@@ -62,17 +49,14 @@ export async function isFavourited(
 /**
  * List all favourited image IDs for a user
  */
-export async function listFavouritedImageIds(
-  db: Database,
-  owner: string
-): Promise<string[]> {
+export async function listFavouritedImageIds(db: Database, owner: string): Promise<string[]> {
   const results = await db
     .select({ image_id: favourites.image_id })
     .from(favourites)
     .where(eq(favourites.owner, owner))
     .orderBy(desc(favourites.created_at));
 
-  return results.map(r => r.image_id);
+  return results.map((r) => r.image_id);
 }
 
 /**
@@ -88,11 +72,13 @@ export async function getFavouriteStatuses(
   const results = await db
     .select({ image_id: favourites.image_id })
     .from(favourites)
-    .where(and(
-      eq(favourites.owner, owner),
-      // Note: SQLite doesn't have IN operator in drizzle, need to use or()
-    ));
+    .where(
+      and(
+        eq(favourites.owner, owner)
+        // Note: SQLite doesn't have IN operator in drizzle, need to use or()
+      )
+    );
 
-  const favouritedSet = new Set(results.map(r => r.image_id));
-  return new Map(imageIds.map(id => [id, favouritedSet.has(id)]));
+  const favouritedSet = new Set(results.map((r) => r.image_id));
+  return new Map(imageIds.map((id) => [id, favouritedSet.has(id)]));
 }

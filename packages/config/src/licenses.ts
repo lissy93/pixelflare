@@ -25,7 +25,8 @@ export const LICENSES: readonly License[] = [
   {
     key: 'cc0',
     name: 'CC0 (Public Domain)',
-    description: 'Waives all rights; free use, modification, distribution, no attribution required.',
+    description:
+      'Waives all rights; free use, modification, distribution, no attribution required.',
   },
   {
     key: 'pd',
@@ -80,4 +81,4 @@ export const LICENSES: readonly License[] = [
 ] as const;
 
 /** All valid license keys (for validation) */
-export const LICENSE_KEYS = LICENSES.map(l => l.key);
+export const LICENSE_KEYS = LICENSES.map((l) => l.key);

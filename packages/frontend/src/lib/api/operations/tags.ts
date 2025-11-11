@@ -4,30 +4,32 @@
  * CRUD operations for tags
  */
 
-import type {
-  TagResource,
-  CreateTagRequest,
-  UpdateTagRequest
-} from '$shared/types';
+import type { TagResource, CreateTagRequest, UpdateTagRequest } from '$shared/types';
 import { apiRequest } from '../request';
 
 export async function listTags(fetch?: typeof globalThis.fetch): Promise<{ data: TagResource[] }> {
   return apiRequest('/v1/tags', { errorContext: 'List tags', fetch });
 }
 
-export async function createTag(data: CreateTagRequest, fetch?: typeof globalThis.fetch): Promise<TagResource> {
+export async function createTag(
+  data: CreateTagRequest,
+  fetch?: typeof globalThis.fetch
+): Promise<TagResource> {
   return apiRequest('/v1/tags', {
     method: 'POST',
     body: JSON.stringify(data),
     errorContext: 'Create tag',
-    fetch
+    fetch,
   });
 }
 
-export async function getTag(tagSlug: string, fetch?: typeof globalThis.fetch): Promise<TagResource> {
+export async function getTag(
+  tagSlug: string,
+  fetch?: typeof globalThis.fetch
+): Promise<TagResource> {
   return apiRequest(`/v1/tags/${tagSlug}`, {
     errorContext: 'Get tag',
-    fetch
+    fetch,
   });
 }
 
@@ -40,7 +42,7 @@ export async function updateTag(
     method: 'PATCH',
     body: JSON.stringify(data),
     errorContext: 'Update tag',
-    fetch
+    fetch,
   });
 }
 
@@ -48,6 +50,6 @@ export async function deleteTag(tagSlug: string, fetch?: typeof globalThis.fetch
   return apiRequest(`/v1/tags/${tagSlug}`, {
     method: 'DELETE',
     errorContext: 'Delete tag',
-    fetch
+    fetch,
   });
 }

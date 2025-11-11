@@ -17,7 +17,8 @@ export function buildCdnUrl(
   variant?: VariantPreset
 ): string {
   // Use http:// for localhost, https:// otherwise
-  const protocol = cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
+  const protocol =
+    cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
   const path = `/${owner}/${album}/${filename}`;
 
   if (variant) {
@@ -31,7 +32,8 @@ export function buildCdnUrl(
  * Build CDN short URL using image ID
  */
 export function buildShortUrl(cdnHost: string, imageId: string): string {
-  const protocol = cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
+  const protocol =
+    cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
   return `${protocol}${cdnHost}/${imageId}`;
 }
 
@@ -60,7 +62,8 @@ export function buildR2VariantKey(
  * Build API URL for an endpoint
  */
 export function buildApiUrl(apiHost: string, path: string): string {
-  const protocol = apiHost.includes('localhost') || apiHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
+  const protocol =
+    apiHost.includes('localhost') || apiHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
   // Ensure path starts with /
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return `${protocol}${apiHost}${normalizedPath}`;
@@ -157,10 +160,7 @@ export function normalizeSlug(input: string): string {
 /**
  * Generate unique filename with suffix if collision exists
  */
-export function generateUniqueFilename(
-  baseFilename: string,
-  existingFilenames: string[]
-): string {
+export function generateUniqueFilename(baseFilename: string, existingFilenames: string[]): string {
   const ext = getExtension(baseFilename);
   const nameWithoutExt = stripExtension(baseFilename);
 
@@ -168,9 +168,7 @@ export function generateUniqueFilename(
   let suffix = 2;
 
   while (existingFilenames.includes(candidate)) {
-    candidate = ext
-      ? `${nameWithoutExt}-${suffix}.${ext}`
-      : `${nameWithoutExt}-${suffix}`;
+    candidate = ext ? `${nameWithoutExt}-${suffix}.${ext}` : `${nameWithoutExt}-${suffix}`;
     suffix++;
   }
 

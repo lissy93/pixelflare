@@ -4,7 +4,13 @@
  * Type definitions used across API and frontend packages.
  */
 
-import type { VariantPreset, AcceptedImageType, ExpirationKey, LicenseKey, VisibilityKey } from '@pixflare/config';
+import type {
+  VariantPreset,
+  AcceptedImageType,
+  ExpirationKey,
+  LicenseKey,
+  VisibilityKey,
+} from '@pixflare/config';
 
 // Re-export config types for convenience
 export type { ExpirationKey, LicenseKey, VisibilityKey, VariantPreset, AcceptedImageType };
@@ -204,7 +210,7 @@ export interface ListImagesParams {
   search?: string;
   sort?: 'relevance' | 'recent' | 'bytes';
   dateFrom?: string; // ISO date string (YYYY-MM-DD)
-  dateTo?: string;   // ISO date string (YYYY-MM-DD)
+  dateTo?: string; // ISO date string (YYYY-MM-DD)
 }
 
 // ============================================================================

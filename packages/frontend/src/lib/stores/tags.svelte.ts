@@ -12,7 +12,7 @@ class TagsStore {
 
   // Computed property for just tag strings (for autocomplete)
   get tagStrings() {
-    return this.tags.map(t => t.tag);
+    return this.tags.map((t) => t.tag);
   }
 
   async fetch() {

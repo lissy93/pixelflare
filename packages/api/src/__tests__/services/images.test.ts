@@ -482,7 +482,12 @@ describe('images service', () => {
       };
       mockDb.update.mockReturnValue(updateMock);
 
-      const result = await deleteImage(mockDb, 'user@example.com', 'nonexistent', 'cdn.example.com');
+      const result = await deleteImage(
+        mockDb,
+        'user@example.com',
+        'nonexistent',
+        'cdn.example.com'
+      );
 
       expect(result).toBeNull();
     });

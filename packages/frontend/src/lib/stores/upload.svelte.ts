@@ -17,7 +17,7 @@ import {
   DEFAULT_VISIBILITY,
   DEFAULT_EXPIRATION,
   DEFAULT_STRIP_METADATA,
-  DEFAULT_PRESERVE_EXTENSION
+  DEFAULT_PRESERVE_EXTENSION,
 } from '@pixflare/config';
 
 export interface FileMetadata {
@@ -69,27 +69,29 @@ export class UploadStore {
       preserveExtension: boolean;
     }
   ) {
-    this.files = uppyFiles.map(file => {
-      const existing = this.files.find(f => f.id === file.id);
-      return existing || {
-        id: file.id,
-        name: file.name,
-        filename: sanitizeFilename(file.name),
-        alt: '',
-        tags: bulkSettings?.tags ?? [],
-        tagsManuallyModified: false,
-        nsfw: bulkSettings?.nsfw ?? DEFAULT_NSFW,
-        license: bulkSettings?.license ?? DEFAULT_LICENSE,
-        visibility: bulkSettings?.visibility ?? DEFAULT_VISIBILITY,
-        expiration: bulkSettings?.expiration ?? DEFAULT_EXPIRATION,
-        stripMetadata: bulkSettings?.stripMetadata ?? DEFAULT_STRIP_METADATA,
-        preserveExtension: bulkSettings?.preserveExtension ?? DEFAULT_PRESERVE_EXTENSION,
-        preview: file.preview,
-        uploading: false,
-        progress: 0,
-        uploaded: false,
-        error: null
-      };
+    this.files = uppyFiles.map((file) => {
+      const existing = this.files.find((f) => f.id === file.id);
+      return (
+        existing || {
+          id: file.id,
+          name: file.name,
+          filename: sanitizeFilename(file.name),
+          alt: '',
+          tags: bulkSettings?.tags ?? [],
+          tagsManuallyModified: false,
+          nsfw: bulkSettings?.nsfw ?? DEFAULT_NSFW,
+          license: bulkSettings?.license ?? DEFAULT_LICENSE,
+          visibility: bulkSettings?.visibility ?? DEFAULT_VISIBILITY,
+          expiration: bulkSettings?.expiration ?? DEFAULT_EXPIRATION,
+          stripMetadata: bulkSettings?.stripMetadata ?? DEFAULT_STRIP_METADATA,
+          preserveExtension: bulkSettings?.preserveExtension ?? DEFAULT_PRESERVE_EXTENSION,
+          preview: file.preview,
+          uploading: false,
+          progress: 0,
+          uploaded: false,
+          error: null,
+        }
+      );
     });
   }
 
@@ -97,7 +99,7 @@ export class UploadStore {
    * Update file preview
    */
   updateFilePreview(fileId: string, preview: string) {
-    const fileIndex = this.files.findIndex(f => f.id === fileId);
+    const fileIndex = this.files.findIndex((f) => f.id === fileId);
     if (fileIndex !== -1) {
       this.files[fileIndex].preview = preview;
       this.files = [...this.files]; // Trigger reactivity
@@ -108,7 +110,7 @@ export class UploadStore {
    * Update a specific file's metadata
    */
   updateFile(fileId: string, updates: Partial<FileMetadata>) {
-    const fileIndex = this.files.findIndex(f => f.id === fileId);
+    const fileIndex = this.files.findIndex((f) => f.id === fileId);
     if (fileIndex !== -1) {
       this.files[fileIndex] = { ...this.files[fileIndex], ...updates };
       this.files = [...this.files];
@@ -124,9 +126,9 @@ export class UploadStore {
       return;
     }
 
-    this.files = this.files.map(file => ({
+    this.files = this.files.map((file) => ({
       ...file,
-      tags: [...new Set([...file.tags, ...bulkTags])]
+      tags: [...new Set([...file.tags, ...bulkTags])],
     }));
 
     toast.success(`Applied ${bulkTags.length} tag(s) to all files`);
@@ -149,7 +151,7 @@ export class UploadStore {
         URL.revokeObjectURL(url);
         resolve({
           width: img.naturalWidth,
-          height: img.naturalHeight
+          height: img.naturalHeight,
         });
       };
 
@@ -210,7 +212,7 @@ export class UploadStore {
           width: metadata.width,
           height: metadata.height,
           size_bytes: fileData.size,
-          content_type: fileData.type
+          content_type: fileData.type,
         });
 
         fileMetadata.imageId = imageResponse.id;
@@ -228,7 +230,6 @@ export class UploadStore {
         fileMetadata.uploading = false;
         fileMetadata.progress = 100;
         this.files = [...this.files];
-
       } catch (err) {
         fileMetadata.uploading = false;
         fileMetadata.error = extractUploadError(err);
@@ -236,15 +237,15 @@ export class UploadStore {
 
         handleError(err, {
           operation: `Upload ${fileMetadata.filename}`,
-          component: 'UploadStore'
+          component: 'UploadStore',
         });
       }
     }
 
     this.uploading = false;
 
-    const successCount = this.files.filter(f => f.uploaded).length;
-    const failCount = this.files.filter(f => f.error).length;
+    const successCount = this.files.filter((f) => f.uploaded).length;
+    const failCount = this.files.filter((f) => f.error).length;
 
     onComplete(successCount, failCount);
   }
@@ -253,13 +254,13 @@ export class UploadStore {
    * Retry failed uploads
    */
   retryFailed() {
-    this.files = this.files.map(f => {
+    this.files = this.files.map((f) => {
       if (f.error) {
         return {
           ...f,
           uploaded: false,
           error: null,
-          progress: 0
+          progress: 0,
         };
       }
       return f;
@@ -270,13 +271,13 @@ export class UploadStore {
    * Clear completed uploads
    */
   clearCompleted(removeFile: (id: string) => void) {
-    const completedIds = this.files.filter(f => f.uploaded).map(f => f.id);
+    const completedIds = this.files.filter((f) => f.uploaded).map((f) => f.id);
 
-    completedIds.forEach(id => {
+    completedIds.forEach((id) => {
       removeFile(id);
     });
 
-    this.files = this.files.filter(f => !f.uploaded);
+    this.files = this.files.filter((f) => !f.uploaded);
   }
 
   /**

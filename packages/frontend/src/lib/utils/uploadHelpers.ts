@@ -3,20 +3,26 @@ import ThumbnailGenerator from '@uppy/thumbnail-generator';
 import type { uploadStore as UploadStoreType } from '$lib/stores/upload.svelte';
 import toast from '$lib/components/ui/Toast';
 import { handleError } from '$lib/utils/errors';
-import { MAX_FILE_SIZE, ALLOWED_FILE_TYPES, THUMBNAIL_CONFIG, MAX_BULK_IMPORT } from '@pixflare/config';
+import {
+  MAX_FILE_SIZE,
+  ALLOWED_FILE_TYPES,
+  THUMBNAIL_CONFIG,
+  MAX_BULK_IMPORT,
+} from '@pixflare/config';
 
 /**
  * Sanitize filename to be URL-safe and filesystem-friendly
  */
 export function sanitizeFilename(filename: string): string {
   const i = filename.lastIndexOf('.');
-  const base = (i > 0 ? filename.slice(0, i) : filename)
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9_-]+/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'image';
+  const base =
+    (i > 0 ? filename.slice(0, i) : filename)
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9_-]+/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'image';
 
   const ext = (i > 0 ? filename.slice(i) : '').toLowerCase().replace(/[^a-z0-9.]/g, '');
   return base + ext;
@@ -28,9 +34,9 @@ export function sanitizeFilename(filename: string): string {
 export function parseUrls(text: string): string[] {
   return text
     .split(/[\s,]+/)
-    .map(s => s.trim())
+    .map((s) => s.trim())
     .filter(Boolean)
-    .filter(s => {
+    .filter((s) => {
       try {
         const u = new URL(s);
         return /^https?:$/.test(u.protocol);
@@ -65,13 +71,13 @@ export function createUppy(
   const uppy = new Uppy({
     restrictions: {
       maxFileSize: MAX_FILE_SIZE,
-      allowedFileTypes: ALLOWED_FILE_TYPES as unknown as string[]
+      allowedFileTypes: ALLOWED_FILE_TYPES as unknown as string[],
     },
-    autoProceed: false
+    autoProceed: false,
   }).use(ThumbnailGenerator, {
     thumbnailWidth: THUMBNAIL_CONFIG.width,
     thumbnailHeight: THUMBNAIL_CONFIG.height,
-    waitForThumbnailsBeforeUpload: false
+    waitForThumbnailsBeforeUpload: false,
   });
 
   // Unified sync handler for both added and removed
@@ -95,7 +101,7 @@ export function addImageFile(uppy: Uppy, file: File) {
   uppy.addFile({
     name: file.name,
     type: file.type,
-    data: file
+    data: file,
   });
 }
 
@@ -132,7 +138,7 @@ export async function importImageFromURL(
   } catch (err) {
     handleError(err, {
       operation: 'Import image from URL',
-      component: 'UploadHelpers'
+      component: 'UploadHelpers',
     });
     throw err;
   }
@@ -154,7 +160,8 @@ export async function importManyImages(
   }
   toast.info(`Importing ${list.length} image(s)...`);
 
-  let ok = 0, bad = 0;
+  let ok = 0,
+    bad = 0;
   for (const u of list) {
     try {
       await importImageFromURL(uppy, u, { silent: true });
@@ -172,10 +179,7 @@ export async function importManyImages(
 /**
  * Handle paste events for images and URLs
  */
-export async function handleImagePaste(
-  e: ClipboardEvent,
-  uppy: Uppy | null
-): Promise<void> {
+export async function handleImagePaste(e: ClipboardEvent, uppy: Uppy | null): Promise<void> {
   if (!uppy) return;
 
   const t = e.target as HTMLElement | null;
@@ -198,7 +202,10 @@ export async function handleImagePaste(
         const blob = item.getAsFile();
         if (!blob) continue;
         const ext = item.type.split('/')[1];
-        addImageFile(uppy, new File([blob], `pasted-${Date.now()}-${i}.${ext}`, { type: item.type }));
+        addImageFile(
+          uppy,
+          new File([blob], `pasted-${Date.now()}-${i}.${ext}`, { type: item.type })
+        );
         pastedImages++;
       }
     }
@@ -209,7 +216,7 @@ export async function handleImagePaste(
     }
 
     // Then check for URLs
-    if (text && (!items || !Array.from(items).some(i => i.type.startsWith('image/')))) {
+    if (text && (!items || !Array.from(items).some((i) => i.type.startsWith('image/')))) {
       const urls = parseUrls(text);
       if (urls.length === 1) {
         await importImageFromURL(uppy, urls[0]);
@@ -222,7 +229,7 @@ export async function handleImagePaste(
   } catch (err) {
     handleError(err, {
       operation: 'Paste from clipboard',
-      component: 'UploadHelpers'
+      component: 'UploadHelpers',
     });
   }
 }

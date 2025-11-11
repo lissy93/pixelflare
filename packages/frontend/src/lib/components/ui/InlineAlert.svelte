@@ -8,25 +8,27 @@
     class?: string;
   }
 
-  let { type = 'info', message, class: className }: Props = $props();
+  const { type = 'info', message, class: className }: Props = $props();
 
-  const icons: Record<string, ComponentType> = {
+  const _icons: Record<string, ComponentType> = {
     error: AlertCircle,
     warning: AlertTriangle,
     success: CheckCircle,
-    info: Info
+    info: Info,
   };
 
   const alertClasses: Record<string, string> = {
     error: 'alert-error',
     warning: 'alert-warning',
     success: 'alert-success',
-    info: 'alert-info'
+    info: 'alert-info',
   };
-
 </script>
 
-<div role="alert" class={['alert alert-soft ', alertClasses[type], className].filter(Boolean).join(' ')}>
+<div
+  role="alert"
+  class={['alert alert-soft ', alertClasses[type], className].filter(Boolean).join(' ')}
+>
   {#if type === 'error'}
     <AlertCircle class="w-5 h-5 flex-shrink-0" />
   {:else if type === 'warning'}

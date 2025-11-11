@@ -6,12 +6,12 @@ export const load: PageLoad = async ({ fetch }) => {
   try {
     const response = await listTags(fetch);
     return {
-      tags: response.data
+      tags: response.data,
     };
   } catch (error) {
     handleError(error, { operation: 'Load tags', component: 'TagsPage' });
     return {
-      tags: []
+      tags: [],
     };
   }
 };

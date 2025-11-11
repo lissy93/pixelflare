@@ -73,15 +73,16 @@ export class Logger {
    * Log an error message
    */
   error(message: string, error?: Error | unknown, meta?: LogContext): void {
-    const errorInfo = error instanceof Error
-      ? {
-          name: error.name,
-          message: error.message,
-          stack: error.stack,
-        }
-      : error
-        ? { name: 'Error', message: String(error) }
-        : undefined;
+    const errorInfo =
+      error instanceof Error
+        ? {
+            name: error.name,
+            message: error.message,
+            stack: error.stack,
+          }
+        : error
+          ? { name: 'Error', message: String(error) }
+          : undefined;
 
     this.log('error', message, meta, errorInfo);
   }
@@ -149,7 +150,8 @@ export class Logger {
       if (ctx.statusCode) contextParts.push(`status=${ctx.statusCode}`);
       if (ctx.duration) contextParts.push(`${ctx.duration}ms`);
     }
-    const contextStr = contextParts.length > 0 ? ` ${colors.gray}[${contextParts.join(' ')}]${colors.reset}` : '';
+    const contextStr =
+      contextParts.length > 0 ? ` ${colors.gray}[${contextParts.join(' ')}]${colors.reset}` : '';
 
     // For errors, show full details
     if (entry.level === 'error' && entry.error) {
@@ -159,13 +161,14 @@ export class Logger {
       console.error(`${colors.red}  ↳ ${entry.error.name}: ${entry.error.message}${colors.reset}`);
       if (entry.error.stack) {
         const stackLines = entry.error.stack.split('\n').slice(1, 4); // First 3 lines
-        stackLines.forEach(line => {
+        stackLines.forEach((line) => {
           console.error(`${colors.gray}    ${line.trim()}${colors.reset}`);
         });
       }
     } else {
       // Concise one-line output for non-errors
-      const consoleMethod = entry.level === 'debug' || entry.level === 'info' ? console.log : console[entry.level];
+      const consoleMethod =
+        entry.level === 'debug' || entry.level === 'info' ? console.log : console[entry.level];
       consoleMethod(
         `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
       );

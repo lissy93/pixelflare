@@ -13,7 +13,7 @@
 
   const DEFAULT_ALBUM = 'images';
 
-  let { data } = $props();
+  const { data } = $props();
 
   let album = $state<AlbumResource>(data.album);
   let images = $state(data.images);
@@ -26,10 +26,10 @@
   let updating = $state(false);
   let deleting = $state(false);
 
-  let isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
+  const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
   // Create a performant tags map for O(1) color lookups
-  let tagsMap = $derived.by(() => {
+  const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of tags) {
       map.set(tag.tag, tag);
@@ -51,7 +51,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load tags',
-        component: 'AlbumPage'
+        component: 'AlbumPage',
       });
       // Don't show toast - not critical
     }
@@ -65,7 +65,7 @@
       const response = await listImages({
         album: album.album,
         limit: PAGINATION.DEFAULT_LIMIT,
-        cursor: nextCursor
+        cursor: nextCursor,
       });
 
       images = [...images, ...response.data];
@@ -73,7 +73,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Load more images',
-        component: 'AlbumPage'
+        component: 'AlbumPage',
       });
       toast.fromError(err);
     } finally {
@@ -84,7 +84,7 @@
   function openEditModal() {
     editingAlbum = {
       title: album.title,
-      description: album.description || ''
+      description: album.description || '',
     };
     showEditModal = true;
   }
@@ -101,7 +101,7 @@
     try {
       const updatedAlbum = await updateAlbum(album.album, {
         title: editingAlbum.title,
-        description: editingAlbum.description || undefined
+        description: editingAlbum.description || undefined,
       });
 
       // Update local state immediately
@@ -115,7 +115,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Update album',
-        component: 'AlbumPage'
+        component: 'AlbumPage',
       });
       toast.fromError(err);
     } finally {
@@ -135,7 +135,7 @@
     } catch (err) {
       handleError(err, {
         operation: 'Delete album',
-        component: 'AlbumPage'
+        component: 'AlbumPage',
       });
       toast.fromError(err);
       deleting = false;
@@ -158,7 +158,8 @@
         <p class="text-base-content/70 mt-2">{album.description}</p>
       {/if}
       <p class="text-sm text-base-content/60 mt-2">
-        {album.count} {album.count === 1 ? 'image' : 'images'}
+        {album.count}
+        {album.count === 1 ? 'image' : 'images'}
       </p>
     </div>
 
@@ -170,22 +171,20 @@
 
       <!-- Dropdown Menu -->
       <div class="dropdown dropdown-end">
-        <button
-          tabindex="0"
-          class="btn btn-square"
-        >
+        <button tabindex="0" class="btn btn-square">
           <EllipsisVertical class="w-5 h-5" />
         </button>
-        <ul
-          class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg"
-        >
+        <ul class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg">
           <li>
             <button onclick={openEditModal}>
               <Pencil class="w-4 h-4" />
               Edit Album
             </button>
           </li>
-          <li class="tooltip tooltip-left" data-tip={isDefaultAlbum ? "Cannot delete default album" : ""}>
+          <li
+            class="tooltip tooltip-left"
+            data-tip={isDefaultAlbum ? 'Cannot delete default album' : ''}
+          >
             <button
               onclick={openDeleteDialog}
               class="text-error"
@@ -226,7 +225,13 @@
   <div class="modal-box">
     <h3 class="font-bold text-lg mb-4">Edit Album</h3>
 
-    <form onsubmit={(e) => { e.preventDefault(); handleUpdate(); }} class="space-y-4">
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        handleUpdate();
+      }}
+      class="space-y-4"
+    >
       <div class="form-control w-full">
         <label for="title" class="label">
           <span class="label-text font-medium">Title</span>
@@ -258,7 +263,12 @@
       </div>
 
       <div class="modal-action">
-        <button type="button" class="btn btn-ghost min-w-24" onclick={() => showEditModal = false} disabled={updating}>
+        <button
+          type="button"
+          class="btn btn-ghost min-w-24"
+          onclick={() => (showEditModal = false)}
+          disabled={updating}
+        >
           Cancel
         </button>
         <button type="submit" class="btn btn-primary min-w-24" disabled={updating}>
@@ -271,7 +281,7 @@
     </form>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button onclick={() => showEditModal = false}>close</button>
+    <button onclick={() => (showEditModal = false)}>close</button>
   </form>
 </dialog>
 
@@ -282,7 +292,9 @@
   message="Are you sure you want to delete this album?"
   confirmLabel="Delete"
   variant="danger"
-  warningMessage="{album.count} {album.count === 1 ? 'image' : 'images'} will be marked for deletion. This operation cannot be undone."
+  warningMessage="{album.count} {album.count === 1
+    ? 'image'
+    : 'images'} will be marked for deletion. This operation cannot be undone."
   onConfirm={handleDelete}
-  onCancel={() => showDeleteDialog = false}
+  onCancel={() => (showDeleteDialog = false)}
 />

@@ -113,7 +113,7 @@ export const ACCEPTED_IMAGE_TYPES = [
   'image/heif',
 ] as const;
 
-export type AcceptedImageType = typeof ACCEPTED_IMAGE_TYPES[number];
+export type AcceptedImageType = (typeof ACCEPTED_IMAGE_TYPES)[number];
 
 /**
  * Albums

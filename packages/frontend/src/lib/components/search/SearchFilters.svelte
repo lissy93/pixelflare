@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Filter, X, Loader2, Calendar, Check } from 'lucide-svelte';
+  import { X, Loader2, Calendar, Check } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import { listAlbums } from '$lib/api/client';
@@ -13,7 +13,7 @@
     onClear?: () => void;
   }
 
-  let { updateURL, onApply, onClear }: Props = $props();
+  const { updateURL, onApply, onClear }: Props = $props();
 
   let albums = $state<AlbumResource[]>([]);
 
@@ -43,7 +43,7 @@
 
     if (currentTags.includes(tag)) {
       // Remove tag
-      newTags = currentTags.filter(t => t !== tag);
+      newTags = currentTags.filter((t) => t !== tag);
     } else {
       // Add tag
       newTags = [...currentTags, tag];
@@ -65,13 +65,13 @@
     updateURL({ to: dateTo });
   }
 
-  function clearAllFilters() {
+  function _clearAllFilters() {
     updateURL({
       album: undefined,
       tags: undefined,
       from: undefined,
       to: undefined,
-      sort: undefined
+      sort: undefined,
     });
   }
 </script>
@@ -93,9 +93,9 @@
     <div class="space-y-4 mt-4">
       <!-- Sort Options -->
       <div class="form-control">
-        <label class="label">
+        <div class="label">
           <span class="label-text font-medium">Sort by</span>
-        </label>
+        </div>
         <div class="btn-group btn-group-vertical sm:btn-group-horizontal w-full">
           <button
             class="btn btn-sm flex-1"
@@ -160,7 +160,11 @@
                 class:badge-primary={isSelected}
                 class:badge-outline={!isSelected}
                 class:hover:badge-primary={!isSelected}
-                style={tagObj.color && isSelected ? `background-color: ${tagObj.color}; border-color: ${tagObj.color};` : tagObj.color && !isSelected ? `border-color: ${tagObj.color}; color: ${tagObj.color};` : ''}
+                style={tagObj.color && isSelected
+                  ? `background-color: ${tagObj.color}; border-color: ${tagObj.color};`
+                  : tagObj.color && !isSelected
+                    ? `border-color: ${tagObj.color}; color: ${tagObj.color};`
+                    : ''}
                 onclick={() => handleTagClick(tagObj.tag)}
                 disabled={searchStore.loading}
                 aria-pressed={isSelected}
@@ -176,12 +180,12 @@
 
       <!-- Date Range -->
       <div class="form-control">
-        <label class="label">
+        <div class="label">
           <span class="label-text font-medium">
             <Calendar class="w-4 h-4 inline mr-1" />
             Date Range
           </span>
-        </label>
+        </div>
         <div class="space-y-2">
           <input
             type="date"

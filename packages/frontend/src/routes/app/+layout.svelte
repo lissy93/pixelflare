@@ -6,7 +6,7 @@
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
 
-  let { children } = $props();
+  const { children } = $props();
 
   let mobileMenuOpen = $state(false);
   let sidebarCollapsed = $state(false);
@@ -87,22 +87,26 @@
 </script>
 
 <div class="drawer">
-  <input
-    id="mobile-drawer"
-    type="checkbox"
-    bind:checked={mobileMenuOpen}
-    class="drawer-toggle"
-  />
+  <input id="mobile-drawer" type="checkbox" bind:checked={mobileMenuOpen} class="drawer-toggle" />
 
   <div class="drawer-content flex h-screen">
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:block border-r border-base-300 transition-all duration-300 {sidebarCollapsed ? 'w-16' : 'w-64 overflow-hidden'}">
+    <aside
+      class="hidden lg:block border-r border-base-300 transition-all duration-300 {sidebarCollapsed
+        ? 'w-16'
+        : 'w-64 overflow-hidden'}"
+    >
       <div class="flex flex-col h-full">
         <div class="flex items-center justify-between p-4 border-b border-base-300">
           {#if sidebarCollapsed}
             <a href="/" class="btn btn-ghost btn-circle btn-sm" aria-label="Home">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
               </svg>
             </a>
           {:else}
@@ -192,12 +196,15 @@
     <label for="mobile-drawer" class="drawer-overlay" aria-label="Close menu"></label>
     <aside class="bg-base-200 w-full sm:w-80 max-w-sm h-full flex flex-col">
       <div class="flex items-center justify-between p-4 border-b border-base-300">
-        <a href="/" class="text-xl font-semibold" onclick={closeMobileMenu}>
-          PixelFlare
-        </a>
+        <a href="/" class="text-xl font-semibold" onclick={closeMobileMenu}> PixelFlare </a>
         <label for="mobile-drawer" class="btn btn-ghost btn-circle btn-sm" aria-label="Close menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </label>
       </div>

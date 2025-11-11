@@ -11,10 +11,11 @@ export default defineConfig({
     logHeapUsage: false,
     onConsoleLog: (log: string, type: 'stdout' | 'stderr'): boolean => {
       // Suppress intentional error logs from test cases
-      if (type === 'stderr' && (
-        log.includes('Turnstile verification failed') ||
-        log.includes('Request failed') && log.includes('Test error')
-      )) {
+      if (
+        type === 'stderr' &&
+        (log.includes('Turnstile verification failed') ||
+          (log.includes('Request failed') && log.includes('Test error')))
+      ) {
         return false;
       }
       return true;
@@ -22,12 +23,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'dist/',
-        '**/*.test.ts',
-        '**/*.spec.ts',
-      ],
+      exclude: ['node_modules/', 'dist/', '**/*.test.ts', '**/*.spec.ts'],
     },
   },
   resolve: {

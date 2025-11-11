@@ -12,10 +12,7 @@ import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/
 /**
  * List all tags for an owner with counts
  */
-export async function listTags(
-  db: Database,
-  owner: string
-): Promise<TagResource[]> {
+export async function listTags(db: Database, owner: string): Promise<TagResource[]> {
   // Get image counts per tag
   const counts = await db
     .select({
@@ -23,33 +20,31 @@ export async function listTags(
       count: sql<number>`count(*)`,
     })
     .from(imageTags)
-    .innerJoin(images, and(
-      eq(imageTags.image_id, images.id),
-      eq(imageTags.owner, images.owner)
-    ))
-    .where(and(
-      eq(imageTags.owner, owner),
-      // eq(images.status.deleted_at, null)
-    ))
+    .innerJoin(images, and(eq(imageTags.image_id, images.id), eq(imageTags.owner, images.owner)))
+    .where(
+      and(
+        eq(imageTags.owner, owner)
+        // eq(images.status.deleted_at, null)
+      )
+    )
     .groupBy(imageTags.tag_slug);
 
-  const countMap = new Map(counts.map(c => [c.tag_slug, c.count]));
+  const countMap = new Map(counts.map((c) => [c.tag_slug, c.count]));
 
   // Get all tags with metadata from tags table
-  const allTags = await db
-    .select()
-    .from(tags)
-    .where(eq(tags.owner, owner));
+  const allTags = await db.select().from(tags).where(eq(tags.owner, owner));
 
   // Combine metadata with counts
-  return allTags.map((tag) => ({
-    tag: tag.tag_slug,
-    description: tag.description,
-    color: tag.color,
-    count: countMap.get(tag.tag_slug) || 0,
-    created_at: tag.created_at,
-    updated_at: tag.updated_at,
-  })).sort((a, b) => b.count - a.count);
+  return allTags
+    .map((tag) => ({
+      tag: tag.tag_slug,
+      description: tag.description,
+      color: tag.color,
+      count: countMap.get(tag.tag_slug) || 0,
+      created_at: tag.created_at,
+      updated_at: tag.updated_at,
+    }))
+    .sort((a, b) => b.count - a.count);
 }
 
 /**
@@ -63,10 +58,7 @@ export async function getTag(
   const [tag] = await db
     .select()
     .from(tags)
-    .where(and(
-      eq(tags.owner, owner),
-      eq(tags.tag_slug, tagSlug)
-    ));
+    .where(and(eq(tags.owner, owner), eq(tags.tag_slug, tagSlug)));
 
   if (!tag) return null;
 
@@ -74,15 +66,10 @@ export async function getTag(
   const [countResult] = await db
     .select({ count: sql<number>`count(*)` })
     .from(imageTags)
-    .innerJoin(images, and(
-      eq(imageTags.image_id, images.id),
-      eq(imageTags.owner, images.owner)
-    ))
-    .where(and(
-      eq(imageTags.owner, owner),
-      eq(imageTags.tag_slug, tagSlug),
-      isNull(images.deleted_at)
-    ));
+    .innerJoin(images, and(eq(imageTags.image_id, images.id), eq(imageTags.owner, images.owner)))
+    .where(
+      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), isNull(images.deleted_at))
+    );
 
   return {
     tag: tag.tag_slug,
@@ -106,11 +93,14 @@ export async function createTag(
 
   // Ensure user exists in database (upsert logic)
   // This handles the case where a user authenticates but hasn't been added to the users table yet
-  await db.insert(users).values({
-    owner,
-    created_at: now,
-    updated_at: now,
-  }).onConflictDoNothing();
+  await db
+    .insert(users)
+    .values({
+      owner,
+      created_at: now,
+      updated_at: now,
+    })
+    .onConflictDoNothing();
 
   await db.insert(tags).values({
     owner,
@@ -149,10 +139,7 @@ export async function updateTag(
       color: data.color !== undefined ? data.color : undefined,
       updated_at: now,
     })
-    .where(and(
-      eq(tags.owner, owner),
-      eq(tags.tag_slug, tagSlug)
-    ));
+    .where(and(eq(tags.owner, owner), eq(tags.tag_slug, tagSlug)));
 
   return getTag(db, owner, tagSlug);
 }
@@ -160,26 +147,14 @@ export async function updateTag(
 /**
  * Delete a tag (removes from tags table and all image associations)
  */
-export async function deleteTag(
-  db: Database,
-  owner: string,
-  tagSlug: string
-): Promise<void> {
+export async function deleteTag(db: Database, owner: string, tagSlug: string): Promise<void> {
   // Delete from tags table
-  await db
-    .delete(tags)
-    .where(and(
-      eq(tags.owner, owner),
-      eq(tags.tag_slug, tagSlug)
-    ));
+  await db.delete(tags).where(and(eq(tags.owner, owner), eq(tags.tag_slug, tagSlug)));
 
   // Delete all image associations
   await db
     .delete(imageTags)
-    .where(and(
-      eq(imageTags.owner, owner),
-      eq(imageTags.tag_slug, tagSlug)
-    ));
+    .where(and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug)));
 }
 
 /**
@@ -194,11 +169,9 @@ export async function getImagesByTag(
     .select({ image_id: imageTags.image_id })
     .from(imageTags)
     .innerJoin(images, eq(imageTags.image_id, images.id))
-    .where(and(
-      eq(imageTags.owner, owner),
-      eq(imageTags.tag_slug, tagSlug),
-      isNull(images.deleted_at)
-    ));
+    .where(
+      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), isNull(images.deleted_at))
+    );
 
   return results.map((r) => r.image_id);
 }
