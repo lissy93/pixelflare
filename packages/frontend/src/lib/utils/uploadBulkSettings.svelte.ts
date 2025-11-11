@@ -5,7 +5,7 @@
 
 import { untrack } from 'svelte';
 import type { UploadStore } from '$lib/stores/upload.svelte';
-import { type LicenseKey } from '$lib/constants/licenses';
+import { type LicenseKey } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 import { type ExpirationKey } from '$lib/constants/expiration';
 import {

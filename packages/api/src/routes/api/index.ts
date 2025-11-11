@@ -5,7 +5,8 @@
  * Routes: /v1/*
  */
 
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import { apiReference } from '@scalar/hono-api-reference';
 import type { Env } from '@pixflare/shared/types';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
@@ -19,10 +20,54 @@ import { getDb } from '@/lib/db';
 import { getImageById, markImageAsUploaded } from '@/services/images';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 
-export const apiRouter = new Hono<{
+export const apiRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
-}>();
+}>({
+  defaultHook: (result, c) => {
+    if (!result.success) {
+      return c.json(
+        {
+          code: 'VALIDATION_ERROR',
+          message: 'Request validation failed',
+          details: result.error.flatten(),
+        },
+        400
+      );
+    }
+    // Success case - continue with normal processing
+    return;
+  },
+});
+
+// Configure OpenAPI metadata
+apiRouter.doc('/openapi.json', {
+  openapi: '3.1.0',
+  info: {
+    title: 'PixelFlare CDN API',
+    version: '1.0.0',
+    description: 'Image hosting and CDN API with albums, tags, and variant generation',
+  },
+  servers: [
+    {
+      url: 'https://api.pixflare.com/v1',
+      description: 'Production API',
+    },
+    {
+      url: 'http://localhost:8787/v1',
+      description: 'Local Development',
+    },
+  ],
+});
+
+// Serve interactive API documentation at /docs
+apiRouter.get('/docs', apiReference({
+  theme: 'purple',
+  // @ts-expect-error - Scalar types don't align perfectly with Hono
+  spec: {
+    url: '/v1/openapi.json',
+  },
+}));
 
 /**
  * PUT /upload/:id - Upload file to R2 (with token authentication)
@@ -48,7 +93,7 @@ apiRouter.put('/upload/:id', async (c) => {
   const imageRecord = await getImageById(db, imageId);
 
   if (!imageRecord) {
-    throw new NotFoundError('Image not found');
+    throw new NotFoundError('Image not found quite yet');
   }
 
   // Get the file from the request body

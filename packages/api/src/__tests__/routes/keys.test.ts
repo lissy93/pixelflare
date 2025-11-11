@@ -4,7 +4,10 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { keysRouter } from '@/routes/api/keys';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from '@/middleware/auth';
+import type { Logger } from '@/lib/logger';
 import { createMockEnv, createMockAuth, createMockLogger } from '../utils/test-helpers';
 import { errorHandler } from '@/middleware/error-handler';
 
@@ -13,12 +16,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 vi.mock('@/middleware/auth', () => ({
-  requireScopes: () => async (c: any, next: any) => await next(),
-}));
-
-vi.mock('@/lib/validation', () => ({
-  validateBody: vi.fn().mockImplementation(async (_c, _schema) => ({ name: 'Test', scopes: ['read'] })),
-  schemas: {},
+  requireScopes: () => async (_c: any, next: any) => await next(),
 }));
 
 const mockListApiKeys = vi.fn();
@@ -32,19 +30,19 @@ vi.mock('@/services/keys', () => ({
 }));
 
 describe('keysRouter', () => {
-  let app: Hono;
+  let app: OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>;
   let mockEnv: any;
 
   beforeEach(() => {
-    app = new Hono();
+    app = new OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>();
     mockEnv = createMockEnv();
     app.use('*', async (c, next) => {
       c.set('auth', createMockAuth());
-      c.set('logger', createMockLogger());
+      c.set('logger', createMockLogger() as any);
       await next();
     });
     app.route('/keys', keysRouter);
-    app.onError(errorHandler);
+    app.onError(errorHandler as any);
     vi.clearAllMocks();
   });
 
@@ -63,7 +61,7 @@ describe('keysRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.data).toHaveLength(1);
     });
   });
@@ -88,7 +86,7 @@ describe('keysRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(201);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.key).toBeDefined();
     });
   });

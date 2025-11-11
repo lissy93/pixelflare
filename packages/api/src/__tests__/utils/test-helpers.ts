@@ -52,12 +52,13 @@ export function createMockEnv(): Env {
     DB: {} as any,
     R2_BUCKET: {} as any,
     KV_CACHE: {} as any,
-    QUEUE_VARIANTS: {} as any,
+    VARIANT_QUEUE: {} as any,
     CDN_PUBLIC_HOST: 'https://cdn.example.com',
     API_HOST: 'https://api.example.com',
     APP_HOST: 'https://app.example.com',
     CF_ACCESS_AUD: 'test-aud',
-    CF_ACCESS_TEAM_DOMAIN: 'test.cloudflareaccess.com',
+    CF_ACCESS_CERTS_URL: 'https://test.cloudflareaccess.com/cdn-cgi/access/certs',
+    TURNSTILE_SITE_KEY: 'test-site-key',
     TURNSTILE_SECRET_KEY: 'test-turnstile-key',
     API_HASH_SECRET: 'test-hash-secret',
   };
@@ -158,11 +159,15 @@ export function createMockAuth(overrides: Partial<any> = {}) {
  * Create mock logger
  */
 export function createMockLogger() {
-  return {
+  const logger = {
     debug: vi.fn(),
     info: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
     child: vi.fn().mockReturnThis(),
+    context: {},
+    log: vi.fn(),
+    formatDevLog: vi.fn(),
   };
+  return logger;
 }

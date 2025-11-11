@@ -1,21 +1,8 @@
 /**
- * Image license options for UI
+ * Image license configuration
  */
 
-export type LicenseKey =
-  | 'none'
-  | 'all-rights-reserved'
-  | 'cc0'
-  | 'pd'
-  | 'cc-by'
-  | 'cc-by-sa'
-  | 'cc-by-nc'
-  | 'cc-by-nc-sa'
-  | 'cc-by-nd'
-  | 'cc-by-nc-nd'
-  | 'mit'
-  | 'apache-2.0'
-  | 'gpl-3.0';
+import type { LicenseKey } from './upload-constraints';
 
 export interface License {
   key: LicenseKey;
@@ -91,3 +78,6 @@ export const LICENSES: readonly License[] = [
     description: 'Copyleft; derivatives must be GPL (for open-source contexts).',
   },
 ] as const;
+
+/** All valid license keys (for validation) */
+export const LICENSE_KEYS = LICENSES.map(l => l.key);

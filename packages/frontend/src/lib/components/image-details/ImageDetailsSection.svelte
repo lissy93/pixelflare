@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatDateTime, formatBytes } from '$lib/utils/format';
-  import { LICENSES } from '$lib/constants/licenses';
+  import { LICENSES } from '@pixflare/config';
   import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';
   import { EXPIRATION_OPTIONS } from '$lib/constants/expiration';
   import type { ImageResource } from '$shared/types';

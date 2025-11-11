@@ -10,7 +10,6 @@ import {
   InternalError,
   RateLimitError,
 } from '@/lib/errors';
-import type { Context } from 'hono';
 
 describe('errorHandler middleware', () => {
   let mockContext: any;
@@ -40,7 +39,7 @@ describe('errorHandler middleware', () => {
   it('should handle ValidationError (400)', async () => {
     const error = new ValidationError('Invalid input', { field: 'email' });
 
-    const response = await errorHandler(error, mockContext as any);
+    await errorHandler(error, mockContext as any);
 
     expect(mockLogger.warn).toHaveBeenCalledWith(
       'Client error',
@@ -62,7 +61,7 @@ describe('errorHandler middleware', () => {
   it('should handle NotFoundError (404)', async () => {
     const error = new NotFoundError('Resource not found');
 
-    const response = await errorHandler(error, mockContext as any);
+    await errorHandler(error, mockContext as any);
 
     expect(mockLogger.warn).toHaveBeenCalled();
     expect(mockContext.json).toHaveBeenCalledWith(

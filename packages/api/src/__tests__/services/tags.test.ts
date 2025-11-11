@@ -42,7 +42,7 @@ describe('tags service', () => {
         ]),
       };
 
-      mockDb.select
+      (mockDb.select as any)
         .mockReturnValueOnce(selectChain)
         .mockReturnValueOnce(selectChain2);
 
@@ -69,7 +69,7 @@ describe('tags service', () => {
         where: vi.fn().mockResolvedValue([{ count: 5 }]),
       };
 
-      mockDb.select
+      (mockDb.select as any)
         .mockReturnValueOnce(selectChain)
         .mockReturnValueOnce(countChain);
 
@@ -95,9 +95,9 @@ describe('tags service', () => {
 
   describe('createTag', () => {
     it('should create a tag successfully', async () => {
-      mockDb.insert = vi.fn().mockReturnThis();
-      mockDb.values = vi.fn().mockReturnThis();
-      mockDb.onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+      (mockDb as any).insert = vi.fn().mockReturnThis();
+      (mockDb as any).values = vi.fn().mockReturnThis();
+      (mockDb as any).onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
 
       const tagData = {
         tag: 'new-tag',
@@ -116,9 +116,9 @@ describe('tags service', () => {
 
   describe('updateTag', () => {
     it('should update a tag', async () => {
-      mockDb.update = vi.fn().mockReturnThis();
-      mockDb.set = vi.fn().mockReturnThis();
-      mockDb.where = vi.fn().mockResolvedValue(undefined);
+      (mockDb as any).update = vi.fn().mockReturnThis();
+      (mockDb as any).set = vi.fn().mockReturnThis();
+      (mockDb as any).where = vi.fn().mockResolvedValue(undefined);
 
       // Mock getTag to return updated tag
       const selectChain = {
@@ -135,7 +135,7 @@ describe('tags service', () => {
         where: vi.fn().mockResolvedValue([{ count: 3 }]),
       };
 
-      mockDb.select
+      (mockDb.select as any)
         .mockReturnValueOnce(selectChain)
         .mockReturnValueOnce(countChain);
 
@@ -148,8 +148,8 @@ describe('tags service', () => {
 
   describe('deleteTag', () => {
     it('should delete a tag and its associations', async () => {
-      mockDb.delete = vi.fn().mockReturnThis();
-      mockDb.where = vi.fn().mockResolvedValue(undefined);
+      (mockDb as any).delete = vi.fn().mockReturnThis();
+      (mockDb as any).where = vi.fn().mockResolvedValue(undefined);
 
       await deleteTag(mockDb, 'user@example.com', 'test-tag');
 

@@ -14,7 +14,8 @@
       "Bash(npm run test:*)",
       "Bash(npm run test:coverage:*)",
       "Bash(npx vitest:*)",
-      "Bash(npm run type-check:*)"
+      "Bash(npm run type-check:*)",
+      "WebSearch"
     ],
     "deny": [],
     "ask": []

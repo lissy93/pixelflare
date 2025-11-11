@@ -2,7 +2,7 @@
  * Tests for security headers middleware
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from '@pixflare/config';

@@ -2,7 +2,7 @@
   import Select from '$lib/components/form/Select.svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import { LICENSES, type LicenseKey } from '$lib/constants/licenses';
+  import { LICENSES, type LicenseKey } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE, type VisibilityKey } from '$lib/constants/visibility';
   import { EXPIRATION_OPTIONS, LOCKED_EXPIRATION_MESSAGE, type ExpirationKey } from '$lib/constants/expiration';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';

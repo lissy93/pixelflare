@@ -4,7 +4,6 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { loggingMiddleware, getLogger } from '@/middleware/logging';
-import type { Context } from 'hono';
 
 describe('logging middleware', () => {
   let mockContext: any;

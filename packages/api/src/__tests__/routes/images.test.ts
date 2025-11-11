@@ -3,9 +3,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { imagesRouter } from '@/routes/api/images';
 import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from '@/middleware/auth';
+import type { Logger } from '@/lib/logger';
 import { createMockEnv, createMockAuth, createMockImage, createMockLogger } from '../utils/test-helpers';
 import { errorHandler } from '@/middleware/error-handler';
 
@@ -14,7 +16,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 vi.mock('@/middleware/auth', () => ({
-  requireScopes: () => async (c: any, next: any) => await next(),
+  requireScopes: () => async (_c: any, next: any) => await next(),
 }));
 
 const mockListImages = vi.fn();
@@ -56,28 +58,20 @@ vi.mock('@/lib/storage', () => ({
   }),
 }));
 
-vi.mock('@/lib/validation', () => ({
-  validateBody: vi.fn().mockImplementation(async (c, _schema) => {
-    const body = await c.req.json();
-    return body;
-  }),
-  schemas: {},
-}));
-
 describe('imagesRouter', () => {
-  let app: Hono;
+  let app: OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>;
   let mockEnv: any;
 
   beforeEach(() => {
-    app = new Hono();
+    app = new OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>();
     mockEnv = createMockEnv();
     app.use('*', async (c, next) => {
       c.set('auth', createMockAuth());
-      c.set('logger', createMockLogger());
+      c.set('logger', createMockLogger() as any);
       await next();
     });
     app.route('/images', imagesRouter);
-    app.onError(errorHandler);
+    app.onError(errorHandler as any);
     vi.clearAllMocks();
 
     mockEnsureUser.mockResolvedValue(undefined);
@@ -95,7 +89,7 @@ describe('imagesRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.data).toHaveLength(2);
     });
   });
@@ -108,7 +102,7 @@ describe('imagesRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.id).toBeDefined();
     });
 

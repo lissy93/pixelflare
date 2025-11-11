@@ -4,7 +4,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { favouritesRouter } from '@/routes/api/favourites';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from '@/middleware/auth';
 import { createMockEnv, createMockAuth } from '../utils/test-helpers';
 
 vi.mock('@/lib/db', () => ({
@@ -12,7 +14,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 vi.mock('@/middleware/auth', () => ({
-  requireScopes: () => async (c: any, next: any) => await next(),
+  requireScopes: () => async (_c: any, next: any) => await next(),
 }));
 
 const mockAddFavourite = vi.fn();
@@ -31,11 +33,11 @@ vi.mock('@/services/images', () => ({
 }));
 
 describe('favouritesRouter', () => {
-  let app: Hono;
+  let app: OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext } }>;
   let mockEnv: any;
 
   beforeEach(() => {
-    app = new Hono();
+    app = new OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext } }>();
     mockEnv = createMockEnv();
     app.use('*', async (c, next) => {
       c.set('auth', createMockAuth());
@@ -68,7 +70,7 @@ describe('favouritesRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.data).toHaveLength(2);
     });
   });

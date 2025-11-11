@@ -20,21 +20,21 @@ describe('favourites service', () => {
 
   describe('addFavourite', () => {
     it('should add an image to favourites', async () => {
-      mockDb.insert = vi.fn().mockReturnThis();
-      mockDb.values = vi.fn().mockReturnThis();
-      mockDb.onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+      (mockDb as any).insert = vi.fn().mockReturnThis();
+      (mockDb as any).values = vi.fn().mockReturnThis();
+      (mockDb as any).onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
 
       await addFavourite(mockDb, 'user@example.com', 'img123');
 
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(mockDb.values).toHaveBeenCalled();
+      expect((mockDb as any).insert).toHaveBeenCalled();
+      expect((mockDb as any).values).toHaveBeenCalled();
     });
   });
 
   describe('removeFavourite', () => {
     it('should remove an image from favourites', async () => {
-      mockDb.delete = vi.fn().mockReturnThis();
-      mockDb.where = vi.fn().mockResolvedValue(undefined);
+      (mockDb as any).delete = vi.fn().mockReturnThis();
+      (mockDb as any).where = vi.fn().mockResolvedValue(undefined);
 
       await removeFavourite(mockDb, 'user@example.com', 'img123');
 

@@ -48,7 +48,7 @@
 
       if (!found) {
         toast.error('Image not found');
-        goto('/app/images');
+        // goto('/app/images');
         return;
       }
 

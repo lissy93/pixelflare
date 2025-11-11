@@ -8,7 +8,7 @@ import { handleError } from '$lib/utils/errors';
 import { extractUploadError } from '$lib/utils/uploadErrors';
 import toast from '$lib/components/ui/Toast';
 import { stripExtension } from '@pixflare/shared/urls';
-import { type LicenseKey } from '$lib/constants/licenses';
+import { type LicenseKey } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 import { type ExpirationKey } from '$lib/constants/expiration';
 import {

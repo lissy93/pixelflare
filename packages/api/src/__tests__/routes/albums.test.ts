@@ -4,7 +4,10 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { albumsRouter } from '@/routes/api/albums';
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import type { Env } from '@pixflare/shared/types';
+import type { AuthContext } from '@/middleware/auth';
+import type { Logger } from '@/lib/logger';
 import { createMockEnv, createMockAuth, createMockAlbum, createMockLogger } from '../utils/test-helpers';
 import { errorHandler } from '@/middleware/error-handler';
 
@@ -13,7 +16,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 vi.mock('@/middleware/auth', () => ({
-  requireScopes: () => async (c: any, next: any) => await next(),
+  requireScopes: () => async (_c: any, next: any) => await next(),
 }));
 
 const mockListAlbums = vi.fn();
@@ -35,28 +38,20 @@ vi.mock('@/services/images', () => ({
   ensureUser: (...args: any[]) => mockEnsureUser(...args),
 }));
 
-vi.mock('@/lib/validation', () => ({
-  validateBody: vi.fn().mockImplementation(async (c, _schema) => {
-    const body = await c.req.json();
-    return body;
-  }),
-  schemas: {},
-}));
-
 describe('albumsRouter', () => {
-  let app: Hono;
+  let app: OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>;
   let mockEnv: any;
 
   beforeEach(() => {
-    app = new Hono();
+    app = new OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext; logger: Logger } }>();
     mockEnv = createMockEnv();
     app.use('*', async (c, next) => {
       c.set('auth', createMockAuth());
-      c.set('logger', createMockLogger());
+      c.set('logger', createMockLogger() as any);
       await next();
     });
     app.route('/albums', albumsRouter);
-    app.onError(errorHandler);
+    app.onError(errorHandler as any);
     vi.clearAllMocks();
 
     mockEnsureUser.mockResolvedValue(undefined);
@@ -64,19 +59,15 @@ describe('albumsRouter', () => {
 
   describe('GET /albums', () => {
     it('should list albums successfully', async () => {
-      const mockResult = {
-        data: [createMockAlbum(), createMockAlbum({ album_slug: 'album2' })],
-        cursor: null,
-        has_more: false,
-      };
-      mockListAlbums.mockResolvedValue(mockResult);
+      const mockAlbums = [createMockAlbum(), createMockAlbum({ album_slug: 'album2' })];
+      mockListAlbums.mockResolvedValue(mockAlbums);
 
       const req = new Request('http://localhost/albums');
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const json = await res.json();
-      expect(json.data).toEqual(mockResult);
+      const json = await res.json() as any;
+      expect(json.data).toEqual(mockAlbums);
     });
   });
 
@@ -88,7 +79,7 @@ describe('albumsRouter', () => {
       const res = await app.fetch(req, mockEnv);
 
       expect(res.status).toBe(200);
-      const data = await res.json();
+      const data = await res.json() as any;
       expect(data.album_slug).toBeDefined();
     });
 

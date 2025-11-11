@@ -1,0 +1,309 @@
+/**
+ * PixelFlare CDN - OpenAPI Response Schemas
+ *
+ * Zod schemas for API responses used in OpenAPI documentation.
+ * These schemas define the structure of JSON responses returned by the API.
+ */
+
+import { z } from '@hono/zod-openapi';
+import { VARIANT_PRESETS } from '@pixflare/config';
+
+/**
+ * Error Response Schema
+ * Standard error response format across all endpoints
+ */
+export const ErrorResponseSchema = z.object({
+  code: z.string().openapi({
+    example: 'VALIDATION_ERROR',
+    description: 'Machine-readable error code',
+  }),
+  message: z.string().openapi({
+    example: 'Request validation failed',
+    description: 'Human-readable error message',
+  }),
+  details: z.record(z.string(), z.any()).optional().openapi({
+    example: { filename: 'Filename is required' },
+    description: 'Additional error details (field-specific validation errors)',
+  }),
+}).openapi('ErrorResponse');
+
+/**
+ * Image Resource Schema
+ * Complete image resource with metadata, URLs, and status
+ */
+export const ImageResourceSchema = z.object({
+  id: z.string().openapi({
+    example: 'img_abc123',
+    description: 'Unique image identifier',
+  }),
+  owner: z.string().openapi({
+    example: 'user@example.com',
+    description: 'Owner email address',
+  }),
+  filename: z.string().openapi({
+    example: 'sunset.jpg',
+    description: 'Image filename with extension',
+  }),
+  album: z.string().openapi({
+    example: 'vacation-2024',
+    description: 'Album slug this image belongs to',
+  }),
+  tags: z.array(z.string()).openapi({
+    example: ['nature', 'sunset', 'beach'],
+    description: 'Tags associated with this image',
+  }),
+  urls: z.object({
+    default: z.string().url().openapi({
+      example: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/thumb',
+      description: 'Default CDN URL (usually thumbnail variant)',
+    }),
+    variants: z.record(z.string(), z.string()).openapi({
+      example: {
+        thumb: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/thumb',
+        large: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/large',
+      },
+      description: 'URLs for available image variants',
+    }),
+    original: z.string().openapi({
+      example: 'r2://user/vacation/sunset.jpg',
+      description: 'R2 storage path for original image',
+    }),
+  }).openapi({
+    description: 'Image URLs for different variants',
+  }),
+  upload: z.object({
+    upload_url: z.string().url().openapi({
+      example: 'https://api.pixflare.com/v1/upload/img_abc123?token=eyJ...',
+      description: 'Temporary upload URL (only present on image creation)',
+    }),
+    expires_at: z.string().datetime().openapi({
+      example: '2025-11-10T23:00:00.000Z',
+      description: 'Upload URL expiration timestamp',
+    }),
+  }).nullable().openapi({
+    description: 'Upload details (only present immediately after image creation)',
+  }),
+  info: z.object({
+    content_type: z.string().nullable().openapi({
+      example: 'image/jpeg',
+      description: 'MIME type of the image',
+    }),
+    size_bytes: z.number().int().nullable().openapi({
+      example: 1048576,
+      description: 'File size in bytes',
+    }),
+    width: z.number().int().nullable().openapi({
+      example: 1920,
+      description: 'Image width in pixels',
+    }),
+    height: z.number().int().nullable().openapi({
+      example: 1080,
+      description: 'Image height in pixels',
+    }),
+  }).openapi({
+    description: 'Image file information',
+  }),
+  status: z.object({
+    uploaded: z.boolean().openapi({
+      example: true,
+      description: 'Whether the image file has been uploaded to storage',
+    }),
+    deleted_at: z.string().datetime().nullable().openapi({
+      example: null,
+      description: 'Soft delete timestamp (null if not deleted)',
+    }),
+    variants_ready: z.array(z.enum(VARIANT_PRESETS as any)).openapi({
+      example: ['thumb', 'large'],
+      description: 'List of image variants that have been generated',
+    }),
+  }).openapi({
+    description: 'Image status information',
+  }),
+  alt: z.string().nullable().openapi({
+    example: 'A beautiful sunset over the ocean',
+    description: 'Alt text for accessibility',
+  }),
+  nsfw: z.boolean().openapi({
+    example: false,
+    description: 'Whether image contains NSFW content',
+  }),
+  license: z.string().openapi({
+    example: 'cc-by',
+    description: 'Image license type',
+  }),
+  visibility: z.string().openapi({
+    example: 'public',
+    description: 'Image visibility setting',
+  }),
+  expiration_date: z.string().datetime().nullable().openapi({
+    example: null,
+    description: 'Auto-delete expiration date (null for permanent)',
+  }),
+  is_private: z.boolean().openapi({
+    example: false,
+    description: 'Whether image requires authentication to view',
+  }),
+  is_favourited: z.boolean().openapi({
+    example: false,
+    description: 'Whether the current user has favourited this image',
+  }),
+  created_at: z.string().datetime().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Image creation timestamp',
+  }),
+  updated_at: z.string().datetime().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Last update timestamp',
+  }),
+}).openapi('ImageResource');
+
+/**
+ * Album Resource Schema
+ * Album information with image count
+ */
+export const AlbumResourceSchema = z.object({
+  album: z.string().openapi({
+    example: 'vacation-2024',
+    description: 'Album slug (unique identifier)',
+  }),
+  title: z.string().openapi({
+    example: 'Summer Vacation 2024',
+    description: 'Human-readable album title',
+  }),
+  description: z.string().nullable().openapi({
+    example: 'Photos from our summer vacation',
+    description: 'Album description',
+  }),
+  count: z.number().int().openapi({
+    example: 42,
+    description: 'Number of images in this album',
+  }),
+  created_at: z.string().datetime().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Album creation timestamp',
+  }),
+  updated_at: z.string().datetime().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Last update timestamp',
+  }),
+  cover_url: z.string().url().nullable().optional().openapi({
+    example: 'https://cdn.pixflare.com/user/vacation/cover.jpg/thumb',
+    description: 'URL of album cover image (if set)',
+  }),
+}).openapi('AlbumResource');
+
+/**
+ * Tag Resource Schema
+ * Tag information with usage count
+ */
+export const TagResourceSchema = z.object({
+  tag: z.string().openapi({
+    example: 'nature',
+    description: 'Tag slug (unique identifier)',
+  }),
+  description: z.string().nullable().optional().openapi({
+    example: 'Photos of natural landscapes and wildlife',
+    description: 'Tag description',
+  }),
+  color: z.string().nullable().optional().openapi({
+    example: '#22c55e',
+    description: 'Tag color in hex format',
+  }),
+  count: z.number().int().openapi({
+    example: 156,
+    description: 'Number of images with this tag',
+  }),
+  created_at: z.string().datetime().optional().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Tag creation timestamp',
+  }),
+  updated_at: z.string().datetime().optional().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Last update timestamp',
+  }),
+}).openapi('TagResource');
+
+/**
+ * API Key Resource Schema
+ * API key information (key value only shown on creation)
+ */
+export const ApiKeyResourceSchema = z.object({
+  key_id: z.string().openapi({
+    example: 'key_abc123',
+    description: 'Unique key identifier',
+  }),
+  key: z.string().optional().openapi({
+    example: 'pxf_1234567890abcdef1234567890abcdef',
+    description: 'API key value (only present on creation, store securely!)',
+  }),
+  scopes: z.array(z.string()).openapi({
+    example: ['read', 'write'],
+    description: 'Permissions granted to this API key',
+  }),
+  name: z.string().nullable().openapi({
+    example: 'CI/CD Pipeline Key',
+    description: 'Human-readable key name',
+  }),
+  expires_at: z.string().datetime().nullable().openapi({
+    example: '2026-11-10T22:00:00.000Z',
+    description: 'Key expiration timestamp (null for no expiration)',
+  }),
+  last_used_at: z.string().datetime().nullable().openapi({
+    example: '2025-11-10T21:00:00.000Z',
+    description: 'Last time this key was used',
+  }),
+  created_at: z.string().datetime().openapi({
+    example: '2025-11-10T22:00:00.000Z',
+    description: 'Key creation timestamp',
+  }),
+}).openapi('ApiKeyResource');
+
+/**
+ * Paginated Response Schema
+ * Generic paginated list response
+ */
+export const createPaginatedSchema = <T extends z.ZodType>(itemSchema: T) =>
+  z.object({
+    data: z.array(itemSchema).openapi({
+      description: 'Array of items in this page',
+    }),
+    next_cursor: z.string().nullable().openapi({
+      example: 'img_xyz789',
+      description: 'Cursor for next page (null if no more pages)',
+    }),
+  });
+
+/**
+ * Paginated Images Response
+ */
+export const PaginatedImagesSchema = createPaginatedSchema(ImageResourceSchema).openapi('PaginatedImages');
+
+/**
+ * Paginated Albums Response
+ */
+export const PaginatedAlbumsSchema = createPaginatedSchema(AlbumResourceSchema).openapi('PaginatedAlbums');
+
+/**
+ * Paginated Tags Response
+ */
+export const PaginatedTagsSchema = createPaginatedSchema(TagResourceSchema).openapi('PaginatedTags');
+
+/**
+ * Paginated API Keys Response
+ */
+export const PaginatedApiKeysSchema = createPaginatedSchema(ApiKeyResourceSchema).openapi('PaginatedApiKeys');
+
+/**
+ * Success Response (Generic)
+ * Used for successful operations with no data payload
+ */
+export const SuccessResponseSchema = z.object({
+  success: z.boolean().openapi({
+    example: true,
+    description: 'Operation success indicator',
+  }),
+  message: z.string().openapi({
+    example: 'File uploaded successfully',
+    description: 'Success message',
+  }),
+}).openapi('SuccessResponse');

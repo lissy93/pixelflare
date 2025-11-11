@@ -17,22 +17,9 @@ import { createMockDb } from '../utils/test-helpers';
 
 describe('images service', () => {
   let mockDb: any;
-  let mockR2: any;
-  let mockEnv: any;
 
   beforeEach(() => {
     mockDb = createMockDb();
-    mockR2 = {
-      get: vi.fn(),
-      put: vi.fn(),
-      delete: vi.fn(),
-      head: vi.fn(),
-    };
-    mockEnv = {
-      CDN_HOST: 'cdn.example.com',
-      API_HOST: 'api.example.com',
-      ENV: 'test',
-    };
   });
 
   describe('imageToResource', () => {
@@ -73,7 +60,7 @@ describe('images service', () => {
     });
 
     it('should handle missing variants_ready', () => {
-      const image: Image = {
+      const image = {
         id: 'img123',
         owner: 'user@example.com',
         album_slug: 'test',
@@ -85,9 +72,9 @@ describe('images service', () => {
         height: null,
         uploaded: 1,
         deleted_at: null,
-        variants_ready: null,
+        variants_ready: '[]',
         visibility: 'public',
-        license: null,
+        license: 'CC0-1.0',
         expiration_date: null,
         is_private: 0,
         strip_metadata: 0,
@@ -95,7 +82,7 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
-      };
+      } as Image;
 
       const result = imageToResource(image, [], 'cdn.example.com');
 
@@ -103,7 +90,7 @@ describe('images service', () => {
     });
 
     it('should mark image as favourited', () => {
-      const image: Image = {
+      const image = {
         id: 'img123',
         owner: 'user@example.com',
         album_slug: 'test',
@@ -115,9 +102,9 @@ describe('images service', () => {
         height: null,
         uploaded: 1,
         deleted_at: null,
-        variants_ready: null,
+        variants_ready: '[]',
         visibility: 'public',
-        license: null,
+        license: 'CC0-1.0',
         expiration_date: null,
         is_private: 0,
         strip_metadata: 0,
@@ -125,7 +112,7 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
-      };
+      } as Image;
 
       const result = imageToResource(image, [], 'cdn.example.com', true);
 
@@ -188,7 +175,7 @@ describe('images service', () => {
 
       const result = await createImage(
         mockDb,
-        mockR2,
+        'user@example.com',
         {
           filename: 'photo.jpg',
           content_type: 'image/jpeg',
@@ -196,7 +183,6 @@ describe('images service', () => {
           album: 'test',
           tags: ['nature'],
         },
-        'user@example.com',
         'cdn.example.com',
         'api.example.com'
       );
@@ -260,7 +246,7 @@ describe('images service', () => {
 
       await createImage(
         mockDb,
-        mockR2,
+        'user@example.com',
         {
           filename: 'photo.jpg',
           content_type: 'image/jpeg',
@@ -268,7 +254,6 @@ describe('images service', () => {
           album: 'new-album',
           tags: [],
         },
-        'user@example.com',
         'cdn.example.com',
         'api.example.com'
       );

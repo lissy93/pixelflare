@@ -1,10 +1,10 @@
 /**
  * PixelFlare CDN - Images API Router
  *
- * Image management endpoints
+ * Image management endpoints with OpenAPI documentation
  */
 
-import { Hono } from 'hono';
+import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import { eq } from 'drizzle-orm';
 import { images } from '../../../../database/schema';
 import type { Env } from '@pixflare/shared/types';
@@ -16,27 +16,105 @@ import { ensureDefaultAlbum } from '@/services/albums';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/config';
-import { validateBody, schemas } from '@/lib/validation';
+import { schemas } from '@/lib/validation';
 import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
+import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';
 
-export const imagesRouter = new Hono<{
+export const imagesRouter = new OpenAPIHono<{
   Bindings: Env;
   Variables: { auth: AuthContext };
 }>();
 
+// Apply read scope requirement to GET routes
+imagesRouter.use('/', requireScopes('read'));
+imagesRouter.use('/:id', requireScopes('read'));
+
+// Apply write/delete scope requirements to mutating routes
+imagesRouter.use(async (c, next) => {
+  const method = c.req.method;
+  const path = c.req.path;
+
+  if (method === 'POST' && (path.includes('/restore') || path.includes('/variants') || path.includes('/complete') || path.endsWith('/images'))) {
+    return requireScopes('write')(c, next);
+  }
+  if (method === 'PATCH') {
+    return requireScopes('write')(c, next);
+  }
+  if (method === 'DELETE') {
+    return requireScopes('delete')(c, next);
+  }
+  await next();
+});
+
 /**
  * GET /images - List images
  */
-imagesRouter.get('/', requireScopes('read'), async (c) => {
+const listImagesRoute = createRoute({
+  method: 'get',
+  path: '/',
+  tags: ['Images'],
+  summary: 'List images',
+  description: 'Returns a paginated list of images with optional filtering by album, tags, search terms, date range, and more. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      limit: z.coerce.number().int().min(1).max(200).optional().default(50).openapi({
+        example: 50,
+        description: 'Number of images to return (max 200)',
+      }),
+      cursor: z.string().optional().openapi({
+        example: 'img_xyz789',
+        description: 'Pagination cursor from previous response',
+      }),
+      album: z.string().optional().openapi({
+        example: 'vacation-2024',
+        description: 'Filter by album slug',
+      }),
+      tag: z.string().optional().openapi({
+        example: 'nature,sunset',
+        description: 'Filter by tag(s) - comma-separated for multiple tags',
+      }),
+      search: z.string().optional().openapi({
+        example: 'sunset beach',
+        description: 'Search in filename, title, description, and tags',
+      }),
+      sort: z.enum(['relevance', 'recent', 'bytes']).optional().openapi({
+        example: 'recent',
+        description: 'Sort order - relevance (for search), recent, or bytes',
+      }),
+      include_deleted: z.coerce.boolean().optional().openapi({
+        example: false,
+        description: 'Include soft-deleted images',
+      }),
+      from: z.string().optional().openapi({
+        example: '2024-01-01',
+        description: 'Filter images created on or after this date (YYYY-MM-DD)',
+      }),
+      to: z.string().optional().openapi({
+        example: '2024-12-31',
+        description: 'Filter images created on or before this date (YYYY-MM-DD)',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Images retrieved successfully',
+      content: {
+        'application/json': {
+          schema: PaginatedImagesSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(listImagesRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
-
-  const limit = parseInt(c.req.query('limit') || '50');
-  const cursor = c.req.query('cursor') || undefined;
-  const album = c.req.query('album') || undefined;
+  const query = c.req.valid('query');
 
   // Support multiple tags via repeated query params (tag=a&tag=b) or comma-separated (tag=a,b)
-  const tagParam = c.req.query('tag');
+  const tagParam = query.tag;
   const tagParams = c.req.queries('tag'); // Array if multiple params
   let tag: string | string[] | undefined;
   if (tagParams && tagParams.length > 1) {
@@ -47,16 +125,20 @@ imagesRouter.get('/', requireScopes('read'), async (c) => {
     tag = tagParam || undefined;
   }
 
-  const search = c.req.query('search') || undefined;
-  const sort = (c.req.query('sort') as 'relevance' | 'recent' | 'bytes' | undefined) || undefined;
-  const includeDeleted = c.req.query('include_deleted') === 'true';
-  const dateFrom = c.req.query('from') || undefined;
-  const dateTo = c.req.query('to') || undefined;
-
   const result = await listImages(
     db,
     auth.owner,
-    { limit, cursor, album, tag, search, sort, include_deleted: includeDeleted, dateFrom, dateTo },
+    {
+      limit: query.limit,
+      cursor: query.cursor,
+      album: query.album,
+      tag,
+      search: query.search,
+      sort: query.sort,
+      include_deleted: query.include_deleted,
+      dateFrom: query.from,
+      dateTo: query.to,
+    },
     c.env.CDN_PUBLIC_HOST,
     c.env.DB
   );
@@ -67,12 +149,39 @@ imagesRouter.get('/', requireScopes('read'), async (c) => {
 /**
  * POST /images - Create image metadata and get upload URL
  */
-imagesRouter.post('/', requireScopes('write'), async (c) => {
+const createImageRoute = createRoute({
+  method: 'post',
+  path: '/',
+  tags: ['Images'],
+  summary: 'Create image metadata',
+  description: 'Creates image metadata and returns an upload URL. The image file must be uploaded to the provided URL within 1 hour. Returns 400 for validation errors, 401 if unauthorized, 409 if file already exists, or 429 if rate limit exceeded.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    body: {
+      content: {
+        'application/json': {
+          schema: schemas.createImage,
+        },
+      },
+      required: true,
+    },
+  },
+  responses: {
+    201: {
+      description: 'Image created successfully with upload URL',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(createImageRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
-
-  // Validate request body
-  const body = await validateBody(c, schemas.createImage);
+  const body = c.req.valid('json');
 
   // Verify Turnstile if provided
   if (body.turnstile_token) {
@@ -114,9 +223,40 @@ imagesRouter.post('/', requireScopes('write'), async (c) => {
 /**
  * GET /images/:id - Get single image
  */
-imagesRouter.get('/:id', requireScopes('read'), async (c) => {
+const getImageRoute = createRoute({
+  method: 'get',
+  path: '/{id}',
+  tags: ['Images'],
+  summary: 'Get image details',
+  description: 'Returns detailed information about a specific image, including URLs for all available variants. Returns 401 if unauthorized or 404 if image not found.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image details retrieved successfully',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(getImageRoute, async (c) => {
   const auth = c.get('auth');
-  const imageId = c.req.param('id');
+  const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
   const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
@@ -131,13 +271,50 @@ imagesRouter.get('/:id', requireScopes('read'), async (c) => {
 /**
  * PATCH /images/:id - Update image metadata
  */
-imagesRouter.patch('/:id', requireScopes('write'), async (c) => {
-  const auth = c.get('auth');
-  const imageId = c.req.param('id');
-  const db = getDb(c.env.DB);
+const updateImageRoute = createRoute({
+  method: 'patch',
+  path: '/{id}',
+  tags: ['Images'],
+  summary: 'Update image metadata',
+  description: 'Updates image metadata such as title, description, album, tags, license, or visibility. Returns 400 for validation errors, 401 if unauthorized, or 404 if image not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+    body: {
+      content: {
+        'application/json': {
+          schema: schemas.updateImage,
+        },
+      },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      description: 'Image updated successfully',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
 
-  // Validate request body
-  const body = await validateBody(c, schemas.updateImage);
+imagesRouter.openapi(updateImageRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const body = c.req.valid('json');
 
   const image = await updateImage(db, auth.owner, imageId, body, c.env.CDN_PUBLIC_HOST);
 
@@ -151,9 +328,40 @@ imagesRouter.patch('/:id', requireScopes('write'), async (c) => {
 /**
  * DELETE /images/:id - Soft delete image
  */
-imagesRouter.delete('/:id', requireScopes('delete'), async (c) => {
+const deleteImageRoute = createRoute({
+  method: 'delete',
+  path: '/{id}',
+  tags: ['Images'],
+  summary: 'Delete an image',
+  description: 'Soft deletes an image. The image is marked as deleted but not immediately removed from storage, allowing it to be restored. Returns 401 if unauthorized or 404 if image not found.',
+  security: [{ Bearer: ['delete'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image deleted successfully',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(deleteImageRoute, async (c) => {
   const auth = c.get('auth');
-  const imageId = c.req.param('id');
+  const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
   const image = await deleteImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
@@ -168,9 +376,40 @@ imagesRouter.delete('/:id', requireScopes('delete'), async (c) => {
 /**
  * POST /images/:id/restore - Restore a soft-deleted image
  */
-imagesRouter.post('/:id/restore', requireScopes('write'), async (c) => {
+const restoreImageRoute = createRoute({
+  method: 'post',
+  path: '/{id}/restore',
+  tags: ['Images'],
+  summary: 'Restore a deleted image',
+  description: 'Restores a previously soft-deleted image. Returns 401 if unauthorized or 404 if image not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image restored successfully',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(restoreImageRoute, async (c) => {
   const auth = c.get('auth');
-  const imageId = c.req.param('id');
+  const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
   const image = await restoreImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
@@ -185,13 +424,50 @@ imagesRouter.post('/:id/restore', requireScopes('write'), async (c) => {
 /**
  * POST /images/:id/variants - Request variant generation
  */
-imagesRouter.post('/:id/variants', requireScopes('write'), async (c) => {
-  const auth = c.get('auth');
-  const imageId = c.req.param('id');
-  const db = getDb(c.env.DB);
+const generateVariantsRoute = createRoute({
+  method: 'post',
+  path: '/{id}/variants',
+  tags: ['Images'],
+  summary: 'Request variant generation',
+  description: 'Requests generation of image variants (thumbnails, different sizes). The variants will be generated asynchronously. Returns 400 for invalid variants, 401 if unauthorized, or 404 if image not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+    body: {
+      content: {
+        'application/json': {
+          schema: schemas.generateVariants,
+        },
+      },
+      required: true,
+    },
+  },
+  responses: {
+    202: {
+      description: 'Variant generation request accepted',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
 
-  // Validate request body
-  const body = await validateBody(c, schemas.generateVariants);
+imagesRouter.openapi(generateVariantsRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const body = c.req.valid('json');
 
   // Validate variants against allowed presets
   const invalidVariants = body.variants.filter((v: any) => !VARIANT_PRESETS.includes(v));
@@ -209,11 +485,42 @@ imagesRouter.post('/:id/variants', requireScopes('write'), async (c) => {
 });
 
 /**
- * POST /images/:id/complete - Mark upload as complete (alternative to PUT endpoint)
+ * POST /images/:id/complete - Mark upload as complete
  */
-imagesRouter.post('/:id/complete', requireScopes('write'), async (c) => {
+const completeUploadRoute = createRoute({
+  method: 'post',
+  path: '/{id}/complete',
+  tags: ['Images'],
+  summary: 'Mark upload as complete',
+  description: 'Marks an image upload as complete after the file has been uploaded to the provided upload URL. Returns 400 if file not found in storage, 401 if unauthorized, or 404 if image not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        param: {
+          name: 'id',
+          in: 'path',
+        },
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Upload marked as complete',
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(completeUploadRoute, async (c) => {
   const auth = c.get('auth');
-  const imageId = c.req.param('id');
+  const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
   // Get the image record
@@ -242,6 +549,10 @@ imagesRouter.post('/:id/complete', requireScopes('write'), async (c) => {
 
   // Return updated image resource
   const updatedImage = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+
+  if (!updatedImage) {
+    throw new NotFoundError('Image not found');
+  }
 
   return c.json(updatedImage, 200);
 });

@@ -6,7 +6,7 @@
  * - Private API routes (/v1/*)
  */
 
-import { Hono } from 'hono';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
@@ -16,7 +16,7 @@ import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { createLogger, type Logger } from '@/lib/logger';
 
-const app = new Hono<{ Bindings: Env; Variables: { logger: Logger } }>();
+const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 
 // Global middleware - structured logging
 app.use('*', loggingMiddleware);

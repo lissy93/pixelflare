@@ -56,7 +56,20 @@ describe('schemas.createImage', () => {
   });
 
   it('should accept valid license values', () => {
-    const licenses = ['public-domain', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa', 'all-rights-reserved'];
+    const licenses = [
+      'all-rights-reserved',
+      'cc0',
+      'pd',
+      'cc-by',
+      'cc-by-sa',
+      'cc-by-nc',
+      'cc-by-nc-sa',
+      'cc-by-nd',
+      'cc-by-nc-nd',
+      'mit',
+      'apache-2.0',
+      'gpl-3.0',
+    ];
 
     for (const license of licenses) {
       const result = schemas.createImage.parse({ filename: 'test.jpg', license });

@@ -19,8 +19,18 @@ export async function securityHeadersAPI(c: Context, next: Next) {
     c.res.headers.set(key, value);
   });
 
-  // Add Content Security Policy for API
-  c.res.headers.set('Content-Security-Policy', CSP_API);
+  // Special CSP for /docs route to allow Scalar API Reference to load
+  const path = c.req.path;
+  if (path === '/v1/docs') {
+    // Permissive CSP for documentation UI (allows Scalar to work with WebAssembly and Google Fonts)
+    c.res.headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net;"
+    );
+  } else {
+    // Strict CSP for API routes
+    c.res.headers.set('Content-Security-Policy', CSP_API);
+  }
 
   // CRITICAL: Prevent caching of API responses
   // API responses should always be fresh to avoid stale data
@@ -85,9 +95,9 @@ export function secureCORS(allowedOrigin: string) {
 
     // Handle preflight requests
     if (c.req.method === 'OPTIONS') {
-      return c.text('', 204);
+      return new Response('', { status: 204 });
     }
 
-    await next();
+    return await next();
   };
 }

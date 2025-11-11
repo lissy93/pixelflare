@@ -2,9 +2,10 @@
  * PixelFlare CDN - Request Validation
  *
  * Type-safe request validation using Zod schemas with security checks.
+ * Schemas include OpenAPI metadata for automatic API documentation generation.
  */
 
-import { z } from 'zod';
+import { z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { ValidationError } from './errors';
 import {
@@ -22,7 +23,26 @@ import {
   MAX_ALBUM_DESCRIPTION_LENGTH,
   MAX_TAG_DESCRIPTION_LENGTH,
   MAX_API_KEY_EXPIRATION_DAYS,
+  type LicenseKey,
 } from '@pixflare/config';
+
+/**
+ * Valid license keys (excluding 'none' which gets preprocessed to undefined)
+ */
+const VALID_LICENSE_KEYS: [LicenseKey, ...LicenseKey[]] = [
+  'all-rights-reserved',
+  'cc0',
+  'pd',
+  'cc-by',
+  'cc-by-sa',
+  'cc-by-nc',
+  'cc-by-nc-sa',
+  'cc-by-nd',
+  'cc-by-nc-nd',
+  'mit',
+  'apache-2.0',
+  'gpl-3.0',
+];
 
 /**
  * Validate request body against a Zod schema
@@ -83,7 +103,7 @@ export function validateQuery<T extends z.ZodTypeAny>(
 export const schemas = {
   // Pagination
   pagination: z.object({
-    limit: z.coerce.number().int().min(1).max(100).optional().default(50),
+    limit: z.coerce.number().int().min(1).max(200).optional().default(50),
     cursor: z.string().optional(),
   }),
 
@@ -99,70 +119,162 @@ export const schemas = {
 
   // Image creation
   createImage: z.object({
-    filename: z.string().min(1).max(255).transform((val) => validateFilename(val)),
-    content_type: z.string().optional().transform((val) => val ? validateContentType(val) : undefined),
+    filename: z.string().min(1).max(255).transform((val) => validateFilename(val)).openapi({
+      example: 'sunset.jpg',
+      description: 'Image filename with extension (automatically validated for security)',
+    }),
+    content_type: z.string().optional().transform((val) => val ? validateContentType(val) : undefined).openapi({
+      example: 'image/jpeg',
+      description: 'MIME type of the image (optional, detected from file if not provided)',
+    }),
     size_bytes: z.number().int().positive().optional().refine(
       (val) => !val || (val > 0 && val <= MAX_FILE_SIZE),
       `File size must be between 1 byte and ${MAX_FILE_SIZE / 1024 / 1024}MB`
-    ),
-    album: z.string().regex(/^[a-z0-9-]+$/).optional().transform((val) => val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined),
-    title: z.string().max(MAX_IMAGE_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined),
-    description: z.string().optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined),
-    tags: z.array(z.string()).optional(),
+    ).openapi({
+      example: 1048576,
+      description: `File size in bytes (optional, max ${MAX_FILE_SIZE / 1024 / 1024}MB)`,
+    }),
+    album: z.string().regex(/^[a-z0-9-]+$/).optional().transform((val) => val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined).openapi({
+      example: 'vacation-2024',
+      description: 'Album slug to organize the image (defaults to "images" if not provided)',
+    }),
+    title: z.string().max(MAX_IMAGE_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined).openapi({
+      example: 'Beautiful Sunset',
+      description: 'Human-readable image title (optional)',
+    }),
+    description: z.string().optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'A stunning sunset over the Pacific Ocean',
+      description: 'Detailed image description (optional)',
+    }),
+    tags: z.array(z.string()).optional().openapi({
+      example: ['nature', 'sunset', 'beach'],
+      description: 'Tags for categorizing the image (optional)',
+    }),
     license: z.preprocess(
       (val) => (!val || val === 'none') ? undefined : val,
-      z.enum(['public-domain', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa', 'all-rights-reserved']).optional()
-    ),
-    visibility: z.enum(['public', 'private']).optional(),
-    turnstile_token: z.string().optional(),
-  }),
+      z.enum(VALID_LICENSE_KEYS).optional()
+    ).openapi({
+      example: 'cc-by',
+      description: 'Image license type (optional)',
+    }),
+    visibility: z.enum(['public', 'private']).optional().openapi({
+      example: 'public',
+      description: 'Image visibility setting (optional, defaults to public)',
+    }),
+    turnstile_token: z.string().optional().openapi({
+      example: 'eyJ...',
+      description: 'Cloudflare Turnstile token for bot protection (optional)',
+    }),
+  }).openapi('CreateImageRequest'),
 
   // Image update
   updateImage: z.object({
-    title: z.string().max(MAX_IMAGE_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined),
-    description: z.string().optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined),
-    album: z.string().regex(/^[a-z0-9-]+$/).optional().transform((val) => val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined),
-    tags: z.array(z.string()).optional(),
+    title: z.string().max(MAX_IMAGE_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_TITLE_LENGTH) : undefined).openapi({
+      example: 'Updated Sunset Photo',
+      description: 'Updated image title',
+    }),
+    description: z.string().optional().transform((val) => val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'An even more stunning sunset',
+      description: 'Updated image description',
+    }),
+    album: z.string().regex(/^[a-z0-9-]+$/).optional().transform((val) => val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined).openapi({
+      example: 'nature-photos',
+      description: 'Move image to a different album',
+    }),
+    tags: z.array(z.string()).optional().openapi({
+      example: ['nature', 'ocean'],
+      description: 'Updated tags (replaces all existing tags)',
+    }),
     license: z.preprocess(
       (val) => (!val || val === 'none') ? undefined : val,
-      z.enum(['public-domain', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa', 'all-rights-reserved']).optional()
-    ),
-    visibility: z.enum(['public', 'private']).optional(),
-  }),
+      z.enum(VALID_LICENSE_KEYS).optional()
+    ).openapi({
+      example: 'cc-by-sa',
+      description: 'Updated license type',
+    }),
+    visibility: z.enum(['public', 'private']).optional().openapi({
+      example: 'private',
+      description: 'Updated visibility setting',
+    }),
+  }).openapi('UpdateImageRequest'),
 
   // Album creation
   createAlbum: z.object({
-    album: z.string().min(1).max(MAX_ALBUM_SLUG_LENGTH).regex(/^[a-z0-9-]+$/, 'Must be lowercase letters, numbers, and hyphens').transform((val) => validateSlug(val, MAX_ALBUM_SLUG_LENGTH)),
-    title: z.string().min(1).max(MAX_ALBUM_TITLE_LENGTH).transform((val) => sanitizeText(val, MAX_ALBUM_TITLE_LENGTH)),
-    description: z.string().max(MAX_ALBUM_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined),
-  }),
+    album: z.string().min(1).max(MAX_ALBUM_SLUG_LENGTH).regex(/^[a-z0-9-]+$/, 'Must be lowercase letters, numbers, and hyphens').transform((val) => validateSlug(val, MAX_ALBUM_SLUG_LENGTH)).openapi({
+      example: 'vacation-2024',
+      description: 'Album slug (unique identifier, lowercase alphanumeric with hyphens)',
+    }),
+    title: z.string().min(1).max(MAX_ALBUM_TITLE_LENGTH).transform((val) => sanitizeText(val, MAX_ALBUM_TITLE_LENGTH)).openapi({
+      example: 'Summer Vacation 2024',
+      description: 'Human-readable album title',
+    }),
+    description: z.string().max(MAX_ALBUM_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'Photos from our summer vacation to Hawaii',
+      description: 'Album description (optional)',
+    }),
+  }).openapi('CreateAlbumRequest'),
 
   // Album update
   updateAlbum: z.object({
-    title: z.string().min(1).max(MAX_ALBUM_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_TITLE_LENGTH) : undefined),
-    description: z.string().max(MAX_ALBUM_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined),
-  }),
+    title: z.string().min(1).max(MAX_ALBUM_TITLE_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_TITLE_LENGTH) : undefined).openapi({
+      example: 'Updated Vacation Photos',
+      description: 'Updated album title',
+    }),
+    description: z.string().max(MAX_ALBUM_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'Updated description',
+      description: 'Updated album description',
+    }),
+  }).openapi('UpdateAlbumRequest'),
 
   // Tag creation
   createTag: z.object({
-    tag: z.string().min(1).max(50),
-    description: z.string().max(MAX_TAG_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined),
-  }),
+    tag: z.string().min(1).max(50).openapi({
+      example: 'nature',
+      description: 'Tag name (will be normalized to lowercase slug)',
+    }),
+    description: z.string().max(MAX_TAG_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'Photos of natural landscapes and wildlife',
+      description: 'Tag description (optional)',
+    }),
+    color: z.string().regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, 'Must be a valid hex color code (#RGB or #RRGGBB)').optional().openapi({
+      example: '#4CAF50',
+      description: 'Hex color code for the tag (optional)',
+    }),
+  }).openapi('CreateTagRequest'),
 
   // Tag update
   updateTag: z.object({
-    description: z.string().max(MAX_TAG_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined),
-  }),
+    description: z.string().max(MAX_TAG_DESCRIPTION_LENGTH).optional().transform((val) => val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined).openapi({
+      example: 'Updated tag description',
+      description: 'Updated tag description',
+    }),
+    color: z.string().regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, 'Must be a valid hex color code (#RGB or #RRGGBB)').optional().openapi({
+      example: '#2196F3',
+      description: 'Updated hex color code for the tag (optional)',
+    }),
+  }).openapi('UpdateTagRequest'),
 
   // API key creation
   createApiKey: z.object({
-    name: z.string().min(1).max(100).optional(),
-    scopes: z.array(z.enum(['read', 'write', 'delete'])).min(1),
-    expires_in_days: z.number().int().min(1).max(MAX_API_KEY_EXPIRATION_DAYS).optional(),
-  }),
+    name: z.string().min(1).max(100).optional().openapi({
+      example: 'CI/CD Pipeline Key',
+      description: 'Human-readable key name (optional)',
+    }),
+    scopes: z.array(z.enum(['read', 'write', 'delete'])).min(1).openapi({
+      example: ['read', 'write'],
+      description: 'Permissions granted to this API key (at least one required)',
+    }),
+    expires_in_days: z.number().int().min(1).max(MAX_API_KEY_EXPIRATION_DAYS).optional().openapi({
+      example: 90,
+      description: `Number of days until key expires (optional, max ${MAX_API_KEY_EXPIRATION_DAYS})`,
+    }),
+  }).openapi('CreateApiKeyRequest'),
 
   // Variant generation
   generateVariants: z.object({
-    variants: z.array(z.string()).min(1),
-  }),
+    variants: z.array(z.string()).min(1).openapi({
+      example: ['thumb', 'large', 'square'],
+      description: 'List of variant presets to generate',
+    }),
+  }).openapi('GenerateVariantsRequest'),
 };

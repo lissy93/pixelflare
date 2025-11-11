@@ -181,7 +181,7 @@ describe('security-validation', () => {
     it('should verify SVG content', () => {
       const svgText = '<svg xmlns="http://www.w3.org/2000/svg">';
       const svgBytes = new TextEncoder().encode(svgText);
-      expect(verifyImageMagicBytes(svgBytes.buffer, 'image/svg+xml')).toBe(true);
+      expect(verifyImageMagicBytes(svgBytes.buffer as ArrayBuffer, 'image/svg+xml')).toBe(true);
     });
   });
 

@@ -5,7 +5,7 @@
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import { Eye, ExternalLink, Link, Pencil, Trash2, Star, Trash, Clock, Loader, CircleAlert, Scale, Undo2, Check, Album } from 'lucide-svelte';
-  import { LICENSES } from '$lib/constants/licenses';
+  import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';

@@ -2,7 +2,7 @@
  * Tests for response utility functions
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   badRequest,
   unauthorized,
@@ -28,7 +28,7 @@ describe('response helpers', () => {
 
   describe('badRequest', () => {
     it('should return 400 error response', () => {
-      const response = badRequest(mockContext, 'Invalid input');
+      badRequest(mockContext, 'Invalid input');
 
       expect(mockContext.json).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -40,7 +40,7 @@ describe('response helpers', () => {
     });
 
     it('should include details when provided', () => {
-      const response = badRequest(mockContext, 'Invalid input', { field: 'email' });
+      badRequest(mockContext, 'Invalid input', { field: 'email' });
 
       expect(mockContext.json).toHaveBeenCalledWith(
         expect.objectContaining({
