@@ -3,7 +3,7 @@
  * Use this as the defaultHook for all OpenAPIHono instances
  */
 
-import type { Hook} from '@hono/zod-openapi';
+import type { Hook } from '@hono/zod-openapi';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Hook type requires any for generic router compatibility
 export const validationHook: Hook<any, any, any, any> = (result, c) => {

@@ -303,7 +303,7 @@
 <div
   role="button"
   tabindex="0"
-  class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
+  class="card bg-base-200 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
          focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100
          {isSelected
     ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100'
@@ -378,7 +378,7 @@
 
   <!-- Info -->
   <div class="card-body p-4">
-    <h3 class="card-title text-base truncate" title={image.filename}>
+    <h3 class="card-title text-base truncate max-w-[80vw]" title={image.filename}>
       {image.filename}
     </h3>
 

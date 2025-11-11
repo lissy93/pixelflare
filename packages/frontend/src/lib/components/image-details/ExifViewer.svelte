@@ -318,7 +318,7 @@
 
 {#if !loading && isMetadataStripped}
   <!-- Show success message when metadata is stripped -->
-  <div class="alert alert-success alert-soft shadow-lg">
+  <div class="alert alert-success alert-soft shadow-md h-fit">
     <ShieldCheck />
     <div>
       <h3 class="font-bold">Privacy Protected</h3>

@@ -119,7 +119,6 @@
           <span class="text-sm">{file.error}</span>
         </div>
       {/if}
-
     </div>
 
     <!-- Progress Bar -->

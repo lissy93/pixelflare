@@ -157,24 +157,14 @@ export const schemas = {
           example: 1048576,
           description: `File size in bytes (optional, max ${MAX_FILE_SIZE / 1024 / 1024}MB)`,
         }),
-      width: z
-        .number()
-        .int()
-        .positive()
-        .optional()
-        .openapi({
-          example: 1920,
-          description: 'Image width in pixels (optional, extracted from file)',
-        }),
-      height: z
-        .number()
-        .int()
-        .positive()
-        .optional()
-        .openapi({
-          example: 1080,
-          description: 'Image height in pixels (optional, extracted from file)',
-        }),
+      width: z.number().int().positive().optional().openapi({
+        example: 1920,
+        description: 'Image width in pixels (optional, extracted from file)',
+      }),
+      height: z.number().int().positive().optional().openapi({
+        example: 1080,
+        description: 'Image height in pixels (optional, extracted from file)',
+      }),
       album: z
         .string()
         .regex(/^[a-z0-9-]+$/)
@@ -191,13 +181,10 @@ export const schemas = {
           example: ['nature', 'sunset', 'beach'],
           description: 'Tags for categorizing the image (optional)',
         }),
-      strip_metadata: z
-        .boolean()
-        .optional()
-        .openapi({
-          example: true,
-          description: 'Whether to strip EXIF metadata from the image (optional)',
-        }),
+      strip_metadata: z.boolean().optional().openapi({
+        example: true,
+        description: 'Whether to strip EXIF metadata from the image (optional)',
+      }),
       alt: z
         .string()
         .max(MAX_IMAGE_DESCRIPTION_LENGTH)
@@ -207,13 +194,10 @@ export const schemas = {
           example: 'A stunning sunset over the Pacific Ocean',
           description: 'Alt text for accessibility (optional)',
         }),
-      nsfw: z
-        .boolean()
-        .optional()
-        .openapi({
-          example: false,
-          description: 'Whether the image is NSFW (Not Safe For Work) (optional)',
-        }),
+      nsfw: z.boolean().optional().openapi({
+        example: false,
+        description: 'Whether the image is NSFW (Not Safe For Work) (optional)',
+      }),
       license: z
         .preprocess(
           (val) => (!val || val === 'none' ? undefined : val),
@@ -227,13 +211,10 @@ export const schemas = {
         example: 'public',
         description: 'Image visibility setting (optional, defaults to public)',
       }),
-      expiration: z
-        .string()
-        .optional()
-        .openapi({
-          example: '30d',
-          description: 'Expiration duration key (optional, e.g., "7d", "30d", "never")',
-        }),
+      expiration: z.string().optional().openapi({
+        example: '30d',
+        description: 'Expiration duration key (optional, e.g., "7d", "30d", "never")',
+      }),
       turnstile_token: z.string().optional().openapi({
         example: 'eyJ...',
         description: 'Cloudflare Turnstile token for bot protection (optional)',
@@ -279,13 +260,10 @@ export const schemas = {
           example: 'An even more stunning sunset over the Pacific',
           description: 'Updated alt text for accessibility',
         }),
-      nsfw: z
-        .boolean()
-        .optional()
-        .openapi({
-          example: false,
-          description: 'Updated NSFW flag',
-        }),
+      nsfw: z.boolean().optional().openapi({
+        example: false,
+        description: 'Updated NSFW flag',
+      }),
       license: z
         .preprocess(
           (val) => (!val || val === 'none' ? undefined : val),
@@ -299,20 +277,14 @@ export const schemas = {
         example: 'private',
         description: 'Updated visibility setting',
       }),
-      expiration: z
-        .string()
-        .optional()
-        .openapi({
-          example: 'never',
-          description: 'Updated expiration duration key',
-        }),
-      is_private: z
-        .boolean()
-        .optional()
-        .openapi({
-          example: false,
-          description: 'Updated privacy setting',
-        }),
+      expiration: z.string().optional().openapi({
+        example: 'never',
+        description: 'Updated expiration duration key',
+      }),
+      is_private: z.boolean().optional().openapi({
+        example: false,
+        description: 'Updated privacy setting',
+      }),
     })
     .openapi('UpdateImageRequest'),
 

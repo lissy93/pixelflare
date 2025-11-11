@@ -20,7 +20,13 @@ export function errorHandler(
   const logger = c.get('logger');
 
   // Check if this is a ZodError (validation error)
-  if (err && typeof err === 'object' && 'name' in err && err.name === 'ZodError' && 'issues' in err) {
+  if (
+    err &&
+    typeof err === 'object' &&
+    'name' in err &&
+    err.name === 'ZodError' &&
+    'issues' in err
+  ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ZodError typing requires dynamic access
     const zodError = err as any;
     logger.warn('Validation error', {
