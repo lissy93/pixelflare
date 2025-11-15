@@ -128,7 +128,7 @@
     }
     if (exposureMode !== null && exposureMode !== undefined) {
       const modes = ['Auto', 'Manual', 'Auto bracket'];
-      exposure['Exposure Mode'] = modes[exposureMode] || exposureMode;
+      exposure['Exposure Mode'] = modes[Number(exposureMode)] || exposureMode;
     }
     if (meteringMode !== null && meteringMode !== undefined) {
       const modes = [
@@ -140,10 +140,10 @@
         'Pattern',
         'Partial',
       ];
-      exposure['Metering Mode'] = modes[meteringMode] || meteringMode;
+      exposure['Metering Mode'] = modes[Number(meteringMode)] || meteringMode;
     }
     if (whiteBalance !== null && whiteBalance !== undefined) {
-      exposure['White Balance'] = whiteBalance === 0 ? 'Auto' : 'Manual';
+      exposure['White Balance'] = Number(whiteBalance) === 0 ? 'Auto' : 'Manual';
     }
     if (lightSource !== null && lightSource !== undefined) {
       const sources = [
@@ -168,7 +168,7 @@
         'D50',
         'ISO studio tungsten',
       ];
-      exposure['Light Source'] = sources[lightSource] || lightSource;
+      exposure['Light Source'] = sources[Number(lightSource)] || lightSource;
     }
     if (Object.keys(exposure).length > 0) groups['Exposure'] = exposure;
 
@@ -252,33 +252,33 @@
     if (copyright) additional['Copyright'] = copyright;
     if (artist) additional['Artist'] = artist;
     if (flash !== null && flash !== undefined) {
-      additional['Flash'] = flash & 1 ? 'Fired' : 'Did not fire';
+      additional['Flash'] = Number(flash) & 1 ? 'Fired' : 'Did not fire';
     }
     if (orientation) additional['Orientation'] = orientation;
     if (colorSpace !== null && colorSpace !== undefined) {
-      additional['Color Space'] = colorSpace === 1 ? 'sRGB' : 'Uncalibrated';
+      additional['Color Space'] = Number(colorSpace) === 1 ? 'sRGB' : 'Uncalibrated';
     }
     if (contrast !== null && contrast !== undefined) {
       const levels = ['Normal', 'Soft', 'Hard'];
-      additional['Contrast'] = levels[contrast] || contrast;
+      additional['Contrast'] = levels[Number(contrast)] || contrast;
     }
     if (saturation !== null && saturation !== undefined) {
       const levels = ['Normal', 'Low', 'High'];
-      additional['Saturation'] = levels[saturation] || saturation;
+      additional['Saturation'] = levels[Number(saturation)] || saturation;
     }
     if (sharpness !== null && sharpness !== undefined) {
       const levels = ['Normal', 'Soft', 'Hard'];
-      additional['Sharpness'] = levels[sharpness] || sharpness;
+      additional['Sharpness'] = levels[Number(sharpness)] || sharpness;
     }
     if (sceneType !== null && sceneType !== undefined) {
-      additional['Scene Type'] = sceneType === 1 ? 'Directly photographed' : sceneType;
+      additional['Scene Type'] = Number(sceneType) === 1 ? 'Directly photographed' : sceneType;
     }
     if (subjectDistance) {
       const dist =
         typeof subjectDistance === 'string' ? parseFloat(subjectDistance) : subjectDistance;
       additional['Subject Distance'] = `${dist.toFixed(2)}m`;
     }
-    if (digitalZoom && digitalZoom !== 1) {
+    if (digitalZoom && Number(digitalZoom) !== 1) {
       additional['Digital Zoom'] = `${digitalZoom}x`;
     }
     if (Object.keys(additional).length > 0) groups['Additional'] = additional;

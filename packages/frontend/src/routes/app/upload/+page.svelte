@@ -115,11 +115,6 @@
       preserveExtension: bulkSettings.bulkPreserveExtension,
     }));
 
-    // If there was an old instance, clean it up
-    if (uppyStore.instance) {
-      uppyStore.instance.close();
-    }
-
     uppyStore.setInstance(newUppy);
   });
 

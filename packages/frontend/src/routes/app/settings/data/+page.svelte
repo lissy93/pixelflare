@@ -1,5 +1,6 @@
 <script lang="ts">
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
+  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
 </script>
 
@@ -8,10 +9,7 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <div>
-    <h2 class="text-2xl font-bold">Data</h2>
-    <p class="text-base-content/70 mt-1">Manage your data, statistics, and backups</p>
-  </div>
+  <SettingsPageHeader title="Data" description="Manage your data, statistics, and backups" />
 
   <!-- Statistics -->
   <SettingsCard title="Statistics" description="View detailed usage and storage statistics">

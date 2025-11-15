@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { RotateCcw } from 'lucide-svelte';
-  import Select from '$lib/components/form/Select.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
+  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
+  import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
   import ToggleSetting from '$lib/components/settings/ToggleSetting.svelte';
   import { listAlbums } from '$lib/api/client';
   import { LICENSES } from '@pixflare/config';
@@ -28,6 +29,7 @@
   let albums = $state<string[]>(['images']);
 
   let isInitialLoad = $state(true);
+  let saveStatus = $state<'idle' | 'saving' | 'saved'>('idle');
 
   onMount(async () => {
     // Load albums
@@ -55,6 +57,7 @@
   $effect(() => {
     if (isInitialLoad) return;
 
+    saveStatus = 'saving';
     setUploadDefaults({
       license: licenseValue,
       album: albumValue,
@@ -63,6 +66,12 @@
       visibility: visibilityValue,
       expiration: expirationValue === 'forever' ? undefined : expirationValue,
     });
+    saveStatus = 'saved';
+
+    // Reset to idle after 2 seconds
+    setTimeout(() => {
+      saveStatus = 'idle';
+    }, 2000);
   });
 
   function handleReset() {
@@ -82,27 +91,51 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <div>
-    <h2 class="text-2xl font-bold">Upload Defaults</h2>
-    <p class="text-base-content/70 mt-1">
-      Set default values that will be pre-filled when uploading new images. Changes are saved automatically.
-    </p>
+  <div class="flex items-start justify-between gap-4">
+    <SettingsPageHeader
+      title="Upload Defaults"
+      description="Set default values that will be pre-filled when uploading new images. Changes are saved automatically."
+    />
+    <div class="flex-shrink-0 w-20 flex justify-end">
+      {#if saveStatus !== 'idle'}
+        <div
+          class="badge badge-sm {saveStatus === 'saved' ? 'badge-success' : 'badge-ghost'} gap-2"
+        >
+          {#if saveStatus === 'saving'}
+            <span class="loading loading-spinner loading-xs"></span>
+            Saving...
+          {:else}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-3 w-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            Saved
+          {/if}
+        </div>
+      {/if}
+    </div>
   </div>
 
   <div class="space-y-6">
     <!-- License -->
-    <SettingsCard
+    <SettingsSelect
       title="Default License"
       description="The license that will be applied to newly uploaded images"
-    >
-      <div class="mt-4">
-        <Select id="default-license" label="License" bind:value={licenseValue}>
-          {#each LICENSES as license}
-            <option value={license.key} title={license.description}>{license.name}</option>
-          {/each}
-        </Select>
-      </div>
-    </SettingsCard>
+      id="default-license"
+      label="License"
+      bind:value={licenseValue}
+      options={LICENSES}
+    />
 
     <!-- Default Album -->
     <SettingsCard
@@ -115,55 +148,58 @@
     </SettingsCard>
 
     <!-- Strip Metadata -->
-    <div class="card bg-base-200">
-      <div class="card-body">
-        <ToggleSetting
-          title="Strip Metadata"
-          description="Remove EXIF data and other metadata from uploaded images for privacy"
-          bind:checked={stripMetadata}
-        />
-      </div>
-    </div>
-
-    <!-- Preserve Extension -->
-    <div class="card bg-base-200">
-      <div class="card-body">
-        <ToggleSetting
-          title="Preserve Extension"
-          description="Keep the original file extension when generating filenames"
-          bind:checked={preserveExtension}
-        />
-      </div>
-    </div>
-
-    <!-- Visibility -->
-    <SettingsCard title="Default Visibility" description="Who can see newly uploaded images">
-      <div class="mt-4">
-        <Select id="default-visibility" label="Visibility" bind:value={visibilityValue}>
-          {#each VISIBILITY_OPTIONS as visibility}
-            <option value={visibility.key} title={visibility.description}>
-              {visibility.name}
-            </option>
-          {/each}
-        </Select>
-      </div>
-    </SettingsCard>
-
-    <!-- Expiration -->
     <SettingsCard
-      title="Default Expiration"
-      description="Automatically delete images after a certain period"
+      title="Strip Metadata"
+      description="Remove EXIF data and other metadata from uploaded images for privacy"
     >
       <div class="mt-4">
-        <Select id="default-expiration" label="Expiration" bind:value={expirationValue}>
-          {#each EXPIRATION_OPTIONS as expiration}
-            <option value={expiration.key} title={expiration.description}>
-              {expiration.name}
-            </option>
-          {/each}
-        </Select>
+        <label class="cursor-pointer">
+          <input
+            type="checkbox"
+            bind:checked={stripMetadata}
+            class="toggle toggle-primary"
+            aria-label="Strip Metadata"
+          />
+        </label>
       </div>
     </SettingsCard>
+
+    <!-- Preserve Extension -->
+    <SettingsCard
+      title="Preserve Extension"
+      description="Keep the original file extension when generating filenames"
+    >
+      <div class="mt-4">
+        <label class="cursor-pointer">
+          <input
+            type="checkbox"
+            bind:checked={preserveExtension}
+            class="toggle toggle-primary"
+            aria-label="Preserve Extension"
+          />
+        </label>
+      </div>
+    </SettingsCard>
+
+    <!-- Visibility -->
+    <SettingsSelect
+      title="Default Visibility"
+      description="Who can see newly uploaded images"
+      id="default-visibility"
+      label="Visibility"
+      bind:value={visibilityValue}
+      options={VISIBILITY_OPTIONS}
+    />
+
+    <!-- Expiration -->
+    <SettingsSelect
+      title="Default Expiration"
+      description="Automatically delete images after a certain period"
+      id="default-expiration"
+      label="Expiration"
+      bind:value={expirationValue}
+      options={EXPIRATION_OPTIONS}
+    />
 
     <!-- Actions -->
     <div class="flex gap-3 justify-end">

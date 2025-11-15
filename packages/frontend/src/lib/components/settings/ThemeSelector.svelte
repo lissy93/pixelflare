@@ -47,7 +47,7 @@
         type="button"
         onclick={() => handleThemeChange(theme.value)}
         use:tooltip={theme.description}
-        class="btn btn-sm {themeStore.current === theme.value
+        class="group btn btn-sm {themeStore.current === theme.value
           ? 'btn-primary'
           : 'btn-ghost'} flex-col gap-1.5 h-auto py-3 px-2"
       >
@@ -55,14 +55,14 @@
 
         <!-- Color chip with background and color squares -->
         <div
-          class="flex items-center gap-0.5 rounded px-1.5 py-0.5 border border-base-300"
-          style="background-color: {theme.bgColor}"
+          data-theme={theme.value}
+          class="cont flex items-center gap-0.5 rounded px-1 py-0.5 bg-base-100/60"
         >
-          {#each theme.colors as color}
-            <div class="w-2 h-2 rounded-sm" style="background-color: {color}"></div>
-          {/each}
+          <div class="w-3 h-3 rounded-sm bg-primary circle delay-0"></div>
+          <div class="w-3 h-3 rounded-sm bg-secondary circle delay-1"></div>
+          <div class="w-3 h-3 rounded-sm bg-accent circle delay-2"></div>
+          <div class="w-3 h-3 rounded-sm bg-neutral circle delay-3"></div>
         </div>
-
         <span class="text-xs leading-tight">{theme.label}</span>
       </button>
     {/each}
@@ -73,3 +73,24 @@
     Click any theme to preview it instantly. Your selection is saved automatically.
   </p>
 </div>
+
+<style>
+  @keyframes subtlePulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+  .group:hover .cont {
+    background-color: var(--color-base-100);
+  }
+  .group:hover .circle {
+    animation: subtlePulse 200ms ease-out forwards;
+  }
+  .group:hover .delay-0 { animation-delay: 0ms; }
+  .group:hover .delay-1 { animation-delay: 80ms; }
+  .group:hover .delay-2 { animation-delay: 160ms; }
+  .group:hover .delay-3 { animation-delay: 240ms; }
+  .circle {
+    animation-play-state: paused;
+  }
+</style>

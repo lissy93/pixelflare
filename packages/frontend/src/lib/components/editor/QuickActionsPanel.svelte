@@ -19,6 +19,7 @@
   } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { Tool } from './imageEditorTypes';
+  import type { ComponentType } from 'svelte';
 
   interface Props {
     activeTool: Tool;
@@ -64,13 +65,21 @@
     { ratio: 4 / 3, icon: RectangleVertical, label: '4:3' },
   ];
 
-  const filterButtons = [
+  const filterButtons: {
+    type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold';
+    icon: ComponentType;
+    label: string;
+  }[] = [
     { type: 'grayscale', icon: ImageIcon, label: 'Grayscale' },
     { type: 'invert', icon: ScanLine, label: 'Invert Colors' },
     { type: 'contrast', icon: Contrast, label: 'Auto Contrast' },
   ];
 
-  const advancedFilters = [
+  const advancedFilters: {
+    type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold';
+    icon: ComponentType;
+    label: string;
+  }[] = [
     { type: 'edges', icon: Scan, label: 'Edge Detect' },
     { type: 'threshold', icon: Layers, label: 'Threshold (B&W)' },
   ];

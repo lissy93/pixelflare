@@ -1,6 +1,13 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { Palette, Upload, Database, User, BarChart3, ChevronRight } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
+
+  interface Props {
+    children: Snippet;
+  }
+
+  const { children }: Props = $props();
 
   const navItems = [
     {
@@ -56,21 +63,23 @@
   <div class="grid gap-6 lg:grid-cols-[336px_1fr]">
     <!-- Settings Navigation -->
     <aside class="space-y-2">
-      <nav class="menu bg-base-200 rounded-box p-2 w-full">
+      <nav class="menu bg-base-200 rounded-box p-2 w-full" aria-label="Settings navigation">
         {#each navItems as item}
           {@const IconComponent = item.icon}
           <li>
             <a
               href={item.href}
               class="flex items-center gap-3 {isActive(item.href) ? 'menu-active' : ''}"
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              aria-label={item.label}
             >
-              <IconComponent class="w-5 h-5" />
+              <IconComponent class="w-5 h-5" aria-hidden="true" />
               <div class="flex-1 min-w-0">
                 <div class="font-medium">{item.label}</div>
                 <div class="text-xs opacity-60 hidden xl:block">{item.description}</div>
               </div>
               {#if isActive(item.href)}
-                <ChevronRight class="w-4 h-4 hidden lg:block" />
+                <ChevronRight class="w-4 h-4 hidden lg:block" aria-hidden="true" />
               {/if}
             </a>
           </li>
@@ -80,7 +89,7 @@
 
     <!-- Settings Content -->
     <main>
-      <slot />
+      {@render children()}
     </main>
   </div>
 </div>

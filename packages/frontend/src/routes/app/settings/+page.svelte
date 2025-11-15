@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Globe } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
+  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import OptionButton from '$lib/components/settings/OptionButton.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
@@ -33,10 +34,10 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <div>
-    <h2 class="text-2xl font-bold">App & Appearance</h2>
-    <p class="text-base-content/70 mt-1">Customize how PixelFlare looks and feels</p>
-  </div>
+  <SettingsPageHeader
+    title="App & Appearance"
+    description="Customize how PixelFlare looks and feels"
+  />
 
   <!-- Theme -->
   <SettingsCard title="Theme" description="Choose your preferred color scheme">
