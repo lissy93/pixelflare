@@ -8,7 +8,7 @@ export const load: PageLoad = async ({ fetch }) => {
       listImages({ limit: 12 }, fetch),
       listTags(fetch),
       listAlbums(fetch),
-      listFavourites(fetch),
+      listFavourites(undefined, fetch),
     ]);
 
     return {

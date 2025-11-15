@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './lib/styles/accessibility.css';
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
@@ -96,4 +97,25 @@ textarea {
   &:focus {
     outline: 1px solid var(--color-primary);
   }
+}
+
+/* Fix DaisyUI toggle styling for dark mode */
+.toggle {
+  /* Remove the checkmark icon */
+  --chkbg: transparent;
+}
+
+.toggle:checked {
+  /* Use primary color when checked */
+  --chkbg: oklch(var(--p));
+  background-color: oklch(var(--p));
+  border-color: oklch(var(--p));
+  /* Remove the checkbox checkmark SVG */
+  background-image: none !important;
+}
+
+/* Ensure toggle uses theme colors for unchecked state */
+.toggle:not(:checked) {
+  background-color: oklch(var(--b3));
+  border-color: oklch(var(--bc) / 0.2);
 }

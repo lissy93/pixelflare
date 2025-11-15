@@ -5,6 +5,7 @@
   import OptionButton from '$lib/components/settings/OptionButton.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
+  import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
   import { getLanguage, setLanguage } from '$lib/utils/userSettings';
   import type { Language } from '$lib/utils/userSettings';
   import { onMount } from 'svelte';
@@ -65,13 +66,13 @@
     </div>
   </SettingsCard>
 
-  <!-- Accessibility (Placeholder) -->
+  <!-- Accessibility -->
   <SettingsCard
     title="Accessibility"
-    description="Accessibility settings will be added in a future update"
+    description="Customize visual and interaction preferences for better accessibility"
   >
-    <ComingSoonAlert
-      message="We're working on adding more accessibility options including reduced motion, high contrast mode, and screen reader optimizations."
-    />
+    <div class="mt-4">
+      <AccessibilitySettings />
+    </div>
   </SettingsCard>
 </div>

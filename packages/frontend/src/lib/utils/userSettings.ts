@@ -22,6 +22,16 @@ const KEYS = {
   UPLOAD_PRESERVE_EXTENSION: `${STORAGE_PREFIX}upload:preserveExtension`,
   UPLOAD_VISIBILITY: `${STORAGE_PREFIX}upload:visibility`,
   UPLOAD_EXPIRATION: `${STORAGE_PREFIX}upload:expiration`,
+
+  // Accessibility
+  A11Y_REDUCE_MOTION: `${STORAGE_PREFIX}a11y:reduceMotion`,
+  A11Y_HIGH_CONTRAST: `${STORAGE_PREFIX}a11y:highContrast`,
+  A11Y_LARGE_TEXT: `${STORAGE_PREFIX}a11y:largeText`,
+  A11Y_DYSLEXIA_FONT: `${STORAGE_PREFIX}a11y:dyslexiaFont`,
+  A11Y_UNDERLINE_LINKS: `${STORAGE_PREFIX}a11y:underlineLinks`,
+  A11Y_ENHANCED_FOCUS: `${STORAGE_PREFIX}a11y:enhancedFocus`,
+  A11Y_REDUCED_TRANSPARENCY: `${STORAGE_PREFIX}a11y:reducedTransparency`,
+  A11Y_TOUCH_TARGETS: `${STORAGE_PREFIX}a11y:touchTargets`,
 } as const;
 
 // Types
@@ -35,6 +45,17 @@ export interface UploadDefaults {
   preserveExtension: boolean;
   visibility: VisibilityKey;
   expiration?: ExpirationKey;
+}
+
+export interface AccessibilitySettings {
+  reduceMotion: boolean;
+  highContrast: boolean;
+  largeText: boolean;
+  dyslexiaFont: boolean;
+  underlineLinks: boolean;
+  enhancedFocus: boolean;
+  reducedTransparency: boolean;
+  touchTargets: boolean;
 }
 
 /**
@@ -188,6 +209,53 @@ export function clearUploadDefaults(): void {
   removeItem(KEYS.UPLOAD_PRESERVE_EXTENSION);
   removeItem(KEYS.UPLOAD_VISIBILITY);
   removeItem(KEYS.UPLOAD_EXPIRATION);
+}
+
+// ============================================================================
+// Clear All Settings
+// ============================================================================
+
+// ============================================================================
+// Accessibility Settings
+// ============================================================================
+
+export function getAccessibilitySettings(): AccessibilitySettings {
+  return {
+    reduceMotion: getItem(KEYS.A11Y_REDUCE_MOTION) === 'true',
+    highContrast: getItem(KEYS.A11Y_HIGH_CONTRAST) === 'true',
+    largeText: getItem(KEYS.A11Y_LARGE_TEXT) === 'true',
+    dyslexiaFont: getItem(KEYS.A11Y_DYSLEXIA_FONT) === 'true',
+    underlineLinks: getItem(KEYS.A11Y_UNDERLINE_LINKS) === 'true',
+    enhancedFocus: getItem(KEYS.A11Y_ENHANCED_FOCUS) === 'true',
+    reducedTransparency: getItem(KEYS.A11Y_REDUCED_TRANSPARENCY) === 'true',
+    touchTargets: getItem(KEYS.A11Y_TOUCH_TARGETS) === 'true',
+  };
+}
+
+export function setAccessibilitySetting(key: keyof AccessibilitySettings, value: boolean): void {
+  const storageKeys: Record<keyof AccessibilitySettings, string> = {
+    reduceMotion: KEYS.A11Y_REDUCE_MOTION,
+    highContrast: KEYS.A11Y_HIGH_CONTRAST,
+    largeText: KEYS.A11Y_LARGE_TEXT,
+    dyslexiaFont: KEYS.A11Y_DYSLEXIA_FONT,
+    underlineLinks: KEYS.A11Y_UNDERLINE_LINKS,
+    enhancedFocus: KEYS.A11Y_ENHANCED_FOCUS,
+    reducedTransparency: KEYS.A11Y_REDUCED_TRANSPARENCY,
+    touchTargets: KEYS.A11Y_TOUCH_TARGETS,
+  };
+
+  setItem(storageKeys[key], String(value));
+}
+
+export function clearAccessibilitySettings(): void {
+  removeItem(KEYS.A11Y_REDUCE_MOTION);
+  removeItem(KEYS.A11Y_HIGH_CONTRAST);
+  removeItem(KEYS.A11Y_LARGE_TEXT);
+  removeItem(KEYS.A11Y_DYSLEXIA_FONT);
+  removeItem(KEYS.A11Y_UNDERLINE_LINKS);
+  removeItem(KEYS.A11Y_ENHANCED_FOCUS);
+  removeItem(KEYS.A11Y_REDUCED_TRANSPARENCY);
+  removeItem(KEYS.A11Y_TOUCH_TARGETS);
 }
 
 // ============================================================================
