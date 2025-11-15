@@ -61,7 +61,7 @@
   }
 </script>
 
-<div class="flex gap-2 items-end">
+<div class="flex gap-2 items-end w-[98%]">
   <div class="flex-1">
     <Select id="album" label="Album" bind:value={selectedAlbum} required {disabled}>
       <option value="images">images (default)</option>

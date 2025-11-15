@@ -27,6 +27,7 @@
   } from '$lib/utils/uploadHelpers';
   import { useUploadBulkSettings } from '$lib/utils/uploadBulkSettings.svelte';
   import { parseUploadDefaults, applyUploadDefaults } from '$lib/utils/uploadDefaults';
+  import { getUploadDefaults } from '$lib/utils/userSettings';
 
   // State - use global uppy instance
   const uppy = $derived(uppyStore.instance);
@@ -58,10 +59,21 @@
   };
 
   onMount(async () => {
-    // Parse and apply URL defaults
+    // Load saved defaults from localStorage first
+    const savedDefaults = getUploadDefaults();
+
+    // Apply saved defaults to state
+    if (savedDefaults.album) selectedAlbum = savedDefaults.album;
+    if (savedDefaults.license) bulkSettings.bulkLicense = savedDefaults.license;
+    bulkSettings.bulkVisibility = savedDefaults.visibility;
+    if (savedDefaults.expiration) bulkSettings.bulkExpiration = savedDefaults.expiration;
+    bulkSettings.bulkStripMetadata = savedDefaults.stripMetadata;
+    bulkSettings.bulkPreserveExtension = savedDefaults.preserveExtension;
+
+    // Parse and apply URL defaults (can override saved defaults)
     const urlDefaults = parseUploadDefaults($page);
     const applied = applyUploadDefaults(urlDefaults, {
-      selectedAlbum: 'images',
+      selectedAlbum,
       bulkTags: bulkSettings.bulkTags,
       bulkLicense: bulkSettings.bulkLicense,
       bulkNsfw: bulkSettings.bulkNsfw,
@@ -71,7 +83,7 @@
       bulkPreserveExtension: bulkSettings.bulkPreserveExtension,
     });
 
-    // Apply to state
+    // Apply URL defaults to state (overriding saved defaults if present in URL)
     selectedAlbum = applied.selectedAlbum;
     bulkSettings.bulkTags = applied.bulkTags;
     bulkSettings.bulkLicense = applied.bulkLicense;
@@ -91,20 +103,24 @@
     // Fetch tags for autocomplete (silently fails if error)
     tagsStore.fetch();
 
-    // Create or reuse existing uppy instance
-    if (!uppyStore.instance) {
-      const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
-        tags: bulkSettings.bulkTags,
-        nsfw: bulkSettings.bulkNsfw,
-        license: bulkSettings.bulkLicense,
-        visibility: bulkSettings.bulkVisibility,
-        expiration: bulkSettings.bulkExpiration,
-        stripMetadata: bulkSettings.bulkStripMetadata,
-        preserveExtension: bulkSettings.bulkPreserveExtension,
-      }));
+    // Always recreate uppy instance to ensure fresh getBulkSettings closure
+    // This ensures that the bulk settings from user preferences are properly captured
+    const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
+      tags: bulkSettings.bulkTags,
+      nsfw: bulkSettings.bulkNsfw,
+      license: bulkSettings.bulkLicense,
+      visibility: bulkSettings.bulkVisibility,
+      expiration: bulkSettings.bulkExpiration,
+      stripMetadata: bulkSettings.bulkStripMetadata,
+      preserveExtension: bulkSettings.bulkPreserveExtension,
+    }));
 
-      uppyStore.setInstance(newUppy);
+    // If there was an old instance, clean it up
+    if (uppyStore.instance) {
+      uppyStore.instance.close();
     }
+
+    uppyStore.setInstance(newUppy);
   });
 
   // Consolidated event listeners

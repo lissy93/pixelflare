@@ -1,47 +1,76 @@
+<script lang="ts">
+  import { Globe } from 'lucide-svelte';
+  import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
+  import OptionButton from '$lib/components/settings/OptionButton.svelte';
+  import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
+  import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
+  import { getLanguage, setLanguage } from '$lib/utils/userSettings';
+  import type { Language } from '$lib/utils/userSettings';
+  import { onMount } from 'svelte';
+
+  let selectedLanguage = $state<Language>('en');
+
+  const languages: { value: Language; label: string; description: string }[] = [
+    {
+      value: 'en',
+      label: 'English',
+      description: 'English (US)',
+    },
+  ];
+
+  onMount(() => {
+    selectedLanguage = getLanguage() || 'en';
+  });
+
+  function handleLanguageChange(language: Language) {
+    selectedLanguage = language;
+    setLanguage(language);
+  }
+</script>
+
 <svelte:head>
-  <title>Settings - PixelFlare CDN</title>
+  <title>App & Appearance - Settings - PixelFlare CDN</title>
 </svelte:head>
 
-<div class="max-w-2xl space-y-6">
-  <h1 class="text-3xl font-bold">Settings</h1>
-
-  <div class="card bg-base-200 shadow-lg">
-    <div class="card-body">
-      <h2 class="card-title">Account</h2>
-      <dl class="space-y-3">
-        <div>
-          <dt class="text-sm opacity-70">Authentication</dt>
-          <dd class="text-sm font-medium">GitHub (via Cloudflare Access)</dd>
-        </div>
-        <div>
-          <dt class="text-sm opacity-70">Owner ID</dt>
-          <dd class="text-sm font-mono">Your owner slug</dd>
-        </div>
-      </dl>
-    </div>
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold">App & Appearance</h2>
+    <p class="text-base-content/70 mt-1">Customize how PixelFlare looks and feels</p>
   </div>
 
-  <div class="card bg-base-200 shadow-lg">
-    <div class="card-body">
-      <h2 class="card-title">Storage</h2>
-      <p class="text-sm opacity-70 mb-4">Images are stored in Cloudflare R2 with metadata in D1.</p>
-      <div class="alert alert-info">
-        <span>
-          <strong>Tip:</strong> Export your images using the API or download directly from R2.
-        </span>
-      </div>
-    </div>
-  </div>
+  <!-- Theme -->
+  <SettingsCard title="Theme" description="Choose your preferred color scheme">
+    <ThemeSelector />
+  </SettingsCard>
 
-  <div class="card bg-base-200 shadow-lg">
-    <div class="card-body">
-      <h2 class="card-title">Danger Zone</h2>
-      <p class="text-sm opacity-70 mb-4">
-        Destructive actions are irreversible. Please be careful.
-      </p>
-      <p class="text-sm text-error">
-        Contact your administrator to delete your account or purge all images.
-      </p>
+  <!-- Language -->
+  <SettingsCard title="Language" description="Select your preferred language">
+    <ComingSoonAlert
+      type="info"
+      message="Internationalization is coming soon! Currently only English is supported."
+    />
+
+    <div class="grid gap-3 mt-4">
+      {#each languages as language}
+        <OptionButton
+          label={language.label}
+          description={language.description}
+          icon={Globe}
+          isActive={selectedLanguage === language.value}
+          onClick={() => handleLanguageChange(language.value)}
+          disabled={language.value !== 'en'}
+        />
+      {/each}
     </div>
-  </div>
+  </SettingsCard>
+
+  <!-- Accessibility (Placeholder) -->
+  <SettingsCard
+    title="Accessibility"
+    description="Accessibility settings will be added in a future update"
+  >
+    <ComingSoonAlert
+      message="We're working on adding more accessibility options including reduced motion, high contrast mode, and screen reader optimizations."
+    />
+  </SettingsCard>
 </div>

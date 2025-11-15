@@ -3,6 +3,7 @@
   import SidebarNav from '$lib/components/layout/SidebarNav.svelte';
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import { Moon, Sun, Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { themeStore } from '$lib/stores/theme.svelte';
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
 
@@ -10,17 +11,6 @@
 
   let mobileMenuOpen = $state(false);
   let sidebarCollapsed = $state(false);
-
-  // Theme management
-  let theme = $state<'light' | 'dark'>('light');
-
-  $effect(() => {
-    if (browser) {
-      const savedTheme = localStorage.getItem('theme') || 'light';
-      theme = savedTheme as 'light' | 'dark';
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-  });
 
   // Sidebar collapse management
   $effect(() => {
@@ -40,14 +30,6 @@
       }
     }
   });
-
-  function toggleTheme() {
-    theme = theme === 'light' ? 'dark' : 'light';
-    if (browser) {
-      localStorage.setItem('theme', theme);
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-  }
 
   function toggleSidebarCollapse() {
     sidebarCollapsed = !sidebarCollapsed;
@@ -114,10 +96,10 @@
             <div class="flex gap-1">
               <button
                 class="btn btn-ghost btn-circle btn-sm"
-                onclick={toggleTheme}
+                onclick={() => themeStore.toggle()}
                 aria-label="Toggle theme"
               >
-                {#if theme === 'light'}
+                {#if themeStore.effective === 'light'}
                   <Moon class="w-4 h-4" />
                 {:else}
                   <Sun class="w-4 h-4" />
@@ -167,10 +149,10 @@
         <div class="flex-none">
           <button
             class="btn btn-ghost btn-circle btn-sm"
-            onclick={toggleTheme}
+            onclick={() => themeStore.toggle()}
             aria-label="Toggle theme"
           >
-            {#if theme === 'light'}
+            {#if themeStore.effective === 'light'}
               <Moon class="w-4 h-4" />
             {:else}
               <Sun class="w-4 h-4" />
