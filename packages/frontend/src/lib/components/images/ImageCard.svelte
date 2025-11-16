@@ -48,6 +48,7 @@
     showAlbumBadge?: boolean;
     onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
     onHover?: (shiftKey: boolean) => void;
+    onFavouriteChange?: () => void | Promise<void>;
   }
 
   const {
@@ -58,6 +59,7 @@
     showAlbumBadge = false,
     onToggleSelection,
     onHover,
+    onFavouriteChange,
   }: Props = $props();
 
   let showContextMenu = $state(false);
@@ -211,6 +213,11 @@
 
       // Reload data to keep consistent
       await invalidate(() => true);
+
+      // Notify parent if callback provided (for client-side data like favourites page)
+      if (onFavouriteChange) {
+        await onFavouriteChange();
+      }
     } catch (err) {
       // Revert optimistic update on error
       isFavourited = previousState;

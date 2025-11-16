@@ -85,6 +85,10 @@
     }
     return map;
   });
+
+  async function handleDataChange() {
+    await loadFavourites();
+  }
 </script>
 
 <svelte:head>
@@ -110,7 +114,7 @@
       actionHref="/app/images"
     />
   {:else}
-    <ImageGrid {images} {loading} {tagsMap} showAlbumBadge={true} />
+    <ImageGrid {images} {loading} {tagsMap} showAlbumBadge={true} onDataChange={handleDataChange} />
 
     <!-- Pagination -->
     <Pagination

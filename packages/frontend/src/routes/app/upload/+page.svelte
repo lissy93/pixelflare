@@ -103,19 +103,21 @@
     // Fetch tags for autocomplete (silently fails if error)
     tagsStore.fetch();
 
-    // Always recreate uppy instance to ensure fresh getBulkSettings closure
-    // This ensures that the bulk settings from user preferences are properly captured
-    const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
-      tags: bulkSettings.bulkTags,
-      nsfw: bulkSettings.bulkNsfw,
-      license: bulkSettings.bulkLicense,
-      visibility: bulkSettings.bulkVisibility,
-      expiration: bulkSettings.bulkExpiration,
-      stripMetadata: bulkSettings.bulkStripMetadata,
-      preserveExtension: bulkSettings.bulkPreserveExtension,
-    }));
+    // Only create new Uppy instance if one doesn't exist
+    // This preserves files added from other pages (e.g., homepage quick upload)
+    if (!uppyStore.instance) {
+      const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
+        tags: bulkSettings.bulkTags,
+        nsfw: bulkSettings.bulkNsfw,
+        license: bulkSettings.bulkLicense,
+        visibility: bulkSettings.bulkVisibility,
+        expiration: bulkSettings.bulkExpiration,
+        stripMetadata: bulkSettings.bulkStripMetadata,
+        preserveExtension: bulkSettings.bulkPreserveExtension,
+      }));
 
-    uppyStore.setInstance(newUppy);
+      uppyStore.setInstance(newUppy);
+    }
   });
 
   // Consolidated event listeners

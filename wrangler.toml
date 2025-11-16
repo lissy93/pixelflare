@@ -48,12 +48,19 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID"
 preview_id = "REPLACE_WITH_PREVIEW_KV_ID"
 
 # ============================================================================
-# Bindings - Queue
+# Bindings - Queue (Producer & Consumer)
 # ============================================================================
 
 [[queues.producers]]
 binding = "VARIANT_QUEUE"
 queue = "pixflare-variant-queue"
+
+[[queues.consumers]]
+queue = "pixflare-variant-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "pixflare-variant-dlq"
 
 # ============================================================================
 # Environment Variables
@@ -83,7 +90,7 @@ ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"
 enabled = true
 
 [limits]
-cpu_ms = 50
+cpu_ms = 200
 
 # ============================================================================
 # SECRETS (Set via wrangler secret put)

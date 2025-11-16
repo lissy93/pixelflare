@@ -188,6 +188,7 @@
           isRangePreview={rangePreview.has(image.id)}
           onToggleSelection={(shiftKey, ctrlKey) => toggleSelection(image.id, shiftKey, ctrlKey)}
           onHover={(shiftKey) => updateRangePreview(image.id, shiftKey)}
+          onFavouriteChange={onDataChange}
         />
       {/each}
     </div>

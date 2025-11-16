@@ -218,6 +218,8 @@ export class UploadStore {
         fileMetadata.imageId = imageResponse.id;
         fileMetadata.imageUrl = imageResponse.urls.default;
         fileMetadata.album = album;
+        // Update filename with the actual filename from API (may have -2, -3 suffix if duplicate)
+        fileMetadata.filename = imageResponse.filename;
 
         if (imageResponse.upload) {
           await uploadImageFile(imageResponse.upload.upload_url, fileData, (progress) => {

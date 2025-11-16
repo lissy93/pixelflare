@@ -57,6 +57,10 @@
     }
   });
 
+  async function handleDataChange() {
+    await invalidate(() => true);
+  }
+
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
 
@@ -209,6 +213,7 @@
     emptyDescription="Upload your first image to this album"
     emptyActionText="Upload Image"
     emptyActionHref="/app/upload?album={album.album}"
+    onDataChange={handleDataChange}
   />
 
   <!-- Pagination -->

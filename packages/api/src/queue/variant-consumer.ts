@@ -1,37 +1,37 @@
 /**
- * PixelFlare CDN - Variant Consumer Worker
+ * PixelFlare CDN - Variant Queue Consumer
  *
- * Queue consumer that processes variant generation jobs.
- * Listens to VARIANT_QUEUE and generates image variants.
+ * Processes variant generation jobs from the queue.
  */
 
 import { eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/d1';
 import type { VariantPreset } from '@pixflare/config';
 import { VARIANT_CONFIG } from '@pixflare/config';
 import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
-import { images } from '../../database/schema';
+import { getDb } from '@/lib/db';
+import { images } from '../../../database/schema';
 
-export default {
-  /**
-   * Queue message handler
-   */
-  async queue(batch: MessageBatch<VariantQueueMessage>, env: Env): Promise<void> {
-    const db = drizzle(env.DB);
+/**
+ * Queue message handler for variant generation
+ */
+export async function handleVariantQueue(
+  batch: MessageBatch<VariantQueueMessage>,
+  env: Env
+): Promise<void> {
+  const db = getDb(env.DB);
 
-    for (const message of batch.messages) {
-      try {
-        await processVariantGeneration(message.body, env, db);
-        message.ack();
-      } catch (error) {
-        console.error('Error processing variant generation:', error);
-        message.retry();
-      }
+  for (const message of batch.messages) {
+    try {
+      await processVariantGeneration(message.body, env, db);
+      message.ack();
+    } catch (error) {
+      console.error('Error processing variant generation:', error);
+      message.retry();
     }
-  },
-};
+  }
+}
 
 /**
  * Process a single variant generation job
@@ -39,11 +39,11 @@ export default {
 async function processVariantGeneration(
   message: VariantQueueMessage,
   env: Env,
-  db: ReturnType<typeof drizzle>
+  db: ReturnType<typeof getDb>
 ): Promise<void> {
   const { image_id, owner, album_slug, filename, variant } = message;
 
-  console.warn(`Generating variant ${variant} for image ${image_id}`);
+  console.info(`Generating variant ${variant} for image ${image_id}`);
 
   // Check if variant already exists
   const imageResult = await db.select().from(images).where(eq(images.id, image_id)).limit(1);
@@ -58,7 +58,7 @@ async function processVariantGeneration(
 
   // Check if variant already generated
   if (variantsReady.includes(variant)) {
-    console.warn(`Variant ${variant} already exists for image ${image_id}`);
+    console.info(`Variant ${variant} already exists for image ${image_id}`);
     return;
   }
 
@@ -72,13 +72,11 @@ async function processVariantGeneration(
   }
 
   // Get variant configuration
-  // eslint-disable-next-line security/detect-object-injection -- Safe: variant is validated VariantPreset from queue message
+  // eslint-disable-next-line security/detect-object-injection
   const config = VARIANT_CONFIG[variant];
   const originalData = await originalObject.arrayBuffer();
 
   // Transform the image
-  // Note: For production, you'd use Cloudflare Images API or a proper image transformation library
-  // For now, we'll store the original as a placeholder variant
   const transformedData = transformImage(originalData, variant, config);
 
   // Store variant in R2
@@ -104,12 +102,12 @@ async function processVariantGeneration(
     })
     .where(eq(images.id, image_id));
 
-  console.warn(`Successfully generated variant ${variant} for image ${image_id}`);
+  console.info(`Successfully generated variant ${variant} for image ${image_id}`);
 }
 
 /**
  * Transform image data
- * This is a placeholder - in production you'd use actual image transformation
+ * Placeholder - in production use actual image transformation
  */
 function transformImage(
   data: ArrayBuffer,
@@ -122,11 +120,5 @@ function transformImage(
   // - Or a WebAssembly image processing library
 
   // For now, return the original data
-  // In production, you would:
-  // 1. Decode the image
-  // 2. Resize/crop according to config.width, config.height, config.fit
-  // 3. Re-encode the image
-  // 4. Return the transformed data
-
   return data;
 }

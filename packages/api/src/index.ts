@@ -9,12 +9,13 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
-import type { Env } from '@pixflare/shared/types';
+import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
+import { handleVariantQueue } from '@/queue/variant-consumer';
 
 const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 
@@ -93,8 +94,14 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx
   }
 };
 
-// Export both the fetch handler and scheduled handler
+// Queue handler for variant generation
+const queue = async (batch: MessageBatch<VariantQueueMessage>, env: Env): Promise<void> => {
+  await handleVariantQueue(batch, env);
+};
+
+// Export fetch, scheduled, and queue handlers
 export default {
   fetch: app.fetch,
   scheduled,
+  queue,
 };

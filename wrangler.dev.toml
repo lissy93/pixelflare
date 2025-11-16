@@ -29,6 +29,12 @@ preview_id = "local-kv"
 binding = "VARIANT_QUEUE"
 queue = "pixflare-variant-queue-local"
 
+[[queues.consumers]]
+queue = "pixflare-variant-queue-local"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+
 # ============================================================================
 # Local Development Environment Variables
 # ============================================================================
