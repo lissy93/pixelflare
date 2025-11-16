@@ -12,7 +12,6 @@ const STORAGE_PREFIX = 'pixflare:';
 // Storage keys
 const KEYS = {
   // Appearance
-  LANGUAGE: `${STORAGE_PREFIX}language`,
   IMAGE_VIEW_MODE: `${STORAGE_PREFIX}imageViewMode`,
 
   // Upload defaults
@@ -35,7 +34,6 @@ const KEYS = {
 } as const;
 
 // Types
-export type Language = 'en'; // Placeholder for now
 export type ViewMode = 'regular' | 'expanded';
 
 export interface UploadDefaults {
@@ -117,18 +115,6 @@ function removeItem(key: string): void {
 // ============================================================================
 // Appearance Settings
 // ============================================================================
-
-export function getLanguage(): Language | null {
-  const saved = getItem(KEYS.LANGUAGE);
-  if (saved === 'en') {
-    return saved;
-  }
-  return null;
-}
-
-export function setLanguage(language: Language): void {
-  setItem(KEYS.LANGUAGE, language);
-}
 
 export function getImageViewMode(): ViewMode | null {
   const saved = getItem(KEYS.IMAGE_VIEW_MODE);

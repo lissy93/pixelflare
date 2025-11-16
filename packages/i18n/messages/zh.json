@@ -1,0 +1,5 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "settings_app_appearance_title": "应用与外观",
+  "settings_app_appearance_description": "自定义 PixelFlare 的外观和感觉"
+}

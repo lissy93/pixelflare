@@ -1,16 +1,21 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
+  import type { ComponentType, Snippet } from 'svelte';
 
   interface Props {
-    label: string;
-    description: string;
-    icon: ComponentType;
+    label?: string;
+    description?: string;
+    icon?: ComponentType | Snippet;
     isActive: boolean;
     onClick: () => void;
     disabled?: boolean;
   }
 
-  const { label, description, icon: Icon, isActive, onClick, disabled = false }: Props = $props();
+  const { label, description, icon, isActive, onClick, disabled = false }: Props = $props();
+
+  // Check if icon is a Svelte component or a snippet
+  function isComponent(val: any): val is ComponentType {
+    return typeof val === 'function' && (val.prototype || val.$$render);
+  }
 </script>
 
 <button
@@ -19,10 +24,21 @@
   {disabled}
   class="btn btn-lg justify-start {isActive ? 'btn-primary' : 'btn-ghost'}"
 >
-  <Icon class="w-5 h-5" />
+  {#if icon}
+    {#if isComponent(icon)}
+      {@const Icon = icon}
+      <Icon class="w-5 h-5" />
+    {:else}
+      {@render icon()}
+    {/if}
+  {/if}
   <div class="flex-1 text-left">
-    <div class="font-medium">{label}</div>
-    <div class="text-xs opacity-70">{description}</div>
+    {#if label}
+      <div class="font-medium">{label}</div>
+    {/if}
+    {#if description}
+      <div class="text-xs opacity-70">{description}</div>
+    {/if}
   </div>
   {#if isActive}
     <div class="badge badge-primary badge-sm">Active</div>

@@ -1,44 +1,32 @@
 <script lang="ts">
-  import { Globe } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
-  import OptionButton from '$lib/components/settings/OptionButton.svelte';
-  import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
   import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
-  import { getLanguage, setLanguage } from '$lib/utils/userSettings';
-  import type { Language } from '$lib/utils/userSettings';
-  import { onMount } from 'svelte';
+  import LanguageSelector from '$lib/components/settings/LanguageSelector.svelte';
+  import { languageStore } from '$lib/stores/language.svelte';
+  import * as m from '@pixflare/i18n/messages';
 
-  let selectedLanguage = $state<Language>('en');
-
-  const languages: { value: Language; label: string; description: string }[] = [
-    {
-      value: 'en',
-      label: 'English',
-      description: 'English (US)',
-    },
-  ];
-
-  onMount(() => {
-    selectedLanguage = getLanguage() || 'en';
+  // Create reactive translations that re-evaluate when currentLocale changes
+  const title = $derived.by(() => {
+    // Access currentLocale to create reactive dependency
+    languageStore.currentLocale;
+    return m.settings_app_appearance_title();
   });
 
-  function handleLanguageChange(language: Language) {
-    selectedLanguage = language;
-    setLanguage(language);
-  }
+  const description = $derived.by(() => {
+    // Access currentLocale to create reactive dependency
+    languageStore.currentLocale;
+    return m.settings_app_appearance_description();
+  });
 </script>
 
 <svelte:head>
-  <title>App & Appearance - Settings - PixelFlare CDN</title>
+  <title>{title} - Settings - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader
-    title="App & Appearance"
-    description="Customize how PixelFlare looks and feels"
-  />
+  <SettingsPageHeader {title} {description} />
 
   <!-- Theme -->
   <SettingsCard title="Theme" description="Choose your preferred color scheme">
@@ -47,22 +35,8 @@
 
   <!-- Language -->
   <SettingsCard title="Language" description="Select your preferred language">
-    <ComingSoonAlert
-      type="info"
-      message="Internationalization is coming soon! Currently only English is supported."
-    />
-
-    <div class="grid gap-3 mt-4">
-      {#each languages as language}
-        <OptionButton
-          label={language.label}
-          description={language.description}
-          icon={Globe}
-          isActive={selectedLanguage === language.value}
-          onClick={() => handleLanguageChange(language.value)}
-          disabled={language.value !== 'en'}
-        />
-      {/each}
+    <div class="mt-4">
+      <LanguageSelector />
     </div>
   </SettingsCard>
 

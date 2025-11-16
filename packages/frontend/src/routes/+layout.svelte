@@ -3,11 +3,14 @@
   import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+  import { initializeLanguage } from '$lib/utils/language';
   import { Toaster } from '$lib/components/ui/Toast';
 
   const { children } = $props();
 
   onMount(() => {
+    // Initialize translations for user's language
+    initializeLanguage();
     // Check auth status on mount
     authStore.check();
     // Initialize accessibility settings
