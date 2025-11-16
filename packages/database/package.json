@@ -12,6 +12,7 @@
     "generate": "drizzle-kit generate",
     "migrate:local": "wrangler d1 migrations apply pixflare-db-local --local --config ../../wrangler.dev.toml",
     "migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write --ignore-path ../../.prettierignore .",
     "format:check": "prettier --check --ignore-path ../../.prettierignore ."
@@ -21,7 +22,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
-    "@pixflare/tooling": "workspace:^",
+    "@pixflare/tooling": "workspace:*",
     "drizzle-kit": "^0.28.1",
     "wrangler": "^4.45.4"
   }

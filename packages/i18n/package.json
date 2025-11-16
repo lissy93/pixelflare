@@ -22,6 +22,6 @@
     "@inlang/paraglide-js": "^2.5.0"
   },
   "devDependencies": {
-    "@pixflare/tooling": "workspace:^"
+    "@pixflare/tooling": "workspace:*"
   }
 }

@@ -4,10 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --config wrangler.dev.toml",
-    "dev:frontend": "pnpm --filter frontend dev",
-    "dev:i18n": "pnpm --filter @pixflare/i18n dev",
-    "dev:all": "concurrently \"pnpm dev\" \"pnpm dev:i18n\" \"pnpm dev:frontend\" --names \"api,i18n,frontend\" --prefix-colors \"blue,yellow,green\"",
+    "dev": "concurrently \"wrangler dev --config wrangler.dev.toml\" \"pnpm --filter @pixflare/i18n dev\" \"pnpm --filter frontend dev\" --names \"api,i18n,frontend\" --prefix-colors \"blue,yellow,green\"",
     "setup:local": "node scripts/setup-local.js",
     "build": "pnpm --recursive run build",
     "test": "pnpm --recursive run test",
@@ -21,7 +18,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
-    "@pixflare/tooling": "workspace:^",
+    "@pixflare/tooling": "workspace:*",
     "concurrently": "^9.1.0",
     "typescript": "^5.7.2",
     "wrangler": "^4.45.4"

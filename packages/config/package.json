@@ -15,10 +15,7 @@
     "format": "prettier --write --ignore-path ../../.prettierignore .",
     "format:check": "prettier --check --ignore-path ../../.prettierignore ."
   },
-  "dependencies": {
-    "@pixflare/shared": "workspace:*"
-  },
   "devDependencies": {
-    "@pixflare/tooling": "workspace:^"
+    "@pixflare/tooling": "workspace:*"
   }
 }

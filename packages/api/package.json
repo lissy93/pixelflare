@@ -24,9 +24,9 @@
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.5.29",
     "@cloudflare/workers-types": "^4.20241127.0",
-    "@pixflare/tooling": "workspace:^",
+    "@pixflare/tooling": "workspace:*",
     "@vitest/coverage-v8": "2.1.9",
     "vitest": "^2.1.8",
-    "wrangler": "^4.45.3"
+    "wrangler": "^4.45.4"
   }
 }
