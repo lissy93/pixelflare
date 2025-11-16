@@ -79,27 +79,28 @@ export function saveLanguage(code: Locale): void {
  * @returns The determined language code
  */
 export function initializeLanguage(): Locale {
+  let locale: Locale;
+
   // 1. Check saved preference
   const saved = getSavedLanguage();
   if (saved) {
-    setLocale(saved);
-    updateHtmlLang(saved);
-    return saved;
+    locale = saved;
+  } else {
+    // 2. Detect browser language
+    const detected = detectBrowserLanguage();
+    if (detected) {
+      locale = detected;
+      saveLanguage(detected);
+    } else {
+      // 3. Fall back to default language
+      locale = DEFAULT_LANGUAGE;
+    }
   }
 
-  // 2. Detect browser language
-  const detected = detectBrowserLanguage();
-  if (detected) {
-    setLocale(detected);
-    saveLanguage(detected);
-    updateHtmlLang(detected);
-    return detected;
-  }
-
-  // 3. Fall back to default language
-  setLocale(DEFAULT_LANGUAGE);
-  updateHtmlLang(DEFAULT_LANGUAGE);
-  return DEFAULT_LANGUAGE;
+  setLocale(locale);
+  updateHtmlLang(locale);
+  languageStore.setCurrentLocale(locale);
+  return locale;
 }
 
 /**
@@ -123,7 +124,7 @@ export function switchLanguage(code: Locale): void {
  * @returns The current language code
  */
 export function getCurrentLanguage(): Locale {
-  return getLocale();
+  return getLocale() as Locale;
 }
 
 /**

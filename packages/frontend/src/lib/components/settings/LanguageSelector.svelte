@@ -1,15 +1,10 @@
 <script lang="ts">
   import { Globe } from 'lucide-svelte';
   import OptionButton from './OptionButton.svelte';
-  import { getAllLanguages, languageStore, getFlagUrl } from '$lib/stores/language.svelte';
+  import { getAllLanguages, languageStore, getFlagUrl, type Locale } from '$lib/stores/language.svelte';
   import { switchLanguage } from '$lib/utils/language';
 
-  // Get all available languages
   const languages = getAllLanguages();
-
-  function handleLanguageChange(code: string) {
-    switchLanguage(code as any);
-  }
 
   // Track which flags have failed to load
   let failedFlags = $state<Set<string>>(new Set());
@@ -26,7 +21,7 @@
       label={language.localName}
       description={language.name}
       isActive={languageStore.currentLocale === language.code}
-      onClick={() => handleLanguageChange(language.code)}
+      onClick={() => switchLanguage(language.code)}
     >
       {#snippet icon()}
         {#if !failedFlags.has(language.code)}

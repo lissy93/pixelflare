@@ -105,11 +105,15 @@ export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code) as [Locale, ...Locale
 
 export const BASE_LOCALE: Locale = 'en';
 
+// Pre-computed lookup maps for O(1) access
+const LANGUAGE_MAP = new Map(LANGUAGES.map((l) => [l.code, l]));
+const SUPPORTED_CODES: Set<string> = new Set(LANGUAGES.map((l) => l.code));
+
 /**
  * Get language metadata by code
  */
 export function getLanguage(code: Locale): LanguageConfig {
-  const lang = LANGUAGES.find((l) => l.code === code);
+  const lang = LANGUAGE_MAP.get(code);
   if (!lang) throw new Error(`Language not found: ${code}`);
   return lang;
 }
@@ -118,13 +122,14 @@ export function getLanguage(code: Locale): LanguageConfig {
  * Check if a language code is supported
  */
 export function isLanguageSupported(code: string): code is Locale {
-  return LANGUAGES.some((l) => l.code === code);
+  return SUPPORTED_CODES.has(code);
 }
 
 /**
  * Get flag image URL for a language
  */
 export function getFlagUrl(code: Locale, size: 20 | 40 | 80 | 160 = 40): string {
-  const lang = getLanguage(code);
+  const lang = LANGUAGE_MAP.get(code);
+  if (!lang) throw new Error(`Language not found: ${code}`);
   return `https://flagcdn.com/w${size}/${lang.countryCode}.png`;
 }
