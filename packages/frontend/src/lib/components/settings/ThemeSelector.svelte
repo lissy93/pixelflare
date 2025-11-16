@@ -8,6 +8,7 @@
   import { Sun, Moon, Monitor } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
   import { tooltip } from '$lib/actions/tooltip';
+  import { t, m } from '$lib/utils/language';
 
   function handleThemeChange(theme: Theme) {
     themeStore.set(theme);
@@ -22,6 +23,8 @@
   const currentTheme = $derived(THEME_CONFIGS.find((t) => t.value === themeStore.current));
   const currentIcon = $derived(currentTheme ? getIcon(currentTheme) : Monitor);
   const currentLabel = $derived(currentTheme?.label || 'Auto');
+  const currentThemeLabel = $derived.by(() => t(m.settings_theme_current));
+  const hintText = $derived.by(() => t(m.settings_theme_hint));
 </script>
 
 <div class="space-y-4">
@@ -33,7 +36,7 @@
         <Icon class="w-5 h-5 opacity-70" />
       {/if}
       <div>
-        <div class="text-sm opacity-70">Current theme</div>
+        <div class="text-sm opacity-70">{currentThemeLabel}</div>
         <div class="font-medium">{currentLabel}</div>
       </div>
     </div>
@@ -70,7 +73,7 @@
 
   <!-- Helper Text -->
   <p class="text-xs opacity-60 text-center">
-    Click any theme to preview it instantly. Your selection is saved automatically.
+    {hintText}
   </p>
 </div>
 

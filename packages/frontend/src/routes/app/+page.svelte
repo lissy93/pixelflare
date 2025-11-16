@@ -6,6 +6,7 @@
   import FavouritesSection from '$lib/components/dashboard/FavouritesSection.svelte';
   import AlbumsSection from '$lib/components/dashboard/AlbumsSection.svelte';
   import type { TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
 
@@ -22,18 +23,21 @@
   async function handleDataChange() {
     await invalidate(() => true);
   }
+
+  const title = $derived.by(() => t(m.dashboard_title));
+  const welcome = $derived.by(() => t(m.dashboard_welcome));
 </script>
 
 <svelte:head>
-  <title>Dashboard - PixelFlare CDN</title>
+  <title>{title} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-8">
   <!-- Header with Search -->
   <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
     <div>
-      <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
-      <p class="opacity-70">Welcome to your image CDN</p>
+      <h1 class="text-3xl font-bold mb-2">{title}</h1>
+      <p class="opacity-70">{welcome}</p>
     </div>
     <div class="lg:max-w-md w-full">
       <SearchSection compact={true} />

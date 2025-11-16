@@ -1,18 +1,24 @@
 <script lang="ts">
   import { Folder } from 'lucide-svelte';
   import type { AlbumResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     albums: AlbumResource[];
   }
 
   const { albums }: Props = $props();
+
+  const title = $derived.by(() => t(m.dashboard_albums_title));
+  const viewAll = $derived.by(() => t(m.dashboard_albums_viewAll));
+  const emptyTitle = $derived.by(() => t(m.dashboard_albums_empty));
+  const emptyDescription = $derived.by(() => t(m.dashboard_albums_emptyDescription));
 </script>
 
 <section>
   <div class="flex items-center justify-between mb-4">
-    <h2 class="text-2xl font-bold">Albums</h2>
-    <a href="/app/albums" class="btn btn-sm btn-ghost">View All</a>
+    <h2 class="text-2xl font-bold">{title}</h2>
+    <a href="/app/albums" class="btn btn-sm btn-ghost">{viewAll}</a>
   </div>
 
   {#if albums.length === 0}
@@ -21,8 +27,8 @@
         <div class="flex justify-center mb-4">
           <Folder class="w-12 h-12 opacity-30" />
         </div>
-        <p class="opacity-70 mb-2">No albums yet</p>
-        <p class="text-sm opacity-50">Create albums to organize your images</p>
+        <p class="opacity-70 mb-2">{emptyTitle}</p>
+        <p class="text-sm opacity-50">{emptyDescription}</p>
       </div>
     </div>
   {:else}
@@ -40,8 +46,7 @@
               <div class="flex-1 min-w-0">
                 <h3 class="font-semibold truncate">{album.album}</h3>
                 <p class="text-sm opacity-70">
-                  {album.count}
-                  {album.count === 1 ? 'image' : 'images'}
+                  {t(m.albums_card_images, { count: album.count })}
                 </p>
               </div>
             </div>

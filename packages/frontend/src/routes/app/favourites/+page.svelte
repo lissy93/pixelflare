@@ -9,12 +9,19 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
   let tags = $state<TagResource[]>([]);
+
+  const pageTitle = $derived.by(() => t(m.favourites_title));
+  const subtitle = $derived.by(() => t(m.favourites_subtitle));
+  const emptyTitle = $derived.by(() => t(m.favourites_empty));
+  const emptyDescription = $derived.by(() => t(m.favourites_emptyAction));
+  const browseImages = $derived.by(() => t(m.favourites_browseImages));
 
   onMount(async () => {
     await Promise.all([loadFavourites(), loadTags()]);
@@ -81,15 +88,15 @@
 </script>
 
 <svelte:head>
-  <title>Favourites - PixelFlare CDN</title>
+  <title>{pageTitle} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
   <!-- Header -->
   <div class="flex items-center justify-between">
     <div>
-      <h1 class="text-3xl font-bold">Favourites</h1>
-      <p class="text-sm opacity-70 mt-1">Your favourited images</p>
+      <h1 class="text-3xl font-bold">{pageTitle}</h1>
+      <p class="text-sm opacity-70 mt-1">{subtitle}</p>
     </div>
   </div>
 
@@ -97,9 +104,9 @@
   {#if !loading && images.length === 0}
     <EmptyState
       icon={Star}
-      title="No favourites yet"
-      description="Star images to add them to your favourites"
-      actionText="Browse Images"
+      title={emptyTitle}
+      description={emptyDescription}
+      actionText={browseImages}
       actionHref="/app/images"
     />
   {:else}

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { Palette, Upload, Database, User, BarChart3, ChevronRight } from 'lucide-svelte';
-  import type { Snippet } from 'svelte';
+  import type { Snippet, ComponentType } from 'svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     children: Snippet;
@@ -9,36 +10,43 @@
 
   const { children }: Props = $props();
 
-  const navItems = [
+  type NavItem = {
+    labelKey: () => string;
+    href: string;
+    icon: ComponentType;
+    descriptionKey: () => string;
+  };
+
+  const navItems: NavItem[] = [
     {
-      label: 'App & Appearance',
+      labelKey: m.settings_appearance_title,
       href: '/app/settings',
       icon: Palette,
-      description: 'Theme, language, and accessibility',
+      descriptionKey: m.settings_appearance_description,
     },
     {
-      label: 'Upload Defaults',
+      labelKey: m.settings_upload_title,
       href: '/app/settings/upload',
       icon: Upload,
-      description: 'Default settings for new uploads',
+      descriptionKey: m.settings_upload_description,
     },
     {
-      label: 'Data',
+      labelKey: m.settings_data_title,
       href: '/app/settings/data',
       icon: Database,
-      description: 'Stats, import, and export',
+      descriptionKey: m.settings_data_description,
     },
     {
-      label: 'Account',
+      labelKey: m.settings_account_title,
       href: '/app/settings/account',
       icon: User,
-      description: 'Authentication and account management',
+      descriptionKey: m.settings_account_description,
     },
     {
-      label: 'Usage',
+      labelKey: m.settings_usage_title,
       href: '/app/settings/usage',
       icon: BarChart3,
-      description: 'Usage statistics and limits',
+      descriptionKey: m.settings_usage_description,
     },
   ];
 
@@ -48,16 +56,17 @@
     }
     return $page.url.pathname.startsWith(href);
   });
+
+  const settingsTitle = $derived.by(() => t(m.settings_title));
 </script>
 
 <svelte:head>
-  <title>Settings - PixelFlare CDN</title>
+  <title>{settingsTitle} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
   <div>
-    <h1 class="text-3xl font-bold">Settings</h1>
-    <p class="text-base-content/70 mt-1">Manage your preferences and account settings</p>
+    <h1 class="text-3xl font-bold">{settingsTitle}</h1>
   </div>
 
   <div class="grid gap-6 lg:grid-cols-[336px_1fr]">
@@ -66,17 +75,19 @@
       <nav class="menu bg-base-200 rounded-box p-2 w-full" aria-label="Settings navigation">
         {#each navItems as item}
           {@const IconComponent = item.icon}
+          {@const label = t(item.labelKey)}
+          {@const description = t(item.descriptionKey)}
           <li>
             <a
               href={item.href}
               class="flex items-center gap-3 {isActive(item.href) ? 'menu-active' : ''}"
               aria-current={isActive(item.href) ? 'page' : undefined}
-              aria-label={item.label}
+              aria-label={label}
             >
               <IconComponent class="w-5 h-5" aria-hidden="true" />
               <div class="flex-1 min-w-0">
-                <div class="font-medium">{item.label}</div>
-                <div class="text-xs opacity-60 hidden xl:block">{item.description}</div>
+                <div class="font-medium">{label}</div>
+                <div class="text-xs opacity-60 hidden xl:block">{description}</div>
               </div>
               {#if isActive(item.href)}
                 <ChevronRight class="w-4 h-4 hidden lg:block" aria-hidden="true" />

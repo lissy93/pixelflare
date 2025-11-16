@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Search } from 'lucide-svelte';
   import { goto } from '$app/navigation';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     compact?: boolean;
@@ -9,6 +10,10 @@
   const { compact = false }: Props = $props();
 
   let searchInput = $state('');
+
+  const searchTitle = $derived.by(() => t(m.dashboard_search_title));
+  const searchPlaceholder = $derived.by(() => t(m.dashboard_search_placeholder));
+  const searchDescription = $derived.by(() => t(m.search_noResultsDescription));
 
   function handleSubmit(e: Event) {
     e.preventDefault();
@@ -41,18 +46,18 @@
       </div>
       <input
         type="search"
-        placeholder="Search images..."
+        placeholder={searchPlaceholder}
         class="input w-full pl-9 focus:outline-none focus:border-primary transition-all duration-200 bg-base-200 outline-none"
         bind:value={searchInput}
         oninput={handleInput}
-        aria-label="Search images"
+        aria-label={searchPlaceholder}
       />
     </div>
   </form>
 {:else}
   <!-- Full search section -->
   <section>
-    <h2 class="text-2xl font-bold mb-4">Search</h2>
+    <h2 class="text-2xl font-bold mb-4">{searchTitle}</h2>
 
     <div class="card bg-base-200 shadow-lg">
       <div class="card-body">
@@ -61,15 +66,15 @@
             <Search class="w-5 h-5 opacity-50" />
             <input
               type="search"
-              placeholder="Search images by filename or description..."
+              placeholder={t(m.images_search_placeholder)}
               class="input input-bordered flex-1"
               bind:value={searchInput}
               oninput={handleInput}
-              aria-label="Search images"
+              aria-label={t(m.images_search_placeholder)}
             />
           </div>
         </form>
-        <p class="text-sm opacity-70 mt-2">Search across images, tags, and albums</p>
+        <p class="text-sm opacity-70 mt-2">{searchDescription}</p>
       </div>
     </div>
   </section>

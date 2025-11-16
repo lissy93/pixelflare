@@ -1,5 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "settings_app_appearance_title": "App e Aspetto",
-  "settings_app_appearance_description": "Personalizza l'aspetto di PixelFlare"
+  "settings_appearance_title": "App e Aspetto",
+  "settings_appearance_description": "Personalizza l'aspetto di PixelFlare"
 }

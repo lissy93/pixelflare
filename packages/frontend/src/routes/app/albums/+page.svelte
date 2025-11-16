@@ -8,12 +8,19 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { AlbumResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   // Get data from load function
   const { data } = $props();
 
   let albums = $state<AlbumResource[]>(data.albums);
   let showModal = $state(false);
+
+  const pageTitle = $derived.by(() => t(m.albums_title));
+  const newAlbumBtn = $derived.by(() => t(m.albums_newAlbum));
+  const emptyTitle = $derived.by(() => t(m.albums_empty));
+  const emptyDescription = $derived.by(() => t(m.albums_emptyDescription));
+  const createAlbumBtn = $derived.by(() => t(m.albums_create));
 
   // Sync albums when data changes
   $effect(() => {
@@ -31,7 +38,7 @@
       // Add the new album to the list immediately
       albums = [...albums, createdAlbum];
 
-      toast.success('Album created successfully');
+      toast.success(t(m.toast_album_created));
 
       // Reload the page data to ensure consistency
       await invalidate(() => true);
@@ -60,24 +67,24 @@
 </script>
 
 <svelte:head>
-  <title>Albums - PixelFlare CDN</title>
+  <title>{pageTitle} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
   <div class="flex items-center justify-between">
-    <h1 class="text-3xl font-bold">Albums</h1>
+    <h1 class="text-3xl font-bold">{pageTitle}</h1>
     <button class="btn btn-primary" onclick={() => (showModal = true)}>
       <Plus class="w-4 h-4" />
-      New Album
+      {newAlbumBtn}
     </button>
   </div>
 
   {#if albums.length === 0}
     <EmptyState
       icon={Folder}
-      title="No albums yet"
-      description="Create albums to organize your images"
-      actionText="Create Album"
+      title={emptyTitle}
+      description={emptyDescription}
+      actionText={createAlbumBtn}
       actionHref="#"
     />
   {:else}

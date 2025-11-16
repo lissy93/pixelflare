@@ -8,6 +8,7 @@
   import TagModal from '$lib/components/tags/TagModal.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import type { TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
   let tags = $state<TagResource[]>(data.tags);
@@ -16,6 +17,15 @@
   let showDeleteDialog = $state(false);
   let tagToEdit = $state<TagResource | null>(null);
   let tagToDelete = $state<TagResource | null>(null);
+
+  const pageTitle = $derived.by(() => t(m.tags_title));
+  const subtitle = $derived.by(() => t(m.tags_subtitle));
+  const createTagBtn = $derived.by(() => t(m.tags_create));
+  const emptyTitle = $derived.by(() => t(m.tags_empty));
+  const uploadImage = $derived.by(() => t(m.common_upload));
+  const deleteTitle = $derived.by(() => t(m.tags_delete_title));
+  const deleteBtn = $derived.by(() => t(m.common_delete));
+  const cancelBtn = $derived.by(() => t(m.common_cancel));
 
   $effect(() => {
     tags = data.tags;
@@ -31,7 +41,7 @@
 
     try {
       await deleteTag(tagToDelete.tag);
-      toast.success(`Tag "${tagToDelete.tag}" deleted`);
+      toast.success(t(m.toast_tag_deleted));
       // Remove the tag from the list
       tags = tags.filter((t) => t.tag !== tagToDelete?.tag);
       tagToDelete = null;
@@ -60,7 +70,7 @@
   async function handleCreate(data: { tag: string; description?: string; color?: string }) {
     try {
       const newTag = await createTag(data);
-      toast.success('Tag created successfully');
+      toast.success(t(m.toast_tag_created));
       // Add the new tag to the list
       tags = [...tags, { ...newTag, count: 0 }];
     } catch (err) {
@@ -82,7 +92,7 @@
 
     try {
       await updateTag(tagToEdit.tag, data);
-      toast.success('Tag updated successfully');
+      toast.success(t(m.toast_tag_updated));
       // Update the tag in the list
       tags = tags.map((t) =>
         t.tag === tagToEdit?.tag
@@ -102,7 +112,7 @@
 </script>
 
 <svelte:head>
-  <title>Tags - PixelFlare CDN</title>
+  <title>{pageTitle} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="max-w-7xl mx-auto">
@@ -110,13 +120,13 @@
     <div>
       <h1 class="text-3xl font-bold mb-2 flex items-center gap-3">
         <Tags class="w-8 h-8" />
-        Tags
+        {pageTitle}
       </h1>
-      <p class="opacity-70">Organize and browse images by tags</p>
+      <p class="opacity-70">{subtitle}</p>
     </div>
     <button type="button" onclick={() => (showCreateModal = true)} class="btn btn-primary gap-2">
       <Plus class="w-5 h-5" />
-      Create Tag
+      {createTagBtn}
     </button>
   </div>
 
@@ -124,9 +134,9 @@
     <div class="card bg-base-200">
       <div class="card-body items-center text-center py-12">
         <Tags class="w-16 h-16 opacity-50 mb-4" />
-        <h2 class="text-xl font-semibold mb-2">No tags yet</h2>
-        <p class="opacity-70 mb-4">Tags will appear here when you add them to images</p>
-        <a href="/app/upload" class="btn btn-primary">Upload Image</a>
+        <h2 class="text-xl font-semibold mb-2">{emptyTitle}</h2>
+        <p class="opacity-70 mb-4">{t(m.tags_emptyDescription)}</p>
+        <a href="/app/upload" class="btn btn-primary">{uploadImage}</a>
       </div>
     </div>
   {:else}
@@ -142,7 +152,7 @@
     </div>
 
     <div class="mt-6 text-center opacity-70">
-      <p>{tags.length} {tags.length === 1 ? 'tag' : 'tags'} total</p>
+      <p>{t(m.tags_total, { count: tags.length })}</p>
     </div>
   {/if}
 </div>
@@ -172,12 +182,10 @@
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete Tag"
-  message={tagToDelete
-    ? `Delete tag "${tagToDelete.tag}"? This will remove the tag from all ${tagToDelete.count} image(s).`
-    : ''}
-  confirmLabel="Delete"
-  cancelLabel="Cancel"
+  title={deleteTitle}
+  message={tagToDelete ? t(m.tags_delete_message, { tag: tagToDelete.tag, count: tagToDelete.count }) : ''}
+  confirmLabel={deleteBtn}
+  cancelLabel={cancelBtn}
   variant="danger"
   onConfirm={handleDeleteConfirm}
   onCancel={handleDeleteCancel}

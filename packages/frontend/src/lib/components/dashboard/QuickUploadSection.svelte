@@ -13,8 +13,11 @@
   } from '$lib/utils/uploadHelpers';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { uppyStore } from '$lib/stores/uppy.svelte';
+  import { t, m } from '$lib/utils/language';
 
   let showImportModal = $state(false);
+
+  const title = $derived.by(() => t(m.dashboard_quickUpload_title));
 
   // Use global uppy instance
   const uppy = $derived(uppyStore.instance);
@@ -62,7 +65,7 @@
 </script>
 
 <section>
-  <h2 class="text-2xl font-bold mb-4">Quick Upload</h2>
+  <h2 class="text-2xl font-bold mb-4">{title}</h2>
 
   <CustomDropzone {uppy} lessPadding hideButtons {...dropzoneHandlers} />
 </section>

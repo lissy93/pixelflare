@@ -12,6 +12,7 @@
     Search,
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     onNavigate?: () => void;
@@ -20,7 +21,7 @@
 
   interface NavLink {
     href: string;
-    label: string;
+    labelKey: () => string;
     icon: ComponentType;
     bottom?: boolean;
   }
@@ -30,15 +31,15 @@
   const isActive = (path: string) => $page.url.pathname === path;
 
   const navLinks: NavLink[] = [
-    { href: '/app', label: 'Dashboard', icon: Home },
-    { href: '/app/upload', label: 'Upload', icon: CloudUpload },
-    { href: '/app/images', label: 'Images', icon: Image },
-    { href: '/app/albums', label: 'Albums', icon: Folder },
-    { href: '/app/favourites', label: 'Favourites', icon: Star },
-    { href: '/app/tags', label: 'Tags', icon: Tag },
-    { href: '/app/search', label: 'Search', icon: Search },
-    { href: '/app/keys', label: 'API Keys', icon: Key },
-    { href: '/app/settings', label: 'Settings', icon: Settings, bottom: true },
+    { href: '/app', labelKey: m.nav_dashboard, icon: Home },
+    { href: '/app/upload', labelKey: m.nav_upload, icon: CloudUpload },
+    { href: '/app/images', labelKey: m.nav_images, icon: Image },
+    { href: '/app/albums', labelKey: m.nav_albums, icon: Folder },
+    { href: '/app/favourites', labelKey: m.nav_favourites, icon: Star },
+    { href: '/app/tags', labelKey: m.nav_tags, icon: Tag },
+    { href: '/app/search', labelKey: m.nav_search, icon: Search },
+    { href: '/app/keys', labelKey: m.nav_apiKeys, icon: Key },
+    { href: '/app/settings', labelKey: m.nav_settings, icon: Settings, bottom: true },
   ];
 
   const topLinks = navLinks.filter((link) => !link.bottom);
@@ -53,7 +54,7 @@
           href={link.href}
           class:active={isActive(link.href)}
           class="tooltip tooltip-right flex items-center justify-center p-2 min-h-0"
-          data-tip={link.label}
+          data-tip={t(link.labelKey)}
           onclick={() => onNavigate?.()}
         >
           <link.icon class="w-5 h-5" />
@@ -66,7 +67,7 @@
           onclick={() => onNavigate?.()}
         >
           <link.icon class="w-5 h-5" />
-          <span>{link.label}</span>
+          <span>{t(link.labelKey)}</span>
         </a>
       {/if}
     </li>
@@ -80,7 +81,7 @@
             href={link.href}
             class:active={isActive(link.href)}
             class="tooltip tooltip-right flex items-center justify-center p-2 min-h-0"
-            data-tip={link.label}
+            data-tip={t(link.labelKey)}
             onclick={() => onNavigate?.()}
           >
             <link.icon class="w-5 h-5" />
@@ -93,7 +94,7 @@
             onclick={() => onNavigate?.()}
           >
             <link.icon class="w-5 h-5" />
-            <span>{link.label}</span>
+            <span>{t(link.labelKey)}</span>
           </a>
         {/if}
       </li>

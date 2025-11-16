@@ -13,9 +13,11 @@ import {
   type LanguageConfig,
 } from '@pixflare/i18n';
 import { getLocale } from '@pixflare/i18n/runtime';
+import * as m from '@pixflare/i18n/messages';
 
-// Re-export types
+// Re-export types and messages
 export type { Locale, LanguageConfig };
+export { m };
 
 /**
  * Reactive language store for Svelte components
@@ -52,4 +54,21 @@ export const getLanguageMetadata = getLanguage;
  */
 export function getAllLanguages(): LanguageConfig[] {
   return [...LANGUAGES];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type MessageFn = (inputs?: any, options?: any) => string;
+
+/**
+ * Creates a reactive translation that updates when language changes
+ * Use this in $derived.by() blocks for reactive translations
+ *
+ * @example
+ * const title = $derived.by(() => t(m.settings_title));
+ * const message = $derived.by(() => t(m.toast_upload_success, { count: 5 }));
+ */
+export function t(messageFn: MessageFn, params?: Record<string, unknown>): string {
+  // Access currentLocale to create reactive dependency
+  languageStore.currentLocale;
+  return messageFn(params);
 }

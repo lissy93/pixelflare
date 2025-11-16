@@ -1,5 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "settings_app_appearance_title": "앱 및 모양",
-  "settings_app_appearance_description": "PixelFlare의 모양과 느낌을 사용자 지정하세요"
+  "settings_appearance_title": "앱 및 모양",
+  "settings_appearance_description": "PixelFlare의 모양과 느낌을 사용자 지정하세요"
 }

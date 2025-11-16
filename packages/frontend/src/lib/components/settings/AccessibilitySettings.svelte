@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { Eye, MousePointer, Type, Sparkles, Link, Focus, Droplet, Hand } from 'lucide-svelte';
+  import { Eye, Type, Sparkles, Link, Focus, Droplet, Hand } from 'lucide-svelte';
   import ToggleSetting from './ToggleSetting.svelte';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
   import { setAccessibilitySetting, type AccessibilitySettings } from '$lib/utils/userSettings';
+  import { t, m } from '$lib/utils/language';
+  import type { ComponentType } from 'svelte';
 
-  // Use the global accessibility store's settings
   const settings = $derived(accessibilityStore.settings);
 
   function toggleSetting(key: keyof AccessibilitySettings) {
@@ -13,54 +14,61 @@
     accessibilityStore.update(key, newValue);
   }
 
-  const accessibilityOptions = [
+  type AccessibilityOption = {
+    key: keyof AccessibilitySettings;
+    icon: ComponentType;
+    titleKey: () => string;
+    descriptionKey: () => string;
+  };
+
+  const accessibilityOptions: AccessibilityOption[] = [
     {
-      key: 'reduceMotion' as const,
+      key: 'reduceMotion',
       icon: Sparkles,
-      title: 'Reduce Motion',
-      description: 'Minimize animations and transitions for a calmer experience',
+      titleKey: m.settings_accessibility_reduceMotion,
+      descriptionKey: m.settings_accessibility_reduceMotion_description,
     },
     {
-      key: 'highContrast' as const,
+      key: 'highContrast',
       icon: Eye,
-      title: 'High Contrast',
-      description: 'Increase visual contrast for better readability',
+      titleKey: m.settings_accessibility_highContrast,
+      descriptionKey: m.settings_accessibility_highContrast_description,
     },
     {
-      key: 'largeText' as const,
+      key: 'largeText',
       icon: Type,
-      title: 'Large Text',
-      description: 'Increase font size across the application',
+      titleKey: m.settings_accessibility_largeText,
+      descriptionKey: m.settings_accessibility_largeText_description,
     },
     {
-      key: 'dyslexiaFont' as const,
+      key: 'dyslexiaFont',
       icon: Type,
-      title: 'Dyslexia-Friendly Font',
-      description: 'Use OpenDyslexic font for improved readability',
+      titleKey: m.settings_accessibility_dyslexiaFont,
+      descriptionKey: m.settings_accessibility_dyslexiaFont_description,
     },
     {
-      key: 'underlineLinks' as const,
+      key: 'underlineLinks',
       icon: Link,
-      title: 'Always Underline Links',
-      description: 'Show underlines on all links, not just on hover',
+      titleKey: m.settings_accessibility_underlineLinks,
+      descriptionKey: m.settings_accessibility_underlineLinks_description,
     },
     {
-      key: 'enhancedFocus' as const,
+      key: 'enhancedFocus',
       icon: Focus,
-      title: 'Enhanced Focus Indicators',
-      description: 'Make keyboard focus more visible for easier navigation',
+      titleKey: m.settings_accessibility_enhancedFocus,
+      descriptionKey: m.settings_accessibility_enhancedFocus_description,
     },
     {
-      key: 'reducedTransparency' as const,
+      key: 'reducedTransparency',
       icon: Droplet,
-      title: 'Reduced Transparency',
-      description: 'Reduce transparency effects for improved clarity',
+      titleKey: m.settings_accessibility_reducedTransparency,
+      descriptionKey: m.settings_accessibility_reducedTransparency_description,
     },
     {
-      key: 'touchTargets' as const,
+      key: 'touchTargets',
       icon: Hand,
-      title: 'Larger Touch Targets',
-      description: 'Expand clickable areas for easier interaction on touch devices',
+      titleKey: m.settings_accessibility_largerTargets,
+      descriptionKey: m.settings_accessibility_largerTargets_description,
     },
   ];
 </script>
@@ -76,8 +84,8 @@
           </div>
           <div class="flex-1">
             <ToggleSetting
-              title={option.title}
-              description={option.description}
+              title={t(option.titleKey)}
+              description={t(option.descriptionKey)}
               checked={settings[option.key]}
               onToggle={() => toggleSetting(option.key)}
             />
