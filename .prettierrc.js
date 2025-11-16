@@ -1,3 +1,3 @@
-import config from '@pixflare/prettier-config';
+import config from '@pixflare/tooling/prettier';
 
 export default config;

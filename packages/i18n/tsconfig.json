@@ -1,20 +1,9 @@
 {
+  "extends": "@pixflare/tooling/tsconfig/base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": ["ES2022"],
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
     "noEmit": true,
     "declaration": true,
-    "declarationMap": true,
-    "allowJs": true,
-    "checkJs": false
+    "declarationMap": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "src/paraglide"]

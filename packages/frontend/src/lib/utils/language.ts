@@ -4,7 +4,14 @@
  */
 
 import { getLocale, setLocale } from '@pixflare/i18n/runtime';
-import { isLanguageSupported, DEFAULT_LANGUAGE, type Locale, languageStore, t, m } from '$lib/stores/language.svelte';
+import {
+  isLanguageSupported,
+  DEFAULT_LANGUAGE,
+  type Locale,
+  languageStore,
+  t,
+  m,
+} from '$lib/stores/language.svelte';
 
 // Re-export translation utilities from the store (must be in .svelte.ts for reactivity)
 export { t, m };

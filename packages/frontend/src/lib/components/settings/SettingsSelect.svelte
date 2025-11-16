@@ -17,7 +17,7 @@
     options: readonly Option[];
   }
 
-  // eslint-disable-next-line prefer-const - Because we're binding it to the parent component
+  // eslint-disable-next-line prefer-const -- Because we're binding it to the parent component
   let { title, description, id, label, value = $bindable(''), options }: Props = $props();
 </script>
 

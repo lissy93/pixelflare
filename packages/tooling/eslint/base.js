@@ -1,6 +1,6 @@
 /**
  * Base ESLint configuration for TypeScript packages
- * Used by: api, consumer, shared, config, database
+ * Used by: api, shared, config, database, i18n
  */
 
 import js from '@eslint/js';
@@ -82,7 +82,7 @@ export default ts.config(
       'import/no-unresolved': 'off', // TypeScript handles this
 
       // General
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
       'prefer-const': 'error',
       'no-var': 'error',
     },

@@ -21,13 +21,8 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
-    "@pixflare/eslint-config": "workspace:^",
-    "@pixflare/prettier-config": "workspace:^",
+    "@pixflare/tooling": "workspace:^",
     "drizzle-kit": "^0.28.1",
-    "eslint": "^9.16.0",
-    "prettier": "^3.4.2",
-    "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.2",
     "wrangler": "^4.45.4"
   }
 }

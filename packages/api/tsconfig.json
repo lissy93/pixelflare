@@ -1,7 +1,6 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "@pixflare/tooling/tsconfig/lib.json",
   "compilerOptions": {
-    "composite": true,
     "outDir": "./dist",
     "rootDir": "./src",
     "types": ["@cloudflare/workers-types"],
@@ -11,5 +10,6 @@
     }
   },
   "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"],
   "references": [{ "path": "../shared" }]
 }

@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
+    "@pixflare/tooling": "workspace:^",
     "concurrently": "^9.1.0",
     "typescript": "^5.7.2",
     "wrangler": "^4.45.4"

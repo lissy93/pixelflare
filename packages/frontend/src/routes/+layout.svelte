@@ -17,6 +17,7 @@
     accessibilityStore.init();
   });
 </script>
+
 <svelte:head>
   <title>PixelFlare CDN - Self-hosted Image CDN</title>
   <meta name="description" content="Self-hosted image CDN on Cloudflare" />

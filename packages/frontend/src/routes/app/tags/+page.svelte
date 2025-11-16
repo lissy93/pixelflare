@@ -183,7 +183,9 @@
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
   title={deleteTitle}
-  message={tagToDelete ? t(m.tags_delete_message, { tag: tagToDelete.tag, count: tagToDelete.count }) : ''}
+  message={tagToDelete
+    ? t(m.tags_delete_message, { tag: tagToDelete.tag, count: tagToDelete.count })
+    : ''}
   confirmLabel={deleteBtn}
   cancelLabel={cancelBtn}
   variant="danger"

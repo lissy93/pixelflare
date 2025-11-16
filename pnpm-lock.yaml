@@ -11,6 +11,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20241127.0
         version: 4.20251014.0
+      '@pixflare/tooling':
+        specifier: workspace:^
+        version: link:packages/tooling
       concurrently:
         specifier: ^9.1.0
         version: 9.2.1
@@ -51,27 +54,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20241127.0
         version: 4.20251014.0
-      '@pixflare/eslint-config':
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
+        version: link:../tooling
       '@vitest/coverage-v8':
         specifier: 2.1.9
         version: 2.1.9(vitest@2.1.9(@types/node@24.10.0)(jsdom@15.2.1(canvas@2.11.2))(lightningcss@1.30.2))
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@24.10.0)(jsdom@15.2.1(canvas@2.11.2))(lightningcss@1.30.2)
@@ -85,61 +73,9 @@ importers:
         specifier: workspace:*
         version: link:../shared
     devDependencies:
-      '@pixflare/eslint-config':
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
-
-  packages/consumer:
-    dependencies:
-      '@pixflare/config':
-        specifier: workspace:*
-        version: link:../config
-      '@pixflare/shared':
-        specifier: workspace:*
-        version: link:../shared
-      drizzle-orm:
-        specifier: ^0.36.4
-        version: 0.36.4(@cloudflare/workers-types@4.20251014.0)(@types/react@19.2.2)(kysely@0.27.6)(react@19.2.0)
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^4.20241127.0
-        version: 4.20251014.0
-      '@pixflare/eslint-config':
-        specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
-      wrangler:
-        specifier: ^4.45.3
-        version: 4.45.3(@cloudflare/workers-types@4.20251014.0)
+        version: link:../tooling
 
   packages/database:
     dependencies:
@@ -150,55 +86,15 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20241127.0
         version: 4.20251014.0
-      '@pixflare/eslint-config':
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
+        version: link:../tooling
       drizzle-kit:
         specifier: ^0.28.1
         version: 0.28.1
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
       wrangler:
         specifier: ^4.45.4
         version: 4.45.4(@cloudflare/workers-types@4.20251014.0)
-
-  packages/eslint-config:
-    dependencies:
-      '@eslint/js':
-        specifier: ^9.16.0
-        version: 9.39.1
-      eslint:
-        specifier: ^9.0.0
-        version: 9.39.1(jiti@2.6.1)
-      eslint-plugin-svelte:
-        specifier: ^2.46.1
-        version: 2.46.1(eslint@9.39.1(jiti@2.6.1))(svelte@5.43.3)
-      globals:
-        specifier: ^15.13.0
-        version: 15.15.0
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
-    devDependencies:
-      eslint-plugin-import:
-        specifier: ^2.32.0
-        version: 2.32.0(eslint@9.39.1(jiti@2.6.1))
-      eslint-plugin-security:
-        specifier: ^3.0.1
-        version: 3.0.1
 
   packages/frontend:
     dependencies:
@@ -245,12 +141,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20241127.0
         version: 4.20251014.0
-      '@pixflare/eslint-config':
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
+        version: link:../tooling
       '@sveltejs/adapter-cloudflare':
         specifier: ^4.7.4
         version: 4.9.0(@sveltejs/kit@2.48.4(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.43.3)(vite@6.4.1(@types/node@22.19.0)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.8.1)))(svelte@5.43.3)(vite@6.4.1(@types/node@22.19.0)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.8.1)))(wrangler@4.45.4(@cloudflare/workers-types@4.20251014.0))
@@ -278,24 +171,9 @@ importers:
       daisyui:
         specifier: ^5.4.3
         version: 5.4.3
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      eslint-plugin-svelte:
-        specifier: ^2.46.1
-        version: 2.46.1(eslint@9.39.1(jiti@2.6.1))(svelte@5.43.3)
-      globals:
-        specifier: ^15.13.0
-        version: 15.15.0
       postcss:
         specifier: ^8.4.49
         version: 8.5.6
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      prettier-plugin-svelte:
-        specifier: ^3.3.2
-        version: 3.4.0(prettier@3.6.2)(svelte@5.43.3)
       svelte:
         specifier: ^5.2.10
         version: 5.43.3
@@ -308,12 +186,6 @@ importers:
       tslib:
         specifier: ^2.8.1
         version: 2.8.1
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
       vite:
         specifier: ^6.0.3
         version: 6.4.1(@types/node@22.19.0)(jiti@2.6.1)(lightningcss@1.30.2)(yaml@2.8.1)
@@ -324,33 +196,9 @@ importers:
         specifier: ^2.5.0
         version: 2.5.0
     devDependencies:
-      '@pixflare/eslint-config':
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
-      eslint:
-        specifier: ^9.16.0
-        version: 9.39.1(jiti@2.6.1)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.18.2
-        version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
-
-  packages/prettier-config:
-    dependencies:
-      prettier:
-        specifier: ^3.4.2
-        version: 3.6.2
-      prettier-plugin-svelte:
-        specifier: ^3.3.2
-        version: 3.4.0(prettier@3.6.2)(svelte@5.43.3)
+        version: link:../tooling
 
   packages/shared:
     dependencies:
@@ -361,24 +209,46 @@ importers:
         specifier: workspace:*
         version: link:../database
     devDependencies:
-      '@pixflare/eslint-config':
+      '@cloudflare/workers-types':
+        specifier: ^4.20241127.0
+        version: 4.20251014.0
+      '@pixflare/tooling':
         specifier: workspace:^
-        version: link:../eslint-config
-      '@pixflare/prettier-config':
-        specifier: workspace:^
-        version: link:../prettier-config
+        version: link:../tooling
+
+  packages/tooling:
+    dependencies:
+      '@eslint/js':
+        specifier: ^9.16.0
+        version: 9.39.1
       eslint:
         specifier: ^9.16.0
         version: 9.39.1(jiti@2.6.1)
+      eslint-plugin-svelte:
+        specifier: ^2.46.1
+        version: 2.46.1(eslint@9.39.1(jiti@2.6.1))(svelte@5.43.3)
+      globals:
+        specifier: ^15.13.0
+        version: 15.15.0
       prettier:
         specifier: ^3.4.2
         version: 3.6.2
+      prettier-plugin-svelte:
+        specifier: ^3.3.2
+        version: 3.4.0(prettier@3.6.2)(svelte@5.43.3)
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
       typescript-eslint:
         specifier: ^8.18.2
         version: 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
+    devDependencies:
+      eslint-plugin-import:
+        specifier: ^2.32.0
+        version: 2.32.0(@typescript-eslint/parser@8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3))(eslint@9.39.1(jiti@2.6.1))
+      eslint-plugin-security:
+        specifier: ^3.0.1
+        version: 3.0.1
 
 packages:
 
@@ -7040,16 +6910,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.12.1(eslint-import-resolver-node@0.3.9)(eslint@9.39.1(jiti@2.6.1)):
+  eslint-module-utils@2.12.1(@typescript-eslint/parser@8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-node@0.3.9)(eslint@9.39.1(jiti@2.6.1)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
+      '@typescript-eslint/parser': 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
       eslint: 9.39.1(jiti@2.6.1)
       eslint-import-resolver-node: 0.3.9
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.32.0(eslint@9.39.1(jiti@2.6.1)):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3))(eslint@9.39.1(jiti@2.6.1)):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.9
@@ -7060,7 +6931,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.1(jiti@2.6.1)
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.12.1(eslint-import-resolver-node@0.3.9)(eslint@9.39.1(jiti@2.6.1))
+      eslint-module-utils: 2.12.1(@typescript-eslint/parser@8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3))(eslint-import-resolver-node@0.3.9)(eslint@9.39.1(jiti@2.6.1))
       hasown: 2.0.2
       is-core-module: 2.16.1
       is-glob: 4.0.3
@@ -7071,6 +6942,8 @@ snapshots:
       semver: 6.3.1
       string.prototype.trimend: 1.0.9
       tsconfig-paths: 3.15.0
+    optionalDependencies:
+      '@typescript-eslint/parser': 8.46.4(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack

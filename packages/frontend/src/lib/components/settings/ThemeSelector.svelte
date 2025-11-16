@@ -79,9 +79,15 @@
 
 <style>
   @keyframes subtlePulse {
-    0%   { transform: scale(1); }
-    50%  { transform: scale(1.18); }
-    100% { transform: scale(1); }
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.18);
+    }
+    100% {
+      transform: scale(1);
+    }
   }
   .group:hover .cont {
     background-color: var(--color-base-100);
@@ -89,10 +95,18 @@
   .group:hover .circle {
     animation: subtlePulse 200ms ease-out forwards;
   }
-  .group:hover .delay-0 { animation-delay: 0ms; }
-  .group:hover .delay-1 { animation-delay: 80ms; }
-  .group:hover .delay-2 { animation-delay: 160ms; }
-  .group:hover .delay-3 { animation-delay: 240ms; }
+  .group:hover .delay-0 {
+    animation-delay: 0ms;
+  }
+  .group:hover .delay-1 {
+    animation-delay: 80ms;
+  }
+  .group:hover .delay-2 {
+    animation-delay: 160ms;
+  }
+  .group:hover .delay-3 {
+    animation-delay: 240ms;
+  }
   .circle {
     animation-play-state: paused;
   }

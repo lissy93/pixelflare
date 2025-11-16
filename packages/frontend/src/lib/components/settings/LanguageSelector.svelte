@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Globe } from 'lucide-svelte';
   import OptionButton from './OptionButton.svelte';
-  import { getAllLanguages, languageStore, getFlagUrl, type Locale } from '$lib/stores/language.svelte';
+  import { getAllLanguages, languageStore, getFlagUrl } from '$lib/stores/language.svelte';
   import { switchLanguage } from '$lib/utils/language';
 
   const languages = getAllLanguages();

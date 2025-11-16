@@ -69,6 +69,7 @@ type MessageFn = (inputs?: any, options?: any) => string;
  */
 export function t(messageFn: MessageFn, params?: Record<string, unknown>): string {
   // Access currentLocale to create reactive dependency
-  languageStore.currentLocale;
+  const _locale = languageStore.currentLocale;
+  void _locale;
   return messageFn(params);
 }

@@ -14,6 +14,11 @@ export interface RateLimitResult {
   resetAt: number;
 }
 
+interface RateLimitData {
+  count: number;
+  resetAt: number;
+}
+
 /**
  * Check rate limit using token bucket algorithm
  */
@@ -27,7 +32,7 @@ export async function checkRateLimit(
   const resetAt = now + windowMs;
 
   // Get current count and expiration
-  const current = await kv.get(key, { type: 'json' });
+  const current = await kv.get<RateLimitData>(key, { type: 'json' });
 
   if (!current || current.resetAt < now) {
     // Window expired or doesn't exist - create new

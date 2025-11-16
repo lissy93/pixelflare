@@ -61,12 +61,8 @@ export default ts.config(
       'svelte/valid-compile': 'error',
       'svelte/no-unused-svelte-ignore': 'warn',
 
-      // Svelte Accessibility Rules
-      // Note: The recommended config already includes a11y rules
-      // You can see all available a11y rules by running: npx eslint-config-inspector
-
       // General
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
       'prefer-const': 'error',
       'no-var': 'error',
     },

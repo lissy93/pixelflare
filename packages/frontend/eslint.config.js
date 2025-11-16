@@ -1,3 +1,3 @@
-import svelteConfig from '@pixflare/eslint-config/svelte';
+import svelteConfig from '@pixflare/tooling/eslint/svelte';
 
 export default svelteConfig;

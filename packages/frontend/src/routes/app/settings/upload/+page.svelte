@@ -5,7 +5,6 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
-  import ToggleSetting from '$lib/components/settings/ToggleSetting.svelte';
   import { listAlbums } from '$lib/api/client';
   import { LICENSES } from '@pixflare/config';
   import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';

@@ -1,4 +1,4 @@
-import baseConfig from '@pixflare/eslint-config/base';
+import baseConfig from '@pixflare/tooling/eslint/base';
 
 export default [
   ...baseConfig,
