@@ -1,0 +1,146 @@
+# ============================================================================
+# PixelFlare CDN - Main Terraform Configuration
+# ============================================================================
+
+provider "cloudflare" {
+  api_token = var.cloudflare_api_token
+}
+
+# ============================================================================
+# Local Values
+# ============================================================================
+
+locals {
+  # Resource naming convention: {project}-{resource}-{environment}
+  name_prefix = "${var.project_name}-${var.environment}"
+
+  # Full domain names
+  app_domain = "${var.subdomains.app}.${var.domain}"
+  api_domain = "${var.subdomains.api}.${var.domain}"
+  cdn_domain = "${var.subdomains.cdn}.${var.domain}"
+
+  # Common tags
+  common_tags = merge(var.tags, {
+    project     = var.project_name
+    environment = var.environment
+    managed_by  = "terraform"
+  })
+}
+
+# ============================================================================
+# Data Sources
+# ============================================================================
+
+data "cloudflare_zone" "main" {
+  account_id = var.cloudflare_account_id
+  name       = var.domain
+}
+
+# ============================================================================
+# Random Resources
+# ============================================================================
+
+# Generate API hash secret if not provided
+resource "random_password" "api_hash_secret" {
+  count   = var.api_hash_secret == "" ? 1 : 0
+  length  = 64
+  special = false
+}
+
+# ============================================================================
+# Storage Module
+# ============================================================================
+
+module "storage" {
+  source = "./modules/storage"
+
+  account_id   = var.cloudflare_account_id
+  name_prefix  = local.name_prefix
+  environment  = var.environment
+
+  r2_bucket_name    = var.r2_bucket_name
+  d1_database_name  = var.d1_database_name
+  kv_namespace_name = var.kv_namespace_name
+
+  enable_queues = var.enable_queues
+}
+
+# ============================================================================
+# Access Module (Authentication)
+# ============================================================================
+
+module "access" {
+  source = "./modules/access"
+  count  = var.enable_access ? 1 : 0
+
+  account_id = var.cloudflare_account_id
+
+  app_domain = local.app_domain
+  api_domain = local.api_domain
+
+  project_name     = var.project_name
+  environment      = var.environment
+  session_duration = var.session_duration
+
+  github_oauth          = var.github_oauth
+  allowed_emails        = var.allowed_emails
+  allowed_email_domains = var.allowed_email_domains
+}
+
+# ============================================================================
+# DNS Module
+# ============================================================================
+
+module "dns" {
+  source = "./modules/dns"
+  count  = var.enable_custom_domain ? 1 : 0
+
+  zone_id    = data.cloudflare_zone.main.id
+  account_id = var.cloudflare_account_id
+
+  subdomains = var.subdomains
+  domain     = var.domain
+
+  worker_script_name = "${local.name_prefix}-${var.worker_script_name}"
+}
+
+# ============================================================================
+# Workers Module
+# ============================================================================
+
+module "workers" {
+  source = "./modules/workers"
+
+  account_id = var.cloudflare_account_id
+  zone_id    = data.cloudflare_zone.main.id
+
+  name_prefix        = local.name_prefix
+  worker_script_name = var.worker_script_name
+  environment        = var.environment
+
+  # Bindings
+  r2_bucket_id     = module.storage.r2_bucket_id
+  d1_database_id   = module.storage.d1_database_id
+  kv_namespace_id  = module.storage.kv_namespace_id
+  queue_name       = var.enable_queues ? module.storage.queue_name : null
+
+  # Environment variables
+  cdn_public_host = local.cdn_domain
+  api_host        = local.api_domain
+  app_host        = local.app_domain
+
+  # Auth configuration
+  cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : ""
+  cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+
+  # Security
+  api_hash_secret = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+
+  # Turnstile
+  turnstile_site_key   = var.turnstile_site_key
+  turnstile_secret_key = var.turnstile_secret_key
+
+  # Custom domain
+  enable_custom_domain = var.enable_custom_domain
+  custom_domains       = var.enable_custom_domain ? [local.api_domain, local.cdn_domain] : []
+}

@@ -224,6 +224,7 @@ export interface AccessJwtClaims {
   iss: string;
   iat: number;
   exp: number;
+  nbf?: number; // Not before (optional)
   custom?: {
     username?: string;
     name?: string;
@@ -239,16 +240,22 @@ export interface Env {
   R2_BUCKET: R2Bucket;
   DB: D1Database;
   KV_CACHE: KVNamespace;
-  VARIANT_QUEUE: Queue;
+  VARIANT_QUEUE?: Queue; // Optional - requires Workers Paid plan
 
   // Environment variables
   CDN_PUBLIC_HOST: string;
   API_HOST: string;
   APP_HOST: string;
 
-  // Cloudflare Access
-  CF_ACCESS_AUD: string;
-  CF_ACCESS_CERTS_URL: string;
+  // Cloudflare Access (optional - when not set, auth is disabled)
+  CF_ACCESS_AUD?: string;
+  CF_ACCESS_CERTS_URL?: string;
+
+  // Mock auth for local testing (only works when CF_ACCESS_AUD is set)
+  MOCK_AUTH_ENABLED?: string;
+
+  // Default user for no-auth mode (defaults to "default-user" if not set)
+  DEFAULT_OWNER?: string;
 
   // Turnstile
   TURNSTILE_SITE_KEY: string;

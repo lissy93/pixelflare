@@ -1,0 +1,119 @@
+variable "account_id" {
+  description = "Cloudflare account ID"
+  type        = string
+}
+
+variable "zone_id" {
+  description = "Cloudflare zone ID"
+  type        = string
+}
+
+variable "name_prefix" {
+  description = "Prefix for resource names"
+  type        = string
+}
+
+variable "worker_script_name" {
+  description = "Name suffix for Worker script"
+  type        = string
+}
+
+variable "environment" {
+  description = "Environment name"
+  type        = string
+}
+
+# Bindings
+variable "r2_bucket_id" {
+  description = "R2 bucket name for binding"
+  type        = string
+}
+
+variable "d1_database_id" {
+  description = "D1 database ID for binding"
+  type        = string
+}
+
+variable "kv_namespace_id" {
+  description = "KV namespace ID for binding"
+  type        = string
+}
+
+variable "queue_name" {
+  description = "Queue name for binding (optional)"
+  type        = string
+  default     = null
+}
+
+# Environment variables
+variable "cdn_public_host" {
+  description = "CDN public hostname"
+  type        = string
+}
+
+variable "api_host" {
+  description = "API hostname"
+  type        = string
+}
+
+variable "app_host" {
+  description = "App hostname"
+  type        = string
+}
+
+variable "cf_access_aud" {
+  description = "Cloudflare Access audience tag"
+  type        = string
+  default     = ""
+}
+
+variable "cf_access_certs_url" {
+  description = "Cloudflare Access certificates URL"
+  type        = string
+  default     = ""
+}
+
+variable "api_hash_secret" {
+  description = "Secret for API key hashing"
+  type        = string
+  sensitive   = true
+}
+
+variable "turnstile_site_key" {
+  description = "Turnstile site key"
+  type        = string
+  default     = ""
+}
+
+variable "turnstile_secret_key" {
+  description = "Turnstile secret key"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+# Worker configuration
+variable "compatibility_date" {
+  description = "Worker compatibility date"
+  type        = string
+  default     = "2024-11-01"
+}
+
+variable "compatibility_flags" {
+  description = "Worker compatibility flags"
+  type        = list(string)
+  default     = []
+}
+
+# Custom domain
+variable "enable_custom_domain" {
+  description = "Enable custom domain for Worker"
+  type        = bool
+  default     = true
+}
+
+variable "custom_domains" {
+  description = "List of custom domains for the Worker"
+  type        = list(string)
+  default     = []
+}

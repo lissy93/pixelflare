@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Generate wrangler.toml from Terraform outputs
+#
+# Usage: ./scripts/generate-wrangler-config.sh [output_file] [main_entrypoint] [compatibility_date]
+# Default: wrangler.production.toml in project root
+
+set -euo pipefail
+
+# Resolve paths relative to project root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+TERRAFORM_DIR="$ROOT_DIR/terraform"
+
+OUTPUT_FILE="${1:-$ROOT_DIR/wrangler.production.toml}"
+MAIN_ENTRYPOINT="${2:-packages/api/src/index.ts}"
+COMPATIBILITY_DATE="${3:-2024-11-01}"
+
+# Validate required tools
+if ! command -v jq &> /dev/null; then
+  echo "Error: jq is required but not installed." >&2
+  exit 1
+fi
+
+if ! command -v terraform &> /dev/null; then
+  echo "Error: terraform is required but not installed." >&2
+  exit 1
+fi
+
+# Change to terraform directory for terraform commands
+cd "$TERRAFORM_DIR"
+
+# Check if Terraform has been applied
+if ! terraform output -json &>/dev/null; then
+  echo "Error: Terraform outputs not available." >&2
+  echo "Run 'cd terraform && terraform apply' first." >&2
+  exit 1
+fi
+
+# Get wrangler_config output
+WRANGLER_CONFIG=$(terraform output -json wrangler_config 2>/dev/null || echo "null")
+if [[ -z "$WRANGLER_CONFIG" || "$WRANGLER_CONFIG" == "null" ]]; then
+  echo "Error: Could not retrieve wrangler_config from Terraform outputs." >&2
+  echo "Ensure terraform apply completed successfully." >&2
+  exit 1
+fi
+
+# Validate JSON structure
+if ! echo "$WRANGLER_CONFIG" | jq empty 2>/dev/null; then
+  echo "Error: Invalid JSON in wrangler_config output." >&2
+  exit 1
+fi
+
+# Extract values with validation
+extract_value() {
+  local key="$1"
+  local value
+  value=$(echo "$WRANGLER_CONFIG" | jq -r ".$key // empty")
+  if [[ -z "$value" ]]; then
+    echo "Error: Missing required field '$key' in Terraform output." >&2
+    exit 1
+  fi
+  echo "$value"
+}
+
+NAME=$(extract_value "name")
+D1_DATABASE_ID=$(extract_value "d1_database_id")
+D1_DATABASE_NAME=$(extract_value "d1_database_name")
+R2_BUCKET_NAME=$(extract_value "r2_bucket_name")
+KV_NAMESPACE_ID=$(extract_value "kv_namespace_id")
+CDN_PUBLIC_HOST=$(extract_value "cdn_public_host")
+API_HOST=$(extract_value "api_host")
+APP_HOST=$(extract_value "app_host")
+
+# Optional values (may be null)
+QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.queue_name // empty')
+CF_ACCESS_AUD=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_aud // empty')
+CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // empty')
+
+# Determine environment from worker name (e.g., pixflare-production-api → production)
+# Pattern: {project}-{environment}-{suffix}
+if [[ "$NAME" =~ ^[^-]+-([^-]+)-[^-]+$ ]]; then
+  ENVIRONMENT="${BASH_REMATCH[1]}"
+else
+  ENVIRONMENT="production"
+fi
+
+# Generate wrangler.toml
+{
+  cat << EOF
+# Auto-generated from Terraform outputs
+# Generated at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+# DO NOT EDIT MANUALLY - regenerate with: ./scripts/generate-wrangler-config.sh
+# DO NOT COMMIT THIS FILE - it contains resource IDs
+
+name = "$NAME"
+main = "$MAIN_ENTRYPOINT"
+compatibility_date = "$COMPATIBILITY_DATE"
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "$D1_DATABASE_NAME"
+database_id = "$D1_DATABASE_ID"
+
+# R2 Bucket
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "$R2_BUCKET_NAME"
+
+# KV Namespace
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "$KV_NAMESPACE_ID"
+EOF
+
+  # Add queue if configured
+  if [[ -n "$QUEUE_NAME" ]]; then
+    cat << EOF
+
+# Queue for variant generation
+[[queues.producers]]
+binding = "VARIANT_QUEUE"
+queue = "$QUEUE_NAME"
+
+[[queues.consumers]]
+queue = "$QUEUE_NAME"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+EOF
+  fi
+
+  # Add environment variables
+  cat << EOF
+
+# Environment variables
+[vars]
+CDN_PUBLIC_HOST = "$CDN_PUBLIC_HOST"
+API_HOST = "$API_HOST"
+APP_HOST = "$APP_HOST"
+ENVIRONMENT = "$ENVIRONMENT"
+EOF
+
+  # Add Access config if available
+  if [[ -n "$CF_ACCESS_AUD" && -n "$CF_ACCESS_CERTS_URL" ]]; then
+    cat << EOF
+CF_ACCESS_AUD = "$CF_ACCESS_AUD"
+CF_ACCESS_CERTS_URL = "$CF_ACCESS_CERTS_URL"
+EOF
+  fi
+} > "$OUTPUT_FILE"
+
+echo "✓ Generated $OUTPUT_FILE"
+echo ""
+echo "Next steps:"
+echo "1. Set the API_HASH_SECRET secret:"
+echo "   npx wrangler secret put API_HASH_SECRET"
+echo ""
+echo "2. Deploy the worker:"
+echo "   npx wrangler deploy -c $OUTPUT_FILE"
+echo ""
+echo "3. Run database migrations:"
+echo "   npx wrangler d1 migrations apply $D1_DATABASE_NAME -c $OUTPUT_FILE --remote"

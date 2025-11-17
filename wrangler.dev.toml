@@ -46,12 +46,26 @@ API_HOST = "localhost:8787"
 APP_HOST = "localhost:5173"
 DEFAULT_VARIANT = "w1024"
 
-# Dev mode - no real Cloudflare Access
+# Authentication Configuration
+# ----------------------------
+# No-auth mode: Set CF_ACCESS_AUD to "dev" or leave unset
+#               Default user is configurable via DEFAULT_OWNER (defaults to "default-user")
+# Mock auth mode: Set CF_ACCESS_AUD to anything else AND MOCK_AUTH_ENABLED="true"
+#                 Then use X-Mock-Auth header: {"owner":"alice","email":"alice@test.com"}
+# Real auth mode: Set CF_ACCESS_AUD to your Cloudflare Access audience tag
+#
+# Current: No-auth mode (CF_ACCESS_AUD="dev")
 CF_ACCESS_AUD = "dev"
 CF_ACCESS_CERTS_URL = "https://dev.local/certs"
+MOCK_AUTH_ENABLED = "false"
+DEFAULT_OWNER = "dev-user"
 
 # Turnstile in dev mode (always passes)
 TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+
+# Security - API key hashing secret (dev only)
+API_HASH_SECRET = "dev-hash-secret-do-not-use-in-production"
 
 ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
 

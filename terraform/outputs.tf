@@ -1,0 +1,102 @@
+# ============================================================================
+# Outputs
+# ============================================================================
+
+# Storage
+output "r2_bucket_name" {
+  description = "Name of the R2 bucket"
+  value       = module.storage.r2_bucket_name
+}
+
+output "d1_database_id" {
+  description = "ID of the D1 database"
+  value       = module.storage.d1_database_id
+}
+
+output "d1_database_name" {
+  description = "Name of the D1 database"
+  value       = module.storage.d1_database_name
+}
+
+output "kv_namespace_id" {
+  description = "ID of the KV namespace"
+  value       = module.storage.kv_namespace_id
+}
+
+output "queue_name" {
+  description = "Name of the variant queue"
+  value       = module.storage.queue_name
+}
+
+# Workers
+output "worker_script_name" {
+  description = "Name of the Worker script"
+  value       = module.workers.worker_script_name
+}
+
+output "worker_custom_domains" {
+  description = "Custom domains for the Worker"
+  value       = module.workers.custom_domains
+}
+
+# Access (Authentication)
+output "access_enabled" {
+  description = "Whether Cloudflare Access is enabled"
+  value       = var.enable_access
+}
+
+output "cf_access_aud" {
+  description = "Cloudflare Access audience tag (for wrangler.toml)"
+  value       = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : "dev"
+}
+
+output "cf_access_certs_url" {
+  description = "Cloudflare Access certificates URL (for wrangler.toml)"
+  value       = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+}
+
+output "github_callback_url" {
+  description = "GitHub OAuth callback URL (configure in GitHub OAuth App)"
+  value       = var.enable_access && length(module.access) > 0 ? module.access[0].github_callback_url : ""
+}
+
+# Domains
+output "app_url" {
+  description = "Frontend application URL"
+  value       = "https://${local.app_domain}"
+}
+
+output "api_url" {
+  description = "API URL"
+  value       = "https://${local.api_domain}"
+}
+
+output "cdn_url" {
+  description = "CDN URL"
+  value       = "https://${local.cdn_domain}"
+}
+
+# Wrangler configuration
+output "wrangler_config" {
+  description = "Configuration values for wrangler.toml"
+  value = {
+    name               = module.workers.worker_script_name
+    r2_bucket_name     = module.storage.r2_bucket_name
+    d1_database_id     = module.storage.d1_database_id
+    d1_database_name   = module.storage.d1_database_name
+    kv_namespace_id    = module.storage.kv_namespace_id
+    queue_name         = module.storage.queue_name
+    cf_access_aud      = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : "dev"
+    cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+    cdn_public_host    = local.cdn_domain
+    api_host           = local.api_domain
+    app_host           = local.app_domain
+  }
+  sensitive = false
+}
+
+output "api_hash_secret" {
+  description = "API hash secret (for secure storage)"
+  value       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  sensitive   = true
+}

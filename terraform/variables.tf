@@ -1,0 +1,178 @@
+# ============================================================================
+# Required Variables
+# ============================================================================
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token with appropriate permissions"
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_account_id" {
+  description = "Cloudflare account ID"
+  type        = string
+}
+
+variable "domain" {
+  description = "Base domain for the application (e.g., pixflare.com)"
+  type        = string
+}
+
+# ============================================================================
+# Environment Configuration
+# ============================================================================
+
+variable "environment" {
+  description = "Environment name (dev, staging, production)"
+  type        = string
+  default     = "production"
+
+  validation {
+    condition     = contains(["dev", "staging", "production"], var.environment)
+    error_message = "Environment must be one of: dev, staging, production."
+  }
+}
+
+variable "project_name" {
+  description = "Project name used for resource naming"
+  type        = string
+  default     = "pixflare"
+}
+
+# ============================================================================
+# Authentication Configuration
+# ============================================================================
+
+variable "enable_access" {
+  description = "Enable Cloudflare Access authentication"
+  type        = bool
+  default     = true
+}
+
+variable "github_oauth" {
+  description = "GitHub OAuth configuration for Cloudflare Access"
+  type = object({
+    client_id     = string
+    client_secret = string
+  })
+  default   = null
+  sensitive = true
+}
+
+variable "allowed_emails" {
+  description = "List of email addresses allowed to access the application (optional, in addition to GitHub)"
+  type        = list(string)
+  default     = []
+}
+
+variable "allowed_email_domains" {
+  description = "List of email domains allowed to access the application"
+  type        = list(string)
+  default     = []
+}
+
+variable "session_duration" {
+  description = "Access session duration"
+  type        = string
+  default     = "24h"
+}
+
+# ============================================================================
+# Subdomain Configuration
+# ============================================================================
+
+variable "subdomains" {
+  description = "Subdomain configuration"
+  type = object({
+    app = string
+    api = string
+    cdn = string
+  })
+  default = {
+    app = "app"
+    api = "api"
+    cdn = "cdn"
+  }
+}
+
+# ============================================================================
+# Storage Configuration
+# ============================================================================
+
+variable "r2_bucket_name" {
+  description = "Name for the R2 bucket (will be prefixed with project and environment)"
+  type        = string
+  default     = "images"
+}
+
+variable "d1_database_name" {
+  description = "Name for the D1 database (will be prefixed with project and environment)"
+  type        = string
+  default     = "db"
+}
+
+variable "kv_namespace_name" {
+  description = "Name for the KV namespace (will be prefixed with project and environment)"
+  type        = string
+  default     = "cache"
+}
+
+# ============================================================================
+# Worker Configuration
+# ============================================================================
+
+variable "worker_script_name" {
+  description = "Name for the Worker script"
+  type        = string
+  default     = "api"
+}
+
+variable "api_hash_secret" {
+  description = "Secret for hashing API keys (auto-generated if not provided)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+# ============================================================================
+# Turnstile Configuration
+# ============================================================================
+
+variable "turnstile_site_key" {
+  description = "Cloudflare Turnstile site key"
+  type        = string
+  default     = ""
+}
+
+variable "turnstile_secret_key" {
+  description = "Cloudflare Turnstile secret key"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+# ============================================================================
+# Feature Flags
+# ============================================================================
+
+variable "enable_custom_domain" {
+  description = "Enable custom domain configuration for Workers"
+  type        = bool
+  default     = true
+}
+
+variable "enable_queues" {
+  description = "Enable Cloudflare Queues for async variant generation (requires Workers Paid plan). When disabled, requested variants will serve original images instead."
+  type        = bool
+  default     = true
+}
+
+# ============================================================================
+# Tags
+# ============================================================================
+
+variable "tags" {
+  description = "Tags to apply to resources (where supported)"
+  type        = map(string)
+  default     = {}
+}

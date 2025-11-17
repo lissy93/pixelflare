@@ -1,0 +1,109 @@
+# ============================================================================
+# PixelFlare Terraform Configuration Example
+# ============================================================================
+# Copy this file to terraform.tfvars and fill in your values
+# NEVER commit terraform.tfvars to version control!
+
+# ============================================================================
+# Required: Cloudflare Account
+# ============================================================================
+
+# API token with Workers, R2, D1, KV, Access, DNS permissions
+cloudflare_api_token = "your-cloudflare-api-token"
+
+# Your Cloudflare account ID (found in dashboard URL or account settings)
+cloudflare_account_id = "your-account-id"
+
+# Your domain (must be added to Cloudflare)
+domain = "example.com"
+
+# ============================================================================
+# Environment
+# ============================================================================
+
+# Environment name: dev, staging, or production
+environment = "production"
+
+# Project name (used for resource naming)
+project_name = "pixflare"
+
+# ============================================================================
+# Authentication (Optional)
+# ============================================================================
+
+# Enable Cloudflare Access authentication
+enable_access = true
+
+# GitHub OAuth credentials (create at https://github.com/settings/developers)
+# After first terraform plan, set the callback URL shown in outputs
+github_oauth = {
+  client_id     = "your-github-oauth-client-id"
+  client_secret = "your-github-oauth-client-secret"
+}
+
+# Optional: Restrict access to specific emails
+# allowed_emails = ["admin@example.com", "dev@example.com"]
+
+# Optional: Restrict access to email domains
+# allowed_email_domains = ["example.com", "company.org"]
+
+# Session duration (e.g., "24h", "168h" for 1 week)
+session_duration = "24h"
+
+# ============================================================================
+# Subdomains
+# ============================================================================
+
+# Customize subdomain names
+subdomains = {
+  app = "app" # app.example.com
+  api = "api" # api.example.com
+  cdn = "cdn" # cdn.example.com
+}
+
+# ============================================================================
+# Turnstile (Bot Protection)
+# ============================================================================
+
+# Cloudflare Turnstile keys (create at https://dash.cloudflare.com/turnstile)
+# Leave empty to disable Turnstile
+turnstile_site_key   = ""
+turnstile_secret_key = ""
+
+# ============================================================================
+# Security
+# ============================================================================
+
+# API key hashing secret (leave empty to auto-generate)
+# If you provide your own, use a strong random string (64+ chars)
+api_hash_secret = ""
+
+# ============================================================================
+# Features
+# ============================================================================
+
+# Enable custom domains for Workers
+enable_custom_domain = true
+
+# Enable Cloudflare Queues for async variant generation
+enable_queues = true
+
+# ============================================================================
+# Resource Names (Optional)
+# ============================================================================
+
+# These are combined with project_name and environment
+# e.g., pixflare-production-images
+# r2_bucket_name    = "images"
+# d1_database_name  = "db"
+# kv_namespace_name = "cache"
+# worker_script_name = "api"
+
+# ============================================================================
+# Tags (Optional)
+# ============================================================================
+
+# tags = {
+#   team    = "platform"
+#   cost_center = "engineering"
+# }

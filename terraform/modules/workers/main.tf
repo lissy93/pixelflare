@@ -1,0 +1,144 @@
+# ============================================================================
+# Workers Module - Worker Script Configuration
+# ============================================================================
+
+# Note: This module creates the Worker script configuration and bindings.
+# The actual code deployment is handled by Wrangler (wrangler deploy).
+# This ensures Terraform manages infrastructure while Wrangler manages code.
+
+# Worker Script (placeholder - actual code deployed via Wrangler)
+resource "cloudflare_workers_script" "api" {
+  account_id = var.account_id
+  name       = "${var.name_prefix}-${var.worker_script_name}"
+
+  # Placeholder content - will be replaced by Wrangler deploy
+  content = <<-EOT
+    export default {
+      async fetch(request, env) {
+        return new Response('Deploy via Wrangler', { status: 503 });
+      }
+    }
+  EOT
+
+  # Compatibility settings
+  compatibility_date  = var.compatibility_date
+  compatibility_flags = var.compatibility_flags
+
+  module = true
+
+  # R2 Bucket binding
+  r2_bucket_binding {
+    name        = "R2_BUCKET"
+    bucket_name = var.r2_bucket_id
+  }
+
+  # D1 Database binding
+  d1_database_binding {
+    name        = "DB"
+    database_id = var.d1_database_id
+  }
+
+  # KV Namespace binding
+  kv_namespace_binding {
+    name         = "KV_CACHE"
+    namespace_id = var.kv_namespace_id
+  }
+
+  # Queue binding (if enabled)
+  dynamic "queue_binding" {
+    for_each = var.queue_name != null ? [1] : []
+    content {
+      binding = "VARIANT_QUEUE"
+      queue   = var.queue_name
+    }
+  }
+
+  # Environment variables (plain text)
+  plain_text_binding {
+    name = "CDN_PUBLIC_HOST"
+    text = var.cdn_public_host
+  }
+
+  plain_text_binding {
+    name = "API_HOST"
+    text = var.api_host
+  }
+
+  plain_text_binding {
+    name = "APP_HOST"
+    text = var.app_host
+  }
+
+  plain_text_binding {
+    name = "ENVIRONMENT"
+    text = var.environment
+  }
+
+  # Auth configuration (only if Access is enabled)
+  dynamic "plain_text_binding" {
+    for_each = var.cf_access_aud != "" ? [1] : []
+    content {
+      name = "CF_ACCESS_AUD"
+      text = var.cf_access_aud
+    }
+  }
+
+  dynamic "plain_text_binding" {
+    for_each = var.cf_access_certs_url != "" ? [1] : []
+    content {
+      name = "CF_ACCESS_CERTS_URL"
+      text = var.cf_access_certs_url
+    }
+  }
+
+  # Turnstile (only if configured)
+  dynamic "plain_text_binding" {
+    for_each = var.turnstile_site_key != "" ? [1] : []
+    content {
+      name = "TURNSTILE_SITE_KEY"
+      text = var.turnstile_site_key
+    }
+  }
+
+  # Secret bindings
+  secret_text_binding {
+    name = "API_HASH_SECRET"
+    text = var.api_hash_secret
+  }
+
+  dynamic "secret_text_binding" {
+    for_each = var.turnstile_secret_key != "" ? [1] : []
+    content {
+      name = "TURNSTILE_SECRET_KEY"
+      text = var.turnstile_secret_key
+    }
+  }
+
+  # Lifecycle: Ignore content changes (managed by Wrangler)
+  lifecycle {
+    ignore_changes = [content]
+  }
+}
+
+# Custom domain routes (if enabled)
+# Note: Custom domains are configured via wrangler.toml or Cloudflare dashboard
+# The Workers script will be accessible at {script-name}.{account-subdomain}.workers.dev
+# For custom domains, use cloudflare_worker_route or configure in wrangler.toml
+
+resource "cloudflare_workers_route" "domains" {
+  for_each = var.enable_custom_domain ? toset(var.custom_domains) : []
+
+  zone_id     = var.zone_id
+  pattern     = "${each.value}/*"
+  script_name = cloudflare_workers_script.api.name
+}
+
+# Note: Queue consumer configuration is managed in wrangler.toml
+# The queue binding above connects the worker to the queue
+# Consumer settings (batch_size, max_retries, etc.) are set in wrangler.toml:
+#
+# [[queues.consumers]]
+# queue = "queue-name"
+# max_batch_size = 10
+# max_batch_timeout = 30
+# max_retries = 3

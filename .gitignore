@@ -49,10 +49,25 @@ wrangler.toml.local
 package/
 
 # Terraform
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/terraform.tfvars
+terraform/*.auto.tfvars
+terraform/tfplan
+terraform/plan.txt
+terraform/api_hash_secret.txt
 infra/**/.terraform/
 infra/**/.terraform.lock.hcl
 infra/**/terraform.tfstate
 infra/**/terraform.tfstate.backup
+
+# Generated Wrangler configs (contain sensitive IDs)
+wrangler.production.toml
+wrangler.staging.toml
+wrangler.*.toml
+!wrangler.dev.toml
 
 # TypeScript
 *.tsbuildinfo
