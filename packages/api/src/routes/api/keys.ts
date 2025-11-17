@@ -7,7 +7,7 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
-import { NotFoundError } from '@/lib/errors';
+import { ForbiddenError, NotFoundError } from '@/lib/errors';
 import { ApiKeyResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
 import { validationHook } from '@/lib/validation-hook';
@@ -19,6 +19,15 @@ export const keysRouter = new OpenAPIHono<{
   Variables: { auth: AuthContext };
 }>({
   defaultHook: validationHook,
+});
+
+// API keys cannot manage other API keys - only Access JWT auth can
+keysRouter.use('*', async (c, next) => {
+  const auth = c.get('auth');
+  if (auth.isApiKey) {
+    throw new ForbiddenError('API keys cannot manage other API keys');
+  }
+  await next();
 });
 
 /**

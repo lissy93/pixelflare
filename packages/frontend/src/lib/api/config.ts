@@ -14,3 +14,40 @@ export const DEFAULT_HEADERS = {
   Accept: 'application/json',
   'Content-Type': 'application/json',
 } as const;
+
+/**
+ * Mock auth configuration for local development
+ * Set via VITE_MOCK_AUTH env var or localStorage
+ */
+export function getMockAuthHeader(): Record<string, string> {
+  // Check environment variable first (format: "owner:email" or just "owner")
+  const envMockAuth = import.meta.env.VITE_MOCK_AUTH;
+  if (envMockAuth) {
+    const [owner, email] = envMockAuth.split(':');
+    return {
+      'X-Mock-Auth': JSON.stringify({
+        owner,
+        email: email || `${owner}@mock.local`,
+      }),
+    };
+  }
+
+  // Check localStorage for runtime configuration
+  if (typeof window !== 'undefined') {
+    const storedMockAuth = localStorage.getItem('mockAuth');
+    if (storedMockAuth) {
+      try {
+        const parsed = JSON.parse(storedMockAuth);
+        if (parsed.owner) {
+          return {
+            'X-Mock-Auth': JSON.stringify(parsed),
+          };
+        }
+      } catch {
+        // Invalid JSON, ignore
+      }
+    }
+  }
+
+  return {};
+}

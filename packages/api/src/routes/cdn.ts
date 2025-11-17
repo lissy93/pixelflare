@@ -198,17 +198,21 @@ async function serveImage(
       });
     }
 
-    // Enqueue variant generation for future requests
-    await enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant);
+    // Enqueue variant generation for future requests (if queues are enabled)
+    let variantStatus = 'unavailable';
+    if (c.env.VARIANT_QUEUE) {
+      await enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant);
+      variantStatus = 'generating';
+    }
 
-    // For now, serve the original (variant will be available on next request)
-    // In production, you might want to generate inline for small images
+    // For now, serve the original (variant will be available on next request if queues enabled)
+    // Without queues, variants are not generated automatically
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
+        'Cache-Control': c.env.VARIANT_QUEUE ? CACHE_CONTROL_VARIANT_PENDING : CACHE_CONTROL_IMMUTABLE,
         ETag: originalObject.etag || '',
-        'X-Variant-Status': 'generating',
+        'X-Variant-Status': variantStatus,
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',

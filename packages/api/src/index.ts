@@ -35,7 +35,7 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-// CORS for API endpoints only
+// CORS for API endpoints and auth check
 app.use(
   '/v1/*',
   cors({
@@ -50,14 +50,68 @@ app.use(
   })
 );
 
-// Mount routers
-app.route('/v1', apiRouter); // Private API routes (must be mounted first)
-app.route('/', cdnRouter); // Public CDN routes (catch-all, must be last)
+app.use(
+  '/_auth-check',
+  cors({
+    origin: (origin, c) => {
+      const appHost = c.env.APP_HOST;
+      if (origin.includes(appHost)) {
+        return origin;
+      }
+      return null;
+    },
+    credentials: true,
+  })
+);
 
 // Health check endpoint (public, for monitoring)
 app.get('/health', (c) => {
   return c.json({ status: 'ok', time: new Date().toISOString() });
 });
+
+// Auth check endpoint - verifies if request is authenticated
+// Returns 204 if authenticated, 401 if not
+app.get('/_auth-check', (c) => {
+  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
+
+  // In dev mode, always authenticated (no auth required)
+  if (isDev) {
+    return c.body(null, 204);
+  }
+
+  // Check for mock auth (when MOCK_AUTH_ENABLED=true)
+  if (c.env.MOCK_AUTH_ENABLED === 'true') {
+    const mockAuthHeader = c.req.header('X-Mock-Auth');
+    if (mockAuthHeader) {
+      try {
+        const mockAuth = JSON.parse(mockAuthHeader) as { owner: string };
+        if (mockAuth.owner) {
+          return c.body(null, 204);
+        }
+      } catch {
+        // Invalid mock auth header, fall through to other checks
+      }
+    }
+  }
+
+  // Check for Access JWT
+  const accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+  if (!accessJwt) {
+    return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
+  }
+
+  // Basic validation - just check if the header exists and is not empty
+  // Full JWT verification happens in the actual API routes
+  if (accessJwt.length > 0) {
+    return c.body(null, 204);
+  }
+
+  return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
+});
+
+// Mount routers
+app.route('/v1', apiRouter); // Private API routes (must be mounted first)
+app.route('/', cdnRouter); // Public CDN routes (catch-all, must be last)
 
 // 404 handler
 app.notFound((c) => {

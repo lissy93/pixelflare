@@ -18,7 +18,6 @@ import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors'
 import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
-import { devAuthMiddleware } from '@/middleware/dev-auth';
 import { getImageById, markImageAsUploaded } from '@/services/images';
 
 export const apiRouter = new OpenAPIHono<{
@@ -115,16 +114,8 @@ apiRouter.put('/upload/:id', async (c) => {
 });
 
 // Apply auth middleware to all API routes (except upload which has its own token auth)
-// In development (no CF_ACCESS_AUD), use dev auth bypass
-apiRouter.use('*', async (c, next) => {
-  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
-
-  if (isDev) {
-    return devAuthMiddleware(c, next);
-  }
-
-  return authMiddleware(c, next);
-});
+// Auth middleware handles all modes: no-auth, mock auth, and real auth
+apiRouter.use('*', authMiddleware);
 
 // Health check (authenticated)
 apiRouter.get('/health', (c) => {

@@ -4,16 +4,17 @@
  * Authentication endpoints
  */
 
-import { safeFetch } from '$lib/utils/fetch';
+import { API_BASE_URL, getMockAuthHeader } from '../config';
 
 export async function checkAuth(fetch?: typeof globalThis.fetch): Promise<boolean> {
+  const fetchFn = fetch || globalThis.fetch;
   try {
-    await safeFetch('/app/_auth-check', {
+    const response = await fetchFn(`${API_BASE_URL}/_auth-check`, {
       credentials: 'include',
-      errorContext: 'Auth check',
-      fetch,
+      method: 'GET',
+      headers: getMockAuthHeader(),
     });
-    return true;
+    return response.status === 204;
   } catch {
     return false;
   }

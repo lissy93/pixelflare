@@ -5,7 +5,7 @@
  */
 
 import { safeFetch } from '$lib/utils/fetch';
-import { API_BASE_URL, DEFAULT_TIMEOUT } from './config';
+import { API_BASE_URL, DEFAULT_TIMEOUT, getMockAuthHeader } from './config';
 
 /**
  * Internal helper for API requests
@@ -21,6 +21,12 @@ export async function apiRequest<T>(
   headers.set('Accept', 'application/json');
   if (fetchOptions.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
+  }
+
+  // Add mock auth header for local development testing
+  const mockAuthHeaders = getMockAuthHeader();
+  for (const [key, value] of Object.entries(mockAuthHeaders)) {
+    headers.set(key, value);
   }
 
   const response = await safeFetch<T>(url, {
