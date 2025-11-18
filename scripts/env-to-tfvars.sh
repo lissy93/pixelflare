@@ -100,6 +100,15 @@ enable_queues        = $ENABLE_QUEUES
 enable_custom_domain = $ENABLE_CUSTOM_DOMAIN
 EOF
 
+  # Add Access team domain if set
+  if [[ -n "$ACCESS_TEAM_DOMAIN" ]]; then
+    cat << EOF
+
+# Access Configuration
+access_team_domain = "$ACCESS_TEAM_DOMAIN"
+EOF
+  fi
+
   # Add GitHub OAuth if configured
   if [[ -n "$GITHUB_CLIENT_ID" && -n "$GITHUB_CLIENT_SECRET" ]]; then
     cat << EOF

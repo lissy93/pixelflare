@@ -6,7 +6,7 @@
   import { listAlbums } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
+  // import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
   import FileUploadCard from '$lib/components/upload/FileUploadCard.svelte';
   import CustomDropzone from '$lib/components/upload/CustomDropzone.svelte';
   import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
@@ -409,13 +409,13 @@
 
 <!-- Image Editor Modal -->
 {#if editingFile}
-  <ImageEditorModal
+  <!-- <ImageEditorModal
     open={true}
     imageFile={editingFile.file}
     imageName={editingFile.name}
     onSave={handleImageSave}
     onClose={() => (editingFile = null)}
-  />
+  /> -->
 {/if}
 
 <!-- Import from URL Modal -->

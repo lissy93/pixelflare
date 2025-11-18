@@ -37,4 +37,4 @@ export { listTags, createTag, getTag, updateTag, deleteTag } from './operations/
 export { listApiKeys, createApiKey, revokeApiKey } from './operations/keys';
 
 // Re-export auth endpoints
-export { checkAuth } from './operations/auth';
+export { checkAuth, getUserInfo, type UserInfo } from './operations/auth';

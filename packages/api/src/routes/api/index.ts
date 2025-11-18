@@ -7,7 +7,7 @@
 
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
-import type { Env } from '@pixflare/shared/types';
+import type { Env, CloudflareAccessIdentity } from '@pixflare/shared/types';
 import { albumsRouter } from './albums';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
@@ -19,6 +19,7 @@ import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
 import { getImageById, markImageAsUploaded } from '@/services/images';
+import { getLogger } from '@/middleware/logging';
 
 export const apiRouter = new OpenAPIHono<{
   Bindings: Env;
@@ -37,7 +38,7 @@ apiRouter.doc('/openapi.json', {
   },
   servers: [
     {
-      url: 'https://api.pixflare.com/v1',
+      url: 'https://api.pixelflare.cc/v1',
       description: 'Production API',
     },
     {
@@ -126,6 +127,101 @@ apiRouter.get('/health', (c) => {
     time: new Date().toISOString(),
     owner_scope_valid: !!auth.owner,
   });
+});
+
+// User info endpoint - returns current authenticated user info (legacy)
+// Note: Use /me instead for full identity information
+apiRouter.get('/user', (c) => {
+  const auth = c.get('auth');
+  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
+
+  return c.json({
+    owner: auth.owner,
+    email: auth.email,
+    isApiKey: auth.isApiKey,
+    scopes: auth.scopes,
+    authMode: isDev ? 'no-auth' : c.env.MOCK_AUTH_ENABLED === 'true' ? 'mock' : 'cloudflare-access',
+  });
+});
+
+// /me endpoint - enriched user identity from Cloudflare Access
+apiRouter.get('/me', async (c) => {
+  const auth = c.get('auth');
+  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
+  const isMock = c.env.MOCK_AUTH_ENABLED === 'true';
+
+  // For no-auth or mock mode, return basic info
+  if (isDev || isMock) {
+    return c.json({
+      authenticated: true,
+      owner: auth.owner,
+      email: auth.email,
+      authMode: isDev ? 'no-auth' : 'mock',
+    });
+  }
+
+  // For Cloudflare Access, fetch full identity
+  try {
+    const identityUrl = `${c.env.APP_HOST}/cdn-cgi/access/get-identity`;
+    const identityResponse = await fetch(identityUrl, {
+      headers: {
+        Cookie: c.req.header('Cookie') || '',
+      },
+    });
+
+    if (!identityResponse.ok) {
+      // If identity fetch fails, fall back to JWT claims
+      return c.json({
+        authenticated: true,
+        owner: auth.owner,
+        email: auth.email,
+        authMode: 'cloudflare-access',
+      });
+    }
+
+    const identity = (await identityResponse.json()) as CloudflareAccessIdentity;
+
+    // Debug: Log full identity to see what CF Access provides
+    const logger = getLogger(c);
+    logger.debug('Cloudflare Access identity', { identity });
+
+    // Map IDP type to friendly provider name
+    const providerMap: Record<string, string> = {
+      github: 'GitHub',
+      google: 'Google',
+      'google-apps': 'Google Workspace',
+      azuread: 'Microsoft',
+      okta: 'Okta',
+      onelogin: 'OneLogin',
+      saml: 'SAML',
+      oidc: 'OIDC',
+    };
+
+    const provider = identity.idp?.type
+      ? providerMap[identity.idp.type.toLowerCase()] || identity.idp.type
+      : undefined;
+
+    return c.json({
+      authenticated: true,
+      owner: auth.owner,
+      email: identity.email,
+      name: identity.name,
+      provider,
+      geo: identity.geo?.country,
+      authMode: 'cloudflare-access',
+    });
+  } catch (error) {
+    const logger = getLogger(c);
+    logger.error('Failed to fetch Cloudflare Access identity', error);
+
+    // Fall back to basic auth info
+    return c.json({
+      authenticated: true,
+      owner: auth.owner,
+      email: auth.email,
+      authMode: 'cloudflare-access',
+    });
+  }
 });
 
 // Mount feature routers

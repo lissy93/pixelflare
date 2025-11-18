@@ -43,32 +43,34 @@ resource "cloudflare_zero_trust_access_application" "app" {
 }
 
 # Access Application for API
-resource "cloudflare_zero_trust_access_application" "api" {
-  account_id       = var.account_id
-  name             = "${var.project_name}-api-${var.environment}"
-  domain           = var.api_domain
-  type             = "self_hosted"
-  session_duration = var.session_duration
-
-  # Skip the Access interstitial page for API calls
-  skip_interstitial = true
-
-  # CORS configuration for API
-  cors_headers {
-    allowed_methods = [
-      "GET",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-      "HEAD"
-    ]
-    allowed_origins   = ["https://${var.app_domain}"]
-    allow_credentials = true
-    max_age           = 86400
-  }
-}
+# DISABLED: API authentication is handled at the Worker level, not via Cloudflare Access
+# This prevents cookie domain issues between app.pixelflare.cc and api.pixelflare.cc
+# resource "cloudflare_zero_trust_access_application" "api" {
+#   account_id       = var.account_id
+#   name             = "${var.project_name}-api-${var.environment}"
+#   domain           = var.api_domain
+#   type             = "self_hosted"
+#   session_duration = var.session_duration
+#
+#   # Skip the Access interstitial page for API calls
+#   skip_interstitial = true
+#
+#   # CORS configuration for API
+#   cors_headers {
+#     allowed_methods = [
+#       "GET",
+#       "POST",
+#       "PUT",
+#       "PATCH",
+#       "DELETE",
+#       "OPTIONS",
+#       "HEAD"
+#     ]
+#     allowed_origins   = ["https://${var.app_domain}"]
+#     allow_credentials = true
+#     max_age           = 86400
+#   }
+# }
 
 # Access Policy - Allow GitHub users for App
 resource "cloudflare_zero_trust_access_policy" "app_github" {
@@ -86,19 +88,48 @@ resource "cloudflare_zero_trust_access_policy" "app_github" {
 }
 
 # Access Policy - Allow GitHub users for API
-resource "cloudflare_zero_trust_access_policy" "api_github" {
-  count = var.github_oauth != null ? 1 : 0
+# DISABLED: No longer needed since API is not behind Access
+# resource "cloudflare_zero_trust_access_policy" "api_github" {
+#   count = var.github_oauth != null ? 1 : 0
+#
+#   account_id     = var.account_id
+#   application_id = cloudflare_zero_trust_access_application.api.id
+#   name           = "Allow GitHub Users"
+#   precedence     = 1
+#   decision       = "allow"
+#
+#   include {
+#     login_method = [cloudflare_zero_trust_access_identity_provider.github[0].id]
+#   }
+# }
 
+# Default Policy - Allow any authenticated user for App
+# This is always created to ensure access works
+resource "cloudflare_zero_trust_access_policy" "app_everyone" {
   account_id     = var.account_id
-  application_id = cloudflare_zero_trust_access_application.api.id
-  name           = "Allow GitHub Users"
-  precedence     = 1
+  application_id = cloudflare_zero_trust_access_application.app.id
+  name           = "Allow Everyone"
+  precedence     = 10  # Lower priority than specific rules
   decision       = "allow"
 
   include {
-    login_method = [cloudflare_zero_trust_access_identity_provider.github[0].id]
+    everyone = true
   }
 }
+
+# Default Policy - Allow any authenticated user for API
+# DISABLED: No longer needed since API is not behind Access
+# resource "cloudflare_zero_trust_access_policy" "api_everyone" {
+#   account_id     = var.account_id
+#   application_id = cloudflare_zero_trust_access_application.api.id
+#   name           = "Allow Everyone"
+#   precedence     = 10  # Lower priority than specific rules
+#   decision       = "allow"
+#
+#   include {
+#     everyone = true
+#   }
+# }
 
 # Access Policy - Allow specific emails for App
 resource "cloudflare_zero_trust_access_policy" "app_emails" {
@@ -116,19 +147,20 @@ resource "cloudflare_zero_trust_access_policy" "app_emails" {
 }
 
 # Access Policy - Allow specific emails for API
-resource "cloudflare_zero_trust_access_policy" "api_emails" {
-  count = length(var.allowed_emails) > 0 ? 1 : 0
-
-  account_id     = var.account_id
-  application_id = cloudflare_zero_trust_access_application.api.id
-  name           = "Allow Specific Emails"
-  precedence     = 2
-  decision       = "allow"
-
-  include {
-    email = var.allowed_emails
-  }
-}
+# DISABLED: No longer needed since API is not behind Access
+# resource "cloudflare_zero_trust_access_policy" "api_emails" {
+#   count = length(var.allowed_emails) > 0 ? 1 : 0
+#
+#   account_id     = var.account_id
+#   application_id = cloudflare_zero_trust_access_application.api.id
+#   name           = "Allow Specific Emails"
+#   precedence     = 2
+#   decision       = "allow"
+#
+#   include {
+#     email = var.allowed_emails
+#   }
+# }
 
 # Access Policy - Allow email domains for App
 resource "cloudflare_zero_trust_access_policy" "app_domains" {
@@ -146,16 +178,17 @@ resource "cloudflare_zero_trust_access_policy" "app_domains" {
 }
 
 # Access Policy - Allow email domains for API
-resource "cloudflare_zero_trust_access_policy" "api_domains" {
-  count = length(var.allowed_email_domains) > 0 ? 1 : 0
-
-  account_id     = var.account_id
-  application_id = cloudflare_zero_trust_access_application.api.id
-  name           = "Allow Email Domains"
-  precedence     = 3
-  decision       = "allow"
-
-  include {
-    email_domain = var.allowed_email_domains
-  }
-}
+# DISABLED: No longer needed since API is not behind Access
+# resource "cloudflare_zero_trust_access_policy" "api_domains" {
+#   count = length(var.allowed_email_domains) > 0 ? 1 : 0
+#
+#   account_id     = var.account_id
+#   application_id = cloudflare_zero_trust_access_application.api.id
+#   name           = "Allow Email Domains"
+#   precedence     = 3
+#   decision       = "allow"
+#
+#   include {
+#     email_domain = var.allowed_email_domains
+#   }
+# }

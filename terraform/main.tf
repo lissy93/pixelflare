@@ -73,7 +73,8 @@ module "access" {
   source = "./modules/access"
   count  = var.enable_access ? 1 : 0
 
-  account_id = var.cloudflare_account_id
+  account_id  = var.cloudflare_account_id
+  team_domain = var.access_team_domain
 
   app_domain = local.app_domain
   api_domain = local.api_domain
@@ -130,7 +131,7 @@ module "workers" {
   app_host        = local.app_domain
 
   # Auth configuration
-  cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : ""
+  cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
   cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
 
   # Security
@@ -143,4 +144,25 @@ module "workers" {
   # Custom domain
   enable_custom_domain = var.enable_custom_domain
   custom_domains       = var.enable_custom_domain ? [local.api_domain, local.cdn_domain] : []
+}
+
+# ============================================================================
+# Pages Module (Frontend)
+# ============================================================================
+
+module "pages" {
+  source = "./modules/pages"
+
+  account_id = var.cloudflare_account_id
+  zone_id    = data.cloudflare_zone.main.id
+
+  project_name  = "${local.name_prefix}-frontend"
+  app_domain    = local.app_domain
+  app_subdomain = var.subdomains.app
+  api_host      = local.api_domain
+
+  # Build configuration
+  build_command   = "pnpm install && pnpm build"
+  destination_dir = "packages/frontend/.svelte-kit/cloudflare"
+  root_dir        = "/"
 }

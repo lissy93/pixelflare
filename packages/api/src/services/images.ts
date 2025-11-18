@@ -892,12 +892,24 @@ export async function requestVariants(
 export async function hardDeleteImage(
   db: Database,
   r2Bucket: R2Bucket,
+  owner: string,
   imageId: string
 ): Promise<boolean> {
-  // Get the image data first
+  // Get the image data first and verify ownership
   const imageData = await getImageById(db, imageId);
 
   if (!imageData) {
+    return false;
+  }
+
+  // Security: Verify owner before deletion
+  if (imageData.owner !== owner) {
+    const logger = createLogger({ operation: 'hardDeleteImage' });
+    logger.error('Owner mismatch during hard delete', undefined, {
+      imageId,
+      requestedBy: owner,
+      actualOwner: imageData.owner,
+    });
     return false;
   }
 
@@ -967,7 +979,7 @@ export async function cleanupOldDeletedImages(
 
   for (const image of oldDeletedImages) {
     try {
-      const success = await hardDeleteImage(db, r2Bucket, image.id);
+      const success = await hardDeleteImage(db, r2Bucket, image.owner, image.id);
       if (success) {
         deletedCount++;
         logger.info('Permanently deleted image', { imageId: image.id, filename: image.filename });

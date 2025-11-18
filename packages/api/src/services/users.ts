@@ -17,7 +17,8 @@ export async function ensureUserExists(
   owner: string,
   email: string,
   displayName?: string,
-  db?: Database
+  db?: Database,
+  cfSub?: string
 ): Promise<void> {
   if (!db) {
     return;
@@ -28,20 +29,37 @@ export async function ensureUserExists(
   try {
     const now = new Date().toISOString();
 
-    // Try to insert the user, ignoring if already exists
-    await db
-      .insert(users)
-      .values({
-        owner,
-        email,
-        display_name: displayName || owner,
-        created_at: now,
-        updated_at: now,
-      })
-      .onConflictDoNothing()
-      .run();
+    // Try to insert the user with cf_sub if provided
+    // Use try-catch for backward compatibility (cf_sub column may not exist)
+    try {
+      await db
+        .insert(users)
+        .values({
+          owner,
+          cf_sub: cfSub || null,
+          email,
+          display_name: displayName || owner,
+          created_at: now,
+          updated_at: now,
+        })
+        .onConflictDoNothing()
+        .run();
+    } catch (insertError) {
+      // If cf_sub column doesn't exist, try without it
+      await db
+        .insert(users)
+        .values({
+          owner,
+          email,
+          display_name: displayName || owner,
+          created_at: now,
+          updated_at: now,
+        })
+        .onConflictDoNothing()
+        .run();
+    }
 
-    logger.debug('User ensured', { owner, email });
+    logger.debug('User ensured', { owner, email, cf_sub: cfSub });
   } catch (error) {
     // Log but don't fail - user might already exist
     logger.warn('Failed to ensure user exists', {

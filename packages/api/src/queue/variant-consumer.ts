@@ -45,7 +45,7 @@ async function processVariantGeneration(
 
   console.info(`Generating variant ${variant} for image ${image_id}`);
 
-  // Check if variant already exists
+  // Check if variant already exists and verify ownership
   const imageResult = await db.select().from(images).where(eq(images.id, image_id)).limit(1);
 
   if (imageResult.length === 0) {
@@ -54,6 +54,14 @@ async function processVariantGeneration(
   }
 
   const image = imageResult[0];
+
+  // Security: Verify that the owner in the message matches the image owner
+  if (image.owner !== owner) {
+    console.error(
+      `Owner mismatch for image ${image_id}: expected ${image.owner}, got ${owner} in message`
+    );
+    return;
+  }
   const variantsReady = parseJsonSafe<VariantPreset[]>(image.variants_ready, []);
 
   // Check if variant already generated

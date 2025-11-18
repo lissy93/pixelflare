@@ -61,13 +61,13 @@ export const ImageResourceSchema = z
     urls: z
       .object({
         default: z.string().url().openapi({
-          example: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/thumb',
+          example: 'https://cdn.pixelflare.cc/user/vacation/sunset.jpg/thumb',
           description: 'Default CDN URL (usually thumbnail variant)',
         }),
         variants: z.record(z.string(), z.string()).openapi({
           example: {
-            thumb: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/thumb',
-            large: 'https://cdn.pixflare.com/user/vacation/sunset.jpg/large',
+            thumb: 'https://cdn.pixelflare.cc/user/vacation/sunset.jpg/thumb',
+            large: 'https://cdn.pixelflare.cc/user/vacation/sunset.jpg/large',
           },
           description: 'URLs for available image variants',
         }),
@@ -82,7 +82,7 @@ export const ImageResourceSchema = z
     upload: z
       .object({
         upload_url: z.string().url().openapi({
-          example: 'https://api.pixflare.com/v1/upload/img_abc123?token=eyJ...',
+          example: 'https://api.pixelflare.cc/v1/upload/img_abc123?token=eyJ...',
           description: 'Temporary upload URL (only present on image creation)',
         }),
         expires_at: z.string().datetime().openapi({
@@ -205,7 +205,7 @@ export const AlbumResourceSchema = z
       description: 'Last update timestamp',
     }),
     cover_url: z.string().url().nullable().optional().openapi({
-      example: 'https://cdn.pixflare.com/user/vacation/cover.jpg/thumb',
+      example: 'https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb',
       description: 'URL of album cover image (if set)',
     }),
   })

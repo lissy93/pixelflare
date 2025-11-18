@@ -37,8 +37,9 @@ function createThemeStore() {
   // Initialize theme from localStorage or default to auto
   if (browser) {
     const stored = localStorage.getItem('theme') as Theme | null;
-    theme = stored || 'auto';
-    applyTheme(theme);
+    const initialTheme = stored || 'auto';
+    theme = initialTheme;
+    applyTheme(initialTheme);
 
     // Listen for system theme changes when in auto mode
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {

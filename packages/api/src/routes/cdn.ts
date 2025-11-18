@@ -33,6 +33,66 @@ import { getLogger } from '@/middleware/logging';
 export const cdnRouter = new Hono<{ Bindings: Env }>();
 
 /**
+ * Verify access to private images
+ * Returns true if the request is authenticated as the image owner
+ */
+async function verifyPrivateImageAccess(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  c: any,
+  imageOwner: string
+): Promise<boolean> {
+  // Import auth utilities
+  const { verifyAccessJwt, verifyApiKey } = await import('@/middleware/auth');
+
+  // Check for API key in Authorization header
+  const authHeader = c.req.header('Authorization');
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.substring(7);
+
+    // Try API key verification
+    const apiKeyResult = await verifyApiKey(token, c.env);
+    if (apiKeyResult && apiKeyResult.owner === imageOwner) {
+      return true;
+    }
+
+    // Try Access JWT verification (only if configured)
+    if (c.env.CF_ACCESS_CERTS_URL && c.env.CF_ACCESS_AUD) {
+      const claims = await verifyAccessJwt(token, c.env.CF_ACCESS_CERTS_URL, c.env.CF_ACCESS_AUD);
+      if (claims) {
+        const { extractOwnerFromClaims } = await import('@/middleware/auth');
+        const db = getDb(c.env.DB);
+        const owner = await extractOwnerFromClaims(claims, db);
+        return owner === imageOwner;
+      }
+    }
+  }
+
+  // Check for Access JWT in header or cookie
+  let accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+  if (!accessJwt) {
+    const cookieHeader = c.req.header('Cookie');
+    if (cookieHeader) {
+      const match = cookieHeader.match(/CF_Authorization=([^;]+)/);
+      if (match) {
+        accessJwt = match[1];
+      }
+    }
+  }
+
+  if (accessJwt && c.env.CF_ACCESS_CERTS_URL && c.env.CF_ACCESS_AUD) {
+    const claims = await verifyAccessJwt(accessJwt, c.env.CF_ACCESS_CERTS_URL, c.env.CF_ACCESS_AUD);
+    if (claims) {
+      const { extractOwnerFromClaims } = await import('@/middleware/auth');
+      const db = getDb(c.env.DB);
+      const owner = await extractOwnerFromClaims(claims, db);
+      return owner === imageOwner;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Auth check endpoint (for homepage to detect logged-in users)
  */
 cdnRouter.get('/app/_auth-check', (c) => {
@@ -138,10 +198,12 @@ async function serveImage(
 
   const image = result[0];
 
-  // Check if image is private (future enhancement)
+  // Check if image is private and verify access
   if (image.is_private) {
-    // TODO: Verify auth for private images
-    return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
+    const hasAccess = await verifyPrivateImageAccess(c, image.owner);
+    if (!hasAccess) {
+      return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
+    }
   }
 
   // Check if uploaded

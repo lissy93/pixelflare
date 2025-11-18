@@ -1,6 +1,5 @@
 // src/lib/utils/logger.ts
 import { browser, dev } from '$app/environment';
-import * as publicEnv from '$env/dynamic/public';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };
@@ -14,8 +13,13 @@ function coerceLevel(v: unknown): LogLevel | undefined {
 // Single source of truth for level selection
 function resolveEnvLogLevel(): LogLevel | undefined {
   // In browser, only use PUBLIC_LOG_LEVEL if it exists
-  const publicLogLevel = publicEnv.PUBLIC_LOG_LEVEL;
-  return coerceLevel(publicLogLevel);
+  // Use dynamic import to avoid build-time errors if the variable isn't defined
+  try {
+    const publicEnv = import.meta.env.PUBLIC_LOG_LEVEL;
+    return coerceLevel(publicEnv);
+  } catch {
+    return undefined;
+  }
 }
 
 let currentLevel: LogLevel | null = null;

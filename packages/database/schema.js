@@ -1,0 +1,137 @@
+/**
+ * PixelFlare CDN - Drizzle Schema
+ *
+ * D1 database schema definition using Drizzle ORM.
+ */
+import { sqliteTable, text, integer, primaryKey, uniqueIndex, index, } from 'drizzle-orm/sqlite-core';
+// ============================================================================
+// USERS
+// ============================================================================
+export const users = sqliteTable('users', {
+    owner: text('owner').primaryKey().notNull(),
+    display_name: text('display_name'),
+    email: text('email'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+});
+// ============================================================================
+// ALBUMS
+// ============================================================================
+export const albums = sqliteTable('albums', {
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    album_slug: text('album_slug').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.owner, table.album_slug] }),
+}));
+// ============================================================================
+// IMAGES
+// ============================================================================
+export const images = sqliteTable('images', {
+    id: text('id').primaryKey().notNull(),
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    filename: text('filename').notNull(),
+    album_slug: text('album_slug').notNull(),
+    content_type: text('content_type'),
+    size_bytes: integer('size_bytes'),
+    width: integer('width'),
+    height: integer('height'),
+    alt: text('alt'),
+    is_private: integer('is_private').notNull().default(0),
+    strip_metadata: integer('strip_metadata').notNull().default(0),
+    nsfw: integer('nsfw').notNull().default(0),
+    license: text('license').notNull().default('none'),
+    visibility: text('visibility').notNull().default('public'),
+    expiration_date: text('expiration_date'),
+    uploaded: integer('uploaded').notNull().default(0),
+    variants_ready: text('variants_ready').notNull().default('[]'),
+    deleted_at: text('deleted_at'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+    last_accessed_at: text('last_accessed_at'),
+}, (table) => ({
+    ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(table.owner, table.filename),
+}));
+// ============================================================================
+// TAGS
+// ============================================================================
+export const tags = sqliteTable('tags', {
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    tag_slug: text('tag_slug').notNull(),
+    description: text('description'),
+    color: text('color'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.owner, table.tag_slug] }),
+    ownerIdx: index('tags_owner_idx').on(table.owner),
+}));
+// ============================================================================
+// IMAGE_TAGS
+// ============================================================================
+export const imageTags = sqliteTable('image_tags', {
+    image_id: text('image_id')
+        .notNull()
+        .references(() => images.id),
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    tag_slug: text('tag_slug').notNull(),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.image_id, table.tag_slug] }),
+    ownerTagIdx: index('image_tags_owner_tag_slug_idx').on(table.owner, table.tag_slug),
+}));
+// ============================================================================
+// FAVOURITES
+// ============================================================================
+export const favourites = sqliteTable('favourites', {
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    image_id: text('image_id')
+        .notNull()
+        .references(() => images.id),
+    created_at: text('created_at').notNull(),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.owner, table.image_id] }),
+    ownerIdx: index('favourites_owner_idx').on(table.owner),
+    imageIdIdx: index('favourites_image_id_idx').on(table.image_id),
+    createdAtIdx: index('favourites_created_at_idx').on(table.created_at),
+}));
+// ============================================================================
+// API_KEYS
+// ============================================================================
+export const apiKeys = sqliteTable('api_keys', {
+    key_id: text('key_id').primaryKey().notNull(),
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    key_hash: text('key_hash').notNull(),
+    scopes: text('scopes').notNull(),
+    created_at: text('created_at').notNull(),
+    revoked_at: text('revoked_at'),
+    last_used_at: text('last_used_at'),
+});
+// ============================================================================
+// IMAGE_ALIASES (optional - for backward compat when renaming/moving)
+// ============================================================================
+export const imageAliases = sqliteTable('image_aliases', {
+    alias_owner: text('alias_owner').notNull(),
+    alias_album_slug: text('alias_album_slug').notNull(),
+    alias_filename: text('alias_filename').notNull(),
+    image_id: text('image_id')
+        .notNull()
+        .references(() => images.id),
+    created_at: text('created_at').notNull(),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.alias_owner, table.alias_album_slug, table.alias_filename] }),
+}));

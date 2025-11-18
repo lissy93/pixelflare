@@ -2,6 +2,9 @@ import { listImages, listTags, listAlbums, listFavourites } from '$lib/api/clien
 import { handleError } from '$lib/utils/errors';
 import type { PageLoad } from './$types';
 
+// Disable SSR since auth cookies don't cross subdomains (app.pixelflare.cc -> api.pixelflare.cc)
+export const ssr = false;
+
 export const load: PageLoad = async ({ fetch }) => {
   try {
     const [imagesRes, tagsRes, albumsRes, favouritesRes] = await Promise.all([

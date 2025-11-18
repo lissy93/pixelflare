@@ -18,9 +18,27 @@ resource "cloudflare_record" "app" {
   count = var.app_target != "" ? 1 : 0
 }
 
+# API subdomain points to the Worker
+resource "cloudflare_record" "api" {
+  zone_id = var.zone_id
+  name    = var.subdomains.api
+  type    = "AAAA"
+  content = "100::"  # Dummy IPv6 for proxied Workers
+  proxied = true
+  ttl     = 1 # Auto when proxied
+  comment = "API Worker - managed by Terraform"
+}
+
 # CDN subdomain points to the Worker
-# This is handled by cloudflare_workers_custom_domain in the workers module
-# But we can add a fallback or additional configuration here if needed
+resource "cloudflare_record" "cdn" {
+  zone_id = var.zone_id
+  name    = var.subdomains.cdn
+  type    = "AAAA"
+  content = "100::"  # Dummy IPv6 for proxied Workers
+  proxied = true
+  ttl     = 1 # Auto when proxied
+  comment = "CDN Worker - managed by Terraform"
+}
 
 # Additional DNS records (if any)
 resource "cloudflare_record" "additional" {

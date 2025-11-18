@@ -47,7 +47,7 @@ output "access_enabled" {
 
 output "cf_access_aud" {
   description = "Cloudflare Access audience tag (for wrangler.toml)"
-  value       = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : "dev"
+  value       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
 }
 
 output "cf_access_certs_url" {
@@ -86,7 +86,7 @@ output "wrangler_config" {
     d1_database_name   = module.storage.d1_database_name
     kv_namespace_id    = module.storage.kv_namespace_id
     queue_name         = module.storage.queue_name
-    cf_access_aud      = var.enable_access && length(module.access) > 0 ? module.access[0].api_aud_tag : "dev"
+    cf_access_aud      = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
     cdn_public_host    = local.cdn_domain
     api_host           = local.api_domain
@@ -99,4 +99,25 @@ output "api_hash_secret" {
   description = "API hash secret (for secure storage)"
   value       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
   sensitive   = true
+}
+
+# Pages (Frontend)
+output "pages_project_name" {
+  description = "Cloudflare Pages project name"
+  value       = module.pages.project_name
+}
+
+output "pages_subdomain" {
+  description = "Cloudflare Pages default subdomain"
+  value       = module.pages.subdomain
+}
+
+output "pages_custom_domain" {
+  description = "Custom domain for the Pages project"
+  value       = module.pages.custom_domain
+}
+
+output "pages_deploy_command" {
+  description = "Command to deploy the frontend"
+  value       = module.pages.deploy_command
 }

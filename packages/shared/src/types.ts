@@ -120,6 +120,17 @@ export interface HealthResponse {
   owner_scope_valid?: boolean;
 }
 
+// /me endpoint - user identity and authentication status
+export interface MeResponse {
+  authenticated: boolean;
+  owner: string;
+  email?: string;
+  name?: string;
+  provider?: string; // e.g., 'GitHub', 'Google', 'Microsoft', 'Azure AD'
+  geo?: string; // ISO country code
+  authMode: 'cloudflare-access' | 'no-auth' | 'mock';
+}
+
 // Paginated list responses
 export interface PaginatedResponse<T> {
   data: T[];
@@ -214,8 +225,34 @@ export interface ListImagesParams {
 }
 
 // ============================================================================
-// Cloudflare Access JWT Claims
+// Cloudflare Access JWT Claims & Identity
 // ============================================================================
+
+export interface CloudflareAccessIdentity {
+  id: string;
+  name: string;
+  email: string;
+  groups?: Array<{ id: string; name: string; email: string }>;
+  idp?: {
+    id: string;
+    type: string; // e.g., 'github', 'google', 'onetimepin', 'azureAD'
+  };
+  geo?: {
+    country: string;
+  };
+  user_uuid?: string;
+  account_id?: string;
+  ip?: string;
+  auth_status?: string;
+  common_name?: string;
+  service_token_id?: string;
+  service_token_status?: boolean;
+  is_warp?: boolean;
+  is_gateway?: boolean;
+  version?: number;
+  device_sessions?: Record<string, unknown>;
+  iat?: number;
+}
 
 export interface AccessJwtClaims {
   aud: string[];
@@ -229,6 +266,11 @@ export interface AccessJwtClaims {
     username?: string;
     name?: string;
   };
+  // Cloudflare Access identity provider fields
+  idp?: string; // Identity provider ID (internal CF identifier, not user-friendly)
+  identity_nonce?: string; // Nonce for the identity verification
+  type?: string; // Token type (e.g., 'app')
+  // The actual provider name comes from the 'iss' (issuer) or email domain
 }
 
 // ============================================================================

@@ -14,7 +14,7 @@ variable "cloudflare_account_id" {
 }
 
 variable "domain" {
-  description = "Base domain for the application (e.g., pixflare.com)"
+  description = "Base domain for the application (e.g., pixelflare.cc)"
   type        = string
 }
 
@@ -47,6 +47,12 @@ variable "enable_access" {
   description = "Enable Cloudflare Access authentication"
   type        = bool
   default     = true
+}
+
+variable "access_team_domain" {
+  description = "Cloudflare Access team domain (e.g., 'as93' for as93.cloudflareaccess.com)"
+  type        = string
+  default     = ""
 }
 
 variable "github_oauth" {

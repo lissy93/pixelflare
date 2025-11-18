@@ -12,25 +12,6 @@ Infrastructure as Code for deploying PixelFlare CDN to Cloudflare.
 
 
 
-### Troubleshooting
-
-#### `Error: Module not installed`
-Run `terraform init` to download required modules.
-
-#### `Error: error creating workers queue: error from makeRequest`
-Queues needs a Pro plan, $5/month. Either disable ques with `enable_queues=false`, or upgrade your Cloudflare account
-
-#### `Resource already exists`
-- Resource was created outside Terraform
-- Import it: `terraform import module.storage.cloudflare_r2_bucket.images <bucket-id>`
-
-#### `Invalid API token`
-- Check token permissions
-- Ensure token hasn't expired
-
-#### `Zone not found`
-- Verify domain is added to Cloudflare account
-- Check account_id is correct
 
 
 

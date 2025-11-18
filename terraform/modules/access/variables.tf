@@ -3,6 +3,11 @@ variable "account_id" {
   type        = string
 }
 
+variable "team_domain" {
+  description = "Cloudflare Access team domain (e.g., 'as93' for as93.cloudflareaccess.com)"
+  type        = string
+}
+
 variable "app_domain" {
   description = "Domain for the frontend application"
   type        = string

@@ -11,3 +11,4 @@ export * from './storage.js';
 export * from './api.js';
 export * from './security.js';
 export * from './licenses.js';
+export * from './auth.js';

@@ -7,9 +7,10 @@
 import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { apiKeys } from '../../../database/schema';
+import { DEFAULT_NO_AUTH_OWNER } from '@pixflare/config';
+import { apiKeys, users } from '../../../database/schema';
 import { hashApiKey } from '@/lib/crypto';
-import { getDb } from '@/lib/db';
+import { getDb, type Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { ensureUserExists } from '@/services/users';
 import { unauthorized } from '@/utils/responses';
@@ -73,7 +74,7 @@ function base64UrlDecode(str: string): string {
 /**
  * Verify Cloudflare Access JWT
  */
-async function verifyAccessJwt(
+export async function verifyAccessJwt(
   jwt: string,
   certsUrl: string,
   audience: string
@@ -135,6 +136,9 @@ async function verifyAccessJwt(
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as AccessJwtClaims;
     const now = Date.now() / 1000;
 
+    // Debug: Log all JWT claims to understand structure
+    logger.debug('Cloudflare Access JWT claims', { claims: payload });
+
     // Verify audience
     if (!payload.aud.includes(audience)) {
       logger.warn('JWT audience mismatch', { expected: audience, actual: payload.aud });
@@ -170,7 +174,7 @@ async function verifyAccessJwt(
 /**
  * Verify API key
  */
-async function verifyApiKey(
+export async function verifyApiKey(
   key: string,
   env: Env
 ): Promise<{ owner: string; scopes: string[] } | null> {
@@ -213,25 +217,92 @@ async function verifyApiKey(
 
 /**
  * Extract owner slug from Access JWT claims
+ *
+ * IMPORTANT: The owner ID must be globally unique across all users.
+ * Strategy:
+ * 1. First check if user already exists (by cf_sub) - return existing owner
+ * 2. Check if user exists by email (for existing users before migration) - return their owner and backfill cf_sub
+ * 3. For new users, try clean username first (e.g., "alice")
+ * 4. If username is taken by DIFFERENT user, append short hash (e.g., "alice-a3f2c1d4")
+ *
+ * This ensures first user gets clean name, subsequent users get disambiguated.
  */
-function extractOwnerFromClaims(claims: AccessJwtClaims): string {
-  // Try to get username from custom claims
-  const username = claims.custom?.username || claims.email.split('@')[0];
+export async function extractOwnerFromClaims(
+  claims: AccessJwtClaims,
+  db: Database
+): Promise<string> {
+  // The `sub` claim is a UUID that uniquely identifies the user
+  // Example: "86b7266b-6e04-5251-bd23-057629a13eb2"
 
-  // Normalize to slug format
-  const slug = username
+  try {
+    // Check if user already exists with this cf_sub
+    // Wrap in try-catch for backward compatibility (cf_sub column may not exist yet)
+    const existingUser = await db.select().from(users).where(eq(users.cf_sub, claims.sub)).limit(1);
+    if (existingUser.length > 0) {
+      return existingUser[0].owner;
+    }
+  } catch (error) {
+    // Column might not exist yet - fall through to username-based logic
+  }
+
+  // Check if user already exists by email (for existing users before cf_sub migration)
+  try {
+    const existingUserByEmail = await db.select().from(users).where(eq(users.email, claims.email)).limit(1);
+    if (existingUserByEmail.length > 0) {
+      // Found existing user - backfill their cf_sub for future lookups
+      try {
+        await db
+          .update(users)
+          .set({ cf_sub: claims.sub })
+          .where(eq(users.owner, existingUserByEmail[0].owner))
+          .run();
+      } catch (updateError) {
+        // Column might not exist yet - ignore
+      }
+      return existingUserByEmail[0].owner;
+    }
+  } catch (error) {
+    // Database query failed - fall through to username-based logic
+  }
+
+  // New user - extract clean username
+  const username = claims.custom?.username || claims.email.split('@')[0];
+  const usernameSlug = username
     .toLowerCase()
     .replace(/[^a-z0-9-_]/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24); // Max 24 chars for clean username
 
-  // Ensure we have a valid slug (not empty)
-  if (!slug) {
-    // Fallback to sub (user ID) if username normalization results in empty string
-    return claims.sub.slice(0, 32).replace(/[^a-z0-9-_]/gi, '-').toLowerCase() || 'user';
+  if (!usernameSlug) {
+    // Fallback to hash if username is invalid
+    const encoder = new TextEncoder();
+    const data = encoder.encode(claims.sub);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
   }
 
-  return slug;
+  try {
+    // Try clean username first
+    const cleanOwnerExists = await db.select().from(users).where(eq(users.owner, usernameSlug)).limit(1);
+    if (cleanOwnerExists.length === 0) {
+      return usernameSlug; // Clean name available!
+    }
+  } catch (error) {
+    // Database query failed - just use clean username
+    return usernameSlug;
+  }
+
+  // Username taken by DIFFERENT user - create deterministic hash from sub
+  const encoder = new TextEncoder();
+  const data = encoder.encode(claims.sub);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const shortHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
+
+  // Return username-hash format (e.g., "alice-a3f2c1d4")
+  return `${usernameSlug.slice(0, 16)}-${shortHash}`;
 }
 
 /**
@@ -316,7 +387,7 @@ function createNoAuthContext(c: {
   }
 
   // Default user for no-auth mode (configurable via DEFAULT_OWNER env var)
-  const defaultOwner = c.env.DEFAULT_OWNER || 'default-user';
+  const defaultOwner = c.env.DEFAULT_OWNER || DEFAULT_NO_AUTH_OWNER;
   return {
     owner: defaultOwner,
     email: `${defaultOwner}@local`,
@@ -359,8 +430,19 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
     const authHeader = c.req.header('Authorization');
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      // Check for Access JWT in alternative header
-      const accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+      // Check for Access JWT in header or cookie
+      let accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+
+      // If not in header, check cookie (for CORS requests from frontend)
+      if (!accessJwt) {
+        const cookieHeader = c.req.header('Cookie');
+        if (cookieHeader) {
+          const match = cookieHeader.match(/CF_Authorization=([^;]+)/);
+          if (match) {
+            accessJwt = match[1];
+          }
+        }
+      }
 
       if (accessJwt && c.env.CF_ACCESS_CERTS_URL && c.env.CF_ACCESS_AUD) {
         // Verify Access JWT
@@ -374,12 +456,13 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
           return unauthorized(c, 'Invalid Access JWT');
         }
 
-        const owner = extractOwnerFromClaims(claims);
+        // Get database connection
+        const db = getDb(c.env.DB);
+        const owner = await extractOwnerFromClaims(claims, db);
         const displayName = claims.custom?.name || claims.email.split('@')[0];
 
-        // Ensure user exists in database (fire and forget)
-        const db = getDb(c.env.DB);
-        ensureUserExists(owner, claims.email, displayName, db).catch(() => {});
+        // Ensure user exists in database (fire and forget) - now with cf_sub
+        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch(() => {});
 
         c.set('auth', {
           owner,
@@ -413,12 +496,13 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
       const claims = await verifyAccessJwt(token, c.env.CF_ACCESS_CERTS_URL, c.env.CF_ACCESS_AUD);
 
       if (claims) {
-        const owner = extractOwnerFromClaims(claims);
+        // Get database connection
+        const db = getDb(c.env.DB);
+        const owner = await extractOwnerFromClaims(claims, db);
         const displayName = claims.custom?.name || claims.email.split('@')[0];
 
-        // Ensure user exists in database (fire and forget)
-        const db = getDb(c.env.DB);
-        ensureUserExists(owner, claims.email, displayName, db).catch(() => {});
+        // Ensure user exists in database (fire and forget) - now with cf_sub
+        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch(() => {});
 
         c.set('auth', {
           owner,

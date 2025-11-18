@@ -20,6 +20,7 @@ import {
 
 export const users = sqliteTable('users', {
   owner: text('owner').primaryKey().notNull(),
+  cf_sub: text('cf_sub').unique(), // Cloudflare Access subject (UUID) - unique identifier
   display_name: text('display_name'),
   email: text('email'),
   created_at: text('created_at').notNull(),

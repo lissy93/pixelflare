@@ -94,13 +94,25 @@ app.get('/_auth-check', (c) => {
     }
   }
 
-  // Check for Access JWT
-  const accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+  // Check for Access JWT in header or cookie
+  let accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
+
+  // If not in header, check cookie (for CORS requests from frontend)
+  if (!accessJwt) {
+    const cookieHeader = c.req.header('Cookie');
+    if (cookieHeader) {
+      const match = cookieHeader.match(/CF_Authorization=([^;]+)/);
+      if (match) {
+        accessJwt = match[1];
+      }
+    }
+  }
+
   if (!accessJwt) {
     return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
   }
 
-  // Basic validation - just check if the header exists and is not empty
+  // Basic validation - just check if the JWT exists and is not empty
   // Full JWT verification happens in the actual API routes
   if (accessJwt.length > 0) {
     return c.body(null, 204);

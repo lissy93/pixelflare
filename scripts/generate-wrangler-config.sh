@@ -101,6 +101,7 @@ compatibility_date = "$COMPATIBILITY_DATE"
 binding = "DB"
 database_name = "$D1_DATABASE_NAME"
 database_id = "$D1_DATABASE_ID"
+migrations_dir = "packages/database/migrations"
 
 # R2 Bucket
 [[r2_buckets]]
