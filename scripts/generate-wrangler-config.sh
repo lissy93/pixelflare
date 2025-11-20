@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Generate wrangler.toml from Terraform outputs
 #
-# Usage: ./scripts/generate-wrangler-config.sh [output_file] [main_entrypoint] [compatibility_date]
-# Default: wrangler.production.toml in project root
+# Usage:
+#   ./scripts/generate-wrangler-config.sh [environment]
+#
+# Examples:
+#   ./scripts/generate-wrangler-config.sh prod     # Generates wrangler.production.toml
+#   ./scripts/generate-wrangler-config.sh dev      # Generates wrangler.dev.toml
+#
+# Default: production
 
 set -euo pipefail
 
@@ -11,9 +17,23 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 TERRAFORM_DIR="$ROOT_DIR/terraform"
 
-OUTPUT_FILE="${1:-$ROOT_DIR/wrangler.production.toml}"
-MAIN_ENTRYPOINT="${2:-packages/api/src/index.ts}"
-COMPATIBILITY_DATE="${3:-2024-11-01}"
+# Parse environment argument
+ENV_ARG="${1:-prod}"
+case "$ENV_ARG" in
+  prod|production)
+    OUTPUT_FILE="$ROOT_DIR/wrangler.production.toml"
+    ;;
+  dev|development)
+    OUTPUT_FILE="$ROOT_DIR/wrangler.dev.toml"
+    ;;
+  *)
+    echo "Error: Invalid environment '$ENV_ARG'. Use 'prod' or 'dev'." >&2
+    exit 1
+    ;;
+esac
+
+MAIN_ENTRYPOINT="packages/api/src/index.ts"
+COMPATIBILITY_DATE="2024-11-01"
 
 # Validate required tools
 if ! command -v jq &> /dev/null; then

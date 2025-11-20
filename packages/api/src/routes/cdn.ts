@@ -106,6 +106,21 @@ cdnRouter.get('/app/_auth-check', (c) => {
 });
 
 /**
+ * Handle OPTIONS requests for CDN (CORS preflight)
+ */
+cdnRouter.options('/*', (c) => {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+    },
+  });
+});
+
+/**
  * Handle CDN requests
  */
 cdnRouter.get('/*', async (c) => {

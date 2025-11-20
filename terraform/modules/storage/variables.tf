@@ -20,9 +20,25 @@ variable "r2_bucket_name" {
 }
 
 variable "r2_location" {
-  description = "R2 bucket location hint"
+  description = "R2 bucket location hint (WNAM, ENAM, WEUR, EEUR, APAC)"
   type        = string
   default     = "WNAM" # Western North America
+
+  validation {
+    condition     = contains(["WNAM", "ENAM", "WEUR", "EEUR", "APAC"], var.r2_location)
+    error_message = "R2 location must be one of: WNAM, ENAM, WEUR, EEUR, APAC"
+  }
+}
+
+variable "r2_storage_class" {
+  description = "Default R2 storage class (Standard or InfrequentAccess)"
+  type        = string
+  default     = "Standard"
+
+  validation {
+    condition     = contains(["Standard", "InfrequentAccess"], var.r2_storage_class)
+    error_message = "Storage class must be either Standard or InfrequentAccess"
+  }
 }
 
 variable "d1_database_name" {

@@ -24,8 +24,10 @@ export async function generateSignedUploadUrl(
   // Generate a secure upload token with HMAC signature
   const uploadToken = await generateUploadToken(imageId, expiresAt, uploadSecret);
 
-  // Ensure apiHost has a protocol
-  const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `http://${apiHost}`;
+  // Ensure apiHost has a protocol (HTTPS by default, HTTP for localhost/dev)
+  const isLocal = apiHost.includes('localhost') || apiHost.includes('127.0.0.1') || apiHost.includes('0.0.0.0');
+  const protocol = isLocal ? 'http' : 'https';
+  const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `${protocol}://${apiHost}`;
 
   // Return URL pointing to our upload endpoint
   const url = `${hostWithProtocol}/v1/upload/${imageId}?token=${uploadToken}`;

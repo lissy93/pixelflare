@@ -88,7 +88,7 @@ export function secureCORS(allowedOrigin: string) {
     if (origin && origin.includes(allowedOrigin)) {
       c.res.headers.set('Access-Control-Allow-Origin', origin);
       c.res.headers.set('Access-Control-Allow-Credentials', 'true');
-      c.res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      c.res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       c.res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       c.res.headers.set('Access-Control-Max-Age', '86400'); // 24 hours
     }

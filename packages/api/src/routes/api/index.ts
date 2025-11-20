@@ -65,54 +65,125 @@ apiRouter.get(
  * This endpoint uses token auth instead of the standard auth middleware
  */
 apiRouter.put('/upload/:id', async (c) => {
+  const logger = getLogger(c);
   const imageId = c.req.param('id');
 
-  const token = c.req.query('token');
+  try {
+    const token = c.req.query('token');
 
-  if (!token) {
-    throw new UnauthorizedError('Missing upload token');
+    if (!token) {
+      throw new UnauthorizedError('Missing upload token');
+    }
+
+    // Verify the upload token with HMAC signature
+    const { verifyUploadToken } = await import('@/lib/storage');
+    const isValid = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
+    if (!isValid) {
+      throw new UnauthorizedError('Invalid or expired upload token');
+    }
+
+    // Get the image record to determine the R2 key
+    const db = getDb(c.env.DB);
+    const imageRecord = await getImageById(db, imageId);
+
+    if (!imageRecord) {
+      throw new NotFoundError('Image not found quite yet');
+    }
+
+    // Get the file from the request body
+    const fileData = await c.req.arrayBuffer();
+
+    if (!fileData || fileData.byteLength === 0) {
+      throw new ValidationError('No file data provided', {
+        imageId,
+        receivedBytes: fileData?.byteLength || 0,
+      });
+    }
+
+    // Validate file size
+    const contentLength = c.req.header('content-length');
+    if (contentLength) {
+      const size = parseInt(contentLength, 10);
+      if (size > 100 * 1024 * 1024) {
+        // 100MB limit
+        throw new ValidationError('File too large', {
+          maxSize: '100MB',
+          receivedSize: `${Math.round(size / 1024 / 1024)}MB`,
+        });
+      }
+    }
+
+    // Build the R2 key
+    const { buildR2Key } = await import('@pixflare/shared/urls');
+    const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
+
+    logger.debug('Uploading to R2', {
+      imageId,
+      r2Key,
+      size: fileData.byteLength,
+      contentType: imageRecord.content_type,
+    });
+
+    // Check if R2_BUCKET is available
+    if (!c.env.R2_BUCKET) {
+      logger.error('R2_BUCKET binding not available', undefined, { imageId });
+      throw new ValidationError('Storage not configured', {
+        reason: 'R2_BUCKET binding missing',
+        hint: 'Check wrangler configuration and Terraform bindings',
+      });
+    }
+
+    // Upload to R2
+    const { putObject } = await import('@/lib/storage');
+    try {
+      await putObject(c.env.R2_BUCKET, r2Key, fileData, {
+        contentType: imageRecord.content_type || 'application/octet-stream',
+        customMetadata: {
+          imageId: imageRecord.id,
+          owner: imageRecord.owner,
+        },
+      });
+
+      logger.info('Successfully uploaded to R2', { imageId, r2Key, size: fileData.byteLength });
+    } catch (r2Error) {
+      logger.error('R2 upload failed', r2Error, {
+        imageId,
+        r2Key,
+        size: fileData.byteLength,
+      });
+
+      throw new ValidationError('Failed to upload to storage', {
+        reason: r2Error instanceof Error ? r2Error.message : 'Unknown R2 error',
+        hint: 'Check R2 bucket permissions and configuration',
+        imageId,
+      });
+    }
+
+    // Mark image as uploaded in database
+    try {
+      await markImageAsUploaded(db, imageId);
+    } catch (dbError) {
+      logger.error('Failed to mark image as uploaded in database', dbError, { imageId });
+      throw new ValidationError('Upload succeeded but database update failed', {
+        reason: dbError instanceof Error ? dbError.message : 'Unknown database error',
+        imageId,
+      });
+    }
+
+    return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
+  } catch (error) {
+    // Re-throw ApiErrors as-is
+    if (error instanceof UnauthorizedError || error instanceof NotFoundError || error instanceof ValidationError) {
+      throw error;
+    }
+
+    // Log and wrap unexpected errors
+    logger.error('Unexpected upload error', error, { imageId });
+    throw new ValidationError('Upload failed', {
+      reason: error instanceof Error ? error.message : 'Unknown error',
+      imageId,
+    });
   }
-
-  // Verify the upload token with HMAC signature
-  const { verifyUploadToken } = await import('@/lib/storage');
-  const isValid = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
-  if (!isValid) {
-    throw new UnauthorizedError('Invalid or expired upload token');
-  }
-
-  // Get the image record to determine the R2 key
-  const db = getDb(c.env.DB);
-  const imageRecord = await getImageById(db, imageId);
-
-  if (!imageRecord) {
-    throw new NotFoundError('Image not found quite yet');
-  }
-
-  // Get the file from the request body
-  const fileData = await c.req.arrayBuffer();
-
-  if (!fileData || fileData.byteLength === 0) {
-    throw new ValidationError('No file data provided');
-  }
-
-  // Build the R2 key
-  const { buildR2Key } = await import('@pixflare/shared/urls');
-  const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
-
-  // Upload to R2
-  const { putObject } = await import('@/lib/storage');
-  await putObject(c.env.R2_BUCKET, r2Key, fileData, {
-    contentType: imageRecord.content_type || 'application/octet-stream',
-    customMetadata: {
-      imageId: imageRecord.id,
-      owner: imageRecord.owner,
-    },
-  });
-
-  // Mark image as uploaded in database
-  await markImageAsUploaded(db, imageId);
-
-  return c.json({ success: true, message: 'File uploaded successfully' }, 200);
 });
 
 // Apply auth middleware to all API routes (except upload which has its own token auth)

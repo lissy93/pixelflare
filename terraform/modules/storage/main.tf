@@ -2,12 +2,64 @@
 # Storage Module - R2, D1, KV, and Queues
 # ============================================================================
 
-# R2 Bucket for image storage
+# ============================================================================
+# R2 Bucket for Image Storage
+# ============================================================================
+#
+# IMPORTANT: This bucket is accessed EXCLUSIVELY through Workers via bindings.
+# Direct public access is NOT enabled and NOT required.
+#
+# Access model:
+#   - Workers access via R2_BUCKET binding (automatic, no credentials needed)
+#   - Public CDN access via Worker CDN routes (/{owner}/{album}/{filename})
+#   - Private images protected by Worker authentication checks
+#   - Upload access via Worker API with signed tokens
+#
+# No additional bucket configuration required in Cloudflare dashboard.
+# ============================================================================
+
 resource "cloudflare_r2_bucket" "images" {
   account_id = var.account_id
   name       = "${var.name_prefix}-${var.r2_bucket_name}"
   location   = var.r2_location
+
+  # Note: storage_class is not yet exposed in Terraform provider
+  # Default storage class is "Standard" which is suitable for CDN use
+  # To change: Use Cloudflare dashboard or Wrangler CLI after creation
 }
+
+# ============================================================================
+# R2 Bucket Configuration Notes
+# ============================================================================
+#
+# The following R2 features are available in the dashboard but NOT required:
+#
+# 1. Public Access: DISABLED (default, recommended)
+#    - Keep this OFF - Workers handle all access control
+#    - Enabling would bypass authentication for private images
+#
+# 2. CORS Policy: NOT REQUIRED
+#    - Workers set CORS headers dynamically (Access-Control-Allow-Origin: *)
+#    - Bucket-level CORS only needed for direct S3 API access (not used)
+#
+# 3. Custom Domains: OPTIONAL
+#    - Can map custom domain directly to bucket (e.g., images.example.com)
+#    - Not needed if using Worker CDN routes (cdn.example.com)
+#
+# 4. Storage Class: "Standard" (default)
+#    - Standard: Best for frequently accessed CDN images
+#    - InfrequentAccess: For archival/backup images (lower cost, higher latency)
+#
+# 5. Object Lifecycle Rules: OPTIONAL
+#    - Can auto-delete/transition objects after N days
+#    - Useful for temporary uploads or old deleted images
+#    - Soft-deleted images handled by Worker scheduled cleanup
+#
+# 6. Event Notifications: NOT CONFIGURED
+#    - Can trigger Workers on object create/delete
+#    - Not needed for current architecture
+#
+# ============================================================================
 
 # D1 Database for metadata
 resource "cloudflare_d1_database" "main" {

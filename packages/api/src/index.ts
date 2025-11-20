@@ -47,6 +47,9 @@ app.use(
       return null;
     },
     credentials: true,
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 86400,
   })
 );
 
@@ -61,6 +64,9 @@ app.use(
       return null;
     },
     credentials: true,
+    allowMethods: ['GET', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 86400,
   })
 );
 
