@@ -5,7 +5,20 @@
  */
 
 import type { Context, Next } from 'hono';
-import { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from '@pixflare/config';
+import {
+  SECURITY_HEADERS_API,
+  SECURITY_HEADERS_CDN,
+  CSP_API,
+  CSP_CDN,
+  CSP_API_DOCS,
+  STRICT_TRANSPORT_SECURITY,
+  NO_CACHE_HEADERS,
+  CACHE_CONTROL_IMMUTABLE,
+  CACHE_CONTROL_NOT_FOUND,
+  CORS_API_METHODS,
+  CORS_ALLOWED_HEADERS,
+  CORS_MAX_AGE,
+} from '@pixflare/config';
 
 /**
  * Security headers middleware for API routes
@@ -14,34 +27,28 @@ import { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from '@pixflare/confi
 export async function securityHeadersAPI(c: Context, next: Next) {
   await next();
 
-  // Add standard security headers
-  Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
+  // Add standard security headers for API
+  Object.entries(SECURITY_HEADERS_API).forEach(([key, value]) => {
     c.res.headers.set(key, value);
   });
 
   // Special CSP for /docs route to allow Scalar API Reference to load
   const path = c.req.path;
   if (path === '/v1/docs') {
-    // Permissive CSP for documentation UI (allows Scalar to work with WebAssembly and Google Fonts)
-    c.res.headers.set(
-      'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net;"
-    );
+    c.res.headers.set('Content-Security-Policy', CSP_API_DOCS);
   } else {
-    // Strict CSP for API routes
     c.res.headers.set('Content-Security-Policy', CSP_API);
   }
 
   // CRITICAL: Prevent caching of API responses
-  // API responses should always be fresh to avoid stale data
-  c.res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  c.res.headers.set('Pragma', 'no-cache');
-  c.res.headers.set('Expires', '0');
+  Object.entries(NO_CACHE_HEADERS).forEach(([key, value]) => {
+    c.res.headers.set(key, value);
+  });
 
   // Add HSTS (only in production with HTTPS)
   const url = new URL(c.req.url);
   if (url.protocol === 'https:') {
-    c.res.headers.set('Strict-Transport-Security', HSTS_HEADER);
+    c.res.headers.set('Strict-Transport-Security', STRICT_TRANSPORT_SECURITY);
   }
 }
 
@@ -52,8 +59,8 @@ export async function securityHeadersAPI(c: Context, next: Next) {
 export async function securityHeadersCDN(c: Context, next: Next) {
   await next();
 
-  // Add standard security headers
-  Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
+  // Add standard security headers for CDN (allows embedding)
+  Object.entries(SECURITY_HEADERS_CDN).forEach(([key, value]) => {
     c.res.headers.set(key, value);
   });
 
@@ -63,16 +70,14 @@ export async function securityHeadersCDN(c: Context, next: Next) {
   // Add HSTS (only in production with HTTPS)
   const url = new URL(c.req.url);
   if (url.protocol === 'https:') {
-    c.res.headers.set('Strict-Transport-Security', HSTS_HEADER);
+    c.res.headers.set('Strict-Transport-Security', STRICT_TRANSPORT_SECURITY);
   }
 
   // Add cache control headers for CDN responses
   if (c.res.status === 200) {
-    // Cache successful image responses for 1 year
-    c.res.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    c.res.headers.set('Cache-Control', CACHE_CONTROL_IMMUTABLE);
   } else if (c.res.status === 404) {
-    // Cache 404s for 5 minutes
-    c.res.headers.set('Cache-Control', 'public, max-age=300');
+    c.res.headers.set('Cache-Control', CACHE_CONTROL_NOT_FOUND);
   }
 }
 
@@ -88,9 +93,9 @@ export function secureCORS(allowedOrigin: string) {
     if (origin && origin.includes(allowedOrigin)) {
       c.res.headers.set('Access-Control-Allow-Origin', origin);
       c.res.headers.set('Access-Control-Allow-Credentials', 'true');
-      c.res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-      c.res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      c.res.headers.set('Access-Control-Max-Age', '86400'); // 24 hours
+      c.res.headers.set('Access-Control-Allow-Methods', CORS_API_METHODS);
+      c.res.headers.set('Access-Control-Allow-Headers', CORS_ALLOWED_HEADERS);
+      c.res.headers.set('Access-Control-Max-Age', CORS_MAX_AGE);
     }
 
     // Handle preflight requests

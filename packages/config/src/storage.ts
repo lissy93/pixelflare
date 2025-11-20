@@ -1,15 +1,14 @@
 /**
  * Storage and CDN configuration
+ * Note: Cache-Control headers moved to ./headers.ts
  */
 
-/** Cache control header for immutable resources (images, variants) */
-export const CACHE_CONTROL_IMMUTABLE = 'public, max-age=31536000, immutable';
-
-/** Cache control header for private/sensitive resources */
-export const CACHE_CONTROL_PRIVATE = 'private, no-store';
-
-/** Cache control header for variant generation (shorter cache while pending) */
-export const CACHE_CONTROL_VARIANT_PENDING = 'public, max-age=3600';
+// Re-export cache control headers for backwards compatibility
+export {
+  CACHE_CONTROL_IMMUTABLE,
+  CACHE_CONTROL_PRIVATE,
+  CACHE_CONTROL_VARIANT_PENDING,
+} from './headers.js';
 
 /** Default expiration time for presigned upload URLs in seconds (1 hour) */
 export const PRESIGNED_URL_EXPIRATION_SECONDS = 3600;

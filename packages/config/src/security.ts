@@ -1,44 +1,10 @@
 /**
  * Security configuration and constraints
+ * Note: HTTP headers moved to ./headers.ts
  */
 
-/**
- * Security headers configuration
- */
-export const SECURITY_HEADERS = {
-  /** Prevent MIME type sniffing */
-  'X-Content-Type-Options': 'nosniff',
-  /** Prevent clickjacking */
-  'X-Frame-Options': 'DENY',
-  /** Enable XSS protection */
-  'X-XSS-Protection': '1; mode=block',
-  /** Referrer policy for privacy */
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  /** Permissions policy */
-  'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
-} as const;
-
-/**
- * Content Security Policy for API responses
- */
-export const CSP_API = ["default-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"].join(
-  '; '
-);
-
-/**
- * Content Security Policy for CDN image delivery
- */
-export const CSP_CDN = [
-  "default-src 'none'",
-  "img-src 'self'",
-  "style-src 'unsafe-inline'", // For inline SVG styles
-  "frame-ancestors 'none'",
-].join('; ');
-
-/**
- * HSTS (Strict-Transport-Security) configuration
- */
-export const HSTS_HEADER = 'max-age=31536000; includeSubDomains; preload';
+// Re-export security headers for backwards compatibility
+export { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from './headers.js';
 
 /**
  * Rate limiting configuration

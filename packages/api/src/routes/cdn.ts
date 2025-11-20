@@ -14,10 +14,15 @@ import {
   VARIANT_PRESETS,
   CACHE_CONTROL_IMMUTABLE,
   CACHE_CONTROL_VARIANT_PENDING,
+  CORS_HEADERS_CDN,
   DEFAULT_VARIANT,
   type VariantPreset,
   RATE_LIMIT_CDN_MAX,
   RATE_LIMIT_WINDOW_MS,
+  CONTENT_DISPOSITION_INLINE,
+  X_VARIANT_STATUS,
+  X_IMAGE_ID,
+  DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
@@ -108,15 +113,10 @@ cdnRouter.get('/app/_auth-check', (c) => {
 /**
  * Handle OPTIONS requests for CDN (CORS preflight)
  */
-cdnRouter.options('/*', (c) => {
+cdnRouter.options('/*', () => {
   return new Response(null, {
     status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-      'Access-Control-Max-Age': '86400',
-    },
+    headers: CORS_HEADERS_CDN,
   });
 });
 
@@ -270,7 +270,7 @@ async function serveImage(
     }
 
     // Check if we should generate this variant for this content type
-    const contentType = image.content_type || 'image/jpeg';
+    const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
     if (!shouldGenerateVariant(contentType, variant)) {
       // For SVG, just serve the original
       return new Response(originalObject.body, {
@@ -278,9 +278,7 @@ async function serveImage(
           'Content-Type': contentType,
           'Cache-Control': CACHE_CONTROL_IMMUTABLE,
           ETag: originalObject.etag || '',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
+          ...CORS_HEADERS_CDN,
         },
       });
     }
@@ -299,16 +297,14 @@ async function serveImage(
         'Content-Type': contentType,
         'Cache-Control': c.env.VARIANT_QUEUE ? CACHE_CONTROL_VARIANT_PENDING : CACHE_CONTROL_IMMUTABLE,
         ETag: originalObject.etag || '',
-        'X-Variant-Status': variantStatus,
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
+        [X_VARIANT_STATUS]: variantStatus,
+        ...CORS_HEADERS_CDN,
       },
     });
   }
 
   // Serve the variant
-  const contentType = image.content_type || 'image/jpeg';
+  const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
 
   // Update last_accessed_at (fire and forget - non-critical, log errors but don't fail request)
   const logger = getLogger(c);
@@ -325,11 +321,9 @@ async function serveImage(
       'Content-Type': contentType,
       'Cache-Control': CACHE_CONTROL_IMMUTABLE,
       ETag: variantObject.etag || '',
-      'Content-Disposition': 'inline',
-      'X-Image-ID': image.id,
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Content-Disposition': CONTENT_DISPOSITION_INLINE,
+      [X_IMAGE_ID]: image.id,
+      ...CORS_HEADERS_CDN,
     },
   });
 }

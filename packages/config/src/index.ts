@@ -12,3 +12,5 @@ export * from './api.js';
 export * from './security.js';
 export * from './licenses.js';
 export * from './auth.js';
+export * from './headers.js';
+export * from './mime-types.js';

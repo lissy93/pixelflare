@@ -5,7 +5,7 @@
  */
 
 import { createMiddleware } from 'hono/factory';
-import { SLOW_REQUEST_THRESHOLD_MS } from '@pixflare/config';
+import { SLOW_REQUEST_THRESHOLD_MS, X_REQUEST_ID } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import type { AuthContext } from './auth';
 import { createLogger, type Logger } from '@/lib/logger';
@@ -18,7 +18,7 @@ export const loggingMiddleware = createMiddleware<{
   Variables: { logger: Logger; auth?: AuthContext };
 }>(async (c, next) => {
   // Generate or extract request ID
-  const requestId = c.req.header('X-Request-ID') || crypto.randomUUID();
+  const requestId = c.req.header(X_REQUEST_ID) || crypto.randomUUID();
 
   // Create logger with request context
   const logger = createLogger({
@@ -31,7 +31,7 @@ export const loggingMiddleware = createMiddleware<{
   c.set('logger', logger);
 
   // Add request ID to response headers
-  c.header('X-Request-ID', requestId);
+  c.header(X_REQUEST_ID, requestId);
 
   // Log incoming request
   logger.info('Incoming request', {
