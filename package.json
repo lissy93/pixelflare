@@ -13,6 +13,9 @@
     "format:check": "pnpm --recursive run format:check",
     "type-check": "pnpm --recursive run type-check",
     "deploy": "wrangler deploy --config wrangler.toml",
+    "deploy:prod": "pnpm build && wrangler deploy -c wrangler.production.toml --env=\"\" && wrangler pages deploy -c wrangler.pages.toml",
+    "deploy:worker": "wrangler deploy -c wrangler.production.toml --env=\"\"",
+    "deploy:pages": "pnpm --filter frontend build && wrangler pages deploy -c wrangler.pages.toml",
     "migrate:d1": "wrangler d1 migrations apply DB --remote",
     "migrate:d1:local": "wrangler d1 migrations apply pixflare-db-local --local --config wrangler.dev.toml"
   },

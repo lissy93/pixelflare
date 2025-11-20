@@ -13,16 +13,16 @@ import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
  * Generate a signed PUT URL for R2 upload
  * Returns a URL that the client can use to upload directly to R2 via our upload endpoint
  */
-
-export function generateSignedUploadUrl(
+export async function generateSignedUploadUrl(
   imageId: string,
   apiHost: string,
+  uploadSecret: string,
   expiresIn: number = PRESIGNED_URL_EXPIRATION_SECONDS
-): { url: string; expiresAt: string } {
+): Promise<{ url: string; expiresAt: string }> {
   const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
-  // Generate a secure upload token
-  const uploadToken = generateUploadToken(imageId, expiresAt);
+  // Generate a secure upload token with HMAC signature
+  const uploadToken = await generateUploadToken(imageId, expiresAt, uploadSecret);
 
   // Ensure apiHost has a protocol
   const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `http://${apiHost}`;
@@ -34,26 +34,55 @@ export function generateSignedUploadUrl(
 }
 
 /**
- * Generate an upload token (simplified version)
- * In production, this should be a JWT or use crypto.subtle for HMAC signing
+ * Generate an upload token with HMAC-SHA256 signature
+ * SECURITY: Uses crypto.subtle to create unforgeable tokens
  */
-function generateUploadToken(imageId: string, expiresAt: string): string {
+async function generateUploadToken(
+  imageId: string,
+  expiresAt: string,
+  uploadSecret: string
+): Promise<string> {
   const payload = JSON.stringify({
     imageId,
     expiresAt,
   });
 
-  // In production, this should be properly signed with a secret key
-  // For now, we'll use base64 encoding as a placeholder
-  return btoa(payload);
+  // Create HMAC signature using crypto.subtle
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(uploadSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
+  const signatureHex = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  // Return base64(payload).signature format
+  return `${btoa(payload)}.${signatureHex}`;
 }
 
 /**
- * Verify upload token
+ * Verify upload token signature and expiration
+ * SECURITY: Validates HMAC signature to prevent token forgery
  */
-export function verifyUploadToken(token: string, imageId: string): boolean {
+export async function verifyUploadToken(
+  token: string,
+  imageId: string,
+  uploadSecret: string
+): Promise<boolean> {
   try {
-    const payload = JSON.parse(atob(token));
+    const parts = token.split('.');
+    if (parts.length !== 2) {
+      return false;
+    }
+
+    const [payloadB64, signature] = parts;
+    const payload = JSON.parse(atob(payloadB64));
 
     // Check if token is for the correct image
     if (payload.imageId !== imageId) {
@@ -66,7 +95,28 @@ export function verifyUploadToken(token: string, imageId: string): boolean {
       return false;
     }
 
-    return true;
+    // Verify HMAC signature
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(uploadSecret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+
+    const expectedSignature = Uint8Array.from(
+      signature.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16))
+    );
+
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      expectedSignature,
+      encoder.encode(JSON.stringify(payload))
+    );
+
+    return valid;
   } catch {
     return false;
   }

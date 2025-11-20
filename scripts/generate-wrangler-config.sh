@@ -149,16 +149,42 @@ CF_ACCESS_AUD = "$CF_ACCESS_AUD"
 CF_ACCESS_CERTS_URL = "$CF_ACCESS_CERTS_URL"
 EOF
   fi
+
+  # Add observability configuration
+  cat << 'EOF'
+
+# ============================================================================
+# Observability - Logging Configuration
+# ============================================================================
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+# Sample 10% of successful requests, 100% of errors - reduces log volume by ~90%
+head_sampling_rate = 0.1
+EOF
 } > "$OUTPUT_FILE"
 
 echo "✓ Generated $OUTPUT_FILE"
 echo ""
 echo "Next steps:"
-echo "1. Set the API_HASH_SECRET secret:"
-echo "   npx wrangler secret put API_HASH_SECRET"
+echo "1. Set required secrets:"
+echo "   npx wrangler secret put API_HASH_SECRET -c $OUTPUT_FILE"
+echo "   npx wrangler secret put UPLOAD_TOKEN_SECRET -c $OUTPUT_FILE"
 echo ""
-echo "2. Deploy the worker:"
-echo "   npx wrangler deploy -c $OUTPUT_FILE"
+echo "2. Deploy worker:"
+echo "   npx wrangler deploy -c $OUTPUT_FILE --env=\"\""
 echo ""
-echo "3. Run database migrations:"
+echo "3. Deploy Pages (frontend) - uses wrangler.pages.toml:"
+echo "   npx wrangler pages deploy -c wrangler.pages.toml"
+echo ""
+echo "4. Run database migrations:"
 echo "   npx wrangler d1 migrations apply $D1_DATABASE_NAME -c $OUTPUT_FILE --remote"
+echo ""
+echo "Or use the npm scripts:"
+echo "   pnpm deploy:prod    # Deploy both worker and pages"
+echo "   pnpm deploy:worker  # Deploy only worker"
+echo "   pnpm deploy:pages   # Deploy only pages"

@@ -64,8 +64,9 @@ DEFAULT_OWNER = "dev-user"
 TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
 TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
 
-# Security - API key hashing secret (dev only)
+# Security secrets (dev only - use strong random secrets in production)
 API_HASH_SECRET = "dev-hash-secret-do-not-use-in-production"
+UPLOAD_TOKEN_SECRET = "dev-upload-token-secret-do-not-use-in-production"
 
 ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
 

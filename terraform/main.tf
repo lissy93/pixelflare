@@ -47,6 +47,13 @@ resource "random_password" "api_hash_secret" {
   special = false
 }
 
+# Generate upload token secret if not provided
+resource "random_password" "upload_token_secret" {
+  count   = var.upload_token_secret == "" ? 1 : 0
+  length  = 64
+  special = false
+}
+
 # ============================================================================
 # Storage Module
 # ============================================================================
@@ -135,7 +142,8 @@ module "workers" {
   cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
 
   # Security
-  api_hash_secret = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  api_hash_secret      = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  upload_token_secret  = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
 
   # Turnstile
   turnstile_site_key   = var.turnstile_site_key

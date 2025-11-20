@@ -79,6 +79,12 @@ variable "api_hash_secret" {
   sensitive   = true
 }
 
+variable "upload_token_secret" {
+  description = "Secret for HMAC signing of upload tokens"
+  type        = string
+  sensitive   = true
+}
+
 variable "turnstile_site_key" {
   description = "Turnstile site key"
   type        = string

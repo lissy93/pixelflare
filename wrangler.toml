@@ -9,6 +9,8 @@ name = "pixflare-api"
 main = "packages/api/src/index.ts"
 compatibility_date = "2024-11-01"
 
+pages_build_output_dir = "packages/frontend/.svelte-kit/cloudflare"
+
 [env.production]
 routes = [
   { pattern = "api.example.com/*", zone_name = "example.com" },
@@ -89,11 +91,25 @@ ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"
 [observability]
 enabled = true
 
+# Logs configuration
+# Note: Logs are included in Workers Paid plan at no extra cost for typical usage
+# Configure sampling to reduce log volume and costs
+[observability.logs]
+enabled = true
+# Invocation logs track each request (status, duration, errors)
+invocation_logs = true
+# Head sampling: Sample 100% of errors, 10% of successful requests
+# This dramatically reduces log volume while capturing all errors
+head_sampling_rate = 0.1
+# Persist logs for 3 days (default) - can be viewed in dashboard and via wrangler tail
+# Note: Logs are retained for 3 days regardless of this setting
+
 [limits]
 cpu_ms = 200
 
 # ============================================================================
 # SECRETS (Set via wrangler secret put)
 # ============================================================================
-# TURNSTILE_SECRET_KEY
-# API_HASH_SECRET
+# TURNSTILE_SECRET_KEY      - Cloudflare Turnstile secret for CAPTCHA verification
+# API_HASH_SECRET           - Secret for hashing API keys (use: openssl rand -hex 32)
+# UPLOAD_TOKEN_SECRET       - Secret for HMAC signing of upload tokens (use: openssl rand -hex 32)

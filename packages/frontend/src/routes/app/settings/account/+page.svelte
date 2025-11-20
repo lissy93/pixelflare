@@ -13,24 +13,6 @@
   onMount(async () => {
     userInfo = await getUserInfo();
     loading = false;
-
-    // Log all user info to console for debugging
-    console.log('User authentication info:', userInfo);
-
-    // Debug: Decode JWT to see raw claims
-    try {
-      const match = document.cookie.match(/CF_Authorization=([^;]+)/);
-      if (match) {
-        const jwt = match[1];
-        const parts = jwt.split('.');
-        if (parts.length === 3) {
-          const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-          console.log('Raw JWT claims:', payload);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to decode JWT:', error);
-    }
   });
 
   function handleLogout() {

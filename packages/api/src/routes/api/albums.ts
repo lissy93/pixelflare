@@ -14,7 +14,7 @@ import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 import { listAlbums, createAlbum, getAlbum, updateAlbum, deleteAlbum } from '@/services/albums';
-import { ensureUser } from '@/services/images';
+import { ensureUserExists } from '@/services/users';
 
 export const albumsRouter = new OpenAPIHono<{
   Bindings: Env;
@@ -112,7 +112,7 @@ albumsRouter.openapi(createAlbumRoute, async (c) => {
   const body = c.req.valid('json');
 
   // Ensure user exists before creating album
-  await ensureUser(db, auth.owner, auth.email);
+  await ensureUserExists(auth.owner, auth.email || '', auth.owner, db);
 
   // Create album (will throw ConflictError if already exists)
   const album = await createAlbum(db, auth.owner, body);

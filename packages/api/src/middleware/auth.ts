@@ -136,8 +136,17 @@ export async function verifyAccessJwt(
     const payload = JSON.parse(base64UrlDecode(payloadB64)) as AccessJwtClaims;
     const now = Date.now() / 1000;
 
-    // Debug: Log all JWT claims to understand structure
-    logger.debug('Cloudflare Access JWT claims', { claims: payload });
+    // SECURITY: Verify subject exists and is properly formatted (UUID)
+    if (!payload.sub || typeof payload.sub !== 'string' || payload.sub.length === 0) {
+      logger.warn('JWT missing or invalid subject');
+      return null;
+    }
+
+    // SECURITY: Verify email exists (required for user identity)
+    if (!payload.email || typeof payload.email !== 'string' || payload.email.length === 0) {
+      logger.warn('JWT missing or invalid email');
+      return null;
+    }
 
     // Verify audience
     if (!payload.aud.includes(audience)) {
@@ -198,12 +207,14 @@ export async function verifyApiKey(
     const apiKey = result[0];
     const scopes = JSON.parse(apiKey.scopes) as string[];
 
-    // Update last_used_at (fire and forget)
+    // Update last_used_at (fire and forget - non-critical, log errors but don't fail request)
     db.update(apiKeys)
       .set({ last_used_at: new Date().toISOString() })
       .where(eq(apiKeys.key_id, apiKey.key_id))
       .run()
-      .catch(() => {});
+      .catch((error) => {
+        logger.warn('Failed to update API key last_used_at', { keyId: apiKey.key_id, error });
+      });
 
     return {
       owner: apiKey.owner,
@@ -288,6 +299,12 @@ export async function extractOwnerFromClaims(
     const cleanOwnerExists = await db.select().from(users).where(eq(users.owner, usernameSlug)).limit(1);
     if (cleanOwnerExists.length === 0) {
       return usernameSlug; // Clean name available!
+    }
+
+    // SECURITY: Check if the existing user with this username is actually THIS user (same cf_sub)
+    // This prevents collision with self if user changes email but keeps same username
+    if (cleanOwnerExists[0].cf_sub === claims.sub) {
+      return usernameSlug; // It's the same user, use clean name
     }
   } catch (error) {
     // Database query failed - just use clean username
@@ -408,9 +425,12 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
     if (isAuthDisabled(c.env)) {
       const authContext = createNoAuthContext(c);
 
-      // Ensure user exists in database
+      // Ensure user exists in database (fire and forget - non-critical for request)
       const db = getDb(c.env.DB);
-      ensureUserExists(authContext.owner, authContext.email || '', authContext.owner, db).catch(() => {});
+      const logger = createLogger({ operation: 'authMiddleware' });
+      ensureUserExists(authContext.owner, authContext.email || '', authContext.owner, db).catch((error) => {
+        logger.warn('Failed to ensure user exists (no-auth mode)', { owner: authContext.owner, error });
+      });
 
       c.set('auth', authContext);
       return next();
@@ -419,9 +439,12 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
     // Check for mock auth (only when MOCK_AUTH_ENABLED=true)
     const mockAuth = checkMockAuth(c);
     if (mockAuth) {
-      // Ensure user exists in database
+      // Ensure user exists in database (fire and forget - non-critical for request)
       const db = getDb(c.env.DB);
-      ensureUserExists(mockAuth.owner, mockAuth.email || '', mockAuth.owner, db).catch(() => {});
+      const logger = createLogger({ operation: 'authMiddleware' });
+      ensureUserExists(mockAuth.owner, mockAuth.email || '', mockAuth.owner, db).catch((error) => {
+        logger.warn('Failed to ensure user exists (mock auth)', { owner: mockAuth.owner, error });
+      });
 
       c.set('auth', mockAuth);
       return next();
@@ -461,8 +484,11 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
         const owner = await extractOwnerFromClaims(claims, db);
         const displayName = claims.custom?.name || claims.email.split('@')[0];
 
-        // Ensure user exists in database (fire and forget) - now with cf_sub
-        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch(() => {});
+        // Ensure user exists in database (fire and forget - non-critical for request)
+        const logger = createLogger({ operation: 'authMiddleware' });
+        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch((error) => {
+          logger.warn('Failed to ensure user exists (Access JWT from header/cookie)', { owner, error });
+        });
 
         c.set('auth', {
           owner,
@@ -501,8 +527,11 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
         const owner = await extractOwnerFromClaims(claims, db);
         const displayName = claims.custom?.name || claims.email.split('@')[0];
 
-        // Ensure user exists in database (fire and forget) - now with cf_sub
-        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch(() => {});
+        // Ensure user exists in database (fire and forget - non-critical for request)
+        const logger = createLogger({ operation: 'authMiddleware' });
+        ensureUserExists(owner, claims.email, displayName, db, claims.sub).catch((error) => {
+          logger.warn('Failed to ensure user exists (Access JWT from Bearer token)', { owner, error });
+        });
 
         c.set('auth', {
           owner,

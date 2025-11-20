@@ -31,9 +31,9 @@ import {
   deleteImage,
   restoreImage,
   requestVariants,
-  ensureUser,
   getImageById,
 } from '@/services/images';
+import { ensureUserExists } from '@/services/users';
 
 export const imagesRouter = new OpenAPIHono<{
   Bindings: Env;
@@ -237,13 +237,20 @@ imagesRouter.openapi(createImageRoute, async (c) => {
   }
 
   // Ensure user exists
-  await ensureUser(db, auth.owner, auth.email);
+  await ensureUserExists(auth.owner, auth.email || '', auth.owner, db);
 
   // Ensure default album exists
   await ensureDefaultAlbum(db, auth.owner);
 
   // Create image
-  const result = await createImage(db, auth.owner, body, c.env.CDN_PUBLIC_HOST, c.env.API_HOST);
+  const result = await createImage(
+    db,
+    auth.owner,
+    body,
+    c.env.CDN_PUBLIC_HOST,
+    c.env.API_HOST,
+    c.env.UPLOAD_TOKEN_SECRET
+  );
 
   return c.json(result.image, 201);
 });

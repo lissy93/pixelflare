@@ -140,6 +140,13 @@ variable "api_hash_secret" {
   sensitive   = true
 }
 
+variable "upload_token_secret" {
+  description = "Secret for HMAC signing of upload tokens (auto-generated if not provided)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 # ============================================================================
 # Turnstile Configuration
 # ============================================================================

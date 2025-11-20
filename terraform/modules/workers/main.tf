@@ -106,6 +106,11 @@ resource "cloudflare_workers_script" "api" {
     text = var.api_hash_secret
   }
 
+  secret_text_binding {
+    name = "UPLOAD_TOKEN_SECRET"
+    text = var.upload_token_secret
+  }
+
   dynamic "secret_text_binding" {
     for_each = var.turnstile_secret_key != "" ? [1] : []
     content {

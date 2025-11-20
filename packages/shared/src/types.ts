@@ -305,6 +305,7 @@ export interface Env {
 
   // Security
   API_HASH_SECRET: string;
+  UPLOAD_TOKEN_SECRET: string; // Secret for HMAC signing of upload tokens
 
   // Config (optional overrides)
   ALLOWED_VARIANTS?: string; // JSON array

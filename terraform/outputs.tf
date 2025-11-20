@@ -101,6 +101,12 @@ output "api_hash_secret" {
   sensitive   = true
 }
 
+output "upload_token_secret" {
+  description = "Upload token secret for HMAC signing (for secure storage)"
+  value       = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  sensitive   = true
+}
+
 # Pages (Frontend)
 output "pages_project_name" {
   description = "Cloudflare Pages project name"

@@ -68,6 +68,7 @@ wrangler.production.toml
 wrangler.staging.toml
 wrangler.*.toml
 !wrangler.dev.toml
+!wrangler.pages.toml
 
 # TypeScript
 *.tsbuildinfo

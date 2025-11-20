@@ -73,9 +73,10 @@ apiRouter.put('/upload/:id', async (c) => {
     throw new UnauthorizedError('Missing upload token');
   }
 
-  // Verify the upload token
+  // Verify the upload token with HMAC signature
   const { verifyUploadToken } = await import('@/lib/storage');
-  if (!verifyUploadToken(token, imageId)) {
+  const isValid = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
+  if (!isValid) {
     throw new UnauthorizedError('Invalid or expired upload token');
   }
 
@@ -180,10 +181,6 @@ apiRouter.get('/me', async (c) => {
     }
 
     const identity = (await identityResponse.json()) as CloudflareAccessIdentity;
-
-    // Debug: Log full identity to see what CF Access provides
-    const logger = getLogger(c);
-    logger.debug('Cloudflare Access identity', { identity });
 
     // Map IDP type to friendly provider name
     const providerMap: Record<string, string> = {

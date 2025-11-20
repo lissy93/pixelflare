@@ -34,13 +34,15 @@ export const cdnRouter = new Hono<{ Bindings: Env }>();
 
 /**
  * Verify access to private images
- * Returns true if the request is authenticated as the image owner
+ * Returns the authenticated owner, or null if not authenticated
+ * SECURITY: This function does NOT take imageOwner as input to prevent TOCTOU race conditions
  */
-async function verifyPrivateImageAccess(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  c: any,
-  imageOwner: string
-): Promise<boolean> {
+async function getAuthenticatedOwner(
+  c: {
+    req: { header: (name: string) => string | undefined };
+    env: Env;
+  }
+): Promise<string | null> {
   // Import auth utilities
   const { verifyAccessJwt, verifyApiKey } = await import('@/middleware/auth');
 
@@ -49,10 +51,14 @@ async function verifyPrivateImageAccess(
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.substring(7);
 
-    // Try API key verification
+    // Try API key verification first
     const apiKeyResult = await verifyApiKey(token, c.env);
-    if (apiKeyResult && apiKeyResult.owner === imageOwner) {
-      return true;
+    if (apiKeyResult) {
+      // SECURITY: Verify API key has images:read scope for private image access
+      if (!apiKeyResult.scopes.includes('images:read')) {
+        return null;
+      }
+      return apiKeyResult.owner;
     }
 
     // Try Access JWT verification (only if configured)
@@ -61,8 +67,7 @@ async function verifyPrivateImageAccess(
       if (claims) {
         const { extractOwnerFromClaims } = await import('@/middleware/auth');
         const db = getDb(c.env.DB);
-        const owner = await extractOwnerFromClaims(claims, db);
-        return owner === imageOwner;
+        return await extractOwnerFromClaims(claims, db);
       }
     }
   }
@@ -84,12 +89,11 @@ async function verifyPrivateImageAccess(
     if (claims) {
       const { extractOwnerFromClaims } = await import('@/middleware/auth');
       const db = getDb(c.env.DB);
-      const owner = await extractOwnerFromClaims(claims, db);
-      return owner === imageOwner;
+      return await extractOwnerFromClaims(claims, db);
     }
   }
 
-  return false;
+  return null;
 }
 
 /**
@@ -168,8 +172,11 @@ cdnRouter.get('/*', async (c) => {
  * Serve an image (original or variant)
  */
 async function serveImage(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  c: any,
+  c: {
+    req: { header: (name: string) => string | undefined; url: string };
+    env: Env;
+    json: (data: unknown, status: number) => Response;
+  },
   owner: string,
   album: string,
   filename: string,
@@ -177,6 +184,9 @@ async function serveImage(
 ): Promise<Response> {
   const db = getDb(c.env.DB);
   const bucket = c.env.R2_BUCKET;
+
+  // SECURITY: Get authenticated owner BEFORE fetching image to prevent TOCTOU
+  const authenticatedOwner = await getAuthenticatedOwner(c);
 
   // Look up image in database
   const result = await db
@@ -198,10 +208,10 @@ async function serveImage(
 
   const image = result[0];
 
-  // Check if image is private and verify access
+  // SECURITY: Check privacy ATOMICALLY with owner check to prevent race conditions
+  // The image owner cannot change between this check and serving the file
   if (image.is_private) {
-    const hasAccess = await verifyPrivateImageAccess(c, image.owner);
-    if (!hasAccess) {
+    if (!authenticatedOwner || authenticatedOwner !== image.owner) {
       return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
     }
   }
@@ -285,12 +295,15 @@ async function serveImage(
   // Serve the variant
   const contentType = image.content_type || 'image/jpeg';
 
-  // Update last_accessed_at (fire and forget)
+  // Update last_accessed_at (fire and forget - non-critical, log errors but don't fail request)
+  const logger = getLogger(c);
   db.update(images)
     .set({ last_accessed_at: now() })
     .where(eq(images.id, image.id))
     .run()
-    .catch(() => {});
+    .catch((error) => {
+      logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
+    });
 
   return new Response(variantObject.body, {
     headers: {

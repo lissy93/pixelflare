@@ -34,7 +34,7 @@ import {
   normalizeSlug,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
-import { images, imageTags, users, imageAliases, favourites } from '../../../database/schema';
+import { images, imageTags, imageAliases, favourites } from '../../../database/schema';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
@@ -507,7 +507,8 @@ export async function createImage(
   owner: string,
   request: CreateImageRequest,
   cdnHost: string,
-  apiHost: string
+  apiHost: string,
+  uploadSecret: string
 ): Promise<{ image: ImageResource; uploadUrl: string; expiresAt: string }> {
   const timestamp = now();
   const albumSlug = request.album ? normalizeSlug(request.album) : DEFAULT_ALBUM;
@@ -590,9 +591,9 @@ export async function createImage(
     await db.insert(imageTags).values(tagRecords);
   }
 
-  // Generate upload URL
+  // Generate upload URL with HMAC-signed token
   const { generateSignedUploadUrl } = await import('../lib/storage');
-  const { url: uploadUrl, expiresAt } = generateSignedUploadUrl(id, apiHost);
+  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost, uploadSecret);
 
   const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
   resource.upload = { upload_url: uploadUrl, expires_at: expiresAt };
@@ -996,26 +997,3 @@ export async function cleanupOldDeletedImages(
   return deletedCount;
 }
 
-/**
- * Ensure user exists (create if first login)
- */
-export async function ensureUser(
-  db: Database,
-  owner: string,
-  email?: string,
-  displayName?: string
-): Promise<void> {
-  const timestamp = now();
-
-  try {
-    await db.insert(users).values({
-      owner,
-      display_name: displayName || null,
-      email: email || null,
-      created_at: timestamp,
-      updated_at: timestamp,
-    });
-  } catch {
-    // User already exists, ignore
-  }
-}
