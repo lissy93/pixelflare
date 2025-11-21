@@ -1,3 +1,7 @@
+---
+title: "Image Variants Architecture"
+---
+
 # Image Variants Architecture - On-Demand Generation
 
 ## Overview

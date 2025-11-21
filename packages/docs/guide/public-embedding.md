@@ -1,3 +1,7 @@
+---
+title: "Public Image Embedding Guide"
+---
+
 # Public Image Embedding Guide
 
 ## Overview

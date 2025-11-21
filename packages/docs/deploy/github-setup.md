@@ -1,3 +1,7 @@
+---
+title: "GitHub Repository Setup for PixelFlare CDN"
+---
+
 # GitHub Repository Setup for PixelFlare CDN
 
 Complete guide to configure your forked repository for automated deployment.

@@ -11,100 +11,87 @@ A self-hostable, Cloudflare-native image CDN with library management, built with
 - **Organization** - Organize images into albums and tag them for easy discovery
 - **Built-in transformations** - On-the-fly resizing, cropping, and format conversion
 - **Permanent URLs** - Images never expire (unless you manually delete them!)
-- **Easy export** - Bulk export images to any other storage provider
 - **Highly performant** - Served on edge via Cloudflare's global network
 - **Cost effective** - Generous free tier, pay only for what you use
 - **Multi-user support** - GitHub SSO with Cloudflare Access
-- **Internationalized** - i18n-ready with multi-language support
-- **Accessible** - WCAG AA compliant
-- **Modern UX** - Dark/light themes, mobile-first responsive design
 
 ## Tech Stack
 
-This is a **vendor-locked Cloudflare** application, designed to leverage their excellent free tier and edge performance:
+This is a **vendor-locked Cloudflare** application:
 
 - **Frontend** - SvelteKit on Cloudflare Pages
 - **API** - Cloudflare Workers with Hono framework
 - **Storage** - Cloudflare R2 object storage
 - **Database** - Cloudflare D1 (SQLite) with Drizzle ORM
-- **Cache** - Cloudflare KV for edge caching and rate limiting
-- **Queues** - Cloudflare Queues for async variant processing
-- **Auth** - Cloudflare Access (Zero Trust) with GitHub IdP
-- **Protection** - Cloudflare Turnstile and WAF
-- **Images** - Cloudflare Workers image API for transformations
-- **CDN** - Cloudflare CDN for global content delivery
+- **Cache** - Cloudflare KV for edge caching
+- **Auth** - Cloudflare Access with GitHub IdP
+- **Images** - Cloudflare Image Resizing for transformations
+
+## Quick Start
+
+```bash
+# Clone and install
+git clone https://github.com/lissy93/pixelflare.git
+cd pixelflare
+pnpm install
+
+# Set up local environment
+pnpm setup:local
+
+# Start development servers
+pnpm dev
+```
+
+Open http://localhost:5173
+
+## Documentation
+
+Full documentation is available in the `packages/docs` directory.
+
+```bash
+# Run docs locally
+pnpm docs:dev
+```
+
+**Key sections:**
+- [Getting Started](packages/docs/guide/getting-started.md)
+- [API Reference](packages/docs/api/index.md)
+- [Terraform Setup](packages/docs/deploy/terraform.md)
+- [Manual Setup Steps](packages/docs/deploy/manual-steps.md)
 
 ## Project Structure
 
 ```
 pixflare/
-├─ wrangler.toml              # Cloudflare Workers configuration
-├─ packages/
-│  ├─ api/                    # API Worker (Hono + TypeScript)
-│  ├─ consumer/               # Queue consumer for variant processing
-│  ├─ frontend/               # SvelteKit UI (Cloudflare Pages)
-│  ├─ shared/                 # Shared types and constants
-│  └─ migrations/             # D1 database migrations (Drizzle)
-├─ infra/terraform/           # Optional IaC for DNS, Access, Turnstile
-├─ .github/workflows/         # CI/CD deployment workflows
-└─ README.md                  # You're here!
+├── packages/
+│   ├── api/           # API Worker (Hono + TypeScript)
+│   ├── frontend/      # SvelteKit UI (Cloudflare Pages)
+│   ├── docs/          # VitePress documentation
+│   ├── shared/        # Shared types and constants
+│   ├── config/        # Shared configuration
+│   └── database/      # D1 schema and migrations
+├── terraform/         # Infrastructure as Code
+└── wrangler.toml      # Workers configuration
 ```
 
-## Getting Started
-
-See [INSTALL.md](./INSTALL.md) for detailed setup instructions.
-
-Quick start:
-
-1. Fork this repository
-2. Configure secrets in GitHub (see INSTALL.md)
-3. Run the deployment workflow
-4. Access your CDN!
-
-## Development
-
-This is a pnpm workspace monorepo.
-
-```bash
-# Install dependencies
-pnpm install
-
-# Run API worker locally
-pnpm dev
-
-# Run frontend locally
-pnpm dev:frontend
-
-# Run variant consumer locally
-pnpm dev:consumer
-
-# Run all tests
-pnpm test
-
-# Build all packages
-pnpm build
-
-# Deploy to Cloudflare
-pnpm deploy:all
-```
-
-## API
-
-See [API.md](./API.md) for complete REST API documentation.
-
-Public CDN URLs follow this pattern:
+## CDN URLs
 
 ```
 https://cdn.example.com/{owner}/{album}/{filename}
 https://cdn.example.com/{owner}/{album}/{filename}/{variant}
-https://cdn.example.com/{shortId}
 ```
 
-Example variants: `w128`, `w512`, `w1024`, `thumb`, `og-image`
+Variants: `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048`, `thumb`, `og-image`
 
-## Contributing
+## Scripts
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start API and frontend dev servers |
+| `pnpm build` | Build all packages |
+| `pnpm test` | Run all tests |
+| `pnpm docs:dev` | Start docs dev server |
+| `pnpm deploy:prod` | Deploy to production |
 
 ## License
 
@@ -112,10 +99,6 @@ MIT License - see [LICENSE](./LICENSE) for details.
 
 ## Support
 
-- Documentation: [/docs](./docs)
-- Issues: [GitHub Issues](https://github.com/yourusername/pixflare/issues)
-- Discussions: [GitHub Discussions](https://github.com/yourusername/pixflare/discussions)
-
----
-
-Built with by the open source community.
+- [Documentation](packages/docs/)
+- [GitHub Issues](https://github.com/lissy93/pixflare/issues)
+- [GitHub Discussions](https://github.com/lissy93/pixelflare/discussions)

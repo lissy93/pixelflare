@@ -1,3 +1,7 @@
+---
+title: "0) Product summary"
+---
+
 Below is a **complete, implementation-ready specification** for **Pixflare CDN** that Claude Code can build end-to-end. It’s Cloudflare-native, fork-friendly, and fully configurable via env vars and a small config module. Please follow every requirement with an emphasis on **security, performance, maintainability, accessibility, SEO, and modern best practices**.
 
 ---

@@ -1,3 +1,7 @@
+---
+title: "R2 Bucket Configuration Guide"
+---
+
 # R2 Bucket Configuration Guide
 
 ## Overview

@@ -1,3 +1,7 @@
+---
+title: "Security Headers Review & Fixes"
+---
+
 # Security Headers Review & Fixes
 
 ## Issues Found & Fixed

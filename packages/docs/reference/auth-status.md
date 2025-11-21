@@ -1,3 +1,7 @@
+---
+title: "Authentication Implementation Status"
+---
+
 # Authentication Implementation Status
 
 **Last Updated**: 2025-11-18

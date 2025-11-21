@@ -1,3 +1,7 @@
+---
+title: "Local Development Guide"
+---
+
 # Local Development Guide
 
 ## Quick Start (Recommended)

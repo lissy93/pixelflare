@@ -1,3 +1,7 @@
+---
+title: "Manual Cloudflare Configuration"
+---
+
 # Manual Cloudflare Configuration
 
 There's a few things which Terraform can't yet automate for us, and so needs to be configured via your Cloudflare dashboard.

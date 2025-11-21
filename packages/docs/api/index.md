@@ -1,3 +1,8 @@
+---
+title: API Reference
+description: Complete REST API documentation for PixelFlare
+---
+
 # API Reference
 
 PixelFlare provides a RESTful API for programmatic image management.
@@ -22,147 +27,157 @@ Or via Cloudflare Access JWT:
 Cf-Access-Jwt-Assertion: <jwt_token>
 ```
 
-## Endpoints
+## Images
 
-### Images
-
-#### List Images
+### List Images
 
 ```http
-GET /v1/images?limit=50&cursor=abc&album=photos&tag=vacation
+GET /v1/images
 ```
 
-**Query Parameters:**
-- `limit` (optional): Number of results (default: 50, max: 100)
-- `cursor` (optional): Pagination cursor
-- `album` (optional): Filter by album
-- `tag` (optional): Filter by tag
-- `include_deleted` (optional): Include soft-deleted images
+Query parameters:
+- `limit` - Number of results (default: 50, max: 100)
+- `cursor` - Pagination cursor
+- `album` - Filter by album slug
+- `tag` - Filter by tag
+- `include_deleted` - Include soft-deleted images
 
-**Response:**
+Response:
 ```json
 {
-  "data": [/* ImageResource array */],
-  "next_cursor": "xyz123"
+  "data": [
+    {
+      "id": "abc123",
+      "filename": "beach.jpg",
+      "album": "vacation",
+      "owner": "alice",
+      "content_type": "image/jpeg",
+      "size": 1048576,
+      "tags": ["beach", "summer"],
+      "is_private": false,
+      "created_at": "2025-01-01T00:00:00Z",
+      "cdn_url": "https://cdn.example.com/alice/vacation/beach.jpg"
+    }
+  ],
+  "next_cursor": "xyz789"
 }
 ```
 
-#### Create Image
+### Create Image
 
 ```http
 POST /v1/images
-Content-Type: application/json
+```
 
+Request:
+```json
 {
   "filename": "beach.jpg",
   "album": "vacation",
   "tags": ["beach", "summer"],
   "alt": "Sunset over the beach",
+  "is_private": false,
   "turnstile_token": "..."
 }
 ```
 
-**Response:** `201 Created` with ImageResource
+Response includes `upload_url` for uploading the file.
 
-#### Get Image
+### Get Image
 
 ```http
 GET /v1/images/:id
 ```
 
-**Response:** `200 OK` with ImageResource
-
-#### Update Image
+### Update Image
 
 ```http
 PATCH /v1/images/:id
-Content-Type: application/json
+```
 
+Request:
+```json
 {
   "filename": "beach-sunset.jpg",
   "album": "photos",
-  "tags": ["beach", "sunset", "2025"],
+  "tags": ["beach", "sunset"],
   "alt": "Beautiful sunset"
 }
 ```
 
-**Response:** `200 OK` with updated ImageResource
-
-#### Delete Image
+### Delete Image
 
 ```http
 DELETE /v1/images/:id
 ```
 
-**Response:** `200 OK` with ImageResource (soft deleted)
+Soft deletes the image. Can be restored within 30 days.
 
-#### Generate Variants
+### Generate Variants
 
 ```http
 POST /v1/images/:id/variants
-Content-Type: application/json
+```
 
+Request:
+```json
 {
   "variants": ["w512", "thumb"]
 }
 ```
 
-**Response:** `202 Accepted` with ImageResource
+Response: `202 Accepted` with ImageResource
 
-### Albums
+## Albums
 
-#### List Albums
+### List Albums
 
 ```http
 GET /v1/albums
 ```
 
-#### Create Album
+### Create Album
 
 ```http
 POST /v1/albums
-Content-Type: application/json
+```
 
+Request:
+```json
 {
-  "album": "vacation-2025",
+  "slug": "vacation-2025",
   "title": "Vacation 2025",
   "description": "Summer vacation photos"
 }
 ```
 
-#### Get Album
+### Get Album
 
 ```http
-GET /v1/albums/:album
+GET /v1/albums/:slug
 ```
 
-#### Update Album
+### Update Album
 
 ```http
-PATCH /v1/albums/:album
-Content-Type: application/json
-
-{
-  "title": "Updated Title",
-  "description": "New description"
-}
+PATCH /v1/albums/:slug
 ```
 
-#### Delete Album
+### Delete Album
 
 ```http
-DELETE /v1/albums/:album
+DELETE /v1/albums/:slug
 ```
 
-### Tags
+## Tags
 
-#### List Tags
+### List Tags
 
 ```http
 GET /v1/tags
 ```
 
-**Response:**
+Response:
 ```json
 {
   "data": [
@@ -172,38 +187,43 @@ GET /v1/tags
 }
 ```
 
-### API Keys
+## API Keys
 
-#### List API Keys
+### List API Keys
 
 ```http
 GET /v1/keys
 ```
 
-#### Create API Key
+### Create API Key
 
 ```http
 POST /v1/keys
-Content-Type: application/json
+```
 
+Request:
+```json
 {
-  "scopes": ["read", "write", "delete"]
+  "name": "My App",
+  "scopes": ["images:read", "images:write"]
 }
 ```
 
-**Response:**
+Response (key only shown once):
 ```json
 {
-  "key": "pxf_abc123...", // Only shown once!
-  "scopes": ["read", "write", "delete"],
+  "id": "key_abc123",
+  "name": "My App",
+  "key": "pxf_abc123...",
+  "scopes": ["images:read", "images:write"],
   "created_at": "2025-01-01T00:00:00Z"
 }
 ```
 
-#### Revoke API Key
+### Revoke API Key
 
 ```http
-DELETE /v1/keys/:keyId
+DELETE /v1/keys/:id
 ```
 
 ## CDN URLs
@@ -216,10 +236,10 @@ https://cdn.yourdomain.com/{owner}/{album}/{filename}/{variant}
 https://cdn.yourdomain.com/{shortId}
 ```
 
-**Variants:**
+Available variants:
 - `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` - Width-constrained
-- `thumb` - 128×128 square thumbnail
-- `og-image` - 1200×630 social media card
+- `thumb` - 128x128 square thumbnail
+- `og-image` - 1200x630 social media card
 
 ## Rate Limits
 
@@ -229,17 +249,20 @@ https://cdn.yourdomain.com/{shortId}
 
 ## Error Responses
 
+All errors follow this format:
+
 ```json
 {
   "code": "ERROR_CODE",
   "message": "Human-readable message",
-  "details": { /* Additional context */ }
+  "details": {}
 }
 ```
 
-**Common Error Codes:**
+Common error codes:
 - `INVALID_REQUEST` - Malformed request
-- `UNAUTHORIZED` - Missing/invalid auth
+- `UNAUTHORIZED` - Missing or invalid authentication
+- `FORBIDDEN` - Authenticated but not authorized
 - `NOT_FOUND` - Resource not found
 - `RATE_LIMITED` - Rate limit exceeded
 - `INVALID_FILE_TYPE` - Unsupported image format

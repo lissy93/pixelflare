@@ -1,3 +1,7 @@
+---
+title: "Contributing to PixelFlare"
+---
+
 # Contributing to PixelFlare
 
 Thank you for considering contributing to PixelFlare! This document provides guidelines for contributing.
