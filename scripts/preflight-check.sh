@@ -1,181 +1,75 @@
 #!/usr/bin/env bash
-# Pre-flight validation for PixelFlare CDN deployment
-# Checks that all prerequisites are met before running Terraform
-#
+# preflight-check.sh - Pre-flight validation for deployment
 # Usage: ./scripts/preflight-check.sh
 
 set -euo pipefail
 
-# Colors (with fallback for non-interactive terminals)
-if [[ -t 1 ]]; then
-  RED='\033[0;31m'
-  GREEN='\033[0;32m'
-  YELLOW='\033[1;33m'
-  NC='\033[0m'
-else
-  RED=''
-  GREEN=''
-  YELLOW=''
-  NC=''
-fi
-
-# Counters
-ERRORS=0
-WARNINGS=0
-
-# Resolve script location and project root
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 TERRAFORM_DIR="$ROOT_DIR/terraform"
 
-# Helper functions
-check_pass() {
-  printf "${GREEN}✓${NC} %s\n" "$1"
-}
+source "$SCRIPT_DIR/lib/colors.sh"
+source "$SCRIPT_DIR/lib/check-utils.sh"
+source "$SCRIPT_DIR/lib/terraform-utils.sh"
 
-check_fail() {
-  printf "${RED}✗${NC} %s\n" "$1"
-  ERRORS=$((ERRORS + 1))
-}
+info() { printf "  %s\n" "$1"; }
 
-check_warn() {
-  printf "${YELLOW}⚠${NC} %s\n" "$1"
-  WARNINGS=$((WARNINGS + 1))
-}
+cat << EOF
 
-info() {
-  printf "  %s\n" "$1"
-}
+🚀 PixelFlare CDN Pre-flight Check
+====================================
 
-echo "🚀 PixelFlare CDN Pre-flight Check"
-echo "===================================="
-echo ""
+EOF
 
-# 1. Check required tools
 echo "1. Checking required tools..."
 
-if command -v terraform &> /dev/null; then
-  if command -v jq &> /dev/null; then
-    TF_VERSION=$(terraform version -json 2>/dev/null | jq -r '.terraform_version // "unknown"')
-  else
-    TF_VERSION="(version check requires jq)"
-  fi
-  check_pass "Terraform installed ($TF_VERSION)"
-else
-  check_fail "Terraform not installed - https://terraform.io/downloads"
-fi
-
-if command -v jq &> /dev/null; then
-  check_pass "jq installed"
-else
-  check_fail "jq not installed - required for config generation"
-fi
-
-if command -v curl &> /dev/null; then
-  check_pass "curl installed"
-else
-  check_fail "curl not installed"
-fi
-
-if command -v npx &> /dev/null; then
-  check_pass "Node.js/npx installed"
-else
-  check_fail "Node.js not installed - https://nodejs.org"
-fi
+check_tool "terraform" "https://terraform.io/downloads" "terraform version -json | jq -r '.terraform_version' 2>/dev/null"
+check_tool "jq" "" ""
+check_tool "curl" "" ""
+check_tool "npx" "https://nodejs.org" ""
 
 echo ""
-
-# 2. Check environment configuration
 echo "2. Checking environment configuration..."
 
-# Initialize variables
-CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-}"
-CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
-DOMAIN="${DOMAIN:-}"
-GITHUB_OAUTH_CLIENT_ID="${GITHUB_OAUTH_CLIENT_ID:-}"
-GITHUB_OAUTH_CLIENT_SECRET="${GITHUB_OAUTH_CLIENT_SECRET:-}"
-TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
-TURNSTILE_SECRET_KEY="${TURNSTILE_SECRET_KEY:-}"
-ENABLE_QUEUES="${ENABLE_QUEUES:-true}"
-
 if [[ -f "$ROOT_DIR/.env" ]]; then
-  check_pass ".env file exists"
-  # shellcheck source=/dev/null
-  set -a
-  source "$ROOT_DIR/.env"
-  set +a
+  check_result pass ".env file exists"
+  set -a; source "$ROOT_DIR/.env"; set +a
 else
-  check_warn ".env file not found - using terraform.tfvars directly"
+  check_result warn ".env file not found - using terraform.tfvars directly"
 fi
 
-if [[ -f "$TERRAFORM_DIR/terraform.tfvars" ]]; then
-  check_pass "terraform.tfvars exists"
-  # Extract values if not already set from .env
-  if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
-    CLOUDFLARE_API_TOKEN=$(grep -E '^\s*cloudflare_api_token\s*=' "$TERRAFORM_DIR/terraform.tfvars" | sed 's/.*=\s*"\(.*\)".*/\1/' || true)
-  fi
-  if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-    CLOUDFLARE_ACCOUNT_ID=$(grep -E '^\s*cloudflare_account_id\s*=' "$TERRAFORM_DIR/terraform.tfvars" | sed 's/.*=\s*"\(.*\)".*/\1/' || true)
-  fi
-  if [[ -z "$DOMAIN" ]]; then
-    DOMAIN=$(grep -E '^\s*domain\s*=' "$TERRAFORM_DIR/terraform.tfvars" | sed 's/.*=\s*"\(.*\)".*/\1/' || true)
-  fi
-else
-  check_warn "terraform.tfvars not found - run ./scripts/env-to-tfvars.sh first"
-fi
+[[ -f "$TERRAFORM_DIR/terraform.tfvars" ]] && check_result pass "terraform.tfvars exists" || check_result warn "terraform.tfvars not found - run ./scripts/env-to-tfvars.sh first"
 
 echo ""
-
-# 3. Validate required variables
 echo "3. Validating required configuration..."
 
-if [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_API_TOKEN" != "your_api_token_here" ]]; then
-  check_pass "CLOUDFLARE_API_TOKEN is set"
-else
-  check_fail "CLOUDFLARE_API_TOKEN not set or is placeholder"
-fi
+CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-$(extract_tfvar "cloudflare_api_token" "$TERRAFORM_DIR/terraform.tfvars")}"
+CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-$(extract_tfvar "cloudflare_account_id" "$TERRAFORM_DIR/terraform.tfvars")}"
+DOMAIN="${DOMAIN:-$(extract_tfvar "domain" "$TERRAFORM_DIR/terraform.tfvars")}"
 
-if [[ -n "$CLOUDFLARE_ACCOUNT_ID" && "$CLOUDFLARE_ACCOUNT_ID" != "your_account_id_here" ]]; then
-  check_pass "CLOUDFLARE_ACCOUNT_ID is set"
-else
-  check_fail "CLOUDFLARE_ACCOUNT_ID not set or is placeholder"
-fi
-
-if [[ -n "$DOMAIN" && "$DOMAIN" != "example.com" ]]; then
-  check_pass "DOMAIN is set: $DOMAIN"
-else
-  check_fail "DOMAIN not set or is placeholder (example.com)"
-fi
+[[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_API_TOKEN" != "your_api_token_here" ]] && check_result pass "CLOUDFLARE_API_TOKEN is set" || check_result fail "CLOUDFLARE_API_TOKEN not set or is placeholder"
+[[ -n "$CLOUDFLARE_ACCOUNT_ID" && "$CLOUDFLARE_ACCOUNT_ID" != "your_account_id_here" ]] && check_result pass "CLOUDFLARE_ACCOUNT_ID is set" || check_result fail "CLOUDFLARE_ACCOUNT_ID not set or is placeholder"
+[[ -n "$DOMAIN" && "$DOMAIN" != "example.com" ]] && check_result pass "DOMAIN is set: $DOMAIN" || check_result fail "DOMAIN not set or is placeholder"
 
 echo ""
-
-# 4. Validate Cloudflare API token
 echo "4. Validating Cloudflare API token..."
 
 if [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_API_TOKEN" != "your_api_token_here" ]]; then
-  # Test token validity
   TOKEN_VERIFY=$(curl -s --max-time 10 -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
     -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
     -H "Content-Type: application/json" 2>/dev/null || echo '{"success": false}')
 
   if echo "$TOKEN_VERIFY" | jq -e '.success == true' &> /dev/null; then
     TOKEN_STATUS=$(echo "$TOKEN_VERIFY" | jq -r '.result.status // "unknown"')
-    if [[ "$TOKEN_STATUS" == "active" ]]; then
-      check_pass "API token is valid and active"
-    else
-      check_fail "API token status: $TOKEN_STATUS"
-    fi
+    [[ "$TOKEN_STATUS" == "active" ]] && check_result pass "API token is valid and active" || check_result fail "API token status: $TOKEN_STATUS"
   else
-    ERROR_MSG=$(echo "$TOKEN_VERIFY" | jq -r '.errors[0].message // "Connection failed or invalid response"')
-    check_fail "API token validation failed: $ERROR_MSG"
+    check_result fail "API token validation failed: $(echo "$TOKEN_VERIFY" | jq -r '.errors[0].message // "Connection failed"')"
   fi
 else
-  check_warn "Skipping API token validation (not set)"
+  check_result warn "Skipping API token validation (not set)"
 fi
 
 echo ""
-
-# 5. Check domain exists in Cloudflare
 echo "5. Checking domain configuration..."
 
 if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$DOMAIN" && "$DOMAIN" != "example.com" ]]; then
@@ -187,82 +81,57 @@ if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$DOMAIN" && "$DOMAIN" != "example.com" ]
 
   if [[ "$ZONE_COUNT" -gt 0 ]]; then
     ZONE_STATUS=$(echo "$ZONE_CHECK" | jq -r '.result[0].status // "unknown"')
-    check_pass "Domain $DOMAIN found in Cloudflare (Status: $ZONE_STATUS)"
-
-    if [[ "$ZONE_STATUS" != "active" ]]; then
-      check_warn "Domain is not active - DNS may not work properly"
-    fi
+    check_result pass "Domain $DOMAIN found in Cloudflare (Status: $ZONE_STATUS)"
+    [[ "$ZONE_STATUS" != "active" ]] && check_result warn "Domain is not active - DNS may not work properly"
   else
-    check_fail "Domain $DOMAIN not found in Cloudflare account"
+    check_result fail "Domain $DOMAIN not found in Cloudflare account"
     info "Add your domain to Cloudflare first: https://dash.cloudflare.com"
   fi
 else
-  check_warn "Skipping domain check (missing configuration)"
+  check_result warn "Skipping domain check (missing configuration)"
 fi
 
 echo ""
-
-# 6. Check optional features
 echo "6. Checking optional features..."
 
+GITHUB_OAUTH_CLIENT_ID="${GITHUB_OAUTH_CLIENT_ID:-}"
+GITHUB_OAUTH_CLIENT_SECRET="${GITHUB_OAUTH_CLIENT_SECRET:-}"
+TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
+TURNSTILE_SECRET_KEY="${TURNSTILE_SECRET_KEY:-}"
+ENABLE_QUEUES="${ENABLE_QUEUES:-true}"
+
 if [[ -n "$GITHUB_OAUTH_CLIENT_ID" && -n "$GITHUB_OAUTH_CLIENT_SECRET" ]]; then
-  check_pass "GitHub OAuth configured"
+  check_result pass "GitHub OAuth configured"
 else
-  check_warn "GitHub OAuth not configured (auth will be disabled or use other method)"
+  check_result warn "GitHub OAuth not configured (auth will be disabled or use other method)"
   echo "         See docs/GITHUB_OAUTH_SETUP.md for setup instructions"
 fi
 
 if [[ -n "$TURNSTILE_SITE_KEY" && -n "$TURNSTILE_SECRET_KEY" ]]; then
-  check_pass "Turnstile bot protection configured"
+  check_result pass "Turnstile bot protection configured"
 else
-  check_warn "Turnstile not configured (no bot protection)"
+  check_result warn "Turnstile not configured (no bot protection)"
   echo "         See docs/TURNSTILE_SETUP.md for setup instructions"
 fi
 
-if [[ "$ENABLE_QUEUES" == "true" ]]; then
-  check_warn "Queues enabled - requires Workers Paid plan (\$5/mo)"
-else
-  check_pass "Queues disabled (free plan compatible)"
-fi
+[[ "$ENABLE_QUEUES" == "true" ]] && check_result warn "Queues enabled - requires Workers Paid plan (\$5/mo)" || check_result pass "Queues disabled (free plan compatible)"
 
 echo ""
-
-# 7. Check for common issues
 echo "7. Checking for common issues..."
 
-# Check if .terraform exists (already initialized)
-if [[ -d "$TERRAFORM_DIR/.terraform" ]]; then
-  check_pass "Terraform already initialized"
-else
-  check_warn "Terraform not initialized - run 'cd terraform && terraform init' first"
-fi
+[[ -d "$TERRAFORM_DIR/.terraform" ]] && check_result pass "Terraform already initialized" || check_result warn "Terraform not initialized - run 'cd terraform && terraform init' first"
+[[ -f "$TERRAFORM_DIR/terraform.tfstate" ]] && check_result warn "Local state file exists - consider using remote backend for production"
 
-# Check for sensitive files that shouldn't be committed
-if [[ -f "$TERRAFORM_DIR/terraform.tfstate" ]]; then
-  check_warn "Local state file exists - consider using remote backend for production"
-fi
-
-# Check gitignore
 if [[ -f "$ROOT_DIR/.gitignore" ]]; then
-  if grep -q "terraform.tfvars" "$ROOT_DIR/.gitignore" 2>/dev/null; then
-    check_pass "terraform.tfvars is gitignored"
-  else
-    check_warn "terraform.tfvars should be in .gitignore"
-  fi
-
-  if grep -q "terraform.tfstate" "$ROOT_DIR/.gitignore" 2>/dev/null; then
-    check_pass "terraform.tfstate is gitignored"
-  else
-    check_fail "terraform.tfstate should be in .gitignore (contains secrets!)"
-  fi
+  grep -q "terraform.tfvars" "$ROOT_DIR/.gitignore" 2>/dev/null && check_result pass "terraform.tfvars is gitignored" || check_result warn "terraform.tfvars should be in .gitignore"
+  grep -q "terraform.tfstate" "$ROOT_DIR/.gitignore" 2>/dev/null && check_result pass "terraform.tfstate is gitignored" || check_result fail "terraform.tfstate should be in .gitignore (contains secrets!)"
 else
-  check_warn ".gitignore not found"
+  check_result warn ".gitignore not found"
 fi
 
 echo ""
 echo "===================================="
 
-# Summary
 if [[ $ERRORS -gt 0 ]]; then
   printf "${RED}Pre-flight check failed with %d error(s)${NC}\n" "$ERRORS"
   echo "Fix the errors above before running terraform apply"
