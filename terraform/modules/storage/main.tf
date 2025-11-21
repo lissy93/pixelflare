@@ -110,18 +110,7 @@ resource "cloudflare_queue" "variants" {
 # Output the manual configuration instructions
 locals {
   r2_custom_domain_instructions = var.r2_custom_domain != "" && var.zone_id != "" ? join("\n", [
-    "",
-    "╔════════════════════════════════════════════════════════════════════════════╗",
-    "║ MANUAL STEP REQUIRED: R2 Custom Domain                                     ║",
-    "╠════════════════════════════════════════════════════════════════════════════╣",
-    "║ The Terraform provider doesn't support R2 custom domains yet.              ║",
-    "║                                                                            ║",
-    "║ Please configure manually in Cloudflare Dashboard:                         ║",
-    "║ 1. Go to R2 → ${cloudflare_r2_bucket.images.name} → Settings               ║",
-    "║ 2. Under 'Custom Domains', click 'Connect Domain'                          ║",
-    "║ 3. Enter: ${var.r2_custom_domain}                                          ║",
-    "║ 4. Click 'Continue' and 'Connect Domain'                                   ║",
-    "╚════════════════════════════════════════════════════════════════════════════╝",
-    ""
+    "Manual Step Required: Configure R2 Custom Domain",
+    "See, docs/manual-steps.md for details.",
   ]) : ""
 }

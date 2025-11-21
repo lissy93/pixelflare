@@ -30,13 +30,29 @@ function createAuthStore() {
     }
   }
 
-  async function check() {
+  /**
+   * Check auth status and optionally redirect if not authenticated
+   * @param redirectOnFailure - If true, redirects to trigger Cloudflare Access re-auth
+   */
+  async function check(redirectOnFailure = false) {
     isChecking = true;
     updateMockUser();
     try {
       isAuthenticated = await checkAuth();
+      if (!isAuthenticated && redirectOnFailure && typeof window !== 'undefined') {
+        // Clear any stale service worker cache and redirect to trigger Access re-auth
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+        // Redirect to the same page - Cloudflare Access will intercept and show login
+        window.location.reload();
+      }
     } catch {
       isAuthenticated = false;
+      if (redirectOnFailure && typeof window !== 'undefined') {
+        window.location.reload();
+      }
     } finally {
       isChecking = false;
     }

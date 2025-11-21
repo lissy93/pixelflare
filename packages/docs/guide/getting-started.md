@@ -70,4 +70,4 @@ See [Local Development](/guide/local-dev) for details.
 
 - [Deploy with Terraform](/deploy/terraform) - Full production setup
 - [API Reference](/api/) - Integrate with your applications
-- [Image Variants](/guide/image-variants) - Understand image transformations
+- [Image Variants](/reference/image-variants) - Understand image transformations

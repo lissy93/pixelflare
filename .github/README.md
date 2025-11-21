@@ -19,6 +19,25 @@
 
 - Super intuitive web UI, just paste images or URLs directly
 
+## Motivation
+
+It's surprisingly hard to find an actually good image hosting service, which:
+- Doesn't delete or compress your images
+- Is performant and reliable
+- Has a good free tier (or is cheap)
+- Includes a fast, intuitive web UI, as well as a decent API
+- Gives you control over your data (import/export/backup/sync)
+
+
+Pages:
+
+- `/` - Homepage
+- `/app` - Your dashboard (behind auth, if enabled)
+- `/docs` - Documentation
+- `/[user]/[album]/[filename]` - Image CDN URLs
+- `/[user]/[album]/[filename]/[variant]` - Image CDN URLs with variant
+
+
 ---
 
 ## Structure

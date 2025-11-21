@@ -88,8 +88,10 @@ module "access" {
   account_id  = var.cloudflare_account_id
   team_domain = var.access_team_domain
 
-  app_domain = local.app_domain
-  api_domain = local.api_domain
+  # In gateway mode, use root domain for path-based access
+  app_domain  = var.enable_gateway ? var.domain : local.app_domain
+  api_domain  = local.api_domain
+  use_gateway = var.enable_gateway
 
   project_name     = var.project_name
   environment      = var.environment
@@ -141,9 +143,12 @@ module "workers" {
   queue_name      = var.enable_queues ? module.storage.queue_name : null
 
   # Environment variables
-  cdn_public_host = local.cdn_domain
-  api_host        = local.api_domain
-  app_host        = local.app_domain
+  # With gateway: CDN URLs use root domain (pixelflare.cc/user/album/file)
+  # Without gateway: CDN URLs use subdomain (cdn.pixelflare.cc/user/album/file)
+  cdn_public_host = var.enable_gateway ? var.domain : local.cdn_domain
+  # API_HOST includes /api path when gateway is enabled (for upload URLs)
+  api_host        = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+  app_host        = var.enable_gateway ? var.domain : local.app_domain
 
   # Auth configuration
   cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
@@ -198,4 +203,39 @@ module "security" {
   # R2 bucket protection
   enable_r2_protection = var.enable_r2_protection
   r2_custom_domain     = local.r2_custom_domain
+}
+
+# ============================================================================
+# Gateway Module (Single Domain Routing)
+# ============================================================================
+
+module "gateway" {
+  source = "./modules/gateway"
+  count  = var.enable_gateway ? 1 : 0
+
+  account_id  = var.cloudflare_account_id
+  zone_id     = data.cloudflare_zone.main.id
+  name_prefix = local.name_prefix
+  environment = var.environment
+
+  domain          = var.domain
+  api_worker_name = module.workers.worker_script_name
+  frontend_host   = var.frontend_pages_host != "" ? var.frontend_pages_host : "${local.name_prefix}-frontend.pages.dev"
+  docs_host       = var.docs_pages_host != "" ? var.docs_pages_host : "${local.name_prefix}-docs.pages.dev"
+}
+
+# ============================================================================
+# Redirects Module (Old Subdomains -> New Paths)
+# ============================================================================
+
+module "redirects" {
+  source = "./modules/redirects"
+  count  = var.enable_gateway && var.enable_subdomain_redirects ? 1 : 0
+
+  zone_id = data.cloudflare_zone.main.id
+  domain  = var.domain
+
+  app_subdomain = var.subdomains.app
+  api_subdomain = var.subdomains.api
+  cdn_subdomain = var.subdomains.cdn
 }

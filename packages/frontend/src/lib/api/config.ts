@@ -3,8 +3,14 @@
  * Shared for all client requests/operations
  */
 
-/** Base URL for API requests */
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8787';
+/**
+ * Base URL for API requests
+ * - Production: '/api' (same-origin via gateway)
+ * - Development: 'http://localhost:8787'
+ */
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8787' : '/api');
 
 /** Default timeout for API requests (12 seconds) */
 export const DEFAULT_TIMEOUT = 12000;

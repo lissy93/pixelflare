@@ -1,0 +1,9 @@
+# Cloudflare Pages configuration for docs
+name = "pixflare-docs"
+pages_build_output_dir = ".vitepress/dist"
+
+# Compatibility settings
+compatibility_date = "2024-11-01"
+
+# Note: Deploy using:
+# cd packages/docs && pnpm build && wrangler pages deploy .vitepress/dist --project-name pixflare-docs

@@ -6,6 +6,12 @@ export default defineConfig({
 
   head: [['link', { rel: 'icon', href: '/favicon.ico' }]],
 
+  // Ignore localhost links (used in dev docs) and relative file links
+  ignoreDeadLinks: [
+    /^http:\/\/localhost/,
+    /^\.\/[A-Z]+$/,  // ./API, ./DEPLOY, etc.
+  ],
+
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/' },

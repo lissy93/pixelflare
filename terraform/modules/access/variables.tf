@@ -9,13 +9,19 @@ variable "team_domain" {
 }
 
 variable "app_domain" {
-  description = "Domain for the frontend application"
+  description = "Domain for the frontend application (subdomain mode: app.example.com, gateway mode: example.com)"
   type        = string
 }
 
 variable "api_domain" {
   description = "Domain for the API"
   type        = string
+}
+
+variable "use_gateway" {
+  description = "Whether gateway mode is enabled (path-based routing on single domain)"
+  type        = bool
+  default     = false
 }
 
 variable "project_name" {

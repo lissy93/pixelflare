@@ -98,8 +98,8 @@ output "wrangler_config" {
     queue_name          = module.storage.queue_name
     cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
-    cdn_public_host     = local.cdn_domain
-    api_host            = local.api_domain
+    cdn_public_host     = var.enable_gateway ? var.domain : local.cdn_domain
+    api_host            = var.enable_gateway ? "${var.domain}/api" : local.api_domain
     app_host            = local.app_domain
     r2_custom_domain    = local.r2_custom_domain
   }
@@ -137,4 +137,15 @@ output "pages_custom_domain" {
 output "pages_deploy_command" {
   description = "Command to deploy the frontend"
   value       = module.pages.deploy_command
+}
+
+# Gateway
+output "gateway_enabled" {
+  description = "Whether the gateway worker is enabled"
+  value       = var.enable_gateway
+}
+
+output "gateway_worker_name" {
+  description = "Name of the gateway worker"
+  value       = var.enable_gateway && length(module.gateway) > 0 ? module.gateway[0].gateway_worker_name : null
 }

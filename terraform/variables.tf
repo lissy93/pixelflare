@@ -196,6 +196,30 @@ variable "enable_r2_protection" {
   default     = true
 }
 
+variable "enable_gateway" {
+  description = "Enable gateway worker for single-domain routing (pixelflare.cc/* instead of subdomains)"
+  type        = bool
+  default     = true
+}
+
+variable "frontend_pages_host" {
+  description = "Frontend Cloudflare Pages hostname (e.g., pixflare-frontend.pages.dev)"
+  type        = string
+  default     = ""
+}
+
+variable "docs_pages_host" {
+  description = "Docs Cloudflare Pages hostname (e.g., pixflare-docs.pages.dev)"
+  type        = string
+  default     = ""
+}
+
+variable "enable_subdomain_redirects" {
+  description = "Enable 301 redirects from old subdomains to new path-based URLs (only applies if enable_gateway is true)"
+  type        = bool
+  default     = true
+}
+
 # ============================================================================
 # Tags
 # ============================================================================

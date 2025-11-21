@@ -1,5 +1,5 @@
-# PixelFlare CDN - Wrangler Configuration
-# Multi-service deployment for Workers
+# PixelFlare CDN - Wrangler Configuration (Development Template)
+# For production, use wrangler.production.toml (auto-generated from Terraform)
 
 # ============================================================================
 # API Worker (Main Service)
@@ -8,8 +8,6 @@
 name = "pixflare-api"
 main = "packages/api/src/index.ts"
 compatibility_date = "2024-11-01"
-
-pages_build_output_dir = "packages/frontend/.svelte-kit/cloudflare"
 
 [env.production]
 routes = [

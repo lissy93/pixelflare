@@ -1,0 +1,16 @@
+name = "pixflare-production-gateway"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# Service binding to API Worker
+[[services]]
+binding = "API_WORKER"
+service = "pixflare-production-api"
+
+[vars]
+FRONTEND_HOST = "pixflare-production-frontend.pages.dev"
+DOCS_HOST = "pixflare-production-docs.pages.dev"
+ENVIRONMENT = "production"
+
+# Route configuration - will be managed by Terraform
+# routes = [{ pattern = "pixelflare.cc/*", zone_name = "pixelflare.cc" }]

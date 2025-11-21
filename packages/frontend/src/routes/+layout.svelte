@@ -11,8 +11,8 @@
   onMount(() => {
     // Initialize translations for user's language
     initializeLanguage();
-    // Check auth status on mount
-    authStore.check();
+    // Check auth status on mount - redirect if stale/invalid
+    authStore.check(true);
     // Initialize accessibility settings
     accessibilityStore.init();
   });

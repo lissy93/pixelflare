@@ -17,10 +17,12 @@ resource "cloudflare_zero_trust_access_identity_provider" "github" {
 }
 
 # Access Application for Frontend App
+# In gateway mode, protects domain.com/app/* using path-based routing
+# In subdomain mode, protects app.domain.com
 resource "cloudflare_zero_trust_access_application" "app" {
   account_id                = var.account_id
   name                      = "${var.project_name}-app-${var.environment}"
-  domain                    = var.app_domain
+  domain                    = var.use_gateway ? "${var.app_domain}/app*" : var.app_domain
   type                      = "self_hosted"
   session_duration          = var.session_duration
   auto_redirect_to_identity = true
