@@ -23,18 +23,21 @@ resource "cloudflare_record" "api" {
   zone_id = var.zone_id
   name    = var.subdomains.api
   type    = "AAAA"
-  content = "100::"  # Dummy IPv6 for proxied Workers
+  content = "100::" # Dummy IPv6 for proxied Workers
   proxied = true
   ttl     = 1 # Auto when proxied
   comment = "API Worker - managed by Terraform"
 }
 
 # CDN subdomain points to the Worker
+# Skip if R2 custom domain is using the same subdomain (it auto-creates the DNS record)
 resource "cloudflare_record" "cdn" {
+  count = var.skip_cdn_dns_record ? 0 : 1
+
   zone_id = var.zone_id
   name    = var.subdomains.cdn
   type    = "AAAA"
-  content = "100::"  # Dummy IPv6 for proxied Workers
+  content = "100::" # Dummy IPv6 for proxied Workers
   proxied = true
   ttl     = 1 # Auto when proxied
   comment = "CDN Worker - managed by Terraform"

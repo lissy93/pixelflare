@@ -123,3 +123,9 @@ variable "custom_domains" {
   type        = list(string)
   default     = []
 }
+
+variable "r2_custom_domain" {
+  description = "R2 custom domain for image resizing (e.g., r2.pixelflare.cc)"
+  type        = string
+  default     = null
+}

@@ -95,6 +95,7 @@ APP_HOST=$(extract_value "app_host")
 QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.queue_name // empty')
 CF_ACCESS_AUD=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_aud // empty')
 CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // empty')
+R2_CUSTOM_DOMAIN=$(echo "$WRANGLER_CONFIG" | jq -r '.r2_custom_domain // empty')
 
 # Determine environment from worker name (e.g., pixflare-production-api → production)
 # Pattern: {project}-{environment}-{suffix}
@@ -167,6 +168,13 @@ EOF
     cat << EOF
 CF_ACCESS_AUD = "$CF_ACCESS_AUD"
 CF_ACCESS_CERTS_URL = "$CF_ACCESS_CERTS_URL"
+EOF
+  fi
+
+  # Add R2 custom domain for image resizing if configured
+  if [[ -n "$R2_CUSTOM_DOMAIN" ]]; then
+    cat << EOF
+R2_CUSTOM_DOMAIN = "$R2_CUSTOM_DOMAIN"
 EOF
   fi
 

@@ -6,6 +6,7 @@
 
 export * from './upload-constraints.js';
 export * from './pagination.js';
+export * from './image-transforms.js';
 export * from './image-variants.js';
 export * from './storage.js';
 export * from './api.js';

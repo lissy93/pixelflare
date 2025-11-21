@@ -13,7 +13,6 @@ import { Hono } from 'hono';
 import {
   VARIANT_PRESETS,
   CACHE_CONTROL_IMMUTABLE,
-  CACHE_CONTROL_VARIANT_PENDING,
   CORS_HEADERS_CDN,
   DEFAULT_VARIANT,
   type VariantPreset,
@@ -24,6 +23,7 @@ import {
   X_IMAGE_ID,
   DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
+import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
@@ -32,7 +32,7 @@ import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
-import { shouldGenerateVariant } from '@/lib/variants';
+import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
 
 export const cdnRouter = new Hono<{ Bindings: Env }>();
@@ -272,7 +272,7 @@ async function serveImage(
     // Check if we should generate this variant for this content type
     const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
     if (!shouldGenerateVariant(contentType, variant)) {
-      // For SVG, just serve the original
+      // For SVG, just serve the original (vector graphics scale infinitely)
       return new Response(originalObject.body, {
         headers: {
           'Content-Type': contentType,
@@ -283,19 +283,72 @@ async function serveImage(
       });
     }
 
-    // Enqueue variant generation for future requests (if queues are enabled)
-    let variantStatus = 'unavailable';
+    // Cloudflare Image Resizing for R2-served images
+    // We need to fetch from the R2 bucket's public custom domain with cf.image options
+    // If R2 custom domain is configured, use it; otherwise fall back to serving original
+    const r2CustomDomain = c.env.R2_CUSTOM_DOMAIN;
+
+    if (r2CustomDomain) {
+      // Fetch from R2 custom domain with image transformation
+      const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
+      const cfOptions = buildCfImageOptions(variant);
+
+      try {
+        const transformedResponse = await fetch(r2ImageUrl, {
+          cf: cfOptions as RequestInitCfProperties,
+        });
+
+        if (transformedResponse.ok) {
+          // Check if image was actually resized by looking at cf-resized header
+          const cfResized = transformedResponse.headers.get('cf-resized');
+          const wasTransformed = cfResized !== null;
+
+          // Also enqueue for persistent R2 storage (if queues enabled and transformed)
+          if (wasTransformed && c.env.VARIANT_QUEUE) {
+            enqueueVariantGeneration(
+              c.env.VARIANT_QUEUE,
+              image.id,
+              owner,
+              album,
+              filename,
+              variant
+            ).catch(() => {
+              /* ignore queue errors */
+            });
+          }
+
+          return new Response(transformedResponse.body, {
+            headers: {
+              'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
+              'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+              ETag: transformedResponse.headers.get('ETag') || '',
+              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'passthrough',
+              ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
+              ...CORS_HEADERS_CDN,
+            },
+          });
+        }
+      } catch {
+        // Fall through to serve original
+      }
+    }
+
+    // No R2 custom domain or transformation failed - serve original
+    // Enqueue for background generation if queues are enabled
+    let variantStatus = 'original';
     if (c.env.VARIANT_QUEUE) {
-      await enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant);
+      enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant).catch(
+        () => {
+          /* ignore queue errors */
+        }
+      );
       variantStatus = 'generating';
     }
 
-    // For now, serve the original (variant will be available on next request if queues enabled)
-    // Without queues, variants are not generated automatically
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': c.env.VARIANT_QUEUE ? CACHE_CONTROL_VARIANT_PENDING : CACHE_CONTROL_IMMUTABLE,
+        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
         ETag: originalObject.etag || '',
         [X_VARIANT_STATUS]: variantStatus,
         ...CORS_HEADERS_CDN,

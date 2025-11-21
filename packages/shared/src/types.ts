@@ -317,6 +317,11 @@ export interface Env {
   D1_DB_NAME?: string;
   KV_CACHE_ID?: string;
   QUEUE_VARIANT_NAME?: string;
+
+  // R2 Custom Domain for image resizing
+  // Required for Cloudflare Image Resizing to work with R2
+  // Should be a public custom domain pointing to the R2 bucket
+  R2_CUSTOM_DOMAIN?: string;
 }
 
 // ============================================================================

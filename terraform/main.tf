@@ -15,9 +15,10 @@ locals {
   name_prefix = "${var.project_name}-${var.environment}"
 
   # Full domain names
-  app_domain = "${var.subdomains.app}.${var.domain}"
-  api_domain = "${var.subdomains.api}.${var.domain}"
-  cdn_domain = "${var.subdomains.cdn}.${var.domain}"
+  app_domain       = "${var.subdomains.app}.${var.domain}"
+  api_domain       = "${var.subdomains.api}.${var.domain}"
+  cdn_domain       = "${var.subdomains.cdn}.${var.domain}"
+  r2_custom_domain = var.r2_subdomain != "" ? "${var.r2_subdomain}.${var.domain}" : ""
 
   # Common tags
   common_tags = merge(var.tags, {
@@ -61,15 +62,19 @@ resource "random_password" "upload_token_secret" {
 module "storage" {
   source = "./modules/storage"
 
-  account_id   = var.cloudflare_account_id
-  name_prefix  = local.name_prefix
-  environment  = var.environment
+  account_id  = var.cloudflare_account_id
+  name_prefix = local.name_prefix
+  environment = var.environment
 
   r2_bucket_name    = var.r2_bucket_name
   d1_database_name  = var.d1_database_name
   kv_namespace_name = var.kv_namespace_name
 
   enable_queues = var.enable_queues
+
+  # R2 custom domain for image resizing
+  zone_id          = data.cloudflare_zone.main.id
+  r2_custom_domain = local.r2_custom_domain
 }
 
 # ============================================================================
@@ -110,6 +115,9 @@ module "dns" {
   domain     = var.domain
 
   worker_script_name = "${local.name_prefix}-${var.worker_script_name}"
+
+  # Skip CDN DNS record if R2 custom domain uses the same subdomain (R2 auto-creates it)
+  skip_cdn_dns_record = var.r2_subdomain == var.subdomains.cdn
 }
 
 # ============================================================================
@@ -127,10 +135,10 @@ module "workers" {
   environment        = var.environment
 
   # Bindings
-  r2_bucket_id     = module.storage.r2_bucket_id
-  d1_database_id   = module.storage.d1_database_id
-  kv_namespace_id  = module.storage.kv_namespace_id
-  queue_name       = var.enable_queues ? module.storage.queue_name : null
+  r2_bucket_id    = module.storage.r2_bucket_id
+  d1_database_id  = module.storage.d1_database_id
+  kv_namespace_id = module.storage.kv_namespace_id
+  queue_name      = var.enable_queues ? module.storage.queue_name : null
 
   # Environment variables
   cdn_public_host = local.cdn_domain
@@ -142,8 +150,8 @@ module "workers" {
   cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
 
   # Security
-  api_hash_secret      = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
-  upload_token_secret  = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  api_hash_secret     = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  upload_token_secret = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
 
   # Turnstile
   turnstile_site_key   = var.turnstile_site_key
@@ -152,6 +160,9 @@ module "workers" {
   # Custom domain
   enable_custom_domain = var.enable_custom_domain
   custom_domains       = var.enable_custom_domain ? [local.api_domain, local.cdn_domain] : []
+
+  # R2 custom domain for image resizing
+  r2_custom_domain = module.storage.r2_custom_domain
 }
 
 # ============================================================================
@@ -173,4 +184,18 @@ module "pages" {
   build_command   = "pnpm install && pnpm build"
   destination_dir = "packages/frontend/.svelte-kit/cloudflare"
   root_dir        = "/"
+}
+
+# ============================================================================
+# Security Module (WAF Rules)
+# ============================================================================
+
+module "security" {
+  source = "./modules/security"
+
+  zone_id = data.cloudflare_zone.main.id
+
+  # R2 bucket protection
+  enable_r2_protection = var.enable_r2_protection
+  r2_custom_domain     = local.r2_custom_domain
 }

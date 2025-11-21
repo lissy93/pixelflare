@@ -44,3 +44,9 @@ variable "additional_records" {
   }))
   default = {}
 }
+
+variable "skip_cdn_dns_record" {
+  description = "Skip creating CDN DNS record (set to true if R2 custom domain creates it)"
+  type        = bool
+  default     = false
+}

@@ -80,3 +80,48 @@ resource "cloudflare_queue" "variants" {
   account_id = var.account_id
   name       = "${var.name_prefix}-variant-queue"
 }
+
+# ============================================================================
+# R2 Custom Domain for Image Resizing
+# ============================================================================
+#
+# Required for Cloudflare Image Resizing to work with R2-stored images.
+# The Worker fetches images from this public URL with cf.image options,
+# which triggers on-the-fly image transformation at the edge.
+#
+# Example: https://r2.pixelflare.cc/owner/album/image.jpg
+#
+# MANUAL STEP REQUIRED:
+# The Terraform provider does not yet support R2 custom domains.
+# After terraform apply, you must manually configure this in the dashboard:
+#
+# 1. Go to R2 → ${cloudflare_r2_bucket.images.name} → Settings → Custom Domains
+# 2. Click "Connect Domain" and enter: ${var.r2_custom_domain}
+# 3. The DNS record will be automatically created
+#
+# Alternatively, use the Cloudflare API:
+# curl -X POST "https://api.cloudflare.com/client/v4/accounts/{account_id}/r2/buckets/{bucket_name}/custom_domains" \
+#   -H "Authorization: Bearer {api_token}" \
+#   -H "Content-Type: application/json" \
+#   --data '{"domain":"${var.r2_custom_domain}","zone_id":"${var.zone_id}"}'
+#
+# ============================================================================
+
+# Output the manual configuration instructions
+locals {
+  r2_custom_domain_instructions = var.r2_custom_domain != "" && var.zone_id != "" ? join("\n", [
+    "",
+    "╔════════════════════════════════════════════════════════════════════════════╗",
+    "║ MANUAL STEP REQUIRED: R2 Custom Domain                                     ║",
+    "╠════════════════════════════════════════════════════════════════════════════╣",
+    "║ The Terraform provider doesn't support R2 custom domains yet.              ║",
+    "║                                                                            ║",
+    "║ Please configure manually in Cloudflare Dashboard:                         ║",
+    "║ 1. Go to R2 → ${cloudflare_r2_bucket.images.name} → Settings               ║",
+    "║ 2. Under 'Custom Domains', click 'Connect Domain'                          ║",
+    "║ 3. Enter: ${var.r2_custom_domain}                                          ║",
+    "║ 4. Click 'Continue' and 'Connect Domain'                                   ║",
+    "╚════════════════════════════════════════════════════════════════════════════╝",
+    ""
+  ]) : ""
+}

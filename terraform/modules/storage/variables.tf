@@ -58,3 +58,15 @@ variable "enable_queues" {
   type        = bool
   default     = true
 }
+
+variable "zone_id" {
+  description = "Cloudflare zone ID for R2 custom domain"
+  type        = string
+  default     = ""
+}
+
+variable "r2_custom_domain" {
+  description = "Custom domain for R2 bucket (e.g., r2.example.com). Required for image resizing."
+  type        = string
+  default     = ""
+}

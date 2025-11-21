@@ -111,6 +111,12 @@ variable "r2_bucket_name" {
   default     = "images"
 }
 
+variable "r2_subdomain" {
+  description = "Subdomain for R2 custom domain (e.g., 'r2' for r2.example.com). Required for image resizing. Must be DIFFERENT from cdn subdomain."
+  type        = string
+  default     = "r2"
+}
+
 variable "d1_database_name" {
   description = "Name for the D1 database (will be prefixed with project and environment)"
   type        = string
@@ -176,6 +182,16 @@ variable "enable_custom_domain" {
 
 variable "enable_queues" {
   description = "Enable Cloudflare Queues for async variant generation (requires Workers Paid plan). When disabled, requested variants will serve original images instead."
+  type        = bool
+  default     = true
+}
+
+# ============================================================================
+# Security Configuration
+# ============================================================================
+
+variable "enable_r2_protection" {
+  description = "Enable WAF rule to block direct R2 bucket access (only allows Worker/Image Resizing)"
   type        = bool
   default     = true
 }

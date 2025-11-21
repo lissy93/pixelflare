@@ -1,6 +1,11 @@
 <script lang="ts">
   import Navbar from '$lib/components/layout/Navbar.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
+  import { VARIANT_PRESETS, VARIANT_CONFIG } from '@pixflare/config';
+
+  // Split variants into width-based and special variants
+  const widthVariants = VARIANT_PRESETS.filter((v) => v.startsWith('w'));
+  const specialVariants = VARIANT_PRESETS.filter((v) => !v.startsWith('w'));
 </script>
 
 <svelte:head>
@@ -125,12 +130,9 @@ API_HASH_SECRET=random_secret_key</code
                 <div class="card-body">
                   <h4 class="card-title">Width Variants</h4>
                   <ul class="text-sm space-y-1 opacity-80">
-                    <li>w128 - Max width 128px</li>
-                    <li>w256 - Max width 256px</li>
-                    <li>w512 - Max width 512px</li>
-                    <li>w1024 - Max width 1024px</li>
-                    <li>w1536 - Max width 1536px</li>
-                    <li>w2048 - Max width 2048px</li>
+                    {#each widthVariants as variant}
+                      <li>{variant} - {VARIANT_CONFIG[variant].description}</li>
+                    {/each}
                   </ul>
                 </div>
               </div>
@@ -139,8 +141,9 @@ API_HASH_SECRET=random_secret_key</code
                 <div class="card-body">
                   <h4 class="card-title">Special Variants</h4>
                   <ul class="text-sm space-y-1 opacity-80">
-                    <li>thumb - 128×128 square</li>
-                    <li>og-image - 1200×630 social card</li>
+                    {#each specialVariants as variant}
+                      <li>{variant} - {VARIANT_CONFIG[variant].description}</li>
+                    {/each}
                   </ul>
                 </div>
               </div>

@@ -1,73 +1,76 @@
 /**
  * PixelFlare CDN - Image Variant Generation
  *
- * Functions for generating and transforming image variants using Cloudflare Images API.
+ * Functions for generating and transforming image variants using Cloudflare Image Resizing.
+ * @see https://developers.cloudflare.com/images/transform-images/transform-via-workers/
  */
 
-import type { VariantPreset } from '@pixflare/config';
-import { VARIANT_CONFIG } from '@pixflare/config';
+import type { VariantPreset, ImageTransformOptions } from '@pixflare/config';
+import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import { getVariantTransform } from '@pixflare/config';
 
 /**
- * Transform image using Cloudflare Workers Image API
- * Note: Currently a placeholder that returns original image
- * TODO: Implement actual image transformation using Cloudflare Images API
+ * Build Cloudflare fetch options for image transformation
  */
-export function transformImage(
-  originalImage: ArrayBuffer,
-  _variant: VariantPreset,
-  _contentType: string
-): ArrayBuffer {
-  // For now, return original image
-  // In production, you would use @cloudflare/workers-types ImageTransformer
-  // or Cloudflare Images service to actually transform the image
-
-  // Example using fetch with cf.image options:
-  /*
-  const response = await fetch(imageUrl, {
-    cf: {
-      image: {
-        width: config.width,
-        height: config.height,
-        fit: config.fit,
-        format: 'auto',
-      },
-    },
-  });
-  return await response.arrayBuffer();
-  */
-
-  // For now, just return the original
-  return originalImage;
+export function buildCfImageOptions(variant: VariantPreset): { image: ImageTransformOptions } {
+  return { image: getVariantTransform(variant) };
 }
 
 /**
- * Get image transformation options for Cloudflare
+ * Transform image using Cloudflare Workers Image Resizing
+ *
+ * IMPORTANT: Cloudflare Image Resizing requires fetching from a URL, not from raw bytes.
+ * The image must be accessible via a URL that Cloudflare can fetch.
+ *
+ * @param imageUrl - URL of the original image (must be accessible to Cloudflare)
+ * @param variant - The variant preset to apply
+ * @returns Transformed image response
  */
-export function getTransformOptions(variant: VariantPreset): {
-  width?: number;
-  height?: number;
-  fit?: string;
-  format?: string;
-} {
-  // eslint-disable-next-line security/detect-object-injection -- Safe: variant is validated VariantPreset type
-  const config = VARIANT_CONFIG[variant];
+export async function transformImageFromUrl(
+  imageUrl: string,
+  variant: VariantPreset
+): Promise<Response> {
+  const cfOptions = buildCfImageOptions(variant);
 
-  return {
-    width: config.width,
-    height: config.height,
-    fit: config.fit,
-    format: 'auto',
-  };
+  // Cloudflare Image Resizing via fetch
+  // Type assertion needed because our ImageTransformOptions is more comprehensive
+  // than Cloudflare's RequestInitCfProperties type
+  const response = await fetch(imageUrl, {
+    cf: cfOptions as RequestInitCfProperties,
+  });
+
+  return response;
 }
 
 /**
  * Check if variant should be generated for content type
+ * Some formats (like SVG) are vector and don't need rasterization
  */
 export function shouldGenerateVariant(contentType: string, _variant: VariantPreset): boolean {
-  // Don't generate variants for SVG (it's vector)
+  // Don't generate variants for SVG (it's vector, serves at any size)
   if (contentType === 'image/svg+xml') {
     return false;
   }
 
   return true;
+}
+
+/**
+ * Get the expected content type for transformed image
+ * When format is 'auto', Cloudflare negotiates based on Accept header
+ */
+export function getTransformedContentType(
+  originalContentType: string,
+  acceptHeader?: string
+): string {
+  // If Accept header supports modern formats, Cloudflare will serve them
+  if (acceptHeader?.includes('image/avif')) {
+    return 'image/avif';
+  }
+  if (acceptHeader?.includes('image/webp')) {
+    return 'image/webp';
+  }
+
+  // Fall back to original format (Cloudflare preserves if no better option)
+  return originalContentType;
 }

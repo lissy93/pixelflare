@@ -37,3 +37,13 @@ output "queue_name" {
   description = "Queue name (if enabled)"
   value       = var.enable_queues ? cloudflare_queue.variants[0].name : null
 }
+
+output "r2_custom_domain" {
+  description = "R2 custom domain for image resizing"
+  value       = var.r2_custom_domain != "" && var.zone_id != "" ? var.r2_custom_domain : null
+}
+
+output "r2_custom_domain_instructions" {
+  description = "Manual instructions for setting up R2 custom domain"
+  value       = local.r2_custom_domain_instructions
+}

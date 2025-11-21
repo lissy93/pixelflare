@@ -100,6 +100,15 @@ resource "cloudflare_workers_script" "api" {
     }
   }
 
+  # R2 custom domain for image resizing (only if configured)
+  dynamic "plain_text_binding" {
+    for_each = var.r2_custom_domain != null && var.r2_custom_domain != "" ? [1] : []
+    content {
+      name = "R2_CUSTOM_DOMAIN"
+      text = var.r2_custom_domain
+    }
+  }
+
   # Secret bindings
   secret_text_binding {
     name = "API_HASH_SECRET"

@@ -109,7 +109,7 @@ resource "cloudflare_zero_trust_access_policy" "app_everyone" {
   account_id     = var.account_id
   application_id = cloudflare_zero_trust_access_application.app.id
   name           = "Allow Everyone"
-  precedence     = 10  # Lower priority than specific rules
+  precedence     = 10 # Lower priority than specific rules
   decision       = "allow"
 
   include {

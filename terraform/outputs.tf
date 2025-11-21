@@ -76,21 +76,32 @@ output "cdn_url" {
   value       = "https://${local.cdn_domain}"
 }
 
+output "r2_custom_domain" {
+  description = "R2 custom domain for image resizing"
+  value       = local.r2_custom_domain != "" ? "https://${local.r2_custom_domain}" : null
+}
+
+output "r2_custom_domain_instructions" {
+  description = "Manual instructions for setting up R2 custom domain (if applicable)"
+  value       = module.storage.r2_custom_domain_instructions
+}
+
 # Wrangler configuration
 output "wrangler_config" {
   description = "Configuration values for wrangler.toml"
   value = {
-    name               = module.workers.worker_script_name
-    r2_bucket_name     = module.storage.r2_bucket_name
-    d1_database_id     = module.storage.d1_database_id
-    d1_database_name   = module.storage.d1_database_name
-    kv_namespace_id    = module.storage.kv_namespace_id
-    queue_name         = module.storage.queue_name
-    cf_access_aud      = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
+    name                = module.workers.worker_script_name
+    r2_bucket_name      = module.storage.r2_bucket_name
+    d1_database_id      = module.storage.d1_database_id
+    d1_database_name    = module.storage.d1_database_name
+    kv_namespace_id     = module.storage.kv_namespace_id
+    queue_name          = module.storage.queue_name
+    cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
-    cdn_public_host    = local.cdn_domain
-    api_host           = local.api_domain
-    app_host           = local.app_domain
+    cdn_public_host     = local.cdn_domain
+    api_host            = local.api_domain
+    app_host            = local.app_domain
+    r2_custom_domain    = local.r2_custom_domain
   }
   sensitive = false
 }

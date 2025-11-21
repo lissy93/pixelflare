@@ -3,54 +3,54 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { transformImage, getTransformOptions, shouldGenerateVariant } from '@/lib/variants';
+import { buildCfImageOptions, shouldGenerateVariant } from '@/lib/variants';
 
 describe('variants', () => {
-  describe('transformImage', () => {
-    it('should return original image (placeholder implementation)', () => {
-      const original = new ArrayBuffer(100);
-      const result = transformImage(original, 'w512', 'image/jpeg');
+  describe('buildCfImageOptions', () => {
+    it('should return cf options for w128', () => {
+      const options = buildCfImageOptions('w128');
 
-      expect(result).toBe(original);
-    });
-  });
-
-  describe('getTransformOptions', () => {
-    it('should return transform options for w128', () => {
-      const options = getTransformOptions('w128');
-
-      expect(options.width).toBe(128);
-      expect(options.format).toBe('auto');
+      expect(options.image.width).toBe(128);
+      expect(options.image.fit).toBe('scale-down');
     });
 
-    it('should return transform options for w256', () => {
-      const options = getTransformOptions('w256');
+    it('should return cf options for w256', () => {
+      const options = buildCfImageOptions('w256');
 
-      expect(options.width).toBe(256);
-      expect(options.format).toBe('auto');
+      expect(options.image.width).toBe(256);
+      expect(options.image.fit).toBe('scale-down');
     });
 
-    it('should return transform options for w512', () => {
-      const options = getTransformOptions('w512');
+    it('should return cf options for w512', () => {
+      const options = buildCfImageOptions('w512');
 
-      expect(options.width).toBe(512);
-      expect(options.format).toBe('auto');
+      expect(options.image.width).toBe(512);
+      expect(options.image.fit).toBe('scale-down');
     });
 
-    it('should return transform options for w1024', () => {
-      const options = getTransformOptions('w1024');
+    it('should return cf options for w1024', () => {
+      const options = buildCfImageOptions('w1024');
 
-      expect(options.width).toBe(1024);
-      expect(options.format).toBe('auto');
+      expect(options.image.width).toBe(1024);
+      expect(options.image.fit).toBe('scale-down');
     });
 
-    it('should return transform options for thumb', () => {
-      const options = getTransformOptions('thumb');
+    it('should return cf options for thumb', () => {
+      const options = buildCfImageOptions('thumb');
 
-      expect(options.width).toBe(128);
-      expect(options.height).toBe(128);
-      expect(options.fit).toBe('cover');
-      expect(options.format).toBe('auto');
+      expect(options.image.width).toBe(128);
+      expect(options.image.height).toBe(128);
+      expect(options.image.fit).toBe('cover');
+      expect(options.image.gravity).toBe('auto');
+    });
+
+    it('should return cf options for og-image', () => {
+      const options = buildCfImageOptions('og-image');
+
+      expect(options.image.width).toBe(1200);
+      expect(options.image.height).toBe(630);
+      expect(options.image.fit).toBe('cover');
+      expect(options.image.gravity).toBe('auto');
     });
   });
 
