@@ -39,6 +39,10 @@ Access JWT cookies are scoped per-subdomain (e.g., `app.example.com` cookies won
 ### Worker logs show "Failed to fetch Access certs" error
 Cloudflare Access uses your **team domain** (not account ID) for the certs endpoint. Set `ACCESS_TEAM_DOMAIN` in `.env` (e.g., `as93`) and ensure `access_team_domain` is passed to the Access module in Terraform. The certs URL should be `https://{team_domain}.cloudflareaccess.com/cdn-cgi/access/certs`, not using your account ID. Find your team domain in the Cloudflare Zero Trust dashboard or from your Access application URLs.
 
+### `./scripts/xxx.sh: Permission denied`
+Just make the script executable with `chmod +x ./scripts/xxx.sh`
+
+
 ### Image variants return original size (not resized)
 If requesting `/owner/album/image.jpg/w128` returns the full-size image instead of a 128px variant, the R2 custom domain is not configured correctly. Check the response header `X-Variant-Status`:
 - `original` or `generating` = R2 custom domain not set up or misconfigured

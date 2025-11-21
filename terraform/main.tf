@@ -183,7 +183,9 @@ module "pages" {
   project_name  = "${local.name_prefix}-frontend"
   app_domain    = local.app_domain
   app_subdomain = var.subdomains.app
-  api_host      = local.api_domain
+  # When gateway is enabled, don't set api_host - frontend will use relative path '/api'
+  # When gateway is disabled, use the subdomain 'api.domain.com'
+  api_host      = var.enable_gateway ? "" : local.api_domain
 
   # Build configuration
   build_command   = "pnpm install && pnpm build"

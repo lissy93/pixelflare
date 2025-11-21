@@ -2,7 +2,7 @@
 # Use this for local development: wrangler dev --config wrangler.dev.toml
 
 name = "pixflare-api-dev"
-main = "packages/api/src/index.ts"
+main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
 # ============================================================================
@@ -18,7 +18,7 @@ preview_bucket_name = "pixflare-images-local"
 binding = "DB"
 database_name = "pixflare-db-local"
 database_id = "local"
-migrations_dir = "packages/database/migrations"
+migrations_dir = "../../packages/database/migrations"
 
 [[kv_namespaces]]
 binding = "KV_CACHE"

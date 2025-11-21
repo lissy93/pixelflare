@@ -92,8 +92,8 @@ echo "2. Checking environment configuration..."
 CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-}"
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
 DOMAIN="${DOMAIN:-}"
-GITHUB_CLIENT_ID="${GITHUB_CLIENT_ID:-}"
-GITHUB_CLIENT_SECRET="${GITHUB_CLIENT_SECRET:-}"
+GITHUB_OAUTH_CLIENT_ID="${GITHUB_OAUTH_CLIENT_ID:-}"
+GITHUB_OAUTH_CLIENT_SECRET="${GITHUB_OAUTH_CLIENT_SECRET:-}"
 TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
 TURNSTILE_SECRET_KEY="${TURNSTILE_SECRET_KEY:-}"
 ENABLE_QUEUES="${ENABLE_QUEUES:-true}"
@@ -205,16 +205,18 @@ echo ""
 # 6. Check optional features
 echo "6. Checking optional features..."
 
-if [[ -n "$GITHUB_CLIENT_ID" && -n "$GITHUB_CLIENT_SECRET" ]]; then
+if [[ -n "$GITHUB_OAUTH_CLIENT_ID" && -n "$GITHUB_OAUTH_CLIENT_SECRET" ]]; then
   check_pass "GitHub OAuth configured"
 else
   check_warn "GitHub OAuth not configured (auth will be disabled or use other method)"
+  echo "         See docs/GITHUB_OAUTH_SETUP.md for setup instructions"
 fi
 
 if [[ -n "$TURNSTILE_SITE_KEY" && -n "$TURNSTILE_SECRET_KEY" ]]; then
   check_pass "Turnstile bot protection configured"
 else
   check_warn "Turnstile not configured (no bot protection)"
+  echo "         See docs/TURNSTILE_SETUP.md for setup instructions"
 fi
 
 if [[ "$ENABLE_QUEUES" == "true" ]]; then

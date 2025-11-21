@@ -21,10 +21,10 @@ TERRAFORM_DIR="$ROOT_DIR/terraform"
 ENV_ARG="${1:-prod}"
 case "$ENV_ARG" in
   prod|production)
-    OUTPUT_FILE="$ROOT_DIR/wrangler.production.toml"
+    OUTPUT_FILE="$ROOT_DIR/packages/api/wrangler.production.toml"
     ;;
   dev|development)
-    OUTPUT_FILE="$ROOT_DIR/wrangler.dev.toml"
+    OUTPUT_FILE="$ROOT_DIR/packages/api/wrangler.dev.toml"
     ;;
   *)
     echo "Error: Invalid environment '$ENV_ARG'. Use 'prod' or 'dev'." >&2
@@ -32,7 +32,7 @@ case "$ENV_ARG" in
     ;;
 esac
 
-MAIN_ENTRYPOINT="packages/api/src/index.ts"
+MAIN_ENTRYPOINT="src/index.ts"
 COMPATIBILITY_DATE="2024-11-01"
 
 # Validate required tools
@@ -122,7 +122,7 @@ compatibility_date = "$COMPATIBILITY_DATE"
 binding = "DB"
 database_name = "$D1_DATABASE_NAME"
 database_id = "$D1_DATABASE_ID"
-migrations_dir = "packages/database/migrations"
+migrations_dir = "../../packages/database/migrations"
 
 # R2 Bucket
 [[r2_buckets]]

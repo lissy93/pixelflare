@@ -23,18 +23,22 @@ resource "cloudflare_pages_project" "frontend" {
       compatibility_date  = var.compatibility_date
       compatibility_flags = var.compatibility_flags
 
-      environment_variables = {
+      # Only set VITE_API_URL if api_host is provided (subdomain mode)
+      # If not set, frontend defaults to '/api' (gateway mode)
+      environment_variables = var.api_host != "" ? {
         VITE_API_URL = "https://${var.api_host}"
-      }
+      } : {}
     }
 
     preview {
       compatibility_date  = var.compatibility_date
       compatibility_flags = var.compatibility_flags
 
-      environment_variables = {
+      # Only set VITE_API_URL if api_host is provided (subdomain mode)
+      # If not set, frontend defaults to '/api' (gateway mode)
+      environment_variables = var.api_host != "" ? {
         VITE_API_URL = "https://${var.api_host}"
-      }
+      } : {}
     }
   }
 }

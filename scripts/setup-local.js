@@ -28,7 +28,7 @@ API_HASH_SECRET=local-dev-secret-change-in-production
 // Apply migrations
 console.log('🗄️  Applying database migrations...');
 try {
-  execSync('npx wrangler d1 migrations apply pixflare-db-local --local --config wrangler.dev.toml', { stdio: 'inherit' });
+  execSync('npx wrangler d1 migrations apply pixflare-db-local --local --config packages/api/wrangler.dev.toml', { stdio: 'inherit' });
   console.log('✅ Migrations applied\n');
 } catch (error) {
   console.log('⚠️  Migration failed - database may already be initialized');
@@ -37,7 +37,7 @@ try {
 
 console.log('✅ Local development setup complete!\n');
 console.log('📚 Next steps:');
-console.log('   1. Run: pnpm dev:all');
+console.log('   1. Run: pnpm dev');
 console.log('   2. Open: http://localhost:5173');
 console.log('   3. Start building!\n');
-console.log('💡 Tip: Check LOCAL_DEV.md for detailed information\n');
+console.log('💡 Tip: Check packages/docs/ for detailed documentation\n');

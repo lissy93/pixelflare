@@ -6,7 +6,7 @@ A self-hostable, Cloudflare-native image CDN with library management, built with
 
 ## Features
 
-- **Quick, easy and free to deploy** - One-click fork-and-deploy via GitHub Actions
+- **Deploy your own** - Fork and deploy to your Cloudflare account (~30 min setup)
 - **Web UI and API access** - Intuitive dashboard and RESTful API for programmatic use
 - **Organization** - Organize images into albums and tag them for easy discovery
 - **Built-in transformations** - On-the-fly resizing, cropping, and format conversion
@@ -44,6 +44,25 @@ pnpm dev
 
 Open http://localhost:5173
 
+## Deploying to Production
+
+### Prerequisites
+- Cloudflare account with a domain added
+- GitHub account (for OAuth and CI/CD)
+- ~30 minutes for first-time setup
+
+### Quick Deploy
+1. **Fork this repository**
+2. **Configure secrets** - See [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md)
+3. **Deploy infrastructure** - Run terraform or use GitHub Actions
+4. **Complete manual steps** - See [packages/docs/deploy/manual-steps.md](packages/docs/deploy/manual-steps.md)
+5. **Deploy application** - `pnpm deploy` or use GitHub Actions
+
+### Detailed Guides
+- [Terraform Deployment](packages/docs/deploy/terraform.md) - Recommended automated setup
+- [Manual Setup](packages/docs/deploy/manual-steps.md) - Step-by-step manual configuration
+- [GitHub Actions Setup](packages/docs/deploy/github-setup.md) - CI/CD configuration
+
 ## Documentation
 
 Full documentation is available in the `packages/docs` directory.
@@ -65,13 +84,19 @@ pnpm docs:dev
 pixflare/
 ├── packages/
 │   ├── api/           # API Worker (Hono + TypeScript)
+│   │   ├── wrangler.dev.toml         # Local development config
+│   │   └── wrangler.production.toml  # Production config (auto-generated)
 │   ├── frontend/      # SvelteKit UI (Cloudflare Pages)
+│   │   └── wrangler.toml             # Pages deployment config
+│   ├── gateway/       # Gateway Worker (single-domain routing)
+│   │   └── wrangler.toml             # Gateway deployment config
 │   ├── docs/          # VitePress documentation
+│   │   └── wrangler.toml             # Docs Pages config
 │   ├── shared/        # Shared types and constants
 │   ├── config/        # Shared configuration
 │   └── database/      # D1 schema and migrations
 ├── terraform/         # Infrastructure as Code
-└── wrangler.toml      # Workers configuration
+└── scripts/           # Build and deployment scripts
 ```
 
 ## CDN URLs

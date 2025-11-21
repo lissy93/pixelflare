@@ -25,6 +25,23 @@ export declare const users: import("drizzle-orm/sqlite-core").SQLiteTableWithCol
             identity: undefined;
             generated: undefined;
         }, object>;
+        cf_sub: import("drizzle-orm/sqlite-core").SQLiteColumn<{
+            name: "cf_sub";
+            tableName: "users";
+            dataType: "string";
+            columnType: "SQLiteText";
+            data: string;
+            driverParam: string;
+            notNull: false;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, object>;
         display_name: import("drizzle-orm/sqlite-core").SQLiteColumn<{
             name: "display_name";
             tableName: "users";

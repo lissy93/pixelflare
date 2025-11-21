@@ -12,7 +12,6 @@ import {
   updateImage,
   deleteImage,
   markImageAsUploaded,
-  ensureUser,
 } from '@/services/images';
 
 describe('images service', () => {
@@ -184,7 +183,8 @@ describe('images service', () => {
           tags: ['nature'],
         },
         'cdn.example.com',
-        'api.example.com'
+        'api.example.com',
+        'test-upload-secret'
       );
 
       expect(result).toBeDefined();
@@ -255,7 +255,8 @@ describe('images service', () => {
           tags: [],
         },
         'cdn.example.com',
-        'api.example.com'
+        'api.example.com',
+        'test-upload-secret'
       );
 
       expect(mockDb.insert).toHaveBeenCalled();
@@ -507,22 +508,4 @@ describe('images service', () => {
     });
   });
 
-  describe('ensureUser', () => {
-    it('should create user', async () => {
-      mockDb.insert.mockReturnValue(mockDb);
-      mockDb.values.mockResolvedValue(undefined);
-
-      await ensureUser(mockDb, 'user@example.com');
-
-      expect(mockDb.insert).toHaveBeenCalled();
-    });
-
-    it('should handle existing user gracefully', async () => {
-      mockDb.insert.mockReturnValue(mockDb);
-      mockDb.values.mockRejectedValue(new Error('UNIQUE constraint failed'));
-
-      // Should not throw
-      await expect(ensureUser(mockDb, 'user@example.com')).resolves.toBeUndefined();
-    });
-  });
 });

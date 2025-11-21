@@ -118,6 +118,18 @@ output "upload_token_secret" {
   sensitive   = true
 }
 
+output "turnstile_secret_key" {
+  description = "Cloudflare Turnstile secret key (for secure storage)"
+  value       = var.turnstile_secret_key
+  sensitive   = true
+}
+
+output "github_oauth_client_secret" {
+  description = "GitHub OAuth client secret (for secure storage)"
+  value       = var.github_oauth != null ? var.github_oauth.client_secret : ""
+  sensitive   = true
+}
+
 # Pages (Frontend)
 output "pages_project_name" {
   description = "Cloudflare Pages project name"

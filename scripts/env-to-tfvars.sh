@@ -39,8 +39,8 @@ SUBDOMAIN_CDN="${SUBDOMAIN_CDN:-cdn}"
 ENABLE_ACCESS="${ENABLE_ACCESS:-true}"
 ENABLE_QUEUES="${ENABLE_QUEUES:-true}"
 ENABLE_CUSTOM_DOMAIN="${ENABLE_CUSTOM_DOMAIN:-true}"
-GITHUB_CLIENT_ID="${GITHUB_CLIENT_ID:-}"
-GITHUB_CLIENT_SECRET="${GITHUB_CLIENT_SECRET:-}"
+GITHUB_OAUTH_CLIENT_ID="${GITHUB_OAUTH_CLIENT_ID:-}"
+GITHUB_OAUTH_CLIENT_SECRET="${GITHUB_OAUTH_CLIENT_SECRET:-}"
 API_HASH_SECRET="${API_HASH_SECRET:-}"
 TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
 TURNSTILE_SECRET_KEY="${TURNSTILE_SECRET_KEY:-}"
@@ -52,6 +52,39 @@ ALLOWED_EMAIL_DOMAINS="${ALLOWED_EMAIL_DOMAINS:-}"
 set -a
 source "$ENV_FILE"
 set +a
+
+# Strip quotes from values (to match behavior of dotenv parsers)
+# This allows users to use MY_VAR='value' or MY_VAR="value" in .env
+strip_quotes() {
+  local value="$1"
+  # Remove leading/trailing single or double quotes
+  value="${value#\"}"
+  value="${value%\"}"
+  value="${value#\'}"
+  value="${value%\'}"
+  echo "$value"
+}
+
+# Apply quote stripping to all variables
+CLOUDFLARE_API_TOKEN=$(strip_quotes "$CLOUDFLARE_API_TOKEN")
+CLOUDFLARE_ACCOUNT_ID=$(strip_quotes "$CLOUDFLARE_ACCOUNT_ID")
+DOMAIN=$(strip_quotes "$DOMAIN")
+PROJECT_NAME=$(strip_quotes "$PROJECT_NAME")
+ENVIRONMENT=$(strip_quotes "$ENVIRONMENT")
+SUBDOMAIN_APP=$(strip_quotes "$SUBDOMAIN_APP")
+SUBDOMAIN_API=$(strip_quotes "$SUBDOMAIN_API")
+SUBDOMAIN_CDN=$(strip_quotes "$SUBDOMAIN_CDN")
+ENABLE_ACCESS=$(strip_quotes "$ENABLE_ACCESS")
+ENABLE_QUEUES=$(strip_quotes "$ENABLE_QUEUES")
+ENABLE_CUSTOM_DOMAIN=$(strip_quotes "$ENABLE_CUSTOM_DOMAIN")
+GITHUB_OAUTH_CLIENT_ID=$(strip_quotes "$GITHUB_OAUTH_CLIENT_ID")
+GITHUB_OAUTH_CLIENT_SECRET=$(strip_quotes "$GITHUB_OAUTH_CLIENT_SECRET")
+API_HASH_SECRET=$(strip_quotes "$API_HASH_SECRET")
+TURNSTILE_SITE_KEY=$(strip_quotes "$TURNSTILE_SITE_KEY")
+TURNSTILE_SECRET_KEY=$(strip_quotes "$TURNSTILE_SECRET_KEY")
+ACCESS_TEAM_DOMAIN=$(strip_quotes "$ACCESS_TEAM_DOMAIN")
+ALLOWED_EMAILS=$(strip_quotes "$ALLOWED_EMAILS")
+ALLOWED_EMAIL_DOMAINS=$(strip_quotes "$ALLOWED_EMAIL_DOMAINS")
 
 # Validate required variables
 missing_vars=()
@@ -110,13 +143,13 @@ EOF
   fi
 
   # Add GitHub OAuth if configured
-  if [[ -n "$GITHUB_CLIENT_ID" && -n "$GITHUB_CLIENT_SECRET" ]]; then
+  if [[ -n "$GITHUB_OAUTH_CLIENT_ID" && -n "$GITHUB_OAUTH_CLIENT_SECRET" ]]; then
     cat << EOF
 
 # GitHub OAuth
 github_oauth = {
-  client_id     = "$GITHUB_CLIENT_ID"
-  client_secret = "$GITHUB_CLIENT_SECRET"
+  client_id     = "$GITHUB_OAUTH_CLIENT_ID"
+  client_secret = "$GITHUB_OAUTH_CLIENT_SECRET"
 }
 EOF
   fi

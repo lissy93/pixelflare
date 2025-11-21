@@ -147,7 +147,8 @@ jobs:
         if: inputs.action == 'apply'
         working-directory: ${{ github.workspace }}
         run: |
-          ./scripts/generate-wrangler-config.sh wrangler.${{ inputs.environment }}.toml
+          # Generate wrangler config for this environment (prod/staging/dev)
+          ./scripts/generate-wrangler-config.sh ${{ inputs.environment }}
 
       - name: Upload Wrangler Config
         if: inputs.action == 'apply'

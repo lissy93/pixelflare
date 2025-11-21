@@ -73,6 +73,7 @@ function createTestApp(env: Partial<Env> = {}) {
     TURNSTILE_SITE_KEY: 'test',
     TURNSTILE_SECRET_KEY: 'test',
     API_HASH_SECRET: 'test-secret',
+    UPLOAD_TOKEN_SECRET: 'test-upload-secret',
     ...env,
   };
 
@@ -98,8 +99,8 @@ describe('authMiddleware', () => {
       const data = await res.json() as TestSuccessResponse;
 
       expect(res.status).toBe(200);
-      expect(data.auth.owner).toBe('default-user');
-      expect(data.auth.email).toBe('default-user@local');
+      expect(data.auth.owner).toBe('admin');
+      expect(data.auth.email).toBe('admin@local');
       expect(data.auth.isApiKey).toBe(false);
     });
 
@@ -112,7 +113,7 @@ describe('authMiddleware', () => {
       const data = await res.json() as TestSuccessResponse;
 
       expect(res.status).toBe(200);
-      expect(data.auth.owner).toBe('default-user');
+      expect(data.auth.owner).toBe('admin');
     });
 
     it('should use configurable DEFAULT_OWNER', async () => {
@@ -187,7 +188,7 @@ describe('authMiddleware', () => {
       const data = await res.json() as TestSuccessResponse;
 
       expect(res.status).toBe(200);
-      expect(data.auth.owner).toBe('default-user');
+      expect(data.auth.owner).toBe('admin');
     });
 
     it('should ignore X-Mock-Auth with missing owner', async () => {
@@ -207,7 +208,7 @@ describe('authMiddleware', () => {
       const data = await res.json() as TestSuccessResponse;
 
       expect(res.status).toBe(200);
-      expect(data.auth.owner).toBe('default-user');
+      expect(data.auth.owner).toBe('admin');
     });
   });
 

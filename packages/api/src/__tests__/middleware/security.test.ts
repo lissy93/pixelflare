@@ -4,7 +4,7 @@
 
 import { Hono } from 'hono';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from '@pixflare/config';
+import { CSP_API, CSP_CDN, HSTS_HEADER, SECURITY_HEADERS_API } from '@pixflare/config';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 
 describe('security middleware', () => {
@@ -24,8 +24,9 @@ describe('security middleware', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
       expect(res.headers.get('X-Frame-Options')).toBe('DENY');
-      expect(res.headers.get('X-XSS-Protection')).toBe('1; mode=block');
       expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+      expect(res.headers.get('Permissions-Policy')).toBeDefined();
+      expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
     });
 
     it('should add CSP header for API', async () => {
@@ -65,7 +66,8 @@ describe('security middleware', () => {
 
       expect(res.status).toBe(200);
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
-      expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+      expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+      expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('cross-origin');
     });
 
     it('should add CSP header for CDN', async () => {
@@ -109,9 +111,8 @@ describe('security middleware', () => {
 
   describe('security headers values', () => {
     it('should have proper SECURITY_HEADERS configuration', () => {
-      expect(SECURITY_HEADERS['X-Content-Type-Options']).toBe('nosniff');
-      expect(SECURITY_HEADERS['X-Frame-Options']).toBe('DENY');
-      expect(SECURITY_HEADERS['X-XSS-Protection']).toBe('1; mode=block');
+      expect(SECURITY_HEADERS_API['X-Content-Type-Options']).toBe('nosniff');
+      expect(SECURITY_HEADERS_API['X-Frame-Options']).toBe('DENY');
     });
 
     it('should have restrictive CSP for API', () => {

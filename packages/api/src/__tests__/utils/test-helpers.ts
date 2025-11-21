@@ -62,6 +62,7 @@ export function createMockEnv(): Env {
     TURNSTILE_SITE_KEY: 'test-site-key',
     TURNSTILE_SECRET_KEY: 'test-turnstile-key',
     API_HASH_SECRET: 'test-hash-secret',
+    UPLOAD_TOKEN_SECRET: 'test-upload-secret',
   };
 }
 

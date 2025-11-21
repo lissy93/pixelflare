@@ -21,6 +21,8 @@ const RESERVED_PATHS = new Set([
   'docs',
   'api',
   '_app',
+  '_auth-check',
+  '_gateway',
   'favicon.ico',
   'robots.txt',
   'sitemap.xml',
@@ -63,6 +65,11 @@ export default {
       return new Response(JSON.stringify({ status: 'ok', service: 'gateway' }), {
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    // /_auth-check -> API Worker (auth verification endpoint)
+    if (path === '/_auth-check') {
+      return env.API_WORKER.fetch(request);
     }
 
     // /api/* -> API Worker (strip /api prefix)
