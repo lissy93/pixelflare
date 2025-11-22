@@ -1,8 +1,13 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { BarChart3, TrendingUp, Globe2 } from 'lucide-svelte';
+  import { onMount, untrack } from 'svelte';
+  import { ChartColumn, Globe, TrendingUp } from 'lucide-svelte';
   import type { ImageResource, ImageStatsResource } from '@pixflare/shared/types';
   import { getImageStats } from '$lib/api/client';
+  import { formatBytes, formatNumber } from '$lib/utils/format';
+  import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import BarChart from '$lib/components/charts/BarChart.svelte';
+  import DonutChart from '$lib/components/charts/DonutChart.svelte';
+  import SparkBar from '$lib/components/charts/SparkBar.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
@@ -10,36 +15,34 @@
   let stats = $state<ImageStatsResource | null>(null);
   let selectedPeriod = $state(30);
 
-  // Format bytes to human-readable
-  function formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`;
-  }
-
-  // Format number with commas
-  function formatNumber(num: number): string {
-    return num.toLocaleString();
-  }
-
-  // Get top countries by request count
-  const topCountries = $derived.by(() => {
+  // Transform data for charts
+  const countryChartData = $derived.by(() => {
     if (!stats?.requests.by_country) return [];
     return Object.entries(stats.requests.by_country)
-      .map(([country, count]) => ({ country, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 3);
+      .map(([code, count]) => ({
+        flag: getCountryFlag(code),
+        name: getCountryName(code),
+        code: code.toLocaleLowerCase(),
+        value: count
+      }))
+      .sort((a, b) => b.value - a.value);
   });
 
-  // Get top variants by bandwidth
-  const topVariants = $derived.by(() => {
-    if (!stats?.bandwidth.by_variant) return [];
-    return Object.entries(stats.bandwidth.by_variant)
-      .map(([variant, bytes]) => ({ variant, bytes }))
-      .sort((a, b) => b.bytes - a.bytes)
-      .slice(0, 3);
+  const variantChartData = $derived.by(() => {
+    if (!stats?.requests.by_variant) return [];
+    return Object.entries(stats.requests.by_variant)
+      .map(([variant, count]) => ({
+        name: variant,
+        value: count
+      }));
+  });
+
+  const requestsOverTime = $derived.by(() => {
+    if (!stats?.requests.by_day) return [];
+    return stats.requests.by_day.map(item => ({
+      date: item.date,
+      value: item.count
+    }));
   });
 
   async function loadStats() {
@@ -54,19 +57,18 @@
     }
   }
 
-  onMount(() => {
-    loadStats();
-  });
-
-  // Reload when period changes
+  // Load stats on mount and when period changes
   $effect(() => {
-    if (selectedPeriod) {
+    // Track selectedPeriod as dependency
+    const period = selectedPeriod;
+    // Run loadStats untracked to prevent infinite loops
+    untrack(() => {
       loadStats();
-    }
+    });
   });
 </script>
 
-<div class="card bg-base-200 shadow-sm">
+<div class="card bg-base-200 shadow-sm row-span-3">
   <div class="card-body p-4">
     <div class="flex items-center justify-between mb-4">
       <h3 class="card-title text-lg">Usage Stats</h3>
@@ -92,7 +94,7 @@
       </div>
     {:else if !stats?.enabled}
       <div class="text-center text-sm text-base-content/60 py-4">
-        <BarChart3 class="w-8 h-8 mx-auto mb-2 opacity-50" />
+        <ChartColumn class="w-8 h-8 mx-auto mb-2 opacity-50" />
         <p>Analytics not enabled</p>
       </div>
     {:else}
@@ -108,43 +110,53 @@
           </div>
           <div class="bg-base-300 rounded-lg p-3">
             <div class="flex items-center gap-2 text-xs text-base-content/60 mb-1">
-              <BarChart3 class="w-3 h-3" />
+              <ChartColumn class="w-3 h-3" />
               <span>Requests</span>
             </div>
             <div class="text-lg font-bold">{formatNumber(stats.requests.total_count)}</div>
           </div>
         </div>
 
-        <!-- Top Variants -->
-        {#if topVariants.length > 0}
+        <!-- Requests Over Time Sparkline -->
+        {#if requestsOverTime.length > 0}
           <div>
-            <div class="text-xs text-base-content/60 mb-2">Top Variants by Bandwidth</div>
+            <div class="text-base-content/60 my-2">Requests Over Time</div>
+            <SparkBar data={requestsOverTime} unit="requests" />
+          </div>
+        {/if}
+
+        <!-- Top Countries -->
+        {#if countryChartData.length > 0}
+          <div>
+            <div class="text-base-content/60 my-2">Top Countries by Requests</div>
             <div class="space-y-2">
-              {#each topVariants as { variant, bytes }}
-                <div class="flex justify-between items-center text-sm">
-                  <span class="font-mono text-xs bg-base-300 px-2 py-1 rounded">{variant}</span>
-                  <span class="text-base-content/70">{formatBytes(bytes)}</span>
+              {#each countryChartData.slice(0, 10) as country}
+                {@const percentage = (country.value / countryChartData[0].value) * 100}
+                <div class="flex items-center gap-2">
+                  <div class="w-24 truncate" title={country.name}>
+                    <img src="{`https://flagcdn.com/w40/${country.code}.png`}" alt="{country.flag}" class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover" />
+                    {country.name}
+                  </div>
+                  <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
+                    <div
+                      class="bg-primary/60 h-full rounded-full transition-all duration-300"
+                      style="width: {percentage}%"
+                    ></div>
+                  </div>
+                  <div class="text-md text-base-content/70 w-16 text-right">
+                    {formatNumber(country.value)}
+                  </div>
                 </div>
               {/each}
             </div>
           </div>
         {/if}
 
-        <!-- Top Countries -->
-        {#if topCountries.length > 0}
-          <div>
-            <div class="text-xs text-base-content/60 mb-2 flex items-center gap-1">
-              <Globe2 class="w-3 h-3" />
-              <span>Top Countries by Requests</span>
-            </div>
-            <div class="space-y-2">
-              {#each topCountries as { country, count }}
-                <div class="flex justify-between items-center text-sm">
-                  <span class="font-medium">{country === 'XX' ? 'Unknown' : country}</span>
-                  <span class="text-base-content/70">{formatNumber(count)}</span>
-                </div>
-              {/each}
-            </div>
+        <!-- Variant Distribution -->
+        {#if variantChartData.length > 0}
+          <div class="">
+            <div class="text-base-content/60 my-2">Requests per Variant</div>
+            <DonutChart className="w-[100px]" data={variantChartData} height="100px" formatter={formatNumber} />
           </div>
         {/if}
       </div>

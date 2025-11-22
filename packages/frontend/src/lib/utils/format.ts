@@ -7,6 +7,13 @@ import { formatBytes as sharedFormatBytes } from '$shared/utils';
 export { sharedFormatBytes as formatBytes };
 
 /**
+ * Format number with commas for thousands
+ */
+export function formatNumber(value: number): string {
+	return value.toLocaleString();
+}
+
+/**
  * Format a date for display
  */
 export function formatDate(date: string | Date): string {
