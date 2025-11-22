@@ -38,3 +38,6 @@ export { listApiKeys, createApiKey, revokeApiKey } from './operations/keys';
 
 // Re-export auth endpoints
 export { checkAuth, getUserInfo, type UserInfo } from './operations/auth';
+
+// Re-export analytics endpoints
+export { getUserUsageStats, getImageStats } from './operations/analytics';

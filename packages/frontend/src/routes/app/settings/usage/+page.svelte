@@ -1,8 +1,55 @@
 <script lang="ts">
-  import { BarChart3, HardDrive, Zap, Image } from 'lucide-svelte';
+  import { onMount } from 'svelte';
+  import { BarChart3, HardDrive, Zap, Image, TrendingUp } from 'lucide-svelte';
+  import type { UsageStatsResource } from '@pixflare/shared/types';
+  import { getUserUsageStats } from '$lib/api/client';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
-  import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
+  import StatCard from '$lib/components/analytics/StatCard.svelte';
+  import UsageChart from '$lib/components/analytics/UsageChart.svelte';
+
+  let loading = $state(true);
+  let stats = $state<UsageStatsResource | null>(null);
+  let selectedPeriod = $state(30);
+  let error = $state<string | null>(null);
+
+  // Format bytes to human-readable
+  function formatBytes(bytes: number): string {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`;
+  }
+
+  // Format number with commas
+  function formatNumber(num: number): string {
+    return num.toLocaleString();
+  }
+
+  async function loadStats() {
+    loading = true;
+    error = null;
+    try {
+      stats = await getUserUsageStats(selectedPeriod);
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Failed to load usage stats';
+      console.error('Failed to load usage stats:', err);
+    } finally {
+      loading = false;
+    }
+  }
+
+  onMount(() => {
+    loadStats();
+  });
+
+  // Reload when period changes
+  $effect(() => {
+    if (selectedPeriod) {
+      loadStats();
+    }
+  });
 </script>
 
 <svelte:head>
@@ -12,68 +59,107 @@
 <div class="space-y-6">
   <SettingsPageHeader title="Usage" description="Monitor your storage and bandwidth usage" />
 
-  <ComingSoonAlert
-    type="info"
-    title="Usage Statistics Coming Soon"
-    message="Detailed usage metrics and analytics will be available in a future update."
-  />
+  <!-- Period selector -->
+  <div class="flex justify-end gap-2">
+    <button
+      class="btn btn-sm {selectedPeriod === 7 ? 'btn-primary' : 'btn-ghost'}"
+      onclick={() => (selectedPeriod = 7)}
+    >
+      Last 7 days
+    </button>
+    <button
+      class="btn btn-sm {selectedPeriod === 30 ? 'btn-primary' : 'btn-ghost'}"
+      onclick={() => (selectedPeriod = 30)}
+    >
+      Last 30 days
+    </button>
+    <button
+      class="btn btn-sm {selectedPeriod === 90 ? 'btn-primary' : 'btn-ghost'}"
+      onclick={() => (selectedPeriod = 90)}
+    >
+      Last 90 days
+    </button>
+  </div>
 
-  <!-- Storage Usage (Placeholder) -->
+  {#if error}
+    <div class="alert alert-error">
+      <span>{error}</span>
+    </div>
+  {/if}
+
+  {#if !stats?.enabled && !loading}
+    <div class="alert alert-info">
+      <BarChart3 class="w-5 h-5" />
+      <span>Analytics is not enabled. Contact your administrator to enable usage tracking.</span>
+    </div>
+  {/if}
+
+  <!-- Storage Usage -->
   <SettingsCard
     title="Storage Usage"
     description="Track how much storage space your images are using"
   >
     <div class="grid gap-4 md:grid-cols-2 mt-4">
-      <div class="stat bg-base-300 rounded-lg">
-        <div class="stat-figure text-primary">
-          <Image class="w-8 h-8" />
-        </div>
-        <div class="stat-title">Total Images</div>
-        <div class="stat-value text-primary">---</div>
-        <div class="stat-desc">Across all albums</div>
-      </div>
+      <StatCard
+        icon={Image}
+        title="Total Images"
+        value={stats ? formatNumber(stats.storage.total_images) : '---'}
+        description="Across all albums"
+        color="primary"
+        {loading}
+      />
 
-      <div class="stat bg-base-300 rounded-lg">
-        <div class="stat-figure text-secondary">
-          <HardDrive class="w-8 h-8" />
-        </div>
-        <div class="stat-title">Storage Used</div>
-        <div class="stat-value text-secondary">--- GB</div>
-        <div class="stat-desc">Of unlimited storage</div>
-      </div>
+      <StatCard
+        icon={HardDrive}
+        title="Storage Used"
+        value={stats ? formatBytes(stats.storage.total_bytes) : '---'}
+        description="Of unlimited storage"
+        color="secondary"
+        {loading}
+      />
     </div>
   </SettingsCard>
 
-  <!-- Bandwidth Usage (Placeholder) -->
+  <!-- Bandwidth Usage -->
   <SettingsCard title="Bandwidth Usage" description="Monitor your data transfer and requests">
     <div class="grid gap-4 md:grid-cols-2 mt-4">
-      <div class="stat bg-base-300 rounded-lg">
-        <div class="stat-figure text-accent">
-          <Zap class="w-8 h-8" />
-        </div>
-        <div class="stat-title">This Month</div>
-        <div class="stat-value text-accent">--- GB</div>
-        <div class="stat-desc">Bandwidth used</div>
-      </div>
+      <StatCard
+        icon={TrendingUp}
+        title="Last {selectedPeriod} days"
+        value={stats ? formatBytes(stats.bandwidth.total_bytes) : '---'}
+        description="Bandwidth used"
+        color="accent"
+        {loading}
+      />
 
-      <div class="stat bg-base-300 rounded-lg">
-        <div class="stat-figure text-info">
-          <BarChart3 class="w-8 h-8" />
-        </div>
-        <div class="stat-title">Requests</div>
-        <div class="stat-value text-info">---</div>
-        <div class="stat-desc">Total this month</div>
-      </div>
+      <StatCard
+        icon={BarChart3}
+        title="Requests"
+        value={stats ? formatNumber(stats.requests.total_count) : '---'}
+        description="Last {selectedPeriod} days"
+        color="info"
+        {loading}
+      />
     </div>
   </SettingsCard>
 
-  <!-- Usage History (Placeholder) -->
-  <SettingsCard title="Usage History" description="View your usage trends over time">
-    <div class="flex items-center justify-center h-48 bg-base-300 rounded-lg mt-4">
-      <div class="text-center text-base-content/50">
-        <BarChart3 class="w-16 h-16 mx-auto mb-3 opacity-50" />
-        <p>Usage charts will appear here</p>
-      </div>
-    </div>
-  </SettingsCard>
+  <!-- Bandwidth History -->
+  {#if stats?.enabled}
+    <SettingsCard title="Bandwidth History" description="Daily bandwidth usage over time">
+      <UsageChart
+        data={stats.bandwidth.by_day?.map((d) => ({ date: d.date, value: d.bytes })) || []}
+        metric="bandwidth"
+        {loading}
+      />
+    </SettingsCard>
+
+    <!-- Request History -->
+    <SettingsCard title="Request History" description="Daily request count over time">
+      <UsageChart
+        data={stats.requests.by_day?.map((d) => ({ date: d.date, value: d.count })) || []}
+        metric="requests"
+        {loading}
+      />
+    </SettingsCard>
+  {/if}
 </div>

@@ -9,6 +9,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
 import type { Env, CloudflareAccessIdentity } from '@pixflare/shared/types';
 import { albumsRouter } from './albums';
+import { analyticsRouter } from './analytics';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
@@ -55,7 +56,7 @@ apiRouter.get(
     theme: 'purple',
     // @ts-expect-error - Scalar types don't align perfectly with Hono
     spec: {
-      url: '/v1/openapi.json',
+      url: '/api/v1/openapi.json',
     },
   })
 );
@@ -297,6 +298,7 @@ apiRouter.route('/images', imagesRouter);
 apiRouter.route('/albums', albumsRouter);
 apiRouter.route('/tags', tagsRouter);
 apiRouter.route('/keys', keysRouter);
+apiRouter.route('/analytics', analyticsRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);

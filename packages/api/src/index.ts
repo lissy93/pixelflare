@@ -143,26 +143,46 @@ app.onError(async (err, c) => {
 });
 
 // Scheduled handler for cron jobs
-const scheduled: ExportedHandlerScheduledHandler<Env> = async (_event, env, _ctx) => {
-  const logger = createLogger({ job: 'cleanup', type: 'scheduled' });
-  logger.info('Starting scheduled cleanup job');
+const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx) => {
+  // Determine which job to run based on cron schedule
+  const cron = event.cron;
 
-  try {
-    const { getDb } = await import('@/lib/db');
-    const { cleanupOldDeletedImages } = await import('@/services/images');
-    const { SOFT_DELETE_RETENTION_MS } = await import('@pixflare/config');
+  // Daily cleanup job - runs at 1 AM UTC (0 1 * * *)
+  if (cron === '0 1 * * *') {
+    const logger = createLogger({ job: 'cleanup', type: 'scheduled' });
+    logger.info('Starting scheduled cleanup job');
 
-    const db = getDb(env.DB);
-    const r2Bucket = env.R2_BUCKET;
+    try {
+      const { getDb } = await import('@/lib/db');
+      const { cleanupOldDeletedImages } = await import('@/services/images');
+      const { SOFT_DELETE_RETENTION_MS } = await import('@pixflare/config');
 
-    const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, SOFT_DELETE_RETENTION_MS);
+      const db = getDb(env.DB);
+      const r2Bucket = env.R2_BUCKET;
 
-    logger.info('Cleanup job completed successfully', {
-      deletedCount,
-      maxAgeMs: SOFT_DELETE_RETENTION_MS,
-    });
-  } catch (error) {
-    logger.error('Scheduled cleanup job failed', error);
+      const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, SOFT_DELETE_RETENTION_MS);
+
+      logger.info('Cleanup job completed successfully', {
+        deletedCount,
+        maxAgeMs: SOFT_DELETE_RETENTION_MS,
+      });
+    } catch (error) {
+      logger.error('Scheduled cleanup job failed', error);
+    }
+  }
+
+  // Analytics aggregation job - runs at 2 AM UTC (0 2 * * *)
+  if (cron === '0 2 * * *') {
+    const logger = createLogger({ job: 'analytics-aggregation', type: 'scheduled' });
+    logger.info('Starting scheduled analytics aggregation job');
+
+    try {
+      const { handleScheduledAggregation } = await import('@/scheduled/aggregate-analytics');
+      await handleScheduledAggregation(env);
+      logger.info('Analytics aggregation job completed successfully');
+    } catch (error) {
+      logger.error('Scheduled analytics aggregation job failed', error);
+    }
   }
 };
 

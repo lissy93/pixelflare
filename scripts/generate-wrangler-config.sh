@@ -96,6 +96,8 @@ QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.queue_name // empty')
 CF_ACCESS_AUD=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_aud // empty')
 CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // empty')
 R2_CUSTOM_DOMAIN=$(echo "$WRANGLER_CONFIG" | jq -r '.r2_custom_domain // empty')
+ENABLE_ANALYTICS=$(echo "$WRANGLER_CONFIG" | jq -r '.enable_analytics // "false"')
+ANALYTICS_DATASET_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_dataset_name // empty')
 
 # Determine environment from worker name (e.g., pixflare-production-api → production)
 # Pattern: {project}-{environment}-{suffix}
@@ -152,6 +154,17 @@ max_retries = 3
 EOF
   fi
 
+  # Add Analytics Engine if enabled
+  if [[ "$ENABLE_ANALYTICS" == "true" && -n "$ANALYTICS_DATASET_NAME" ]]; then
+    cat << EOF
+
+# Analytics Engine for CDN metrics
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "$ANALYTICS_DATASET_NAME"
+EOF
+  fi
+
   # Add environment variables
   cat << EOF
 
@@ -178,8 +191,17 @@ R2_CUSTOM_DOMAIN = "$R2_CUSTOM_DOMAIN"
 EOF
   fi
 
-  # Add observability configuration
+  # Add cron triggers for scheduled jobs
   cat << 'EOF'
+
+# ============================================================================
+# Cron Triggers for Scheduled Jobs
+# ============================================================================
+
+[triggers]
+# Cleanup old deleted images (runs daily at 1 AM UTC)
+# Analytics aggregation (runs daily at 2 AM UTC)
+crons = ["0 1 * * *", "0 2 * * *"]
 
 # ============================================================================
 # Observability - Logging Configuration

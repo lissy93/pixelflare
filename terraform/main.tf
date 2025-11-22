@@ -162,6 +162,10 @@ module "workers" {
   turnstile_site_key   = var.turnstile_site_key
   turnstile_secret_key = var.turnstile_secret_key
 
+  # Analytics
+  enable_analytics       = var.enable_analytics
+  analytics_dataset_name = var.analytics_dataset_name
+
   # Custom domain
   enable_custom_domain = var.enable_custom_domain
   custom_domains       = var.enable_custom_domain ? [local.api_domain, local.cdn_domain] : []

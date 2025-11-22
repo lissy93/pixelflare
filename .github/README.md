@@ -1,23 +1,41 @@
 
+<h1 align="center">PixelFlare</h1>
+<p align="center">
+  <i>Edge-powered image CDN - fast, free, and fully under your control</i><br>
+  🌐 <b><a href="https://pixelflare.cc">pixelflare.cc</a></b>
+</p>
+<a href="https://pixelflare.cc">
+<p align="center">
+  <img width="128" src="https://pixelflare.cc/alicia/images/cloud.png" />
+  </p>
+</a>
+
 
 ## Features
+
+PixelFlare is an open-source, Cloudflare-based image hosting and CDN solution.
+Optimized for performance, cost-efficiency and user control.
 
 > Deploy your own Imgur alternative on Cloudflare!
 
 - 🚀 Quick, easy and free to deploy
-- 🌐 Web UI and (optional) API access
 - 🗂️ Image can be categorized and organised into albums and tags
-- 🧠 AI-powered search and clarification
+- 🧠 AI-powered search, image clarification and alt descriptions
 - 🎨 Built-in image transformations (on-the-fly resizing, cropping, etc)
 - 🔗 Direct CDN URLs for embedding anywhere, in any format, size or variant
 - ⚡ Highly performant (served on edge), and cost effective (or free)
 - 💾 Automated backups and off-site imports, exports and syncing
 - ♾️ Images never expire, get compressed or deleted unless you say so
-- ✨ Multi-user support, fully internationalized, dark/light themes, mobile-first
+- 👥 Multi-user support with SSO (via GitHub, Google or any OAuth provider)
 - 🔏 Privacy options: EXIF stripping, private albums, per-image controls
 - 📊 Stats, like image request counts, top referrers, popular images, cache stats
+- 📱 Fast web UI, mobile-first, themeable, fully-internationalized with offline support
+- 📡 Use programmatically via REST and GraphQL APIs or client SDKs
+- 🛡️ Security controls, bot protection and configurable rate limits
+- 🔧 Highly configurable, easily enable or disable just the features you want
+- 🏎️ Automated CI/CD deployment via GitHub Actions, Wrangler and Terraform
+- 🧪 Fully tested, documented and production ready!
 
-- Super intuitive web UI, just paste images or URLs directly
 
 ## Motivation
 
@@ -28,12 +46,25 @@ It's surprisingly hard to find an actually good image hosting service, which:
 - Includes a fast, intuitive web UI, as well as a decent API
 - Gives you control over your data (import/export/backup/sync)
 
+Goal: I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes. I need images to be served from the edge, fast, reliably, and cheaply. I want my images to be neatly organised, categorized, and searchable. I don't want any vendor lock-in, so predictable URLs, with easy automated import/export is a must.
+
+Over the years, I've tried countless other options, but each had issues:
+- Free image hosts (e.g. Imgur, ImgBB) - Compresses images, and deletes inactive images and has clunky ad-filled UI
+- Premium image hosts (e.g. Cloudinary, Imgix) - Get's very expensive even at low usage levels
+- DAM solutions (e.g. Bynder, Brandfolder, Canto, Canto) - Very expensive, steep learning curve
+- Self-hosted solutions (e.g. Chevereto) - require maintenance and doesn't serve at the edge
+- Consumer cloud storage (e.g. Google Drive, Dropbox, iCloud) - URLs are not predictable and can change or expire
+- Git-based (e.g. GitHub) - makes your repo large, rate-limits kick in when you try and scale
+- Generic object storage (e.g. S3, R2) - no UI or CDN out of the box
+- Decentralized (e.g. IPFS) - not yet performant or reliable enough for production use
+- Static hosting/CDN platforms (e.g. Netlify, Vercel) - No organisational features, bandwidth limits
 
 Pages:
 
 - `/` - Homepage
 - `/app` - Your dashboard (behind auth, if enabled)
 - `/docs` - Documentation
+- `/api` - API
 - `/[user]/[album]/[filename]` - Image CDN URLs
 - `/[user]/[album]/[filename]/[variant]` - Image CDN URLs with variant
 
@@ -83,7 +114,7 @@ We're using SvelteKit, Hono, Drizzle and.... Cloudflare.
 > [!NOTE]
 > The hosted instance has some T&Cs. In summary:
 > - We disallow NSFW content
-> - We accept take-down requests
+> - We accept take-down requests (for valid reasons)
 > - We reserve the right to suspend abusive accounts (we'll warn first)
 
 If that bothers you, just deploy your own instance!

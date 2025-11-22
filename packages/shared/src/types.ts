@@ -109,6 +109,48 @@ export interface ApiKeyResource {
   revoked_at: string | null;
 }
 
+export interface UsageStatsResource {
+  enabled: boolean; // Whether analytics is enabled
+  period: {
+    start: string; // ISO date
+    end: string; // ISO date
+    days: number;
+  };
+  storage: {
+    total_images: number;
+    total_bytes: number;
+  };
+  bandwidth: {
+    total_bytes: number;
+    by_day?: Array<{ date: string; bytes: number }>;
+  };
+  requests: {
+    total_count: number;
+    by_day?: Array<{ date: string; count: number }>;
+  };
+}
+
+export interface ImageStatsResource {
+  enabled: boolean;
+  image_id: string;
+  period: {
+    start: string;
+    end: string;
+    days: number;
+  };
+  bandwidth: {
+    total_bytes: number;
+    by_variant: Record<string, number>; // variant -> bytes
+    by_day?: Array<{ date: string; bytes: number }>;
+  };
+  requests: {
+    total_count: number;
+    by_variant: Record<string, number>; // variant -> count
+    by_country?: Record<string, number>; // country code -> count
+    by_day?: Array<{ date: string; count: number }>;
+  };
+}
+
 // ============================================================================
 // API Request/Response Types
 // ============================================================================
@@ -277,12 +319,21 @@ export interface AccessJwtClaims {
 // Worker Environment Bindings
 // ============================================================================
 
+export interface AnalyticsEngineDataset {
+  writeDataPoint(data: {
+    blobs?: string[];
+    doubles?: number[];
+    indexes?: string[];
+  }): void;
+}
+
 export interface Env {
   // Bindings
   R2_BUCKET: R2Bucket;
   DB: D1Database;
   KV_CACHE: KVNamespace;
   VARIANT_QUEUE?: Queue; // Optional - requires Workers Paid plan
+  ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
 
   // Environment variables
   CDN_PUBLIC_HOST: string;

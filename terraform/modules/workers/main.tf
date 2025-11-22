@@ -53,6 +53,15 @@ resource "cloudflare_workers_script" "api" {
     }
   }
 
+  # Analytics Engine binding (if enabled)
+  dynamic "analytics_engine_binding" {
+    for_each = var.enable_analytics ? [1] : []
+    content {
+      name    = "ANALYTICS"
+      dataset = var.analytics_dataset_name
+    }
+  }
+
   # Environment variables (plain text)
   plain_text_binding {
     name = "CDN_PUBLIC_HOST"

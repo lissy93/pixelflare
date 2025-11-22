@@ -336,3 +336,128 @@ export const SuccessResponseSchema = z
     }),
   })
   .openapi('SuccessResponse');
+
+/**
+ * Usage Stats Resource Schema
+ * User's overall usage statistics including storage, bandwidth, and requests
+ */
+export const UsageStatsResourceSchema = z
+  .object({
+    enabled: z.boolean().openapi({
+      example: true,
+      description: 'Whether analytics is enabled for this account',
+    }),
+    period: z
+      .object({
+        start: z.string().openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
+        end: z.string().openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
+        days: z.number().int().openapi({ example: 30, description: 'Number of days in period' }),
+      })
+      .openapi({ description: 'Time period for the statistics' }),
+    storage: z
+      .object({
+        total_images: z.number().int().openapi({ example: 156, description: 'Total number of images stored' }),
+        total_bytes: z.number().int().openapi({ example: 104857600, description: 'Total storage used in bytes' }),
+      })
+      .openapi({ description: 'Storage usage statistics' }),
+    bandwidth: z
+      .object({
+        total_bytes: z.number().int().openapi({ example: 524288000, description: 'Total bandwidth used in bytes' }),
+        by_day: z
+          .array(
+            z.object({
+              date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+              bytes: z.number().int().openapi({ example: 10485760, description: 'Bandwidth in bytes for this day' }),
+            })
+          )
+          .optional()
+          .openapi({ description: 'Daily bandwidth breakdown' }),
+      })
+      .openapi({ description: 'Bandwidth usage statistics' }),
+    requests: z
+      .object({
+        total_count: z.number().int().openapi({ example: 1543, description: 'Total number of CDN requests' }),
+        by_day: z
+          .array(
+            z.object({
+              date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+              count: z.number().int().openapi({ example: 52, description: 'Request count for this day' }),
+            })
+          )
+          .optional()
+          .openapi({ description: 'Daily request count breakdown' }),
+      })
+      .openapi({ description: 'Request count statistics' }),
+  })
+  .openapi('UsageStatsResource');
+
+/**
+ * Image Stats Resource Schema
+ * Per-image consumption statistics with variant and country breakdown
+ */
+export const ImageStatsResourceSchema = z
+  .object({
+    enabled: z.boolean().openapi({
+      example: true,
+      description: 'Whether analytics is enabled for this account',
+    }),
+    image_id: z.string().openapi({
+      example: 'img_abc123',
+      description: 'Image identifier',
+    }),
+    period: z
+      .object({
+        start: z.string().openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
+        end: z.string().openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
+        days: z.number().int().openapi({ example: 30, description: 'Number of days in period' }),
+      })
+      .openapi({ description: 'Time period for the statistics' }),
+    bandwidth: z
+      .object({
+        total_bytes: z.number().int().openapi({ example: 15728640, description: 'Total bandwidth for this image' }),
+        by_variant: z
+          .record(z.string(), z.number())
+          .openapi({
+            example: { thumb: 2097152, w1024: 10485760, original: 3145728 },
+            description: 'Bandwidth breakdown by variant',
+          }),
+        by_day: z
+          .array(
+            z.object({
+              date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+              bytes: z.number().int().openapi({ example: 524288, description: 'Bandwidth for this day' }),
+            })
+          )
+          .optional()
+          .openapi({ description: 'Daily bandwidth breakdown' }),
+      })
+      .openapi({ description: 'Bandwidth statistics for this image' }),
+    requests: z
+      .object({
+        total_count: z.number().int().openapi({ example: 89, description: 'Total requests for this image' }),
+        by_variant: z
+          .record(z.string(), z.number())
+          .openapi({
+            example: { thumb: 45, w1024: 32, original: 12 },
+            description: 'Request count breakdown by variant',
+          }),
+        by_country: z
+          .record(z.string(), z.number())
+          .optional()
+          .openapi({
+            example: { US: 42, GB: 23, DE: 15, XX: 9 },
+            description: 'Request count breakdown by country (ISO codes, XX for unknown)',
+          }),
+        by_day: z
+          .array(
+            z.object({
+              date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+              count: z.number().int().openapi({ example: 8, description: 'Request count for this day' }),
+            })
+          )
+          .optional()
+          .openapi({ description: 'Daily request count breakdown' }),
+      })
+      .openapi({ description: 'Request statistics for this image' }),
+  })
+  .openapi('ImageStatsResource');

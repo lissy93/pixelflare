@@ -186,6 +186,18 @@ variable "enable_queues" {
   default     = true
 }
 
+variable "enable_analytics" {
+  description = "Enable Analytics Engine for tracking CDN usage metrics (bandwidth, requests). Free tier: 10M writes/month, 1M queries/month."
+  type        = bool
+  default     = true
+}
+
+variable "analytics_dataset_name" {
+  description = "Name for the Analytics Engine dataset"
+  type        = string
+  default     = "pixflare_cdn_metrics"
+}
+
 # ============================================================================
 # Security Configuration
 # ============================================================================

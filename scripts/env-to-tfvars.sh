@@ -31,6 +31,7 @@ declare -A CONFIG=(
   [ENABLE_ACCESS]="true"
   [ENABLE_QUEUES]="true"
   [ENABLE_CUSTOM_DOMAIN]="true"
+  [ENABLE_ANALYTICS]="true"
   [GITHUB_OAUTH_CLIENT_ID]=""
   [GITHUB_OAUTH_CLIENT_SECRET]=""
   [API_HASH_SECRET]=""
@@ -83,6 +84,7 @@ subdomains = {
 enable_access        = ${CONFIG[ENABLE_ACCESS]}
 enable_queues        = ${CONFIG[ENABLE_QUEUES]}
 enable_custom_domain = ${CONFIG[ENABLE_CUSTOM_DOMAIN]}
+enable_analytics     = ${CONFIG[ENABLE_ANALYTICS]}
 EOF
 
   [[ -n "${CONFIG[ACCESS_TEAM_DOMAIN]}" ]] && cat << EOF

@@ -34,8 +34,34 @@ import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
 import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
+import { writeDataPoint } from '@/lib/analytics';
 
 export const cdnRouter = new Hono<{ Bindings: Env }>();
+
+function trackImageServe(
+  ctx: ExecutionContext,
+  env: Env,
+  data: {
+    owner: string;
+    imageId: string;
+    variant: string;
+    statusCode: number;
+    bytesTransferred: number;
+    cfIpCountry: string | null;
+  }
+): void {
+  ctx.waitUntil(
+    writeDataPoint(env, {
+      owner: data.owner,
+      imageId: data.imageId,
+      variant: data.variant,
+      statusCode: data.statusCode,
+      country: data.cfIpCountry,
+      bytesTransferred: data.bytesTransferred,
+      requestId: crypto.randomUUID(),
+    })
+  );
+}
 
 /**
  * Verify access to private images
@@ -191,6 +217,7 @@ async function serveImage(
     req: { header: (name: string) => string | undefined; url: string };
     env: Env;
     json: (data: unknown, status: number) => Response;
+    executionCtx: ExecutionContext;
   },
   owner: string,
   album: string,
@@ -273,6 +300,17 @@ async function serveImage(
     const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
     if (!shouldGenerateVariant(contentType, variant)) {
       // For SVG, just serve the original (vector graphics scale infinitely)
+      // Track analytics for SVG serve
+      const bytesTransferred = Number(originalObject.size || 0);
+      trackImageServe(c.executionCtx, c.env, {
+        owner,
+        imageId: image.id,
+        variant,
+        statusCode: 200,
+        bytesTransferred,
+        cfIpCountry: c.req.header('CF-IPCountry') || null,
+      });
+
       return new Response(originalObject.body, {
         headers: {
           'Content-Type': contentType,
@@ -317,6 +355,18 @@ async function serveImage(
             });
           }
 
+          // Track analytics for transformed image
+          const contentLength = transformedResponse.headers.get('Content-Length');
+          const bytesTransferred = contentLength ? parseInt(contentLength, 10) : 0;
+          trackImageServe(c.executionCtx, c.env, {
+            owner,
+            imageId: image.id,
+            variant,
+            statusCode: 200,
+            bytesTransferred,
+            cfIpCountry: c.req.header('CF-IPCountry') || null,
+          });
+
           return new Response(transformedResponse.body, {
             headers: {
               'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
@@ -345,6 +395,17 @@ async function serveImage(
       variantStatus = 'generating';
     }
 
+    // Track analytics for original image serve
+    const bytesTransferred = Number(originalObject.size || 0);
+    trackImageServe(c.executionCtx, c.env, {
+      owner,
+      imageId: image.id,
+      variant,
+      statusCode: 200,
+      bytesTransferred,
+      cfIpCountry: c.req.header('CF-IPCountry') || null,
+    });
+
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
@@ -368,6 +429,17 @@ async function serveImage(
     .catch((error) => {
       logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
     });
+
+  // Track analytics (fire and forget - non-blocking)
+  const bytesTransferred = Number(variantObject.size || 0);
+  trackImageServe(c.executionCtx, c.env, {
+    owner,
+    imageId: image.id,
+    variant,
+    statusCode: 200,
+    bytesTransferred,
+    cfIpCountry: c.req.header('CF-IPCountry') || null,
+  });
 
   return new Response(variantObject.body, {
     headers: {

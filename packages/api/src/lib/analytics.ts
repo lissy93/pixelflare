@@ -1,0 +1,154 @@
+/**
+ * Analytics Library - Cloudflare Analytics Engine Integration
+ */
+
+import type { Env } from '@pixflare/shared/types';
+
+const UNKNOWN_COUNTRY = 'XX';
+
+/**
+ * Check if Analytics Engine is enabled and available
+ */
+export function isAnalyticsEnabled(env: Env): boolean {
+  return (env as any).ANALYTICS !== undefined;
+}
+
+/**
+ * Write a data point to Analytics Engine and D1 (real-time aggregation)
+ * Safely handles missing binding (no-op if analytics disabled)
+ *
+ * Data schema:
+ * - blob1: owner (user identifier)
+ * - blob2: image_id (specific image)
+ * - blob3: variant (w1024, thumb, original, etc.)
+ * - blob4: status_code (200, 404, 403, etc.)
+ * - blob5: country (ISO country code from CF-IPCountry)
+ * - double1: bytes_transferred (response size)
+ * - double2: request_count (always 1 for counting)
+ * - index1: request_id (for sampling/deduplication)
+ */
+export async function writeDataPoint(
+  env: Env,
+  data: {
+    owner: string;
+    imageId: string;
+    variant: string;
+    statusCode: number;
+    country: string | null;
+    bytesTransferred: number;
+    requestId: string;
+  }
+): Promise<void> {
+  if (!isAnalyticsEnabled(env)) {
+    return;
+  }
+
+  try {
+    // Write to Analytics Engine for long-term storage
+    (env as any).ANALYTICS.writeDataPoint({
+      blobs: [
+        data.owner,
+        data.imageId,
+        data.variant,
+        String(data.statusCode),
+        data.country || UNKNOWN_COUNTRY,
+      ],
+      doubles: [data.bytesTransferred, 1],
+      indexes: [data.requestId],
+    });
+
+    // Aggregate to D1 in real-time for dashboard queries
+    const date = getCurrentDateUTC();
+    const country = data.country || UNKNOWN_COUNTRY;
+
+    // Update per-image stats
+    await env.DB.prepare(
+      `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+       VALUES (?, ?, ?, ?, ?, 1, ?)
+       ON CONFLICT (owner, date, image_id, variant, country)
+       DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+    )
+      .bind(data.owner, date, data.imageId, data.variant, country, data.bytesTransferred, data.bytesTransferred)
+      .run();
+
+    // Update user totals (empty strings as aggregate sentinels)
+    await env.DB.prepare(
+      `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+       VALUES (?, ?, '', '', '', 1, ?)
+       ON CONFLICT (owner, date, image_id, variant, country)
+       DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+    )
+      .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)
+      .run();
+  } catch (error) {
+    console.error('Analytics write failed:', error);
+  }
+}
+
+/**
+ * Query Analytics Engine using SQL
+ * Returns empty array if analytics disabled
+ */
+export async function queryAnalytics<T = unknown>(
+  env: Env,
+  _sql: string
+): Promise<T[]> {
+  if (!isAnalyticsEnabled(env)) {
+    return [];
+  }
+
+  try {
+    // Note: Analytics Engine SQL API is accessed via fetch to analytics endpoint
+    // This would typically be:
+    // const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/analytics_engine/sql`, {
+    //   method: 'POST',
+    //   headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'text/plain' },
+    //   body: _sql
+    // });
+    //
+    // However, from within a Worker, we can't easily query our own Analytics Engine
+    // So we'll rely on the scheduled worker to aggregate data to D1
+    // and query D1 for dashboard data instead
+
+    console.warn('Direct Analytics Engine queries not implemented from Worker context');
+    return [];
+  } catch (error) {
+    console.error('Analytics query failed:', error);
+    return [];
+  }
+}
+
+/**
+ * Get current date in YYYY-MM-DD format (UTC)
+ */
+export function getCurrentDateUTC(): string {
+  const now = new Date();
+  return now.toISOString().split('T')[0];
+}
+
+/**
+ * Get date N days ago in YYYY-MM-DD format (UTC)
+ */
+export function getDateDaysAgo(days: number): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().split('T')[0];
+}
+
+/**
+ * Parse variant from URL path
+ * Examples:
+ *   /user/album/image.jpg -> 'original'
+ *   /user/album/image.jpg/w1024 -> 'w1024'
+ */
+export function parseVariantFromPath(pathname: string): string {
+  const parts = pathname.split('/').filter(Boolean);
+  const lastPart = parts[parts.length - 1];
+
+  // Check if last part is a known variant format
+  if (lastPart && (lastPart.startsWith('w') || lastPart === 'thumb' || lastPart === 'og-image')) {
+    return lastPart;
+  }
+
+  return 'original';
+}

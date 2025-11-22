@@ -35,6 +35,19 @@ max_batch_size = 10
 max_batch_timeout = 30
 max_retries = 3
 
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "pixflare_cdn_metrics_dev"
+
+# ============================================================================
+# Cron Triggers for Scheduled Jobs
+# ============================================================================
+
+[triggers]
+# Cleanup old deleted images (runs daily at 1 AM UTC)
+# Analytics aggregation (runs daily at 2 AM UTC)
+crons = ["0 1 * * *", "0 2 * * *"]
+
 # ============================================================================
 # Local Development Environment Variables
 # ============================================================================

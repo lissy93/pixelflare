@@ -12,6 +12,7 @@
   import TagChip from '$lib/components/images/TagChip.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
   import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
+  import ImageStatsSection from '$lib/components/image-details/ImageStatsSection.svelte';
   import ExifViewer from '$lib/components/image-details/ExifViewer.svelte';
   import ImageViewerSkeleton from '$lib/components/image-viewer/ImageViewerSkeleton.svelte';
   import ImageActionToolbar from '$lib/components/image-viewer/ImageActionToolbar.svelte';
@@ -319,6 +320,7 @@
         >
           <EmbedCodesSection {image} />
           <ImageDetailsSection {image} />
+          <ImageStatsSection {image} />
           <ExifViewer {image} />
         </div>
       </div>
@@ -370,6 +372,7 @@
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
             <EmbedCodesSection {image} />
             <ImageDetailsSection {image} />
+            <ImageStatsSection {image} />
             <ExifViewer {image} />
           </div>
         </div>

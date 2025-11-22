@@ -129,3 +129,16 @@ variable "r2_custom_domain" {
   type        = string
   default     = null
 }
+
+# Analytics
+variable "enable_analytics" {
+  description = "Enable Analytics Engine binding"
+  type        = bool
+  default     = true
+}
+
+variable "analytics_dataset_name" {
+  description = "Analytics Engine dataset name"
+  type        = string
+  default     = "pixflare_cdn_metrics"
+}

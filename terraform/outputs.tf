@@ -90,18 +90,20 @@ output "r2_custom_domain_instructions" {
 output "wrangler_config" {
   description = "Configuration values for wrangler.toml"
   value = {
-    name                = module.workers.worker_script_name
-    r2_bucket_name      = module.storage.r2_bucket_name
-    d1_database_id      = module.storage.d1_database_id
-    d1_database_name    = module.storage.d1_database_name
-    kv_namespace_id     = module.storage.kv_namespace_id
-    queue_name          = module.storage.queue_name
-    cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
-    cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
-    cdn_public_host     = var.enable_gateway ? var.domain : local.cdn_domain
-    api_host            = var.enable_gateway ? "${var.domain}/api" : local.api_domain
-    app_host            = local.app_domain
-    r2_custom_domain    = local.r2_custom_domain
+    name                   = module.workers.worker_script_name
+    r2_bucket_name         = module.storage.r2_bucket_name
+    d1_database_id         = module.storage.d1_database_id
+    d1_database_name       = module.storage.d1_database_name
+    kv_namespace_id        = module.storage.kv_namespace_id
+    queue_name             = module.storage.queue_name
+    cf_access_aud          = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
+    cf_access_certs_url    = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+    cdn_public_host        = var.enable_gateway ? var.domain : local.cdn_domain
+    api_host               = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+    app_host               = local.app_domain
+    r2_custom_domain       = local.r2_custom_domain
+    enable_analytics       = var.enable_analytics
+    analytics_dataset_name = var.analytics_dataset_name
   }
   sensitive = false
 }
