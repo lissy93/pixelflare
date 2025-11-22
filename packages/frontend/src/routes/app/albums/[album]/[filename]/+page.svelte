@@ -213,6 +213,39 @@
       setImageViewMode(isExpanded ? 'expanded' : 'regular');
     }
   });
+
+  // Intelligent preloading: Load next image after current page is ready
+  // Only runs when: (1) current page loaded, (2) next image exists, (3) not last in album
+  // Preloads both: (a) SvelteKit page data, (b) image asset
+  // Auto-cleans up when navigating or unmounting
+  $effect(() => {
+    if (!loading && hasNext && nextImage) {
+      const timeout = setTimeout(() => {
+        const album = $page.params.album;
+        const nextUrl = `/app/albums/${album}/${nextImage.filename}`;
+
+        // Prefetch next page data (SvelteKit route)
+        const prefetchLink = document.createElement('link');
+        prefetchLink.rel = 'prefetch';
+        prefetchLink.href = nextUrl;
+        document.head.appendChild(prefetchLink);
+
+        // Preload next image asset (browser cache)
+        const preloadLink = document.createElement('link');
+        preloadLink.rel = 'preload';
+        preloadLink.as = 'image';
+        preloadLink.href = nextImage.urls.default;
+        document.head.appendChild(preloadLink);
+
+        return () => {
+          prefetchLink.remove();
+          preloadLink.remove();
+        };
+      }, 300);
+
+      return () => clearTimeout(timeout);
+    }
+  });
 </script>
 
 <svelte:head>

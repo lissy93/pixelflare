@@ -85,7 +85,7 @@
       title={emptyTitle}
       description={emptyDescription}
       actionText={createAlbumBtn}
-      actionHref="#"
+      actionOnClick={() => (showModal = true)}
     />
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

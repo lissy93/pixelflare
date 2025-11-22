@@ -4,6 +4,7 @@
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import { Moon, Sun, Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { themeStore } from '$lib/stores/theme.svelte';
+  import { authStore } from '$lib/stores/auth.svelte';
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
 
@@ -45,6 +46,9 @@
   // Handle browser back button to close mobile menu
   onMount(() => {
     if (!browser) return;
+
+    // Check auth and redirect if not authenticated (protected route)
+    authStore.check(true);
 
     const handlePopState = () => {
       if (mobileMenuOpen) {

@@ -1,29 +1,10 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { themeStore } from '$lib/stores/theme.svelte';
   import { Moon, Sun, Menu } from 'lucide-svelte';
-  import { browser } from '$app/environment';
 
   const { transparent = false } = $props();
-
-  // Theme management
-  let theme = $state<'light' | 'dark'>('light');
-
-  $effect(() => {
-    if (browser) {
-      const savedTheme = localStorage.getItem('theme') || 'light';
-      theme = savedTheme as 'light' | 'dark';
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-  });
-
-  function toggleTheme() {
-    theme = theme === 'light' ? 'dark' : 'light';
-    if (browser) {
-      localStorage.setItem('theme', theme);
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-  }
 
   const isActive = (path: string) => $page.url.pathname === path;
 </script>
@@ -57,8 +38,12 @@
   </div>
 
   <div class="navbar-end gap-2">
-    <button class="btn btn-ghost btn-circle" onclick={toggleTheme} aria-label="Toggle theme">
-      {#if theme === 'light'}
+    <button
+      class="btn btn-ghost btn-circle"
+      onclick={() => themeStore.toggle()}
+      aria-label="Toggle theme"
+    >
+      {#if themeStore.effective === 'light'}
         <Moon class="w-5 h-5" />
       {:else}
         <Sun class="w-5 h-5" />

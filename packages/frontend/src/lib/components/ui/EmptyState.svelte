@@ -7,12 +7,14 @@
     description,
     actionText,
     actionHref,
+    actionOnClick,
   }: {
     icon?: ComponentType;
     title: string;
     description?: string;
     actionText?: string;
     actionHref?: string;
+    actionOnClick?: () => void;
   } = $props();
 </script>
 
@@ -34,9 +36,15 @@
     </p>
   {/if}
 
-  {#if actionText && actionHref}
-    <a href={actionHref} class="btn btn-primary">
-      {actionText}
-    </a>
+  {#if actionText}
+    {#if actionOnClick}
+      <button class="btn btn-primary" onclick={actionOnClick}>
+        {actionText}
+      </button>
+    {:else if actionHref}
+      <a href={actionHref} class="btn btn-primary">
+        {actionText}
+      </a>
+    {/if}
   {/if}
 </div>
