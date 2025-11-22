@@ -45,9 +45,6 @@ export const JWT_EXPIRATION_SECONDS = 30 * 24 * 60 * 60;
  * Cleanup and maintenance
  */
 
-/** Age in milliseconds before soft-deleted images are permanently deleted (24 hours) */
-export const SOFT_DELETE_RETENTION_MS = 24 * 60 * 60 * 1000;
-
 /** Maximum age for temporary upload URLs (1 hour) */
 export const UPLOAD_URL_EXPIRATION_MS = 60 * 60 * 1000;
 

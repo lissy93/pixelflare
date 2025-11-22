@@ -230,46 +230,118 @@ export async function getImageStats(
  * Aggregate Analytics Engine data to D1 for a specific date
  * This is called by the scheduled worker (cron job) to persist data
  *
- * Note: Direct Analytics Engine SQL queries require HTTP API access with account ID and token.
- * In production, this would be called from a scheduled worker with proper credentials.
- * For now, this is a placeholder that would need to be implemented with proper API access.
+ * Uses Cloudflare GraphQL API to query Analytics Engine and insert into D1
  */
 export async function aggregateDailyToD1(
   env: Env,
   _drizzleDb: any,
   rawDb: any,
   date: string
-): Promise<void> {
+): Promise<{ rowsAggregated: number; rowsInserted: number }> {
   if (!isAnalyticsEnabled(env)) {
     console.log('Analytics disabled, skipping aggregation');
-    return;
+    return { rowsAggregated: 0, rowsInserted: 0 };
   }
 
-  // NOTE: This is a placeholder implementation
-  // In production, you would:
-  // 1. Use Cloudflare API to query Analytics Engine with SQL
-  // 2. Group by owner, image_id, variant, country
-  // 3. Insert/update records in analytics_daily table
-  //
-  // Example SQL query for Analytics Engine:
-  // SELECT
-  //   blob1 as owner,
-  //   blob2 as image_id,
-  //   blob3 as variant,
-  //   blob5 as country,
-  //   SUM(double1) as bandwidth_bytes,
-  //   SUM(double2) as requests
-  // FROM pixflare_cdn_metrics
-  // WHERE timestamp >= '2025-01-01' AND timestamp < '2025-01-02'
-  // GROUP BY owner, image_id, variant, country
+  const { queryAnalyticsEngine, hasAnalyticsCredentials } = await import('@/lib/analytics-graphql');
 
-  console.warn(
-    `Aggregation for ${date} not implemented - requires Cloudflare API access from scheduled worker`
-  );
+  // Check if we have the required credentials
+  const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = env.CLOUDFLARE_API_TOKEN;
 
-  // Update metadata to track last aggregation
+  if (!hasAnalyticsCredentials(accountId, apiToken)) {
+    console.warn(
+      'Analytics aggregation skipped: CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN not configured. Set these secrets for batch aggregation.'
+    );
+    return { rowsAggregated: 0, rowsInserted: 0 };
+  }
+
+  try {
+    // Calculate next day for the query range (exclusive end)
+    const nextDate = new Date(date);
+    nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+    const endDate = nextDate.toISOString().split('T')[0];
+
+    console.log(`Aggregating Analytics Engine data from ${date} to ${endDate}`);
+
+    // Query Analytics Engine via GraphQL
+    const rows = await queryAnalyticsEngine(accountId!, apiToken!, date, endDate);
+
+    console.log(`Retrieved ${rows.length} rows from Analytics Engine`);
+
+    if (rows.length === 0) {
+      console.log('No data to aggregate for this period');
+      await updateAggregationMetadata(rawDb, date, 0);
+      return { rowsAggregated: 0, rowsInserted: 0 };
+    }
+
+    // Insert/update rows in D1 (with deduplication via UPSERT)
+    let insertedCount = 0;
+
+    for (const row of rows) {
+      // Skip empty rows
+      if (!row.owner || !row.imageId) {
+        continue;
+      }
+
+      // Insert per-image stats
+      await rawDb
+        .prepare(
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, country)
+           DO UPDATE SET
+             requests = requests + excluded.requests,
+             bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
+        )
+        .bind(date, row.owner, row.imageId, row.variant, row.country, row.requests, row.bandwidthBytes)
+        .run();
+
+      insertedCount++;
+
+      // Also update user totals (empty strings for aggregates)
+      await rawDb
+        .prepare(
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+           VALUES (?, ?, '', '', '', ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, country)
+           DO UPDATE SET
+             requests = requests + excluded.requests,
+             bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
+        )
+        .bind(date, row.owner, row.requests, row.bandwidthBytes)
+        .run();
+    }
+
+    // Update metadata to track last aggregation
+    await updateAggregationMetadata(rawDb, date, rows.length);
+
+    console.log(`Successfully aggregated ${rows.length} rows, inserted/updated ${insertedCount} records`);
+
+    return { rowsAggregated: rows.length, rowsInserted: insertedCount };
+  } catch (error) {
+    console.error(`Failed to aggregate data for ${date}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Update analytics metadata table with aggregation status
+ */
+async function updateAggregationMetadata(rawDb: any, date: string, rowCount: number): Promise<void> {
   await rawDb
-    .prepare(`INSERT OR REPLACE INTO analytics_meta (key, value, updated_at) VALUES (?, ?, datetime('now'))`)
+    .prepare(
+      `INSERT OR REPLACE INTO analytics_meta (key, value, updated_at)
+       VALUES (?, ?, datetime('now'))`
+    )
     .bind('last_aggregation_date', date)
+    .run();
+
+  await rawDb
+    .prepare(
+      `INSERT OR REPLACE INTO analytics_meta (key, value, updated_at)
+       VALUES (?, ?, datetime('now'))`
+    )
+    .bind('last_aggregation_count', String(rowCount))
     .run();
 }

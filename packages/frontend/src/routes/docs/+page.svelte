@@ -76,8 +76,8 @@
             <h3>2. Configuration</h3>
             <p>Set the following secrets in your GitHub repository:</p>
             <pre class="bg-base-200 p-4 rounded-lg overflow-x-auto"><code
-                >CF_API_TOKEN=your_cloudflare_api_token
-CF_ACCOUNT_ID=your_account_id
+                >CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+CLOUDFLARE_ACCOUNT_ID=your_account_id
 API_HASH_SECRET=random_secret_key</code
               ></pre>
           </section>

@@ -15,7 +15,9 @@ import { getDateDaysAgo } from '@/lib/analytics';
 /**
  * Scheduled handler for daily analytics aggregation
  */
-export async function handleScheduledAggregation(env: Env): Promise<void> {
+export async function handleScheduledAggregation(
+  env: Env
+): Promise<{ date: string; rowsAggregated: number; rowsInserted: number }> {
   console.log('[Analytics Aggregation] Starting daily aggregation job');
 
   const drizzleDb = getDb(env.DB);
@@ -24,8 +26,11 @@ export async function handleScheduledAggregation(env: Env): Promise<void> {
   const yesterday = getDateDaysAgo(1);
 
   try {
-    await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
-    console.log(`[Analytics Aggregation] Successfully aggregated data for ${yesterday}`);
+    const result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
+    console.log(
+      `[Analytics Aggregation] Successfully aggregated data for ${yesterday}: ${result.rowsAggregated} rows, ${result.rowsInserted} inserted`
+    );
+    return { date: yesterday, ...result };
   } catch (error) {
     console.error('[Analytics Aggregation] Failed to aggregate data', error);
     throw error;

@@ -98,6 +98,12 @@ CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // e
 R2_CUSTOM_DOMAIN=$(echo "$WRANGLER_CONFIG" | jq -r '.r2_custom_domain // empty')
 ENABLE_ANALYTICS=$(echo "$WRANGLER_CONFIG" | jq -r '.enable_analytics // "false"')
 ANALYTICS_DATASET_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_dataset_name // empty')
+ANALYTICS_REALTIME_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_realtime_enabled // "true"')
+ANALYTICS_BATCH_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_batch_enabled // "true"')
+ANALYTICS_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_aggregation_cron // "0 2 * * *"')
+CLEANUP_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.cleanup_cron // "0 1 * * *"')
+ANALYTICS_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_retention_days // "90"')
+SOFT_DELETE_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.soft_delete_retention_days // "30"')
 
 # Determine environment from worker name (e.g., pixflare-production-api → production)
 # Pattern: {project}-{environment}-{suffix}
@@ -191,17 +197,26 @@ R2_CUSTOM_DOMAIN = "$R2_CUSTOM_DOMAIN"
 EOF
   fi
 
+  # Add analytics configuration variables
+  cat << EOF
+ANALYTICS_REALTIME_ENABLED = "$ANALYTICS_REALTIME_ENABLED"
+ANALYTICS_BATCH_ENABLED = "$ANALYTICS_BATCH_ENABLED"
+ANALYTICS_RETENTION_DAYS = "$ANALYTICS_RETENTION_DAYS"
+SOFT_DELETE_RETENTION_DAYS = "$SOFT_DELETE_RETENTION_DAYS"
+EOF
+
   # Add cron triggers for scheduled jobs
-  cat << 'EOF'
+  cat << EOF
 
 # ============================================================================
 # Cron Triggers for Scheduled Jobs
 # ============================================================================
 
 [triggers]
-# Cleanup old deleted images (runs daily at 1 AM UTC)
-# Analytics aggregation (runs daily at 2 AM UTC)
-crons = ["0 1 * * *", "0 2 * * *"]
+# Cleanup old deleted images
+# Analytics aggregation
+crons = ["$CLEANUP_CRON", "$ANALYTICS_CRON"]
+EOF
 
 # ============================================================================
 # Observability - Logging Configuration

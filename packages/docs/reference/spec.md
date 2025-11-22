@@ -79,7 +79,7 @@ All configurable via **env vars** (GitHub secrets + Wrangler secrets) and a tiny
 
 **Required env/secrets** (document in INSTALL.md):
 
-* Cloudflare: `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_NAME`
+* Cloudflare: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CF_ZONE_NAME`
 * Hosts: `API_HOST` (e.g. `api.as93.com`), `CDN_PUBLIC_HOST` (e.g. `cdn.as93.com`), `APP_HOST` (e.g. `app.as93.com`)
 * R2: `R2_BUCKET_NAME`
 * D1: `D1_DB_NAME`, `D1_DB_ID`

@@ -373,6 +373,20 @@ export interface Env {
   // Required for Cloudflare Image Resizing to work with R2
   // Should be a public custom domain pointing to the R2 bucket
   R2_CUSTOM_DOMAIN?: string;
+
+  // Analytics Configuration
+  // Cloudflare account ID and API token for querying Analytics Engine
+  // Required for batch aggregation of analytics data
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CLOUDFLARE_API_TOKEN?: string; // Must have Analytics:Read permission
+
+  // Analytics feature flags and configuration
+  ANALYTICS_REALTIME_ENABLED?: string; // 'true' or 'false' (default: 'true')
+  ANALYTICS_BATCH_ENABLED?: string; // 'true' or 'false' (default: 'true')
+  ANALYTICS_RETENTION_DAYS?: string; // Number of days to retain analytics data
+  SOFT_DELETE_RETENTION_DAYS?: string; // Number of days to retain soft-deleted images
+  CLEANUP_CRON?: string; // Cron schedule for cleanup job
+  ANALYTICS_AGGREGATION_CRON?: string; // Cron schedule for analytics aggregation
 }
 
 // ============================================================================

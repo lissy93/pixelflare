@@ -98,6 +98,43 @@ variable "turnstile_secret_key" {
   sensitive   = true
 }
 
+# Analytics configuration
+variable "analytics_realtime_enabled" {
+  description = "Enable real-time D1 writes for analytics"
+  type        = bool
+  default     = true
+}
+
+variable "analytics_batch_enabled" {
+  description = "Enable batch aggregation for analytics"
+  type        = bool
+  default     = true
+}
+
+variable "analytics_aggregation_cron" {
+  description = "Cron schedule for analytics aggregation"
+  type        = string
+  default     = "0 2 * * *"
+}
+
+variable "cleanup_cron" {
+  description = "Cron schedule for cleanup job"
+  type        = string
+  default     = "0 1 * * *"
+}
+
+variable "analytics_retention_days" {
+  description = "Days to retain analytics data"
+  type        = number
+  default     = 90
+}
+
+variable "soft_delete_retention_days" {
+  description = "Days to retain soft-deleted images"
+  type        = number
+  default     = 30
+}
+
 # Worker configuration
 variable "compatibility_date" {
   description = "Worker compatibility date"

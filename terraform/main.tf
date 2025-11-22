@@ -163,8 +163,14 @@ module "workers" {
   turnstile_secret_key = var.turnstile_secret_key
 
   # Analytics
-  enable_analytics       = var.enable_analytics
-  analytics_dataset_name = var.analytics_dataset_name
+  enable_analytics            = var.enable_analytics
+  analytics_dataset_name      = var.analytics_dataset_name
+  analytics_realtime_enabled  = var.analytics_realtime_enabled
+  analytics_batch_enabled     = var.analytics_batch_enabled
+  analytics_aggregation_cron  = var.analytics_aggregation_cron
+  cleanup_cron                = var.cleanup_cron
+  analytics_retention_days    = var.analytics_retention_days
+  soft_delete_retention_days  = var.soft_delete_retention_days
 
   # Custom domain
   enable_custom_domain = var.enable_custom_domain

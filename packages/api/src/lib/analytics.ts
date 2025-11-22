@@ -3,8 +3,9 @@
  */
 
 import type { Env } from '@pixflare/shared/types';
+import { ANALYTICS_UNKNOWN_COUNTRY } from '@pixflare/config';
 
-const UNKNOWN_COUNTRY = 'XX';
+const UNKNOWN_COUNTRY = ANALYTICS_UNKNOWN_COUNTRY;
 
 /**
  * Check if Analytics Engine is enabled and available
@@ -44,42 +45,58 @@ export async function writeDataPoint(
   }
 
   try {
-    // Write to Analytics Engine for long-term storage
-    (env as any).ANALYTICS.writeDataPoint({
-      blobs: [
-        data.owner,
-        data.imageId,
-        data.variant,
-        String(data.statusCode),
-        data.country || UNKNOWN_COUNTRY,
-      ],
-      doubles: [data.bytesTransferred, 1],
-      indexes: [data.requestId],
-    });
+    // Read configuration from environment variables with defaults
+    const batchEnabled = env.ANALYTICS_BATCH_ENABLED !== 'false';
+    const realtimeEnabled = env.ANALYTICS_REALTIME_ENABLED !== 'false';
 
-    // Aggregate to D1 in real-time for dashboard queries
-    const date = getCurrentDateUTC();
-    const country = data.country || UNKNOWN_COUNTRY;
+    // Always write to Analytics Engine (required for batch aggregation)
+    if (batchEnabled) {
+      (env as any).ANALYTICS.writeDataPoint({
+        blobs: [
+          data.owner,
+          data.imageId,
+          data.variant,
+          String(data.statusCode),
+          data.country || UNKNOWN_COUNTRY,
+        ],
+        doubles: [data.bytesTransferred, 1],
+        indexes: [data.requestId],
+      });
+    }
 
-    // Update per-image stats
-    await env.DB.prepare(
-      `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-       VALUES (?, ?, ?, ?, ?, 1, ?)
-       ON CONFLICT (owner, date, image_id, variant, country)
-       DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
-    )
-      .bind(data.owner, date, data.imageId, data.variant, country, data.bytesTransferred, data.bytesTransferred)
-      .run();
+    // Optionally write to D1 in real-time for immediate dashboard availability
+    if (realtimeEnabled) {
+      const date = getCurrentDateUTC();
+      const country = data.country || UNKNOWN_COUNTRY;
 
-    // Update user totals (empty strings as aggregate sentinels)
-    await env.DB.prepare(
-      `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-       VALUES (?, ?, '', '', '', 1, ?)
-       ON CONFLICT (owner, date, image_id, variant, country)
-       DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
-    )
-      .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)
-      .run();
+      // Update per-image stats
+      await env.DB.prepare(
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+         VALUES (?, ?, ?, ?, ?, 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, country)
+         DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+      )
+        .bind(
+          data.owner,
+          date,
+          data.imageId,
+          data.variant,
+          country,
+          data.bytesTransferred,
+          data.bytesTransferred
+        )
+        .run();
+
+      // Update user totals (empty strings as aggregate sentinels)
+      await env.DB.prepare(
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
+         VALUES (?, ?, '', '', '', 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, country)
+         DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+      )
+        .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)
+        .run();
+    }
   } catch (error) {
     console.error('Analytics write failed:', error);
   }

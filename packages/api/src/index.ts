@@ -144,42 +144,61 @@ app.onError(async (err, c) => {
 
 // Scheduled handler for cron jobs
 const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx) => {
-  // Determine which job to run based on cron schedule
-  const cron = event.cron;
+  const {
+    getCronJobType,
+    CLEANUP_CRON_DEFAULT,
+    ANALYTICS_CRON_DEFAULT,
+    parseSoftDeleteRetentionMs,
+  } = await import('@pixflare/config');
 
-  // Daily cleanup job - runs at 1 AM UTC (0 1 * * *)
-  if (cron === '0 1 * * *') {
+  // Read cron configuration from environment
+  const cronConfig = {
+    cleanupCron: env.CLEANUP_CRON || CLEANUP_CRON_DEFAULT,
+    analyticsCron: env.ANALYTICS_AGGREGATION_CRON || ANALYTICS_CRON_DEFAULT,
+    cleanupEnabled: true, // Always enabled if configured
+    analyticsEnabled: true, // Always enabled if configured
+  };
+
+  const jobType = getCronJobType(event.cron, cronConfig);
+
+  if (!jobType) {
+    console.warn(`Unknown cron schedule: ${event.cron}`);
+    return;
+  }
+
+  // Daily cleanup job
+  if (jobType === 'cleanup') {
     const logger = createLogger({ job: 'cleanup', type: 'scheduled' });
-    logger.info('Starting scheduled cleanup job');
+    logger.info('Starting scheduled cleanup job', { cron: event.cron });
 
     try {
       const { getDb } = await import('@/lib/db');
       const { cleanupOldDeletedImages } = await import('@/services/images');
-      const { SOFT_DELETE_RETENTION_MS } = await import('@pixflare/config');
 
       const db = getDb(env.DB);
       const r2Bucket = env.R2_BUCKET;
+      const retentionMs = parseSoftDeleteRetentionMs(env.SOFT_DELETE_RETENTION_DAYS);
 
-      const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, SOFT_DELETE_RETENTION_MS);
+      const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs);
 
       logger.info('Cleanup job completed successfully', {
         deletedCount,
-        maxAgeMs: SOFT_DELETE_RETENTION_MS,
+        maxAgeMs: retentionMs,
       });
     } catch (error) {
       logger.error('Scheduled cleanup job failed', error);
     }
   }
 
-  // Analytics aggregation job - runs at 2 AM UTC (0 2 * * *)
-  if (cron === '0 2 * * *') {
+  // Analytics aggregation job
+  if (jobType === 'analytics') {
     const logger = createLogger({ job: 'analytics-aggregation', type: 'scheduled' });
-    logger.info('Starting scheduled analytics aggregation job');
+    logger.info('Starting scheduled analytics aggregation job', { cron: event.cron });
 
     try {
       const { handleScheduledAggregation } = await import('@/scheduled/aggregate-analytics');
-      await handleScheduledAggregation(env);
-      logger.info('Analytics aggregation job completed successfully');
+      const result = await handleScheduledAggregation(env);
+      logger.info('Analytics aggregation job completed successfully', result);
     } catch (error) {
       logger.error('Scheduled analytics aggregation job failed', error);
     }

@@ -198,6 +198,42 @@ variable "analytics_dataset_name" {
   default     = "pixflare_cdn_metrics"
 }
 
+variable "analytics_realtime_enabled" {
+  description = "Enable real-time D1 writes for immediate dashboard availability (higher D1 usage). If false, only batch aggregation is used."
+  type        = bool
+  default     = true
+}
+
+variable "analytics_batch_enabled" {
+  description = "Enable daily batch aggregation from Analytics Engine to D1 (recommended for production). Requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets."
+  type        = bool
+  default     = true
+}
+
+variable "analytics_aggregation_cron" {
+  description = "Cron schedule for analytics aggregation job (format: 'minute hour day month weekday')"
+  type        = string
+  default     = "0 2 * * *" # Daily at 2 AM UTC
+}
+
+variable "cleanup_cron" {
+  description = "Cron schedule for cleanup job (delete old soft-deleted images)"
+  type        = string
+  default     = "0 1 * * *" # Daily at 1 AM UTC
+}
+
+variable "analytics_retention_days" {
+  description = "Number of days to retain analytics data in D1"
+  type        = number
+  default     = 90
+}
+
+variable "soft_delete_retention_days" {
+  description = "Number of days to retain soft-deleted images before permanent deletion"
+  type        = number
+  default     = 30
+}
+
 # ============================================================================
 # Security Configuration
 # ============================================================================
