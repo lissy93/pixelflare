@@ -10,7 +10,7 @@ import {
   createMockAuth,
   createMockImage,
   createMockLogger,
-} from '../utils/test-helpers';
+} from '@/__tests__/utils/test-helpers';
 import type { Logger } from '@/lib/logger';
 import type { AuthContext } from '@/middleware/auth';
 import { errorHandler } from '@/middleware/error-handler';

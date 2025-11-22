@@ -216,7 +216,6 @@ EOF
 # Cleanup old deleted images
 # Analytics aggregation
 crons = ["$CLEANUP_CRON", "$ANALYTICS_CRON"]
-EOF
 
 # ============================================================================
 # Observability - Logging Configuration

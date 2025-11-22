@@ -4,6 +4,7 @@
 
 import type { Env } from '@pixflare/shared/types';
 import { ANALYTICS_UNKNOWN_COUNTRY } from '@pixflare/config';
+import { logger } from './logger';
 
 const UNKNOWN_COUNTRY = ANALYTICS_UNKNOWN_COUNTRY;
 
@@ -98,7 +99,7 @@ export async function writeDataPoint(
         .run();
     }
   } catch (error) {
-    console.error('Analytics write failed:', error);
+    logger.error('Analytics write failed', error, { owner: data.owner, imageId: data.imageId });
   }
 }
 
@@ -127,10 +128,10 @@ export async function queryAnalytics<T = unknown>(
     // So we'll rely on the scheduled worker to aggregate data to D1
     // and query D1 for dashboard data instead
 
-    console.warn('Direct Analytics Engine queries not implemented from Worker context');
+    logger.warn('Direct Analytics Engine queries not implemented from Worker context');
     return [];
   } catch (error) {
-    console.error('Analytics query failed:', error);
+    logger.error('Analytics query failed', error);
     return [];
   }
 }

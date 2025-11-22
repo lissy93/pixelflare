@@ -9,8 +9,9 @@
 
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
-import { images } from '../../../database/schema';
+import { images } from '@database';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
+import { logger } from '@/lib/logger';
 
 // Define types inline to avoid module resolution issues
 interface UsageStatsResource {
@@ -239,7 +240,7 @@ export async function aggregateDailyToD1(
   date: string
 ): Promise<{ rowsAggregated: number; rowsInserted: number }> {
   if (!isAnalyticsEnabled(env)) {
-    console.log('Analytics disabled, skipping aggregation');
+    logger.info('Analytics disabled, skipping aggregation');
     return { rowsAggregated: 0, rowsInserted: 0 };
   }
 
@@ -250,7 +251,7 @@ export async function aggregateDailyToD1(
   const apiToken = env.CLOUDFLARE_API_TOKEN;
 
   if (!hasAnalyticsCredentials(accountId, apiToken)) {
-    console.warn(
+    logger.warn(
       'Analytics aggregation skipped: CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN not configured. Set these secrets for batch aggregation.'
     );
     return { rowsAggregated: 0, rowsInserted: 0 };
@@ -262,15 +263,15 @@ export async function aggregateDailyToD1(
     nextDate.setUTCDate(nextDate.getUTCDate() + 1);
     const endDate = nextDate.toISOString().split('T')[0];
 
-    console.log(`Aggregating Analytics Engine data from ${date} to ${endDate}`);
+    logger.info('Aggregating Analytics Engine data', { date, endDate });
 
     // Query Analytics Engine via GraphQL
     const rows = await queryAnalyticsEngine(accountId!, apiToken!, date, endDate);
 
-    console.log(`Retrieved ${rows.length} rows from Analytics Engine`);
+    logger.info('Retrieved rows from Analytics Engine', { rowCount: rows.length });
 
     if (rows.length === 0) {
-      console.log('No data to aggregate for this period');
+      logger.info('No data to aggregate for this period', { date });
       await updateAggregationMetadata(rawDb, date, 0);
       return { rowsAggregated: 0, rowsInserted: 0 };
     }
@@ -316,11 +317,15 @@ export async function aggregateDailyToD1(
     // Update metadata to track last aggregation
     await updateAggregationMetadata(rawDb, date, rows.length);
 
-    console.log(`Successfully aggregated ${rows.length} rows, inserted/updated ${insertedCount} records`);
+    logger.info('Successfully aggregated analytics data', {
+      rowsAggregated: rows.length,
+      recordsInserted: insertedCount,
+      date,
+    });
 
     return { rowsAggregated: rows.length, rowsInserted: insertedCount };
   } catch (error) {
-    console.error(`Failed to aggregate data for ${date}:`, error);
+    logger.error('Failed to aggregate analytics data', error, { date });
     throw error;
   }
 }

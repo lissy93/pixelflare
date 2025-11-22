@@ -12,7 +12,7 @@ import {
   VARIANT_PRESETS,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { images } from '../../../../database/schema';
+import { images } from '@database';
 import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
 import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';

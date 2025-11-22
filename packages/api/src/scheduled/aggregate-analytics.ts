@@ -11,6 +11,7 @@ import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { aggregateDailyToD1 } from '@/services/analytics';
 import { getDateDaysAgo } from '@/lib/analytics';
+import { logger } from '@/lib/logger';
 
 /**
  * Scheduled handler for daily analytics aggregation
@@ -18,7 +19,7 @@ import { getDateDaysAgo } from '@/lib/analytics';
 export async function handleScheduledAggregation(
   env: Env
 ): Promise<{ date: string; rowsAggregated: number; rowsInserted: number }> {
-  console.log('[Analytics Aggregation] Starting daily aggregation job');
+  logger.info('Starting daily analytics aggregation job');
 
   const drizzleDb = getDb(env.DB);
 
@@ -27,12 +28,14 @@ export async function handleScheduledAggregation(
 
   try {
     const result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
-    console.log(
-      `[Analytics Aggregation] Successfully aggregated data for ${yesterday}: ${result.rowsAggregated} rows, ${result.rowsInserted} inserted`
-    );
+    logger.info('Successfully aggregated analytics data', {
+      date: yesterday,
+      rowsAggregated: result.rowsAggregated,
+      rowsInserted: result.rowsInserted,
+    });
     return { date: yesterday, ...result };
   } catch (error) {
-    console.error('[Analytics Aggregation] Failed to aggregate data', error);
+    logger.error('Failed to aggregate analytics data', error, { date: yesterday });
     throw error;
   }
 }

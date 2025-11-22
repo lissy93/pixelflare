@@ -5,7 +5,7 @@
  */
 
 import { eq } from 'drizzle-orm';
-import { users } from '../../../database/schema';
+import { users } from '@database';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 

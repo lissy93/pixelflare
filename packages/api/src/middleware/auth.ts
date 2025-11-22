@@ -8,7 +8,7 @@ import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
 import { DEFAULT_NO_AUTH_OWNER } from '@pixflare/config';
-import { apiKeys, users } from '../../../database/schema';
+import { apiKeys, users } from '@database';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb, type Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';

@@ -11,7 +11,8 @@ import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { getDb } from '@/lib/db';
-import { images } from '../../../database/schema';
+import { logger } from '@/lib/logger';
+import { images } from '@database';
 
 /**
  * Queue message handler for variant generation
@@ -27,7 +28,7 @@ export async function handleVariantQueue(
       await processVariantGeneration(message.body, env, db);
       message.ack();
     } catch (error) {
-      console.error('Error processing variant generation:', error);
+      logger.error('Error processing variant generation', error, { messageId: message.id });
       message.retry();
     }
   }
@@ -43,13 +44,13 @@ async function processVariantGeneration(
 ): Promise<void> {
   const { image_id, owner, album_slug, filename, variant } = message;
 
-  console.info(`Generating variant ${variant} for image ${image_id}`);
+  logger.info('Generating variant', { variant, imageId: image_id });
 
   // Check if variant already exists and verify ownership
   const imageResult = await db.select().from(images).where(eq(images.id, image_id)).limit(1);
 
   if (imageResult.length === 0) {
-    console.warn(`Image ${image_id} not found, skipping variant generation`);
+    logger.warn('Image not found, skipping variant generation', { imageId: image_id });
     return;
   }
 
@@ -57,16 +58,18 @@ async function processVariantGeneration(
 
   // Security: Verify that the owner in the message matches the image owner
   if (image.owner !== owner) {
-    console.error(
-      `Owner mismatch for image ${image_id}: expected ${image.owner}, got ${owner} in message`
-    );
+    logger.error('Owner mismatch for image', undefined, {
+      imageId: image_id,
+      expectedOwner: image.owner,
+      receivedOwner: owner,
+    });
     return;
   }
   const variantsReady = parseJsonSafe<VariantPreset[]>(image.variants_ready, []);
 
   // Check if variant already generated
   if (variantsReady.includes(variant)) {
-    console.info(`Variant ${variant} already exists for image ${image_id}`);
+    logger.info('Variant already exists', { variant, imageId: image_id });
     return;
   }
 
@@ -75,7 +78,7 @@ async function processVariantGeneration(
   const originalObject = await env.R2_BUCKET.get(originalKey);
 
   if (!originalObject) {
-    console.error(`Original image not found at ${originalKey}`);
+    logger.error('Original image not found', undefined, { originalKey });
     return;
   }
 
@@ -110,7 +113,7 @@ async function processVariantGeneration(
     })
     .where(eq(images.id, image_id));
 
-  console.info(`Successfully generated variant ${variant} for image ${image_id}`);
+  logger.info('Successfully generated variant', { variant, imageId: image_id });
 }
 
 /**

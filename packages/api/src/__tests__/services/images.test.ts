@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Image } from '@pixflare/shared/types';
-import { createMockDb } from '../utils/test-helpers';
+import { createMockDb } from '@/__tests__/utils/test-helpers';
 import {
   imageToResource,
   createImage,

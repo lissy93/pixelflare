@@ -5,7 +5,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
-import { createMockEnv, createMockAuth } from '../utils/test-helpers';
+import { createMockEnv, createMockAuth } from '@/__tests__/utils/test-helpers';
 import type { AuthContext } from '@/middleware/auth';
 import { favouritesRouter } from '@/routes/api/favourites';
 

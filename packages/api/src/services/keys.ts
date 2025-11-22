@@ -7,7 +7,7 @@
 import { eq, and } from 'drizzle-orm';
 import type { ApiKeyResource, CreateApiKeyRequest, ApiKeyScope } from '@pixflare/shared/types';
 import { now, parseJsonSafe } from '@pixflare/shared/utils';
-import { apiKeys } from '../../../database/schema';
+import { apiKeys } from '@database';
 import { generateApiKey, hashApiKey, generateRandomId } from '@/lib/crypto';
 import type { Database } from '@/lib/db';
 

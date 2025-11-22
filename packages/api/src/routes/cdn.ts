@@ -27,7 +27,7 @@ import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
-import { images } from '../../../database/schema';
+import { images } from '@database';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';

@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '../utils/test-helpers';
+import { createMockDb } from '@/__tests__/utils/test-helpers';
 import {
   addFavourite,
   removeFavourite,

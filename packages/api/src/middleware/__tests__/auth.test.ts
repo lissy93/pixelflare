@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Hono } from 'hono';
 import type { Env } from '@pixflare/shared/types';
-import { authMiddleware, requireScopes, type AuthContext } from '../auth';
+import { authMiddleware, requireScopes, type AuthContext } from '@/middleware/auth';
 
 // Mock dependencies
 vi.mock('@/lib/db', () => ({

@@ -118,17 +118,19 @@ run_test "Auth endpoint responds" "test_auth_endpoint"
 run_test "CORS headers present" "test_cors_headers"
 run_test "CDN routing works" "test_cdn_endpoint"
 
-cat << EOF
-
-======================================================================
-  Test Results
-======================================================================
-
-  Tests run:    $TESTS_RUN
-  Tests passed: ${GREEN}$TESTS_PASSED${NC}
-  Tests failed: $([ $TESTS_FAILED -gt 0 ] && echo -e "${RED}$TESTS_FAILED${NC}" || echo "0")
-
-EOF
+echo ""
+echo "======================================================================"
+echo "  Test Results"
+echo "======================================================================"
+echo ""
+echo "  Tests run:    $TESTS_RUN"
+echo -e "  Tests passed: ${GREEN}$TESTS_PASSED${NC}"
+if [ $TESTS_FAILED -gt 0 ]; then
+  echo -e "  Tests failed: ${RED}$TESTS_FAILED${NC}"
+else
+  echo "  Tests failed: 0"
+fi
+echo ""
 
 if [[ $TESTS_FAILED -gt 0 ]]; then
   echo -e "${RED}✗ Smoke tests FAILED${NC}\n"

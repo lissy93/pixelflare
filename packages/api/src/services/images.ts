@@ -34,7 +34,7 @@ import {
   normalizeSlug,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
-import { images, imageTags, imageAliases, favourites } from '../../../database/schema';
+import { images, imageTags, imageAliases, favourites } from '@database';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';

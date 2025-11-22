@@ -162,7 +162,8 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
   const jobType = getCronJobType(event.cron, cronConfig);
 
   if (!jobType) {
-    console.warn(`Unknown cron schedule: ${event.cron}`);
+    const { logger } = await import('@/lib/logger');
+    logger.warn('Unknown cron schedule', { cron: event.cron });
     return;
   }
 

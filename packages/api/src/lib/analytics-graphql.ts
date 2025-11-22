@@ -6,6 +6,7 @@
  */
 
 import { ANALYTICS_DATASET } from '@pixflare/config';
+import { logger } from './logger';
 
 interface AnalyticsRow {
   owner: string;
@@ -92,7 +93,7 @@ export async function queryAnalyticsEngine(
     const datasets = result.data?.viewer?.accounts?.[0]?.analyticsEngineDatasets;
 
     if (!datasets || datasets.length === 0) {
-      console.warn('No Analytics Engine dataset found');
+      logger.warn('No Analytics Engine dataset found', { dataset, accountId });
       return [];
     }
 
@@ -108,7 +109,7 @@ export async function queryAnalyticsEngine(
       requests: Math.round(row.requests || 0),
     }));
   } catch (error) {
-    console.error('Failed to query Analytics Engine:', error);
+    logger.error('Failed to query Analytics Engine', error, { dataset, startDate, endDate });
     throw error;
   }
 }
