@@ -20,6 +20,7 @@ interface UsageStatsResource {
   storage: { total_images: number; total_bytes: number };
   bandwidth: { total_bytes: number; by_day?: Array<{ date: string; bytes: number }>; by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }> };
   requests: { total_count: number; by_day?: Array<{ date: string; count: number }>; by_country?: Record<string, number> };
+  image_flow?: Array<{ owner: string; album_slug: string; filename: string; image_id: string; variant: string; requests: number }>;
 }
 
 interface ImageStatsResource {
@@ -168,6 +169,41 @@ export async function getUserUsageStats(
     by_country[row.country] = row.count;
   }
 
+  // Query for top images flow (for Sankey diagram)
+  // Get top 20 images by request count, with their album and variant breakdown
+  const topImagesFlow: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        i.owner,
+        i.album_slug,
+        i.filename,
+        i.id as image_id,
+        a.variant,
+        SUM(a.requests) as requests
+      FROM analytics_daily a
+      JOIN images i ON a.image_id = i.id
+      WHERE a.owner = ?
+        AND a.date >= ?
+        AND a.date <= ?
+        AND a.image_id != ''
+      GROUP BY i.id, a.variant
+      ORDER BY requests DESC
+      LIMIT 100
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const image_flow = (topImagesFlow.results || []) as Array<{
+    owner: string;
+    album_slug: string;
+    filename: string;
+    image_id: string;
+    variant: string;
+    requests: number;
+  }>;
+
   return {
     enabled: true,
     period: { start: startDate, end: endDate, days },
@@ -182,6 +218,7 @@ export async function getUserUsageStats(
       by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
       by_country,
     },
+    image_flow,
   };
 }
 

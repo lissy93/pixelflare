@@ -185,14 +185,14 @@ export function getEChartsTheme() {
  */
 export function getChartColorPalette(): string[] {
 	return [
-		getColorFromClass('bg-pink-400'),
-		getColorFromClass('bg-purple-400'),
-		getColorFromClass('bg-blue-400'),
-		getColorFromClass('bg-cyan-400'),
-		getColorFromClass('bg-emerald-400'),
-		getColorFromClass('bg-green-400'),
-		getColorFromClass('bg-yellow-400'),
-		getColorFromClass('bg-orange-400'),
+		oklchToHex(getColorFromClass('bg-pink-400')),
+		oklchToHex(getColorFromClass('bg-purple-400')),
+		oklchToHex(getColorFromClass('bg-blue-400')),
+		oklchToHex(getColorFromClass('bg-cyan-400')),
+		oklchToHex(getColorFromClass('bg-emerald-400')),
+		oklchToHex(getColorFromClass('bg-green-400')),
+		oklchToHex(getColorFromClass('bg-yellow-400')),
+		oklchToHex(getColorFromClass('bg-orange-400')),
 	];
 }
 
@@ -201,14 +201,14 @@ export function getChartColorPalette(): string[] {
  */
 export function getChartColorPaletteLighter(): string[] {
 	return [
-		getColorFromClass('bg-pink-300'),
-		getColorFromClass('bg-purple-300'),
-		getColorFromClass('bg-blue-300'),
-		getColorFromClass('bg-cyan-300'),
-		getColorFromClass('bg-emerald-300'),
-		getColorFromClass('bg-green-300'),
-		getColorFromClass('bg-yellow-300'),
-		getColorFromClass('bg-orange-300'),
+		oklchToHex(getColorFromClass('bg-pink-300')),
+		oklchToHex(getColorFromClass('bg-purple-300')),
+		oklchToHex(getColorFromClass('bg-blue-300')),
+		oklchToHex(getColorFromClass('bg-cyan-300')),
+		oklchToHex(getColorFromClass('bg-emerald-300')),
+		oklchToHex(getColorFromClass('bg-green-300')),
+		oklchToHex(getColorFromClass('bg-yellow-300')),
+		oklchToHex(getColorFromClass('bg-orange-300')),
 	];
 }
 

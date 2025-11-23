@@ -13,6 +13,7 @@
 		data,
 		loading = false,
 		height = '600px',
+		imageMetadata = {},
 	}: {
 		data: {
 			nodes: Array<{ name: string }>;
@@ -20,7 +21,14 @@
 		};
 		loading?: boolean;
 		height?: string;
+		imageMetadata?: Record<string, { imageId: string; owner: string; album: string }>;
 	} = $props();
+
+	// Truncate long image names
+	function truncateName(name: string, maxLength: number = 30): string {
+		if (name.length <= maxLength) return name;
+		return name.substring(0, maxLength - 3) + '...';
+	}
 
 	let chartOption = $derived.by((): EChartsOption => {
 		const baseOptions = getEChartsBaseOptions();
@@ -51,11 +59,41 @@
 						borderWidth: 1,
 						borderColor: theme.base300,
 					},
+					label: {
+						color: theme.baseContent,
+						formatter: (params: any) => truncateName(params.name),
+					},
 					data: data.nodes,
 					links: data.links,
 				},
 			],
 		};
+	});
+
+	let chartDiv: HTMLDivElement;
+
+	// Setup click handler after chart is initialized
+	$effect(() => {
+		if (!chartDiv) return;
+
+		// Wait a bit for the chart to initialize
+		setTimeout(() => {
+			const chart = (window as any).echarts?.getInstanceByDom(chartDiv);
+			if (chart) {
+				chart.off('click'); // Remove previous handlers
+				chart.on('click', (params: any) => {
+					if (params.dataType === 'node') {
+						const nodeName = params.name;
+						const metadata = imageMetadata[nodeName];
+
+						if (metadata) {
+							// Navigate to image page
+							window.location.href = `/app/images/${metadata.imageId}`;
+						}
+					}
+				});
+			}
+		}, 100);
 	});
 </script>
 
@@ -68,5 +106,10 @@
 		<p class="text-base-content/60">No flow data available</p>
 	</div>
 {:else}
-	<div class="rounded-lg" style="height: {height}" use:echartsAction={{ option: chartOption }}></div>
+	<div
+		bind:this={chartDiv}
+		class="rounded-lg"
+		style="height: {height}"
+		use:echartsAction={{ option: chartOption }}
+	></div>
 {/if}

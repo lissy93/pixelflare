@@ -130,6 +130,14 @@ export interface UsageStatsResource {
     by_day?: Array<{ date: string; count: number }>;
     by_country?: Record<string, number>; // ISO country code -> request count
   };
+  image_flow?: Array<{
+    owner: string;
+    album_slug: string;
+    filename: string;
+    image_id: string;
+    variant: string;
+    requests: number;
+  }>;
 }
 
 export interface ImageStatsResource {

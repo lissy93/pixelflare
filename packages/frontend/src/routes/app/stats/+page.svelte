@@ -11,6 +11,7 @@
 		Map as MapIcon,
     ChartSpline,
     Globe,
+    ChartNetwork,
 	} from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats } from '$lib/api/client';
@@ -26,6 +27,7 @@
 	let stats = $state<UsageStatsResource | null>(null);
 	let previousStats = $state<UsageStatsResource | null>(null);
 	let selectedPeriod = $state(30);
+	let topImagesCount = $state(25);
 
 	// Transform data for dual-axis chart
 	const trafficData = $derived.by(() => {
@@ -78,6 +80,94 @@
 	const avgRequestSizeTrend = $derived(
 		previousAvgRequestSize > 0 ? calculatePercentageChange(avgRequestSize, previousAvgRequestSize) : undefined
 	);
+
+	// Transform image flow data into Sankey diagram format
+	const sankeyData = $derived.by(() => {
+		if (!stats?.image_flow || stats.image_flow.length === 0) {
+			return { nodes: [], links: [], metadata: {} };
+		}
+
+		const nodes = new Set<string>();
+		const links: Array<{ source: string; target: string; value: number }> = [];
+		const metadata: Record<string, { imageId: string; owner: string; album: string }> = {};
+
+		// Get top N images by total requests
+		const imageRequestTotals = new Map<string, number>();
+		const imageIdMap = new Map<string, { imageId: string; owner: string; album: string }>();
+
+		for (const row of stats.image_flow) {
+			const imageKey = row.filename;
+			imageRequestTotals.set(imageKey, (imageRequestTotals.get(imageKey) || 0) + row.requests);
+			imageIdMap.set(imageKey, {
+				imageId: row.image_id,
+				owner: row.owner,
+				album: row.album_slug,
+			});
+		}
+
+		const topImages = Array.from(imageRequestTotals.entries())
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, topImagesCount)
+			.map(([key]) => key);
+
+		const topImageSet = new Set(topImages);
+
+		// Build flows: owner -> album -> image -> variant
+		const ownerNode = stats.image_flow[0]?.owner || 'User';
+		nodes.add(ownerNode);
+
+		const albumTotals = new Map<string, number>();
+		const imageTotals = new Map<string, number>();
+
+		for (const row of stats.image_flow) {
+			const imageNode = row.filename;
+			if (!topImageSet.has(imageNode)) continue;
+
+			const albumNode = row.album_slug;
+			const variantNode = row.variant || 'original';
+
+			nodes.add(albumNode);
+			nodes.add(imageNode);
+			nodes.add(variantNode);
+
+			// Store metadata for clickable images
+			if (!metadata[imageNode]) {
+				metadata[imageNode] = imageIdMap.get(imageNode)!;
+			}
+
+			// Owner -> Album
+			const ownerToAlbum = `${ownerNode}→${albumNode}`;
+			albumTotals.set(ownerToAlbum, (albumTotals.get(ownerToAlbum) || 0) + row.requests);
+
+			// Album -> Image
+			const albumToImage = `${albumNode}→${imageNode}`;
+			imageTotals.set(albumToImage, (imageTotals.get(albumToImage) || 0) + row.requests);
+
+			// Image -> Variant (direct from data)
+			links.push({
+				source: imageNode,
+				target: variantNode,
+				value: row.requests,
+			});
+		}
+
+		// Add aggregated links
+		for (const [key, value] of albumTotals) {
+			const [source, target] = key.split('→');
+			links.push({ source, target, value });
+		}
+
+		for (const [key, value] of imageTotals) {
+			const [source, target] = key.split('→');
+			links.push({ source, target, value });
+		}
+
+		return {
+			nodes: Array.from(nodes).map((name) => ({ name })),
+			links,
+			metadata,
+		};
+	});
 
 	async function loadStats() {
 		loading = true;
@@ -194,7 +284,7 @@
 			<div class="card-body">
 				<h2 class="card-title mb-4">
 					<ChartSpline class="w-5 h-5" />
-					Traffic Over Time
+					Requests and Bandwidth Usage
 				</h2>
 
 				<DualAxisChart
@@ -213,7 +303,7 @@
 			<div class="card-body">
 				<h2 class="card-title flex items-center gap-2 mb-4">
 					<MapIcon class="w-5 h-5" />
-					Geographic Distribution
+					Requests by Country
 				</h2>
 
 				<WorldMap
@@ -229,15 +319,43 @@
 
 
 		<!-- Sankey Diagram -->
-		<div class="card bg-base-100 shadow-sm mb-6">
+		<div class="card bg-base-200 shadow-sm mb-6">
 			<div class="card-body">
-				<h2 class="card-title mb-4">Image Flow Analysis (Top 20)</h2>
+				<div class="flex items-center justify-between mb-4">
+					<h2 class="card-title flex items-center gap-2">
+						<ChartNetwork class="w-5 h-5" />
+						Requests by Album and Variant
+					</h2>
 
-				<SankeyChart data={{ nodes: [], links: [] }} {loading} />
-				<p class="text-xs text-base-content/60 text-center mt-2">
-					Sankey diagram showing user → album → image → variant flow will be available once per-image analytics
-					aggregation is implemented
-				</p>
+					<div class="join join-horizontal">
+						<button
+							class="btn btn-sm join-item {topImagesCount === 5 ? 'btn-primary' : ''}"
+							onclick={() => (topImagesCount = 5)}
+						>
+							Top 5
+						</button>
+						<button
+							class="btn btn-sm join-item {topImagesCount === 25 ? 'btn-primary' : ''}"
+							onclick={() => (topImagesCount = 25)}
+						>
+							Top 25
+						</button>
+						<button
+							class="btn btn-sm join-item {topImagesCount === 50 ? 'btn-primary' : ''}"
+							onclick={() => (topImagesCount = 50)}
+						>
+							Top 50
+						</button>
+						<button
+							class="btn btn-sm join-item {topImagesCount === 100 ? 'btn-primary' : ''}"
+							onclick={() => (topImagesCount = 100)}
+						>
+							Top 100
+						</button>
+					</div>
+				</div>
+
+				<SankeyChart data={sankeyData} {loading} imageMetadata={sankeyData.metadata} />
 			</div>
 		</div>
 	{/if}
