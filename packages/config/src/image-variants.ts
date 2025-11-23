@@ -14,6 +14,7 @@ import { DEFAULT_TRANSFORM_OPTIONS } from './image-transforms.js';
 
 /** Available image variant presets */
 export const VARIANT_PRESETS = [
+  'original',
   'w128',
   'w256',
   'w512',
@@ -27,7 +28,7 @@ export const VARIANT_PRESETS = [
 export type VariantPreset = (typeof VARIANT_PRESETS)[number];
 
 /** Default variant served when no variant is specified */
-export const DEFAULT_VARIANT: VariantPreset = 'w1024';
+export const DEFAULT_VARIANT: VariantPreset = 'original';
 
 // ============================================================================
 // Variant Configuration
@@ -50,6 +51,14 @@ export interface VariantConfig {
  * Each preset maps to a complete transformation configuration
  */
 export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
+  original: {
+    description: 'Original image (no transformation)',
+    label: 'Original — Full resolution',
+    transform: {
+      ...DEFAULT_TRANSFORM_OPTIONS,
+      // No width/height means no transformation
+    },
+  },
   w128: {
     description: 'Max width 128px',
     label: 'Tiny — 128px',

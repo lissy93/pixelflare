@@ -263,6 +263,39 @@ async function serveImage(
     return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
   }
 
+  // If requesting original variant, serve it directly
+  if (variant === 'original') {
+    const originalKey = getOriginalKey(owner, album, filename);
+    const originalObject = await getObject(bucket, originalKey);
+
+    if (!originalObject) {
+      return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
+    }
+
+    const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
+    const bytesTransferred = Number(originalObject.size || 0);
+
+    // Track analytics for original image serve
+    trackImageServe(c.executionCtx, c.env, {
+      owner,
+      imageId: image.id,
+      variant: 'original',
+      statusCode: 200,
+      bytesTransferred,
+      cfIpCountry: c.req.header('CF-IPCountry') || null,
+    });
+
+    return new Response(originalObject.body, {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+        ETag: originalObject.etag || '',
+        'X-Variant-Status': 'original',
+        ...CORS_HEADERS_CDN,
+      },
+    });
+  }
+
   // Try to serve variant first
   const variantKey = getVariantKey(owner, album, filename, variant);
   const variantObject = await getObject(bucket, variantKey);
@@ -305,7 +338,7 @@ async function serveImage(
       trackImageServe(c.executionCtx, c.env, {
         owner,
         imageId: image.id,
-        variant,
+        variant: '',
         statusCode: 200,
         bytesTransferred,
         cfIpCountry: c.req.header('CF-IPCountry') || null,
@@ -361,7 +394,7 @@ async function serveImage(
           trackImageServe(c.executionCtx, c.env, {
             owner,
             imageId: image.id,
-            variant,
+            variant: wasTransformed ? variant : '', // Only track as variant if actually transformed
             statusCode: 200,
             bytesTransferred,
             cfIpCountry: c.req.header('CF-IPCountry') || null,
@@ -400,7 +433,7 @@ async function serveImage(
     trackImageServe(c.executionCtx, c.env, {
       owner,
       imageId: image.id,
-      variant,
+      variant: '', // Empty string indicates original image
       statusCode: 200,
       bytesTransferred,
       cfIpCountry: c.req.header('CF-IPCountry') || null,

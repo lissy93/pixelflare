@@ -120,7 +120,10 @@ export async function getUserUsageStats(
       `
       SELECT
         date,
-        CASE WHEN variant = '' THEN 'original' ELSE variant END as variant,
+        CASE
+          WHEN variant = '' OR variant = 'original' THEN 'original'
+          ELSE variant
+        END as variant,
         SUM(bandwidth_bytes) as bytes
       FROM analytics_daily
       WHERE owner = ?
