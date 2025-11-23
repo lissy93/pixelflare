@@ -5,6 +5,7 @@
   import RecentsSection from '$lib/components/dashboard/RecentsSection.svelte';
   import FavouritesSection from '$lib/components/dashboard/FavouritesSection.svelte';
   import AlbumsSection from '$lib/components/dashboard/AlbumsSection.svelte';
+  import MiniStatsOverview from '$lib/components/stats/MiniStatsOverview.svelte';
   import type { TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -43,6 +44,9 @@
       <SearchSection compact={true} />
     </div>
   </div>
+
+  <!-- Mini Stats Overview -->
+  <MiniStatsOverview />
 
   <!-- Quick Upload -->
   <QuickUploadSection />
