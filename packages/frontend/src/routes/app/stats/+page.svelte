@@ -22,6 +22,7 @@
 	import WorldMap from '$lib/components/charts/WorldMap.svelte';
 	import DonutChart from '$lib/components/charts/DonutChart.svelte';
 	import SankeyChart from '$lib/components/charts/SankeyChart.svelte';
+	import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
 
 	let loading = $state(true);
 	let stats = $state<UsageStatsResource | null>(null);
@@ -167,6 +168,58 @@
 			links,
 			metadata,
 		};
+	});
+
+	// Transform image flow data for the table
+	const tableData = $derived.by(() => {
+		if (!stats?.image_flow || stats.image_flow.length === 0) return [];
+
+		// Group by image
+		const imageMap = new Map<
+			string,
+			{
+				imageId: string;
+				owner: string;
+				album: string;
+				filename: string;
+				tags: string[];
+				totalRequests: number;
+				totalBandwidth: number;
+				variantBreakdown: Record<string, number>;
+				countryBreakdown: Record<string, number>;
+			}
+		>();
+
+		for (const row of stats.image_flow) {
+			const existing = imageMap.get(row.image_id);
+			const variant = row.variant || 'original';
+
+			if (existing) {
+				existing.totalRequests += row.requests;
+				existing.variantBreakdown[variant] =
+					(existing.variantBreakdown[variant] || 0) + row.requests;
+			} else {
+				imageMap.set(row.image_id, {
+					imageId: row.image_id,
+					owner: row.owner,
+					album: row.album_slug,
+					filename: row.filename,
+					tags: [], // Will be fetched by TopImagesTable
+					totalRequests: row.requests,
+					totalBandwidth: 0, // Will be fetched by TopImagesTable
+					variantBreakdown: { [variant]: row.requests },
+					countryBreakdown: {}, // Will be fetched by TopImagesTable
+				});
+			}
+		}
+
+		// Convert to array and sort by totalRequests
+		return Array.from(imageMap.values())
+			.sort((a, b) => b.totalRequests - a.totalRequests)
+			.map((row) => ({
+				...row,
+				requestsByDay: [] as Array<{ date: string; value: number }>, // We don't have this data yet - would need separate query
+			}));
 	});
 
 	async function loadStats() {
@@ -356,6 +409,19 @@
 				</div>
 
 				<SankeyChart data={sankeyData} {loading} imageMetadata={sankeyData.metadata} />
+			</div>
+		</div>
+
+		<!-- Top Images Table -->
+		<div class="card bg-base-200 shadow-sm mb-6">
+			<div class="card-body">
+				<TopImagesTable
+					data={tableData.slice(0, topImagesCount)}
+					{loading}
+					cdnHost={import.meta.env.VITE_CDN_PUBLIC_HOST}
+					days={selectedPeriod}
+					showHeader={true}
+				/>
 			</div>
 		</div>
 	{/if}

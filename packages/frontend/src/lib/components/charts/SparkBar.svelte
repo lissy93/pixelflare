@@ -26,7 +26,6 @@
 
 	let chartOption = $derived.by((): EChartsOption => {
 		const theme = getEChartsTheme();
-		console.log(theme);
 
 		return {
 			backgroundColor: 'transparent',

@@ -70,7 +70,7 @@
 		};
 	});
 
-	let chartDiv: HTMLDivElement;
+	let chartDiv = $state<HTMLDivElement>();
 
 	// Setup click handler after chart is initialized
 	$effect(() => {
