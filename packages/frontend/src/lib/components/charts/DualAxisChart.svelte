@@ -7,7 +7,7 @@
 	 */
 
 	import { echartsAction } from '$lib/actions/echarts';
-	import { getEChartsBaseOptions, getEChartsTheme } from '$lib/utils/echarts-theme';
+	import { getEChartsBaseOptions, getEChartsTheme, getChartColorPalette } from '$lib/utils/echarts-theme';
 	import { formatChartDate } from '$lib/utils/chart-helpers';
 	import type { EChartsOption } from 'echarts';
 
@@ -15,102 +15,160 @@
 		data,
 		loading = false,
 		height = '400px',
-		mode = 'line',
 		leftFormatter,
 		rightFormatter,
+		variantData,
 	}: {
 		data: Array<{ date: string; requests: number; bandwidth: number }>;
 		loading?: boolean;
 		height?: string;
-		mode?: 'line' | 'bar';
 		leftFormatter?: (value: number) => string;
 		rightFormatter?: (value: number) => string;
+		variantData?: Array<{ date: string; variant: string; bytes: number }>;
 	} = $props();
 
 	let chartOption = $derived.by((): EChartsOption => {
 		const baseOptions = getEChartsBaseOptions();
 		const theme = getEChartsTheme();
+		const colorPalette = getChartColorPalette();
 
-		if (mode === 'bar') {
-			return {
-				...baseOptions,
-				tooltip: {
-					...baseOptions.tooltip,
-					trigger: 'axis',
-					axisPointer: {
-						type: 'shadow',
-					},
-				},
-				legend: {
-					data: ['Requests', 'Bandwidth'],
-					textStyle: {
-						color: theme.baseContent,
-					},
-				},
-				xAxis: {
-					type: 'category',
-					data: data.map((item) => formatChartDate(item.date)),
-					axisLabel: {
-						color: theme.baseContent,
-					},
-				},
-				yAxis: {
-					type: 'value',
-					axisLabel: {
-						formatter: leftFormatter || ((value: number) => value.toString()),
-						color: theme.baseContent,
-					},
-					splitLine: {
-						lineStyle: {
-							color: theme.base300,
-						},
-					},
-				},
-				series: [
-					{
-						name: 'Requests',
-						type: 'bar',
-						stack: 'total',
-						data: data.map((item) => item.requests),
-						itemStyle: {
-							color: theme.primary,
-						},
-					},
-					{
-						name: 'Bandwidth',
-						type: 'bar',
-						stack: 'total',
-						data: data.map((item) => item.bandwidth),
-						itemStyle: {
-							color: theme.secondary,
-						},
-					},
-				],
-			};
+		// Transform variant data for stacked bars
+		const variantMap = new Map<string, Map<string, number>>();
+		const allDates = new Set<string>();
+
+		if (variantData && variantData.length > 0) {
+			for (const item of variantData) {
+				allDates.add(item.date);
+				if (!variantMap.has(item.variant)) {
+					variantMap.set(item.variant, new Map());
+				}
+				variantMap.get(item.variant)!.set(item.date, item.bytes);
+			}
 		}
 
-		// Line mode (dual-axis)
+		const dates = data.map((item) => formatChartDate(item.date));
+		const variants = Array.from(variantMap.keys()).sort();
+
+		// Build series array
+		const series: any[] = [
+			// Requests line
+			{
+				name: 'Requests',
+				type: 'line',
+				yAxisIndex: 0,
+				data: data.map((item) => item.requests),
+				smooth: true,
+				lineStyle: {
+					width: 2,
+					color: theme.primary,
+				},
+				itemStyle: {
+					color: theme.primary,
+				},
+				areaStyle: {
+					opacity: 0.02,
+				},
+				emphasis: {
+					focus: 'series' as const,
+					lineStyle: {
+						width: 2,
+						color: theme.primary,
+					},
+					areaStyle: {
+						opacity: 0.03,
+					},
+				},
+			},
+		];
+
+		// Add bandwidth variant bars
+		if (variants.length > 0) {
+			for (let index = 0; index < variants.length; index++) {
+				const variant = variants[index];
+				series.push({
+					name: variant,
+					type: 'bar',
+					stack: 'bandwidth',
+					yAxisIndex: 1,
+					data: data.map((item) => variantMap.get(variant)?.get(item.date) || 0),
+					itemStyle: {
+						color: colorPalette[index % colorPalette.length],
+					},
+					emphasis: {
+						focus: 'series' as const,
+						itemStyle: {
+							color: colorPalette[index % colorPalette.length],
+						},
+					},
+				});
+			}
+		}
+
 		return {
 			...baseOptions,
+			grid: {
+				...baseOptions.grid,
+				top: 50,
+			},
 			tooltip: {
-				...baseOptions.tooltip,
 				trigger: 'axis',
+				backgroundColor: theme.neutral,
+				borderColor: theme.neutral,
+				textStyle: {
+					color: theme.neutralContent,
+				},
 				axisPointer: {
 					type: 'cross',
+					animation: false,
+					label: {
+						backgroundColor: theme.primary,
+					},
+				},
+				formatter: (params: any) => {
+					if (!Array.isArray(params) || params.length === 0) return '';
+					const date = params[0]?.axisValue || '';
+					let content = `<strong>${date}</strong><br/>`;
+
+					let bandwidthTotal = 0;
+					for (const param of params) {
+						if (param.seriesName === 'Requests') {
+							const value = leftFormatter ? leftFormatter(param.value) : param.value;
+							content += `${param.marker} ${param.seriesName}: <strong>${value}</strong><br/>`;
+						} else {
+							// Bandwidth variant
+							bandwidthTotal += param.value;
+							const value = rightFormatter ? rightFormatter(param.value) : param.value;
+							content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
+						}
+					}
+
+					// Add total bandwidth if there are variants
+					if (bandwidthTotal > 0 && params.length > 1) {
+						const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
+						content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;
+					}
+
+					return content;
 				},
 			},
 			legend: {
-				data: ['Requests', 'Bandwidth'],
+				data: ['Requests', ...variants],
+				top: 10,
 				textStyle: {
 					color: theme.baseContent,
 				},
+				type: 'scroll',
 			},
 			xAxis: {
 				type: 'category',
 				boundaryGap: false,
-				data: data.map((item) => formatChartDate(item.date)),
+				data: dates,
 				axisLabel: {
 					color: theme.baseContent,
+				},
+				axisPointer: {
+					show: true,
+					snap: true,
 				},
 			},
 			yAxis: [
@@ -130,6 +188,9 @@
 					nameTextStyle: {
 						color: theme.baseContent,
 					},
+					axisPointer: {
+						show: true,
+					},
 				},
 				{
 					type: 'value',
@@ -145,76 +206,12 @@
 					nameTextStyle: {
 						color: theme.baseContent,
 					},
-				},
-			],
-			series: [
-				{
-					name: 'Requests',
-					type: 'line',
-					yAxisIndex: 0,
-					data: data.map((item) => item.requests),
-					smooth: true,
-					lineStyle: {
-						width: 2,
-						color: theme.primary,
-					},
-					itemStyle: {
-						color: theme.primary,
-					},
-					areaStyle: {
-						color: {
-							type: 'linear',
-							x: 0,
-							y: 0,
-							x2: 0,
-							y2: 1,
-							colorStops: [
-								{
-									offset: 0,
-									color: `${theme.primary}40`,
-								},
-								{
-									offset: 1,
-									color: `${theme.primary}10`,
-								},
-							],
-						},
-					},
-				},
-				{
-					name: 'Bandwidth',
-					type: 'line',
-					yAxisIndex: 1,
-					data: data.map((item) => item.bandwidth),
-					smooth: true,
-					lineStyle: {
-						width: 2,
-						color: theme.secondary,
-					},
-					itemStyle: {
-						color: theme.secondary,
-					},
-					areaStyle: {
-						color: {
-							type: 'linear',
-							x: 0,
-							y: 0,
-							x2: 0,
-							y2: 1,
-							colorStops: [
-								{
-									offset: 0,
-									color: `${theme.secondary}40`,
-								},
-								{
-									offset: 1,
-									color: `${theme.secondary}10`,
-								},
-							],
-						},
+					axisPointer: {
+						show: true,
 					},
 				},
 			],
+			series,
 		};
 	});
 </script>

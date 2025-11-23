@@ -18,7 +18,7 @@ interface UsageStatsResource {
   enabled: boolean;
   period: { start: string; end: string; days: number };
   storage: { total_images: number; total_bytes: number };
-  bandwidth: { total_bytes: number; by_day?: Array<{ date: string; bytes: number }> };
+  bandwidth: { total_bytes: number; by_day?: Array<{ date: string; bytes: number }>; by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }> };
   requests: { total_count: number; by_day?: Array<{ date: string; count: number }> };
 }
 
@@ -114,6 +114,32 @@ export async function getUserUsageStats(
   const total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
   const total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
 
+  // Query for variant breakdown by day
+  const variantStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        date,
+        CASE WHEN variant = '' THEN 'original' ELSE variant END as variant,
+        SUM(bandwidth_bytes) as bytes
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+      GROUP BY date, variant
+      ORDER BY date ASC, variant ASC
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const by_variant_by_day = (variantStats.results || []).map((row: any) => ({
+    date: row.date,
+    variant: row.variant,
+    bytes: row.bytes,
+  }));
+
   return {
     enabled: true,
     period: { start: startDate, end: endDate, days },
@@ -121,6 +147,7 @@ export async function getUserUsageStats(
     bandwidth: {
       total_bytes,
       by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
+      by_variant_by_day,
     },
     requests: {
       total_count,

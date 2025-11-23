@@ -23,7 +23,6 @@
 	let stats = $state<UsageStatsResource | null>(null);
 	let previousStats = $state<UsageStatsResource | null>(null);
 	let selectedPeriod = $state(30);
-	let chartMode = $state<'line' | 'bar'>('line');
 
 	// Transform data for dual-axis chart
 	const trafficData = $derived.by(() => {
@@ -188,32 +187,16 @@
 		</div>
 
 		<!-- Traffic Over Time -->
-		<div class="card bg-base-100 shadow-sm mb-6">
+		<div class="card bg-base-200 shadow-sm mb-6">
 			<div class="card-body">
-				<div class="flex items-center justify-between mb-4">
-					<h2 class="card-title">Traffic Over Time</h2>
-					<div class="join join-horizontal">
-						<button
-							class="btn btn-xs join-item {chartMode === 'line' ? 'btn-primary' : 'btn-ghost'}"
-							onclick={() => (chartMode = 'line')}
-						>
-							Line Chart
-						</button>
-						<button
-							class="btn btn-xs join-item {chartMode === 'bar' ? 'btn-primary' : 'btn-ghost'}"
-							onclick={() => (chartMode = 'bar')}
-						>
-							Stacked Bar
-						</button>
-					</div>
-				</div>
+				<h2 class="card-title mb-4">Traffic Over Time</h2>
 
 				<DualAxisChart
 					data={trafficData}
 					{loading}
-					mode={chartMode}
 					leftFormatter={formatCompactNumber}
 					rightFormatter={formatBytes}
+					variantData={stats?.bandwidth.by_variant_by_day}
 				/>
 			</div>
 		</div>

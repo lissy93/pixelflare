@@ -123,6 +123,7 @@ export interface UsageStatsResource {
   bandwidth: {
     total_bytes: number;
     by_day?: Array<{ date: string; bytes: number }>;
+    by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }>;
   };
   requests: {
     total_count: number;

@@ -10,6 +10,8 @@
     Key,
     Settings,
     Search,
+    ChartNoAxesCombined,
+    HardDrive,
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
   import { t, m } from '$lib/utils/language';
@@ -38,7 +40,8 @@
     { href: '/app/favourites', labelKey: m.nav_favourites, icon: Star },
     { href: '/app/tags', labelKey: m.nav_tags, icon: Tag },
     { href: '/app/search', labelKey: m.nav_search, icon: Search },
-    { href: '/app/keys', labelKey: m.nav_apiKeys, icon: Key },
+    { href: '/app/stats', labelKey: () => 'Stats', icon: ChartNoAxesCombined },
+    { href: '/app/keys', labelKey: m.nav_apiKeys, icon: HardDrive },
     { href: '/app/settings', labelKey: m.nav_settings, icon: Settings, bottom: true },
   ];
 
