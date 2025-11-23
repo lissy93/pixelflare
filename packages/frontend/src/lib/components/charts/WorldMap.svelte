@@ -5,6 +5,8 @@
 	 * Choropleth world map showing geographic distribution of requests.
 	 */
 
+	import { onMount } from 'svelte';
+	import * as echarts from 'echarts';
 	import { echartsAction } from '$lib/actions/echarts';
 	import { getEChartsTheme } from '$lib/utils/echarts-theme';
 	import { getCountryName } from '$lib/utils/chart-helpers';
@@ -13,7 +15,7 @@
 	const {
 		data,
 		loading = false,
-		height = '500px',
+		height = '600px',
 		formatter,
 	}: {
 		data: Array<{ name: string; value: number }>;
@@ -22,50 +24,86 @@
 		formatter?: (value: number) => string;
 	} = $props();
 
-	// For now, we'll use a simplified visualization until proper map data is available
-	let mapReady = $state(true);
+	let mapReady = $state(false);
+
+	// Load world map GeoJSON
+	onMount(async () => {
+		try {
+			const response = await fetch('https://unpkg.com/echarts@3.6.2/map/json/world.json');
+			const worldAtlas = await response.json();
+			echarts.registerMap('world', worldAtlas);
+			mapReady = true;
+		} catch (error) {
+			console.error('Failed to load world map:', error);
+			mapReady = true; // Show fallback
+		}
+	});
 
 	let chartOption = $derived.by((): EChartsOption => {
 		const theme = getEChartsTheme();
 
-		// Since we don't have map data, we'll display as a simple bar chart
-		// showing geographic distribution
+		// Map country codes to full names with values
 		const chartData = data.map((item) => ({
 			name: getCountryName(item.name),
 			value: item.value,
+			code: item.name,
 		}));
+
+		// Find min and max for color scale
+		const values = chartData.map(d => d.value);
+		const minValue = Math.min(...values, 0);
+		const maxValue = Math.max(...values, 1);
 
 		return {
 			backgroundColor: 'transparent',
 			tooltip: {
 				trigger: 'item',
-				backgroundColor: theme.base200,
-				borderColor: theme.base300,
+				backgroundColor: theme.neutral,
+				borderColor: theme.neutral,
 				textStyle: {
-					color: theme.baseContent,
+					color: theme.neutralContent,
+				},
+				formatter: (params: any) => {
+					if (params.data && params.data.value !== undefined) {
+						const value = formatter ? formatter(params.data.value) : params.data.value;
+						return `<strong>${params.name}</strong><br/>${value} requests`;
+					}
+					// Country with no data
+					return `<strong>${params.name}</strong><br/>No data`;
 				},
 			},
-			xAxis: {
-				type: 'value',
-				axisLabel: {
-					formatter: formatter || ((value: number) => value.toString()),
-					color: theme.baseContent,
+			visualMap: {
+				min: minValue,
+				max: maxValue,
+				text: ['High', 'Low'],
+				realtime: false,
+				calculable: true,
+				inRange: {
+					color: [theme.indigo100, theme.indigo200, theme.indigo300, theme.indigo400, theme.indigo500, theme.indigo600, theme.indigo700, theme.indigo800, theme.indigo900],
 				},
-			},
-			yAxis: {
-				type: 'category',
-				data: chartData.map((item) => item.name),
-				axisLabel: {
+				textStyle: {
 					color: theme.baseContent,
 				},
 			},
 			series: [
 				{
-					type: 'bar',
-					data: chartData.map((item) => item.value),
-					itemStyle: {
-						color: theme.primary,
+					name: 'Requests',
+					type: 'map',
+					map: 'world',
+					// roam: true,
+					emphasis: {
+						label: {
+							show: true,
+						},
+						itemStyle: {
+							areaColor: theme.primary,
+						},
 					},
+					itemStyle: {
+						areaColor: theme.indigoTransparent,
+						borderColor: theme.base100,
+					},
+					data: chartData,
 				},
 			],
 		};

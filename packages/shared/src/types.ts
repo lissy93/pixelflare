@@ -128,6 +128,7 @@ export interface UsageStatsResource {
   requests: {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
+    by_country?: Record<string, number>; // ISO country code -> request count
   };
 }
 

@@ -19,7 +19,7 @@ interface UsageStatsResource {
   period: { start: string; end: string; days: number };
   storage: { total_images: number; total_bytes: number };
   bandwidth: { total_bytes: number; by_day?: Array<{ date: string; bytes: number }>; by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }> };
-  requests: { total_count: number; by_day?: Array<{ date: string; count: number }> };
+  requests: { total_count: number; by_day?: Array<{ date: string; count: number }>; by_country?: Record<string, number> };
 }
 
 interface ImageStatsResource {
@@ -143,6 +143,31 @@ export async function getUserUsageStats(
     bytes: row.bytes,
   }));
 
+  // Query for country breakdown
+  const countryStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        country,
+        SUM(requests) as count
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+        AND country != ''
+      GROUP BY country
+      ORDER BY count DESC
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const by_country: Record<string, number> = {};
+  for (const row of (countryStats.results || []) as any[]) {
+    by_country[row.country] = row.count;
+  }
+
   return {
     enabled: true,
     period: { start: startDate, end: endDate, days },
@@ -155,6 +180,7 @@ export async function getUserUsageStats(
     requests: {
       total_count,
       by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
+      by_country,
     },
   };
 }

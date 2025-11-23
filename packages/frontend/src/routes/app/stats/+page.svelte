@@ -8,6 +8,9 @@
 		BarChart3,
 		Globe2,
 		Layers,
+		Map as MapIcon,
+    ChartSpline,
+    Globe,
 	} from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats } from '$lib/api/client';
@@ -119,19 +122,19 @@
 
 			<div class="join join-horizontal">
 				<button
-					class="btn btn-sm join-item {selectedPeriod === 7 ? 'btn-primary' : 'btn-ghost'}"
+					class="btn btn-sm join-item {selectedPeriod === 7 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 7)}
 				>
 					7 days
 				</button>
 				<button
-					class="btn btn-sm join-item {selectedPeriod === 30 ? 'btn-primary' : 'btn-ghost'}"
+					class="btn btn-sm join-item {selectedPeriod === 30 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 30)}
 				>
 					30 days
 				</button>
 				<button
-					class="btn btn-sm join-item {selectedPeriod === 90 ? 'btn-primary' : 'btn-ghost'}"
+					class="btn btn-sm join-item {selectedPeriod === 90 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 90)}
 				>
 					90 days
@@ -189,7 +192,10 @@
 		<!-- Traffic Over Time -->
 		<div class="card bg-base-200 shadow-sm mb-6">
 			<div class="card-body">
-				<h2 class="card-title mb-4">Traffic Over Time</h2>
+				<h2 class="card-title mb-4">
+					<ChartSpline class="w-5 h-5" />
+					Traffic Over Time
+				</h2>
 
 				<DualAxisChart
 					data={trafficData}
@@ -201,37 +207,26 @@
 			</div>
 		</div>
 
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-			<!-- Geographic Distribution -->
-			<div class="card bg-base-100 shadow-sm">
-				<div class="card-body">
-					<h2 class="card-title flex items-center gap-2 mb-4">
-						<Globe2 class="w-5 h-5" />
-						Geographic Distribution
-					</h2>
 
-					<WorldMap data={[]} {loading} formatter={formatCompactNumber} />
-					<p class="text-xs text-base-content/60 text-center mt-2">
-						Geographic data will be available once country-level analytics are aggregated
-					</p>
-				</div>
-			</div>
+		<!-- Geographic Distribution -->
+		<div class="card bg-base-200 shadow-sm mb-6">
+			<div class="card-body">
+				<h2 class="card-title flex items-center gap-2 mb-4">
+					<MapIcon class="w-5 h-5" />
+					Geographic Distribution
+				</h2>
 
-			<!-- Variant Distribution -->
-			<div class="card bg-base-100 shadow-sm">
-				<div class="card-body">
-					<h2 class="card-title flex items-center gap-2 mb-4">
-						<Layers class="w-5 h-5" />
-						Variant Distribution
-					</h2>
-
-					<DonutChart data={[]} {loading} formatter={formatCompactNumber} height="400px" />
-					<p class="text-xs text-base-content/60 text-center mt-2">
-						Variant distribution data will be available in future updates
-					</p>
-				</div>
+				<WorldMap
+					data={Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({
+						name,
+						value
+					}))}
+					{loading}
+					formatter={formatCompactNumber}
+				/>
 			</div>
 		</div>
+
 
 		<!-- Sankey Diagram -->
 		<div class="card bg-base-100 shadow-sm mb-6">

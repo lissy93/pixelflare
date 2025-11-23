@@ -83,6 +83,57 @@ export const adjustColor = (inputColor: string, inputAmount: number, fallback?: 
 };
 
 
+function oklchToHex(oklch: string, transparencyPercent?: number): string {
+	const match = oklch.match(/oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/i);
+	if (!match) return '#000000';
+
+	let [_, lRaw, cRaw, hRaw] = match;
+	let L = parseFloat(lRaw);
+	const C = parseFloat(cRaw);
+	let H = parseFloat(hRaw);
+
+	if ([L, C, H].some(Number.isNaN)) return '#000000';
+	if (L > 1) L /= 100;
+	H = (H * Math.PI) / 180;
+
+	const a = Math.cos(H) * C;
+	const b = Math.sin(H) * C;
+
+	const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+	const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+	const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+
+	const l = l_ ** 3;
+	const m = m_ ** 3;
+	const s = s_ ** 3;
+
+	const rLinear = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+	const gLinear = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+	const bLinear = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
+
+	const toSrgb = (value: number) => {
+		const v = value < 0 ? 0 : value > 1 ? 1 : value;
+		return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+	};
+
+	const toHex = (value: number) => {
+		const int = Math.round(toSrgb(value) * 255);
+		return int.toString(16).padStart(2, '0');
+	};
+
+	const hex = `#${toHex(rLinear)}${toHex(gLinear)}${toHex(bLinear)}`;
+
+	if (typeof transparencyPercent === 'number') {
+		const clamped = Math.max(0, Math.min(100, transparencyPercent));
+		const alpha = Math.round((100 - clamped) / 100 * 255);
+		return `${hex}${alpha.toString(16).padStart(2, '0')}`;
+	}
+
+	return hex;
+}
+
+
+
 
 /**
  * Get all DaisyUI theme colors for ECharts
@@ -114,6 +165,17 @@ export function getEChartsTheme() {
 		success: getColorFromClass('bg-success'),
 		warning: getColorFromClass('bg-warning'),
 		error: getColorFromClass('bg-error'),
+
+		indigo100: oklchToHex(getColorFromClass('bg-indigo-100')),
+		indigo200: oklchToHex(getColorFromClass('bg-indigo-200')),
+		indigo300: oklchToHex(getColorFromClass('bg-indigo-300')),
+		indigo400: oklchToHex(getColorFromClass('bg-indigo-400')),
+		indigo500: oklchToHex(getColorFromClass('bg-indigo-500')),
+		indigo600: oklchToHex(getColorFromClass('bg-indigo-600')),
+		indigo700: oklchToHex(getColorFromClass('bg-indigo-700')),
+		indigo800: oklchToHex(getColorFromClass('bg-indigo-800')),
+		indigo900: oklchToHex(getColorFromClass('bg-indigo-900')),
+		indigoTransparent: oklchToHex(getColorFromClass('bg-indigo-100'), 50),
 	};
 }
 
