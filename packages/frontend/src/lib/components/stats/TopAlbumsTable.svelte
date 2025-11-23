@@ -8,6 +8,7 @@
 	import { Folder } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { formatCompactNumber } from '$lib/utils/chart-helpers';
+	import { t, m } from '$lib/utils/language';
 
 	const {
 		stats,
@@ -50,29 +51,37 @@
 			.sort((a, b) => b.requests - a.requests)
 			.slice(0, 10);
 	});
+
+	const title = $derived.by(() => t(m.stats_chart_topAlbums));
+	const noData = $derived.by(() => t(m.stats_empty_noAlbumData));
+	const rank = $derived.by(() => t(m.stats_table_rank));
+	const album = $derived.by(() => t(m.stats_table_album));
+	const images = $derived.by(() => t(m.stats_table_images));
+	const requests = $derived.by(() => t(m.stats_table_requests));
+	const avgRequests = $derived.by(() => t(m.stats_table_avgRequests));
 </script>
 
 <div class="card bg-base-200 shadow-sm mb-6">
 	<div class="card-body">
 		<h2 class="card-title flex items-center gap-2 mb-4">
 			<Folder class="w-5 h-5" />
-			Top Albums
+			{title}
 		</h2>
 
 		{#if topAlbums.length === 0}
 			<div class="flex items-center justify-center py-12">
-				<p class="text-base-content/60">No album data available</p>
+				<p class="text-base-content/60">{noData}</p>
 			</div>
 		{:else}
 			<div class="overflow-x-auto">
 				<table class="table table-sm table-zebra w-full">
 					<thead>
 						<tr>
-							<th class="w-12">#</th>
-							<th>Album</th>
-							<th class="text-right">Images</th>
-							<th class="text-right">Requests</th>
-							<th class="text-right">Avg Requests/Image</th>
+							<th class="w-12">{rank}</th>
+							<th>{album}</th>
+							<th class="text-right">{images}</th>
+							<th class="text-right">{requests}</th>
+							<th class="text-right">{avgRequests}</th>
 						</tr>
 					</thead>
 					<tbody>

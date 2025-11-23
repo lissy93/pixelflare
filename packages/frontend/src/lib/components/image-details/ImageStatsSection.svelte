@@ -6,6 +6,7 @@
   import { getImageStats } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import { t, m } from '$lib/utils/language';
   import BarChart from '$lib/components/charts/BarChart.svelte';
   import DonutChart from '$lib/components/charts/DonutChart.svelte';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
@@ -90,6 +91,20 @@
       loadStats();
     });
   });
+
+  // Translations
+  const title = $derived.by(() => t(m.stats_image_title));
+  const notConfiguredTitle = $derived.by(() => t(m.stats_image_notConfigured_title));
+  const notConfiguredDesc = $derived.by(() => t(m.stats_image_notConfigured_description));
+  const noDataTitle = $derived.by(() => t(m.stats_image_noData_title));
+  const noDataDesc = $derived.by(() => t(m.stats_image_noData_description));
+  const bandwidthLabel = $derived.by(() => t(m.stats_image_bandwidth));
+  const requestsLabel = $derived.by(() => t(m.stats_image_requests));
+  const requestsOverTimeLabel = $derived.by(() => t(m.stats_image_requestsOverTime));
+  const topCountriesLabel = $derived.by(() => t(m.stats_image_topCountries));
+  const variantUsageLabel = $derived.by(() => t(m.stats_image_variantUsage));
+  const tipTitle = $derived.by(() => t(m.stats_image_tip));
+  const tipDesc = $derived.by(() => t(m.stats_image_variantTip));
 </script>
 
 {#snippet collapsibleSection(key: keyof typeof expanded, title: string, children: any)}
@@ -114,7 +129,7 @@
 <div class="card w-full bg-base-200 shadow-sm row-span-3">
   <div class="card-body p-4">
     <div class="flex items-center justify-between mb-4">
-      <h3 class="card-title text-lg">Usage Stats</h3>
+      <h3 class="card-title text-lg">{title}</h3>
       <div class="join join-horizontal">
         {#each periods as period}
           <button
@@ -134,18 +149,17 @@
     {:else if !stats?.enabled}
       <div class="text-center py-8">
         <ChartColumn class="w-12 h-12 mx-auto mb-3 text-base-content/30" />
-        <h4 class="text-base font-medium text-base-content/80 mb-2">Analytics not configured</h4>
+        <h4 class="text-base font-medium text-base-content/80 mb-2">{notConfiguredTitle}</h4>
         <p class="text-sm text-base-content/60 max-w-xs mx-auto">
-          Analytics is not enabled for this instance. Configure Cloudflare Analytics Engine to view usage stats.
+          {notConfiguredDesc}
         </p>
       </div>
     {:else if stats.requests.total_count === 0 || stats.bandwidth.total_bytes === 0}
       <div class="text-center py-8">
         <ChartColumn class="w-12 h-12 mx-auto mb-3 text-base-content/30" />
-        <h4 class="text-base font-medium text-base-content/80 mb-2">No usage data yet</h4>
+        <h4 class="text-base font-medium text-base-content/80 mb-2">{noDataTitle}</h4>
         <p class="text-sm text-base-content/60 max-w-xs mx-auto">
-          Stats will be visible after a few days of activity.
-          Check back soon for bandwidth and request insights.
+          {noDataDesc}
         </p>
       </div>
     {:else}
@@ -155,14 +169,14 @@
           <div class="bg-base-300 rounded-lg p-3">
             <div class="flex items-center gap-2 text-xs text-base-content/60 mb-1">
               <TrendingUp class="w-3 h-3" />
-              <span>Bandwidth</span>
+              <span>{bandwidthLabel}</span>
             </div>
             <div class="text-lg font-bold">{formatBytes(stats.bandwidth.total_bytes)}</div>
           </div>
           <div class="bg-base-300 rounded-lg p-3">
             <div class="flex items-center gap-2 text-xs text-base-content/60 mb-1">
               <ChartColumn class="w-3 h-3" />
-              <span>Requests</span>
+              <span>{requestsLabel}</span>
             </div>
             <div class="text-lg font-bold">{formatNumber(stats.requests.total_count)}</div>
           </div>
@@ -170,7 +184,7 @@
 
         <!-- Requests Over Time Sparkline -->
         {#if requestsOverTime.length > 0}
-          {@render collapsibleSection('requestsOverTime', 'Requests Over Time', requestsOverTimeContent)}
+          {@render collapsibleSection('requestsOverTime', requestsOverTimeLabel, requestsOverTimeContent)}
         {/if}
 
         {#snippet requestsOverTimeContent()}
@@ -179,7 +193,7 @@
 
         <!-- Top Countries -->
         {#if countryChartData.length > 0}
-          {@render collapsibleSection('topCountries', 'Top Countries by Requests', topCountriesContent)}
+          {@render collapsibleSection('topCountries', topCountriesLabel, topCountriesContent)}
         {/if}
 
         {#snippet topCountriesContent()}
@@ -207,7 +221,7 @@
 
         <!-- Variant Usage Expandable -->
         {#if numberOfVariants > 1}
-          {@render collapsibleSection('variantUsage', 'Variant Usage', variantUsageContent)}
+          {@render collapsibleSection('variantUsage', variantUsageLabel, variantUsageContent)}
         {/if}
 
         {#snippet variantUsageContent()}
@@ -224,7 +238,7 @@
           <div role="alert" class="alert alert-info alert-soft">
             <Lightbulb />
             <span>
-              <strong>Tip:</strong> You can save bandwidth by using image variants in your embed codes.
+              <strong>{tipTitle}</strong> {tipDesc}
             </span>
           </div>
         {/snippet}

@@ -10,6 +10,7 @@
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber, calculatePercentageChange } from '$lib/utils/chart-helpers';
+	import { t, m } from '$lib/utils/language';
 	import MetricCard from '$lib/components/charts/MetricCard.svelte';
 
 	const {
@@ -62,12 +63,19 @@
 			? calculatePercentageChange(stats.storage.total_bytes, previousStats.storage.total_bytes)
 			: undefined
 	);
+
+	// Translations
+	const totalRequests = $derived.by(() => t(m.stats_metrics_totalRequests));
+	const totalBandwidth = $derived.by(() => t(m.stats_metrics_totalBandwidth));
+	const imagesServed = $derived.by(() => t(m.stats_metrics_imagesServed));
+	const storageUsed = $derived.by(() => t(m.stats_metrics_storageUsed));
+	const avgRequestSizeLabel = $derived.by(() => t(m.stats_metrics_avgRequestSize));
 </script>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
 	<MetricCard
 		icon={Activity}
-		title="Total Requests"
+		title={totalRequests}
 		value={formatCompactNumber(stats?.requests.total_count || 0)}
 		trend={requestsTrend}
 		{loading}
@@ -75,7 +83,7 @@
 
 	<MetricCard
 		icon={TrendingUp}
-		title="Total Bandwidth"
+		title={totalBandwidth}
 		value={formatBytes(stats?.bandwidth.total_bytes || 0)}
 		trend={bandwidthTrend}
 		{loading}
@@ -83,7 +91,7 @@
 
 	<MetricCard
 		icon={ImageIcon}
-		title="Images Served"
+		title={imagesServed}
 		value={stats?.storage.total_images.toString() || '0'}
 		trend={imagesTrend}
 		{loading}
@@ -91,7 +99,7 @@
 
 	<MetricCard
 		icon={Database}
-		title="Storage Used"
+		title={storageUsed}
 		value={formatBytes(stats?.storage.total_bytes || 0)}
 		trend={storageTrend}
 		{loading}
@@ -99,7 +107,7 @@
 
 	<MetricCard
 		icon={HardDrive}
-		title="Avg Request Size"
+		title={avgRequestSizeLabel}
 		value={formatBytes(avgRequestSize)}
 		trend={avgRequestSizeTrend}
 		{loading}

@@ -3,6 +3,7 @@
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber } from '$lib/utils/chart-helpers';
+	import { t, m } from '$lib/utils/language';
 
 	const { stats, loading = false }: { stats: UsageStatsResource | null; loading?: boolean } = $props();
 
@@ -69,18 +70,35 @@
 	const totalOriginalReqs = $derived(optimizationOpportunities.reduce((sum, img) => sum + img.originalRequests, 0));
 	const optimizedReqs = $derived((stats?.requests.total_count || 0) - totalOriginalReqs);
 	const totalPotentialSavings = $derived(optimizationOpportunities.reduce((sum, img) => sum + img.potentialSavings, 0));
+
+	// Translations
+	const title = $derived.by(() => t(m.stats_chart_bandwidthEfficiency));
+	const noData = $derived.by(() => t(m.stats_empty_noBandwidthData));
+	const efficiencyScore = $derived.by(() => t(m.stats_efficiency_score));
+	const efficiencyScoreDesc = $derived.by(() => t(m.stats_efficiency_scoreDescription));
+	const bandwidthSaved = $derived.by(() => t(m.stats_efficiency_saved));
+	const requestsOptimized = $derived.by(() => t(m.stats_efficiency_optimized));
+	const requestsOptimizedDesc = $derived.by(() => t(m.stats_efficiency_optimizedDescription));
+	const opportunitiesTitle = $derived.by(() => t(m.stats_efficiency_opportunities_title));
+	const opportunitiesDesc = $derived.by(() => t(m.stats_efficiency_opportunities_description));
+	const imageLabel = $derived.by(() => t(m.stats_table_image));
+	const requestsLabel = $derived.by(() => t(m.stats_table_requests));
+	const percentOriginal = $derived.by(() => t(m.stats_table_percentOriginal));
+	const savingsLabel = $derived.by(() => t(m.stats_table_savings));
+	const recommendationTitle = $derived.by(() => t(m.stats_efficiency_recommendation_title));
+	const recommendationDesc = $derived.by(() => t(m.stats_efficiency_recommendation_description, { example: '/w800' }));
 </script>
 
 <div class="card bg-base-200 shadow-sm mb-6">
 	<div class="card-body">
 		<h2 class="card-title flex items-center gap-2 mb-4">
 			<Zap class="w-5 h-5" />
-			Bandwidth Efficiency
+			{title}
 		</h2>
 
 		{#if !efficiencyMetrics}
 			<div class="flex items-center justify-center py-12">
-				<p class="text-base-content/60">No bandwidth data available</p>
+				<p class="text-base-content/60">{noData}</p>
 			</div>
 		{:else}
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
@@ -90,16 +108,16 @@
 							<span class="text-xs">{roundedSavings}%</span>
 						</div>
 					</div>
-					<div class="stat-title text-sm">Efficiency Score</div>
+					<div class="stat-title text-sm">{efficiencyScore}</div>
 					<div class="stat-value text-success text-2xl sm:text-3xl">{roundedSavings}%</div>
-					<div class="stat-desc text-xs">Bandwidth saved vs all-original</div>
+					<div class="stat-desc text-xs">{efficiencyScoreDesc}</div>
 				</div>
 
 				<div class="stat bg-base-100 rounded-lg p-4">
 					<div class="stat-figure text-primary hidden sm:block">
 						<TrendingDown class="w-7 h-7" />
 					</div>
-					<div class="stat-title text-sm">Bandwidth Saved</div>
+					<div class="stat-title text-sm">{bandwidthSaved}</div>
 					<div class="stat-value text-primary text-2xl sm:text-3xl">{formatBytes(efficiencyMetrics.bytesSaved)}</div>
 					<div class="stat-desc text-xs hidden sm:block">
 						{formatBytes(efficiencyMetrics.totalBandwidth)} vs {formatBytes(efficiencyMetrics.hypotheticalBandwidth)}
@@ -112,9 +130,9 @@
 							{Math.round((optimizedReqs / (stats?.requests.total_count || 1)) * 100)}%
 						</div>
 					</div>
-					<div class="stat-title text-sm">Requests Optimized</div>
+					<div class="stat-title text-sm">{requestsOptimized}</div>
 					<div class="stat-value text-info text-2xl sm:text-3xl">{formatCompactNumber(optimizedReqs)}</div>
-					<div class="stat-desc text-xs">Using optimized variants</div>
+					<div class="stat-desc text-xs">{requestsOptimizedDesc}</div>
 				</div>
 			</div>
 
@@ -123,20 +141,20 @@
 
 				<h3 class="text-base sm:text-lg font-semibold flex items-center gap-2 mb-2 sm:mb-3">
 					<AlertCircle class="w-5 h-5 text-warning" />
-					Top Optimization Opportunities
+					{opportunitiesTitle}
 				</h3>
 				<p class="text-xs sm:text-sm text-base-content/60 mb-4">
-					Images frequently served as originals. Use optimized variants to save bandwidth.
+					{opportunitiesDesc}
 				</p>
 
 				<div class="overflow-x-auto">
 					<table class="table table-sm table-zebra">
 						<thead>
 							<tr>
-								<th class="text-xs sm:text-sm">Image</th>
-								<th class="text-right text-xs sm:text-sm hidden sm:table-cell">Requests</th>
-								<th class="text-right text-xs sm:text-sm">% Original</th>
-								<th class="text-right text-xs sm:text-sm">Savings</th>
+								<th class="text-xs sm:text-sm">{imageLabel}</th>
+								<th class="text-right text-xs sm:text-sm hidden sm:table-cell">{requestsLabel}</th>
+								<th class="text-right text-xs sm:text-sm">{percentOriginal}</th>
+								<th class="text-right text-xs sm:text-sm">{savingsLabel}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -179,9 +197,9 @@
 				<div class="alert alert-info mt-4 py-3 sm:py-4">
 					<AlertCircle class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
 					<div class="text-xs sm:text-sm">
-						<div class="font-semibold mb-1">Recommendation</div>
+						<div class="font-semibold mb-1">{recommendationTitle}</div>
 						<div>
-							Use variant URLs (e.g., <code class="text-[10px] sm:text-xs">/w800</code>) instead of originals.
+							{recommendationDesc}
 							Total potential savings: <strong>{formatBytes(totalPotentialSavings)}</strong>
 						</div>
 					</div>

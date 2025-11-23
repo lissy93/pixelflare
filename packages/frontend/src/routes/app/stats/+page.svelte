@@ -4,6 +4,7 @@
 	import { BarChart3, ChevronDown } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats } from '$lib/api/client';
+	import { t, m } from '$lib/utils/language';
 	import MetricsOverview from '$lib/components/stats/MetricsOverview.svelte';
 	import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
 	import GeographicDistribution from '$lib/components/stats/GeographicDistribution.svelte';
@@ -107,6 +108,17 @@
 			shouldLoadAdvanced = true;
 		}
 	});
+
+	// Translations
+	const title = $derived.by(() => t(m.stats_title));
+	const subtitle = $derived.by(() => t(m.stats_subtitle));
+	const notEnabledTitle = $derived.by(() => t(m.stats_notEnabled_title));
+	const notEnabledDescription = $derived.by(() => t(m.stats_notEnabled_description));
+	const period7days = $derived.by(() => t(m.stats_period_days7));
+	const period30days = $derived.by(() => t(m.stats_period_days30));
+	const period90days = $derived.by(() => t(m.stats_period_days90));
+	const showLess = $derived.by(() => t(m.stats_action_showLess));
+	const showMore = $derived.by(() => t(m.stats_action_showMore));
 </script>
 
 <svelte:head>
@@ -118,8 +130,8 @@
 	<div class="mb-6">
 		<div class="flex items-center justify-between">
 			<div>
-				<h1 class="text-3xl font-bold">Analytics Dashboard</h1>
-				<p class="text-base-content/60 mt-1">Comprehensive insights into your CDN usage</p>
+				<h1 class="text-3xl font-bold">{title}</h1>
+				<p class="text-base-content/60 mt-1">{subtitle}</p>
 			</div>
 
 			<div class="join join-horizontal">
@@ -127,19 +139,19 @@
 					class="btn btn-sm join-item {selectedPeriod === 7 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 7)}
 				>
-					7 days
+					{period7days}
 				</button>
 				<button
 					class="btn btn-sm join-item {selectedPeriod === 30 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 30)}
 				>
-					30 days
+					{period30days}
 				</button>
 				<button
 					class="btn btn-sm join-item {selectedPeriod === 90 ? 'btn-primary' : ''}"
 					onclick={() => (selectedPeriod = 90)}
 				>
-					90 days
+					{period90days}
 				</button>
 			</div>
 		</div>
@@ -149,9 +161,9 @@
 		<div class="card bg-base-100 shadow-sm">
 			<div class="card-body text-center py-12">
 				<BarChart3 class="w-16 h-16 mx-auto mb-4 opacity-50" />
-				<h3 class="text-xl font-semibold mb-2">Analytics Not Enabled</h3>
+				<h3 class="text-xl font-semibold mb-2">{notEnabledTitle}</h3>
 				<p class="text-base-content/60">
-					Analytics tracking is not configured for your account. Please contact support to enable it.
+					{notEnabledDescription}
 				</p>
 			</div>
 		</div>
@@ -180,7 +192,7 @@
 				class="btn btn-block"
 				onclick={() => (showMoreExpanded = !showMoreExpanded)}
 			>
-				<span>{showMoreExpanded ? 'Show Less' : 'Show More Analytics'}</span>
+				<span>{showMoreExpanded ? showLess : showMore}</span>
 				<ChevronDown class="w-4 h-4 transition-transform {showMoreExpanded ? 'rotate-180' : ''}" />
 			</button>
 		</div>

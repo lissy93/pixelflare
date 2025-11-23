@@ -8,6 +8,7 @@
 	import { PieChart } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { formatBytes } from '$lib/utils/format';
+	import { t, m } from '$lib/utils/language';
 	import DonutChart from '$lib/components/charts/DonutChart.svelte';
 
 	const {
@@ -17,6 +18,8 @@
 		stats: UsageStatsResource | null;
 		loading?: boolean;
 	} = $props();
+
+	const original = $derived.by(() => t(m.stats_variant_original));
 
 	// Aggregate bandwidth by variant
 	const bandwidthByVariant = $derived.by(() => {
@@ -32,23 +35,26 @@
 
 		return Array.from(variantTotals.entries())
 			.map(([name, value]) => ({
-				name: !name || name === 'original' ? 'Original' : name,
+				name: !name || name === 'original' ? original : name,
 				value,
 			}))
 			.sort((a, b) => b.value - a.value);
 	});
+
+	const title = $derived.by(() => t(m.stats_chart_bandwidthVariant));
+	const noData = $derived.by(() => t(m.stats_empty_noVariantData));
 </script>
 
 <div class="card bg-base-200 shadow-sm mb-6">
 	<div class="card-body">
 		<h2 class="card-title flex items-center gap-2 mb-4">
 			<PieChart class="w-5 h-5" />
-			Bandwidth by Variant
+			{title}
 		</h2>
 
 		{#if bandwidthByVariant.length === 0}
 			<div class="flex items-center justify-center py-12">
-				<p class="text-base-content/60">No variant bandwidth data available</p>
+				<p class="text-base-content/60">{noData}</p>
 			</div>
 		{:else}
 			<DonutChart

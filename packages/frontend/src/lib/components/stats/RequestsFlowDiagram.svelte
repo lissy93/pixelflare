@@ -8,6 +8,7 @@
 
 	import { ChartNetwork } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
+	import { t, m } from '$lib/utils/language';
 	import SankeyChart from '$lib/components/charts/SankeyChart.svelte';
 
 	let {
@@ -107,6 +108,12 @@
 			metadata,
 		};
 	});
+
+	const title = $derived.by(() => t(m.stats_chart_requestsFlow));
+	const top5 = $derived.by(() => t(m.stats_topN_5));
+	const top25 = $derived.by(() => t(m.stats_topN_25));
+	const top50 = $derived.by(() => t(m.stats_topN_50));
+	const top100 = $derived.by(() => t(m.stats_topN_100));
 </script>
 
 <div class="card bg-base-200 shadow-sm mb-6">
@@ -114,7 +121,7 @@
 		<div class="flex items-center justify-between mb-4">
 			<h2 class="card-title flex items-center gap-2">
 				<ChartNetwork class="w-5 h-5" />
-				Requests by Album and Variant
+				{title}
 			</h2>
 
 			<div class="join join-horizontal">
@@ -122,25 +129,25 @@
 					class="btn btn-sm join-item {topImagesCount === 5 ? 'btn-primary' : ''}"
 					onclick={() => (topImagesCount = 5)}
 				>
-					Top 5
+					{top5}
 				</button>
 				<button
 					class="btn btn-sm join-item {topImagesCount === 25 ? 'btn-primary' : ''}"
 					onclick={() => (topImagesCount = 25)}
 				>
-					Top 25
+					{top25}
 				</button>
 				<button
 					class="btn btn-sm join-item {topImagesCount === 50 ? 'btn-primary' : ''}"
 					onclick={() => (topImagesCount = 50)}
 				>
-					Top 50
+					{top50}
 				</button>
 				<button
 					class="btn btn-sm join-item {topImagesCount === 100 ? 'btn-primary' : ''}"
 					onclick={() => (topImagesCount = 100)}
 				>
-					Top 100
+					{top100}
 				</button>
 			</div>
 		</div>

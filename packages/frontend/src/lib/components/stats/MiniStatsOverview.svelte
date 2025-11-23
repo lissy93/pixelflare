@@ -5,6 +5,7 @@
 	import { getUserUsageStats } from '$lib/api/client';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber } from '$lib/utils/chart-helpers';
+	import { t, m } from '$lib/utils/language';
 	import MiniStatCard from './MiniStatCard.svelte';
 	import MiniBandwidthChart from './MiniBandwidthChart.svelte';
 	import MiniCountryChart from './MiniCountryChart.svelte';
@@ -27,6 +28,13 @@
 
 		return () => clearTimeout(timer);
 	});
+
+	const title = $derived.by(() => t(m.stats_mini_title));
+	const viewFull = $derived.by(() => t(m.stats_mini_viewFull));
+	const requests = $derived.by(() => t(m.stats_mini_requests));
+	const bandwidth = $derived.by(() => t(m.stats_mini_bandwidth));
+	const images = $derived.by(() => t(m.stats_mini_images));
+	const storage = $derived.by(() => t(m.stats_mini_storage));
 </script>
 
 {#if stats?.enabled || loading}
@@ -35,34 +43,34 @@
 			<div class="flex items-center justify-between mb-3">
 				<h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
 					<TrendingUp class="h-4 w-4 sm:h-5 sm:w-5" />
-					Quick Stats
+					{title}
 				</h2>
-				<a href="/app/stats" class="text-xs sm:text-sm link link-primary">View Full Analytics</a>
+				<a href="/app/stats" class="text-xs sm:text-sm link link-primary">{viewFull}</a>
 			</div>
 
 			<!-- Mini Stat Cards -->
 			<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-4">
 				<MiniStatCard
 					icon={Activity}
-					label="Requests"
+					label={requests}
 					value={formatCompactNumber(stats?.requests.total_count || 0)}
 					{loading}
 				/>
 				<MiniStatCard
 					icon={HardDrive}
-					label="Bandwidth"
+					label={bandwidth}
 					value={formatBytes(stats?.bandwidth.total_bytes || 0)}
 					{loading}
 				/>
 				<MiniStatCard
 					icon={Image}
-					label="Images"
+					label={images}
 					value={(stats?.storage.total_images || 0).toString()}
 					{loading}
 				/>
 				<MiniStatCard
 					icon={Database}
-					label="Storage"
+					label={storage}
 					value={formatBytes(stats?.storage.total_bytes || 0)}
 					{loading}
 				/>

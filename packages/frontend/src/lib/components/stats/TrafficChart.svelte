@@ -9,6 +9,7 @@
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber } from '$lib/utils/chart-helpers';
+	import { t, m } from '$lib/utils/language';
 	import DualAxisChart from '$lib/components/charts/DualAxisChart.svelte';
 
 	const {
@@ -35,13 +36,15 @@
 			bandwidth: bandwidthByDay.get(date) || 0,
 		}));
 	});
+
+	const title = $derived.by(() => t(m.stats_chart_traffic));
 </script>
 
 <div class="card bg-base-200 shadow-sm">
 	<div class="card-body">
 		<h2 class="card-title mb-4">
 			<ChartSpline class="w-5 h-5" />
-			Requests and Bandwidth Usage
+			{title}
 		</h2>
 
 		<DualAxisChart
