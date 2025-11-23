@@ -69,11 +69,12 @@ export async function getUserUsageStats(
   drizzleDb: any,
   rawDb: any,
   owner: string,
-  days: number = 30
+  days: number = 30,
+  offset: number = 0
 ): Promise<UsageStatsResource> {
   const enabled = isAnalyticsEnabled(env);
-  const endDate = getCurrentDateUTC();
-  const startDate = getDateDaysAgo(days - 1); // -1 because we include today
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1); // -1 because we include the end date
 
   // Get storage usage from images table
   const storage = await getStorageUsage(drizzleDb, owner);
@@ -231,11 +232,12 @@ export async function getImageStats(
   _drizzleDb: any,
   rawDb: any,
   imageId: string,
-  days: number = 30
+  days: number = 30,
+  offset: number = 0
 ): Promise<ImageStatsResource> {
   const enabled = isAnalyticsEnabled(env);
-  const endDate = getCurrentDateUTC();
-  const startDate = getDateDaysAgo(days - 1);
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
 
   if (!enabled) {
     return {

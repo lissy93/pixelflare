@@ -74,8 +74,18 @@
 	async function loadStats() {
 		loading = true;
 		try {
-			stats = await getUserUsageStats(selectedPeriod);
-			previousStats = await getUserUsageStats(selectedPeriod);
+			// Fetch current period stats
+			stats = await getUserUsageStats(selectedPeriod, 0);
+
+			// After current period loads, fetch previous period for comparison
+			getUserUsageStats(selectedPeriod, selectedPeriod)
+				.then(data => {
+					previousStats = data;
+				})
+				.catch(err => {
+					console.error('Failed to load previous stats:', err);
+					previousStats = null;
+				});
 		} catch (err) {
 			console.error('Failed to load stats:', err);
 			stats = null;

@@ -37,6 +37,13 @@ const getUserUsageRoute = createRoute({
           example: '30',
           description: 'Number of days to include in statistics (default: 30, max: 90)',
         }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
+        }),
     }),
   },
   responses: {
@@ -62,10 +69,12 @@ const getUserUsageRoute = createRoute({
 analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const auth = c.get('auth');
   const daysParam = c.req.query('days');
+  const offsetParam = c.req.query('offset');
   const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
 
   const drizzleDb = getDb(c.env.DB);
-  const stats = await getUserUsageStats(c.env, drizzleDb, c.env.DB, auth.owner, days);
+  const stats = await getUserUsageStats(c.env, drizzleDb, c.env.DB, auth.owner, days, offset);
 
   return c.json(stats, 200);
 });
@@ -95,6 +104,13 @@ const getImageStatsRoute = createRoute({
         .openapi({
           example: '30',
           description: 'Number of days to include in statistics (default: 30, max: 90)',
+        }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0)',
         }),
     }),
   },
@@ -138,7 +154,9 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const auth = c.get('auth');
   const imageId = c.req.param('id');
   const daysParam = c.req.query('days');
+  const offsetParam = c.req.query('offset');
   const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
 
   const drizzleDb = getDb(c.env.DB);
 
@@ -153,7 +171,7 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
     return c.json({ code: 'FORBIDDEN', message: 'Access denied' }, 403);
   }
 
-  const stats = await getImageStats(c.env, drizzleDb, c.env.DB, imageId, days);
+  const stats = await getImageStats(c.env, drizzleDb, c.env.DB, imageId, days, offset);
 
   return c.json(stats, 200);
 });

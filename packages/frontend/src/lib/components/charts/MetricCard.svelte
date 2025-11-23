@@ -10,7 +10,7 @@
 	import { formatPercentage } from '$lib/utils/chart-helpers';
 
 	const {
-		icon,
+		icon: Icon,
 		title,
 		value,
 		trend,
@@ -25,7 +25,7 @@
 		loading?: boolean;
 	} = $props();
 
-	let trendIcon = $derived(
+	let TrendIcon = $derived(
 		trend === undefined ? null : trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : null
 	);
 
@@ -39,7 +39,7 @@
 </script>
 
 <div class="stats bg-base-200 overflow-hidden">
-	<div class="stat">
+	<div class="stat gap-x-1">
 		{#if loading}
 			<div class="stat-title">
 				<div class="skeleton h-4 w-24"></div>
@@ -52,14 +52,14 @@
 			</div>
 		{:else}
 			<div class="stat-figure text-primary">
-				<icon class="h-8 w-8"></icon>
+				<Icon class="h-8 w-8" />
 			</div>
 			<div class="stat-title">{title}</div>
 			<div class="stat-value">{value}</div>
 			{#if trend !== undefined}
 				<div class="stat-desc flex items-center gap-1 {trendColor}">
-					{#if trendIcon}
-						<trendIcon class="h-3 w-3"></trendIcon>
+					{#if TrendIcon}
+						<TrendIcon class="h-3 w-3" />
 					{/if}
 					<span>{trendText}</span>
 				</div>
