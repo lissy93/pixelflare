@@ -318,7 +318,7 @@
 
 {#if !loading && isMetadataStripped}
   <!-- Show success message when metadata is stripped -->
-  <div class="alert alert-success alert-soft shadow-md h-fit">
+  <div class="alert alert-success alert-soft shadow-md h-fit w-full">
     <ShieldCheck />
     <div>
       <h3 class="font-bold">Privacy Protected</h3>
@@ -329,7 +329,7 @@
   </div>
 {:else if !loading && categories}
   <!-- Show full metadata details -->
-  <div class="card bg-base-200 shadow-lg">
+  <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
       <h2 class="card-title">Image Metadata</h2>
       <div class="alert alert-warning alert-soft shadow-lg">
@@ -363,7 +363,7 @@
     </div>
   </div>
 {:else if loading}
-  <div class="card bg-base-200 shadow-lg">
+  <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
       <h2 class="card-title">Image Metadata</h2>
       <div class="flex items-center justify-center py-8">

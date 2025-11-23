@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { fade, fly, crossfade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
-  import { Album, Cat, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { Album, Cat, ChevronLeft, ChevronRight, Link } from 'lucide-svelte';
 
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -53,6 +53,11 @@
   const hasNext = $derived(currentImageIndex < albumImages.length - 1 && currentImageIndex >= 0);
   const previousImage = $derived(hasPrevious ? albumImages[currentImageIndex - 1] : null);
   const nextImage = $derived(hasNext ? albumImages[currentImageIndex + 1] : null);
+  const shortUrlDisplay = $derived.by(() => {
+    if (!image) return '';
+    const url = new URL(image.urls.default);
+    return `${url.host}/i/${image.id}`;
+  });
 
   // Tags map for O(1) lookups
   const tagsMap = $derived.by(() => {
@@ -133,6 +138,20 @@
     } catch (err) {
       console.error('Failed to copy URL:', err);
       toast.error('Failed to copy URL');
+    }
+  }
+
+  async function copyShortUrl() {
+    if (!image) return;
+    // Extract host from the default URL (e.g., https://cdn.example.com/i/abc123 -> https://cdn.example.com)
+    const url = new URL(image.urls.default);
+    const shortUrl = `${url.origin}/i/${image.id}`;
+    try {
+      await navigator.clipboard.writeText(shortUrl);
+      toast.success('Short URL copied to clipboard');
+    } catch (err) {
+      console.error('Failed to copy short URL:', err);
+      toast.error('Failed to copy short URL');
     }
   }
 
@@ -281,7 +300,7 @@
         <div class="hidden md:flex items-center gap-2 flex-wrap">
           <a
             href="/app/albums/{image.album}"
-            class="badge badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all"
+            class="badge badge-sm badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all"
           >
             <Album class="w-3 h-3" />
             {image.album}
@@ -289,6 +308,15 @@
           {#each image.tags as tag (tag)}
             <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}
+        <button
+          type="button"
+          class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
+          title="Click to copy short URL"
+          onclick={copyShortUrl}
+        >
+          <Link class="w-3 h-3" />
+          {shortUrlDisplay}
+        </button>
         </div>
       </div>
       <ImageActionToolbar
@@ -318,9 +346,12 @@
           class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
           in:fly={{ y: 20, duration: 400, delay: 150, easing: cubicOut }}
         >
-          <EmbedCodesSection {image} />
-          <ImageDetailsSection {image} />
+          <div class="md:col-span-2">
+            <EmbedCodesSection {image} />
+          </div>
           <ImageStatsSection {image} />
+          <ImageDetailsSection {image} />
+          
           <ExifViewer {image} />
         </div>
       </div>
@@ -342,7 +373,6 @@
                 />
               </div>
             {/key}
-
             <div class="flex gap-2 justify-center" in:fade={{ duration: 300, delay: 100 }}>
               <button
                 type="button"
@@ -372,8 +402,18 @@
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
             <EmbedCodesSection {image} />
             <ImageDetailsSection {image} />
-            <ImageStatsSection {image} />
-            <ExifViewer {image} />
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
+        <ImageStatsSection {image} />
+        <ExifViewer {image} />
+        <div>
+          <div class="card bg-base-200 shadow-lg w-full">
+            <div class="card-body">
+              <h2 class="card-title">Image Attributes</h2>
+              <div class="alert alert-soft alert-neutral">Coming Soon</div>
+            </div>
           </div>
         </div>
       </div>

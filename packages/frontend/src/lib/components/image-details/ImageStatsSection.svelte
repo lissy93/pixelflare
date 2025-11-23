@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ChartColumn, Globe, TrendingUp } from 'lucide-svelte';
+  import { slide } from 'svelte/transition';
+  import { ChartColumn, ChevronDown, ChevronUp, Globe, Lightbulb, TrendingUp } from 'lucide-svelte';
   import type { ImageResource, ImageStatsResource } from '@pixflare/shared/types';
   import { getImageStats } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';
@@ -8,12 +9,20 @@
   import BarChart from '$lib/components/charts/BarChart.svelte';
   import DonutChart from '$lib/components/charts/DonutChart.svelte';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
+  import MiniBarChart from '$lib/components/charts/MiniBarChart.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
   let loading = $state(true);
   let stats = $state<ImageStatsResource | null>(null);
   let selectedPeriod = $state(30);
+  let expanded = $state({
+    requestsOverTime: true,
+    topCountries: true,
+    variantUsage: false,
+  });
+
+  const periods = [7, 30, 90];
 
   // Transform data for charts
   const countryChartData = $derived.by(() => {
@@ -35,6 +44,21 @@
         name: variant,
         value: count
       }));
+  });
+
+  const bandwidthChartData = $derived.by(() => {
+    if (!stats?.bandwidth.by_variant) return [];
+    return Object.entries(stats.bandwidth.by_variant)
+      .map(([variant, bytes]) => ({
+        name: variant,
+        value: bytes
+      }))
+      .sort((a, b) => b.value - a.value);
+  });
+
+  const numberOfVariants = $derived.by(() => {
+    if (!stats?.requests.by_variant) return 0;
+    return Object.keys(stats.requests.by_variant).length;
   });
 
   const requestsOverTime = $derived.by(() => {
@@ -68,23 +92,38 @@
   });
 </script>
 
-<div class="card bg-base-200 shadow-sm row-span-3">
+{#snippet collapsibleSection(key: keyof typeof expanded, title: string, children: any)}
+  <button
+    class="w-full flex items-center justify-between text-base-content/60 mt-4 mb-2 hover:text-base-content transition-colors"
+    onclick={() => (expanded[key] = !expanded[key])}
+  >
+    <span class="cursor-pointer">{title}</span>
+    {#if expanded[key]}
+      <ChevronUp class="w-4 h-4" />
+    {:else}
+      <ChevronDown class="w-4 h-4" />
+    {/if}
+  </button>
+  {#if expanded[key]}
+    <div transition:slide={{ duration: 300 }}>
+      {@render children()}
+    </div>
+  {/if}
+{/snippet}
+
+<div class="card w-full bg-base-200 shadow-sm row-span-3">
   <div class="card-body p-4">
     <div class="flex items-center justify-between mb-4">
       <h3 class="card-title text-lg">Usage Stats</h3>
       <div class="join join-horizontal">
-        <button
-          class="btn btn-xs join-item {selectedPeriod === 7 ? 'btn-primary' : 'btn-ghost'}"
-          onclick={() => (selectedPeriod = 7)}
-        >
-          7d
-        </button>
-        <button
-          class="btn btn-xs join-item {selectedPeriod === 30 ? 'btn-primary' : 'btn-ghost'}"
-          onclick={() => (selectedPeriod = 30)}
-        >
-          30d
-        </button>
+        {#each periods as period}
+          <button
+            class="btn btn-xs join-item {selectedPeriod === period ? 'btn-primary' : 'btn-soft'}"
+            onclick={() => (selectedPeriod = period)}
+          >
+            {period}d
+          </button>
+        {/each}
       </div>
     </div>
 
@@ -93,9 +132,21 @@
         <span class="loading loading-spinner loading-md"></span>
       </div>
     {:else if !stats?.enabled}
-      <div class="text-center text-sm text-base-content/60 py-4">
-        <ChartColumn class="w-8 h-8 mx-auto mb-2 opacity-50" />
-        <p>Analytics not enabled</p>
+      <div class="text-center py-8">
+        <ChartColumn class="w-12 h-12 mx-auto mb-3 text-base-content/30" />
+        <h4 class="text-base font-medium text-base-content/80 mb-2">Analytics not configured</h4>
+        <p class="text-sm text-base-content/60 max-w-xs mx-auto">
+          Analytics is not enabled for this instance. Configure Cloudflare Analytics Engine to view usage stats.
+        </p>
+      </div>
+    {:else if stats.requests.total_count === 0 || stats.bandwidth.total_bytes === 0}
+      <div class="text-center py-8">
+        <ChartColumn class="w-12 h-12 mx-auto mb-3 text-base-content/30" />
+        <h4 class="text-base font-medium text-base-content/80 mb-2">No usage data yet</h4>
+        <p class="text-sm text-base-content/60 max-w-xs mx-auto">
+          Stats will be visible after a few days of activity.
+          Check back soon for bandwidth and request insights.
+        </p>
       </div>
     {:else}
       <div class="space-y-4">
@@ -119,46 +170,65 @@
 
         <!-- Requests Over Time Sparkline -->
         {#if requestsOverTime.length > 0}
-          <div>
-            <div class="text-base-content/60 my-2">Requests Over Time</div>
-            <SparkBar data={requestsOverTime} unit="requests" />
-          </div>
+          {@render collapsibleSection('requestsOverTime', 'Requests Over Time', requestsOverTimeContent)}
         {/if}
+
+        {#snippet requestsOverTimeContent()}
+          <SparkBar data={requestsOverTime} unit="requests" />
+        {/snippet}
 
         <!-- Top Countries -->
         {#if countryChartData.length > 0}
-          <div>
-            <div class="text-base-content/60 my-2">Top Countries by Requests</div>
-            <div class="space-y-2">
-              {#each countryChartData.slice(0, 10) as country}
-                {@const percentage = (country.value / countryChartData[0].value) * 100}
-                <div class="flex items-center gap-2">
-                  <div class="w-24 truncate" title={country.name}>
-                    <img src="{`https://flagcdn.com/w40/${country.code}.png`}" alt="{country.flag}" class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover" />
-                    {country.name}
-                  </div>
-                  <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
-                    <div
-                      class="bg-primary/60 h-full rounded-full transition-all duration-300"
-                      style="width: {percentage}%"
-                    ></div>
-                  </div>
-                  <div class="text-md text-base-content/70 w-16 text-right">
-                    {formatNumber(country.value)}
-                  </div>
-                </div>
-              {/each}
-            </div>
-          </div>
+          {@render collapsibleSection('topCountries', 'Top Countries by Requests', topCountriesContent)}
         {/if}
 
-        <!-- Variant Distribution -->
-        {#if variantChartData.length > 0}
-          <div class="">
-            <div class="text-base-content/60 my-2">Requests per Variant</div>
-            <DonutChart className="w-[100px]" data={variantChartData} height="100px" formatter={formatNumber} />
+        {#snippet topCountriesContent()}
+          <div class="space-y-2">
+            {#each countryChartData.slice(0, 10) as country}
+              {@const percentage = (country.value / countryChartData[0].value) * 100}
+              <div class="flex items-center gap-2">
+                <div class="w-24 truncate" title={country.name}>
+                  <img src="{`https://flagcdn.com/w40/${country.code}.png`}" alt="{country.flag}" class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover" />
+                  {country.name}
+                </div>
+                <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
+                  <div
+                    class="bg-primary/80 h-full rounded-full transition-all duration-300 hover:bg-primary"
+                    style="width: {percentage}%"
+                  ></div>
+                </div>
+                <div class="text-md text-base-content/70 w-16 text-right">
+                  {formatNumber(country.value)}
+                </div>
+              </div>
+            {/each}
           </div>
+        {/snippet}
+
+        <!-- Variant Usage Expandable -->
+        {#if numberOfVariants > 1}
+          {@render collapsibleSection('variantUsage', 'Variant Usage', variantUsageContent)}
         {/if}
+
+        {#snippet variantUsageContent()}
+          <div class="grid grid-cols-3 mb-3">
+            {#if variantChartData.length > 0}
+              <DonutChart data={variantChartData} height="128px" formatter={formatNumber} />
+            {/if}
+            {#if bandwidthChartData.length > 0}
+              <div class="col-span-2">
+                <MiniBarChart data={bandwidthChartData} height="128px" formatter={formatBytes} />
+              </div>
+            {/if}
+          </div>
+          <div role="alert" class="alert alert-info alert-soft">
+            <Lightbulb />
+            <span>
+              <strong>Tip:</strong> You can save bandwidth by using image variants in your embed codes.
+            </span>
+          </div>
+        {/snippet}
+        
       </div>
     {/if}
   </div>

@@ -20,7 +20,9 @@
       "Bash(npm run lint)",
       "Bash(npx prettier:*)",
       "Bash(pnpm --filter @pixflare/frontend run type-check)",
-      "Bash(xargs cat:*)"
+      "Bash(xargs cat:*)",
+      "Bash(pnpm run check:*)",
+      "Bash(pnpm --filter @pixflare/frontend run check:*)"
     ],
     "deny": [],
     "ask": []

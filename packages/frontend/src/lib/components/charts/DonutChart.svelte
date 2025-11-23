@@ -64,7 +64,7 @@
 				},
 				formatter: (params: any) => {
 					const value = formatter ? formatter(params.value) : params.value;
-					return `${params.name}:<br><b>${value}</b> (${params.percent}%)`;
+					return `${params.name}:<br><b>${value} requests</b> (${params.percent}%)`;
 				},
 			},
 			legend: {

@@ -25,6 +25,7 @@
     "@uppy/svelte": "^5.0.2",
     "@uppy/thumbnail-generator": "^5.0.2",
     "@uppy/xhr-upload": "^5.0.2",
+    "echarts": "^6.0.0",
     "exifreader": "^4.32.0",
     "image-js": "^1.1.0",
     "jszip": "^3.10.1",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",
+    "@libsql/client": "^0.15.15",
     "@pixflare/tooling": "workspace:*",
     "@sveltejs/adapter-cloudflare": "^4.7.4",
     "@sveltejs/kit": "^2.8.5",
@@ -47,6 +49,7 @@
     "svelte": "^5.2.10",
     "svelte-check": "^4.0.8",
     "tailwindcss": "^4.1.16",
+    "tsx": "^4.20.6",
     "vite": "^6.0.3"
   }
 }
