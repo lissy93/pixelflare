@@ -29,14 +29,16 @@
 		trend === undefined ? null : trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : null
 	);
 
-	let trendText = $derived.by(() => {
-		if (trend === undefined) return '';
-		const sign = trend > 0 ? '+' : '';
-		return `${sign}${formatPercentage(trend)} vs previous period`;
-	});
+	let trendColor = $derived(
+		trend === undefined ? '' : trend > 0 ? 'text-success' : trend < 0 ? 'text-error' : ''
+	);
+
+	let trendText = $derived(
+		trend === undefined ? '' : `${formatPercentage(trend)} vs previous period`
+	);
 </script>
 
-<div class="stats bg-base-200">
+<div class="stats bg-base-200 overflow-hidden">
 	<div class="stat">
 		{#if loading}
 			<div class="stat-title">
@@ -55,11 +57,11 @@
 			<div class="stat-title">{title}</div>
 			<div class="stat-value">{value}</div>
 			{#if trend !== undefined}
-				<div class="stat-desc flex items-center gap-1">
+				<div class="stat-desc flex items-center gap-1 {trendColor}">
 					{#if trendIcon}
 						<trendIcon class="h-3 w-3"></trendIcon>
 					{/if}
-					{trendText}
+					<span>{trendText}</span>
 				</div>
 			{:else if description}
 				<div class="stat-desc">{description}</div>
