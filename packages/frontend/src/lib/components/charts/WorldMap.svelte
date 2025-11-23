@@ -15,7 +15,7 @@
 	const {
 		data,
 		loading = false,
-		height = '600px',
+		height = '400px',
 		formatter,
 	}: {
 		data: Array<{ name: string; value: number }>;

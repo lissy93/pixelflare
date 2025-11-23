@@ -332,44 +332,58 @@
 			/>
 		</div>
 
-		<!-- Traffic Over Time -->
-		<div class="card bg-base-200 shadow-sm mb-6">
-			<div class="card-body">
-				<h2 class="card-title mb-4">
-					<ChartSpline class="w-5 h-5" />
-					Requests and Bandwidth Usage
-				</h2>
+		<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+			<!-- Traffic Over Time -->
+			<div class="card bg-base-200 shadow-sm">
+				<div class="card-body">
+					<h2 class="card-title mb-4">
+						<ChartSpline class="w-5 h-5" />
+						Requests and Bandwidth Usage
+					</h2>
 
-				<DualAxisChart
-					data={trafficData}
-					{loading}
-					leftFormatter={formatCompactNumber}
-					rightFormatter={formatBytes}
-					variantData={stats?.bandwidth.by_variant_by_day}
-				/>
+					<DualAxisChart
+						data={trafficData}
+						{loading}
+						leftFormatter={formatCompactNumber}
+						rightFormatter={formatBytes}
+						variantData={stats?.bandwidth.by_variant_by_day}
+					/>
+				</div>
+			</div>
+
+
+			<!-- Geographic Distribution -->
+			<div class="card bg-base-200 shadow-sm">
+				<div class="card-body">
+					<h2 class="card-title flex items-center gap-2 mb-4">
+						<MapIcon class="w-5 h-5" />
+						Requests by Country
+					</h2>
+
+					<WorldMap
+						data={Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({
+							name,
+							value
+						}))}
+						{loading}
+						formatter={formatCompactNumber}
+					/>
+				</div>
 			</div>
 		</div>
 
-
-		<!-- Geographic Distribution -->
+		<!-- Top Images Table -->
 		<div class="card bg-base-200 shadow-sm mb-6">
 			<div class="card-body">
-				<h2 class="card-title flex items-center gap-2 mb-4">
-					<MapIcon class="w-5 h-5" />
-					Requests by Country
-				</h2>
-
-				<WorldMap
-					data={Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({
-						name,
-						value
-					}))}
+				<TopImagesTable
+					data={tableData.slice(0, topImagesCount)}
 					{loading}
-					formatter={formatCompactNumber}
+					cdnHost={import.meta.env.VITE_CDN_PUBLIC_HOST}
+					days={selectedPeriod}
+					showHeader={true}
 				/>
 			</div>
 		</div>
-
 
 		<!-- Sankey Diagram -->
 		<div class="card bg-base-200 shadow-sm mb-6">
@@ -412,17 +426,5 @@
 			</div>
 		</div>
 
-		<!-- Top Images Table -->
-		<div class="card bg-base-200 shadow-sm mb-6">
-			<div class="card-body">
-				<TopImagesTable
-					data={tableData.slice(0, topImagesCount)}
-					{loading}
-					cdnHost={import.meta.env.VITE_CDN_PUBLIC_HOST}
-					days={selectedPeriod}
-					showHeader={true}
-				/>
-			</div>
-		</div>
 	{/if}
 </div>

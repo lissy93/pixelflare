@@ -109,6 +109,7 @@
 			grid: {
 				...baseOptions.grid,
 				top: 50,
+				bottom: 40,
 			},
 			tooltip: {
 				trigger: 'axis',
@@ -153,7 +154,7 @@
 			},
 			legend: {
 				data: ['Requests', ...variants],
-				top: 10,
+				bottom: 0,
 				textStyle: {
 					color: theme.baseContent,
 				},
