@@ -2,11 +2,12 @@
   import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
   import { invalidate } from '$app/navigation';
   import type { UsageStatsResource, AlbumResource } from '$shared/types';
+  import type { ImageFlowData } from '$lib/api/client';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
   import CreateAlbumModal from '$lib/components/albums/CreateAlbumModal.svelte';
   import TopAlbumsTable from '$lib/components/stats/TopAlbumsTable.svelte';
-  import { createAlbum, getUserUsageStats } from '$lib/api/client';
+  import { createAlbum, getUserUsageStats, getImageFlows } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
@@ -18,7 +19,9 @@
   let showModal = $state(false);
   let viewMode = $state<'tiles' | 'table'>('tiles');
   let usageStats = $state<UsageStatsResource | null>(null);
+  let flowsData = $state<ImageFlowData[] | null>(null);
   let statsLoading = $state(false);
+  let flowsLoading = $state(false);
   let statsLoaded = $state(false);
   let selectedPeriod = $state(30);
 
@@ -27,6 +30,15 @@
   const emptyTitle = $derived.by(() => t(m.albums_empty));
   const emptyDescription = $derived.by(() => t(m.albums_emptyDescription));
   const createAlbumBtn = $derived.by(() => t(m.albums_create));
+
+  // Combine stats with flows for TopAlbumsTable
+  const statsWithFlows = $derived.by(() => {
+    if (!usageStats || !flowsData) return usageStats;
+    return {
+      ...usageStats,
+      image_flow: flowsData,
+    };
+  });
 
   // Sync albums when data changes
   $effect(() => {
@@ -73,19 +85,40 @@
 
   async function loadStats(period: number = selectedPeriod) {
     statsLoading = true;
+    flowsLoading = true;
     try {
-      usageStats = await getUserUsageStats(period, 0);
+      // Load stats and flows in parallel
+      const [stats, flows] = await Promise.all([
+        getUserUsageStats(period, 0),
+        getImageFlows(period, 0, 1000).catch(err => {
+          handleError(err, { operation: 'Load image flows', component: 'AlbumsPage' });
+          return null;
+        })
+      ]);
+
+      usageStats = stats;
+      flowsData = flows;
       statsLoaded = true;
     } catch (err) {
       handleError(err, { operation: 'Load album stats', component: 'AlbumsPage' });
     } finally {
       statsLoading = false;
+      flowsLoading = false;
     }
   }
 
   function handleViewChange(mode: 'tiles' | 'table') {
     viewMode = mode;
-    if (mode === 'table' && !statsLoaded) loadStats();
+    if (mode === 'table' && !statsLoaded) {
+      loadStats();
+    }
+  }
+
+  function handlePreloadStats() {
+    // Only preload if not already loaded and not currently loading
+    if (!statsLoaded && !statsLoading && !flowsLoading) {
+      loadStats();
+    }
   }
 
   function handlePeriodChange(period: number) {
@@ -122,14 +155,13 @@
         <button
           class="btn btn-sm join-item {viewMode === 'tiles' ? 'btn-active' : ''}"
           onclick={() => handleViewChange('tiles')}
-          onmouseenter={() => viewMode === 'table' && loadStats()}
         >
           <LayoutGrid class="w-4 h-4" />
         </button>
         <button
           class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
           onclick={() => handleViewChange('table')}
-          onmouseenter={() => loadStats()}
+          onmouseenter={handlePreloadStats}
         >
           <Table class="w-4 h-4" />
         </button>
@@ -144,9 +176,9 @@
       </div>
     {:else}
       <TopAlbumsTable
-        stats={usageStats}
+        stats={statsWithFlows}
         {albums}
-        loading={statsLoading}
+        loading={statsLoading || flowsLoading}
         showPeriodSelector={true}
         bind:selectedPeriod
         onPeriodChange={handlePeriodChange}

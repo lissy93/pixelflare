@@ -22,12 +22,10 @@
 
 	const {
 		tableData,
-		topImagesCount,
 		selectedPeriod,
 		loading = false,
 	}: {
 		tableData: ImageRow[];
-		topImagesCount: number;
 		selectedPeriod: number;
 		loading?: boolean;
 	} = $props();
@@ -36,7 +34,7 @@
 <div class="card bg-base-200 shadow-sm mb-6">
 	<div class="card-body">
 		<TopImagesTable
-			data={tableData.slice(0, topImagesCount)}
+			data={tableData}
 			{loading}
 			days={selectedPeriod}
 			showHeader={true}

@@ -8,7 +8,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
-import { getUserUsageStats, getImageStats } from '@/services/analytics';
+import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
 import { authMiddleware, type AuthContext } from '@/middleware/auth';
 import { ErrorResponseSchema, UsageStatsResourceSchema, ImageStatsResourceSchema } from '@/lib/openapi-schemas';
 
@@ -88,13 +88,13 @@ const getImageStatsRoute = createRoute({
   tags: ['Analytics'],
   summary: 'Get image analytics',
   description:
-    'Returns detailed consumption statistics for a specific image including bandwidth, requests by variant, and geographic distribution. Returns 401 if unauthorized, 403 if not owned by user, or 404 if image not found.',
+    'Returns detailed consumption statistics for one or more images. Supports comma-separated IDs for batch requests (e.g., /analytics/images/:id1,:id2,:id3). Returns single object for one ID, array for multiple IDs. Returns 401 if unauthorized, 403 if not owned by user, or 404 if image not found (single ID only).',
   security: [{ Bearer: ['read'] }],
   request: {
     params: z.object({
       id: z.string().openapi({
         example: 'img_abc123',
-        description: 'Image ID',
+        description: 'Image ID or comma-separated IDs (e.g., id1,id2,id3)',
       }),
     }),
     query: z.object({
@@ -119,7 +119,7 @@ const getImageStatsRoute = createRoute({
       description: 'Image statistics retrieved successfully',
       content: {
         'application/json': {
-          schema: ImageStatsResourceSchema,
+          schema: z.union([ImageStatsResourceSchema, z.array(ImageStatsResourceSchema)]),
         },
       },
     },
@@ -152,13 +152,37 @@ const getImageStatsRoute = createRoute({
 
 analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const auth = c.get('auth');
-  const imageId = c.req.param('id');
+  const imageIds = c.req.param('id');
   const daysParam = c.req.query('days');
   const offsetParam = c.req.query('offset');
   const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
   const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
 
   const drizzleDb = getDb(c.env.DB);
+
+  // Check if comma-separated IDs (batch request)
+  if (imageIds.includes(',')) {
+    const ids = imageIds.split(',').map((id) => id.trim()).filter((id) => id.length > 0);
+
+    // Verify all images belong to authenticated user
+    const placeholders = ids.map(() => '?').join(',');
+    const query = `SELECT id, owner FROM images WHERE id IN (${placeholders})`;
+    const results: any = await c.env.DB.prepare(query).bind(...ids).all();
+
+    // Filter to only user's images
+    const ownedImageIds = results.results.filter((r: any) => r.owner === auth.owner).map((r: any) => r.id);
+
+    // Fetch stats for all owned images in parallel
+    const statsPromises = ownedImageIds.map((imageId: string) =>
+      getImageStats(c.env, drizzleDb, c.env.DB, imageId, days, offset)
+    );
+
+    const stats = await Promise.all(statsPromises);
+    return c.json(stats, 200);
+  }
+
+  // Single image request
+  const imageId = imageIds;
 
   // Verify image belongs to authenticated user
   const result: any = await c.env.DB.prepare('SELECT owner FROM images WHERE id = ?').bind(imageId).first();
@@ -174,4 +198,83 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const stats = await getImageStats(c.env, drizzleDb, c.env.DB, imageId, days, offset);
 
   return c.json(stats, 200);
+});
+
+/**
+ * GET /v1/analytics/flows - Get image request flows for Sankey diagram
+ */
+const getImageFlowsRoute = createRoute({
+  method: 'get',
+  path: '/flows',
+  tags: ['Analytics'],
+  summary: 'Get image request flows',
+  description:
+    'Returns image request flows data for Sankey diagram visualization, showing top images by request count with album and variant breakdown. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: '30',
+          description: 'Number of days to include in statistics (default: 30, max: 90)',
+        }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0)',
+        }),
+      limit: z
+        .string()
+        .optional()
+        .openapi({
+          example: '100',
+          description: 'Maximum number of flow records to return (default: 100, max: 1000)',
+        }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image flows retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.array(
+            z.object({
+              owner: z.string(),
+              album_slug: z.string(),
+              filename: z.string(),
+              image_id: z.string(),
+              variant: z.string(),
+              requests: z.number(),
+            })
+          ),
+        },
+      },
+    },
+    401: {
+      description: 'Unauthorized',
+      content: {
+        'application/json': {
+          schema: ErrorResponseSchema,
+        },
+      },
+    },
+  },
+});
+
+analyticsRouter.openapi(getImageFlowsRoute, async (c) => {
+  const auth = c.get('auth');
+  const daysParam = c.req.query('days');
+  const offsetParam = c.req.query('offset');
+  const limitParam = c.req.query('limit');
+  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
+  const limit = limitParam ? Math.min(Math.max(parseInt(limitParam, 10), 1), 1000) : 100;
+
+  const flows = await getImageFlows(c.env, c.env.DB, auth.owner, days, offset, limit);
+
+  return c.json(flows, 200);
 });

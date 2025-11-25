@@ -3,10 +3,23 @@
  *
  * GET /v1/analytics/usage?days=30&offset=0 - Get user's overall usage stats
  * GET /v1/analytics/images/:id?days=30&offset=0 - Get per-image consumption stats
+ * GET /v1/analytics/flows?days=30&offset=0&limit=100 - Get image request flows
  */
 
 import type { UsageStatsResource, ImageStatsResource } from '@pixflare/shared/types';
 import { apiRequest } from '../request';
+
+/**
+ * Image flow data for Sankey diagram
+ */
+export interface ImageFlowData {
+  owner: string;
+  album_slug: string;
+  filename: string;
+  image_id: string;
+  variant: string;
+  requests: number;
+}
 
 /**
  * Get user's overall usage statistics
@@ -22,6 +35,26 @@ export async function getUserUsageStats(days: number = 30, offset: number = 0): 
  */
 export async function getImageStats(imageId: string, days: number = 30, offset: number = 0): Promise<ImageStatsResource> {
   return apiRequest<ImageStatsResource>(`/v1/analytics/images/${imageId}?days=${days}&offset=${offset}`, {
+    method: 'GET',
+  });
+}
+
+/**
+ * Get stats for multiple images in a single request
+ */
+export async function getImageStatsBatch(imageIds: string[], days: number = 30, offset: number = 0): Promise<ImageStatsResource[]> {
+  // Use comma-separated IDs in URL path
+  const ids = imageIds.join(',');
+  return apiRequest<ImageStatsResource[]>(`/v1/analytics/images/${ids}?days=${days}&offset=${offset}`, {
+    method: 'GET',
+  });
+}
+
+/**
+ * Get image request flows for Sankey diagram
+ */
+export async function getImageFlows(days: number = 30, offset: number = 0, limit: number = 100): Promise<ImageFlowData[]> {
+  return apiRequest<ImageFlowData[]>(`/v1/analytics/flows?days=${days}&offset=${offset}&limit=${limit}`, {
     method: 'GET',
   });
 }

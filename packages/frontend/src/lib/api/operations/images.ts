@@ -76,6 +76,19 @@ export async function getImage(
   });
 }
 
+export async function getImagesBatch(
+  imageIds: string[],
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource[]> {
+  // Use comma-separated IDs in URL path
+  const ids = imageIds.join(',');
+  return apiRequest(`/v1/images/${ids}`, {
+    method: 'GET',
+    errorContext: 'Get images batch',
+    fetch,
+  });
+}
+
 export async function updateImage(
   id: string,
   data: UpdateImageRequest,

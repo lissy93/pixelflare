@@ -1,16 +1,17 @@
 <script lang="ts">
   import { EllipsisVertical, Pencil, Trash2, Upload, LayoutGrid, Table } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
-  import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
+  import { updateAlbum, deleteAlbum, listTags, listImages, getImageStatsBatch } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
-  import type { AlbumResource, TagResource } from '$shared/types';
+  import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
+  import type { AlbumResource, TagResource, ImageStatsResource } from '$shared/types';
 
   const DEFAULT_ALBUM = 'images';
 
@@ -27,24 +28,35 @@
   let updating = $state(false);
   let deleting = $state(false);
   let viewMode = $state<'grid' | 'table'>('grid');
+  let imageStats = $state<Map<string, ImageStatsResource>>(new Map());
+  let loadingStats = $state(false);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
   // Convert images to ImageRow format for TopImagesTable
-  const imageRows = $derived(
-    images.map(img => ({
-      imageId: img.id,
-      owner: img.owner,
-      album: img.album,
-      filename: img.filename,
-      tags: img.tags,
-      totalRequests: 0,
-      totalBandwidth: 0,
-      requestsByDay: [],
-      variantBreakdown: {},
-      countryBreakdown: {},
-    }))
-  );
+  const imageRows = $derived.by(() => {
+    const rows = images.map(img => {
+      const stats = imageStats.get(img.id);
+      const hasStats = !!stats;
+      // In table mode, mark as loading if stats aren't loaded yet to prevent duplicate fetches
+      const isLoading = !hasStats && (loadingStats || (viewMode === 'table' && imageStats.size === 0));
+      return {
+        imageId: img.id,
+        owner: img.owner,
+        album: img.album,
+        filename: img.filename,
+        tags: img.tags,
+        totalRequests: stats?.requests.total_count || 0,
+        totalBandwidth: stats?.bandwidth.total_bytes || 0,
+        requestsByDay: stats?.requests.by_day?.map(d => ({ date: d.date, value: d.count })) || [],
+        variantBreakdown: stats?.requests.by_variant || {},
+        countryBreakdown: stats?.requests.by_country || {},
+        statsLoaded: hasStats,
+        statsLoading: isLoading,
+      };
+    });
+    return rows;
+  });
 
   // Create a performant tags map for O(1) color lookups
   const tagsMap = $derived.by(() => {
@@ -75,12 +87,60 @@
     }
   });
 
+  async function loadImageStats() {
+    if (loadingStats || images.length === 0) {
+      return;
+    }
+
+    loadingStats = true;
+    try {
+      const imageIds = images.map(img => img.id);
+      const stats = await getImageStatsBatch(imageIds, 30, 0);
+
+      // Convert array to Map for O(1) lookups
+      const statsMap = new Map<string, ImageStatsResource>();
+      for (const stat of stats) {
+        statsMap.set(stat.image_id, stat);
+      }
+      imageStats = statsMap;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load image stats',
+        component: 'AlbumPage',
+      });
+      // Don't show toast - table will show zeros
+    } finally {
+      loadingStats = false;
+    }
+  }
+
+  // Load stats when switching to table view
+  $effect(() => {
+    if (viewMode === 'table' && imageStats.size === 0) {
+      untrack(() => {
+        loadImageStats();
+      });
+    }
+  });
+
   async function handleDataChange() {
     await invalidate(() => true);
   }
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
+
+    // Check if we're approaching memory limit
+    const warning = getMemoryWarning(images.length);
+    if (warning && images.length >= MAX_ITEMS_IN_MEMORY * 0.9) {
+      toast.warn(warning);
+    }
+
+    // Prevent loading if at limit
+    if (images.length >= MAX_ITEMS_IN_MEMORY) {
+      toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters or search to find specific images.`);
+      return;
+    }
 
     loadingMore = true;
     try {
@@ -90,8 +150,15 @@
         cursor: nextCursor,
       });
 
-      images = [...images, ...response.data];
-      nextCursor = response.next_cursor;
+      const newImages = [...images, ...response.data];
+      const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+
+      images = limitedImages;
+      nextCursor = limitReached ? null : response.next_cursor;
+
+      if (limitReached) {
+        toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`);
+      }
     } catch (err) {
       handleError(err, {
         operation: 'Load more images',
@@ -254,17 +321,25 @@
       emptyActionHref="/app/upload?album={album.album}"
       onDataChange={handleDataChange}
     />
+  {:else}
+    <!-- Images Table -->
+    <TopImagesTable
+      data={imageRows}
+      albumMode={true}
+      albumSlug={album.album}
+      showHeader={true}
+      disableInternalPagination={true}
+    />
+  {/if}
 
-    <!-- Pagination -->
+  <!-- Pagination (shared by both views) -->
+  {#if images.length > 0}
     <Pagination
       hasMore={!!nextCursor}
       loading={loadingMore}
       onLoadMore={handleLoadMore}
       totalShown={images.length}
     />
-  {:else}
-    <!-- Images Table -->
-    <TopImagesTable data={imageRows} albumMode={true} albumSlug={album.album} showHeader={true} />
   {/if}
 </div>
 

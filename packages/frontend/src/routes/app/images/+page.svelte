@@ -9,6 +9,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
+  import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
   import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
 
   let loading = $state(true);
@@ -31,6 +32,17 @@
 
   async function loadImages(append = false) {
     if (append) {
+      // Check memory limits before loading more
+      const warning = getMemoryWarning(images.length);
+      if (warning && images.length >= MAX_ITEMS_IN_MEMORY * 0.9) {
+        toast.warn(warning);
+      }
+
+      if (images.length >= MAX_ITEMS_IN_MEMORY) {
+        toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters to narrow results.`);
+        return;
+      }
+
       loadingMore = true;
     } else {
       loading = true;
@@ -47,12 +59,18 @@
       const response = await listImages(params);
 
       if (append) {
-        images = [...images, ...response.data];
+        const newImages = [...images, ...response.data];
+        const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+        images = limitedImages;
+        nextCursor = limitReached ? null : response.next_cursor;
+
+        if (limitReached) {
+          toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`);
+        }
       } else {
         images = response.data;
+        nextCursor = response.next_cursor;
       }
-
-      nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load images',

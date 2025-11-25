@@ -32,6 +32,7 @@ import {
   restoreImage,
   requestVariants,
   getImageById,
+  getImagesBatch,
 } from '@/services/images';
 import { ensureUserExists } from '@/services/users';
 
@@ -256,7 +257,7 @@ imagesRouter.openapi(createImageRoute, async (c) => {
 });
 
 /**
- * GET /images/:id - Get single image
+ * GET /images/:id - Get single or multiple images
  */
 const getImageRoute = createRoute({
   method: 'get',
@@ -264,7 +265,7 @@ const getImageRoute = createRoute({
   tags: ['Images'],
   summary: 'Get image details',
   description:
-    'Returns detailed information about a specific image, including URLs for all available variants. Returns 401 if unauthorized or 404 if image not found.',
+    'Returns detailed information about one or more images. Supports comma-separated IDs for batch requests (e.g., /images/:id1,:id2,:id3). Returns single object for one ID, array for multiple IDs. Returns 401 if unauthorized or 404 if image not found (single ID only).',
   security: [{ Bearer: ['read'] }],
   request: {
     params: z.object({
@@ -274,7 +275,7 @@ const getImageRoute = createRoute({
           in: 'path',
         },
         example: 'img_abc123',
-        description: 'Image ID',
+        description: 'Image ID or comma-separated IDs (e.g., id1,id2,id3)',
       }),
     }),
   },
@@ -283,7 +284,7 @@ const getImageRoute = createRoute({
       description: 'Image details retrieved successfully',
       content: {
         'application/json': {
-          schema: ImageResourceSchema,
+          schema: z.union([ImageResourceSchema, z.array(ImageResourceSchema)]),
         },
       },
     },
@@ -292,10 +293,18 @@ const getImageRoute = createRoute({
 
 imagesRouter.openapi(getImageRoute, async (c) => {
   const auth = c.get('auth');
-  const { id: imageId } = c.req.valid('param');
+  const { id: imageIds } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
-  const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+  // Check if comma-separated IDs (batch request)
+  if (imageIds.includes(',')) {
+    const ids = imageIds.split(',').map((id) => id.trim()).filter((id) => id.length > 0);
+    const images = await getImagesBatch(db, auth.owner, ids, c.env.CDN_PUBLIC_HOST);
+    return c.json(images);
+  }
+
+  // Single image request
+  const image = await getImage(db, auth.owner, imageIds, c.env.CDN_PUBLIC_HOST);
 
   if (!image) {
     throw new NotFoundError('Image not found');

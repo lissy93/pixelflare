@@ -190,6 +190,9 @@ toast.warning = (message: Toast['message'], options?: ToastOptions) =>
 toast.error = (message: Toast['message'], options?: ToastOptions) =>
   createToast(message, 'error', options);
 
+toast.warn = (message: Toast['message'], options?: ToastOptions) =>
+  createToast(message, 'warning', options);
+
 /**
  * Display an error toast from an unknown error (auto-converts to user-friendly message)
  */

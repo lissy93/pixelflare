@@ -170,8 +170,53 @@ export async function getUserUsageStats(
     by_country[row.country] = row.count;
   }
 
+  return {
+    enabled: true,
+    period: { start: startDate, end: endDate, days },
+    storage,
+    bandwidth: {
+      total_bytes,
+      by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
+      by_variant_by_day,
+    },
+    requests: {
+      total_count,
+      by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
+      by_country,
+    },
+  };
+}
+
+/**
+ * Get image request flows for Sankey diagram
+ * Returns top images by request count with album and variant breakdown
+ */
+export async function getImageFlows(
+  env: Env,
+  rawDb: any,
+  owner: string,
+  days: number = 30,
+  offset: number = 0,
+  limit: number = 100
+): Promise<Array<{
+  owner: string;
+  album_slug: string;
+  filename: string;
+  image_id: string;
+  variant: string;
+  requests: number;
+}>> {
+  const enabled = isAnalyticsEnabled(env);
+
+  if (!enabled) {
+    return [];
+  }
+
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
   // Query for top images flow (for Sankey diagram)
-  // Get top 20 images by request count, with their album and variant breakdown
+  // Get top images by request count, with their album and variant breakdown
   const topImagesFlow: any = await rawDb
     .prepare(
       `
@@ -190,13 +235,13 @@ export async function getUserUsageStats(
         AND a.image_id != ''
       GROUP BY i.id, a.variant
       ORDER BY requests DESC
-      LIMIT 100
+      LIMIT ?
     `
     )
-    .bind(owner, startDate, endDate)
+    .bind(owner, startDate, endDate, limit)
     .all();
 
-  const image_flow = (topImagesFlow.results || []) as Array<{
+  return (topImagesFlow.results || []) as Array<{
     owner: string;
     album_slug: string;
     filename: string;
@@ -204,23 +249,6 @@ export async function getUserUsageStats(
     variant: string;
     requests: number;
   }>;
-
-  return {
-    enabled: true,
-    period: { start: startDate, end: endDate, days },
-    storage,
-    bandwidth: {
-      total_bytes,
-      by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
-      by_variant_by_day,
-    },
-    requests: {
-      total_count,
-      by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
-      by_country,
-    },
-    image_flow,
-  };
 }
 
 /**

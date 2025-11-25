@@ -12,9 +12,12 @@
 	 */
 
 	import { ArrowUpDown, ArrowUp, ArrowDown, Image as ImageIcon, Compass, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { PAGINATION } from '@pixflare/config';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber, getCountryName } from '$lib/utils/chart-helpers';
-	import { getImageStats, getImage, listImages } from '$lib/api/client';
+	import { buildImageUrl } from '$lib/utils/cdn';
+	import { getImageStatsBatch, getImagesBatch, listImages } from '$lib/api/client';
+	import { requestManager } from '$lib/utils/request-utils';
 	import SparkBar from './SparkBar.svelte';
 	import MiniDonutChart from './MiniDonutChart.svelte';
 
@@ -43,12 +46,13 @@
 		showHeader = false,
 		albumMode = false,
 		albumSlug,
-		pageSize = 5,
+		pageSize = PAGINATION.DEFAULT_LIMIT,
 		searchLimit = 25,
 		statsLoadDelay = 100,
 		topCountriesMobile = 3,
 		topCountriesDesktop = 5,
 		maxVisibleTags = 3,
+		disableInternalPagination = false,
 	}: {
 		data: ImageRow[];
 		loading?: boolean;
@@ -62,6 +66,7 @@
 		topCountriesMobile?: number;
 		topCountriesDesktop?: number;
 		maxVisibleTags?: number;
+		disableInternalPagination?: boolean;
 	} = $props();
 
 	type SortKey = 'filename' | 'totalRequests' | 'totalBandwidth';
@@ -105,9 +110,9 @@
 	});
 
 	// Pagination
-	const totalPages = $derived(Math.ceil(sortedData.length / pageSize));
+	const totalPages = $derived(disableInternalPagination ? 1 : Math.ceil(sortedData.length / pageSize));
 	const paginatedData = $derived(
-		sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+		disableInternalPagination ? sortedData : sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 	);
 
 	// Search handler
@@ -159,86 +164,84 @@
 		currentPage = 1;
 	}
 
-	// Lazy stats loading - only for visible items
+	// Lazy batch stats loading - for all visible items at once
 	$effect(() => {
 		const items = paginatedData;
 
 		// Skip if no items
 		if (items.length === 0) return;
 
-		// Load stats for each visible item
-		const timeoutId = setTimeout(() => {
-			items.forEach(async (item) => {
-				// Skip if already loading or loaded
-				if (item.statsLoading || item.statsLoaded) return;
+		// Filter items that need stats
+		const itemsNeedingStats = items.filter(item => !item.statsLoading && !item.statsLoaded);
+		if (itemsNeedingStats.length === 0) return;
 
-				// Mark as loading
-				const loadingItem: ImageWithStats = { ...item, statsLoading: true };
-				imagesWithStats.set(item.imageId, loadingItem);
-				imagesWithStats = new Map(imagesWithStats);
+		// Load stats after delay
+		const timeoutId = setTimeout(async () => {
+			// Mark all as loading
+			for (const item of itemsNeedingStats) {
+				imagesWithStats.set(item.imageId, { ...item, statsLoading: true });
+			}
+			imagesWithStats = new Map(imagesWithStats);
 
-				try {
-					// Fetch stats (and image details if not in album/search mode)
-					if (searchMode || albumMode) {
-						const stats = await getImageStats(item.imageId, days);
-						const enrichedItem: ImageWithStats = {
-							...item,
-							totalRequests: stats.requests.total_count,
-							totalBandwidth: stats.bandwidth.total_bytes,
-							variantBreakdown: stats.requests.by_variant,
-							countryBreakdown: stats.requests.by_country || {},
-							requestsByDay: stats.requests.by_day?.map(d => ({
-								date: d.date,
-								value: d.count
-							})) || [],
-							statsLoading: false,
-							statsLoaded: true,
-						};
-						imagesWithStats.set(item.imageId, enrichedItem);
-					} else {
-						// Stats mode: also need to fetch tags
-						const [stats, image] = await Promise.all([
-							getImageStats(item.imageId, days),
-							getImage(item.imageId)
-						]);
-						const enrichedItem: ImageWithStats = {
-							...item,
-							tags: image.tags,
-							totalRequests: stats.requests.total_count,
-							totalBandwidth: stats.bandwidth.total_bytes,
-							variantBreakdown: stats.requests.by_variant,
-							countryBreakdown: stats.requests.by_country || {},
-							requestsByDay: stats.requests.by_day?.map(d => ({
-								date: d.date,
-								value: d.count
-							})) || [],
-							statsLoading: false,
-							statsLoaded: true,
-						};
-						imagesWithStats.set(item.imageId, enrichedItem);
-					}
+			try {
+				const imageIds = itemsNeedingStats.map(item => item.imageId);
 
-					// Trigger reactivity
-					imagesWithStats = new Map(imagesWithStats);
-				} catch (err) {
-					console.error(`Failed to fetch stats for ${item.imageId}:`, err);
-					// Mark as loaded even on error to prevent retry loops
-					const errorItem: ImageWithStats = { ...item, statsLoading: false, statsLoaded: true };
-					imagesWithStats.set(item.imageId, errorItem);
-					imagesWithStats = new Map(imagesWithStats);
+				// Use request manager for deduplication and caching
+				const statsArray = await requestManager.batchRequest(
+					imageIds,
+					(ids, signal) => getImageStatsBatch(ids, days),
+					{ skipCache: false }
+				);
+
+				// Fetch image details if in stats mode (not album/search)
+				let imagesArray = null;
+				if (!searchMode && !albumMode) {
+					imagesArray = await requestManager.batchRequest(
+						imageIds,
+						(ids, signal) => getImagesBatch(ids),
+						{ skipCache: false }
+					);
 				}
-			});
+
+				// Enrich items with stats
+				for (let i = 0; i < itemsNeedingStats.length; i++) {
+					const item = itemsNeedingStats[i];
+					const stats = statsArray[i];
+					const image = imagesArray?.[i];
+
+					const enrichedItem: ImageWithStats = {
+						...item,
+						tags: image?.tags || item.tags,
+						totalRequests: stats.requests.total_count,
+						totalBandwidth: stats.bandwidth.total_bytes,
+						variantBreakdown: stats.requests.by_variant,
+						countryBreakdown: stats.requests.by_country || {},
+						requestsByDay: stats.requests.by_day?.map(d => ({
+							date: d.date,
+							value: d.count
+						})) || [],
+						statsLoading: false,
+						statsLoaded: true,
+					};
+					imagesWithStats.set(item.imageId, enrichedItem);
+				}
+
+				// Trigger reactivity
+				imagesWithStats = new Map(imagesWithStats);
+			} catch (err) {
+				console.error('Failed to fetch batch stats:', err);
+				// Mark all as loaded even on error
+				for (const item of itemsNeedingStats) {
+					imagesWithStats.set(item.imageId, { ...item, statsLoading: false, statsLoaded: true });
+				}
+				imagesWithStats = new Map(imagesWithStats);
+			}
 		}, statsLoadDelay);
 
 		return () => clearTimeout(timeoutId);
 	});
 
 	// Utility functions
-	function buildImageUrl(owner: string, album: string, filename: string, variant: string = 'w128'): string {
-		// Use relative URLs - works in both dev and production
-		return `/${owner}/${album}/${filename}/${variant}`;
-	}
-
 	function toggleSort(key: SortKey) {
 		if (sortKey === key) {
 			sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
@@ -330,7 +333,7 @@
 						<div class="flex items-start gap-3 mb-3">
 							<a href="/app/albums/{row.album}/{row.filename}">
 								<img
-									src={buildImageUrl(row.owner, row.album, row.filename)}
+									src={buildImageUrl(row.owner, row.album, row.filename, 'w128')}
 									alt={row.filename}
 									class="w-16 h-16 rounded object-cover hover:opacity-80 transition-opacity"
 									loading="lazy"
@@ -382,7 +385,7 @@
 							{#if row.requestsByDay.length > 0}
 								<div class="mt-2">
 									<div class="text-xs opacity-60 mb-1">Trend</div>
-									<SparkBar data={row.requestsByDay} height="32px" />
+									<!-- <SparkBar data={row.requestsByDay} height="32px" /> -->
 								</div>
 							{/if}
 
@@ -390,11 +393,11 @@
 								{#if Object.keys(row.variantBreakdown).length > 0}
 									<div class="flex items-center gap-2 flex-col items-baseline flex-1">
 										<span class="text-xs opacity-60">Variants</span>
-										<MiniDonutChart
+										<!-- <MiniDonutChart
 											data={row.variantBreakdown}
 											total={row.totalRequests}
 											size={40}
-										/>
+										/> -->
 									</div>
 								{/if}
 								{#if Object.keys(row.countryBreakdown).length > 0}
@@ -461,7 +464,7 @@
 								<div class="flex items-center gap-2">
 									<a href="/app/albums/{row.album}/{row.filename}" class="flex-shrink-0">
 										<img
-											src={buildImageUrl(row.owner, row.album, row.filename)}
+											src={buildImageUrl(row.owner, row.album, row.filename, 'w128')}
 											alt={row.filename}
 											class="w-10 h-10 rounded object-cover hover:opacity-80 transition-opacity"
 											loading="lazy"

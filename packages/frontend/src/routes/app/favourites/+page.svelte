@@ -8,6 +8,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
+  import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -29,6 +30,16 @@
 
   async function loadFavourites(append = false) {
     if (append) {
+      const warning = getMemoryWarning(images.length);
+      if (warning && images.length >= MAX_ITEMS_IN_MEMORY * 0.9) {
+        toast.warn(warning);
+      }
+
+      if (images.length >= MAX_ITEMS_IN_MEMORY) {
+        toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} favourites loaded.`);
+        return;
+      }
+
       loadingMore = true;
     } else {
       loading = true;
@@ -43,12 +54,18 @@
       });
 
       if (append) {
-        images = [...images, ...response.data];
+        const newImages = [...images, ...response.data];
+        const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+        images = limitedImages;
+        nextCursor = limitReached ? null : response.next_cursor;
+
+        if (limitReached) {
+          toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} favourites.`);
+        }
       } else {
         images = response.data;
+        nextCursor = response.next_cursor;
       }
-
-      nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load favourites',

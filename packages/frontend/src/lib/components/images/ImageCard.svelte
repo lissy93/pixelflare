@@ -2,6 +2,7 @@
   import type { ImageResource, TagResource } from '$shared/types';
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
   import { formatExpiresIn } from '$lib/utils/expirationFormat';
+  import { getImageUrl } from '$lib/utils/cdn';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import {
@@ -329,7 +330,7 @@
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
       <img
-        src={image.urls.variants.w512 || image.urls.default}
+        src={getImageUrl(image, 'w512')}
         alt={image.alt || image.filename}
         class="w-full h-full object-cover"
         loading="lazy"

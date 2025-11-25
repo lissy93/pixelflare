@@ -3,7 +3,8 @@
 	import { slide } from 'svelte/transition';
 	import { BarChart3, ChevronDown } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
-	import { getUserUsageStats, getImage } from '$lib/api/client';
+	import { getUserUsageStats, getImage, getImageFlows, type ImageFlowData } from '$lib/api/client';
+	import { requestManager } from '$lib/utils/request-utils';
 	import { handleError } from '$lib/utils/errors';
 	import { t, m } from '$lib/utils/language';
 	import MetricsOverview from '$lib/components/stats/MetricsOverview.svelte';
@@ -21,12 +22,13 @@
 	let selectedPeriod = $state(30);
 	let topImagesCount = $state(25);
 	let showMoreExpanded = $state(false);
-	let shouldLoadAdvanced = $state(false);
 	let cdnHost = $state<string>(import.meta.env.VITE_CDN_PUBLIC_HOST);
+	let flowsData = $state<ImageFlowData[] | null>(null);
+	let flowsLoading = $state(false);
 
 	// Transform image flow data for the table (shared by multiple components)
 	const tableData = $derived.by(() => {
-		if (!stats?.image_flow || stats.image_flow.length === 0) return [];
+		if (!flowsData || flowsData.length === 0) return [];
 
 		const imageMap = new Map<
 			string,
@@ -43,7 +45,7 @@
 			}
 		>();
 
-		for (const row of stats.image_flow) {
+		for (const row of flowsData) {
 			const existing = imageMap.get(row.image_id);
 			const variant = row.variant || 'original';
 
@@ -74,30 +76,35 @@
 			}));
 	});
 
+	// Create stats object with flows for RequestsFlowDiagram
+	const statsWithFlows = $derived.by(() => {
+		if (!stats || !flowsData) return stats;
+		return {
+			...stats,
+			image_flow: flowsData,
+		};
+	});
+
 	async function loadStats() {
 		loading = true;
 		try {
-			// Fetch current period stats
-			stats = await getUserUsageStats(selectedPeriod, 0);
-
-			// Extract CDN host from first image if available
-			if (stats?.image_flow?.[0]) {
-				getImage(stats.image_flow[0].image_id)
-					.then(img => {
-						if (img?.urls?.default) cdnHost = new URL(img.urls.default).host;
-					})
-					.catch(err => handleError(err, { operation: 'Extract CDN host from image' }));
-			}
-
-			// After current period loads, fetch previous period for comparison
-			getUserUsageStats(selectedPeriod, selectedPeriod)
-				.then(data => {
-					previousStats = data;
-				})
-				.catch(err => {
+			// Fetch current and previous period stats in parallel with caching
+			const [currentStats, prevStats] = await Promise.all([
+				requestManager.request(
+					`usage-stats-${selectedPeriod}-0`,
+					(signal) => getUserUsageStats(selectedPeriod, 0)
+				),
+				requestManager.request(
+					`usage-stats-${selectedPeriod}-${selectedPeriod}`,
+					(signal) => getUserUsageStats(selectedPeriod, selectedPeriod)
+				).catch(err => {
 					handleError(err, { operation: 'Load previous period stats' });
-					previousStats = null;
-				});
+					return null;
+				})
+			]);
+
+			stats = currentStats;
+			previousStats = prevStats;
 		} catch (err) {
 			handleError(err, { operation: 'Load usage stats' });
 			stats = null;
@@ -107,16 +114,48 @@
 		}
 	}
 
+	async function loadFlows() {
+		if (flowsLoading) return;
+
+		flowsLoading = true;
+		try {
+			const flows = await requestManager.request(
+				`image-flows-${selectedPeriod}-0-1000`,
+				(signal) => getImageFlows(selectedPeriod, 0, 1000)
+			);
+			flowsData = flows;
+
+			// Extract CDN host from first flow if available (non-blocking)
+			if (flows?.[0]) {
+				getImage(flows[0].image_id)
+					.then(img => {
+						if (img?.urls?.default) cdnHost = new URL(img.urls.default).host;
+					})
+					.catch(err => handleError(err, { operation: 'Extract CDN host from image' }));
+			}
+		} catch (err) {
+			handleError(err, { operation: 'Load image flows' });
+			flowsData = null;
+		} finally {
+			flowsLoading = false;
+		}
+	}
+
 	$effect(() => {
 		const period = selectedPeriod;
 		untrack(() => {
 			loadStats();
+			// Reset flows when period changes
+			flowsData = null;
 		});
 	});
 
+	// Lazy load flows only when Show More expands
 	$effect(() => {
-		if (showMoreExpanded && !shouldLoadAdvanced) {
-			shouldLoadAdvanced = true;
+		if (showMoreExpanded && !flowsData && !flowsLoading) {
+			untrack(() => {
+				loadFlows();
+			});
 		}
 	});
 
@@ -188,15 +227,6 @@
 			<GeographicDistribution {stats} {loading} />
 		</div>
 
-		<!-- Top Images Table -->
-		<TopImagesSection
-			{tableData}
-			{topImagesCount}
-			selectedPeriod={selectedPeriod}
-			{loading}
-
-		/>
-
 		<!-- Show More Button -->
 		<div class="mb-6">
 			<button
@@ -210,21 +240,26 @@
 
 		{#if showMoreExpanded}
 			<div transition:slide={{ duration: 300 }}>
-				{#if shouldLoadAdvanced}
-					<!-- Top Albums Table -->
-					<TopAlbumsTable {stats} {loading} />
+				<!-- Top Images Table -->
+				<TopImagesSection
+					{tableData}
+					selectedPeriod={selectedPeriod}
+					loading={flowsLoading}
+				/>
 
-					<!-- Bandwidth variant stats -->
-					<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-						<VariantBandwidthChart {stats} {loading} />
-						<div class="col-span-1 md:col-span-3">
-							<BandwidthEfficiency {stats} {loading} />
-						</div>
+				<!-- Top Albums Table -->
+				<TopAlbumsTable stats={statsWithFlows} loading={loading || flowsLoading} />
+
+				<!-- Bandwidth variant stats -->
+				<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+					<VariantBandwidthChart {stats} {loading} />
+					<div class="col-span-1 md:col-span-3">
+						<BandwidthEfficiency stats={statsWithFlows} loading={loading || flowsLoading} />
 					</div>
+				</div>
 
-					<!-- Requests Flow Diagram -->
-					<RequestsFlowDiagram {stats} {loading} bind:topImagesCount />
-				{/if}
+				<!-- Requests Flow Diagram -->
+				<RequestsFlowDiagram stats={statsWithFlows} loading={flowsLoading} bind:topImagesCount />
 			</div>
 		{/if}
 	{/if}

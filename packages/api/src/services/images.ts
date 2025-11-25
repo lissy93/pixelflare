@@ -10,8 +10,7 @@ import { MAX_IMAGE_TITLE_TRUNCATION } from '@pixflare/config';
 import {
   DEFAULT_ALBUM,
   type VariantPreset,
-  DEFAULT_PAGE_LIMIT,
-  MAX_PAGE_LIMIT,
+  PAGINATION,
   DEFAULT_LICENSE,
   DEFAULT_VISIBILITY,
   DEFAULT_EXPIRATION,
@@ -157,7 +156,7 @@ export async function listImages(
   cdnHost: string,
   d1?: D1Database
 ): Promise<PaginatedResponse<ImageResource>> {
-  const limit = Math.min(params.limit || DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT);
+  const limit = Math.min(params.limit || PAGINATION.DEFAULT_LIMIT, PAGINATION.MAX_LIMIT);
   const sort = params.sort || 'recent';
 
   const logger = createLogger({ operation: 'listImages', owner });
@@ -644,6 +643,50 @@ export async function getImage(
   const is_favourited = await isFavourited(db, owner, imageId);
 
   return imageToResource(image, tags, cdnHost, is_favourited);
+}
+
+/**
+ * Get multiple images by IDs (batch operation)
+ */
+export async function getImagesBatch(
+  db: Database,
+  owner: string,
+  imageIds: string[],
+  cdnHost: string
+): Promise<ImageResource[]> {
+  if (imageIds.length === 0) return [];
+
+  // Fetch all images in a single query
+  const imagesResult = await db
+    .select()
+    .from(images)
+    .where(and(inArray(images.id, imageIds), eq(images.owner, owner)));
+
+  if (imagesResult.length === 0) return [];
+
+  // Fetch all tags in a single query
+  const tagsResult = await db.select().from(imageTags).where(inArray(imageTags.image_id, imageIds));
+
+  // Group tags by image ID
+  const tagsByImage = new Map<string, string[]>();
+  for (const tag of tagsResult) {
+    const existing = tagsByImage.get(tag.image_id) || [];
+    existing.push(tag.tag_slug);
+    tagsByImage.set(tag.image_id, existing);
+  }
+
+  // Fetch favourite statuses in a single query
+  const favouriteStatuses = await getFavouriteStatuses(db, owner, imageIds);
+
+  // Build resources
+  return imagesResult.map((image) =>
+    imageToResource(
+      image,
+      tagsByImage.get(image.id) || [],
+      cdnHost,
+      favouriteStatuses.get(image.id) || false
+    )
+  );
 }
 
 /**
