@@ -41,10 +41,7 @@
 	<div class="card bg-base-100 shadow-sm mb-6">
 		<div class="card-body p-4 sm:p-6">
 			<div class="flex items-center justify-between mb-3">
-				<h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
-					<TrendingUp class="h-4 w-4 sm:h-5 sm:w-5" />
-					{title}
-				</h2>
+				<h2 class="text-2xl font-bold mb-4">{title}</h2>
 				<a href="/app/stats" class="text-xs sm:text-sm link link-primary">{viewFull}</a>
 			</div>
 

@@ -4,6 +4,9 @@ import { handleError } from '$lib/utils/errors';
 import { PAGINATION } from '@pixflare/config';
 import { error } from '@sveltejs/kit';
 
+// Disable SSR - requires client-side auth
+export const ssr = false;
+
 export const load: PageLoad = async ({ params, fetch }) => {
   try {
     const albumSlug = params.album;

@@ -3,7 +3,8 @@
 	import { slide } from 'svelte/transition';
 	import { BarChart3, ChevronDown } from 'lucide-svelte';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
-	import { getUserUsageStats } from '$lib/api/client';
+	import { getUserUsageStats, getImage } from '$lib/api/client';
+	import { handleError } from '$lib/utils/errors';
 	import { t, m } from '$lib/utils/language';
 	import MetricsOverview from '$lib/components/stats/MetricsOverview.svelte';
 	import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
@@ -21,6 +22,7 @@
 	let topImagesCount = $state(25);
 	let showMoreExpanded = $state(false);
 	let shouldLoadAdvanced = $state(false);
+	let cdnHost = $state<string>(import.meta.env.VITE_CDN_PUBLIC_HOST);
 
 	// Transform image flow data for the table (shared by multiple components)
 	const tableData = $derived.by(() => {
@@ -78,17 +80,26 @@
 			// Fetch current period stats
 			stats = await getUserUsageStats(selectedPeriod, 0);
 
+			// Extract CDN host from first image if available
+			if (stats?.image_flow?.[0]) {
+				getImage(stats.image_flow[0].image_id)
+					.then(img => {
+						if (img?.urls?.default) cdnHost = new URL(img.urls.default).host;
+					})
+					.catch(err => handleError(err, { operation: 'Extract CDN host from image' }));
+			}
+
 			// After current period loads, fetch previous period for comparison
 			getUserUsageStats(selectedPeriod, selectedPeriod)
 				.then(data => {
 					previousStats = data;
 				})
 				.catch(err => {
-					console.error('Failed to load previous stats:', err);
+					handleError(err, { operation: 'Load previous period stats' });
 					previousStats = null;
 				});
 		} catch (err) {
-			console.error('Failed to load stats:', err);
+			handleError(err, { operation: 'Load usage stats' });
 			stats = null;
 			previousStats = null;
 		} finally {
@@ -183,7 +194,7 @@
 			{topImagesCount}
 			selectedPeriod={selectedPeriod}
 			{loading}
-			cdnHost={import.meta.env.VITE_CDN_PUBLIC_HOST}
+			{cdnHost}
 		/>
 
 		<!-- Show More Button -->

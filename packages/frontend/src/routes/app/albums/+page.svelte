@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { Folder, Plus } from 'lucide-svelte';
+  import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
   import { invalidate } from '$app/navigation';
+  import type { UsageStatsResource, AlbumResource } from '$shared/types';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
   import CreateAlbumModal from '$lib/components/albums/CreateAlbumModal.svelte';
-  import { createAlbum } from '$lib/api/client';
+  import TopAlbumsTable from '$lib/components/stats/TopAlbumsTable.svelte';
+  import { createAlbum, getUserUsageStats } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
   // Get data from load function
@@ -15,6 +16,11 @@
 
   let albums = $state<AlbumResource[]>(data.albums);
   let showModal = $state(false);
+  let viewMode = $state<'tiles' | 'table'>('tiles');
+  let usageStats = $state<UsageStatsResource | null>(null);
+  let statsLoading = $state(false);
+  let statsLoaded = $state(false);
+  let selectedPeriod = $state(30);
 
   const pageTitle = $derived.by(() => t(m.albums_title));
   const newAlbumBtn = $derived.by(() => t(m.albums_newAlbum));
@@ -64,6 +70,28 @@
     // Also invalidate to ensure server consistency
     await invalidate('/app/albums');
   }
+
+  async function loadStats(period: number = selectedPeriod) {
+    statsLoading = true;
+    try {
+      usageStats = await getUserUsageStats(period, 0);
+      statsLoaded = true;
+    } catch (err) {
+      handleError(err, { operation: 'Load album stats', component: 'AlbumsPage' });
+    } finally {
+      statsLoading = false;
+    }
+  }
+
+  function handleViewChange(mode: 'tiles' | 'table') {
+    viewMode = mode;
+    if (mode === 'table' && !statsLoaded) loadStats();
+  }
+
+  function handlePeriodChange(period: number) {
+    selectedPeriod = period;
+    loadStats(period);
+  }
 </script>
 
 <svelte:head>
@@ -88,11 +116,42 @@
       actionOnClick={() => (showModal = true)}
     />
   {:else}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {#each albums as album (album.album)}
-        <AlbumCard {album} onUpdate={handleAlbumUpdate} onDelete={handleAlbumDelete} />
-      {/each}
+    <!-- View Mode Switcher -->
+    <div class="flex justify-end">
+      <div class="join">
+        <button
+          class="btn btn-sm join-item {viewMode === 'tiles' ? 'btn-active' : ''}"
+          onclick={() => handleViewChange('tiles')}
+          onmouseenter={() => viewMode === 'table' && loadStats()}
+        >
+          <LayoutGrid class="w-4 h-4" />
+        </button>
+        <button
+          class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
+          onclick={() => handleViewChange('table')}
+          onmouseenter={() => loadStats()}
+        >
+          <Table class="w-4 h-4" />
+        </button>
+      </div>
     </div>
+
+    {#if viewMode === 'tiles'}
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {#each albums as album (album.album)}
+          <AlbumCard {album} onUpdate={handleAlbumUpdate} onDelete={handleAlbumDelete} />
+        {/each}
+      </div>
+    {:else}
+      <TopAlbumsTable
+        stats={usageStats}
+        {albums}
+        loading={statsLoading}
+        showPeriodSelector={true}
+        bind:selectedPeriod
+        onPeriodChange={handlePeriodChange}
+      />
+    {/if}
   {/if}
 </div>
 

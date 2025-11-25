@@ -413,6 +413,8 @@
   "stats_table_images": "Images",
   "stats_table_requests": "Requests",
   "stats_table_avgRequests": "Avg Requests/Image",
+  "stats_table_avgPerImage": "Avg. per image",
+  "stats_table_trend": "Trend",
   "stats_table_percentOriginal": "% Original",
   "stats_table_savings": "Savings",
 
@@ -426,7 +428,7 @@
   "stats_efficiency_recommendation_title": "Recommendation",
   "stats_efficiency_recommendation_description": "Use variant URLs (e.g., {example}) instead of originals. Total potential savings:",
 
-  "stats_mini_title": "Quick Stats",
+  "stats_mini_title": "Stats",
   "stats_mini_viewFull": "View Full Analytics",
   "stats_mini_requests": "Requests",
   "stats_mini_bandwidth": "Bandwidth",

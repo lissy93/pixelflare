@@ -45,11 +45,11 @@
     </div>
   </div>
 
-  <!-- Mini Stats Overview -->
-  <MiniStatsOverview />
-
   <!-- Quick Upload -->
   <QuickUploadSection />
+
+  <!-- Mini Stats Overview -->
+  <MiniStatsOverview />
 
   <!-- Recent Images -->
   <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />
