@@ -169,7 +169,7 @@
 	</div>
 
 	{#if !stats?.enabled}
-		<div class="card bg-base-100 shadow-sm">
+		<div class="card bg-base-200 shadow-sm">
 			<div class="card-body text-center py-12">
 				<BarChart3 class="w-16 h-16 mx-auto mb-4 opacity-50" />
 				<h3 class="text-xl font-semibold mb-2">{notEnabledTitle}</h3>
@@ -194,7 +194,7 @@
 			{topImagesCount}
 			selectedPeriod={selectedPeriod}
 			{loading}
-			{cdnHost}
+
 		/>
 
 		<!-- Show More Button -->

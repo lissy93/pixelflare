@@ -69,10 +69,9 @@
 	const totalBandwidth = $derived.by(() => t(m.stats_metrics_totalBandwidth));
 	const imagesServed = $derived.by(() => t(m.stats_metrics_imagesServed));
 	const storageUsed = $derived.by(() => t(m.stats_metrics_storageUsed));
-	const avgRequestSizeLabel = $derived.by(() => t(m.stats_metrics_avgRequestSize));
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 	<MetricCard
 		icon={Activity}
 		title={totalRequests}
@@ -102,14 +101,6 @@
 		title={storageUsed}
 		value={formatBytes(stats?.storage.total_bytes || 0)}
 		trend={storageTrend}
-		{loading}
-	/>
-
-	<MetricCard
-		icon={HardDrive}
-		title={avgRequestSizeLabel}
-		value={formatBytes(avgRequestSize)}
-		trend={avgRequestSizeTrend}
 		{loading}
 	/>
 </div>

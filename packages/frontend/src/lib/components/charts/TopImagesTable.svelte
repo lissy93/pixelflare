@@ -14,7 +14,6 @@
 	import { ArrowUpDown, ArrowUp, ArrowDown, Image as ImageIcon, Compass, ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import { formatBytes } from '$lib/utils/format';
 	import { formatCompactNumber, getCountryName } from '$lib/utils/chart-helpers';
-	import { buildCdnUrl } from '@pixflare/shared/urls';
 	import { getImageStats, getImage, listImages } from '$lib/api/client';
 	import SparkBar from './SparkBar.svelte';
 	import MiniDonutChart from './MiniDonutChart.svelte';
@@ -40,7 +39,6 @@
 	const {
 		data,
 		loading = false,
-		cdnHost,
 		days = 30,
 		showHeader = false,
 		albumMode = false,
@@ -54,7 +52,6 @@
 	}: {
 		data: ImageRow[];
 		loading?: boolean;
-		cdnHost: string;
 		days?: number;
 		showHeader?: boolean;
 		albumMode?: boolean;
@@ -237,6 +234,11 @@
 	});
 
 	// Utility functions
+	function buildImageUrl(owner: string, album: string, filename: string, variant: string = 'w128'): string {
+		// Use relative URLs - works in both dev and production
+		return `/${owner}/${album}/${filename}/${variant}`;
+	}
+
 	function toggleSort(key: SortKey) {
 		if (sortKey === key) {
 			sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
@@ -328,7 +330,7 @@
 						<div class="flex items-start gap-3 mb-3">
 							<a href="/app/albums/{row.album}/{row.filename}">
 								<img
-									src={buildCdnUrl(cdnHost, row.owner, row.album, row.filename) + '/w128'}
+									src={buildImageUrl(row.owner, row.album, row.filename)}
 									alt={row.filename}
 									class="w-16 h-16 rounded object-cover hover:opacity-80 transition-opacity"
 									loading="lazy"
@@ -459,7 +461,7 @@
 								<div class="flex items-center gap-2">
 									<a href="/app/albums/{row.album}/{row.filename}" class="flex-shrink-0">
 										<img
-											src={buildCdnUrl(cdnHost, row.owner, row.album, row.filename) + '/w128'}
+											src={buildImageUrl(row.owner, row.album, row.filename)}
 											alt={row.filename}
 											class="w-10 h-10 rounded object-cover hover:opacity-80 transition-opacity"
 											loading="lazy"

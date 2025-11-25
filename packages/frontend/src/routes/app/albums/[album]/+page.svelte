@@ -27,7 +27,6 @@
   let updating = $state(false);
   let deleting = $state(false);
   let viewMode = $state<'grid' | 'table'>('grid');
-  let cdnHost = $state<string>(import.meta.env.VITE_CDN_PUBLIC_HOST);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
@@ -265,7 +264,7 @@
     />
   {:else}
     <!-- Images Table -->
-    <TopImagesTable data={imageRows} {cdnHost} albumMode={true} albumSlug={album.album} showHeader={true} />
+    <TopImagesTable data={imageRows} albumMode={true} albumSlug={album.album} showHeader={true} />
   {/if}
 </div>
 

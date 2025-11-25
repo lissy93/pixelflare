@@ -398,7 +398,6 @@
   "stats_metrics_totalBandwidth": "Total Bandwidth",
   "stats_metrics_imagesServed": "Images Served",
   "stats_metrics_storageUsed": "Storage Used",
-  "stats_metrics_avgRequestSize": "Avg Request Size",
 
   "stats_chart_traffic": "Requests and Bandwidth Usage",
   "stats_chart_geography": "Requests by Country",

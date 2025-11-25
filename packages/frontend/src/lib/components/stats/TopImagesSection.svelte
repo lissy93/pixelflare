@@ -25,13 +25,11 @@
 		topImagesCount,
 		selectedPeriod,
 		loading = false,
-		cdnHost,
 	}: {
 		tableData: ImageRow[];
 		topImagesCount: number;
 		selectedPeriod: number;
 		loading?: boolean;
-		cdnHost: string;
 	} = $props();
 </script>
 
@@ -40,7 +38,6 @@
 		<TopImagesTable
 			data={tableData.slice(0, topImagesCount)}
 			{loading}
-			{cdnHost}
 			days={selectedPeriod}
 			showHeader={true}
 		/>

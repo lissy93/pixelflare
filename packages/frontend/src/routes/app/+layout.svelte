@@ -48,7 +48,7 @@
     if (!browser) return;
 
     // Check auth and redirect if not authenticated (protected route)
-    authStore.check();
+    authStore.check(true);
 
     const handlePopState = () => {
       if (mobileMenuOpen) {
