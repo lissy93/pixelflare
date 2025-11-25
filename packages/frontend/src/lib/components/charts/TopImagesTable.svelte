@@ -4,6 +4,11 @@
 	 *
 	 * Interactive table showing top images with preview, stats, sparklines, and more.
 	 * Features: sorting, search, pagination, responsive layout (cards on mobile, table on desktop)
+	 *
+	 * Performance optimizations:
+	 * - Progressive loading: renders images immediately, fetches stats lazily
+	 * - Per-page stats fetching: only loads stats for visible paginated items
+	 * - Configurable delays to prevent unnecessary fetches
 	 */
 
 	import { ArrowUpDown, ArrowUp, ArrowDown, Image as ImageIcon, Compass, ChevronLeft, ChevronRight } from 'lucide-svelte';
@@ -13,13 +18,6 @@
 	import { getImageStats, getImage, listImages } from '$lib/api/client';
 	import SparkBar from './SparkBar.svelte';
 	import MiniDonutChart from './MiniDonutChart.svelte';
-
-	// Constants
-	const PAGE_SIZE = 5;
-	const SEARCH_LIMIT = 25;
-	const TOP_COUNTRIES_MOBILE = 3;
-	const TOP_COUNTRIES_DESKTOP = 5;
-	const MAX_VISIBLE_TAGS = 3;
 
 	interface ImageRow {
 		imageId: string;
@@ -34,18 +32,39 @@
 		countryBreakdown: Record<string, number>;
 	}
 
+	interface ImageWithStats extends ImageRow {
+		statsLoading?: boolean;
+		statsLoaded?: boolean;
+	}
+
 	const {
 		data,
 		loading = false,
 		cdnHost,
 		days = 30,
 		showHeader = false,
+		albumMode = false,
+		albumSlug,
+		pageSize = 5,
+		searchLimit = 25,
+		statsLoadDelay = 100,
+		topCountriesMobile = 3,
+		topCountriesDesktop = 5,
+		maxVisibleTags = 3,
 	}: {
 		data: ImageRow[];
 		loading?: boolean;
 		cdnHost: string;
 		days?: number;
 		showHeader?: boolean;
+		albumMode?: boolean;
+		albumSlug?: string;
+		pageSize?: number;
+		searchLimit?: number;
+		statsLoadDelay?: number;
+		topCountriesMobile?: number;
+		topCountriesDesktop?: number;
+		maxVisibleTags?: number;
 	} = $props();
 
 	type SortKey = 'filename' | 'totalRequests' | 'totalBandwidth';
@@ -56,18 +75,23 @@
 	let sortDirection = $state<SortDirection>('desc');
 	let searchQuery = $state('');
 	let searchMode = $state(false);
-	let searchResults = $state<ImageRow[]>([]);
+	let searchResults = $state<ImageWithStats[]>([]);
 	let searching = $state(false);
-	let enrichedData = $state<ImageRow[]>([]);
-	let enriching = $state(false);
+	let imagesWithStats = $state<Map<string, ImageWithStats>>(new Map());
 	let currentPage = $state(1);
 
-	// Data source management
-	const currentDataSource = $derived(searchMode ? searchResults : data);
+	// Data source: combine incoming data with loaded stats
+	const currentDataSource = $derived.by(() => {
+		const source = searchMode ? searchResults : data;
+		return source.map(img => {
+			const cached = imagesWithStats.get(img.imageId);
+			return cached || { ...img, statsLoading: false, statsLoaded: false };
+		});
+	});
 
 	// Filter and sort
 	const sortedData = $derived.by(() => {
-		return [...enrichedData].sort((a, b) => {
+		return [...currentDataSource].sort((a, b) => {
 			const aVal = a[sortKey];
 			const bVal = b[sortKey];
 
@@ -84,9 +108,9 @@
 	});
 
 	// Pagination
-	const totalPages = $derived(Math.ceil(sortedData.length / PAGE_SIZE));
+	const totalPages = $derived(Math.ceil(sortedData.length / pageSize));
 	const paginatedData = $derived(
-		sortedData.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+		sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 	);
 
 	// Search handler
@@ -104,8 +128,9 @@
 		try {
 			const response = await listImages({
 				search: query,
-				limit: SEARCH_LIMIT,
-				sort: 'relevance'
+				limit: searchLimit,
+				sort: 'relevance',
+				album: albumMode && albumSlug ? albumSlug : undefined,
 			});
 
 			searchResults = response.data.map(img => ({
@@ -119,6 +144,8 @@
 				requestsByDay: [],
 				variantBreakdown: {},
 				countryBreakdown: {},
+				statsLoading: false,
+				statsLoaded: false,
 			}));
 		} catch (err) {
 			console.error('Search failed:', err);
@@ -135,19 +162,31 @@
 		currentPage = 1;
 	}
 
-	// Data enrichment
+	// Lazy stats loading - only for visible items
 	$effect(() => {
-		const currentData = currentDataSource;
-		enrichedData = currentData.map(row => ({ ...row }));
+		const items = paginatedData;
 
-		enriching = true;
-		Promise.all(
-			currentData.map(async (row) => {
+		// Skip if no items
+		if (items.length === 0) return;
+
+		// Load stats for each visible item
+		const timeoutId = setTimeout(() => {
+			items.forEach(async (item) => {
+				// Skip if already loading or loaded
+				if (item.statsLoading || item.statsLoaded) return;
+
+				// Mark as loading
+				const loadingItem: ImageWithStats = { ...item, statsLoading: true };
+				imagesWithStats.set(item.imageId, loadingItem);
+				imagesWithStats = new Map(imagesWithStats);
+
 				try {
-					if (searchMode) {
-						const stats = await getImageStats(row.imageId, days);
-						return {
-							...row,
+					// Fetch stats (and image details if not in album/search mode)
+					if (searchMode || albumMode) {
+						const stats = await getImageStats(item.imageId, days);
+						const enrichedItem: ImageWithStats = {
+							...item,
+							totalRequests: stats.requests.total_count,
 							totalBandwidth: stats.bandwidth.total_bytes,
 							variantBreakdown: stats.requests.by_variant,
 							countryBreakdown: stats.requests.by_country || {},
@@ -155,15 +194,20 @@
 								date: d.date,
 								value: d.count
 							})) || [],
+							statsLoading: false,
+							statsLoaded: true,
 						};
+						imagesWithStats.set(item.imageId, enrichedItem);
 					} else {
+						// Stats mode: also need to fetch tags
 						const [stats, image] = await Promise.all([
-							getImageStats(row.imageId, days),
-							getImage(row.imageId)
+							getImageStats(item.imageId, days),
+							getImage(item.imageId)
 						]);
-						return {
-							...row,
+						const enrichedItem: ImageWithStats = {
+							...item,
 							tags: image.tags,
+							totalRequests: stats.requests.total_count,
 							totalBandwidth: stats.bandwidth.total_bytes,
 							variantBreakdown: stats.requests.by_variant,
 							countryBreakdown: stats.requests.by_country || {},
@@ -171,17 +215,25 @@
 								date: d.date,
 								value: d.count
 							})) || [],
+							statsLoading: false,
+							statsLoaded: true,
 						};
+						imagesWithStats.set(item.imageId, enrichedItem);
 					}
+
+					// Trigger reactivity
+					imagesWithStats = new Map(imagesWithStats);
 				} catch (err) {
-					console.error(`Failed to fetch data for ${row.imageId}:`, err);
-					return row;
+					console.error(`Failed to fetch stats for ${item.imageId}:`, err);
+					// Mark as loaded even on error to prevent retry loops
+					const errorItem: ImageWithStats = { ...item, statsLoading: false, statsLoaded: true };
+					imagesWithStats.set(item.imageId, errorItem);
+					imagesWithStats = new Map(imagesWithStats);
 				}
-			})
-		).then(enriched => {
-			enrichedData = enriched;
-			enriching = false;
-		});
+			});
+		}, statsLoadDelay);
+
+		return () => clearTimeout(timeoutId);
 	});
 
 	// Utility functions
@@ -211,11 +263,11 @@
 	}
 </script>
 
-{#if loading || (searching && !enriching)}
+{#if loading || (searching && searchResults.length === 0)}
 	<div class="flex items-center justify-center py-12">
 		<span class="loading loading-spinner loading-lg text-primary"></span>
 	</div>
-{:else if enrichedData.length === 0 && !searchMode}
+{:else if currentDataSource.length === 0 && !searchMode}
 	<div class="flex items-center justify-center py-12">
 		<p class="text-base-content/60">No image data available</p>
 	</div>
@@ -247,72 +299,7 @@
 		</div>
 	{/if}
 
-	{#if enriching}
-		<!-- Skeleton loader - representative of actual UI -->
-		<div class="space-y-4">
-			<!-- Mobile skeleton -->
-			<div class="grid gap-4 md:hidden">
-				{#each Array(PAGE_SIZE) as _, i (i)}
-					<div class="card bg-base-100 shadow-sm">
-						<div class="card-body p-4">
-							<div class="flex items-start gap-3 mb-3">
-								<div class="skeleton w-16 h-16 rounded"></div>
-								<div class="flex-1 space-y-2">
-									<div class="skeleton h-4 w-3/4"></div>
-									<div class="skeleton h-3 w-1/2"></div>
-								</div>
-							</div>
-							<div class="grid grid-cols-2 gap-3">
-								<div class="skeleton h-8 w-full"></div>
-								<div class="skeleton h-8 w-full"></div>
-							</div>
-							<div class="skeleton h-8 w-full mt-2"></div>
-							<div class="flex gap-4 mt-2">
-								<div class="skeleton h-10 w-10 rounded-full"></div>
-								<div class="skeleton h-6 w-24"></div>
-							</div>
-						</div>
-					</div>
-				{/each}
-			</div>
-
-			<!-- Desktop skeleton -->
-			<div class="hidden md:block overflow-x-auto">
-				<table class="table table-sm w-full">
-					<thead>
-						<tr>
-							<th class="w-48">Image</th>
-							<th class="w-24">Requests</th>
-							<th class="w-28">Bandwidth</th>
-							<th class="w-24">Trend</th>
-							<th class="w-16">Variants</th>
-							<th class="w-32">Top Countries</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each Array(PAGE_SIZE) as _, i (i)}
-							<tr>
-								<td>
-									<div class="flex items-center gap-2">
-										<div class="skeleton w-10 h-10 rounded"></div>
-										<div class="flex-1 space-y-2">
-											<div class="skeleton h-3 w-32"></div>
-											<div class="skeleton h-3 w-20"></div>
-										</div>
-									</div>
-								</td>
-								<td><div class="skeleton h-4 w-16"></div></td>
-								<td><div class="skeleton h-4 w-16"></div></td>
-								<td><div class="skeleton h-5 w-20"></div></td>
-								<td><div class="skeleton h-12 w-12 rounded-full"></div></td>
-								<td><div class="skeleton h-4 w-24"></div></td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</div>
-	{:else if enrichedData.length === 0}
+	{#if currentDataSource.length === 0}
 		<!-- Empty state -->
 		<div class="flex flex-col items-center justify-center py-16 px-4">
 			<div class="mb-4 p-4 bg-base-200 rounded-full">
@@ -367,55 +354,68 @@
 							</div>
 						</div>
 
-						<div class="grid grid-cols-2 gap-3 text-sm">
-							<div>
-								<div class="text-xs opacity-60">Requests</div>
-								<div class="font-semibold tabular-nums">{formatCompactNumber(row.totalRequests)}</div>
+						{#if row.statsLoading}
+							<!-- Stats skeleton -->
+							<div class="grid grid-cols-2 gap-3">
+								<div class="skeleton h-12 w-full"></div>
+								<div class="skeleton h-12 w-full"></div>
 							</div>
-							<div>
-								<div class="text-xs opacity-60">Bandwidth</div>
-								<div class="font-semibold tabular-nums">{formatBytes(row.totalBandwidth)}</div>
+							<div class="skeleton h-8 w-full mt-2"></div>
+							<div class="flex gap-4 mt-2">
+								<div class="skeleton h-10 w-10 rounded-full"></div>
+								<div class="skeleton h-6 w-24"></div>
 							</div>
-						</div>
+						{:else}
+							<div class="grid grid-cols-2 gap-3 text-sm">
+								<div>
+									<div class="text-xs opacity-60">Requests</div>
+									<div class="font-semibold tabular-nums">{formatCompactNumber(row.totalRequests)}</div>
+								</div>
+								<div>
+									<div class="text-xs opacity-60">Bandwidth</div>
+									<div class="font-semibold tabular-nums">{formatBytes(row.totalBandwidth)}</div>
+								</div>
+							</div>
 
-						{#if row.requestsByDay.length > 0}
-							<div class="mt-2">
-								<div class="text-xs opacity-60 mb-1">Trend</div>
-								<SparkBar data={row.requestsByDay} height="32px" />
-							</div>
-						{/if}
-
-						<div class="flex gap-4 items-center mt-2">
-							{#if Object.keys(row.variantBreakdown).length > 0}
-								<div class="flex items-center gap-2 flex-col items-baseline flex-1">
-									<span class="text-xs opacity-60">Variants</span>
-									<MiniDonutChart
-										data={row.variantBreakdown}
-										total={row.totalRequests}
-										size={40}
-									/>
+							{#if row.requestsByDay.length > 0}
+								<div class="mt-2">
+									<div class="text-xs opacity-60 mb-1">Trend</div>
+									<SparkBar data={row.requestsByDay} height="32px" />
 								</div>
 							{/if}
-							{#if Object.keys(row.countryBreakdown).length > 0}
-								{@const validCountries = getTopCountries(row.countryBreakdown, TOP_COUNTRIES_MOBILE)}
-								{#if validCountries.length > 0}
+
+							<div class="flex gap-4 items-center mt-2">
+								{#if Object.keys(row.variantBreakdown).length > 0}
 									<div class="flex items-center gap-2 flex-col items-baseline flex-1">
-										<span class="text-xs opacity-60">Countries</span>
-										<div class="flex gap-1">
-											{#each validCountries as [code, count]}
-												<div class="tooltip" data-tip={`${getCountryName(code)}: ${formatCompactNumber(count)}`}>
-													<img
-														src="https://flagcdn.com/w40/{code.toLowerCase()}.png"
-														alt={getCountryName(code)}
-														class="inline outline-none border-none h-3 w-5 rounded-sm object-cover"
-													/>
-												</div>
-											{/each}
-										</div>
+										<span class="text-xs opacity-60">Variants</span>
+										<MiniDonutChart
+											data={row.variantBreakdown}
+											total={row.totalRequests}
+											size={40}
+										/>
 									</div>
 								{/if}
-							{/if}
-						</div>
+								{#if Object.keys(row.countryBreakdown).length > 0}
+									{@const validCountries = getTopCountries(row.countryBreakdown, topCountriesMobile)}
+									{#if validCountries.length > 0}
+										<div class="flex items-center gap-2 flex-col items-baseline flex-1">
+											<span class="text-xs opacity-60">Countries</span>
+											<div class="flex gap-1">
+												{#each validCountries as [code, count]}
+													<div class="tooltip" data-tip={`${getCountryName(code)}: ${formatCompactNumber(count)}`}>
+														<img
+															src="https://flagcdn.com/w40/{code.toLowerCase()}.png"
+															alt={getCountryName(code)}
+															class="inline outline-none border-none h-3 w-5 rounded-sm object-cover"
+														/>
+													</div>
+												{/each}
+											</div>
+										</div>
+									{/if}
+								{/if}
+							</div>
+						{/if}
 					</div>
 				</div>
 			{/each}
@@ -477,60 +477,68 @@
 											<a href="/app/albums/{row.album}" class="hover:underline">{row.album}</a>
 											{#if row.tags && row.tags.length > 0}
 												<span>·</span>
-												{#each row.tags.slice(0, MAX_VISIBLE_TAGS) as tag, i}
-													<a href="/app/tags/{tag}" class="hover:underline">#{tag}</a>{#if i < Math.min(row.tags.length, MAX_VISIBLE_TAGS) - 1}<span>,</span>{/if}
+												{#each row.tags.slice(0, maxVisibleTags) as tag, i}
+													<a href="/app/tags/{tag}" class="hover:underline">#{tag}</a>{#if i < Math.min(row.tags.length, maxVisibleTags) - 1}<span>,</span>{/if}
 												{/each}
-												{#if row.tags.length > MAX_VISIBLE_TAGS}
-													<span class="opacity-40">+{row.tags.length - MAX_VISIBLE_TAGS}</span>
+												{#if row.tags.length > maxVisibleTags}
+													<span class="opacity-40">+{row.tags.length - maxVisibleTags}</span>
 												{/if}
 											{/if}
 										</div>
 									</div>
 								</div>
 							</td>
-							<td class="tabular-nums">{formatCompactNumber(row.totalRequests)}</td>
-							<td class="tabular-nums">{formatBytes(row.totalBandwidth)}</td>
-							<td>
-								{#if row.requestsByDay.length > 0}
-									<div class="w-20">
-										<SparkBar data={row.requestsByDay} height="20px" />
-									</div>
-								{:else}
-									<span class="text-xs text-base-content/40">-</span>
-								{/if}
-							</td>
-							<td>
-								{#if Object.keys(row.variantBreakdown).length > 0}
-									<MiniDonutChart
-										data={row.variantBreakdown}
-										total={row.totalRequests}
-									/>
-								{:else}
-									<span class="text-xs text-base-content/40">N/A</span>
-								{/if}
-							</td>
-							<td>
-								{#if Object.keys(row.countryBreakdown).length > 0}
-									{@const validCountries = getTopCountries(row.countryBreakdown, TOP_COUNTRIES_DESKTOP)}
-									{#if validCountries.length > 0}
-										<div class="flex gap-1">
-											{#each validCountries as [code, count]}
-												<div class="tooltip" data-tip={`${getCountryName(code)}: ${formatCompactNumber(count)}`}>
-													<img
-														src="https://flagcdn.com/w40/{code.toLowerCase()}.png"
-														alt={getCountryName(code)}
-														class="inline outline-none border-none h-3 w-5 rounded-xs object-cover"
-													/>
-												</div>
-											{/each}
+							{#if row.statsLoading}
+								<td><div class="skeleton h-4 w-16"></div></td>
+								<td><div class="skeleton h-4 w-16"></div></td>
+								<td><div class="skeleton h-5 w-20"></div></td>
+								<td><div class="skeleton h-12 w-12 rounded-full"></div></td>
+								<td><div class="skeleton h-4 w-24"></div></td>
+							{:else}
+								<td class="tabular-nums">{formatCompactNumber(row.totalRequests)}</td>
+								<td class="tabular-nums">{formatBytes(row.totalBandwidth)}</td>
+								<td>
+									{#if row.requestsByDay.length > 0}
+										<div class="w-20">
+											<SparkBar data={row.requestsByDay} height="20px" />
 										</div>
 									{:else}
 										<span class="text-xs text-base-content/40">-</span>
 									{/if}
-								{:else}
-									<span class="text-xs text-base-content/40">-</span>
-								{/if}
-							</td>
+								</td>
+								<td>
+									{#if Object.keys(row.variantBreakdown).length > 0}
+										<MiniDonutChart
+											data={row.variantBreakdown}
+											total={row.totalRequests}
+										/>
+									{:else}
+										<span class="text-xs text-base-content/40">N/A</span>
+									{/if}
+								</td>
+								<td>
+									{#if Object.keys(row.countryBreakdown).length > 0}
+										{@const validCountries = getTopCountries(row.countryBreakdown, topCountriesDesktop)}
+										{#if validCountries.length > 0}
+											<div class="flex gap-1">
+												{#each validCountries as [code, count]}
+													<div class="tooltip" data-tip={`${getCountryName(code)}: ${formatCompactNumber(count)}`}>
+														<img
+															src="https://flagcdn.com/w40/{code.toLowerCase()}.png"
+															alt={getCountryName(code)}
+															class="inline outline-none border-none h-3 w-5 rounded-xs object-cover"
+														/>
+													</div>
+												{/each}
+											</div>
+										{:else}
+											<span class="text-xs text-base-content/40">-</span>
+										{/if}
+									{:else}
+										<span class="text-xs text-base-content/40">-</span>
+									{/if}
+								</td>
+							{/if}
 						</tr>
 					{/each}
 				</tbody>
@@ -541,7 +549,7 @@
 		{#if totalPages > 1}
 			<div class="flex items-center justify-between mt-6 gap-4">
 				<div class="text-sm text-base-content/60">
-					Showing {(currentPage - 1) * PAGE_SIZE + 1}-{Math.min(currentPage * PAGE_SIZE, sortedData.length)} of {sortedData.length}
+					Showing {(currentPage - 1) * pageSize + 1}-{Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length}
 				</div>
 				<div class="join">
 					<button

@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
+  import { EllipsisVertical, Pencil, Trash2, Upload, LayoutGrid, Table } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
   import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
@@ -25,8 +26,26 @@
   let editingAlbum = $state({ title: '', description: '' });
   let updating = $state(false);
   let deleting = $state(false);
+  let viewMode = $state<'grid' | 'table'>('grid');
+  let cdnHost = $state<string>(import.meta.env.VITE_CDN_PUBLIC_HOST);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
+
+  // Convert images to ImageRow format for TopImagesTable
+  const imageRows = $derived(
+    images.map(img => ({
+      imageId: img.id,
+      owner: img.owner,
+      album: img.album,
+      filename: img.filename,
+      tags: img.tags,
+      totalRequests: 0,
+      totalBandwidth: 0,
+      requestsByDay: [],
+      variantBreakdown: {},
+      countryBreakdown: {},
+    }))
+  );
 
   // Create a performant tags map for O(1) color lookups
   const tagsMap = $derived.by(() => {
@@ -205,24 +224,49 @@
     </div>
   </div>
 
-  <!-- Images Grid -->
-  <ImageGrid
-    {images}
-    {tagsMap}
-    emptyTitle="No images in this album"
-    emptyDescription="Upload your first image to this album"
-    emptyActionText="Upload Image"
-    emptyActionHref="/app/upload?album={album.album}"
-    onDataChange={handleDataChange}
-  />
+  <!-- View Switcher -->
+  {#if images.length > 0}
+    <div class="flex justify-end">
+      <div class="join">
+        <button
+          class="btn btn-sm join-item {viewMode === 'grid' ? 'btn-active' : ''}"
+          onclick={() => (viewMode = 'grid')}
+        >
+          <LayoutGrid class="w-4 h-4" />
+        </button>
+        <button
+          class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
+          onclick={() => (viewMode = 'table')}
+        >
+          <Table class="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  {/if}
 
-  <!-- Pagination -->
-  <Pagination
-    hasMore={!!nextCursor}
-    loading={loadingMore}
-    onLoadMore={handleLoadMore}
-    totalShown={images.length}
-  />
+  {#if viewMode === 'grid'}
+    <!-- Images Grid -->
+    <ImageGrid
+      {images}
+      {tagsMap}
+      emptyTitle="No images in this album"
+      emptyDescription="Upload your first image to this album"
+      emptyActionText="Upload Image"
+      emptyActionHref="/app/upload?album={album.album}"
+      onDataChange={handleDataChange}
+    />
+
+    <!-- Pagination -->
+    <Pagination
+      hasMore={!!nextCursor}
+      loading={loadingMore}
+      onLoadMore={handleLoadMore}
+      totalShown={images.length}
+    />
+  {:else}
+    <!-- Images Table -->
+    <TopImagesTable data={imageRows} {cdnHost} albumMode={true} albumSlug={album.album} showHeader={true} />
+  {/if}
 </div>
 
 <!-- Edit Modal -->

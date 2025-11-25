@@ -13,19 +13,29 @@
   const { value, label, copied = false, onCopy }: Props = $props();
 
   let localCopied = $state(false);
+  let copying = $state(false);
 
   async function handleCopy() {
-    const success = await copyToClipboard(value);
-    if (success) {
-      localCopied = true;
-      // Only show toast if no onCopy callback is provided (to avoid duplication)
-      if (!onCopy) {
-        toast.success('Copied to clipboard');
+    // Guard: prevent multiple simultaneous calls
+    if (copying) return;
+
+    copying = true;
+    try {
+      const success = await copyToClipboard(value);
+      if (success) {
+        localCopied = true;
+        // Only show toast if no onCopy callback is provided (to avoid duplication)
+        if (!onCopy) {
+          toast.success('Copied to clipboard');
+        }
+        setTimeout(() => (localCopied = false), 1000);
+        onCopy?.();
+      } else {
+        toast.error('Failed to copy to clipboard');
       }
-      setTimeout(() => (localCopied = false), 1000);
-      onCopy?.();
-    } else {
-      toast.error('Failed to copy to clipboard');
+    } finally {
+      // Reset copying flag after a small delay
+      setTimeout(() => (copying = false), 100);
     }
   }
 
@@ -62,12 +72,13 @@
       class:hover:btn-primary={!isCopied}
       onclick={handleCopy}
       aria-label={label ? `Copy ${label}` : 'Copy'}
+      disabled={copying}
     >
-      <label class="swap swap-rotate">
-        <input type="checkbox" checked={isCopied} class="hidden" />
-        <Check class="swap-on w-3.5 h-3.5 transition-transform duration-200" />
-        <Copy class="swap-off w-3.5 h-3.5 transition-transform duration-200" />
-      </label>
+      {#if isCopied}
+        <Check class="w-3.5 h-3.5 transition-transform duration-200" />
+      {:else}
+        <Copy class="w-3.5 h-3.5 transition-transform duration-200" />
+      {/if}
     </button>
   </div>
 </div>
