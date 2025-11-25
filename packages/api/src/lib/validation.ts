@@ -9,12 +9,15 @@ import { z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import {
   MAX_FILE_SIZE,
-  MAX_IMAGE_DESCRIPTION_LENGTH,
+  MAX_ALT_TEXT_LENGTH,
   MAX_ALBUM_SLUG_LENGTH,
   MAX_ALBUM_TITLE_LENGTH,
   MAX_ALBUM_DESCRIPTION_LENGTH,
   MAX_TAG_DESCRIPTION_LENGTH,
   MAX_API_KEY_EXPIRATION_DAYS,
+  MAX_API_KEY_NAME_LENGTH,
+  MAX_FILENAME_LEN,
+  PAGINATION,
   type LicenseKey,
 } from '@pixflare/config';
 import { ValidationError } from './errors';
@@ -107,7 +110,7 @@ export function validateQuery<T extends z.ZodTypeAny>(c: Context, schema: T): z.
 export const schemas = {
   // Pagination
   pagination: z.object({
-    limit: z.coerce.number().int().min(1).max(200).optional().default(50),
+    limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT),
     cursor: z.string().optional(),
   }),
 
@@ -130,7 +133,7 @@ export const schemas = {
       filename: z
         .string()
         .min(1)
-        .max(255)
+        .max(MAX_FILENAME_LEN)
         .transform((val) => validateFilename(val))
         .openapi({
           example: 'sunset.jpg',
@@ -187,9 +190,9 @@ export const schemas = {
       }),
       alt: z
         .string()
-        .max(MAX_IMAGE_DESCRIPTION_LENGTH)
+        .max(MAX_ALT_TEXT_LENGTH)
         .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
+        .transform((val) => (val ? sanitizeText(val, MAX_ALT_TEXT_LENGTH) : undefined))
         .openapi({
           example: 'A stunning sunset over the Pacific Ocean',
           description: 'Alt text for accessibility (optional)',
@@ -228,7 +231,7 @@ export const schemas = {
       filename: z
         .string()
         .min(1)
-        .max(255)
+        .max(MAX_FILENAME_LEN)
         .optional()
         .transform((val) => (val ? validateFilename(val) : undefined))
         .openapi({
@@ -253,9 +256,9 @@ export const schemas = {
         }),
       alt: z
         .string()
-        .max(MAX_IMAGE_DESCRIPTION_LENGTH)
+        .max(MAX_ALT_TEXT_LENGTH)
         .optional()
-        .transform((val) => (val ? sanitizeText(val, MAX_IMAGE_DESCRIPTION_LENGTH) : undefined))
+        .transform((val) => (val ? sanitizeText(val, MAX_ALT_TEXT_LENGTH) : undefined))
         .openapi({
           example: 'An even more stunning sunset over the Pacific',
           description: 'Updated alt text for accessibility',
@@ -406,7 +409,7 @@ export const schemas = {
   // API key creation
   createApiKey: z
     .object({
-      name: z.string().min(1).max(100).optional().openapi({
+      name: z.string().min(1).max(MAX_API_KEY_NAME_LENGTH).optional().openapi({
         example: 'CI/CD Pipeline Key',
         description: 'Human-readable key name (optional)',
       }),

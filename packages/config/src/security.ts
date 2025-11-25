@@ -13,40 +13,8 @@ export { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from './headers.js';
 /** Rate limit window in milliseconds (1 minute) */
 export const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
-/** Maximum requests per window for uploads */
-export const RATE_LIMIT_UPLOAD_MAX = 10;
-
-/** Maximum requests per window for API endpoints */
-export const RATE_LIMIT_API_MAX = 100;
-
 /** Maximum requests per window for CDN delivery */
 export const RATE_LIMIT_CDN_MAX = 1000;
-
-/**
- * Token bucket rate limiting for uploads
- */
-export const UPLOAD_RATE_LIMIT = {
-  /** Tokens added per second */
-  tokensPerSecond: 1,
-  /** Maximum token capacity */
-  capacity: 10,
-  /** Cost per upload operation */
-  costPerUpload: 1,
-} as const;
-
-/**
- * Authentication configuration
- */
-
-/** JWT token expiration time in seconds (30 days) */
-export const JWT_EXPIRATION_SECONDS = 30 * 24 * 60 * 60;
-
-/**
- * Cleanup and maintenance
- */
-
-/** Maximum age for temporary upload URLs (1 hour) */
-export const UPLOAD_URL_EXPIRATION_MS = 60 * 60 * 1000;
 
 /**
  * Input validation patterns for security
@@ -70,6 +38,9 @@ export const BLOCKED_FILENAME_PATTERNS = [
  * Content validation
  */
 
+/** Number of bytes to read for content type detection */
+export const CONTENT_TYPE_DETECTION_SAMPLE_SIZE = 100;
+
 /** Maximum allowed dimensions for image uploads (width or height in pixels) */
 export const MAX_IMAGE_DIMENSION = 50000;
 
@@ -84,13 +55,3 @@ export const IMAGE_MAGIC_BYTES = {
   'image/webp': [0x52, 0x49, 0x46, 0x46], // RIFF
   'image/avif': [0x00, 0x00, 0x00], // ftyp
 } as const;
-
-/**
- * CORS configuration
- */
-
-/** Allowed origins pattern for API CORS */
-export const CORS_ALLOWED_ORIGINS = /^https?:\/\/(localhost|[\w-]+\.[\w-]+\.[\w-]+)$/;
-
-/** Maximum age for CORS preflight cache (24 hours) */
-export const CORS_MAX_AGE_SECONDS = 24 * 60 * 60;

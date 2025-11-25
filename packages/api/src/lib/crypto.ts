@@ -4,7 +4,7 @@
  * Secure hashing and key generation functions.
  */
 
-import { API_KEY_PREFIX, API_KEY_LENGTH } from '@pixflare/config';
+import { API_KEY_PREFIX, API_KEY_LENGTH, DEFAULT_RANDOM_ID_LENGTH } from '@pixflare/config';
 
 /**
  * Hash an API key with HMAC-SHA256
@@ -49,7 +49,7 @@ export function generateApiKey(): string {
 /**
  * Generate a random ID
  */
-export function generateRandomId(length: number = 16): string {
+export function generateRandomId(length: number = DEFAULT_RANDOM_ID_LENGTH): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const randomBytes = crypto.getRandomValues(new Uint8Array(length));
 

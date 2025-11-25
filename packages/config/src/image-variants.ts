@@ -156,26 +156,6 @@ export function getVariantLabel(variant: VariantPreset): string {
 }
 
 /**
- * Size option type for UI dropdowns/selects
- */
-export interface VariantSizeOption {
-  value: string | null;
-  label: string;
-}
-
-/**
- * Size options for UI dropdowns/selects
- * Includes "Original" option with null value, plus all variant presets
- */
-export const VARIANT_SIZE_OPTIONS: VariantSizeOption[] = [
-  { value: null, label: 'Original — Full resolution' },
-  ...VARIANT_PRESETS.map((preset) => ({
-    value: preset,
-    label: VARIANT_CONFIG[preset].label,
-  })),
-];
-
-/**
  * Check if a string is a valid variant preset
  */
 export function isValidVariantPreset(value: string): value is VariantPreset {

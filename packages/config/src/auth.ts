@@ -9,26 +9,9 @@
 export const DEFAULT_NO_AUTH_OWNER = 'admin';
 
 /**
- * Supported authentication providers
- * These are the OAuth/SAML providers available through Cloudflare Access
+ * Owner username constraints
+ * Used when normalizing usernames from authentication providers
  */
-export const AUTH_PROVIDERS = {
-  GITHUB: 'GitHub',
-  GOOGLE: 'Google',
-  MICROSOFT: 'Microsoft',
-  OKTA: 'Okta',
-  EMAIL_OTP: 'Email (One-Time PIN)',
-} as const;
-
-export type AuthProvider = keyof typeof AUTH_PROVIDERS;
-
-/**
- * Authentication mode detection
- */
-export const AUTH_MODES = {
-  NO_AUTH: 'no-auth',
-  MOCK: 'mock',
-  CLOUDFLARE_ACCESS: 'cloudflare-access',
-} as const;
-
-export type AuthMode = (typeof AUTH_MODES)[keyof typeof AUTH_MODES];
+export const MAX_OWNER_USERNAME_LENGTH = 24; // Maximum length for owner username
+export const OWNER_USERNAME_HASH_LENGTH = 8; // Length of hash suffix when deduplicating usernames
+export const OWNER_USERNAME_PREFIX_LENGTH = 16; // Length of username prefix before adding hash

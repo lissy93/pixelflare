@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
   import { invalidate } from '$app/navigation';
+  import { PAGINATION } from '@pixflare/config';
   import type { UsageStatsResource, AlbumResource } from '$shared/types';
   import type { ImageFlowData } from '$lib/api/client';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -90,7 +91,7 @@
       // Load stats and flows in parallel
       const [stats, flows] = await Promise.all([
         getUserUsageStats(period, 0),
-        getImageFlows(period, 0, 1000).catch(err => {
+        getImageFlows(period, 0, PAGINATION.MAX_LIMIT).catch(err => {
           handleError(err, { operation: 'Load image flows', component: 'AlbumsPage' });
           return null;
         })

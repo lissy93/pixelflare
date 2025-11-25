@@ -3,9 +3,10 @@
  *
  * GET /v1/analytics/usage?days=30&offset=0 - Get user's overall usage stats
  * GET /v1/analytics/images/:id?days=30&offset=0 - Get per-image consumption stats
- * GET /v1/analytics/flows?days=30&offset=0&limit=100 - Get image request flows
+ * GET /v1/analytics/flows?days=30&offset=0&limit=10 - Get image request flows
  */
 
+import { PAGINATION } from '@pixflare/config';
 import type { UsageStatsResource, ImageStatsResource } from '@pixflare/shared/types';
 import { apiRequest } from '../request';
 
@@ -53,7 +54,7 @@ export async function getImageStatsBatch(imageIds: string[], days: number = 30, 
 /**
  * Get image request flows for Sankey diagram
  */
-export async function getImageFlows(days: number = 30, offset: number = 0, limit: number = 100): Promise<ImageFlowData[]> {
+export async function getImageFlows(days: number = 30, offset: number = 0, limit: number = PAGINATION.DEFAULT_LIMIT): Promise<ImageFlowData[]> {
   return apiRequest<ImageFlowData[]>(`/v1/analytics/flows?days=${days}&offset=${offset}&limit=${limit}`, {
     method: 'GET',
   });

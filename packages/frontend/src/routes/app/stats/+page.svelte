@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { BarChart3, ChevronDown } from 'lucide-svelte';
+	import { PAGINATION } from '@pixflare/config';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats, getImage, getImageFlows, type ImageFlowData } from '$lib/api/client';
 	import { requestManager } from '$lib/utils/request-utils';
@@ -120,8 +121,8 @@
 		flowsLoading = true;
 		try {
 			const flows = await requestManager.request(
-				`image-flows-${selectedPeriod}-0-1000`,
-				(signal) => getImageFlows(selectedPeriod, 0, 1000)
+				`image-flows-${selectedPeriod}-0-${PAGINATION.MAX_LIMIT}`,
+				(signal) => getImageFlows(selectedPeriod, 0, PAGINATION.MAX_LIMIT)
 			);
 			flowsData = flows;
 

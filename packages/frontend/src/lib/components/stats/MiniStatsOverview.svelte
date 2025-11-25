@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Activity, HardDrive, Image, Database, TrendingUp } from 'lucide-svelte';
+	import { ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats } from '$lib/api/client';
 	import { formatBytes } from '$lib/utils/format';
@@ -17,7 +18,7 @@
 		// Delay loading to not impact initial page load
 		const timer = setTimeout(async () => {
 			try {
-				stats = await getUserUsageStats(30, 0); // Last 30 days
+				stats = await getUserUsageStats(ANALYTICS_DEFAULT_DAYS, 0);
 			} catch (err) {
 				console.error('Failed to load mini stats:', err);
 				stats = null;

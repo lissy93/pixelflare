@@ -3,9 +3,8 @@
  * Handles localStorage with safe fallbacks for SSR and errors
  */
 
-import type { LicenseKey } from '@pixflare/config';
+import type { LicenseKey, ExpirationKey } from '@pixflare/config';
 import type { VisibilityKey } from '$lib/constants/visibility';
-import type { ExpirationKey } from '$lib/constants/expiration';
 
 const STORAGE_PREFIX = 'pixflare:';
 

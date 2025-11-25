@@ -15,6 +15,8 @@ import {
   MAX_PATH_DEPTH,
   MAX_IMAGE_DIMENSION,
   MIN_IMAGE_DIMENSION,
+  CONTENT_TYPE_DETECTION_SAMPLE_SIZE,
+  IMAGE_MAGIC_BYTES,
 } from '@pixflare/config';
 import { ValidationError } from '@/lib/errors';
 
@@ -161,22 +163,29 @@ export function verifyImageMagicBytes(buffer: ArrayBuffer, declaredType: string)
 
   // Check magic bytes based on content type
   switch (declaredType) {
-    case 'image/jpeg':
-      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case 'image/jpeg': {
+      const expected = IMAGE_MAGIC_BYTES['image/jpeg'];
+      return expected.every((byte, i) => bytes[i] === byte);
+    }
 
-    case 'image/png':
-      return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    case 'image/png': {
+      const expected = IMAGE_MAGIC_BYTES['image/png'];
+      return expected.every((byte, i) => bytes[i] === byte);
+    }
 
-    case 'image/gif':
-      return bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46;
+    case 'image/gif': {
+      const expected = IMAGE_MAGIC_BYTES['image/gif'];
+      return expected.every((byte, i) => bytes[i] === byte);
+    }
 
-    case 'image/webp':
-      // WebP starts with RIFF
-      return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+    case 'image/webp': {
+      const expected = IMAGE_MAGIC_BYTES['image/webp'];
+      return expected.every((byte, i) => bytes[i] === byte);
+    }
 
     case 'image/svg+xml': {
       // SVG is XML, check for < character
-      const text = new TextDecoder().decode(bytes.slice(0, 100));
+      const text = new TextDecoder().decode(bytes.slice(0, CONTENT_TYPE_DETECTION_SAMPLE_SIZE));
       return text.trim().startsWith('<') && text.toLowerCase().includes('svg');
     }
 

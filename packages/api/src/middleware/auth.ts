@@ -7,7 +7,12 @@
 import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { DEFAULT_NO_AUTH_OWNER } from '@pixflare/config';
+import {
+  DEFAULT_NO_AUTH_OWNER,
+  MAX_OWNER_USERNAME_LENGTH,
+  OWNER_USERNAME_HASH_LENGTH,
+  OWNER_USERNAME_PREFIX_LENGTH,
+} from '@pixflare/config';
 import { apiKeys, users } from '@database';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb, type Database } from '@/lib/db';
@@ -283,7 +288,7 @@ export async function extractOwnerFromClaims(
     .replace(/[^a-z0-9-_]/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 24); // Max 24 chars for clean username
+    .slice(0, MAX_OWNER_USERNAME_LENGTH);
 
   if (!usernameSlug) {
     // Fallback to hash if username is invalid
@@ -291,7 +296,7 @@ export async function extractOwnerFromClaims(
     const data = encoder.encode(claims.sub);
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, OWNER_USERNAME_HASH_LENGTH);
   }
 
   try {
@@ -316,10 +321,10 @@ export async function extractOwnerFromClaims(
   const data = encoder.encode(claims.sub);
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const shortHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
+  const shortHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, OWNER_USERNAME_HASH_LENGTH);
 
   // Return username-hash format (e.g., "alice-a3f2c1d4")
-  return `${usernameSlug.slice(0, 16)}-${shortHash}`;
+  return `${usernameSlug.slice(0, OWNER_USERNAME_PREFIX_LENGTH)}-${shortHash}`;
 }
 
 /**

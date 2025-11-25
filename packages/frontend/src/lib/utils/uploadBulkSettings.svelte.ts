@@ -5,10 +5,9 @@
 
 import { untrack } from 'svelte';
 import type { UploadStore } from '$lib/stores/upload.svelte';
-import { type LicenseKey } from '@pixflare/config';
-import { type VisibilityKey } from '$lib/constants/visibility';
-import { type ExpirationKey } from '$lib/constants/expiration';
 import {
+  type LicenseKey,
+  type ExpirationKey,
   DEFAULT_NSFW,
   DEFAULT_LICENSE,
   DEFAULT_VISIBILITY,
@@ -16,6 +15,7 @@ import {
   DEFAULT_STRIP_METADATA,
   DEFAULT_PRESERVE_EXTENSION,
 } from '@pixflare/config';
+import { type VisibilityKey } from '$lib/constants/visibility';
 
 export function useUploadBulkSettings(uploadStore: UploadStore) {
   // Bulk settings state - using object to preserve reactivity

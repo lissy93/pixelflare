@@ -6,6 +6,7 @@
  */
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
@@ -34,8 +35,8 @@ const getUserUsageRoute = createRoute({
         .string()
         .optional()
         .openapi({
-          example: '30',
-          description: 'Number of days to include in statistics (default: 30, max: 90)',
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
       offset: z
         .string()
@@ -70,7 +71,7 @@ analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const auth = c.get('auth');
   const daysParam = c.req.query('days');
   const offsetParam = c.req.query('offset');
-  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
 
   const drizzleDb = getDb(c.env.DB);
@@ -102,8 +103,8 @@ const getImageStatsRoute = createRoute({
         .string()
         .optional()
         .openapi({
-          example: '30',
-          description: 'Number of days to include in statistics (default: 30, max: 90)',
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
       offset: z
         .string()
@@ -155,7 +156,7 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const imageIds = c.req.param('id');
   const daysParam = c.req.query('days');
   const offsetParam = c.req.query('offset');
-  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
 
   const drizzleDb = getDb(c.env.DB);
@@ -217,8 +218,8 @@ const getImageFlowsRoute = createRoute({
         .string()
         .optional()
         .openapi({
-          example: '30',
-          description: 'Number of days to include in statistics (default: 30, max: 90)',
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
       offset: z
         .string()
@@ -231,8 +232,8 @@ const getImageFlowsRoute = createRoute({
         .string()
         .optional()
         .openapi({
-          example: '100',
-          description: 'Maximum number of flow records to return (default: 100, max: 1000)',
+          example: String(PAGINATION.DEFAULT_LIMIT),
+          description: `Maximum number of flow records to return (default: ${PAGINATION.DEFAULT_LIMIT}, max: ${PAGINATION.MAX_LIMIT})`,
         }),
     }),
   },
@@ -270,9 +271,9 @@ analyticsRouter.openapi(getImageFlowsRoute, async (c) => {
   const daysParam = c.req.query('days');
   const offsetParam = c.req.query('offset');
   const limitParam = c.req.query('limit');
-  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), 90) : 30;
+  const days = daysParam ? Math.min(Math.max(parseInt(daysParam, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetParam ? Math.max(parseInt(offsetParam, 10), 0) : 0;
-  const limit = limitParam ? Math.min(Math.max(parseInt(limitParam, 10), 1), 1000) : 100;
+  const limit = limitParam ? Math.min(Math.max(parseInt(limitParam, 10), 1), PAGINATION.MAX_LIMIT) : PAGINATION.DEFAULT_LIMIT;
 
   const flows = await getImageFlows(c.env, c.env.DB, auth.owner, days, offset, limit);
 

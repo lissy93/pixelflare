@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  import { UI_NAVIGATION_DELAY_MS } from '@pixflare/config';
   import CustomDropzone from '$lib/components/upload/CustomDropzone.svelte';
   import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
   import {
@@ -49,7 +50,7 @@
       newUppy.on('files-added', () => {
         if (uploadStore.files.length > 0) {
           // Small delay to ensure files are synced to store before navigation
-          setTimeout(() => goto('/app/upload'), 50);
+          setTimeout(() => goto('/app/upload'), UI_NAVIGATION_DELAY_MS);
         }
       });
 

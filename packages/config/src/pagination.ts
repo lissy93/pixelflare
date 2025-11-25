@@ -12,6 +12,6 @@ export type PaginationOption = (typeof PAGINATION_OPTIONS)[number];
 export const PAGINATION = {
   DEFAULT_LIMIT: 10, // Default page size
   MAX_LIMIT: 200, // Maximum page size allowed
-  MIN_LIMIT: 5, // Minimum page size
-  OPTIONS: PAGINATION_OPTIONS, // Available pagination options for UI
+  MIN_LIMIT: 5, // Minimum page size (UI)
+  OPTIONS: PAGINATION_OPTIONS, // Available options (just for UI)
 } as const;

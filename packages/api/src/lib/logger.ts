@@ -5,7 +5,7 @@
  * Outputs JSON logs that can be parsed by log aggregators
  */
 
-import { SLOW_REQUEST_THRESHOLD_MS } from '@pixflare/config';
+import { SLOW_REQUEST_THRESHOLD_MS, LOG_REQUEST_ID_LENGTH } from '@pixflare/config';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -142,7 +142,7 @@ export class Logger {
     const contextParts: string[] = [];
     if (entry.context) {
       const ctx = entry.context;
-      if (ctx.requestId) contextParts.push(`req=${ctx.requestId.slice(0, 8)}`);
+      if (ctx.requestId) contextParts.push(`req=${ctx.requestId.slice(0, LOG_REQUEST_ID_LENGTH)}`);
       if (ctx.method) contextParts.push(`${ctx.method}`);
       if (ctx.path) contextParts.push(`${ctx.path}`);
       if (ctx.operation) contextParts.push(`op=${ctx.operation}`);

@@ -10,6 +10,7 @@ import {
   RATE_LIMIT_UPLOAD_BURST,
   RATE_LIMIT_UPLOAD_WINDOW_MS,
   VARIANT_PRESETS,
+  PAGINATION,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { images } from '@database';
@@ -83,9 +84,9 @@ const listImagesRoute = createRoute({
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
-      limit: z.coerce.number().int().min(1).max(200).optional().default(50).openapi({
-        example: 50,
-        description: 'Number of images to return (max 200)',
+      limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT).openapi({
+        example: PAGINATION.DEFAULT_LIMIT,
+        description: `Number of images to return (max ${PAGINATION.MAX_LIMIT})`,
       }),
       cursor: z.string().optional().openapi({
         example: 'img_xyz789',
