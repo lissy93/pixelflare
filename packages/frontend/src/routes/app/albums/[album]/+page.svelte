@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { EllipsisVertical, Pencil, Trash2, Upload, LayoutGrid, Table } from 'lucide-svelte';
+  import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
   import { onMount, untrack } from 'svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import ImageSearchSortHead from '$lib/components/images/ImageSearchSortHead.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
@@ -28,14 +29,49 @@
   let updating = $state(false);
   let deleting = $state(false);
   let viewMode = $state<'grid' | 'table'>('grid');
+  let sortMode = $state<'recent' | 'top'>('recent');
   let imageStats = $state<Map<string, ImageStatsResource>>(new Map());
   let loadingStats = $state(false);
+  let searchQuery = $state('');
+  let searchMode = $state(false);
+  let searchResults = $state<typeof images>([]);
+  let searching = $state(false);
+  let selectedTags = $state<string[]>([]);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
+  // Current data source: search results or regular images
+  const currentImages = $derived(searchMode ? searchResults : images);
+
+  // Filter by selected tags (AND logic - must have ALL selected tags)
+  const tagFilteredImages = $derived.by(() => {
+    if (selectedTags.length === 0) {
+      return currentImages;
+    }
+    return currentImages.filter(img =>
+      selectedTags.every(tag => img.tags.includes(tag))
+    );
+  });
+
+  // Sorted images based on sort mode
+  const sortedImages = $derived.by(() => {
+    if (sortMode === 'recent') {
+      return tagFilteredImages;
+    }
+
+    // Sort by top (most hits)
+    return [...tagFilteredImages].sort((a, b) => {
+      const aStats = imageStats.get(a.id);
+      const bStats = imageStats.get(b.id);
+      const aRequests = aStats?.requests.total_count || 0;
+      const bRequests = bStats?.requests.total_count || 0;
+      return bRequests - aRequests; // Descending order
+    });
+  });
+
   // Convert images to ImageRow format for TopImagesTable
   const imageRows = $derived.by(() => {
-    const rows = images.map(img => {
+    const rows = sortedImages.map(img => {
       const stats = imageStats.get(img.id);
       const hasStats = !!stats;
       // In table mode, mark as loading if stats aren't loaded yet to prevent duplicate fetches
@@ -87,14 +123,50 @@
     }
   });
 
+  async function handleSearch() {
+    const query = searchQuery.trim();
+    if (!query) {
+      clearSearch();
+      return;
+    }
+
+    searching = true;
+    searchMode = true;
+
+    try {
+      const response = await listImages({
+        search: query,
+        album: album.album,
+        limit: 50, // Reasonable limit for search results
+      });
+
+      searchResults = response.data;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Search images',
+        component: 'AlbumPage',
+      });
+      toast.fromError(err);
+      searchResults = [];
+    } finally {
+      searching = false;
+    }
+  }
+
+  function clearSearch() {
+    searchMode = false;
+    searchQuery = '';
+    searchResults = [];
+  }
+
   async function loadImageStats() {
-    if (loadingStats || images.length === 0) {
+    if (loadingStats || currentImages.length === 0) {
       return;
     }
 
     loadingStats = true;
     try {
-      const imageIds = images.map(img => img.id);
+      const imageIds = currentImages.map(img => img.id);
       const stats = await getImageStatsBatch(imageIds, 30, 0);
 
       // Convert array to Map for O(1) lookups
@@ -114,9 +186,9 @@
     }
   }
 
-  // Load stats when switching to table view
+  // Load stats when switching to table view or top sort mode
   $effect(() => {
-    if (viewMode === 'table' && imageStats.size === 0) {
+    if ((viewMode === 'table' || sortMode === 'top') && imageStats.size === 0 && images.length > 0) {
       untrack(() => {
         loadImageStats();
       });
@@ -290,30 +362,25 @@
     </div>
   </div>
 
-  <!-- View Switcher -->
+  <!-- Search and View Controls -->
   {#if images.length > 0}
-    <div class="flex justify-end">
-      <div class="join">
-        <button
-          class="btn btn-sm join-item {viewMode === 'grid' ? 'btn-active' : ''}"
-          onclick={() => (viewMode = 'grid')}
-        >
-          <LayoutGrid class="w-4 h-4" />
-        </button>
-        <button
-          class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
-          onclick={() => (viewMode = 'table')}
-        >
-          <Table class="w-4 h-4" />
-        </button>
-      </div>
-    </div>
+    <ImageSearchSortHead
+      bind:searchQuery
+      bind:searchMode
+      bind:sortMode
+      bind:viewMode
+      bind:selectedTags
+      availableTags={tags}
+      {searching}
+      onSearch={handleSearch}
+      onClearSearch={clearSearch}
+    />
   {/if}
 
   {#if viewMode === 'grid'}
     <!-- Images Grid -->
     <ImageGrid
-      {images}
+      images={sortedImages}
       {tagsMap}
       emptyTitle="No images in this album"
       emptyDescription="Upload your first image to this album"
@@ -329,6 +396,8 @@
       albumSlug={album.album}
       showHeader={true}
       disableInternalPagination={true}
+      disableInternalSorting={true}
+      hideSearch={true}
     />
   {/if}
 

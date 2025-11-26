@@ -311,7 +311,7 @@
 <div
   role="button"
   tabindex="0"
-  class="card bg-base-200 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
+  class="image-card card bg-base-200 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer
          focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100
          {isSelected
     ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100'
@@ -330,9 +330,9 @@
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
       <img
-        src={getImageUrl(image, 'w512')}
+        src={getImageUrl(image, 'w256')}
         alt={image.alt || image.filename}
-        class="w-full h-full object-cover"
+        class="actual-image w-full h-full object-cover"
         loading="lazy"
         onerror={() => (imageLoadError = true)}
       />
@@ -497,3 +497,13 @@
   onConfirm={confirmDelete}
   onCancel={cancelDelete}
 />
+
+
+<style>
+.image-card:hover .actual-image {
+  transform: scale(1.02);
+}
+.image-card .actual-image {
+  transition: transform 0.35s ease-in-out;
+}
+</style>

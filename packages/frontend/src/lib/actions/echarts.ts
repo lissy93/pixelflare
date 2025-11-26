@@ -30,6 +30,14 @@ export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
 			chart.dispose();
 		}
 
+		// Check if element is visible before initializing
+		// Skip initialization if element has no dimensions (hidden)
+		const rect = node.getBoundingClientRect();
+		if (rect.width === 0 || rect.height === 0) {
+			// Schedule retry for when element becomes visible
+			return;
+		}
+
 		// Initialize chart
 		chart = echarts.init(node, params.theme, {
 			renderer: 'canvas',
@@ -57,7 +65,15 @@ export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
 		// Setup resize observer for responsive charts
 		if (typeof ResizeObserver !== 'undefined') {
 			resizeObserver = new ResizeObserver(() => {
-				chart?.resize();
+				// If chart wasn't initialized (was hidden), try to initialize now
+				if (!chart) {
+					const rect = node.getBoundingClientRect();
+					if (rect.width > 0 && rect.height > 0) {
+						init();
+					}
+				} else {
+					chart.resize();
+				}
 			});
 			resizeObserver.observe(node);
 		}
@@ -67,7 +83,15 @@ export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
 	}
 
 	function handleResize() {
-		chart?.resize();
+		// If chart wasn't initialized (was hidden), try to initialize now
+		if (!chart) {
+			const rect = node.getBoundingClientRect();
+			if (rect.width > 0 && rect.height > 0) {
+				init();
+			}
+		} else {
+			chart.resize();
+		}
 	}
 
 	function cleanup() {
