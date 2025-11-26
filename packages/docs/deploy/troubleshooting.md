@@ -47,6 +47,18 @@ Just make the script executable with `chmod +x ./scripts/xxx.sh`
 If requesting `/owner/album/image.jpg/w128` returns the full-size image instead of a 128px variant, the R2 custom domain is not configured correctly. Check the response header `X-Variant-Status`:
 - `original` or `generating` = R2 custom domain not set up or misconfigured
 
+### Typechecking fails with 
+
+└─ Failed in 985ms at /home/alicia/Documents/code/cdn/packages/api
+/home/alicia/Documents/code/cdn/packages/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @pixflare/api@0.1.0 type-check: `tsc --noEmit`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+
+✗ FAILED  Type checking
+
+
+
 **Fix:**
 1. Configure R2 custom domain in Cloudflare Dashboard:
    - Go to **R2** → **your-bucket** → **Settings** → **Custom Domains**

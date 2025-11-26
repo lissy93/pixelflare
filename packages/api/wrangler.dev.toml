@@ -53,6 +53,7 @@ crons = ["0 1 * * *", "0 2 * * *"]
 # ============================================================================
 
 [vars]
+VERSION = "0.1.0"
 ENVIRONMENT = "development"
 CDN_PUBLIC_HOST = "localhost:8787"
 API_HOST = "localhost:8787"

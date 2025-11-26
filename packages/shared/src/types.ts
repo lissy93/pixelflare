@@ -346,6 +346,8 @@ export interface Env {
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
 
   // Environment variables
+  VERSION?: string;
+  ENVIRONMENT?: string;
   CDN_PUBLIC_HOST: string;
   API_HOST: string;
   APP_HOST: string;

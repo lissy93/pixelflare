@@ -14,6 +14,7 @@ import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { apiRouter } from '@/routes/api';
+import { rootRouter } from '@/routes/root';
 import { cdnRouter } from '@/routes/cdn';
 import { handleVariantQueue } from '@/queue/variant-consumer';
 
@@ -128,7 +129,8 @@ app.get('/_auth-check', (c) => {
 });
 
 // Mount routers
-app.route('/v1', apiRouter); // Private API routes (must be mounted first)
+app.route('/v1', apiRouter); // Private API routes
+app.route('/', rootRouter); // Root API information endpoint
 app.route('/', cdnRouter); // Public CDN routes (catch-all, must be last)
 
 // 404 handler

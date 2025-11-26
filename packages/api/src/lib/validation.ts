@@ -368,14 +368,10 @@ export const schemas = {
         }),
       color: z
         .string()
-        .regex(
-          /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/,
-          'Must be a valid hex color code (#RGB or #RRGGBB)'
-        )
         .optional()
         .openapi({
-          example: '#4CAF50',
-          description: 'Hex color code for the tag (optional)',
+          example: 'red',
+          description: 'Color name for the tag, uses tailwind colors (optional)',
         }),
     })
     .openapi('CreateTagRequest'),
@@ -394,13 +390,9 @@ export const schemas = {
         }),
       color: z
         .string()
-        .regex(
-          /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/,
-          'Must be a valid hex color code (#RGB or #RRGGBB)'
-        )
         .optional()
         .openapi({
-          example: '#2196F3',
+          example: 'pink',
           description: 'Updated hex color code for the tag (optional)',
         }),
     })

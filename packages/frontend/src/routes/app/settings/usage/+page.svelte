@@ -7,6 +7,7 @@
   import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import StatCard from '$lib/components/analytics/StatCard.svelte';
   import UsageChart from '$lib/components/analytics/UsageChart.svelte';
+  import * as m from '@pixflare/i18n/messages';
 
   let loading = $state(true);
   let stats = $state<UsageStatsResource | null>(null);
@@ -33,7 +34,7 @@
     try {
       stats = await getUserUsageStats(selectedPeriod);
     } catch (err) {
-      error = err instanceof Error ? err.message : 'Failed to load usage stats';
+      error = err instanceof Error ? err.message : m.settings_usage_errorLoading();
       console.error('Failed to load usage stats:', err);
     } finally {
       loading = false;
@@ -53,11 +54,11 @@
 </script>
 
 <svelte:head>
-  <title>Usage - Settings - PixelFlare CDN</title>
+  <title>{m.settings_usage_title()} - {m.settings_title()} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader title="Usage" description="Monitor your storage and bandwidth usage" />
+  <SettingsPageHeader title={m.settings_usage_title()} description={m.settings_usage_description()} />
 
   <!-- Period selector -->
   <div class="flex justify-end gap-2">
@@ -65,19 +66,19 @@
       class="btn btn-sm {selectedPeriod === 7 ? 'btn-primary' : 'btn-ghost'}"
       onclick={() => (selectedPeriod = 7)}
     >
-      Last 7 days
+      {m.settings_usage_periodLast7()}
     </button>
     <button
       class="btn btn-sm {selectedPeriod === 30 ? 'btn-primary' : 'btn-ghost'}"
       onclick={() => (selectedPeriod = 30)}
     >
-      Last 30 days
+      {m.settings_usage_periodLast30()}
     </button>
     <button
       class="btn btn-sm {selectedPeriod === 90 ? 'btn-primary' : 'btn-ghost'}"
       onclick={() => (selectedPeriod = 90)}
     >
-      Last 90 days
+      {m.settings_usage_periodLast90()}
     </button>
   </div>
 
@@ -90,30 +91,30 @@
   {#if !stats?.enabled && !loading}
     <div class="alert alert-info">
       <BarChart3 class="w-5 h-5" />
-      <span>Analytics is not enabled. Contact your administrator to enable usage tracking.</span>
+      <span>{m.settings_usage_analyticsDisabled()}</span>
     </div>
   {/if}
 
   <!-- Storage Usage -->
   <SettingsCard
-    title="Storage Usage"
-    description="Track how much storage space your images are using"
+    title={m.settings_usage_storageTitle()}
+    description={m.settings_usage_storageDescription()}
   >
     <div class="grid gap-4 md:grid-cols-2 mt-4">
       <StatCard
-        icon={Image}
-        title="Total Images"
+        Icon={Image}
+        title={m.settings_usage_totalImages()}
         value={stats ? formatNumber(stats.storage.total_images) : '---'}
-        description="Across all albums"
+        description={m.settings_usage_acrossAllAlbums()}
         color="primary"
         {loading}
       />
 
       <StatCard
-        icon={HardDrive}
-        title="Storage Used"
+        Icon={HardDrive}
+        title={m.settings_usage_storageUsed()}
         value={stats ? formatBytes(stats.storage.total_bytes) : '---'}
-        description="Of unlimited storage"
+        description={m.settings_usage_unlimitedStorage()}
         color="secondary"
         {loading}
       />
@@ -121,22 +122,22 @@
   </SettingsCard>
 
   <!-- Bandwidth Usage -->
-  <SettingsCard title="Bandwidth Usage" description="Monitor your data transfer and requests">
+  <SettingsCard title={m.settings_usage_bandwidthTitle()} description={m.settings_usage_bandwidthDescription()}>
     <div class="grid gap-4 md:grid-cols-2 mt-4">
       <StatCard
-        icon={TrendingUp}
-        title="Last {selectedPeriod} days"
+        Icon={TrendingUp}
+        title={m.settings_usage_lastNDays({ days: selectedPeriod })}
         value={stats ? formatBytes(stats.bandwidth.total_bytes) : '---'}
-        description="Bandwidth used"
+        description={m.settings_usage_bandwidthUsed()}
         color="accent"
         {loading}
       />
 
       <StatCard
-        icon={BarChart3}
-        title="Requests"
+        Icon={BarChart3}
+        title={m.settings_usage_requests()}
         value={stats ? formatNumber(stats.requests.total_count) : '---'}
-        description="Last {selectedPeriod} days"
+        description={m.settings_usage_lastNDays({ days: selectedPeriod })}
         color="info"
         {loading}
       />
@@ -145,7 +146,7 @@
 
   <!-- Bandwidth History -->
   {#if stats?.enabled}
-    <SettingsCard title="Bandwidth History" description="Daily bandwidth usage over time">
+    <SettingsCard title={m.settings_usage_bandwidthHistoryTitle()} description={m.settings_usage_bandwidthHistoryDescription()}>
       <UsageChart
         data={stats.bandwidth.by_day?.map((d) => ({ date: d.date, value: d.bytes })) || []}
         metric="bandwidth"
@@ -154,7 +155,7 @@
     </SettingsCard>
 
     <!-- Request History -->
-    <SettingsCard title="Request History" description="Daily request count over time">
+    <SettingsCard title={m.settings_usage_requestHistoryTitle()} description={m.settings_usage_requestHistoryDescription()}>
       <UsageChart
         data={stats.requests.by_day?.map((d) => ({ date: d.date, value: d.count })) || []}
         metric="requests"

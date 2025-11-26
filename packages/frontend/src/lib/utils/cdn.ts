@@ -11,27 +11,23 @@ import type { ImageResource } from '@pixflare/shared/types';
  * Get CDN host from environment with fallbacks
  *
  * Priority:
- * 1. VITE_CDN_PUBLIC_HOST env var
- * 2. Development default (localhost:8787)
- * 3. Current window location (for production without env var)
+ * 1. VITE_API_URL env var
+ * 2. Development mode: localhost with dev port
+ * 3. Production: empty string (uses absolute paths)
  *
  * Ensures the result always includes protocol (http:// or https://)
  */
 export function getCdnHost(): string {
   // Try environment variable first
-  let host = import.meta.env.VITE_CDN_PUBLIC_HOST;
+  let host = import.meta.env.VITE_API_URL;
 
   if (!host) {
-    // Development fallback
-    if (import.meta.env.DEV) {
+    // Development mode: use localhost
+    if (import.meta.env.MODE === 'development') {
       const devPort = import.meta.env.VITE_API_PORT || '8787';
       host = `http://localhost:${devPort}`;
     }
-    // Production fallback - use current window location
-    else if (typeof window !== 'undefined') {
-      host = `${window.location.protocol}//${window.location.host}`;
-    }
-    // SSR fallback
+    // Production: use absolute paths (empty string prefix)
     else {
       return '';
     }
@@ -40,7 +36,7 @@ export function getCdnHost(): string {
   // Ensure protocol is present
   if (host && !host.startsWith('http://') && !host.startsWith('https://')) {
     // Add protocol based on environment
-    const protocol = import.meta.env.DEV ? 'http://' : 'https://';
+    const protocol = import.meta.env.MODE === 'development' ? 'http://' : 'https://';
     host = `${protocol}${host}`;
   }
 

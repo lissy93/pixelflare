@@ -2,14 +2,14 @@
   import type { ComponentType } from 'svelte';
 
   const {
-    icon,
+    Icon,
     title,
     value,
     description,
     color = 'primary',
     loading = false,
   }: {
-    icon: ComponentType;
+    Icon: ComponentType;
     title: string;
     value: string;
     description: string;
@@ -20,7 +20,7 @@
 
 <div class="stat bg-base-300 rounded-lg">
   <div class="stat-figure text-{color}">
-    <svelte:component this={icon} class="w-8 h-8" />
+    <Icon class="w-8 h-8" />
   </div>
   <div class="stat-title">{title}</div>
   <div class="stat-value text-{color}">
