@@ -37,6 +37,7 @@
   let searchResults = $state<typeof images>([]);
   let searching = $state(false);
   let selectedTags = $state<string[]>([]);
+  let prefetchTriggered = $state(false);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
@@ -74,8 +75,8 @@
     const rows = sortedImages.map(img => {
       const stats = imageStats.get(img.id);
       const hasStats = !!stats;
-      // In table mode, mark as loading if stats aren't loaded yet to prevent duplicate fetches
-      const isLoading = !hasStats && (loadingStats || (viewMode === 'table' && imageStats.size === 0));
+      const needsStats = viewMode === 'table' || sortMode === 'top';
+      const isLoading = needsStats && !hasStats;
       return {
         imageId: img.id,
         owner: img.owner,
@@ -110,17 +111,49 @@
     nextCursor = data.nextCursor;
   });
 
-  onMount(async () => {
-    try {
-      const tagsRes = await listTags();
-      tags = tagsRes.data;
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load tags',
-        component: 'AlbumPage',
-      });
-      // Don't show toast - not critical
-    }
+  onMount(() => {
+    // Load tags async (fire and forget)
+    (async () => {
+      try {
+        const tagsRes = await listTags();
+        tags = tagsRes.data;
+      } catch (err) {
+        handleError(err, {
+          operation: 'Load tags',
+          component: 'AlbumPage',
+        });
+      }
+    })();
+
+    // Smart prefetch to load next page when user gets close to the end
+    const handleScroll = () => {
+      // Skip prefetch if already loading, no next page, in search or user already triggered
+      if (loadingMore || !nextCursor || searchMode || prefetchTriggered) {
+        return;
+      }
+
+      // Calculate scroll position
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+
+      // Trigger when user has scrolled 85% of the page
+      const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
+      if (scrollPercentage > 0.85) {
+        prefetchTriggered = true;
+        handleLoadMore();
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  });
+
+  // Reset prefetch trigger when new images are loaded
+  $effect(() => {
+    images;
+    prefetchTriggered = false;
   });
 
   async function handleSearch() {
@@ -189,9 +222,7 @@
   // Load stats when switching to table view or top sort mode
   $effect(() => {
     if ((viewMode === 'table' || sortMode === 'top') && imageStats.size === 0 && images.length > 0) {
-      untrack(() => {
-        loadImageStats();
-      });
+      loadImageStats();
     }
   });
 

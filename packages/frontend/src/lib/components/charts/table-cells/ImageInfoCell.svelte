@@ -21,15 +21,35 @@
 		imageSize?: string;
 		textSize?: string;
 	} = $props();
+
+	let imageLoading = $state(true);
+	let imageLoaded = $state(false);
+
+	function handleImageLoad() {
+		imageLoading = false;
+		requestAnimationFrame(() => {
+			imageLoaded = true;
+		});
+	}
+
+	function handleImageError() {
+		imageLoading = false;
+	}
 </script>
 
 <div class="flex items-center gap-2">
-	<a href="/app/albums/{album}/{filename}" class="flex-shrink-0">
+	<a href="/app/albums/{album}/{filename}" class="flex-shrink-0 relative">
+		{#if imageLoading}
+			<div class="skeleton {imageSize} rounded absolute inset-0"></div>
+		{/if}
 		<img
-			src={buildImageUrl(owner, album, filename, 'w128')}
+			src={buildImageUrl(owner, album, filename, 'thumb')}
 			alt={filename}
-			class="{imageSize} rounded object-cover hover:opacity-80 transition-opacity"
+			class="{imageSize} rounded object-cover hover:opacity-80 transition-opacity duration-200 ease-out {imageLoaded ? 'opacity-100' : 'opacity-0'}"
 			loading="lazy"
+			decoding="async"
+			onload={handleImageLoad}
+			onerror={handleImageError}
 		/>
 	</a>
 	<div class="min-w-0 flex-1">

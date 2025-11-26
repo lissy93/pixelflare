@@ -73,6 +73,8 @@
   let imageLoadError = $state(false);
   let isPendingDelete = $state(false);
   let isPendingRestore = $state(false);
+  let imageLoading = $state(true);
+  let imageLoaded = $state(false);
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
@@ -287,6 +289,18 @@
         ]
   );
 
+  function handleImageLoad() {
+    imageLoading = false;
+    requestAnimationFrame(() => {
+      imageLoaded = true;
+    });
+  }
+
+  function handleImageError() {
+    imageLoading = false;
+    imageLoadError = true;
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
     // Handle Enter or Space to open image
     if (e.key === 'Enter' || e.key === ' ') {
@@ -329,12 +343,20 @@
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
+      <!-- Skeleton loader -->
+      {#if imageLoading && !imageLoadError}
+        <div class="skeleton w-full h-full absolute inset-0"></div>
+      {/if}
+
+      <!-- Actual image -->
       <img
         src={getImageUrl(image, 'w256')}
         alt={image.alt || image.filename}
-        class="actual-image w-full h-full object-cover"
+        class="actual-image w-full h-full object-cover transition-opacity duration-200 ease-out {imageLoaded ? 'opacity-100' : 'opacity-0'}"
         loading="lazy"
-        onerror={() => (imageLoadError = true)}
+        decoding="async"
+        onload={handleImageLoad}
+        onerror={handleImageError}
       />
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
