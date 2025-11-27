@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
-	import { BarChart3, ChevronDown } from 'lucide-svelte';
+	import { BarChart3, ChevronDown, Loader, AlertCircle, Clock, RefreshCcwDot, LoaderCircle } from 'lucide-svelte';
 	import { PAGINATION } from '@pixflare/config';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats, getImage, getImageFlows, type ImageFlowData } from '$lib/api/client';
@@ -18,6 +18,7 @@
 	import RequestsFlowDiagram from '$lib/components/stats/RequestsFlowDiagram.svelte';
 
 	let loading = $state(true);
+	let loadError = $state(false);
 	let stats = $state<UsageStatsResource | null>(null);
 	let previousStats = $state<UsageStatsResource | null>(null);
 	let selectedPeriod = $state(30);
@@ -27,10 +28,18 @@
 	let flowsData = $state<ImageFlowData[] | null>(null);
 	let flowsLoading = $state(false);
 
+	const hasEnoughData = $derived(
+		stats?.requests?.by_day && (stats.requests.by_day.length >= 5)
+	);
+
+	const daysUntilEnoughData = $derived(() => {
+		if (!stats?.requests?.by_day) return 7;
+		return Math.max(0, 7 - stats.requests.by_day.length);
+	});
+
 	// Transform image flow data for the table (shared by multiple components)
 	const tableData = $derived.by(() => {
 		if (!flowsData || flowsData.length === 0) return [];
-
 		const imageMap = new Map<
 			string,
 			{
@@ -88,8 +97,8 @@
 
 	async function loadStats() {
 		loading = true;
+		loadError = false;
 		try {
-			// Fetch current and previous period stats in parallel with caching
 			const [currentStats, prevStats] = await Promise.all([
 				requestManager.request(
 					`usage-stats-${selectedPeriod}-0`,
@@ -103,11 +112,11 @@
 					return null;
 				})
 			]);
-
 			stats = currentStats;
 			previousStats = prevStats;
 		} catch (err) {
 			handleError(err, { operation: 'Load usage stats' });
+			loadError = true;
 			stats = null;
 			previousStats = null;
 		} finally {
@@ -208,13 +217,43 @@
 		</div>
 	</div>
 
-	{#if !stats?.enabled}
+	{#if loading}
+		<div class="card bg-base-200 shadow-sm">
+			<div class="card-body text-center py-12">
+				<LoaderCircle class="w-16 h-16 mx-auto mb-4 opacity-50 animate-spin" />
+				<h3 class="text-xl font-semibold mb-2">Loading Analytics...</h3>
+				<p class="text-base-content/60">Fetching your usage statistics</p>
+			</div>
+		</div>
+	{:else if loadError}
+		<div class="card bg-base-200 shadow-sm">
+			<div class="card-body text-center py-12">
+				<AlertCircle class="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
+				<h3 class="text-xl font-semibold mb-2">Failed to Load Analytics</h3>
+				<p class="text-base-content/60 mb-4">
+					There was an error loading your analytics data. Please try again.
+				</p>
+				<button class="btn btn-primary" onclick={loadStats}>Retry</button>
+			</div>
+		</div>
+	{:else if !stats?.enabled}
 		<div class="card bg-base-200 shadow-sm">
 			<div class="card-body text-center py-12">
 				<BarChart3 class="w-16 h-16 mx-auto mb-4 opacity-50" />
 				<h3 class="text-xl font-semibold mb-2">{notEnabledTitle}</h3>
+				<p class="text-base-content/60">{notEnabledDescription}</p>
+			</div>
+		</div>
+	{:else if !hasEnoughData}
+		<div class="card bg-base-200 shadow-sm">
+			<div class="card-body text-center py-12">
+				<Clock class="w-16 h-16 mx-auto mb-4 text-info opacity-50" />
+				<h3 class="text-xl font-semibold mb-2">Waiting for data...</h3>
 				<p class="text-base-content/60">
-					{notEnabledDescription}
+					Your analytics are set up and collecting data. But we need at least a week of data to show you your trends.
+				</p>
+				<p class="text-base-content/60">
+					Check back in <span class="font-semibold">{daysUntilEnoughData()} days</span>
 				</p>
 			</div>
 		</div>

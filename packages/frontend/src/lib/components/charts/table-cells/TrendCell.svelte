@@ -10,7 +10,7 @@
 		loading?: boolean;
 	} = $props();
 
-	const hasData = $derived(requestsByDay.length > 0);
+	const hasEnoughData = $derived(requestsByDay.length >= 7);
 	let isMobile = $state(false);
 
 	onMount(() => {
@@ -26,11 +26,11 @@
 <td class="hidden md:table-cell">
 	{#if loading}
 		<div class="skeleton h-5 w-20"></div>
-	{:else if hasData && !isMobile}
+	{:else if hasEnoughData && !isMobile}
 		<div class="w-20">
 			<SparkBar data={requestsByDay} height="20px" />
 		</div>
-	{:else if !hasData}
+	{:else}
 		<span class="text-xs text-base-content/40">-</span>
 	{/if}
 </td>
@@ -38,7 +38,7 @@
 <td class="md:hidden block">
 	{#if loading}
 		<div class="skeleton h-8 w-full mt-2"></div>
-	{:else if hasData && isMobile}
+	{:else if hasEnoughData && isMobile}
 		<div class="mt-2">
 			<div class="text-xs opacity-60 mb-1">Trend</div>
 			<SparkBar data={requestsByDay} height="32px" />

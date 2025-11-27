@@ -17,7 +17,7 @@
 		loading?: boolean;
 	} = $props();
 
-	const hasVariants = $derived(Object.keys(variantBreakdown).length > 0);
+	const hasVariants = $derived(Object.keys(variantBreakdown).length >= 2);
 	const hasCountries = $derived(Object.keys(countryBreakdown).length > 0);
 	let isMobile = $state(false);
 

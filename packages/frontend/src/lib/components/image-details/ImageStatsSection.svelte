@@ -7,10 +7,8 @@
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
-  import BarChart from '$lib/components/charts/BarChart.svelte';
-  import DonutChart from '$lib/components/charts/DonutChart.svelte';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
-  import MiniBarChart from '$lib/components/charts/MiniBarChart.svelte';
+  import VariantUsageChart from '$lib/components/charts/VariantUsageChart.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
@@ -25,7 +23,6 @@
 
   const periods = [7, 30, 90];
 
-  // Transform data for charts
   const countryChartData = $derived.by(() => {
     if (!stats?.requests.by_country) return [];
     return Object.entries(stats.requests.by_country)
@@ -34,25 +31,6 @@
         name: getCountryName(code),
         code: code.toLocaleLowerCase(),
         value: count
-      }))
-      .sort((a, b) => b.value - a.value);
-  });
-
-  const variantChartData = $derived.by(() => {
-    if (!stats?.requests.by_variant) return [];
-    return Object.entries(stats.requests.by_variant)
-      .map(([variant, count]) => ({
-        name: variant,
-        value: count
-      }));
-  });
-
-  const bandwidthChartData = $derived.by(() => {
-    if (!stats?.bandwidth.by_variant) return [];
-    return Object.entries(stats.bandwidth.by_variant)
-      .map(([variant, bytes]) => ({
-        name: variant,
-        value: bytes
       }))
       .sort((a, b) => b.value - a.value);
   });
@@ -225,22 +203,10 @@
         {/if}
 
         {#snippet variantUsageContent()}
-          <div class="grid grid-cols-3 mb-3">
-            {#if variantChartData.length > 0}
-              <DonutChart data={variantChartData} height="128px" formatter={formatNumber} />
-            {/if}
-            {#if bandwidthChartData.length > 0}
-              <div class="col-span-2">
-                <MiniBarChart data={bandwidthChartData} height="128px" formatter={formatBytes} />
-              </div>
-            {/if}
-          </div>
-          <div role="alert" class="alert alert-info alert-soft">
-            <Lightbulb />
-            <span>
-              <strong>{tipTitle}</strong> {tipDesc}
-            </span>
-          </div>
+          <VariantUsageChart
+            requestsByVariant={stats.requests.by_variant}
+            bandwidthByVariant={stats.bandwidth.by_variant}
+          />
         {/snippet}
         
       </div>
