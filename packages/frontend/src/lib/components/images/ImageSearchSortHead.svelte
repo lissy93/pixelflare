@@ -2,6 +2,8 @@
 	import { Search, X, CalendarArrowUp, ArrowBigUp, LayoutGrid, Table, Tag, ChevronDown } from 'lucide-svelte';
 	import type { TagResource } from '$shared/types';
 
+	import type { AlbumResource } from '$shared/types';
+
 	let {
 		searchQuery = $bindable(''),
 		searchMode = $bindable(false),
@@ -9,12 +11,16 @@
 		sortMode = $bindable<'recent' | 'top'>('recent'),
 		viewMode = $bindable<'grid' | 'table'>('grid'),
 		selectedTags = $bindable<string[]>([]),
+		selectedAlbum = $bindable(''),
 		availableTags = [],
+		availableAlbums = [],
 		onSearch,
 		onClearSearch,
+		onAlbumChange,
 		showSortControls = true,
 		showViewControls = true,
 		showTagFilter = true,
+		showAlbumFilter = false,
 	}: {
 		searchQuery?: string;
 		searchMode?: boolean;
@@ -22,12 +28,16 @@
 		sortMode?: 'recent' | 'top';
 		viewMode?: 'grid' | 'table';
 		selectedTags?: string[];
+		selectedAlbum?: string;
 		availableTags?: TagResource[];
+		availableAlbums?: AlbumResource[];
 		onSearch: () => void;
 		onClearSearch: () => void;
+		onAlbumChange?: () => void;
 		showSortControls?: boolean;
 		showViewControls?: boolean;
 		showTagFilter?: boolean;
+		showAlbumFilter?: boolean;
 	} = $props();
 
 	let tagDropdownRef = $state<HTMLDetailsElement | null>(null);
@@ -90,6 +100,20 @@
 				</button>
 			{/if}
 		</div>
+
+		<!-- Album Filter Dropdown -->
+		{#if showAlbumFilter && availableAlbums.length > 0}
+			<select
+				bind:value={selectedAlbum}
+				onchange={onAlbumChange}
+				class="select select-sm select-bordered"
+			>
+				<option value="">All Albums</option>
+				{#each availableAlbums as album}
+					<option value={album.album}>{album.title}</option>
+				{/each}
+			</select>
+		{/if}
 
 		<!-- Tag Filter Dropdown -->
 		{#if showTagFilter && availableTags.length > 0}

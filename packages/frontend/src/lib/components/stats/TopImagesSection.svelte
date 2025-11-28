@@ -34,6 +34,7 @@
 <div class="card bg-base-200 shadow-sm mb-6">
 	<div class="card-body">
 		<TopImagesTable
+			title="Top Images"
 			data={tableData}
 			{loading}
 			days={selectedPeriod}

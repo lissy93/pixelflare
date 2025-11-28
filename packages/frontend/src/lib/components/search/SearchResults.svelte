@@ -2,6 +2,7 @@
   import type { ImageResource } from '$shared/types';
   import { Image as ImageIcon } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
 
@@ -42,16 +43,13 @@
 </script>
 
 {#if !loading && results.length === 0 && (query || hasFilters)}
-  <!-- Custom empty state with filter notice -->
-  <div class="card bg-base-200 shadow-lg">
-    <div class="card-body text-center">
-      <ImageIcon class="w-16 h-16 mx-auto opacity-30" />
-      <h3 class="text-xl font-semibold mt-4">{emptyTitle}</h3>
-      <p class="opacity-70 max-w-md mx-auto">
-        {emptyDescription()}
-      </p>
-    </div>
-  </div>
+  <EmptyState
+    icon={ImageIcon}
+    title={emptyTitle}
+    description={emptyDescription()}
+    fullWidth={true}
+    showCard={true}
+  />
 {:else}
   <ImageGrid
     images={results}

@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
-	import { BarChart3, ChevronDown, Loader, AlertCircle, Clock, RefreshCcwDot, LoaderCircle } from 'lucide-svelte';
+	import { BarChart3, ChevronDown, AlertCircle, Clock } from 'lucide-svelte';
 	import { PAGINATION } from '@pixflare/config';
 	import type { UsageStatsResource } from '@pixflare/shared/types';
 	import { getUserUsageStats, getImage, getImageFlows, type ImageFlowData } from '$lib/api/client';
 	import { requestManager } from '$lib/utils/request-utils';
 	import { handleError } from '$lib/utils/errors';
 	import { t, m } from '$lib/utils/language';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import MetricsOverview from '$lib/components/stats/MetricsOverview.svelte';
 	import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
 	import GeographicDistribution from '$lib/components/stats/GeographicDistribution.svelte';
@@ -218,45 +219,38 @@
 	</div>
 
 	{#if loading}
-		<div class="card bg-base-200 shadow-sm">
-			<div class="card-body text-center py-12">
-				<LoaderCircle class="w-16 h-16 mx-auto mb-4 opacity-50 animate-spin" />
-				<h3 class="text-xl font-semibold mb-2">Loading Analytics...</h3>
-				<p class="text-base-content/60">Fetching your usage statistics</p>
-			</div>
-		</div>
+		<EmptyState
+			loading={true}
+			title="Loading Analytics..."
+			description="Fetching your usage statistics"
+			variant="info"
+			showCard={true}
+		/>
 	{:else if loadError}
-		<div class="card bg-base-200 shadow-sm">
-			<div class="card-body text-center py-12">
-				<AlertCircle class="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
-				<h3 class="text-xl font-semibold mb-2">Failed to Load Analytics</h3>
-				<p class="text-base-content/60 mb-4">
-					There was an error loading your analytics data. Please try again.
-				</p>
-				<button class="btn btn-primary" onclick={loadStats}>Retry</button>
-			</div>
-		</div>
+		<EmptyState
+			icon={AlertCircle}
+			title="Failed to Load Analytics"
+			description="There was an error loading your analytics data. Please try again."
+			actionText="Retry"
+			actionOnClick={loadStats}
+			variant="error"
+			showCard={true}
+		/>
 	{:else if !stats?.enabled}
-		<div class="card bg-base-200 shadow-sm">
-			<div class="card-body text-center py-12">
-				<BarChart3 class="w-16 h-16 mx-auto mb-4 opacity-50" />
-				<h3 class="text-xl font-semibold mb-2">{notEnabledTitle}</h3>
-				<p class="text-base-content/60">{notEnabledDescription}</p>
-			</div>
-		</div>
+		<EmptyState
+			icon={BarChart3}
+			title={notEnabledTitle}
+			description={notEnabledDescription}
+			showCard={true}
+		/>
 	{:else if !hasEnoughData}
-		<div class="card bg-base-200 shadow-sm">
-			<div class="card-body text-center py-12">
-				<Clock class="w-16 h-16 mx-auto mb-4 text-info opacity-50" />
-				<h3 class="text-xl font-semibold mb-2">Waiting for data...</h3>
-				<p class="text-base-content/60">
-					Your analytics are set up and collecting data. But we need at least a week of data to show you your trends.
-				</p>
-				<p class="text-base-content/60">
-					Check back in <span class="font-semibold">{daysUntilEnoughData()} days</span>
-				</p>
-			</div>
-		</div>
+		<EmptyState
+			icon={Clock}
+			title="Waiting for data..."
+			description="Your analytics are set up and collecting data. But we need at least a week of data to show you your trends. Check back in {daysUntilEnoughData()} days."
+			variant="info"
+			showCard={true}
+		/>
 	{:else}
 		<!-- Key Metrics Overview -->
 		<MetricsOverview {stats} {previousStats} {loading} />

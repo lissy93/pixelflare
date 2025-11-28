@@ -1,18 +1,16 @@
 <script lang="ts">
   import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
-  import { onMount, untrack } from 'svelte';
-  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
-  import ImageSearchSortHead from '$lib/components/images/ImageSearchSortHead.svelte';
+  import { onMount } from 'svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
-  import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
-  import { updateAlbum, deleteAlbum, listTags, listImages, getImageStatsBatch } from '$lib/api/client';
+  import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
+  import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import type { AlbumResource, TagResource, ImageStatsResource } from '$shared/types';
+  import type { AlbumResource, TagResource } from '$shared/types';
 
   const DEFAULT_ALBUM = 'images';
 
@@ -28,83 +26,11 @@
   let editingAlbum = $state({ title: '', description: '' });
   let updating = $state(false);
   let deleting = $state(false);
-  let viewMode = $state<'grid' | 'table'>('grid');
-  let sortMode = $state<'recent' | 'top'>('recent');
-  let imageStats = $state<Map<string, ImageStatsResource>>(new Map());
-  let loadingStats = $state(false);
-  let searchQuery = $state('');
-  let searchMode = $state(false);
-  let searchResults = $state<typeof images>([]);
-  let searching = $state(false);
-  let selectedTags = $state<string[]>([]);
   let prefetchTriggered = $state(false);
+  let searchMode = $state(false);
 
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
-  // Current data source: search results or regular images
-  const currentImages = $derived(searchMode ? searchResults : images);
-
-  // Filter by selected tags (AND logic - must have ALL selected tags)
-  const tagFilteredImages = $derived.by(() => {
-    if (selectedTags.length === 0) {
-      return currentImages;
-    }
-    return currentImages.filter(img =>
-      selectedTags.every(tag => img.tags.includes(tag))
-    );
-  });
-
-  // Sorted images based on sort mode
-  const sortedImages = $derived.by(() => {
-    if (sortMode === 'recent') {
-      return tagFilteredImages;
-    }
-
-    // Sort by top (most hits)
-    return [...tagFilteredImages].sort((a, b) => {
-      const aStats = imageStats.get(a.id);
-      const bStats = imageStats.get(b.id);
-      const aRequests = aStats?.requests.total_count || 0;
-      const bRequests = bStats?.requests.total_count || 0;
-      return bRequests - aRequests; // Descending order
-    });
-  });
-
-  // Convert images to ImageRow format for TopImagesTable
-  const imageRows = $derived.by(() => {
-    const rows = sortedImages.map(img => {
-      const stats = imageStats.get(img.id);
-      const hasStats = !!stats;
-      const needsStats = viewMode === 'table' || sortMode === 'top';
-      const isLoading = needsStats && !hasStats;
-      return {
-        imageId: img.id,
-        owner: img.owner,
-        album: img.album,
-        filename: img.filename,
-        tags: img.tags,
-        totalRequests: stats?.requests.total_count || 0,
-        totalBandwidth: stats?.bandwidth.total_bytes || 0,
-        requestsByDay: stats?.requests.by_day?.map(d => ({ date: d.date, value: d.count })) || [],
-        variantBreakdown: stats?.requests.by_variant || {},
-        countryBreakdown: stats?.requests.by_country || {},
-        statsLoaded: hasStats,
-        statsLoading: isLoading,
-      };
-    });
-    return rows;
-  });
-
-  // Create a performant tags map for O(1) color lookups
-  const tagsMap = $derived.by(() => {
-    const map = new Map<string, TagResource>();
-    for (const tag of tags) {
-      map.set(tag.tag, tag);
-    }
-    return map;
-  });
-
-  // Sync data when it changes
   $effect(() => {
     album = data.album;
     images = data.images;
@@ -112,7 +38,6 @@
   });
 
   onMount(() => {
-    // Load tags async (fire and forget)
     (async () => {
       try {
         const tagsRes = await listTags();
@@ -125,19 +50,15 @@
       }
     })();
 
-    // Smart prefetch to load next page when user gets close to the end
     const handleScroll = () => {
-      // Skip prefetch if already loading, no next page, in search or user already triggered
       if (loadingMore || !nextCursor || searchMode || prefetchTriggered) {
         return;
       }
 
-      // Calculate scroll position
       const scrollTop = window.scrollY;
       const windowHeight = window.innerHeight;
       const documentHeight = document.documentElement.scrollHeight;
 
-      // Trigger when user has scrolled 85% of the page
       const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
       if (scrollPercentage > 0.85) {
         prefetchTriggered = true;
@@ -150,80 +71,9 @@
     };
   });
 
-  // Reset prefetch trigger when new images are loaded
   $effect(() => {
     images;
     prefetchTriggered = false;
-  });
-
-  async function handleSearch() {
-    const query = searchQuery.trim();
-    if (!query) {
-      clearSearch();
-      return;
-    }
-
-    searching = true;
-    searchMode = true;
-
-    try {
-      const response = await listImages({
-        search: query,
-        album: album.album,
-        limit: 50, // Reasonable limit for search results
-      });
-
-      searchResults = response.data;
-    } catch (err) {
-      handleError(err, {
-        operation: 'Search images',
-        component: 'AlbumPage',
-      });
-      toast.fromError(err);
-      searchResults = [];
-    } finally {
-      searching = false;
-    }
-  }
-
-  function clearSearch() {
-    searchMode = false;
-    searchQuery = '';
-    searchResults = [];
-  }
-
-  async function loadImageStats() {
-    if (loadingStats || currentImages.length === 0) {
-      return;
-    }
-
-    loadingStats = true;
-    try {
-      const imageIds = currentImages.map(img => img.id);
-      const stats = await getImageStatsBatch(imageIds, 30, 0);
-
-      // Convert array to Map for O(1) lookups
-      const statsMap = new Map<string, ImageStatsResource>();
-      for (const stat of stats) {
-        statsMap.set(stat.image_id, stat);
-      }
-      imageStats = statsMap;
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load image stats',
-        component: 'AlbumPage',
-      });
-      // Don't show toast - table will show zeros
-    } finally {
-      loadingStats = false;
-    }
-  }
-
-  // Load stats when switching to table view or top sort mode
-  $effect(() => {
-    if ((viewMode === 'table' || sortMode === 'top') && imageStats.size === 0 && images.length > 0) {
-      loadImageStats();
-    }
   });
 
   async function handleDataChange() {
@@ -393,47 +243,17 @@
     </div>
   </div>
 
-  <!-- Search and View Controls -->
-  {#if images.length > 0}
-    <ImageSearchSortHead
-      bind:searchQuery
-      bind:searchMode
-      bind:sortMode
-      bind:viewMode
-      bind:selectedTags
-      availableTags={tags}
-      {searching}
-      onSearch={handleSearch}
-      onClearSearch={clearSearch}
-    />
-  {/if}
+  <ImagesViewContainer
+    bind:images
+    bind:searchMode
+    {tags}
+    fixedAlbum={album.album}
+    emptyStateTitle="No images in this album"
+    emptyStateDescription="Upload your first image to this album"
+    onDataChange={handleDataChange}
+  />
 
-  {#if viewMode === 'grid'}
-    <!-- Images Grid -->
-    <ImageGrid
-      images={sortedImages}
-      {tagsMap}
-      emptyTitle="No images in this album"
-      emptyDescription="Upload your first image to this album"
-      emptyActionText="Upload Image"
-      emptyActionHref="/app/upload?album={album.album}"
-      onDataChange={handleDataChange}
-    />
-  {:else}
-    <!-- Images Table -->
-    <TopImagesTable
-      data={imageRows}
-      albumMode={true}
-      albumSlug={album.album}
-      showHeader={true}
-      disableInternalPagination={true}
-      disableInternalSorting={true}
-      hideSearch={true}
-    />
-  {/if}
-
-  <!-- Pagination (shared by both views) -->
-  {#if images.length > 0}
+  {#if !searchMode && images.length > 0}
     <Pagination
       hasMore={!!nextCursor}
       loading={loadingMore}

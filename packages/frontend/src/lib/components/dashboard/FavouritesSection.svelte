@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Heart } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -28,15 +29,13 @@
   </div>
 
   {#if images.length === 0}
-    <div class="card bg-base-200 shadow-lg">
-      <div class="card-body text-center py-12">
-        <div class="flex justify-center mb-4">
-          <Heart class="w-12 h-12 opacity-30" />
-        </div>
-        <p class="opacity-70 mb-2">{emptyTitle}</p>
-        <p class="text-sm opacity-50">{emptyDescription}</p>
-      </div>
-    </div>
+    <EmptyState
+      icon={Heart}
+      title={emptyTitle}
+      description={emptyDescription}
+      showCard={true}
+      fullWidth={true}
+    />
   {:else}
     <ImageGrid images={displayImages} {tagsMap} showAlbumBadge={true} {onDataChange} />
   {/if}

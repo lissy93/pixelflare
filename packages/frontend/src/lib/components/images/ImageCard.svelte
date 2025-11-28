@@ -49,7 +49,7 @@
     showAlbumBadge?: boolean;
     onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
     onHover?: (shiftKey: boolean) => void;
-    onFavouriteChange?: () => void | Promise<void>;
+    onFavouriteChange?: (imageId: string, isFavourited: boolean) => void | Promise<void>;
   }
 
   const {
@@ -214,12 +214,12 @@
         toast.success('Added to favourites');
       }
 
-      // Reload data to keep consistent
-      await invalidate(() => true);
-
       // Notify parent if callback provided (for client-side data like favourites page)
       if (onFavouriteChange) {
-        await onFavouriteChange();
+        await onFavouriteChange(image.id, !previousState);
+      } else {
+        // Only reload if no callback (for pages using SvelteKit load function)
+        await invalidate(() => true);
       }
     } catch (err) {
       // Revert optimistic update on error

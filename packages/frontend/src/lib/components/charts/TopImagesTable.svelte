@@ -53,6 +53,7 @@
 		disableInternalPagination = false,
 		disableInternalSorting = false,
 		hideSearch = false,
+		title,
 	}: {
 		data: ImageRow[];
 		loading?: boolean;
@@ -68,6 +69,7 @@
 		disableInternalPagination?: boolean;
 		disableInternalSorting?: boolean;
 		hideSearch?: boolean;
+		title?: string;
 	} = $props();
 
 	type SortKey = 'filename' | 'totalRequests' | 'totalBandwidth';
@@ -279,10 +281,12 @@
 	<!-- Header with search -->
 	{#if showHeader}
 		<div class="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-			<h2 class="card-title flex items-center gap-2">
-				<ImageIcon class="w-5 h-5" />
-				Top Images
-			</h2>
+			{#if title}
+				<h2 class="card-title flex items-center gap-2">
+					<ImageIcon class="w-5 h-5" />
+					{title}
+				</h2>
+			{/if}
 			{#if !hideSearch}
 				<div class="flex gap-3 items-center flex-wrap">
 					<div class="flex-1 md:flex-initial md:w-80">

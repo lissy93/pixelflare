@@ -4,6 +4,7 @@
   import { createTag, updateTag, deleteTag } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import TagCard from '$lib/components/tags/TagCard.svelte';
   import TagModal from '$lib/components/tags/TagModal.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -131,14 +132,14 @@
   </div>
 
   {#if tags.length === 0}
-    <div class="card bg-base-200">
-      <div class="card-body items-center text-center py-12">
-        <Tags class="w-16 h-16 opacity-50 mb-4" />
-        <h2 class="text-xl font-semibold mb-2">{emptyTitle}</h2>
-        <p class="opacity-70 mb-4">{t(m.tags_emptyDescription)}</p>
-        <a href="/app/upload" class="btn btn-primary">{uploadImage}</a>
-      </div>
-    </div>
+    <EmptyState
+      icon={Tags}
+      title={emptyTitle}
+      description={t(m.tags_emptyDescription)}
+      actionText={uploadImage}
+      actionHref="/app/upload"
+      showCard={true}
+    />
   {:else}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {#each tags as tag (tag.tag)}

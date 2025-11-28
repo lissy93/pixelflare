@@ -15,7 +15,7 @@
     emptyActionHref?: string;
     tagsMap?: Map<string, TagResource>;
     showAlbumBadge?: boolean;
-    onDataChange?: () => void | Promise<void>;
+    onDataChange?: (imageId?: string, isFavourited?: boolean) => void | Promise<void>;
   }
 
   const {
