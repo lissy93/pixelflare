@@ -16,7 +16,14 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore ."
+    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "check:hardcoded": "node scripts/find-hardcoded.js",
+    "check:invalid-keys": "node scripts/find-invalid-keys.js",
+    "check:unused-keys": "node scripts/find-unused-keys.js",
+    "check:consistency": "node scripts/find-inconsistent-translations.js",
+    "check:missing-translations": "node scripts/find-missing-translations.js",
+    "check": "node scripts/stats.js",
+    "check:all": "npm run check:hardcoded && npm run check:invalid-keys && npm run check:unused-keys && npm run check:consistency && npm run check:missing-translations"
   },
   "dependencies": {
     "@inlang/paraglide-js": "^2.5.0"
