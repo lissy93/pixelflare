@@ -3,13 +3,20 @@
  *
  * Type definitions used across API and frontend packages.
  */
-import type { R2Bucket, D1Database, KVNamespace, Queue } from '@cloudflare/workers-types';
 import type {
-  VariantPreset,
-  AcceptedImageType,
-  ExpirationKey,
-  LicenseKey,
-  VisibilityKey,
+	R2Bucket,
+	D1Database,
+	KVNamespace,
+	Queue,
+	Ai,
+	VectorizeIndex,
+} from '@cloudflare/workers-types';
+import type {
+	VariantPreset,
+	AcceptedImageType,
+	ExpirationKey,
+	LicenseKey,
+	VisibilityKey,
 } from '@pixflare/config';
 
 // Re-export config types for convenience
@@ -342,8 +349,10 @@ export interface Env {
   R2_BUCKET: R2Bucket;
   DB: D1Database;
   KV_CACHE: KVNamespace;
-  VARIANT_QUEUE?: Queue; // Optional - requires Workers Paid plan
+  IMAGE_PROCESSING_QUEUE?: Queue; // Optional - for variants + AI processing
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
+  AI?: Ai; // Optional - Workers AI for image classification
+  VECTORIZE?: VectorizeIndex; // Optional - Vector database for semantic search
 
   // Environment variables
   VERSION?: string;
@@ -386,6 +395,15 @@ export interface Env {
   // Should be a public custom domain pointing to the R2 bucket
   R2_CUSTOM_DOMAIN?: string;
 
+  // AI Classification Configuration
+  ENABLE_AI_CLASSIFICATION?: string; // 'true' or 'false' (default: 'false')
+  ENABLE_AI_NSFW_DETECTION?: string; // 'true' or 'false' (default: 'false')
+  AI_BATCH_SIZE?: string; // Number of images to process per queue batch
+  AI_PROCESSING_TIMEOUT_MS?: string; // Timeout for AI processing
+  AI_IMAGE_DOWNSCALE_WIDTH?: string; // Width to downscale images to before AI processing
+  AI_MIN_CLASSIFICATION_SCORE?: string; // Minimum confidence score for labels (0.0-1.0)
+  AI_MAX_LABELS?: string; // Maximum number of labels to store per image
+
   // Analytics Configuration
   // Cloudflare account ID and API token for querying Analytics Engine
   // Required for batch aggregation of analytics data
@@ -411,6 +429,49 @@ export interface VariantQueueMessage {
   album_slug: string;
   filename: string;
   variant: VariantPreset;
+}
+
+// ============================================================================
+// AI Classification Types
+// ============================================================================
+
+export interface RGBColor {
+  r: number;
+  g: number;
+  b: number;
+  percentage: number;
+}
+
+export interface AIClassificationResult {
+  labels: string[];
+  labelScores: number[];
+  caption: string | null;
+  colors: RGBColor[];
+  nsfwScore: number | null;
+  nsfwFlagged: boolean;
+  modelVersion: string;
+  processingTimeMs: number;
+}
+
+export interface AIAnalysisResource {
+  image_id: string;
+  labels: string[];
+  label_scores: number[];
+  caption: string | null;
+  colors: RGBColor[];
+  nsfw_score: number | null;
+  nsfw_flagged: boolean;
+  model_version: string;
+  processing_time_ms: number;
+  created_at: string;
+}
+
+export interface HybridSearchResult {
+  imageId: string;
+  owner: string;
+  score: number;
+  vectorScore: number;
+  ftsScore: number;
 }
 
 // ============================================================================

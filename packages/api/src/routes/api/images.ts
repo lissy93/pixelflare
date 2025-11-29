@@ -4,6 +4,7 @@
  * Image management endpoints with OpenAPI documentation
  */
 
+import { images } from '@database';
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi';
 import { eq } from 'drizzle-orm';
 import {
@@ -13,10 +14,9 @@ import {
   PAGINATION,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { images } from '@database';
 import { getDb } from '@/lib/db';
-import { NotFoundError, ValidationError, RateLimitError } from '@/lib/errors';
-import { ImageResourceSchema, PaginatedImagesSchema } from '@/lib/openapi-schemas';
+import { NotFoundError, ValidationError, RateLimitError, ServiceUnavailableError } from '@/lib/errors';
+import { ImageResourceSchema, PaginatedImagesSchema, AIAnalysisResourceSchema, ErrorResponseSchema } from '@/lib/openapi-schemas';
 import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { schemas } from '@/lib/validation';
@@ -606,6 +606,21 @@ imagesRouter.openapi(completeUploadRoute, async (c) => {
     .where(eq(images.id, imageId))
     .run();
 
+  // Enqueue variant generation (which will also trigger AI classification)
+  const { VARIANT_PRESETS } = await import('@pixflare/config');
+  const { enqueueVariantGenerationBatch } = await import('@/lib/queue');
+
+  if (c.env.IMAGE_PROCESSING_QUEUE) {
+    await enqueueVariantGenerationBatch(
+      c.env.IMAGE_PROCESSING_QUEUE,
+      imageId,
+      imageRecord.owner,
+      imageRecord.album_slug,
+      imageRecord.filename,
+      [...VARIANT_PRESETS].filter((v) => v !== 'original')
+    );
+  }
+
   // Return updated image resource
   const updatedImage = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
 
@@ -614,4 +629,149 @@ imagesRouter.openapi(completeUploadRoute, async (c) => {
   }
 
   return c.json(updatedImage, 200);
+});
+
+// ====================================================================================
+// GET /v1/images/:id/ai - Get AI analysis for an image
+// ====================================================================================
+
+const getImageAIRoute = createRoute({
+  method: 'get',
+  path: '/:id/ai',
+  tags: ['images'],
+  summary: 'Get AI analysis for an image',
+  description: 'Retrieve AI-generated classification, caption, and metadata for a specific image',
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        description: 'Image ID',
+        example: 'abc123def456',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'AI analysis retrieved successfully',
+      content: {
+        'application/json': {
+          schema: AIAnalysisResourceSchema,
+        },
+      },
+    },
+    404: {
+      description: 'Image or AI analysis not found',
+      content: {
+        'application/json': {
+          schema: ErrorResponseSchema,
+        },
+      },
+    },
+    503: {
+      description: 'AI analysis is not enabled for this instance',
+      content: {
+        'application/json': {
+          schema: ErrorResponseSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(getImageAIRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+
+  // Verify image exists and user has access
+  const imageRecord = await getImageById(db, imageId);
+  if (!imageRecord || imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  // Check if AI is enabled BEFORE checking for analysis
+  const { isAIEnabled, getImageAnalysis, formatAIAnalysisResponse } = await import('@/services/ai-classification');
+  if (!isAIEnabled(c.env)) {
+    throw new ServiceUnavailableError('AI analysis is not enabled for this instance');
+  }
+
+  const analysis = await getImageAnalysis(db, auth.owner, imageId);
+  if (!analysis) {
+    throw new NotFoundError('AI analysis not found for this image');
+  }
+
+  return c.json(formatAIAnalysisResponse(imageId, analysis), 200);
+});
+
+// ====================================================================================
+// POST /v1/images/:id/ai/analyze - Manually trigger AI analysis for an image
+// ====================================================================================
+
+const analyzeImageRoute = createRoute({
+  method: 'post',
+  path: '/:id/ai/analyze',
+  tags: ['images'],
+  summary: 'Trigger AI analysis for an image',
+  description: 'Manually trigger AI classification, caption generation, and analysis for an image. Useful for testing or reprocessing.',
+  request: {
+    params: z.object({
+      id: z.string().openapi({ example: 'abc123def456' }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'AI analysis completed successfully',
+      content: {
+        'application/json': {
+          schema: AIAnalysisResourceSchema,
+        },
+      },
+    },
+    404: {
+      description: 'Image not found',
+      content: {
+        'application/json': {
+          schema: ErrorResponseSchema,
+        },
+      },
+    },
+  },
+});
+
+imagesRouter.openapi(analyzeImageRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+
+  const { isAIEnabled } = await import('@/services/ai-classification');
+  if (!isAIEnabled(c.env)) {
+    throw new ServiceUnavailableError('AI analysis is not enabled for this instance');
+  }
+
+  const imageRecord = await getImageById(db, imageId);
+  if (!imageRecord || imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  const { checkReanalysisAllowed, analyzeAndStoreImage, formatAIAnalysisResponse } = await import('@/services/ai-classification');
+  const reanalysisCheck = await checkReanalysisAllowed(db, auth.owner, imageId);
+
+  if (!reanalysisCheck.allowed) {
+    const { AI_PROCESSING } = await import('@pixflare/config');
+    throw new RateLimitError(
+      `Image was already analyzed recently. Next analysis allowed at ${reanalysisCheck.nextAllowedAt}. Cooldown period: ${AI_PROCESSING.REANALYSIS_COOLDOWN_DAYS} days.`
+    );
+  }
+
+  const { getImageData } = await import('@/lib/storage');
+  const imageData = await getImageData(c.env.R2_BUCKET, imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
+
+  if (!imageData) {
+    throw new NotFoundError('Original image not found in storage');
+  }
+  const result = await analyzeAndStoreImage(c.env, db, imageId, auth.owner, imageData, {
+    width: imageRecord.width || undefined,
+    height: imageRecord.height || undefined,
+  });
+
+  return c.json(formatAIAnalysisResponse(imageId, result), 200);
 });

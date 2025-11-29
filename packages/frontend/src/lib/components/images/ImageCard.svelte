@@ -352,7 +352,9 @@
       <img
         src={getImageUrl(image, 'w256')}
         alt={image.alt || image.filename}
-        class="actual-image w-full h-full object-cover transition-opacity duration-200 ease-out {imageLoaded ? 'opacity-100' : 'opacity-0'}"
+        class="actual-image w-full h-full object-cover transition-opacity duration-200 ease-out {imageLoaded
+          ? 'opacity-100'
+          : 'opacity-0'}"
         loading="lazy"
         decoding="async"
         onload={handleImageLoad}
@@ -520,12 +522,11 @@
   onCancel={cancelDelete}
 />
 
-
 <style>
-.image-card:hover .actual-image {
-  transform: scale(1.02);
-}
-.image-card .actual-image {
-  transition: transform 0.35s ease-in-out;
-}
+  .image-card:hover .actual-image {
+    transform: scale(1.02);
+  }
+  .image-card .actual-image {
+    transition: transform 0.35s ease-in-out;
+  }
 </style>

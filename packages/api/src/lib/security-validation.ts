@@ -163,25 +163,21 @@ export function verifyImageMagicBytes(buffer: ArrayBuffer, declaredType: string)
 
   // Check magic bytes based on content type
   switch (declaredType) {
-    case 'image/jpeg': {
-      const expected = IMAGE_MAGIC_BYTES['image/jpeg'];
-      return expected.every((byte, i) => bytes[i] === byte);
-    }
+    case 'image/jpeg':
+      // eslint-disable-next-line security/detect-object-injection -- Array index from loop counter
+      return IMAGE_MAGIC_BYTES['image/jpeg'].every((byte, i) => bytes[i] === byte);
 
-    case 'image/png': {
-      const expected = IMAGE_MAGIC_BYTES['image/png'];
-      return expected.every((byte, i) => bytes[i] === byte);
-    }
+    case 'image/png':
+      // eslint-disable-next-line security/detect-object-injection -- Array index from loop counter
+      return IMAGE_MAGIC_BYTES['image/png'].every((byte, i) => bytes[i] === byte);
 
-    case 'image/gif': {
-      const expected = IMAGE_MAGIC_BYTES['image/gif'];
-      return expected.every((byte, i) => bytes[i] === byte);
-    }
+    case 'image/gif':
+      // eslint-disable-next-line security/detect-object-injection -- Array index from loop counter
+      return IMAGE_MAGIC_BYTES['image/gif'].every((byte, i) => bytes[i] === byte);
 
-    case 'image/webp': {
-      const expected = IMAGE_MAGIC_BYTES['image/webp'];
-      return expected.every((byte, i) => bytes[i] === byte);
-    }
+    case 'image/webp':
+      // eslint-disable-next-line security/detect-object-injection -- Array index from loop counter
+      return IMAGE_MAGIC_BYTES['image/webp'].every((byte, i) => bytes[i] === byte);
 
     case 'image/svg+xml': {
       // SVG is XML, check for < character

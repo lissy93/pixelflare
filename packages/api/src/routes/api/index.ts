@@ -7,7 +7,7 @@
 
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
-import type { Env, CloudflareAccessIdentity } from '@pixflare/shared/types';
+import type { Env } from '@pixflare/shared/types';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
 import { favouritesRouter } from './favourites';
@@ -19,8 +19,20 @@ import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors'
 import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { authMiddleware } from '@/middleware/auth';
-import { getImageById, markImageAsUploaded } from '@/services/images';
 import { getLogger } from '@/middleware/logging';
+import { getImageById, markImageAsUploaded } from '@/services/images';
+
+// Cloudflare Access Identity structure
+interface CloudflareAccessIdentity {
+  email?: string;
+  name?: string;
+  idp?: {
+    type?: string;
+  };
+  geo?: {
+    country?: string;
+  };
+}
 
 export const apiRouter = new OpenAPIHono<{
   Bindings: Env;
@@ -252,6 +264,7 @@ apiRouter.get('/me', async (c) => {
       });
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Response.json() returns any, assertion is needed
     const identity = (await identityResponse.json()) as CloudflareAccessIdentity;
 
     // Map IDP type to friendly provider name

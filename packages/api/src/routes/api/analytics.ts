@@ -5,13 +5,15 @@
  * GET /v1/analytics/images/:id?days=30 - Get per-image consumption stats
  */
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Analytics data is dynamically typed from GraphQL */
+
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
-import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
-import { authMiddleware, type AuthContext } from '@/middleware/auth';
 import { ErrorResponseSchema, UsageStatsResourceSchema, ImageStatsResourceSchema } from '@/lib/openapi-schemas';
+import { authMiddleware, type AuthContext } from '@/middleware/auth';
+import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
 
 export const analyticsRouter = new OpenAPIHono<{ Bindings: Env; Variables: { auth: AuthContext } }>();
 

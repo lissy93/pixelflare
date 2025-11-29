@@ -93,6 +93,7 @@ APP_HOST=$(extract_value "app_host")
 
 # Optional values (may be null)
 QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.queue_name // empty')
+VECTORIZE_INDEX_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.vectorize_index_name // empty')
 CF_ACCESS_AUD=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_aud // empty')
 CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // empty')
 R2_CUSTOM_DOMAIN=$(echo "$WRANGLER_CONFIG" | jq -r '.r2_custom_domain // empty')
@@ -171,6 +172,21 @@ dataset = "$ANALYTICS_DATASET_NAME"
 EOF
   fi
 
+  # Add AI binding if Vectorize is enabled (AI is always available, binding is standard)
+  if [[ -n "$VECTORIZE_INDEX_NAME" ]]; then
+    cat << EOF
+
+# Workers AI for image classification
+[ai]
+binding = "AI"
+
+# Vectorize for AI embeddings and semantic search
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "$VECTORIZE_INDEX_NAME"
+EOF
+  fi
+
   # Add environment variables
   cat << EOF
 
@@ -204,6 +220,13 @@ ANALYTICS_BATCH_ENABLED = "$ANALYTICS_BATCH_ENABLED"
 ANALYTICS_RETENTION_DAYS = "$ANALYTICS_RETENTION_DAYS"
 SOFT_DELETE_RETENTION_DAYS = "$SOFT_DELETE_RETENTION_DAYS"
 EOF
+
+  # Add AI configuration if Vectorize is enabled
+  if [[ -n "$VECTORIZE_INDEX_NAME" ]]; then
+    cat << EOF
+ENABLE_AI_CLASSIFICATION = "true"
+EOF
+  fi
 
   # Add cron triggers for scheduled jobs
   cat << EOF

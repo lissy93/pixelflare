@@ -86,6 +86,16 @@ output "r2_custom_domain_instructions" {
   value       = module.storage.r2_custom_domain_instructions
 }
 
+output "vectorize_index_name" {
+  description = "Name of the Vectorize index for AI embeddings (if enabled)"
+  value       = module.storage.vectorize_index_name
+}
+
+output "vectorize_setup_instructions" {
+  description = "Manual instructions for creating Vectorize index (if applicable)"
+  value       = module.storage.vectorize_setup_instructions
+}
+
 # Wrangler configuration
 output "wrangler_config" {
   description = "Configuration values for wrangler.toml"
@@ -96,6 +106,7 @@ output "wrangler_config" {
     d1_database_name            = module.storage.d1_database_name
     kv_namespace_id             = module.storage.kv_namespace_id
     queue_name                  = module.storage.queue_name
+    vectorize_index_name        = module.storage.vectorize_index_name
     cf_access_aud               = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url         = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
     cdn_public_host             = var.enable_gateway ? var.domain : local.cdn_domain

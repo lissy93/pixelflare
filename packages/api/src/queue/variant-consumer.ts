@@ -4,6 +4,7 @@
  * Processes variant generation jobs from the queue.
  */
 
+import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import type { VariantPreset } from '@pixflare/config';
 import { VARIANT_CONFIG } from '@pixflare/config';
@@ -12,7 +13,7 @@ import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { images } from '@database';
+import { isAIEnabled, analyzeImage, storeAnalysisResults, isImageAnalyzed } from '@/services/ai-classification';
 
 /**
  * Queue message handler for variant generation
@@ -30,6 +31,24 @@ export async function handleVariantQueue(
     } catch (error) {
       logger.error('Error processing variant generation', error, { messageId: message.id });
       message.retry();
+    }
+  }
+
+  // Process AI classification for the first image in the batch (once per image)
+  // We only need to analyze the original image once, not for every variant
+  if (batch.messages.length > 0 && isAIEnabled(env)) {
+    const firstMessage = batch.messages[0].body;
+    const { image_id, owner, album_slug, filename } = firstMessage;
+
+    try {
+      // Check if already analyzed to avoid duplicate processing
+      const alreadyAnalyzed = await isImageAnalyzed(db, owner, image_id);
+      if (!alreadyAnalyzed) {
+        await processAIClassification(image_id, owner, album_slug, filename, env, db);
+      }
+    } catch (error) {
+      // Log error but don't fail the entire batch
+      logger.error('Error processing AI classification', error, { imageId: image_id });
     }
   }
 }
@@ -132,4 +151,56 @@ function transformImage(
 
   // For now, return the original data
   return data;
+}
+
+/**
+ * Process AI classification for an image
+ */
+async function processAIClassification(
+  imageId: string,
+  owner: string,
+  albumSlug: string,
+  filename: string,
+  env: Env,
+  db: ReturnType<typeof getDb>
+): Promise<void> {
+  logger.info('Starting AI classification', { imageId });
+
+  // Get image metadata from database
+  const imageResult = await db.select().from(images).where(eq(images.id, imageId)).limit(1);
+
+  if (imageResult.length === 0) {
+    logger.warn('Image not found for AI classification', { imageId });
+    return;
+  }
+
+  const image = imageResult[0];
+
+  // Get original image from R2
+  const originalKey = buildR2Key(owner, albumSlug, filename);
+  const originalObject = await env.R2_BUCKET.get(originalKey);
+
+  if (!originalObject) {
+    logger.error('Original image not found for AI classification', undefined, { originalKey });
+    return;
+  }
+
+  const imageData = await originalObject.arrayBuffer();
+
+  // Run AI analysis
+  const analysisResult = await analyzeImage(env, imageData, {
+    imageId,
+    owner,
+    width: image.width || undefined,
+    height: image.height || undefined,
+  });
+
+  // Store results
+  await storeAnalysisResults(db, env, imageId, owner, analysisResult);
+
+  logger.info('AI classification completed', {
+    imageId,
+    labels: analysisResult.labels.length,
+    processingTime: analysisResult.processingTimeMs,
+  });
 }

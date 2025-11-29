@@ -3,6 +3,16 @@
 # ============================================================================
 
 # ============================================================================
+# Resource Migrations
+# ============================================================================
+# When renaming resources, use 'moved' blocks to avoid destroy/recreate
+
+moved {
+  from = cloudflare_queue.variants[0]
+  to   = cloudflare_queue.image_processing[0]
+}
+
+# ============================================================================
 # R2 Bucket for Image Storage
 # ============================================================================
 #
@@ -73,13 +83,44 @@ resource "cloudflare_workers_kv_namespace" "cache" {
   title      = "${var.name_prefix}-${var.kv_namespace_name}"
 }
 
-# Queue for variant generation (optional)
-resource "cloudflare_queue" "variants" {
+# Queue for image processing (variants + AI classification)
+resource "cloudflare_queue" "image_processing" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
-  name       = "${var.name_prefix}-variant-queue"
+  name       = "${var.name_prefix}-image-processing-queue"
 }
+
+# ============================================================================
+# Vectorize Index for AI Image Embeddings (Optional)
+# ============================================================================
+#
+# MANUAL STEP REQUIRED:
+# The Terraform provider does not yet support Vectorize resources.
+# After terraform apply, you must manually create the Vectorize index using Wrangler:
+#
+# npx wrangler vectorize create ${var.name_prefix}-image-embeddings \
+#   --dimensions=${var.vectorize_dimensions} \
+#   --metric=${var.vectorize_metric}
+#
+# Or use the Cloudflare API:
+# curl -X POST "https://api.cloudflare.com/client/v4/accounts/{account_id}/vectorize/indexes" \
+#   -H "Authorization: Bearer {api_token}" \
+#   -H "Content-Type: application/json" \
+#   --data '{
+#     "name": "${var.name_prefix}-image-embeddings",
+#     "description": "Semantic search for images via caption embeddings",
+#     "config": {
+#       "dimensions": ${var.vectorize_dimensions},
+#       "metric": "${var.vectorize_metric}"
+#     }
+#   }'
+#
+# Default configuration:
+# - Dimensions: 768 (matches @cf/baai/bge-base-en-v1.5 embeddings)
+# - Metric: cosine (for semantic similarity)
+#
+# ============================================================================
 
 # ============================================================================
 # R2 Custom Domain for Image Resizing

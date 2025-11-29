@@ -167,12 +167,20 @@ export class Logger {
       }
     } else {
       // Concise one-line output for non-errors
-      // eslint-disable-next-line no-console -- Logger needs console for development output
-      const consoleMethod =
-        entry.level === 'debug' || entry.level === 'info' ? console.log : console[entry.level];
-      consoleMethod(
-        `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
-      );
+      if (entry.level === 'debug' || entry.level === 'info') {
+        // eslint-disable-next-line no-console -- Logger needs console for output
+        console.log(
+          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
+        );
+      } else if (entry.level === 'warn') {
+        console.warn(
+          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
+        );
+      } else {
+        console.error(
+          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
+        );
+      }
     }
   }
 }

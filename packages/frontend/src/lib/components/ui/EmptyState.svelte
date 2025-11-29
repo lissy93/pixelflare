@@ -37,10 +37,18 @@
     success: 'text-success opacity-50',
   };
 
-  const allActions = actionText ? [{ text: actionText, href: actionHref, onClick: actionOnClick }, ...actions] : actions;
+  const allActions = actionText
+    ? [{ text: actionText, href: actionHref, onClick: actionOnClick }, ...actions]
+    : actions;
 </script>
 
-<div class="flex flex-col items-center justify-center p-12 text-center mx-auto" class:max-w-2xl={!fullWidth} class:card={showCard} class:bg-base-200={showCard} class:shadow-sm={showCard}>
+<div
+  class="flex flex-col items-center justify-center p-12 text-center mx-auto"
+  class:max-w-2xl={!fullWidth}
+  class:card={showCard}
+  class:bg-base-200={showCard}
+  class:shadow-sm={showCard}
+>
   {#if loading}
     <span class="loading loading-spinner loading-lg mb-4 {variantClasses[variant]}"></span>
   {:else if icon}

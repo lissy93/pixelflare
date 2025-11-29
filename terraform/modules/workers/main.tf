@@ -48,7 +48,7 @@ resource "cloudflare_workers_script" "api" {
   dynamic "queue_binding" {
     for_each = var.queue_name != null ? [1] : []
     content {
-      binding = "VARIANT_QUEUE"
+      binding = "IMAGE_PROCESSING_QUEUE"
       queue   = var.queue_name
     }
   }

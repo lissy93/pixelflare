@@ -186,6 +186,12 @@ variable "enable_queues" {
   default     = true
 }
 
+variable "enable_vectorize" {
+  description = "Enable Cloudflare Vectorize for AI image embeddings and semantic search (requires Workers Paid plan with AI)"
+  type        = bool
+  default     = false
+}
+
 variable "enable_analytics" {
   description = "Enable Analytics Engine for tracking CDN usage metrics (bandwidth, requests). Free tier: 10M writes/month, 1M queries/month."
   type        = bool

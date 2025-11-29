@@ -5,6 +5,7 @@
  */
 
 import type { R2Bucket, D1Database } from '@cloudflare/workers-types';
+import { images, imageTags, imageAliases, favourites } from '@database';
 import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
 import { MAX_IMAGE_TITLE_TRUNCATION } from '@pixflare/config';
 import {
@@ -33,7 +34,6 @@ import {
   normalizeSlug,
 } from '@pixflare/shared/urls';
 import { generateShortId, now, parseJsonSafe } from '@pixflare/shared/utils';
-import { images, imageTags, imageAliases, favourites } from '@database';
 import { getFavouriteStatuses, isFavourited } from './favourites';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';

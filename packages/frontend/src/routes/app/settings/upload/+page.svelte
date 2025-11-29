@@ -6,7 +6,12 @@
   import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
   import { listAlbums } from '$lib/api/client';
-  import { LICENSES, EXPIRATION_OPTIONS, type LicenseKey, type ExpirationKey } from '@pixflare/config';
+  import {
+    LICENSES,
+    EXPIRATION_OPTIONS,
+    type LicenseKey,
+    type ExpirationKey,
+  } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
   import {
     getUploadDefaults,

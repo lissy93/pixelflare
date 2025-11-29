@@ -461,3 +461,53 @@ export const ImageStatsResourceSchema = z
       .openapi({ description: 'Request statistics for this image' }),
   })
   .openapi('ImageStatsResource');
+
+/**
+ * AI Analysis Resource Schema
+ * AI-generated classification, caption, and metadata for an image
+ */
+export const AIAnalysisResourceSchema = z
+  .object({
+    image_id: z.string().openapi({ example: 'abc123def456', description: 'Image ID' }),
+    labels: z.array(z.string()).openapi({
+      example: ['cat', 'animal', 'pet'],
+      description: 'Classification labels',
+    }),
+    label_scores: z.array(z.number()).openapi({
+      example: [0.95, 0.87, 0.82],
+      description: 'Confidence scores for each label (0-1)',
+    }),
+    caption: z.string().nullable().openapi({
+      example: 'A fluffy orange cat sitting on a windowsill',
+      description: 'AI-generated caption describing the image',
+    }),
+    colors: z.array(
+      z.object({
+        r: z.number().int().min(0).max(255).openapi({ example: 255, description: 'Red (0-255)' }),
+        g: z.number().int().min(0).max(255).openapi({ example: 128, description: 'Green (0-255)' }),
+        b: z.number().int().min(0).max(255).openapi({ example: 64, description: 'Blue (0-255)' }),
+        percentage: z.number().openapi({ example: 42.5, description: 'Percentage of image' }),
+      })
+    ).openapi({ description: 'Dominant colors extracted from the image' }),
+    nsfw_score: z.number().nullable().openapi({
+      example: 0.02,
+      description: 'NSFW content score (0-1, higher = more likely NSFW)',
+    }),
+    nsfw_flagged: z.boolean().openapi({
+      example: false,
+      description: 'Whether the image was flagged as NSFW',
+    }),
+    model_version: z.string().openapi({
+      example: 'resnet-50',
+      description: 'AI model version used for analysis',
+    }),
+    processing_time_ms: z.number().openapi({
+      example: 1250,
+      description: 'Time taken to process the image (milliseconds)',
+    }),
+    created_at: z.string().openapi({
+      example: '2025-11-22T10:30:00Z',
+      description: 'When the analysis was created',
+    }),
+  })
+  .openapi('AIAnalysisResource');

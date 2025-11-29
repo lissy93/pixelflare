@@ -70,7 +70,8 @@ module "storage" {
   d1_database_name  = var.d1_database_name
   kv_namespace_name = var.kv_namespace_name
 
-  enable_queues = var.enable_queues
+  enable_queues    = var.enable_queues
+  enable_vectorize = var.enable_vectorize
 
   # R2 custom domain for image resizing
   zone_id          = data.cloudflare_zone.main.id

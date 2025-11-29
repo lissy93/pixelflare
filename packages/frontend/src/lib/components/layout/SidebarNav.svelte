@@ -7,7 +7,6 @@
     Folder,
     Star,
     Tag,
-    Key,
     Settings,
     Search,
     ChartNoAxesCombined,
@@ -43,9 +42,11 @@
   onMount(async () => {
     try {
       const { data: albums } = await listAlbums();
-      hasNonDefaultAlbums = albums.some(album => album.album !== DEFAULT_ALBUM);
+      hasNonDefaultAlbums = albums.some((album) => album.album !== DEFAULT_ALBUM);
       counts['/app/albums'] = albums.length;
-    } catch {}
+    } catch {
+      // Silently fail if albums can't be loaded
+    }
 
     setTimeout(async () => {
       try {
@@ -58,7 +59,9 @@
           '/app/favourites': favs.data.length,
           '/app/tags': tags.data.length,
         };
-      } catch {}
+      } catch {
+        // Silently fail if counts can't be loaded
+      }
     }, 100);
   });
 
@@ -75,13 +78,15 @@
     { href: '/app/settings', labelKey: m.nav_settings, icon: Settings, bottom: true },
   ];
 
-  const topLinks = $derived(navLinks.filter((link) => {
-    // Hide Images link if user has custom albums
-    if (link.href === '/app/images' && hasNonDefaultAlbums) {
-      return false;
-    }
-    return !link.bottom;
-  }));
+  const topLinks = $derived(
+    navLinks.filter((link) => {
+      // Hide Images link if user has custom albums
+      if (link.href === '/app/images' && hasNonDefaultAlbums) {
+        return false;
+      }
+      return !link.bottom;
+    })
+  );
 
   const bottomLinks = navLinks.filter((link) => link.bottom);
 </script>
@@ -109,7 +114,10 @@
           <link.icon class="w-5 h-5" />
           <span class="flex-1">{t(link.labelKey)}</span>
           {#if counts[link.href]}
-            <span class="badge badge-sm badge-soft badge-primary" transition:fade={{ duration: 200 }}>
+            <span
+              class="badge badge-sm badge-soft badge-primary"
+              transition:fade={{ duration: 200 }}
+            >
               {counts[link.href]}
             </span>
           {/if}

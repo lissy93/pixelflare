@@ -41,7 +41,10 @@ export function canLoadMore(currentCount: number, maxItems: number = MAX_ITEMS_I
 /**
  * Gets a warning message when approaching memory limit
  */
-export function getMemoryWarning(currentCount: number, maxItems: number = MAX_ITEMS_IN_MEMORY): string | null {
+export function getMemoryWarning(
+  currentCount: number,
+  maxItems: number = MAX_ITEMS_IN_MEMORY
+): string | null {
   if (currentCount >= maxItems) {
     return `Displaying last ${maxItems} items. Use filters to find specific images.`;
   }

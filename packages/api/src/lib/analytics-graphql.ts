@@ -83,6 +83,7 @@ export async function queryAnalyticsEngine(
       throw new Error(`GraphQL API error: ${response.status} ${errorText}`);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- GraphQL response is dynamic
     const result: any = await response.json();
 
     if (result.errors) {
@@ -100,6 +101,7 @@ export async function queryAnalyticsEngine(
     const data = datasets[0]?.data || [];
 
     // Map to typed rows
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- GraphQL row structure is dynamic
     return data.map((row: any) => ({
       owner: row.owner || '',
       imageId: row.imageId || '',

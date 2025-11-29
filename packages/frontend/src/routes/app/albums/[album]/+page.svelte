@@ -72,7 +72,7 @@
   });
 
   $effect(() => {
-    images;
+    void images;
     prefetchTriggered = false;
   });
 
@@ -91,7 +91,9 @@
 
     // Prevent loading if at limit
     if (images.length >= MAX_ITEMS_IN_MEMORY) {
-      toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters or search to find specific images.`);
+      toast.warn(
+        `Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters or search to find specific images.`
+      );
       return;
     }
 
@@ -104,7 +106,11 @@
       });
 
       const newImages = [...images, ...response.data];
-      const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+      const { items: limitedImages, limitReached } = enforceMemoryLimit(
+        newImages,
+        MAX_ITEMS_IN_MEMORY,
+        false
+      );
 
       images = limitedImages;
       nextCursor = limitReached ? null : response.next_cursor;

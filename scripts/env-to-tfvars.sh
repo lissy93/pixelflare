@@ -32,6 +32,7 @@ declare -A CONFIG=(
   [ENABLE_QUEUES]="true"
   [ENABLE_CUSTOM_DOMAIN]="true"
   [ENABLE_ANALYTICS]="true"
+  [ENABLE_AI_CLASSIFICATION]="false"
   [GITHUB_OAUTH_CLIENT_ID]=""
   [GITHUB_OAUTH_CLIENT_SECRET]=""
   [API_HASH_SECRET]=""
@@ -85,6 +86,7 @@ enable_access        = ${CONFIG[ENABLE_ACCESS]}
 enable_queues        = ${CONFIG[ENABLE_QUEUES]}
 enable_custom_domain = ${CONFIG[ENABLE_CUSTOM_DOMAIN]}
 enable_analytics     = ${CONFIG[ENABLE_ANALYTICS]}
+enable_vectorize     = ${CONFIG[ENABLE_AI_CLASSIFICATION]}
 EOF
 
   [[ -n "${CONFIG[ACCESS_TEAM_DOMAIN]}" ]] && cat << EOF

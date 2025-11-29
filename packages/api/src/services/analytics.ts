@@ -7,9 +7,11 @@
  * - Aggregate Analytics Engine data to D1 for long-term storage
  */
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- Analytics Engine GraphQL responses are dynamically typed */
+
+import { images } from '@database';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
-import { images } from '@database';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 

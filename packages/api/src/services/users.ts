@@ -4,8 +4,8 @@
  * Handles user creation and management.
  */
 
-import { eq } from 'drizzle-orm';
 import { users } from '@database';
+import { eq } from 'drizzle-orm';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 
@@ -44,7 +44,7 @@ export async function ensureUserExists(
         })
         .onConflictDoNothing()
         .run();
-    } catch (insertError) {
+    } catch {
       // If cf_sub column doesn't exist, try without it
       await db
         .insert(users)

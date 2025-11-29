@@ -3,16 +3,16 @@
  * Handles Cloudflare Access JWT and API key authentication
  */
 
+import { apiKeys, users } from '@database';
 import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
-import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
 import {
   DEFAULT_NO_AUTH_OWNER,
   MAX_OWNER_USERNAME_LENGTH,
   OWNER_USERNAME_HASH_LENGTH,
   OWNER_USERNAME_PREFIX_LENGTH,
 } from '@pixflare/config';
-import { apiKeys, users } from '@database';
+import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb, type Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';

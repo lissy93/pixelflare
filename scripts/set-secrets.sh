@@ -101,11 +101,6 @@ declare -A OPTIONAL_SECRETS=(
   ["GITHUB_OAUTH_CLIENT_SECRET"]="GitHub OAuth application client secret"
 )
 
-echo ""
-echo "======================================================================"
-echo "  PixelFlare CDN - Secret Management"
-echo "======================================================================"
-echo ""
 echo "Environment: $ENV"
 echo "Worker:      $WORKER_NAME"
 echo "Mode:        $MODE"

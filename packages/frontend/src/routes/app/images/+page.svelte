@@ -31,7 +31,9 @@
       }
 
       if (images.length >= MAX_ITEMS_IN_MEMORY) {
-        toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters to narrow results.`);
+        toast.warn(
+          `Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters to narrow results.`
+        );
         return;
       }
 
@@ -51,12 +53,18 @@
 
       if (append) {
         const newImages = [...images, ...response.data];
-        const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+        const { items: limitedImages, limitReached } = enforceMemoryLimit(
+          newImages,
+          MAX_ITEMS_IN_MEMORY,
+          false
+        );
         images = limitedImages;
         nextCursor = limitReached ? null : response.next_cursor;
 
         if (limitReached) {
-          toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`);
+          toast.warn(
+            `Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`
+          );
         }
       } else {
         images = response.data;
@@ -104,11 +112,7 @@
   </div>
 
   {#if loading && images.length === 0}
-    <EmptyState
-      loading={true}
-      title="Loading images..."
-      variant="info"
-    />
+    <EmptyState loading={true} title="Loading images..." variant="info" />
   {:else}
     <ImagesViewContainer
       bind:images

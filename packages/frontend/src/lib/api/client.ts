@@ -17,6 +17,8 @@ export {
   createImage,
   getImage,
   getImagesBatch,
+  getImageAI,
+  analyzeImageAI,
   updateImage,
   deleteImage,
   restoreImage,
@@ -41,4 +43,10 @@ export { listApiKeys, createApiKey, revokeApiKey } from './operations/keys';
 export { checkAuth, getUserInfo, type UserInfo } from './operations/auth';
 
 // Re-export analytics endpoints
-export { getUserUsageStats, getImageStats, getImageStatsBatch, getImageFlows, type ImageFlowData } from './operations/analytics';
+export {
+  getUserUsageStats,
+  getImageStats,
+  getImageStatsBatch,
+  getImageFlows,
+  type ImageFlowData,
+} from './operations/analytics';

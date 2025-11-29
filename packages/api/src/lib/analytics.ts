@@ -2,8 +2,8 @@
  * Analytics Library - Cloudflare Analytics Engine Integration
  */
 
-import type { Env } from '@pixflare/shared/types';
 import { ANALYTICS_UNKNOWN_COUNTRY } from '@pixflare/config';
+import type { Env } from '@pixflare/shared/types';
 import { logger } from './logger';
 
 const UNKNOWN_COUNTRY = ANALYTICS_UNKNOWN_COUNTRY;
@@ -12,6 +12,7 @@ const UNKNOWN_COUNTRY = ANALYTICS_UNKNOWN_COUNTRY;
  * Check if Analytics Engine is enabled and available
  */
 export function isAnalyticsEnabled(env: Env): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ANALYTICS binding is optional
   return (env as any).ANALYTICS !== undefined;
 }
 
@@ -52,6 +53,7 @@ export async function writeDataPoint(
 
     // Always write to Analytics Engine (required for batch aggregation)
     if (batchEnabled) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ANALYTICS binding is optional
       (env as any).ANALYTICS.writeDataPoint({
         blobs: [
           data.owner,
@@ -107,12 +109,12 @@ export async function writeDataPoint(
  * Query Analytics Engine using SQL
  * Returns empty array if analytics disabled
  */
-export async function queryAnalytics<T = unknown>(
+export function queryAnalytics<T = unknown>(
   env: Env,
   _sql: string
 ): Promise<T[]> {
   if (!isAnalyticsEnabled(env)) {
-    return [];
+    return Promise.resolve([]);
   }
 
   try {
@@ -129,10 +131,10 @@ export async function queryAnalytics<T = unknown>(
     // and query D1 for dashboard data instead
 
     logger.warn('Direct Analytics Engine queries not implemented from Worker context');
-    return [];
+    return Promise.resolve([]);
   } catch (error) {
     logger.error('Analytics query failed', error);
-    return [];
+    return Promise.resolve([]);
   }
 }
 

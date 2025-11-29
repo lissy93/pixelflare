@@ -10,7 +10,7 @@ export { sharedFormatBytes as formatBytes };
  * Format number with commas for thousands
  */
 export function formatNumber(value: number): string {
-	return value.toLocaleString();
+  return value.toLocaleString();
 }
 
 /**

@@ -73,14 +73,17 @@ export function buildImageUrl(
  * @returns Full CDN URL for the image
  */
 export function getImageUrl(image: ImageResource, variant?: string): string {
-  if (image.urls) { // If image has urls object, we'll try use it
+  if (image.urls) {
+    // If image has urls object, we'll try use it
     if (variant && image.urls.variants?.[variant]) {
       return image.urls.variants[variant];
     }
-    if (variant === 'original' && image.urls.original) { // Checks top-level variant
+    if (variant === 'original' && image.urls.original) {
+      // Checks top-level variant
       return image.urls.original;
     }
-    if (image.urls.default) { // Fallback to default URL
+    if (image.urls.default) {
+      // Fallback to default URL
       return image.urls.default;
     }
   }
@@ -96,5 +99,3 @@ export function getImageUrl(image: ImageResource, variant?: string): string {
 export function getThumbnailUrl(image: ImageResource): string {
   return getImageUrl(image, 'thumbnail');
 }
-
-

@@ -102,7 +102,6 @@ function printServer(
     // eslint-disable-next-line no-console
     console.debug(message, ctx ?? undefined);
   } else if (level === 'info') {
-    // eslint-disable-next-line no-console
     console.info(message, ctx ?? undefined);
   } else if (level === 'warn') {
     console.warn(message, ctx ?? undefined);

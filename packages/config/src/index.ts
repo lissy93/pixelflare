@@ -18,3 +18,4 @@ export * from './mime-types.js';
 export * from './analytics.js';
 export * from './scheduled.js';
 export * from './ui.js';
+export * from './ai-classification.js';

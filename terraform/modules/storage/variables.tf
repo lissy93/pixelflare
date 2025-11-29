@@ -70,3 +70,31 @@ variable "r2_custom_domain" {
   type        = string
   default     = ""
 }
+
+variable "enable_vectorize" {
+  description = "Enable Cloudflare Vectorize for AI image embeddings"
+  type        = bool
+  default     = true
+}
+
+variable "vectorize_dimensions" {
+  description = "Dimension size for Vectorize index (must match AI model embedding size)"
+  type        = number
+  default     = 768 # Matches @cf/baai/bge-base-en-v1.5
+
+  validation {
+    condition     = var.vectorize_dimensions > 0 && var.vectorize_dimensions <= 2048
+    error_message = "Vectorize dimensions must be between 1 and 2048"
+  }
+}
+
+variable "vectorize_metric" {
+  description = "Distance metric for Vectorize (cosine, euclidean, or dot-product)"
+  type        = string
+  default     = "cosine"
+
+  validation {
+    condition     = contains(["cosine", "euclidean", "dot-product"], var.vectorize_metric)
+    error_message = "Vectorize metric must be one of: cosine, euclidean, dot-product"
+  }
+}

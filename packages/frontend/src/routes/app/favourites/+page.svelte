@@ -11,7 +11,7 @@
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
-  let loading = $state(true);
+  let _loading = $state(true);
   let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
@@ -22,7 +22,7 @@
   const subtitle = $derived.by(() => t(m.favourites_subtitle));
   const emptyTitle = $derived.by(() => t(m.favourites_empty));
   const emptyDescription = $derived.by(() => t(m.favourites_emptyAction));
-  const browseImages = $derived.by(() => t(m.favourites_browseImages));
+  const _browseImages = $derived.by(() => t(m.favourites_browseImages));
 
   onMount(async () => {
     await Promise.all([loadFavourites(), loadTags()]);
@@ -42,7 +42,7 @@
 
       loadingMore = true;
     } else {
-      loading = true;
+      _loading = true;
       images = [];
       nextCursor = null;
     }
@@ -55,7 +55,11 @@
 
       if (append) {
         const newImages = [...images, ...response.data];
-        const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+        const { items: limitedImages, limitReached } = enforceMemoryLimit(
+          newImages,
+          MAX_ITEMS_IN_MEMORY,
+          false
+        );
         images = limitedImages;
         nextCursor = limitReached ? null : response.next_cursor;
 
@@ -73,7 +77,7 @@
       });
       toast.fromError(err);
     } finally {
-      loading = false;
+      _loading = false;
       loadingMore = false;
     }
   }
@@ -96,7 +100,7 @@
 
   function handleDataChange(imageId?: string, isFavourited?: boolean) {
     if (imageId !== undefined && isFavourited === false) {
-      images = images.filter(img => img.id !== imageId);
+      images = images.filter((img) => img.id !== imageId);
     }
   }
 </script>

@@ -4,8 +4,8 @@
 
 import { Hono } from 'hono';
 import type { Env } from '@pixflare/shared/types';
-import { tryAuthenticate } from '@/middleware/auth';
 import { getVersion, getEnvironment } from '@/lib/env';
+import { tryAuthenticate } from '@/middleware/auth';
 
 export const rootRouter = new Hono<{ Bindings: Env }>();
 

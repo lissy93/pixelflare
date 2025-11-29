@@ -8,6 +8,8 @@
  * - /{shortId} → 301 redirect to canonical URL
  */
 
+import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import { images } from '@database';
 import { eq, and, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
 import {
@@ -23,18 +25,16 @@ import {
   X_IMAGE_ID,
   DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
-import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
-import { images } from '@database';
+import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
 import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
-import { writeDataPoint } from '@/lib/analytics';
 
 export const cdnRouter = new Hono<{ Bindings: Env }>();
 
@@ -375,9 +375,9 @@ async function serveImage(
           const wasTransformed = cfResized !== null;
 
           // Also enqueue for persistent R2 storage (if queues enabled and transformed)
-          if (wasTransformed && c.env.VARIANT_QUEUE) {
+          if (wasTransformed && c.env.IMAGE_PROCESSING_QUEUE) {
             enqueueVariantGeneration(
-              c.env.VARIANT_QUEUE,
+              c.env.IMAGE_PROCESSING_QUEUE,
               image.id,
               owner,
               album,
@@ -419,8 +419,8 @@ async function serveImage(
     // No R2 custom domain or transformation failed - serve original
     // Enqueue for background generation if queues are enabled
     let variantStatus = 'original';
-    if (c.env.VARIANT_QUEUE) {
-      enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant).catch(
+    if (c.env.IMAGE_PROCESSING_QUEUE) {
+      enqueueVariantGeneration(c.env.IMAGE_PROCESSING_QUEUE, image.id, owner, album, filename, variant).catch(
         () => {
           /* ignore queue errors */
         }

@@ -29,13 +29,33 @@ output "kv_namespace_name" {
 }
 
 output "queue_id" {
-  description = "Queue ID (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.variants[0].id : null
+  description = "Image processing queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.image_processing[0].id : null
 }
 
 output "queue_name" {
-  description = "Queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.variants[0].name : null
+  description = "Image processing queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.image_processing[0].name : null
+}
+
+output "vectorize_index_name" {
+  description = "Vectorize index name for image embeddings (manual creation required)"
+  value       = var.enable_vectorize ? "${var.name_prefix}-image-embeddings" : null
+}
+
+output "vectorize_setup_instructions" {
+  description = "Instructions for manually creating Vectorize index"
+  value = var.enable_vectorize ? join("\n", [
+    "Manual Step Required: Create Vectorize Index",
+    "",
+    "Run this command:",
+    "  npx wrangler vectorize create ${var.name_prefix}-image-embeddings --dimensions=${var.vectorize_dimensions} --metric=${var.vectorize_metric}",
+    "",
+    "Then update wrangler.toml with the index name:",
+    "  [[vectorize]]",
+    "  binding = \"VECTORIZE\"",
+    "  index_name = \"${var.name_prefix}-image-embeddings\"",
+  ]) : ""
 }
 
 output "r2_custom_domain" {

@@ -53,7 +53,7 @@ export function createMockEnv(): Env {
     DB: {} as any,
     R2_BUCKET: {} as any,
     KV_CACHE: {} as any,
-    VARIANT_QUEUE: {} as any,
+    IMAGE_PROCESSING_QUEUE: {} as any,
     CDN_PUBLIC_HOST: 'https://cdn.example.com',
     API_HOST: 'https://api.example.com',
     APP_HOST: 'https://app.example.com',

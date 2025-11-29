@@ -199,7 +199,15 @@ run_step "Pre-flight checks" "$SCRIPT_DIR/preflight-check.sh" || {
 # Apply terraform changes (infrastructure)
 if ! $SKIP_TERRAFORM; then
   if [[ -d "$ROOT_DIR/terraform" ]]; then
+    # Generate terraform.tfvars from .env before applying
+    if [[ -f "$ROOT_DIR/.env" && -f "$SCRIPT_DIR/env-to-tfvars.sh" ]]; then
+      run_step "Generate Terraform variables from .env" "$SCRIPT_DIR/env-to-tfvars.sh" "true"
+    fi
     run_step "Apply Terraform changes" "cd $ROOT_DIR/terraform && terraform apply -auto-approve" || exit 1
+    # Setup non-Terraform resources (Vectorize, R2 custom domain, etc.)
+    if [[ -f "$ROOT_DIR/scripts/non-terraform-commands.sh" ]]; then
+      run_step "Setup non-Terraform resources" "$ROOT_DIR/scripts/non-terraform-commands.sh $ENV_NAME" "true"
+    fi
     # Generate/update wrangler configs after terraform changes
     if [[ -f "$ROOT_DIR/scripts/generate-wrangler-config.sh" ]]; then
       run_step "Generate Wrangler configs" "$ROOT_DIR/scripts/generate-wrangler-config.sh $ENV_NAME" "true"

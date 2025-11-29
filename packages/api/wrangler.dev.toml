@@ -26,18 +26,29 @@ id = "local-kv"
 preview_id = "local-kv"
 
 [[queues.producers]]
-binding = "VARIANT_QUEUE"
-queue = "pixflare-variant-queue-local"
+binding = "IMAGE_PROCESSING_QUEUE"
+queue = "pixflare-processing-queue-local"
 
 [[queues.consumers]]
-queue = "pixflare-variant-queue-local"
-max_batch_size = 10
+queue = "pixflare-processing-queue-local"
+max_batch_size = 5
 max_batch_timeout = 30
 max_retries = 3
 
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
 dataset = "pixflare_cdn_metrics_dev"
+
+# ============================================================================
+# AI / ML Bindings (Optional - requires Workers Paid plan)
+# ============================================================================
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "pixflare-dev-image-embeddings"
 
 # ============================================================================
 # Cron Triggers for Scheduled Jobs
@@ -83,6 +94,15 @@ API_HASH_SECRET = "dev-hash-secret-do-not-use-in-production"
 UPLOAD_TOKEN_SECRET = "dev-upload-token-secret-do-not-use-in-production"
 
 ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
+
+# AI/ML Feature Flags
+ENABLE_AI_CLASSIFICATION = "true"
+ENABLE_AI_NSFW_DETECTION = "true"
+AI_BATCH_SIZE = "5"
+AI_PROCESSING_TIMEOUT_MS = "30000"
+AI_IMAGE_DOWNSCALE_WIDTH = "384"
+AI_MIN_CLASSIFICATION_SCORE = "0.3"
+AI_MAX_LABELS = "10"
 
 # ============================================================================
 # Development Settings

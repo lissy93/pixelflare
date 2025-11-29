@@ -13,10 +13,10 @@ import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
-import { apiRouter } from '@/routes/api';
-import { rootRouter } from '@/routes/root';
-import { cdnRouter } from '@/routes/cdn';
 import { handleVariantQueue } from '@/queue/variant-consumer';
+import { apiRouter } from '@/routes/api';
+import { cdnRouter } from '@/routes/cdn';
+import { rootRouter } from '@/routes/root';
 
 const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 
@@ -208,7 +208,7 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
   }
 };
 
-// Queue handler for variant generation
+// Queue handler for image processing (variants + AI classification)
 const queue = async (batch: MessageBatch<VariantQueueMessage>, env: Env): Promise<void> => {
   await handleVariantQueue(batch, env);
 };

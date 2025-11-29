@@ -10,6 +10,7 @@ import type {
   CreateImageRequest,
   UpdateImageRequest,
   GenerateVariantsRequest,
+  AIAnalysisResource,
 } from '$shared/types';
 import { apiRequest } from '../request';
 
@@ -190,6 +191,34 @@ export async function completeImageUpload(
   return apiRequest(`/v1/images/${id}/complete`, {
     method: 'POST',
     errorContext: 'Complete image upload',
+    fetch,
+  });
+}
+
+/**
+ * Get AI analysis for an image
+ */
+export async function getImageAI(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<AIAnalysisResource> {
+  return apiRequest(`/v1/images/${id}/ai`, {
+    method: 'GET',
+    errorContext: 'Get image AI analysis',
+    fetch,
+  });
+}
+
+/**
+ * Manually trigger AI analysis for an image
+ */
+export async function analyzeImageAI(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<AIAnalysisResource> {
+  return apiRequest(`/v1/images/${id}/ai/analyze`, {
+    method: 'POST',
+    errorContext: 'Analyze image with AI',
     fetch,
   });
 }

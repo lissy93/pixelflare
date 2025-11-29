@@ -9,8 +9,7 @@
  * - Development: 'http://localhost:8787'
  */
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? 'http://localhost:8787' : '/api');
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8787' : '/api');
 
 /** Default timeout for API requests (12 seconds) */
 export const DEFAULT_TIMEOUT = 12000;

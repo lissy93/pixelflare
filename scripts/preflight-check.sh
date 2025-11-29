@@ -14,18 +14,12 @@ source "$SCRIPT_DIR/lib/terraform-utils.sh"
 
 info() { printf "  %s\n" "$1"; }
 
-cat << EOF
-
-🚀 PixelFlare CDN Pre-flight Check
-====================================
-
-EOF
-
 echo "1. Checking required tools..."
 
 check_tool "terraform" "https://terraform.io/downloads" "terraform version -json | jq -r '.terraform_version' 2>/dev/null"
 check_tool "jq" "" ""
 check_tool "curl" "" ""
+check_tool "wrangler" "" ""
 check_tool "npx" "https://nodejs.org" ""
 
 echo ""

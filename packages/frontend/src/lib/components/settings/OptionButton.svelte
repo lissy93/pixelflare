@@ -13,8 +13,9 @@
   const { label, description, icon, isActive, onClick, disabled = false }: Props = $props();
 
   // Check if icon is a Svelte component or a snippet
-  function isComponent(val: any): val is ComponentType {
-    return typeof val === 'function' && (val.prototype || val.$$render);
+  function isComponent(val: unknown): val is ComponentType {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return typeof val === 'function' && (val.prototype || (val as any).$$render);
   }
 </script>
 
