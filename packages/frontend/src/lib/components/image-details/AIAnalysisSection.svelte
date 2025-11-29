@@ -29,15 +29,16 @@
     error = null;
     try {
       aiAnalysis = await getImageAI(image.id);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorWithStatus = err as { status?: number };
       // Check if AI is disabled (we hide this section entirely)
-      if (err.status === 503) {
+      if (errorWithStatus.status === 503) {
         error = 'AI analysis is not enabled for this instance';
         aiDisabled = true;
         return;
       }
       // Check if AI not analyzed yet (we trigger analysis)
-      if (err.status === 404) {
+      if (errorWithStatus.status === 404) {
         error = 'No AI analysis found for this image, yet';
         triggerAnalysis();
         return;

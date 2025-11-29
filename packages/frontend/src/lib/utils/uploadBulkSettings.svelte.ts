@@ -52,8 +52,10 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
 
             // Checkboxes always apply to all files that haven't been manually modified
             if (!file.nsfwManuallyModified) updates.nsfw = bulkSettings.nsfw;
-            if (!file.stripMetadataManuallyModified) updates.stripMetadata = bulkSettings.stripMetadata;
-            if (!file.preserveExtensionManuallyModified) updates.preserveExtension = bulkSettings.preserveExtension;
+            if (!file.stripMetadataManuallyModified)
+              updates.stripMetadata = bulkSettings.stripMetadata;
+            if (!file.preserveExtensionManuallyModified)
+              updates.preserveExtension = bulkSettings.preserveExtension;
 
             // License only updates files that match the previous bulk license
             if (file.license === state.previousBulkLicense) {
