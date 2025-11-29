@@ -10,6 +10,7 @@
     error?: string;
     hint?: string;
     tooltip?: string;
+    onchange?: () => void;
     children: Snippet;
   }
 
@@ -23,6 +24,7 @@
     error,
     hint,
     tooltip,
+    onchange,
     children,
   }: Props = $props();
   /* eslint-enable prefer-const */
@@ -46,6 +48,7 @@
     bind:value
     {required}
     {disabled}
+    {onchange}
     class="select select-bordered w-full
            focus:select-primary focus:outline-none focus-within:select-primary focus-within:outline-none
            transition-colors duration-200"

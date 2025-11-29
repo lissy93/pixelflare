@@ -96,7 +96,7 @@ apiRouter.put('/upload/:id', async (c) => {
     }
 
     // Get the file from the request body
-    const fileData = await c.req.arrayBuffer();
+    let fileData = await c.req.arrayBuffer();
 
     if (!fileData || fileData.byteLength === 0) {
       throw new ValidationError('No file data provided', {
@@ -118,6 +118,26 @@ apiRouter.put('/upload/:id', async (c) => {
       }
     }
 
+    // Strip EXIF metadata if requested
+    if (imageRecord.strip_metadata && imageRecord.content_type === 'image/jpeg') {
+      try {
+        const { stripJpegMetadata } = await import('@/lib/image-processing');
+        const originalSize = fileData.byteLength;
+        fileData = stripJpegMetadata(fileData);
+        logger.debug('Stripped EXIF metadata from JPEG', {
+          imageId,
+          originalSize,
+          processedSize: fileData.byteLength,
+        });
+      } catch (err) {
+        // If metadata stripping fails, log but continue with original
+        logger.warn('Failed to strip EXIF metadata, uploading original', {
+          imageId,
+          error: err instanceof Error ? err.message : 'Unknown error',
+        });
+      }
+    }
+
     // Build the R2 key
     const { buildR2Key } = await import('@pixflare/shared/urls');
     const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
@@ -127,6 +147,7 @@ apiRouter.put('/upload/:id', async (c) => {
       r2Key,
       size: fileData.byteLength,
       contentType: imageRecord.content_type,
+      metadataStripped: imageRecord.strip_metadata,
     });
 
     // Check if R2_BUCKET is available

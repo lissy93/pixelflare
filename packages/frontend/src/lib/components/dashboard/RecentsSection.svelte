@@ -21,7 +21,7 @@
 <section>
   <div class="flex items-center justify-between mb-4">
     <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/images" class="btn btn-sm btn-ghost">{viewAll}</a>
+    <a href="/app/images" class="btn btn-sm">{viewAll}</a>
   </div>
 
   {#if images.length === 0}

@@ -16,6 +16,7 @@ help: ## Show this help message
 	@echo "$(YELLOW)Quick Start:$(NC)"
 	@echo "  make setup       # First-time setup"
 	@echo "  make dev         # Start development"
+	@echo "  make deploy      # Deploy to production (set up .env first!)"
 	@echo ""
 
 # ==============================================================================
@@ -34,10 +35,10 @@ setup: ## Complete first-time setup (install deps, configure env)
 	@echo "  3. Run: make dev"
 
 configure: ## Generate terraform.tfvars from .env
-	@./scripts/env-to-tfvars.sh
+	@./scripts/tasks/02-env-to-tfvars.sh
 
 preflight: ## Run pre-flight checks before deployment
-	@./scripts/preflight-check.sh
+	@./scripts/tasks/01-preflight-checks.sh
 
 # ==============================================================================
 # Development
@@ -107,10 +108,10 @@ deploy-frontend: ## Deploy only frontend
 	@./scripts/deploy.sh production --frontend-only --skip-terraform
 
 secrets: ## Set production secrets
-	@./scripts/set-secrets.sh production
+	@./scripts/tasks/11-set-secrets.sh production
 
 smoke-test: ## Run smoke tests against production
-	@./scripts/smoke-tests.sh production
+	@./scripts/tasks/12-smoke-tests.sh production
 
 # ==============================================================================
 # Utilities

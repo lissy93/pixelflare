@@ -133,7 +133,7 @@
             />
             <span
               class="label-text font-medium tooltip tooltip-right"
-              data-tip="Remove EXIF data from images on upload">Strip Metadata</span
+              data-tip="Remove EXIF data from images on upload (applied to all files)">Strip Metadata</span
             >
           </label>
         </div>
@@ -149,7 +149,7 @@
             />
             <span
               class="label-text font-medium tooltip tooltip-right"
-              data-tip="Keep the file extension in the filename">Preserve Extension</span
+              data-tip="Keep the file extension in the filename (applied to all files)">Preserve Extension</span
             >
           </label>
         </div>

@@ -43,7 +43,7 @@
     <div class="card-body p-4 sm:p-6">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-2xl font-bold mb-4">{title}</h2>
-        <a href="/app/stats" class="text-xs sm:text-sm link link-primary">{viewFull}</a>
+        <a href="/app/stats" class="btn btn-sm">{viewFull}</a>
       </div>
 
       <!-- Mini Stat Cards -->

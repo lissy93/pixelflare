@@ -327,9 +327,9 @@
         <UploadProgressList files={uploadStore.files} />
       {:else if isSingleFile}
         <!-- Single File Layout: Horizontal card + full dropzone -->
-        {#each uploadStore.files as file (file.id)}
+        {#each uploadStore.files as file, i (file.id)}
           <FileUploadCard
-            {file}
+            bind:file={uploadStore.files[i]}
             uploading={uploadStore.uploading}
             onEdit={() => editImage(file.id)}
             onRemove={() => removeFile(file.id)}
@@ -350,9 +350,9 @@
         <div
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-auto"
         >
-          {#each uploadStore.files as file (file.id)}
+          {#each uploadStore.files as file, i (file.id)}
             <FileUploadCard
-              {file}
+              bind:file={uploadStore.files[i]}
               uploading={uploadStore.uploading}
               onEdit={() => editImage(file.id)}
               onRemove={() => removeFile(file.id)}

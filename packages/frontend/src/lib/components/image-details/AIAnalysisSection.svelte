@@ -31,8 +31,7 @@
       aiAnalysis = await getImageAI(image.id);
     } catch (err: any) {
       // Check if AI is disabled (we hide this section entirely)
-      if (
-        err.status === 503) {
+      if (err.status === 503) {
         error = 'AI analysis is not enabled for this instance';
         aiDisabled = true;
         return;

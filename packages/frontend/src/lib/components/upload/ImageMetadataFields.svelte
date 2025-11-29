@@ -69,6 +69,7 @@
         <input
           type="checkbox"
           bind:checked={file.nsfw}
+          onchange={() => (file.nsfwManuallyModified = true)}
           disabled={!NSFW_ALLOWED || uploading}
           class="checkbox checkbox-sm"
         />
@@ -84,6 +85,7 @@
         <input
           type="checkbox"
           bind:checked={file.stripMetadata}
+          onchange={() => (file.stripMetadataManuallyModified = true)}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -102,6 +104,7 @@
         <input
           type="checkbox"
           bind:checked={file.preserveExtension}
+          onchange={() => (file.preserveExtensionManuallyModified = true)}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -120,6 +123,7 @@
     id={`license-${file.id}`}
     label="License"
     bind:value={file.license}
+    onchange={() => (file.licenseManuallyModified = true)}
     disabled={uploading}
     tooltip="Choose a license for this image"
   >
@@ -133,6 +137,7 @@
     id={`visibility-${file.id}`}
     label="Visibility"
     bind:value={file.visibility}
+    onchange={() => (file.visibilityManuallyModified = true)}
     disabled={true}
     tooltip={LOCKED_VISIBILITY_MESSAGE}
   >
@@ -146,6 +151,7 @@
     id={`expiration-${file.id}`}
     label="Expiration"
     bind:value={file.expiration}
+    onchange={() => (file.expirationManuallyModified = true)}
     disabled={true}
     tooltip={LOCKED_EXPIRATION_MESSAGE}
   >
