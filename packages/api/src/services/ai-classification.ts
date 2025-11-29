@@ -29,7 +29,7 @@ import { logger } from '@/lib/logger';
  * Check if AI classification is enabled in the environment
  */
 export function isAIEnabled(env: Env): boolean {
-	return toBoolean(env.ENABLE_AI_CLASSIFICATION) && !!env.AI && !!env.VECTORIZE;
+	return toBoolean(env.ENABLE_AI_CLASSIFICATION);
 }
 
 /**

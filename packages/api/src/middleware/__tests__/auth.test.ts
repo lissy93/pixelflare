@@ -68,7 +68,7 @@ function createTestApp(env: Partial<Env> = {}) {
     R2_BUCKET: {} as Env['R2_BUCKET'],
     DB: {} as Env['DB'],
     KV_CACHE: {} as Env['KV_CACHE'],
-    IMAGE_PROCESSING_QUEUE: {} as Env['IMAGE_PROCESSING_QUEUE'],
+    VARIANT_QUEUE: {} as Env['VARIANT_QUEUE'],
     CDN_PUBLIC_HOST: 'localhost:8787',
     API_HOST: 'localhost:8787',
     APP_HOST: 'localhost:5173',

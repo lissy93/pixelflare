@@ -26,7 +26,7 @@ id = "local-kv"
 preview_id = "local-kv"
 
 [[queues.producers]]
-binding = "IMAGE_PROCESSING_QUEUE"
+binding = "VARIANT_QUEUE"
 queue = "pixflare-processing-queue-local"
 
 [[queues.consumers]]

@@ -610,9 +610,9 @@ imagesRouter.openapi(completeUploadRoute, async (c) => {
   const { VARIANT_PRESETS } = await import('@pixflare/config');
   const { enqueueVariantGenerationBatch } = await import('@/lib/queue');
 
-  if (c.env.IMAGE_PROCESSING_QUEUE) {
+  if (c.env.VARIANT_QUEUE) {
     await enqueueVariantGenerationBatch(
-      c.env.IMAGE_PROCESSING_QUEUE,
+      c.env.VARIANT_QUEUE,
       imageId,
       imageRecord.owner,
       imageRecord.album_slug,

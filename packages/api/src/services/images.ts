@@ -70,6 +70,14 @@ function buildFtsQuery(searchQuery: string): string {
     parts.push(`alt:${lowerTerm}*`);
     parts.push(`alt:${lowerTerm}*`);
 
+    // AI-generated caption (boost ~2x for semantic search)
+    parts.push(`ai_caption:${lowerTerm}*`);
+    parts.push(`ai_caption:${lowerTerm}*`);
+
+    // AI-generated labels (boost ~1.5x)
+    parts.push(`ai_labels:${lowerTerm}*`);
+    parts.push(`ai_labels:${lowerTerm}*`);
+
     // Tags and album
     parts.push(`tags_csv:${lowerTerm}*`);
     parts.push(`album_slug:${lowerTerm}*`);
@@ -310,6 +318,7 @@ export async function listImages(
           FROM images i
           ${tags.length > 0 ? 'JOIN image_tags it ON it.image_id = i.id' : ''}
           ${params.is_favourited !== undefined ? 'LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?' : ''}
+          LEFT JOIN image_ai ia ON ia.image_id = i.id AND ia.owner = i.owner
           WHERE i.owner = ?
             AND ${deletedClause}
             ${params.album ? 'AND i.album_slug = ?' : ''}
@@ -321,6 +330,8 @@ export async function listImages(
             AND (
               LOWER(i.filename) LIKE ?
               OR LOWER(i.alt) LIKE ?
+              OR LOWER(ia.caption) LIKE ?
+              OR LOWER(ia.labels_json) LIKE ?
             )
           ORDER BY ${orderByClause === 'bm25(images_fts) ASC' ? 'i.created_at DESC' : orderByClause}
           LIMIT ?
@@ -340,6 +351,8 @@ export async function listImages(
           ...(params.dateFrom ? [params.dateFrom] : []),
           ...(params.dateTo ? [params.dateTo] : []),
           ...likeCursorParams,
+          searchPattern,
+          searchPattern,
           searchPattern,
           searchPattern,
           limit + 1,

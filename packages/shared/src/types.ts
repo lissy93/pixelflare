@@ -349,7 +349,7 @@ export interface Env {
   R2_BUCKET: R2Bucket;
   DB: D1Database;
   KV_CACHE: KVNamespace;
-  IMAGE_PROCESSING_QUEUE?: Queue; // Optional - for variants + AI processing
+  VARIANT_QUEUE?: Queue; // Optional - for variants + AI processing
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
   AI?: Ai; // Optional - Workers AI for image classification
   VECTORIZE?: VectorizeIndex; // Optional - Vector database for semantic search

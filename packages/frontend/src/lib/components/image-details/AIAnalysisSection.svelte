@@ -28,23 +28,27 @@
     loading = true;
     error = null;
     try {
-      const analysis = await getImageAI(image.id);
-      aiAnalysis = analysis;
+      aiAnalysis = await getImageAI(image.id);
     } catch (err: any) {
-      console.log(err)
-      // Check if AI is disabled (503 SERVICE_UNAVAILABLE)
-      if (err?.code === 'SERVICE_UNAVAILABLE' || err?.message?.includes('not enabled')) {
+      // Check if AI is disabled (we hide this section entirely)
+      if (
+        err.status === 503) {
+        error = 'AI analysis is not enabled for this instance';
         aiDisabled = true;
         return;
       }
+      // Check if AI not analyzed yet (we trigger analysis)
+      if (err.status === 404) {
+        error = 'No AI analysis found for this image, yet';
+        triggerAnalysis();
+        return;
+      }
+      // Otherwise, it's an unspecified error, and we handle appropriately
       handleError(err, {
         operation: 'Load AI analysis',
         component: 'AIAnalysisSection',
       });
-      error =
-        err instanceof Error
-          ? err.message
-          : 'Failed to load AI-identified attributed. This image may not have been analyzed yet.';
+      error = err instanceof Error ? err.message : 'Failed to load AI-identified attributed';
     } finally {
       loading = false;
     }
@@ -54,10 +58,9 @@
     analyzing = true;
     error = null;
     try {
-      toast.info('Analyzing image...');
       const analysis = await analyzeImageAI(image.id);
       aiAnalysis = analysis;
-      toast.success('AI analysis completed!');
+      toast.success('AI analysis completed!', { duration: 0.5 });
     } catch (err) {
       handleError(err, {
         operation: 'Trigger AI analysis',

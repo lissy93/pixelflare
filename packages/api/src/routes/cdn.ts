@@ -375,9 +375,9 @@ async function serveImage(
           const wasTransformed = cfResized !== null;
 
           // Also enqueue for persistent R2 storage (if queues enabled and transformed)
-          if (wasTransformed && c.env.IMAGE_PROCESSING_QUEUE) {
+          if (wasTransformed && c.env.VARIANT_QUEUE) {
             enqueueVariantGeneration(
-              c.env.IMAGE_PROCESSING_QUEUE,
+              c.env.VARIANT_QUEUE,
               image.id,
               owner,
               album,
@@ -419,8 +419,8 @@ async function serveImage(
     // No R2 custom domain or transformation failed - serve original
     // Enqueue for background generation if queues are enabled
     let variantStatus = 'original';
-    if (c.env.IMAGE_PROCESSING_QUEUE) {
-      enqueueVariantGeneration(c.env.IMAGE_PROCESSING_QUEUE, image.id, owner, album, filename, variant).catch(
+    if (c.env.VARIANT_QUEUE) {
+      enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant).catch(
         () => {
           /* ignore queue errors */
         }
