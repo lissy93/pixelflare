@@ -1,36 +1,29 @@
 #!/usr/bin/env bash
-# smoke-tests.sh - Post-deployment verification
-# Usage: ./scripts/smoke-tests.sh [env]
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/lib/colors.sh"
-source "$SCRIPT_DIR/lib/http-utils.sh"
-source "$SCRIPT_DIR/lib/env-utils.sh"
+LIB_DIR="$(dirname "$SCRIPT_DIR")/lib"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+source "$LIB_DIR/colors.sh"
+source "$LIB_DIR/http-utils.sh"
+source "$LIB_DIR/env-utils.sh"
+source "$LIB_DIR/config-utils.sh"
 
 TESTS_RUN=0
 TESTS_PASSED=0
 TESTS_FAILED=0
 
 ENV=$(normalize_env "${1:-production}") || exit 1
-DOMAIN="${DOMAIN:-pixelflare.cc}"
+
+load_env_file ".env" "$ROOT_DIR" 2>/dev/null || true
+
+DOMAIN="${DOMAIN:-pixflare.cc}"
 [[ "$ENV" == "local" ]] && DOMAIN="localhost:8787"
 
 command -v curl &> /dev/null || { echo -e "${RED}Error: curl required${NC}"; exit 1; }
 HAS_JQ=$(command -v jq &> /dev/null && echo "true" || echo "false")
 [[ "$HAS_JQ" == "false" ]] && echo -e "${YELLOW}Warning: jq not installed, JSON validation skipped${NC}"
-
-cat << EOF
-
-======================================================================
-  PixelFlare CDN - Smoke Tests
-======================================================================
-
-Environment: $ENV
-Domain:      $DOMAIN
-
-EOF
 
 run_test() {
   local test_name="$1"
@@ -119,23 +112,7 @@ run_test "CORS headers present" "test_cors_headers"
 run_test "CDN routing works" "test_cdn_endpoint"
 
 echo ""
-echo "======================================================================"
-echo "  Test Results"
-echo "======================================================================"
-echo ""
-echo "  Tests run:    $TESTS_RUN"
-echo -e "  Tests passed: ${GREEN}$TESTS_PASSED${NC}"
-if [ $TESTS_FAILED -gt 0 ]; then
-  echo -e "  Tests failed: ${RED}$TESTS_FAILED${NC}"
-else
-  echo "  Tests failed: 0"
-fi
+echo "Tests run: $TESTS_RUN | Passed: ${GREEN}$TESTS_PASSED${NC} | Failed: ${RED}$TESTS_FAILED${NC}"
 echo ""
 
-if [[ $TESTS_FAILED -gt 0 ]]; then
-  echo -e "${RED}✗ Smoke tests FAILED${NC}\n"
-  exit 1
-else
-  echo -e "${GREEN}✓ All smoke tests PASSED${NC}\n"
-  exit 0
-fi
+[[ $TESTS_FAILED -gt 0 ]] && exit 1 || exit 0

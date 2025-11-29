@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# env-to-tfvars.sh - Convert .env to terraform.tfvars
-# Usage: ./scripts/env-to-tfvars.sh [env_file] [output_file]
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(dirname "$SCRIPT_DIR")"
-source "$SCRIPT_DIR/lib/string-utils.sh"
-source "$SCRIPT_DIR/lib/check-utils.sh"
+LIB_DIR="$(dirname "$SCRIPT_DIR")/lib"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+source "$LIB_DIR/string-utils.sh"
+source "$LIB_DIR/check-utils.sh"
 
 ENV_FILE="${1:-$ROOT_DIR/.env}"
 OUTPUT_FILE="${2:-$ROOT_DIR/terraform/terraform.tfvars}"
@@ -128,9 +127,3 @@ EOF
 } > "$OUTPUT_FILE"
 
 echo "✓ Generated $OUTPUT_FILE from $ENV_FILE"
-echo ""
-echo "Next steps:"
-echo "  cd terraform"
-echo "  terraform init"
-echo "  terraform plan"
-echo "  terraform apply"

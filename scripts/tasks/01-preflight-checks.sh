@@ -1,21 +1,18 @@
 #!/usr/bin/env bash
-# preflight-check.sh - Pre-flight validation for deployment
-# Usage: ./scripts/preflight-check.sh
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+LIB_DIR="$(dirname "$SCRIPT_DIR")/lib"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 TERRAFORM_DIR="$ROOT_DIR/terraform"
 
-source "$SCRIPT_DIR/lib/colors.sh"
-source "$SCRIPT_DIR/lib/check-utils.sh"
-source "$SCRIPT_DIR/lib/terraform-utils.sh"
+source "$LIB_DIR/colors.sh"
+source "$LIB_DIR/check-utils.sh"
+source "$LIB_DIR/terraform-utils.sh"
 
 info() { printf "  %s\n" "$1"; }
 
 echo "1. Checking required tools..."
-
 check_tool "terraform" "https://terraform.io/downloads" "terraform version -json | jq -r '.terraform_version' 2>/dev/null"
 check_tool "jq" "" ""
 check_tool "curl" "" ""
@@ -24,7 +21,6 @@ check_tool "npx" "https://nodejs.org" ""
 
 echo ""
 echo "2. Checking environment configuration..."
-
 if [[ -f "$ROOT_DIR/.env" ]]; then
   check_result pass ".env file exists"
   set -a; source "$ROOT_DIR/.env"; set +a
@@ -36,7 +32,6 @@ fi
 
 echo ""
 echo "3. Validating required configuration..."
-
 CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-$(extract_tfvar "cloudflare_api_token" "$TERRAFORM_DIR/terraform.tfvars")}"
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-$(extract_tfvar "cloudflare_account_id" "$TERRAFORM_DIR/terraform.tfvars")}"
 DOMAIN="${DOMAIN:-$(extract_tfvar "domain" "$TERRAFORM_DIR/terraform.tfvars")}"
@@ -47,7 +42,6 @@ DOMAIN="${DOMAIN:-$(extract_tfvar "domain" "$TERRAFORM_DIR/terraform.tfvars")}"
 
 echo ""
 echo "4. Validating Cloudflare API token..."
-
 if [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_API_TOKEN" != "your_api_token_here" ]]; then
   TOKEN_VERIFY=$(curl -s --max-time 10 -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
     -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -65,7 +59,6 @@ fi
 
 echo ""
 echo "5. Checking domain configuration..."
-
 if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$DOMAIN" && "$DOMAIN" != "example.com" ]]; then
   ZONE_CHECK=$(curl -s --max-time 10 -X GET "https://api.cloudflare.com/client/v4/zones?name=$DOMAIN" \
     -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -87,7 +80,6 @@ fi
 
 echo ""
 echo "6. Checking optional features..."
-
 GITHUB_OAUTH_CLIENT_ID="${GITHUB_OAUTH_CLIENT_ID:-}"
 GITHUB_OAUTH_CLIENT_SECRET="${GITHUB_OAUTH_CLIENT_SECRET:-}"
 TURNSTILE_SITE_KEY="${TURNSTILE_SITE_KEY:-}"
@@ -112,7 +104,6 @@ fi
 
 echo ""
 echo "7. Checking for common issues..."
-
 [[ -d "$TERRAFORM_DIR/.terraform" ]] && check_result pass "Terraform already initialized" || check_result warn "Terraform not initialized - run 'cd terraform && terraform init' first"
 [[ -f "$TERRAFORM_DIR/terraform.tfstate" ]] && check_result warn "Local state file exists - consider using remote backend for production"
 
@@ -124,26 +115,14 @@ else
 fi
 
 echo ""
-echo "===================================="
 
 if [[ $ERRORS -gt 0 ]]; then
   printf "${RED}Pre-flight check failed with %d error(s)${NC}\n" "$ERRORS"
-  echo "Fix the errors above before running terraform apply"
   exit 1
 elif [[ $WARNINGS -gt 0 ]]; then
   printf "${YELLOW}Pre-flight check passed with %d warning(s)${NC}\n" "$WARNINGS"
-  echo "Review warnings above, then proceed with:"
-  echo "  cd terraform"
-  echo "  terraform init"
-  echo "  terraform plan"
-  echo "  terraform apply"
   exit 0
 else
   printf "${GREEN}All checks passed!${NC}\n"
-  echo "Ready to deploy:"
-  echo "  cd terraform"
-  echo "  terraform init"
-  echo "  terraform plan"
-  echo "  terraform apply"
   exit 0
 fi
