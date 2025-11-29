@@ -1,0 +1,157 @@
+/**
+ * PixelFlare CDN - Analytics API Route Schemas
+ *
+ * OpenAPI route definitions for analytics endpoints
+ */
+
+import { createRoute, z } from '@hono/zod-openapi';
+import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
+import { UsageStatsResourceSchema, ImageStatsResourceSchema } from './resources';
+
+// ====================================================================================
+// GET /v1/analytics/usage - Get user usage statistics
+// ====================================================================================
+
+export const getUserUsageRoute = createRoute({
+  method: 'get',
+  path: '/usage',
+  tags: ['Analytics'],
+  summary: 'Get user usage statistics',
+  description:
+    'Returns overall usage statistics for the authenticated user including storage, bandwidth, and request counts. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+        }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
+        }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Usage statistics retrieved successfully',
+      content: {
+        'application/json': {
+          schema: UsageStatsResourceSchema,
+        },
+      },
+    },
+  },
+});
+
+// ====================================================================================
+// GET /v1/analytics/images/:id - Get per-image consumption statistics
+// ====================================================================================
+
+export const getImageStatsRoute = createRoute({
+  method: 'get',
+  path: '/images/{id}',
+  tags: ['Analytics'],
+  summary: 'Get image analytics',
+  description:
+    'Returns detailed consumption statistics for one or more images. Supports comma-separated IDs for batch requests (e.g., /analytics/images/:id1,:id2,:id3). Returns single object for one ID, array for multiple IDs. Returns 401 if unauthorized, 403 if not owned by user, or 404 if image not found (single ID only).',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID or comma-separated IDs (e.g., id1,id2,id3)',
+      }),
+    }),
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+        }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0)',
+        }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image statistics retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.union([ImageStatsResourceSchema, z.array(ImageStatsResourceSchema)]),
+        },
+      },
+    },
+  },
+});
+
+// ====================================================================================
+// GET /v1/analytics/flows - Get image request flows for Sankey diagram
+// ====================================================================================
+
+export const getImageFlowsRoute = createRoute({
+  method: 'get',
+  path: '/flows',
+  tags: ['Analytics'],
+  summary: 'Get image request flows',
+  description:
+    'Returns image request flows data for Sankey diagram visualization, showing top images by request count with album and variant breakdown. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+        }),
+      offset: z
+        .string()
+        .optional()
+        .openapi({
+          example: '0',
+          description: 'Number of days to offset the period (default: 0)',
+        }),
+      limit: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(PAGINATION.DEFAULT_LIMIT),
+          description: `Maximum number of flow records to return (default: ${PAGINATION.DEFAULT_LIMIT}, max: ${PAGINATION.MAX_LIMIT})`,
+        }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Image flows retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.array(
+            z.object({
+              owner: z.string(),
+              album_slug: z.string(),
+              filename: z.string(),
+              image_id: z.string(),
+              variant: z.string(),
+              requests: z.number(),
+            })
+          ),
+        },
+      },
+    },
+  },
+});

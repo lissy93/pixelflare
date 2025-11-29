@@ -5,9 +5,7 @@
  * Routes: /v1/*
  */
 
-import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
-import type { Env } from '@pixflare/shared/types';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
 import { favouritesRouter } from './favourites';
@@ -16,8 +14,7 @@ import { keysRouter } from './keys';
 import { tagsRouter } from './tags';
 import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
-import { validationHook } from '@/lib/validation-hook';
-import type { AuthContext } from '@/middleware/auth';
+import { createRouter } from '@/lib/router';
 import { authMiddleware } from '@/middleware/auth';
 import { getLogger } from '@/middleware/logging';
 import { getImageById, markImageAsUploaded } from '@/services/images';
@@ -34,12 +31,7 @@ interface CloudflareAccessIdentity {
   };
 }
 
-export const apiRouter = new OpenAPIHono<{
-  Bindings: Env;
-  Variables: { auth: AuthContext };
-}>({
-  defaultHook: validationHook,
-});
+export const apiRouter = createRouter();
 
 // Configure OpenAPI metadata
 apiRouter.doc('/openapi.json', {

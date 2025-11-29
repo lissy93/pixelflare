@@ -30,6 +30,7 @@ import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
+import { NotFoundError } from '@/lib/errors';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
@@ -191,22 +192,11 @@ cdnRouter.get('/*', async (c) => {
       );
     }
 
-    try {
-      return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
-    } catch (error) {
-      const logger = getLogger(c);
-      logger.error('Failed to serve image', error, {
-        owner: parsed.owner,
-        album: parsed.album,
-        filename: parsed.filename,
-        variant: requestedVariant,
-      });
-      return c.json({ code: 'INTERNAL_ERROR', message: 'Failed to serve image' }, 500);
-    }
+    return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
   }
 
-  // Not a valid CDN path
-  return c.json({ code: 'NOT_FOUND', message: 'Resource not found' }, 404);
+  // Not a valid CDN path - let error middleware handle it
+  throw new NotFoundError('Resource not found');
 });
 
 /**

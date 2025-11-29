@@ -373,7 +373,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
       const logger = createLogger({ operation: 'authMiddleware' });
       const displayName = authContext.email?.split('@')[0] || authContext.owner;
 
-      ensureUserExists(authContext.owner, authContext.email || '', displayName, db).catch(error =>
+      ensureUserExists(db, authContext.owner, authContext.email || '', displayName).catch(error =>
         logger.warn('Failed to ensure user exists', { owner: authContext.owner, error })
       );
     }

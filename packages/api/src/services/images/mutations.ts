@@ -1,0 +1,368 @@
+/**
+ * PixelFlare CDN - Image Mutation Operations
+ *
+ * Functions for creating, updating, and deleting images
+ */
+
+import { images, imageTags, imageAliases, tags } from '@database';
+import { eq, and } from 'drizzle-orm';
+import {
+  DEFAULT_ALBUM,
+  type VariantPreset,
+  DEFAULT_LICENSE,
+  DEFAULT_VISIBILITY,
+  DEFAULT_EXPIRATION,
+  EXPIRATION_OPTIONS,
+  type ExpirationKey,
+} from '@pixflare/config';
+import type {
+  Image,
+  ImageResource,
+  CreateImageRequest,
+  UpdateImageRequest,
+} from '@pixflare/shared/types';
+import { generateUniqueFilename, normalizeSlug } from '@pixflare/shared/urls';
+import { generateShortId, now } from '@pixflare/shared/utils';
+import { getImage } from './queries';
+import { imageToResource } from './utils';
+import type { Database } from '@/lib/db';
+import { generateSignedUploadUrl } from '@/lib/storage';
+
+/**
+ * Create a new image record
+ */
+export async function createImage(
+  db: Database,
+  owner: string,
+  request: CreateImageRequest,
+  cdnHost: string,
+  apiHost: string,
+  uploadSecret: string
+): Promise<{ image: ImageResource; uploadUrl: string; expiresAt: string }> {
+  const timestamp = now();
+  const albumSlug = request.album ? normalizeSlug(request.album) : DEFAULT_ALBUM;
+
+  // Ensure filename is unique for this owner
+  const existingImages = await db
+    .select({ filename: images.filename })
+    .from(images)
+    .where(eq(images.owner, owner));
+
+  const existingFilenames = existingImages.map((img) => img.filename);
+  const uniqueFilename = generateUniqueFilename(request.filename, existingFilenames);
+
+  // Generate short ID
+  const id = generateShortId(6);
+
+  // Normalize tags
+  const tagSlugs = (request.tags || []).map((tag) => normalizeSlug(tag));
+
+  // Calculate expiration date from expiration key
+  const expirationKey = (request.expiration as ExpirationKey) || DEFAULT_EXPIRATION;
+  const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
+  const expirationDate = expirationOption?.duration
+    ? new Date(Date.now() + expirationOption.duration).toISOString()
+    : null;
+
+  // Create image record with client-provided metadata
+  const imageRecord: Image = {
+    id,
+    owner,
+    filename: uniqueFilename,
+    album_slug: albumSlug,
+    content_type: request.content_type || null,
+    size_bytes: request.size_bytes || null,
+    width: request.width || null,
+    height: request.height || null,
+    alt: request.alt || null,
+    is_private: 0,
+    strip_metadata: request.strip_metadata ? 1 : 0,
+    nsfw: request.nsfw ? 1 : 0,
+    license: request.license || DEFAULT_LICENSE,
+    visibility: request.visibility || DEFAULT_VISIBILITY,
+    expiration_date: expirationDate,
+    uploaded: 0,
+    variants_ready: '[]',
+    deleted_at: null,
+    created_at: timestamp,
+    updated_at: timestamp,
+    last_accessed_at: null,
+  };
+
+  await db.insert(images).values(imageRecord);
+
+  // Ensure tags exist and create tag associations
+  if (tagSlugs.length > 0) {
+    // Create tags that don't exist yet (ignore duplicates)
+    for (const tagSlug of tagSlugs) {
+      await db
+        .insert(tags)
+        .values({
+          owner,
+          tag_slug: tagSlug,
+          description: null,
+          color: null,
+          created_at: timestamp,
+          updated_at: timestamp,
+        })
+        .onConflictDoNothing();
+    }
+
+    // Create tag associations
+    const tagRecords = tagSlugs.map((tag) => ({
+      image_id: id,
+      owner,
+      tag_slug: tag,
+    }));
+    await db.insert(imageTags).values(tagRecords);
+  }
+
+  // Generate upload URL with HMAC-signed token
+  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost, uploadSecret);
+
+  const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
+  resource.upload = { upload_url: uploadUrl, expires_at: expiresAt };
+
+  return {
+    image: resource,
+    uploadUrl,
+    expiresAt,
+  };
+}
+
+/**
+ * Mark an image as uploaded
+ */
+export async function markImageAsUploaded(db: Database, imageId: string): Promise<void> {
+  await db
+    .update(images)
+    .set({ uploaded: 1, updated_at: now() })
+    .where(eq(images.id, imageId))
+    .run();
+}
+
+/**
+ * Update an image
+ */
+export async function updateImage(
+  db: Database,
+  owner: string,
+  imageId: string,
+  request: UpdateImageRequest,
+  cdnHost: string
+): Promise<ImageResource | null> {
+  const timestamp = now();
+
+  // Check if image exists
+  const existing = await getImage(db, owner, imageId, cdnHost);
+  if (!existing) {
+    return null;
+  }
+
+  const updates: Partial<Image> = {
+    updated_at: timestamp,
+  };
+
+  // Handle filename change (create alias for old URL)
+  if (request.filename && request.filename !== existing.filename) {
+    const existingImages = await db
+      .select({ filename: images.filename })
+      .from(images)
+      .where(and(eq(images.owner, owner), eq(images.id, imageId)));
+
+    const existingFilenames = existingImages
+      .map((img) => img.filename)
+      .filter((f) => f !== existing.filename);
+
+    const uniqueFilename = generateUniqueFilename(request.filename, existingFilenames);
+    updates.filename = uniqueFilename;
+
+    // Create alias
+    await db.insert(imageAliases).values({
+      alias_owner: owner,
+      alias_album_slug: existing.album,
+      alias_filename: existing.filename,
+      image_id: imageId,
+      created_at: timestamp,
+    });
+  }
+
+  // Handle album change
+  if (request.album && normalizeSlug(request.album) !== existing.album) {
+    updates.album_slug = normalizeSlug(request.album);
+
+    // Create alias for old location
+    await db.insert(imageAliases).values({
+      alias_owner: owner,
+      alias_album_slug: existing.album,
+      alias_filename: existing.filename,
+      image_id: imageId,
+      created_at: timestamp,
+    });
+  }
+
+  // Handle alt text
+  if (request.alt !== undefined) {
+    updates.alt = request.alt;
+  }
+
+  // Handle NSFW flag
+  if (request.nsfw !== undefined) {
+    updates.nsfw = request.nsfw ? 1 : 0;
+  }
+
+  // Handle license
+  if (request.license !== undefined) {
+    updates.license = request.license;
+  }
+
+  // Handle visibility
+  if (request.visibility !== undefined) {
+    updates.visibility = request.visibility;
+  }
+
+  // Handle expiration
+  if (request.expiration !== undefined) {
+    const expirationKey = request.expiration as ExpirationKey;
+    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
+    updates.expiration_date = expirationOption?.duration
+      ? new Date(Date.now() + expirationOption.duration).toISOString()
+      : null;
+  }
+
+  // Handle privacy setting
+  if (request.is_private !== undefined) {
+    updates.is_private = request.is_private ? 1 : 0;
+  }
+
+  // Update image record
+  if (Object.keys(updates).length > 1) {
+    // More than just updated_at
+    await db
+      .update(images)
+      .set(updates)
+      .where(and(eq(images.id, imageId), eq(images.owner, owner)));
+  }
+
+  // Handle tags update
+  if (request.tags) {
+    // Delete existing tags
+    await db.delete(imageTags).where(eq(imageTags.image_id, imageId));
+
+    // Insert new tags
+    const tagSlugs = request.tags.map((tag) => normalizeSlug(tag));
+    if (tagSlugs.length > 0) {
+      // Ensure tags exist (create if needed, ignore duplicates)
+      for (const tagSlug of tagSlugs) {
+        await db
+          .insert(tags)
+          .values({
+            owner,
+            tag_slug: tagSlug,
+            description: null,
+            color: null,
+            created_at: timestamp,
+            updated_at: timestamp,
+          })
+          .onConflictDoNothing();
+      }
+
+      // Create tag associations
+      const tagRecords = tagSlugs.map((tag) => ({
+        image_id: imageId,
+        owner,
+        tag_slug: tag,
+      }));
+      await db.insert(imageTags).values(tagRecords);
+    }
+  }
+
+  // Return updated image
+  return await getImage(db, owner, imageId, cdnHost);
+}
+
+/**
+ * Soft delete an image
+ */
+export async function deleteImage(
+  db: Database,
+  owner: string,
+  imageId: string,
+  cdnHost: string
+): Promise<ImageResource | null> {
+  const timestamp = now();
+
+  const result = await db
+    .update(images)
+    .set({
+      deleted_at: timestamp,
+      updated_at: timestamp,
+    })
+    .where(and(eq(images.id, imageId), eq(images.owner, owner)))
+    .returning();
+
+  if (result.length === 0) {
+    return null;
+  }
+
+  // Fetch tags
+  const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
+
+  const tags = tagsResult.map((t) => t.tag_slug);
+
+  return imageToResource(result[0], tags, cdnHost);
+}
+
+/**
+ * Restore a soft-deleted image by clearing the deleted_at timestamp
+ */
+export async function restoreImage(
+  db: Database,
+  owner: string,
+  imageId: string,
+  cdnHost: string
+): Promise<ImageResource | null> {
+  const timestamp = now();
+
+  const result = await db
+    .update(images)
+    .set({
+      deleted_at: null,
+      updated_at: timestamp,
+    })
+    .where(and(eq(images.id, imageId), eq(images.owner, owner)))
+    .returning();
+
+  if (result.length === 0) {
+    return null;
+  }
+
+  // Fetch tags
+  const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
+
+  const tags = tagsResult.map((t) => t.tag_slug);
+
+  return imageToResource(result[0], tags, cdnHost);
+}
+
+/**
+ * Request variant generation
+ */
+export async function requestVariants(
+  db: Database,
+  owner: string,
+  imageId: string,
+  _variantNames: VariantPreset[],
+  cdnHost: string
+): Promise<ImageResource | null> {
+  const image = await getImage(db, owner, imageId, cdnHost);
+
+  if (!image) {
+    return null;
+  }
+
+  // TODO: Enqueue variant generation jobs in Phase 7
+  // For now, just return the image as-is
+
+  return image;
+}
