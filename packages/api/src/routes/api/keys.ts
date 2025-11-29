@@ -24,7 +24,6 @@ keysRouter.use('*', async (c, next) => {
 /**
  * GET /keys - List API keys
  */
-// @ts-expect-error - OpenAPIHono type inference issue with response type
 keysRouter.openapi(listKeysRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
@@ -37,7 +36,6 @@ keysRouter.openapi(listKeysRoute, async (c) => {
 /**
  * POST /keys - Create API key
  */
-// @ts-expect-error - OpenAPIHono type inference issue with response type
 keysRouter.openapi(createKeyRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);

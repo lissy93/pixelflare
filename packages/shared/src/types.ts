@@ -110,10 +110,13 @@ export interface TagResource {
 export interface ApiKeyResource {
   key_id: string;
   key?: string; // Only present on creation
+  name: string | null;
   scopes: string[];
   created_at: string;
+  expires_at: string | null;
   last_used_at: string | null;
   revoked_at: string | null;
+  allowed_ips: string[] | null;
 }
 
 export interface UsageStatsResource {
@@ -261,6 +264,9 @@ export interface UpdateTagRequest {
 // API key creation request
 export interface CreateApiKeyRequest {
   scopes: ApiKeyScope[];
+  name?: string;
+  expires_in_days?: number;
+  allowed_ips?: string[];
 }
 
 // API key scopes

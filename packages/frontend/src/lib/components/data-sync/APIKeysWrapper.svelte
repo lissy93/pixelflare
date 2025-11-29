@@ -23,10 +23,6 @@
   let showConfirmDialog = $state(false);
   let keyToRevoke = $state<string | null>(null);
 
-  // TODO: Store key names in a Map when backend support is added
-  // For now, we'll use a placeholder structure
-  const keyNames = $state(new Map<string, string>());
-
   onMount(async () => {
     await loadKeys();
   });
@@ -47,18 +43,23 @@
     }
   }
 
-  async function handleCreate(scopes: ApiKeyScope[], name?: string) {
+  async function handleCreate(
+    scopes: ApiKeyScope[],
+    name?: string,
+    expiresInDays?: number,
+    allowedIps?: string[]
+  ) {
     if (creating) return;
 
     creating = true;
     try {
-      const result = await createApiKey({ scopes });
+      const result = await createApiKey({
+        scopes,
+        name,
+        expires_in_days: expiresInDays,
+        allowed_ips: allowedIps,
+      });
       generatedKey = result.key;
-
-      // TODO: Save key name when backend supports it
-      if (name && result.key_id) {
-        keyNames.set(result.key_id, name);
-      }
 
       toast.success('API key created successfully');
       await loadKeys();
@@ -85,7 +86,6 @@
     try {
       await revokeApiKey(keyToRevoke);
       toast.success('API key revoked successfully');
-      keyNames.delete(keyToRevoke);
       await loadKeys();
     } catch (err) {
       handleError(err, {
@@ -152,11 +152,7 @@
       <div class="space-y-4" role="list" aria-label="API keys">
         {#each keys as key (key.key_id)}
           <div role="listitem">
-            <APIKeyCard
-              apiKey={key}
-              keyName={keyNames.get(key.key_id)}
-              onRevoke={handleRevokeClick}
-            />
+            <APIKeyCard apiKey={key} onRevoke={handleRevokeClick} />
           </div>
         {/each}
       </div>

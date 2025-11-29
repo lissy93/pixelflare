@@ -274,9 +274,17 @@ export const ApiKeyResourceSchema = z
       example: '2025-11-10T21:00:00.000Z',
       description: 'Last time this key was used',
     }),
+    revoked_at: z.string().datetime().nullable().openapi({
+      example: null,
+      description: 'Key revocation timestamp (null if active)',
+    }),
     created_at: z.string().datetime().openapi({
       example: '2025-11-10T22:00:00.000Z',
       description: 'Key creation timestamp',
+    }),
+    allowed_ips: z.array(z.string()).nullable().openapi({
+      example: ['192.168.1.1', '10.0.0.0/24'],
+      description: 'IP addresses or CIDR ranges allowed to use this key (null allows all)',
     }),
   })
   .openapi('ApiKeyResource');

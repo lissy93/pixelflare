@@ -84,10 +84,11 @@ async function getAuthenticatedOwner(
     const token = authHeader.substring(7);
 
     // Try API key verification first
-    const apiKeyResult = await verifyApiKey(token, c.env);
+    const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+    const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
     if (apiKeyResult) {
-      // SECURITY: Verify API key has images:read scope for private image access
-      if (!apiKeyResult.scopes.includes('images:read')) {
+      // SECURITY: Verify API key has read scope for private image access
+      if (!apiKeyResult.scopes.includes('read')) {
         return null;
       }
       return apiKeyResult.owner;

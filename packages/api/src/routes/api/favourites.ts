@@ -6,7 +6,7 @@
 
 import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
-import { createRouter, requireScopesByMethod } from '@/lib/router';
+import { createRouter, requireScopesByMethod, requireScopes } from '@/lib/router';
 import { addFavouriteRoute, removeFavouriteRoute, listFavouritesRoute } from '@/schemas/favourites';
 import { addFavourite, removeFavourite } from '@/services/favourites';
 import { getImage, listImages } from '@/services/images';
@@ -15,6 +15,9 @@ export const favouritesRouter = createRouter();
 
 // Apply scope requirements based on HTTP method
 favouritesRouter.use('*', requireScopesByMethod());
+
+// Override: removing a favourite should require 'write' not 'delete' (it's non-destructive)
+favouritesRouter.delete('/images/:id/favourite', requireScopes('write'));
 
 /**
  * POST /images/:id/favourite - Add image to favourites

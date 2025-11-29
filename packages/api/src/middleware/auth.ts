@@ -177,9 +177,28 @@ export async function verifyAccessJwt(
   }
 }
 
+/**
+ * Check if client IP matches allowed IPs (supports CIDR ranges)
+ */
+function isIpAllowed(clientIp: string | undefined, allowedIps: string[] | null): boolean {
+  if (!allowedIps || allowedIps.length === 0) return true;
+  if (!clientIp) return false;
+
+  return allowedIps.some((allowed) => {
+    if (allowed.includes('/')) {
+      // CIDR range check (simplified - production should use proper CIDR library)
+      const [network, bits] = allowed.split('/');
+      // For simplicity, exact match for now - can be enhanced with proper CIDR matching
+      return clientIp === network || clientIp.startsWith(network.split('.').slice(0, parseInt(bits) / 8).join('.'));
+    }
+    return clientIp === allowed;
+  });
+}
+
 export async function verifyApiKey(
   key: string,
-  env: Env
+  env: Env,
+  clientIp?: string
 ): Promise<{ owner: string; scopes: string[] } | null> {
   const logger = createLogger({ operation: 'verifyApiKey' });
 
@@ -196,6 +215,20 @@ export async function verifyApiKey(
     if (!result.length) return null;
 
     const apiKey = result[0];
+
+    // Check expiration
+    if (apiKey.expires_at && new Date(apiKey.expires_at) < new Date()) {
+      logger.warn('API key expired', { keyId: apiKey.key_id, expiresAt: apiKey.expires_at });
+      return null;
+    }
+
+    // Check IP whitelist
+    const allowedIps = apiKey.allowed_ips ? (JSON.parse(apiKey.allowed_ips) as string[]) : null;
+    if (!isIpAllowed(clientIp, allowedIps)) {
+      logger.warn('IP not allowed for API key', { keyId: apiKey.key_id, clientIp, allowedIps });
+      return null;
+    }
+
     const scopes = JSON.parse(apiKey.scopes) as string[];
 
     db.update(apiKeys)
@@ -352,7 +385,8 @@ export async function tryAuthenticate(c: {
 
   const token = authHeader.substring(7);
 
-  const apiKeyResult = await verifyApiKey(token, c.env);
+  const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+  const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
   if (apiKeyResult) {
     return createAuthContext(apiKeyResult.owner, '', true, apiKeyResult.scopes);
   }

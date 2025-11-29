@@ -8,7 +8,12 @@
     creating: boolean;
     generatedKey?: string;
     onClose: () => void;
-    onCreate: (scopes: ApiKeyScope[], name?: string) => Promise<void>;
+    onCreate: (
+      scopes: ApiKeyScope[],
+      name?: string,
+      expiresInDays?: number,
+      allowedIps?: string[]
+    ) => Promise<void>;
   }
 
   /* eslint-disable prefer-const */
@@ -18,6 +23,8 @@
   let keyName = $state('');
   let scopes = $state({ read: true, write: false, delete: false });
   let copied = $state(false);
+  let expiresIn = $state<number | undefined>(undefined);
+  let allowedIpsText = $state('');
 
   async function handleSubmit() {
     const selectedScopes: ApiKeyScope[] = [];
@@ -25,7 +32,14 @@
     if (scopes.write) selectedScopes.push('write');
     if (scopes.delete) selectedScopes.push('delete');
 
-    await onCreate(selectedScopes, keyName.trim() || undefined);
+    const allowedIps = allowedIpsText.trim()
+      ? allowedIpsText
+          .split(',')
+          .map((ip) => ip.trim())
+          .filter(Boolean)
+      : undefined;
+
+    await onCreate(selectedScopes, keyName.trim() || undefined, expiresIn, allowedIps);
   }
 
   async function copyKey() {
@@ -44,6 +58,8 @@
     keyName = '';
     scopes = { read: true, write: false, delete: false };
     copied = false;
+    expiresIn = undefined;
+    allowedIpsText = '';
     onClose();
   }
 </script>
@@ -163,6 +179,44 @@
               <span class="label-text">Delete (remove images)</span>
             </label>
           </div>
+        </div>
+
+        <div class="form-control">
+          <label for="expiresIn" class="label">
+            <span class="label-text font-medium">Expiration (Optional)</span>
+          </label>
+          <select
+            id="expiresIn"
+            class="select select-bordered w-full"
+            bind:value={expiresIn}
+            disabled={creating}
+          >
+            <option value={undefined}>Never expires</option>
+            <option value={7}>7 days</option>
+            <option value={30}>30 days</option>
+            <option value={90}>90 days</option>
+            <option value={365}>365 days</option>
+          </select>
+          <span class="label-text-alt opacity-70 mt-1"
+            >Key will automatically expire after this time</span
+          >
+        </div>
+
+        <div class="form-control">
+          <label for="allowedIps" class="label">
+            <span class="label-text font-medium">Allowed IP Addresses (Optional)</span>
+          </label>
+          <textarea
+            id="allowedIps"
+            class="textarea textarea-bordered w-full"
+            placeholder="192.168.1.1, 10.0.0.0/24"
+            rows="2"
+            bind:value={allowedIpsText}
+            disabled={creating}
+          ></textarea>
+          <span class="label-text-alt opacity-70 mt-1"
+            >Comma-separated IPs or CIDR ranges. Leave empty to allow all IPs</span
+          >
         </div>
 
         <div class="modal-action">

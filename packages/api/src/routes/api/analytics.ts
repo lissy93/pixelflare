@@ -12,7 +12,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS, PAGINATION } from '@pixflare/config';
 import { NotFoundError, ForbiddenError, ValidationError, RateLimitError } from '@/lib/errors';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { createRouter } from '@/lib/router';
+import { createRouter, requireScopes } from '@/lib/router';
 import { authMiddleware } from '@/middleware/auth';
 import { getUserUsageRoute, getImageStatsRoute, getImageFlowsRoute } from '@/schemas/analytics';
 import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
@@ -21,6 +21,9 @@ export const analyticsRouter = createRouter();
 
 // All analytics routes require authentication
 analyticsRouter.use('*', authMiddleware);
+
+// Analytics requires 'read' scope for API keys
+analyticsRouter.use('*', requireScopes('read'));
 
 // Apply rate limiting to analytics endpoints (100 requests per minute per user)
 analyticsRouter.use('*', async (c, next) => {

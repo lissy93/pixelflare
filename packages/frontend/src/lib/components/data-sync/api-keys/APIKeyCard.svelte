@@ -1,24 +1,44 @@
 <script lang="ts">
-  import { Trash2 } from 'lucide-svelte';
+  import { Trash2, Clock, Globe } from 'lucide-svelte';
   import { formatDateTime } from '$lib/utils/format';
   import type { ApiKeyResource } from '$shared/types';
 
   interface Props {
     apiKey: ApiKeyResource;
-    keyName?: string;
     onRevoke: (keyId: string) => void;
   }
 
-  const { apiKey, keyName, onRevoke }: Props = $props();
+  const { apiKey, onRevoke }: Props = $props();
+
+  const isExpiringSoon = $derived(() => {
+    if (!apiKey.expires_at) return false;
+    const expiryDate = new Date(apiKey.expires_at);
+    const daysUntilExpiry = (expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+    return daysUntilExpiry > 0 && daysUntilExpiry <= 7;
+  });
+
+  const isExpired = $derived(() => {
+    if (!apiKey.expires_at) return false;
+    return new Date(apiKey.expires_at) < new Date();
+  });
 </script>
 
 <div class="card bg-base-200 shadow-md">
   <div class="card-body p-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex-1 min-w-0">
-        {#if keyName}
-          <p class="font-semibold text-sm mb-1 truncate">{keyName}</p>
-        {/if}
+        <div class="flex items-center gap-2 mb-1">
+          {#if apiKey.name}
+            <p class="font-semibold text-sm truncate">{apiKey.name}</p>
+          {:else}
+            <p class="font-semibold text-sm opacity-60">Unnamed Key</p>
+          {/if}
+          {#if isExpired()}
+            <span class="badge badge-error badge-sm">Expired</span>
+          {:else if isExpiringSoon()}
+            <span class="badge badge-warning badge-sm">Expiring Soon</span>
+          {/if}
+        </div>
         <p class="font-mono text-sm">•••••{apiKey.key_id.slice(-8)}</p>
         <p class="text-xs opacity-70 mt-1">
           Scopes: {apiKey.scopes.join(', ')} • Created {formatDateTime(apiKey.created_at)}
@@ -26,6 +46,25 @@
             • Last used {formatDateTime(apiKey.last_used_at)}
           {/if}
         </p>
+        <div class="flex flex-wrap gap-2 mt-2">
+          {#if apiKey.expires_at}
+            <div class="flex items-center gap-1 text-xs opacity-70">
+              <Clock class="w-3 h-3" />
+              Expires {formatDateTime(apiKey.expires_at)}
+            </div>
+          {/if}
+          {#if apiKey.allowed_ips && apiKey.allowed_ips.length > 0}
+            <div class="flex items-center gap-1 text-xs opacity-70">
+              <Globe class="w-3 h-3" />
+              {apiKey.allowed_ips.length} allowed IP{apiKey.allowed_ips.length > 1 ? 's' : ''}
+            </div>
+          {:else}
+            <div class="flex items-center gap-1 text-xs opacity-70">
+              <Globe class="w-3 h-3" />
+              All IPs
+            </div>
+          {/if}
+        </div>
       </div>
       <button
         type="button"

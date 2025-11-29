@@ -12,6 +12,9 @@ import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
 import { requireScopes } from '@/middleware/auth';
 
+// Re-export for convenience
+export { requireScopes };
+
 /**
  * Common router configuration type
  */

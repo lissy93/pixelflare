@@ -195,10 +195,13 @@ export const apiKeys = sqliteTable('api_keys', {
     .notNull()
     .references(() => users.owner),
   key_hash: text('key_hash').notNull(),
+  name: text('name'),
   scopes: text('scopes').notNull(),
   created_at: text('created_at').notNull(),
+  expires_at: text('expires_at'),
   revoked_at: text('revoked_at'),
   last_used_at: text('last_used_at'),
+  allowed_ips: text('allowed_ips'),
 });
 
 // ============================================================================

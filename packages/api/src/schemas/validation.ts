@@ -422,6 +422,13 @@ export const schemas = {
           example: 90,
           description: `Number of days until key expires (optional, max ${MAX_API_KEY_EXPIRATION_DAYS})`,
         }),
+      allowed_ips: z
+        .array(z.string())
+        .optional()
+        .openapi({
+          example: ['192.168.1.1', '10.0.0.0/24'],
+          description: 'IP addresses or CIDR ranges allowed to use this key (optional, allows all if not specified)',
+        }),
     })
     .openapi('CreateApiKeyRequest'),
 
