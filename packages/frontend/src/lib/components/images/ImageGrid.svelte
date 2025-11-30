@@ -19,6 +19,7 @@
     onPermanentDelete?: (image: ImageResource) => void;
     showDeletionInfo?: boolean;
     getDaysUntilDeletion?: (deletedAt: string) => number;
+    variant?: 'default' | 'recycle-bin';
   }
 
   const {
@@ -34,6 +35,7 @@
     onPermanentDelete,
     showDeletionInfo = false,
     getDaysUntilDeletion,
+    variant = 'default',
   }: Props = $props();
 
   // Multi-select state
@@ -177,6 +179,7 @@
         {selectedImages}
         {tagsMap}
         {onDataChange}
+        {variant}
         onClearSelection={clearSelection}
         onSelectAll={selectAll}
         totalCount={images.length}

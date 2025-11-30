@@ -240,6 +240,8 @@
       onPermanentDelete={handlePermanentDelete}
       showDeletionInfo={true}
       {getDaysUntilDeletion}
+      variant="recycle-bin"
+      onDataChange={() => loadDeletedImages()}
     />
 
     <!-- Pagination (only show when not searching) -->

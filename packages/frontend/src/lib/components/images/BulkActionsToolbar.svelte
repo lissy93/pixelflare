@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Tags, Link, Trash2, X, CheckSquare, Download } from 'lucide-svelte';
+  import { Tags, Link, Trash2, X, CheckSquare, Download, Undo2, Trash } from 'lucide-svelte';
   import type { ImageResource, TagResource } from '$shared/types';
-  import { updateImage, deleteImage } from '$lib/api/client';
+  import { updateImage, deleteImage, restoreImage, permanentlyDeleteImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { downloadImage, downloadImagesAsZip } from '$lib/utils/download';
   import toast from '$lib/components/ui/Toast';
@@ -19,6 +19,7 @@
     onSelectAll: () => void;
     totalCount: number;
     onDataChange?: () => void | Promise<void>;
+    variant?: 'default' | 'recycle-bin';
   }
 
   const {
@@ -28,11 +29,14 @@
     onSelectAll,
     totalCount,
     onDataChange,
+    variant = 'default',
   }: Props = $props();
 
   let showDeleteDialog = $state(false);
   let showTagsModal = $state(false);
   let isDeleting = $state(false);
+  let showPermanentDeleteDialog = $state(false);
+  let isRestoring = $state(false);
 
   async function handleCopyUrls() {
     try {
@@ -146,6 +150,41 @@
     showDeleteDialog = false;
   }
 
+  async function handleRestore() {
+    isRestoring = true;
+    try {
+      await Promise.all(selectedImages.map((img) => restoreImage(img.id)));
+      if (onDataChange) await onDataChange();
+      toast.success(
+        `Restored ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
+      );
+      onClearSelection();
+    } catch (err) {
+      handleError(err, { operation: 'Restore images', component: 'BulkActionsToolbar' });
+      toast.fromError(err);
+    } finally {
+      isRestoring = false;
+    }
+  }
+
+  async function confirmPermanentDelete() {
+    isDeleting = true;
+    try {
+      await Promise.all(selectedImages.map((img) => permanentlyDeleteImage(img.id)));
+      if (onDataChange) await onDataChange();
+      toast.success(
+        `Permanently deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
+      );
+      onClearSelection();
+    } catch (err) {
+      handleError(err, { operation: 'Permanently delete images', component: 'BulkActionsToolbar' });
+      toast.fromError(err);
+    } finally {
+      isDeleting = false;
+      showPermanentDeleteDialog = false;
+    }
+  }
+
   const allSelected = $derived(selectedImages.length === totalCount);
 </script>
 
@@ -165,25 +204,41 @@
 
     <!-- Actions -->
     <div class="flex items-center gap-2">
-      <button class="btn btn-sm btn-primary gap-2" onclick={handleCopyUrls}>
-        <Link class="w-4 h-4" />
-        Copy URLs
-      </button>
-
-      <button class="btn btn-sm btn-accent gap-2" onclick={handleDownload}>
-        <Download class="w-4 h-4" />
-        Download
-      </button>
-
-      <button class="btn btn-sm btn-info gap-2" onclick={handleApplyTagsClick}>
-        <Tags class="w-4 h-4" />
-        Apply Tags
-      </button>
-
-      <button class="btn btn-sm btn-error gap-2" onclick={handleDeleteClick} disabled={isDeleting}>
-        <Trash2 class="w-4 h-4" />
-        Delete
-      </button>
+      {#if variant === 'recycle-bin'}
+        <button class="btn btn-sm btn-success gap-2" onclick={handleRestore} disabled={isRestoring}>
+          <Undo2 class="w-4 h-4" />
+          Restore
+        </button>
+        <button
+          class="btn btn-sm btn-error gap-2"
+          onclick={() => (showPermanentDeleteDialog = true)}
+          disabled={isDeleting}
+        >
+          <Trash class="w-4 h-4" />
+          Permanently Delete
+        </button>
+      {:else}
+        <button class="btn btn-sm btn-primary gap-2" onclick={handleCopyUrls}>
+          <Link class="w-4 h-4" />
+          Copy URLs
+        </button>
+        <button class="btn btn-sm btn-accent gap-2" onclick={handleDownload}>
+          <Download class="w-4 h-4" />
+          Download
+        </button>
+        <button class="btn btn-sm btn-info gap-2" onclick={handleApplyTagsClick}>
+          <Tags class="w-4 h-4" />
+          Apply Tags
+        </button>
+        <button
+          class="btn btn-sm btn-error gap-2"
+          onclick={handleDeleteClick}
+          disabled={isDeleting}
+        >
+          <Trash2 class="w-4 h-4" />
+          Delete
+        </button>
+      {/if}
 
       <button
         class="btn btn-sm btn-circle btn-ghost"
@@ -216,4 +271,21 @@
   variant="danger"
   onConfirm={confirmDelete}
   onCancel={cancelDelete}
+/>
+
+<!-- Permanent Delete Confirmation Dialog -->
+<ConfirmDialog
+  bind:isOpen={showPermanentDeleteDialog}
+  title="Permanently Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
+  message="This will immediately and permanently delete {selectedImages.length} image{selectedImages.length >
+  1
+    ? 's'
+    : ''} from storage. This action cannot be undone and the image{selectedImages.length > 1
+    ? 's'
+    : ''} cannot be restored."
+  confirmLabel="Permanently Delete"
+  cancelLabel="Cancel"
+  variant="danger"
+  onConfirm={confirmPermanentDelete}
+  onCancel={() => (showPermanentDeleteDialog = false)}
 />
