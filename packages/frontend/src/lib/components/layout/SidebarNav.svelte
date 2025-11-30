@@ -74,7 +74,7 @@
     { href: '/app/tags', labelKey: m.nav_tags, icon: Tag },
     { href: '/app/search', labelKey: m.nav_search, icon: Search },
     { href: '/app/stats', labelKey: () => 'Stats', icon: ChartNoAxesCombined },
-    { href: '/app/data', labelKey: m.nav_apiKeys, icon: HardDrive },
+    { href: '/app/data', labelKey: m.nav_manageData, icon: HardDrive },
     { href: '/app/settings', labelKey: m.nav_settings, icon: Settings, bottom: true },
   ];
 

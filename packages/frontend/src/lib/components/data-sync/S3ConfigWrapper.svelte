@@ -169,7 +169,7 @@
   }
 </script>
 
-<div class="flex items-center justify-between flex-col sm:flex-row gap-4">
+<div class="flex items-center justify-end flex-col sm:flex-row gap-4 mb-2 mt-0 xl:mt-[-2rem]">
   {#if config && !editing}
     <div class="flex gap-2">
       <button

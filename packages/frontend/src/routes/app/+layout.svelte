@@ -152,7 +152,7 @@
 
       <!-- Main Content -->
       <main class="flex-1 overflow-y-auto">
-        <div class="container mx-auto px-4 py-2 lg:py-4">
+        <div class="container mx-auto px-4 py-2 lg:py-4 max-w-7xl">
           {@render children()}
         </div>
       </main>

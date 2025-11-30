@@ -25,7 +25,7 @@
 
   const fullApiBaseUrl = API_BASE_URL.startsWith('http')
     ? API_BASE_URL
-    : `${window.location.origin}/${API_BASE_URL}`;
+    : `${window.location.origin}${API_BASE_URL}`;
 
   onMount(async () => {
     await loadKeys();

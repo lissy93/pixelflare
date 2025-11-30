@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import APIKeysIntro from '$lib/components/data-sync/api-keys/APIKeysIntro.svelte';
   import {
     BookText,
@@ -6,12 +7,53 @@
     GlobeLock,
     KeyRound,
     Infinity as InfinityIcon,
+    Check,
+    Info,
+    Settings,
   } from 'lucide-svelte';
   import { API_BASE_URL } from '$lib/api/config';
+  import { listApiKeys, getBackupConfig, getUserUsageStats } from '$lib/api/client';
+  import type { BackupConfigResource, UsageStatsResource } from '$shared/types';
+  import { formatBytes } from '$lib/utils/format';
 
   const fullApiBaseUrl = API_BASE_URL.startsWith('http')
     ? API_BASE_URL
-    : `${window.location.origin}/${API_BASE_URL}`;
+    : `${window.location.origin}${API_BASE_URL}`;
+
+  let apiKeysCount = $state<number | undefined>();
+  let backupConfig = $state<BackupConfigResource | undefined>();
+  let usageStats = $state<UsageStatsResource | undefined>();
+  let loading = $state(true);
+
+  onMount(async () => {
+    await Promise.allSettled([loadApiKeys(), loadBackupData(), loadUsageStats()]);
+    loading = false;
+  });
+
+  async function loadApiKeys() {
+    try {
+      const response = await listApiKeys();
+      apiKeysCount = response.data.filter((k) => !k.revoked_at).length;
+    } catch {
+      // Show not configured state
+    }
+  }
+
+  async function loadBackupData() {
+    try {
+      backupConfig = await getBackupConfig();
+    } catch {
+      // Show not configured state
+    }
+  }
+
+  async function loadUsageStats() {
+    try {
+      usageStats = await getUserUsageStats(30);
+    } catch {
+      // Show unavailable state
+    }
+  }
 </script>
 
 <svelte:head>
@@ -22,6 +64,15 @@
   <div>
     <h1 class="text-3xl font-bold">Data</h1>
     <p class="text-base-content/60 mt-1">Configure how you access, manage and backup your data</p>
+  </div>
+</div>
+
+<div class="alert alert-warning alert-soft mb-4">
+  <div>
+    These features are intended for advanced users. For further information, please refer to the
+    <a href="https://pixelflare.cc/docs" target="_blank" rel="noopener noreferrer" class="underline"
+      >documentation</a
+    >.
   </div>
 </div>
 
@@ -50,6 +101,21 @@
         </div>
       </div>
       <APIKeysIntro baseUrl={fullApiBaseUrl} standalone={true} />
+      {#if loading}
+        <div class="skeleton h-12 w-full"></div>
+      {:else if apiKeysCount !== undefined && apiKeysCount > 0}
+        <div class="alert alert-soft alert-success gap-2">
+          <Check class="w-5 h-5" />
+          API access is enabled, you currently have {apiKeysCount} active key{apiKeysCount === 1
+            ? ''
+            : 's'}
+        </div>
+      {:else}
+        <div class="alert alert-soft alert-info gap-2">
+          <Info class="w-5 h-5" />
+          No API keys configured yet
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -59,10 +125,14 @@
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
         <h2 class="text-xl font-semibold">Backup & Sync</h2>
         <div class="flex gap-2">
-          <a href="/app/settings/api-keys">
+          <a href="/app/settings/s3-backup">
             <button type="button" class="btn btn-primary btn-sm">
               <DatabaseBackup class="w-3 h-3" />
-              Configure Backups
+              {#if loading || !backupConfig?.enabled}
+                Setup Backups
+              {:else if backupConfig?.enabled}
+                Manage Backups
+              {/if}
             </button>
           </a>
         </div>
@@ -71,7 +141,20 @@
         Pixelflare supports automated off-site backups of your images to any S3-compatible storage
         provider.
       </p>
-      <!-- TODO: Put status summary and info here. -->
+      {#if loading}
+        <div class="skeleton h-12 w-full"></div>
+      {:else if backupConfig?.enabled}
+        {@const fullPath = `${backupConfig.s3_endpoint}/${backupConfig.s3_bucket}${backupConfig.s3_path_prefix ? `/${backupConfig.s3_path_prefix}` : ''}`}
+        <div class="alert alert-soft alert-success gap-2">
+          <Check class="w-5 h-5" />
+          Backups are enabled, and your images are being mirrored to {fullPath}
+        </div>
+      {:else}
+        <div class="alert alert-soft alert-info gap-2">
+          <Info class="w-5 h-5" />
+          No remote backup destinations configured yet
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -91,10 +174,17 @@
       </div>
       <p>
         Pixelflare allows you to use your own custom domain for your image CDN requests.<br />
-        Enabling improved performance, BYO SSL, and improved branding. This al make switching to/from
+        Enabling increased performance, BYO SSL, and improved branding. This also makes switching to/from
         any other CDN, or a self-hosted instance seamless, without the need to change any URLs.
       </p>
-      <!-- TODO: Put status summary and info here. -->
+      {#if loading}
+        <div class="skeleton h-12 w-full"></div>
+      {:else}
+        <div class="alert alert-soft alert-info gap-2">
+          <Info class="w-5 h-5" />
+          No custom domains configured yet
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -116,7 +206,48 @@
         View and manage your current storage and bandwidth usage, as well as any limits applied to
         your account.
       </p>
-      <!-- TODO: Put status summary and info here. -->
+      {#if loading}
+        <div class="skeleton h-12 w-full"></div>
+      {:else if usageStats}
+        <div class="alert alert-soft alert-success gap-2">
+          <Check class="w-5 h-5" />
+          Currently using {formatBytes(usageStats.storage.total_bytes)} across {usageStats.storage
+            .total_images}
+          image{usageStats.storage.total_images === 1 ? '' : 's'}
+        </div>
+      {:else}
+        <div class="alert alert-soft alert-info gap-2">
+          <Info class="w-5 h-5" />
+          Usage statistics unavailable
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Usage and limits intro/summary -->
+  <div class="card bg-base-200">
+    <div class="card-body">
+      <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
+        <h2 class="text-xl font-semibold">User Data</h2>
+        <div class="flex gap-2">
+          <a href="/app/settings">
+            <button type="button" class="btn btn-sm btn-primary">
+              <Settings class="w-3 h-3" />
+              Manage Settings
+            </button>
+          </a>
+        </div>
+      </div>
+      <p>
+        Manage your <a href="/app/settings/account" class="text-primary hover:underline">account</a
+        >,
+        <a href="/app/settings/appearance" class="text-primary hover:underline">app preferences</a>
+        and
+        <a href="/app/settings/upload-settings" class="text-primary hover:underline"
+          >upload config</a
+        >
+        in the settings page.
+      </p>
     </div>
   </div>
 </div>

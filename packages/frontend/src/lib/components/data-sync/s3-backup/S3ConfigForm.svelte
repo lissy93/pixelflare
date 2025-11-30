@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Database, HardDrive, KeyRound, Globe, FolderTree } from 'lucide-svelte';
+  import { Database, HardDrive, KeyRound, Globe, FolderTree, ShieldCheck } from 'lucide-svelte';
   import type { BackupConfigResource } from '$shared/types';
 
   interface Props {
@@ -49,6 +49,10 @@
   }}
   class="space-y-6"
 >
+  <h3 class="font-semibold flex items-center gap-2">
+    <ShieldCheck class="w-4 h-4" />
+    Status
+  </h3>
   <div class="form-control">
     <label class="label cursor-pointer justify-start gap-3">
       <input
