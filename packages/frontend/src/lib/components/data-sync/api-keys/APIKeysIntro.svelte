@@ -3,15 +3,16 @@
 
   interface Props {
     baseUrl: string;
+    standalone?: boolean;
   }
 
-  const { baseUrl }: Props = $props();
+  const { baseUrl, standalone = false }: Props = $props();
 
   const openApiUrl = $derived(`${baseUrl}/v1/openapi.json`);
   const scalarUrl = $derived(`https://client.scalar.com/?url=${encodeURIComponent(openApiUrl)}`);
 </script>
 
-<div class="card bg-base-200 p-4 space-y-3">
+<div class="card bg-base-200 space-y-3" class:p-4={!standalone}>
   <p>
     Pixelflare ships with an API, enabling you to upload and manage your images and data
     programmatically, from within your own apps and scripts
@@ -25,7 +26,10 @@
   <div>
     <h3 class="font-semibold mb-2">Get Started</h3>
     <ol class="list-decimal list-inside space-y-1 text-sm">
-      <li>Generate a new API key with your desired scopes (store it securely, keep it secret!)</li>
+      <li>
+        Generate a <a href="/app/settings/api-keys" class:text-primary={standalone}>new API key</a> with
+        your desired scopes (store it securely, keep it secret!)
+      </li>
       <li>
         <span>Import the</span>
         <a

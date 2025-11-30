@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { BookText, Key, KeyRound } from 'lucide-svelte';
+  import { BookText, Key, KeyRound, Plus } from 'lucide-svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -22,6 +22,10 @@
   // Confirm dialog state
   let showConfirmDialog = $state(false);
   let keyToRevoke = $state<string | null>(null);
+
+  const fullApiBaseUrl = API_BASE_URL.startsWith('http')
+    ? API_BASE_URL
+    : `${window.location.origin}/${API_BASE_URL}`;
 
   onMount(async () => {
     await loadKeys();
@@ -111,12 +115,12 @@
 
 <div class="space-y-6">
   <!-- Header -->
-  <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
+  <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0 mt-0 xl:mt-[-2rem]">
     <div></div>
     <div class="flex gap-2">
       <a
         class="btn btn-secondary"
-        href="{API_BASE_URL}/v1/docs"
+        href="{fullApiBaseUrl}/v1/docs"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -133,7 +137,7 @@
   <!-- Intro Section -->
   <section aria-labelledby="intro-heading">
     <h2 id="intro-heading" class="text-xl font-semibold mb-2">Introduction</h2>
-    <APIKeysIntro baseUrl={API_BASE_URL} />
+    <APIKeysIntro baseUrl={fullApiBaseUrl} />
   </section>
 
   <!-- Keys Section -->
@@ -147,6 +151,9 @@
         title="No API keys"
         fullWidth={true}
         description="Create an API key for programmatic access"
+        actionText="Create a key"
+        actionIcon={Plus}
+        actionOnClick={() => (showCreateModal = true)}
       />
     {:else}
       <div class="space-y-4" role="list" aria-label="API keys">

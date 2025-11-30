@@ -6,6 +6,7 @@
     title,
     description,
     actionText,
+    actionIcon,
     actionHref,
     actionOnClick,
     actions = [],
@@ -19,9 +20,16 @@
     title: string;
     description?: string;
     actionText?: string;
+    actionIcon?: ComponentType;
     actionHref?: string;
     actionOnClick?: () => void;
-    actions?: Array<{ text: string; href?: string; onClick?: () => void; variant?: string }>;
+    actions?: Array<{
+      text: string;
+      icon?: ComponentType;
+      href?: string;
+      onClick?: () => void;
+      variant?: string;
+    }>;
     loading?: boolean;
     variant?: 'default' | 'info' | 'warning' | 'error' | 'success';
     showCard?: boolean;
@@ -38,7 +46,7 @@
   };
 
   const allActions = actionText
-    ? [{ text: actionText, href: actionHref, onClick: actionOnClick }, ...actions]
+    ? [{ text: actionText, icon: actionIcon, href: actionHref, onClick: actionOnClick }, ...actions]
     : actions;
 </script>
 
@@ -73,10 +81,18 @@
       {#each allActions as action}
         {#if action.onClick}
           <button class="btn {action.variant || 'btn-primary'}" onclick={action.onClick}>
+            {#if action.icon}
+              {@const ActionIcon = action.icon}
+              <ActionIcon class="w-4 h-4" />
+            {/if}
             {action.text}
           </button>
         {:else if action.href}
           <a href={action.href} class="btn {action.variant || 'btn-primary'}">
+            {#if action.icon}
+              {@const ActionIcon = action.icon}
+              <ActionIcon class="w-4 h-4" />
+            {/if}
             {action.text}
           </a>
         {/if}
