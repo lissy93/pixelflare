@@ -71,7 +71,7 @@ export async function listImages(
 
       const deletedClause = params.include_deleted
         ? '1=1' // Include all
-        : 'i.deleted_at IS NULL';
+        : 'i.deleted_at IS NULL AND (i.expiration_date IS NULL OR i.expiration_date > strftime("%Y-%m-%dT%H:%M:%fZ", "now"))';
 
       const albumClause = params.album ? `AND i.album_slug = ?` : '';
 
@@ -190,7 +190,7 @@ export async function listImages(
           ${params.is_favourited !== undefined ? 'LEFT JOIN favourites f ON f.image_id = i.id AND f.owner = ?' : ''}
           LEFT JOIN image_ai ia ON ia.image_id = i.id AND ia.owner = i.owner
           WHERE i.owner = ?
-            AND ${deletedClause}
+            AND (${deletedClause})
             ${params.album ? 'AND i.album_slug = ?' : ''}
             ${tagClause}
             ${params.dateFrom ? 'AND SUBSTR(i.created_at, 1, 10) >= ?' : ''}
@@ -249,6 +249,12 @@ export async function listImages(
 
     if (!params.include_deleted) {
       conditions.push(isNull(images.deleted_at));
+      conditions.push(
+        or(
+          isNull(images.expiration_date),
+          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+        )!
+      );
     }
 
     if (params.album) {
@@ -402,7 +408,17 @@ export async function getImage(
   const result = await db
     .select()
     .from(images)
-    .where(and(eq(images.id, imageId), eq(images.owner, owner)))
+    .where(
+      and(
+        eq(images.id, imageId),
+        eq(images.owner, owner),
+        isNull(images.deleted_at),
+        or(
+          isNull(images.expiration_date),
+          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+        )!
+      )
+    )
     .limit(1);
 
   if (result.length === 0) {
@@ -437,7 +453,17 @@ export async function getImagesBatch(
   const imagesResult = await db
     .select()
     .from(images)
-    .where(and(inArray(images.id, imageIds), eq(images.owner, owner)));
+    .where(
+      and(
+        inArray(images.id, imageIds),
+        eq(images.owner, owner),
+        isNull(images.deleted_at),
+        or(
+          isNull(images.expiration_date),
+          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+        )!
+      )
+    );
 
   if (imagesResult.length === 0) return [];
 

@@ -39,12 +39,26 @@
         include_deleted: true,
       });
 
-      // Filter to only show deleted images and sort by most recently deleted first
+      // Filter to show deleted or expired images and sort by most recently deleted/expired first
+      const now = new Date();
       const deletedImages = response.data
-        .filter((img) => img.status.deleted_at !== null)
+        .filter((img) => {
+          const isDeleted = img.status.deleted_at !== null;
+          const isExpired = img.expiration_date && new Date(img.expiration_date) <= now;
+          return isDeleted || isExpired;
+        })
         .sort((a, b) => {
-          if (!a.status.deleted_at || !b.status.deleted_at) return 0;
-          return new Date(b.status.deleted_at).getTime() - new Date(a.status.deleted_at).getTime();
+          const aTime = a.status.deleted_at
+            ? new Date(a.status.deleted_at).getTime()
+            : a.expiration_date
+              ? new Date(a.expiration_date).getTime()
+              : 0;
+          const bTime = b.status.deleted_at
+            ? new Date(b.status.deleted_at).getTime()
+            : b.expiration_date
+              ? new Date(b.expiration_date).getTime()
+              : 0;
+          return bTime - aTime;
         });
 
       if (append) {
@@ -156,14 +170,25 @@
     imageToDelete = null;
   }
 
-  function getDaysUntilDeletion(deletedAt: string): number {
-    const deletedDate = new Date(deletedAt);
-    const expiryDate = new Date(
-      deletedDate.getTime() + DELETION_RETENTION_DAYS * 24 * 60 * 60 * 1000
-    );
+  function getDaysUntilDeletion(image: ImageResource): number {
     const now = new Date();
-    const daysLeft = Math.ceil((expiryDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
-    return Math.max(0, daysLeft);
+
+    // If image is soft-deleted, calculate from deleted_at + retention days
+    if (image.status.deleted_at) {
+      const deletedDate = new Date(image.status.deleted_at);
+      const expiryDate = new Date(
+        deletedDate.getTime() + DELETION_RETENTION_DAYS * 24 * 60 * 60 * 1000
+      );
+      const daysLeft = Math.ceil((expiryDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
+      return Math.max(0, daysLeft);
+    }
+
+    // If image is expired (not soft-deleted yet), show 0 days
+    if (image.expiration_date && new Date(image.expiration_date) <= now) {
+      return 0;
+    }
+
+    return 0;
   }
 </script>
 
@@ -201,7 +226,10 @@
           d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
         ></path>
       </svg>
-      <span>Deleted images can be restored by right-clicking and selecting "Restore".</span>
+      <span
+        >Deleted images can be reinstated or immediately erased by right-clicking or using the
+        multi-select</span
+      >
     </div>
     <div class="alert alert-warning alert-soft">
       <AlertTriangle class="w-5 h-5" />
@@ -260,8 +288,8 @@
     <div class="divider"></div>
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <Clock class="w-8 h-8 opacity-70" />
-        <h2 class="text-2xl font-bold">Expiring Soon</h2>
+        <Clock class="w-6 h-6 opacity-70" />
+        <h2 class="text-2xl font-bold" id="expiring-soon">Expiring Soon</h2>
       </div>
       <div class="text-sm opacity-70">
         {expiringImages.length}
@@ -274,9 +302,10 @@
       {tagsMap}
       showAlbumBadge={true}
       showDeletionInfo={true}
-      getDaysUntilDeletion={(expirationDate) => {
+      getDaysUntilDeletion={(image) => {
+        if (!image.expiration_date) return 0;
         const now = new Date();
-        const expiry = new Date(expirationDate);
+        const expiry = new Date(image.expiration_date);
         const daysLeft = Math.ceil((expiry.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
         return Math.max(0, daysLeft);
       }}

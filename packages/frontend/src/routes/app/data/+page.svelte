@@ -10,6 +10,8 @@
     Check,
     Info,
     Settings,
+    FileClock,
+    Trash,
   } from 'lucide-svelte';
   import { API_BASE_URL } from '$lib/api/config';
   import { listApiKeys, getBackupConfig, getUserUsageStats } from '$lib/api/client';
@@ -265,6 +267,41 @@
           >upload config</a
         >
         in the settings page.
+      </p>
+    </div>
+  </div>
+
+  <!-- Recycle bin and audit log intro/summary -->
+  <div class="card bg-base-200">
+    <div class="card-body">
+      <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <FileClock class="w-5 h-5" />
+          Audit Log & Deletion
+        </h2>
+        <div class="flex gap-2">
+          <a href="/app/recycle-bin">
+            <button type="button" class="btn btn-sm btn-primary">
+              <Trash class="w-3 h-3" />
+              Recycle Bin
+            </button>
+          </a>
+          <a href="/app/settings">
+            <button type="button" class="btn btn-sm btn-primary">
+              <FileClock class="w-3 h-3" />
+              View Audit Log
+            </button>
+          </a>
+        </div>
+      </div>
+      <p>
+        Export a log of all actions performed on your account, including image uploads,
+        modifications, deletions, and settings changes.
+        <br />
+        Deleted content is retained for a configurable period before permanent deletion, view pending
+        removals in the
+        <a href="/app/recycle-bin" class="text-primary hover:underline">recycle bin</a>, to restore
+        or permanently erase them immediately.
       </p>
     </div>
   </div>

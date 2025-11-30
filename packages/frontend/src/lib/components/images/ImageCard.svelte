@@ -20,6 +20,7 @@
     Undo2,
     Check,
     Album,
+    Bomb,
   } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
@@ -52,7 +53,7 @@
     onFavouriteChange?: (imageId: string, isFavourited: boolean) => void | Promise<void>;
     onPermanentDelete?: (image: ImageResource) => void;
     showDeletionInfo?: boolean;
-    getDaysUntilDeletion?: (deletedAt: string) => number;
+    getDaysUntilDeletion?: (image: ImageResource) => number;
   }
 
   const {
@@ -81,6 +82,11 @@
   let isPendingRestore = $state(false);
   let imageLoading = $state(true);
   let imageLoaded = $state(false);
+
+  const isDeletedOrExpired = $derived(
+    image.status.deleted_at !== null ||
+      (image.expiration_date !== null && new Date(image.expiration_date) <= new Date())
+  );
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
@@ -352,7 +358,8 @@
     ? 'ring-3 ring-primary ring-offset-2 ring-offset-base-100'
     : isRangePreview
       ? 'ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100'
-      : ''}"
+      : ''}
+      {isDeletedOrExpired ? 'deleted-image-card' : ''}"
   onclick={handleView}
   oncontextmenu={handleContextMenu}
   onmouseenter={() => (isHovered = true)}
@@ -373,7 +380,7 @@
       <img
         src={getImageUrl(image, 'w256')}
         alt={image.alt || image.filename}
-        class="actual-image w-full h-full object-cover transition-opacity duration-200 ease-out {imageLoaded
+        class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
           ? 'opacity-100'
           : 'opacity-0'}"
         loading="lazy"
@@ -479,6 +486,13 @@
           </span>
         {/if}
 
+        {#if image.expiration_date && new Date(image.expiration_date) < new Date()}
+          <span class="badge badge-error badge-sm gap-1">
+            <Bomb class="w-3 h-3" />
+            Expired
+          </span>
+        {/if}
+
         {#if !image.status.uploaded}
           <span class="badge badge-info badge-sm gap-1">
             <Loader class="w-3 h-3 animate-spin" />
@@ -486,12 +500,16 @@
           </span>
         {/if}
 
-        {#if showDeletionInfo && image.status.deleted_at && getDaysUntilDeletion}
-          {@const daysLeft = getDaysUntilDeletion(image.status.deleted_at)}
+        {#if showDeletionInfo && getDaysUntilDeletion && (image.status.deleted_at || (image.expiration_date && new Date(image.expiration_date) <= new Date()))}
+          {@const daysLeft = getDaysUntilDeletion(image)}
           <span class="badge badge-error badge-sm gap-1">
             <Clock class="w-3 h-3" />
-            {daysLeft}
-            {daysLeft === 1 ? 'day' : 'days'} left
+            {#if daysLeft === 0}
+              Queued for deletion
+            {:else}
+              {daysLeft}
+              {daysLeft === 1 ? 'day' : 'days'} left
+            {/if}
           </span>
         {/if}
 
@@ -557,6 +575,12 @@
     transform: scale(1.02);
   }
   .image-card .actual-image {
-    transition: transform 0.35s ease-in-out;
+    transition: all 0.35s ease-in-out;
+  }
+  .deleted-image-card .actual-image {
+    filter: grayscale(0.2) blur(5px);
+  }
+  .deleted-image-card:hover .actual-image {
+    filter: grayscale(0) blur(4px);
   }
 </style>

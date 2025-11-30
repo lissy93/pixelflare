@@ -145,8 +145,14 @@
           <p class="text-sm opacity-70">
             When this image was uploaded, an expiration date was set, to auto-delete it on {new Date(
               image.expiration_date
-            ).toLocaleString()}. You can update or remove the expiration below, but once the image
-            has expired, it cannot be restored.
+            ).toLocaleString()}.
+            <br /><br />
+            You can update or remove the expiration below, or visit the
+            <a class="underline" href="/app/recycle-bin#expiring-soon">archive</a>
+            page to bulk update (extend, remove) all expiring images.
+            <br />
+            Note that the image may still be viewable in some countries for upto 24 hours after expiration
+            due to caching, before being permanently deleted across all servers.
           </p>
         </details>
 

@@ -18,7 +18,7 @@
     onDataChange?: (imageId?: string, isFavourited?: boolean) => void | Promise<void>;
     onPermanentDelete?: (image: ImageResource) => void;
     showDeletionInfo?: boolean;
-    getDaysUntilDeletion?: (deletedAt: string) => number;
+    getDaysUntilDeletion?: (image: ImageResource) => number;
     variant?: 'default' | 'recycle-bin';
   }
 
