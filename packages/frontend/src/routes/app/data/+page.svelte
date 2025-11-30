@@ -64,25 +64,30 @@
 <div class="mb-6">
   <div>
     <h1 class="text-3xl font-bold">Data</h1>
-    <p class="text-base-content/60 mt-1">Configure how you access, manage and backup your data</p>
+    <p class="text-base-content/60 mt-1">
+      With Pixelflare, you're in complete control of your data
+    </p>
   </div>
 </div>
 
-<div class="alert alert-warning alert-soft mb-4">
+<!-- <div class="alert alert-warning alert-soft mb-4">
   <div>
     These features are intended for advanced users. For further information, please refer to the
     <a href="https://pixelflare.cc/docs" target="_blank" rel="noopener noreferrer" class="underline"
       >documentation</a
     >.
   </div>
-</div>
+</div> -->
 
 <div class="space-y-4">
   <!-- API key intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold">API</h2>
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <KeyRound class="w-5 h-5" />
+          API
+        </h2>
         <div class="flex gap-2">
           <a
             class="btn btn-secondary btn-sm"
@@ -124,7 +129,10 @@
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold">Backup & Sync</h2>
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <DatabaseBackup class="w-5 h-5" />
+          Backup & Sync
+        </h2>
         <div class="flex gap-2">
           <a href="/app/settings/s3-backup">
             <button type="button" class="btn btn-primary btn-sm">
@@ -163,7 +171,10 @@
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold">Custom CDN Domain</h2>
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <GlobeLock class="w-5 h-5" />
+          Custom CDN Domain
+        </h2>
         <div class="flex gap-2">
           <a href="/app/settings/custom-domain">
             <button type="button" class="btn btn-sm btn-primary">
@@ -193,7 +204,10 @@
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold">Manage Usage</h2>
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <InfinityIcon class="w-5 h-5" />
+          Manage Usage
+        </h2>
         <div class="flex gap-2">
           <a href="/app/settings/usage">
             <button type="button" class="btn btn-sm btn-primary">
@@ -229,7 +243,10 @@
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold">User Data</h2>
+        <h2 class="text-xl font-semibold flex gap-2 items-center">
+          <Settings class="w-5 h-5" />
+          User Data
+        </h2>
         <div class="flex gap-2">
           <a href="/app/settings">
             <button type="button" class="btn btn-sm btn-primary">
