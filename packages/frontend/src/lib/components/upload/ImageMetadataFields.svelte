@@ -4,12 +4,7 @@
   import Textarea from '$lib/components/form/Textarea.svelte';
   import Select from '$lib/components/form/Select.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import {
-    LICENSES,
-    EXPIRATION_OPTIONS,
-    LOCKED_EXPIRATION_MESSAGE,
-    NSFW_ALLOWED,
-  } from '@pixflare/config';
+  import { LICENSES, EXPIRATION_OPTIONS, NSFW_ALLOWED } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE } from '$lib/constants/visibility';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
 
@@ -152,8 +147,8 @@
     label="Expiration"
     bind:value={file.expiration}
     onchange={() => (file.expirationManuallyModified = true)}
-    disabled={true}
-    tooltip={LOCKED_EXPIRATION_MESSAGE}
+    disabled={uploading}
+    tooltip="Set when this image should automatically be deleted"
   >
     {#each EXPIRATION_OPTIONS as expiration}
       <option value={expiration.key} title={expiration.description}>{expiration.name}</option>

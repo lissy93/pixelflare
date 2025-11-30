@@ -181,14 +181,25 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
     try {
       const { getDb } = await import('@/lib/db');
       const { cleanupOldDeletedImages } = await import('@/services/images');
+      const { softDeleteExpiredImages } = await import('@/services/images/expiration');
 
       const db = getDb(env.DB);
       const r2Bucket = env.R2_BUCKET;
       const retentionMs = parseSoftDeleteRetentionMs(env.SOFT_DELETE_RETENTION_DAYS);
 
+      // First, soft-delete expired images
+      const expiredCount = await softDeleteExpiredImages(
+        db,
+        env.CDN_PUBLIC_HOST,
+        env.CLOUDFLARE_ZONE_ID,
+        env.CLOUDFLARE_API_TOKEN
+      );
+
+      // Then, permanently delete old soft-deleted images
       const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs);
 
       logger.info('Cleanup job completed successfully', {
+        expiredCount,
         deletedCount,
         maxAgeMs: retentionMs,
       });

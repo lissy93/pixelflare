@@ -49,13 +49,21 @@ export async function hardDeleteImage(
   }
 
   // CRITICAL SECURITY: Only allow hard delete if image is already soft-deleted or past expiration
-  if (requireSoftDeleted && !imageData.deleted_at) {
-    const logger = createLogger({ operation: 'hardDeleteImage' });
-    logger.error('Attempted hard delete of non-deleted image', undefined, {
-      imageId,
-      owner,
-    });
-    return false;
+  if (requireSoftDeleted) {
+    const isSoftDeleted = imageData.deleted_at !== null;
+    const isExpired =
+      imageData.expiration_date !== null && new Date(imageData.expiration_date) <= new Date();
+
+    if (!isSoftDeleted && !isExpired) {
+      const logger = createLogger({ operation: 'hardDeleteImage' });
+      logger.error('Attempted hard delete of active, non-expired image', undefined, {
+        imageId,
+        owner,
+        deleted_at: imageData.deleted_at,
+        expiration_date: imageData.expiration_date,
+      });
+      return false;
+    }
   }
 
   // Delete from R2 storage

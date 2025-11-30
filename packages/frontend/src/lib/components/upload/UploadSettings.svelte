@@ -5,7 +5,6 @@
   import {
     LICENSES,
     EXPIRATION_OPTIONS,
-    LOCKED_EXPIRATION_MESSAGE,
     NSFW_ALLOWED,
     type LicenseKey,
     type ExpirationKey,
@@ -94,8 +93,8 @@
         id="bulk-expiration"
         label="Expiration"
         bind:value={expiration}
-        disabled={true}
-        tooltip={LOCKED_EXPIRATION_MESSAGE}
+        disabled={uploading}
+        tooltip="Set when all images should automatically be deleted"
       >
         {#each EXPIRATION_OPTIONS as expirationOption}
           <option value={expirationOption.key} title={expirationOption.description}

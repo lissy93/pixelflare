@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Search, Trash2, AlertTriangle } from 'lucide-svelte';
+  import { Search, Trash2, AlertTriangle, Clock } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import { listImages, listTags, permanentlyDeleteImage } from '$lib/api/client';
@@ -20,7 +20,7 @@
   let imageToDelete = $state<ImageResource | null>(null);
 
   onMount(async () => {
-    await Promise.all([loadDeletedImages(), loadTags()]);
+    await Promise.all([loadDeletedImages(), loadExpiringImages(), loadTags()]);
   });
 
   async function loadDeletedImages(append = false) {
@@ -34,7 +34,7 @@
 
     try {
       const response = await listImages({
-        limit: PAGINATION.DEFAULT_LIMIT,
+        limit: PAGINATION.DEFAULT_LIMIT * 2,
         cursor: append && nextCursor ? nextCursor : undefined,
         include_deleted: true,
       });
@@ -92,11 +92,38 @@
     return map;
   });
 
+  let expiringImages = $state<ImageResource[]>([]);
+
   const filteredImages = $derived(
     searchQuery
       ? images.filter((img) => img.filename.toLowerCase().includes(searchQuery.toLowerCase()))
       : images
   );
+
+  const filteredExpiringImages = $derived(
+    searchQuery
+      ? expiringImages.filter((img) =>
+          img.filename.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      : expiringImages
+  );
+
+  async function loadExpiringImages() {
+    try {
+      const response = await listImages({ limit: 200 });
+      expiringImages = response.data
+        .filter((img) => img.expiration_date && !img.status.deleted_at)
+        .sort((a, b) => {
+          if (!a.expiration_date || !b.expiration_date) return 0;
+          return new Date(a.expiration_date).getTime() - new Date(b.expiration_date).getTime();
+        });
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load expiring images',
+        component: 'RecycleBinPage',
+      });
+    }
+  }
 
   function handlePermanentDelete(image: ImageResource) {
     imageToDelete = image;
@@ -197,7 +224,7 @@
     </label>
   </div>
 
-  <!-- Images Grid -->
+  <!-- Deleted Images Grid -->
   {#if !loading && images.length === 0}
     <div class="text-center py-12">
       <Trash2 class="w-16 h-16 mx-auto opacity-30 mb-4" />
@@ -224,6 +251,36 @@
         totalShown={images.length}
       />
     {/if}
+  {/if}
+
+  <!-- Expiring Images Section -->
+  {#if expiringImages.length > 0}
+    <div class="divider"></div>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <Clock class="w-8 h-8 opacity-70" />
+        <h2 class="text-2xl font-bold">Expiring Soon</h2>
+      </div>
+      <div class="text-sm opacity-70">
+        {expiringImages.length}
+        {expiringImages.length === 1 ? 'image' : 'images'}
+      </div>
+    </div>
+    <ImageGrid
+      images={filteredExpiringImages}
+      loading={false}
+      {tagsMap}
+      showAlbumBadge={true}
+      showDeletionInfo={true}
+      getDaysUntilDeletion={(expirationDate) => {
+        const now = new Date();
+        const expiry = new Date(expirationDate);
+        const daysLeft = Math.ceil((expiry.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
+        return Math.max(0, daysLeft);
+      }}
+      emptyTitle="No expiring images"
+      emptyDescription="Images with expiration dates will appear here"
+    />
   {/if}
 </div>
 

@@ -29,6 +29,12 @@
     error = null;
     try {
       aiAnalysis = await getImageAI(image.id);
+      if (
+        !aiAnalysis ||
+        (aiAnalysis.labels.length === 0 && !aiAnalysis.caption && !aiAnalysis.colors.length)
+      ) {
+        aiDisabled = true;
+      }
     } catch (err: unknown) {
       const errorWithStatus = err as { status?: number };
       // Check if AI is disabled (we hide this section entirely)

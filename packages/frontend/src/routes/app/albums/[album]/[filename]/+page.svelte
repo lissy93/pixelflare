@@ -17,6 +17,7 @@
   import ImageViewerSkeleton from '$lib/components/image-viewer/ImageViewerSkeleton.svelte';
   import ImageActionToolbar from '$lib/components/image-viewer/ImageActionToolbar.svelte';
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
+  import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
 
   import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -350,6 +351,7 @@
           <div class="md:col-span-2">
             <EmbedCodesSection {image} />
           </div>
+          <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
           <ImageStatsSection {image} />
           <ImageDetailsSection {image} />
           <AIAnalysisSection {image} />
@@ -402,12 +404,13 @@
 
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
             <EmbedCodesSection {image} />
-            <ImageDetailsSection {image} />
           </div>
         </div>
       </div>
       <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
+        <ImageDetailsSection {image} />
         <ImageStatsSection {image} />
+        <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
         <ExifViewer {image} />
         <AIAnalysisSection {image} />
       </div>
