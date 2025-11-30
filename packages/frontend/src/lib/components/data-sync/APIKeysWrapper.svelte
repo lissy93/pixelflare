@@ -23,12 +23,13 @@
   let showConfirmDialog = $state(false);
   let keyToRevoke = $state<string | null>(null);
 
-  const fullApiBaseUrl = API_BASE_URL.startsWith('http')
-    ? API_BASE_URL
-    : `${window.location.origin}${API_BASE_URL}`;
+  let fullApiBaseUrl = $state<string>(API_BASE_URL);
 
   onMount(async () => {
     await loadKeys();
+    fullApiBaseUrl = API_BASE_URL.startsWith('http')
+      ? API_BASE_URL
+      : `${window.location.origin}${API_BASE_URL}`;
   });
 
   async function loadKeys() {

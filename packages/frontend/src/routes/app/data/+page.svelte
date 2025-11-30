@@ -16,9 +16,7 @@
   import type { BackupConfigResource, UsageStatsResource } from '$shared/types';
   import { formatBytes } from '$lib/utils/format';
 
-  const fullApiBaseUrl = API_BASE_URL.startsWith('http')
-    ? API_BASE_URL
-    : `${window.location.origin}${API_BASE_URL}`;
+  let fullApiBaseUrl = $state<string>(API_BASE_URL);
 
   let apiKeysCount = $state<number | undefined>();
   let backupConfig = $state<BackupConfigResource | undefined>();
@@ -28,6 +26,9 @@
   onMount(async () => {
     await Promise.allSettled([loadApiKeys(), loadBackupData(), loadUsageStats()]);
     loading = false;
+    fullApiBaseUrl = API_BASE_URL.startsWith('http')
+      ? API_BASE_URL
+      : `${window.location.origin}${API_BASE_URL}`;
   });
 
   async function loadApiKeys() {
