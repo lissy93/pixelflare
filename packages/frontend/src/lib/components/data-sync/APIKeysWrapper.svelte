@@ -111,8 +111,8 @@
 
 <div class="space-y-6">
   <!-- Header -->
-  <div class="flex items-center justify-between flex-col sm:flex-row gap-4">
-    <h1 class="text-3xl font-bold">API Access</h1>
+  <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
+    <div></div>
     <div class="flex gap-2">
       <a
         class="btn btn-secondary"

@@ -5,21 +5,13 @@
   import { Moon, Sun, Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { themeStore } from '$lib/stores/theme.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { sidebarStore } from '$lib/stores/sidebar.svelte';
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
 
   const { children } = $props();
 
   let mobileMenuOpen = $state(false);
-  let sidebarCollapsed = $state(false);
-
-  // Sidebar collapse management
-  $effect(() => {
-    if (browser) {
-      const savedCollapsed = localStorage.getItem('PF_SIDEBAR_COLLAPSED');
-      sidebarCollapsed = savedCollapsed === 'true';
-    }
-  });
 
   // Prevent body scroll when mobile menu is open
   $effect(() => {
@@ -31,13 +23,6 @@
       }
     }
   });
-
-  function toggleSidebarCollapse() {
-    sidebarCollapsed = !sidebarCollapsed;
-    if (browser) {
-      localStorage.setItem('PF_SIDEBAR_COLLAPSED', String(sidebarCollapsed));
-    }
-  }
 
   function closeMobileMenu() {
     mobileMenuOpen = false;
@@ -78,13 +63,13 @@
   <div class="drawer-content flex h-screen">
     <!-- Desktop Sidebar -->
     <aside
-      class="hidden lg:block border-r border-base-300 transition-all duration-300 {sidebarCollapsed
+      class="hidden lg:block border-r border-base-300 transition-all duration-300 {sidebarStore.collapsed
         ? 'w-16'
         : 'w-64 overflow-hidden'}"
     >
       <div class="flex flex-col h-full">
         <div class="flex items-center justify-between p-4 border-b border-base-300">
-          {#if sidebarCollapsed}
+          {#if sidebarStore.collapsed}
             <a href="/" class="btn btn-ghost btn-circle btn-sm" aria-label="Home">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -111,7 +96,7 @@
               </button>
               <button
                 class="btn btn-ghost btn-circle btn-sm"
-                onclick={toggleSidebarCollapse}
+                onclick={() => sidebarStore.toggle()}
                 aria-label="Collapse sidebar"
               >
                 <ChevronLeft class="w-4 h-4" />
@@ -119,21 +104,21 @@
             </div>
           {/if}
         </div>
-        {#if sidebarCollapsed}
+        {#if sidebarStore.collapsed}
           <div class="flex-1 overflow-visible">
-            <AppSidebar collapsed={sidebarCollapsed} />
+            <AppSidebar collapsed={sidebarStore.collapsed} />
           </div>
           <div class="p-2 border-t border-base-300 z-4">
             <button
               class="btn btn-ghost btn-circle btn-sm w-full"
-              onclick={toggleSidebarCollapse}
+              onclick={() => sidebarStore.toggle()}
               aria-label="Expand sidebar"
             >
               <ChevronRight class="w-4 h-4" />
             </button>
           </div>
         {:else}
-          <AppSidebar collapsed={sidebarCollapsed} />
+          <AppSidebar collapsed={sidebarStore.collapsed} />
         {/if}
       </div>
     </aside>
@@ -167,7 +152,7 @@
 
       <!-- Main Content -->
       <main class="flex-1 overflow-y-auto">
-        <div class="container mx-auto px-4 py-8">
+        <div class="container mx-auto px-4 py-2 lg:py-4">
           {@render children()}
         </div>
       </main>

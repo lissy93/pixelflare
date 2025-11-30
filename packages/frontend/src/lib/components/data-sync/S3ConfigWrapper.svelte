@@ -169,113 +169,110 @@
   }
 </script>
 
-<div class="space-y-6">
-  <div class="flex items-center justify-between flex-col sm:flex-row gap-4">
-    <h2 class="text-xl font-semibold">S3 Backup</h2>
-    {#if config && !editing}
-      <div class="flex gap-2">
-        <button
-          type="button"
-          class="btn btn-sm btn-secondary gap-2"
-          onclick={handleTest}
-          disabled={testing}
-        >
-          <TestTube2 class="w-4 h-4" />
-          {testing ? 'Testing...' : 'Test Connection'}
-        </button>
-        <button type="button" class="btn btn-sm btn-secondary gap-2" onclick={handleEditClick}>
-          <Edit class="w-4 h-4" />
-          Edit
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-error btn-outline gap-2"
-          onclick={handleDeleteClick}
-        >
-          <Trash2 class="w-4 h-4" />
-          Delete
-        </button>
-      </div>
-    {/if}
-  </div>
-
-  {#if loading}
-    <LoadingSpinner />
-  {:else if !config || editing}
-    <div class="card bg-base-200">
-      <div class="card-body">
-        {#if !config}
-          <div class="mb-4">
-            <h3 class="font-semibold mb-2">Automatic Backup to S3</h3>
-            <p class="text-sm opacity-70">
-              Configure automatic backup of your images to any S3-compatible storage service (AWS
-              S3, Cloudflare R2, MinIO, etc.). Images will be synced in the background after upload.
-            </p>
-          </div>
-        {/if}
-        <S3ConfigForm
-          {config}
-          {saving}
-          onSave={handleSave}
-          onCancel={editing ? handleCancelEdit : undefined}
-        />
-      </div>
-    </div>
-  {:else}
-    <div class="space-y-6">
-      {#if !config.enabled}
-        <div class="alert alert-soft alert-warning">
-          <span class="text-sm">
-            S3 backup is configured but currently disabled. Enable it in the configuration to start
-            syncing.
-          </span>
-        </div>
-      {/if}
-
-      {#if stats}
-        <S3SyncStatus {config} {stats} {syncing} onSync={handleSync} />
-      {/if}
-
-      <div class="card bg-base-200">
-        <div class="card-body p-4 space-y-2">
-          <h3 class="font-semibold text-sm">Configuration</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            <div>
-              <span class="opacity-70">Endpoint:</span>
-              <span class="font-medium ml-2">{config.s3_endpoint}</span>
-            </div>
-            <div>
-              <span class="opacity-70">Region:</span>
-              <span class="font-medium ml-2">{config.s3_region}</span>
-            </div>
-            <div>
-              <span class="opacity-70">Bucket:</span>
-              <span class="font-medium ml-2 font-mono">{config.s3_bucket}</span>
-            </div>
-            {#if config.s3_path_prefix}
-              <div>
-                <span class="opacity-70">Path Prefix:</span>
-                <span class="font-medium ml-2 font-mono">{config.s3_path_prefix}</span>
-              </div>
-            {/if}
-            <div class="md:col-span-2">
-              <span class="opacity-70">Status:</span>
-              <span class="ml-2 inline-flex items-center gap-1">
-                {#if config.enabled}
-                  <CircleCheck class="w-4 h-4 text-success" />
-                  <span class="font-medium text-success">Enabled</span>
-                {:else}
-                  <CircleX class="w-4 h-4 text-warning" />
-                  <span class="font-medium text-warning">Disabled</span>
-                {/if}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="flex items-center justify-between flex-col sm:flex-row gap-4">
+  {#if config && !editing}
+    <div class="flex gap-2">
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary gap-2"
+        onclick={handleTest}
+        disabled={testing}
+      >
+        <TestTube2 class="w-4 h-4" />
+        {testing ? 'Testing...' : 'Test Connection'}
+      </button>
+      <button type="button" class="btn btn-sm btn-secondary gap-2" onclick={handleEditClick}>
+        <Edit class="w-4 h-4" />
+        Edit
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-error btn-outline gap-2"
+        onclick={handleDeleteClick}
+      >
+        <Trash2 class="w-4 h-4" />
+        Delete
+      </button>
     </div>
   {/if}
 </div>
+
+{#if loading}
+  <LoadingSpinner />
+{:else if !config || editing}
+  <div class="card bg-base-200">
+    <div class="card-body">
+      {#if !config}
+        <div class="mb-4">
+          <h3 class="font-semibold mb-2">Automatic Backup to S3</h3>
+          <p class="text-sm opacity-70">
+            Configure automatic backup of your images to any S3-compatible storage service (AWS S3,
+            Cloudflare R2, MinIO, etc.). Images will be synced in the background after upload.
+          </p>
+        </div>
+      {/if}
+      <S3ConfigForm
+        {config}
+        {saving}
+        onSave={handleSave}
+        onCancel={editing ? handleCancelEdit : undefined}
+      />
+    </div>
+  </div>
+{:else}
+  <div class="space-y-6">
+    {#if !config.enabled}
+      <div class="alert alert-soft alert-warning">
+        <span class="text-sm">
+          S3 backup is configured but currently disabled. Enable it in the configuration to start
+          syncing.
+        </span>
+      </div>
+    {/if}
+
+    {#if stats}
+      <S3SyncStatus {config} {stats} {syncing} onSync={handleSync} />
+    {/if}
+
+    <div class="card bg-base-200">
+      <div class="card-body p-4 space-y-2">
+        <h3 class="font-semibold text-sm">Configuration</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <div>
+            <span class="opacity-70">Endpoint:</span>
+            <span class="font-medium ml-2">{config.s3_endpoint}</span>
+          </div>
+          <div>
+            <span class="opacity-70">Region:</span>
+            <span class="font-medium ml-2">{config.s3_region}</span>
+          </div>
+          <div>
+            <span class="opacity-70">Bucket:</span>
+            <span class="font-medium ml-2 font-mono">{config.s3_bucket}</span>
+          </div>
+          {#if config.s3_path_prefix}
+            <div>
+              <span class="opacity-70">Path Prefix:</span>
+              <span class="font-medium ml-2 font-mono">{config.s3_path_prefix}</span>
+            </div>
+          {/if}
+          <div class="md:col-span-2">
+            <span class="opacity-70">Status:</span>
+            <span class="ml-2 inline-flex items-center gap-1">
+              {#if config.enabled}
+                <CircleCheck class="w-4 h-4 text-success" />
+                <span class="font-medium text-success">Enabled</span>
+              {:else}
+                <CircleX class="w-4 h-4 text-warning" />
+                <span class="font-medium text-warning">Disabled</span>
+              {/if}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}

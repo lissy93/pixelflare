@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { RotateCcw } from 'lucide-svelte';
+  import { CircleCheckBig, RotateCcw, UserCheck } from 'lucide-svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
   import { listAlbums } from '$lib/api/client';
   import {
@@ -91,37 +90,17 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <div class="flex items-start justify-between gap-4">
-    <SettingsPageHeader
-      title="Upload Defaults"
-      description="Set default values that will be pre-filled when uploading new images. Changes are saved automatically."
-    />
-    <div class="flex-shrink-0 w-20 flex justify-end">
-      {#if saveStatus !== 'idle'}
-        <div
-          class="badge badge-sm {saveStatus === 'saved' ? 'badge-success' : 'badge-ghost'} gap-2"
-        >
-          {#if saveStatus === 'saving'}
-            <span class="loading loading-spinner loading-xs"></span>
-            Saving...
-          {:else}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            Saved
-          {/if}
-        </div>
+  <div class="flex justify-end w-full mt-0 mb-2">
+    <div class="badge badge-sm {saveStatus === 'saved' ? 'badge-success' : 'badge-ghost'} gap-2">
+      {#if saveStatus === 'saving'}
+        <span class="loading loading-spinner loading-xs"></span>
+        Saving...
+      {:else if saveStatus === 'idle'}
+        <UserCheck class="w-3 h-3" />
+        Up to date
+      {:else}
+        <CircleCheckBig class="w-3 h-3" />
+        Saved
       {/if}
     </div>
   </div>

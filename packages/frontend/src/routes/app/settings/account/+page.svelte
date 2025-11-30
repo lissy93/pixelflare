@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { Trash2, AlertTriangle, LogOut } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import { getUserInfo, type UserInfo } from '$lib/api/client';
   import { tooltip } from '$lib/actions/tooltip';
@@ -65,11 +64,6 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader
-    title="Account"
-    description="Manage your account settings and authentication"
-  />
-
   <!-- Authentication Method -->
   <SettingsCard title="Authentication Method" description="How you sign in to PixelFlare">
     {#if loading}
