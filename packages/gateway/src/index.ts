@@ -3,6 +3,7 @@
  *
  * Routes all requests from pixelflare.cc to the appropriate backend:
  * - /api/*           -> API Worker (via service binding)
+ * - /i/:id           -> Short URL (API Worker CDN)
  * - /docs/*          -> Docs Pages project
  * - /{user}/{album}/* -> CDN (API Worker)
  * - /*               -> Frontend Pages project
@@ -20,6 +21,7 @@ const RESERVED_PATHS = new Set([
   'app',
   'docs',
   'api',
+  'i',
   '_app',
   '_auth-check',
   '_gateway',
@@ -93,6 +95,14 @@ export default {
       const newResponse = new Response(response.body, response);
       // Preserve caching from Pages
       return newResponse;
+    }
+
+    // /i/:id -> Short URL redirect (rewrite to /:id and pass to API Worker)
+    if (path.startsWith('/i/')) {
+      const imageId = path.slice(3); // Remove /i/
+      const shortUrl = new URL(`/${imageId}${url.search}`, url.origin);
+      const shortRequest = new Request(shortUrl, request);
+      return env.API_WORKER.fetch(shortRequest);
     }
 
     // /{user}/{album}/{filename} -> CDN (API Worker)
