@@ -15,6 +15,9 @@ export const CLEANUP_CRON_DEFAULT = '0 1 * * *';
 /** Default cron schedule for analytics aggregation (daily at 2 AM UTC) */
 export const ANALYTICS_CRON_DEFAULT = '0 2 * * *';
 
+/** Default cron schedule for S3 backup sync (daily at 3 AM UTC) */
+export const BACKUP_SYNC_CRON_DEFAULT = '0 3 * * *';
+
 /**
  * Default feature flags
  */
@@ -24,6 +27,9 @@ export const CLEANUP_ENABLED_DEFAULT = true;
 
 /** Default: enable analytics aggregation job */
 export const ANALYTICS_AGGREGATION_ENABLED_DEFAULT = true;
+
+/** Default: enable backup sync job */
+export const BACKUP_SYNC_ENABLED_DEFAULT = true;
 
 /**
  * Default retention periods
@@ -44,8 +50,10 @@ export const SOFT_DELETE_RETENTION_MS_DEFAULT =
 export interface CronConfig {
   cleanupCron: string;
   analyticsCron: string;
+  backupCron: string;
   cleanupEnabled: boolean;
   analyticsEnabled: boolean;
+  backupEnabled: boolean;
 }
 
 /**
@@ -63,6 +71,10 @@ export function getAllCronSchedules(config: CronConfig): string[] {
     schedules.push(config.analyticsCron);
   }
 
+  if (config.backupEnabled) {
+    schedules.push(config.backupCron);
+  }
+
   return schedules;
 }
 
@@ -73,13 +85,17 @@ export function getAllCronSchedules(config: CronConfig): string[] {
 export function getCronJobType(
   cronSchedule: string,
   config: CronConfig
-): 'cleanup' | 'analytics' | null {
+): 'cleanup' | 'analytics' | 'backup' | null {
   if (cronSchedule === config.cleanupCron && config.cleanupEnabled) {
     return 'cleanup';
   }
 
   if (cronSchedule === config.analyticsCron && config.analyticsEnabled) {
     return 'analytics';
+  }
+
+  if (cronSchedule === config.backupCron && config.backupEnabled) {
+    return 'backup';
   }
 
   return null;

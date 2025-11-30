@@ -39,8 +39,14 @@ variable "kv_namespace_id" {
   type        = string
 }
 
-variable "queue_name" {
-  description = "Queue name for binding (optional)"
+variable "variant_queue_name" {
+  description = "Variant processing queue name for binding (optional)"
+  type        = string
+  default     = null
+}
+
+variable "backup_queue_name" {
+  description = "Backup sync queue name for binding (optional)"
   type        = string
   default     = null
 }
@@ -83,6 +89,13 @@ variable "upload_token_secret" {
   description = "Secret for HMAC signing of upload tokens"
   type        = string
   sensitive   = true
+}
+
+variable "backup_encryption_key" {
+  description = "Encryption key for S3 backup credentials"
+  type        = string
+  sensitive   = true
+  default     = ""
 }
 
 variable "turnstile_site_key" {

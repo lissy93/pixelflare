@@ -45,6 +45,8 @@ export type {
   NewFavourite,
   ImageAlias,
   NewImageAlias,
+  UserBackupConfig,
+  NewUserBackupConfig,
 } from '@pixflare/database/schema';
 
 // ============================================================================
@@ -272,6 +274,62 @@ export interface CreateApiKeyRequest {
 // API key scopes
 export type ApiKeyScope = 'read' | 'write' | 'delete';
 
+// S3 backup configuration (API resource)
+export interface BackupConfigResource {
+  enabled: boolean;
+  s3_endpoint: string;
+  s3_region: string;
+  s3_bucket: string;
+  s3_path_prefix: string;
+  s3_access_key_id: string; // Not hashed - only returned on GET (decrypted from KV)
+  last_tested_at: string | null;
+  test_status: 'success' | 'failed' | null;
+  last_sync_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// S3 backup configuration (create/update request)
+export interface CreateBackupConfigRequest {
+  enabled: boolean;
+  s3_endpoint: string;
+  s3_region: string;
+  s3_bucket: string;
+  s3_path_prefix?: string;
+  s3_access_key_id: string;
+  s3_secret_access_key: string; // Never returned, only accepted
+}
+
+export interface UpdateBackupConfigRequest {
+  enabled?: boolean;
+  s3_endpoint?: string;
+  s3_region?: string;
+  s3_bucket?: string;
+  s3_path_prefix?: string;
+  s3_access_key_id?: string;
+  s3_secret_access_key?: string;
+}
+
+// S3 backup test result
+export interface BackupTestResult {
+  success: boolean;
+  message: string;
+  tested_at: string;
+}
+
+// S3 backup sync stats
+export interface BackupStatsResource {
+  total_images: number;
+  pending: number;
+  syncing: number;
+  synced: number;
+  failed: number;
+  last_sync_at: string | null;
+}
+
+// Backup status types
+export type BackupStatus = 'pending' | 'syncing' | 'synced' | 'failed';
+
 // ============================================================================
 // Query Parameters
 // ============================================================================
@@ -356,6 +414,7 @@ export interface Env {
   DB: D1Database;
   KV_CACHE: KVNamespace;
   VARIANT_QUEUE?: Queue; // Optional - for variants + AI processing
+  BACKUP_QUEUE?: Queue; // Optional - for S3 backup processing
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
   AI?: Ai; // Optional - Workers AI for image classification
   VECTORIZE?: VectorizeIndex; // Optional - Vector database for semantic search
@@ -384,6 +443,7 @@ export interface Env {
   // Security
   API_HASH_SECRET: string;
   UPLOAD_TOKEN_SECRET: string; // Secret for HMAC signing of upload tokens
+  BACKUP_ENCRYPTION_KEY?: string; // AES-256 key for encrypting S3 credentials in KV
 
   // Config (optional overrides)
   ALLOWED_VARIANTS?: string; // JSON array
@@ -423,6 +483,7 @@ export interface Env {
   SOFT_DELETE_RETENTION_DAYS?: string; // Number of days to retain soft-deleted images
   CLEANUP_CRON?: string; // Cron schedule for cleanup job
   ANALYTICS_AGGREGATION_CRON?: string; // Cron schedule for analytics aggregation
+  BACKUP_SYNC_CRON?: string; // Cron schedule for S3 backup sync
 }
 
 // ============================================================================
@@ -435,6 +496,12 @@ export interface VariantQueueMessage {
   album_slug: string;
   filename: string;
   variant: VariantPreset;
+}
+
+export interface BackupQueueMessage {
+  image_id: string;
+  owner: string;
+  retry_count?: number;
 }
 
 // ============================================================================

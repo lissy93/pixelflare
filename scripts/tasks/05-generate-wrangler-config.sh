@@ -56,7 +56,8 @@ CDN_PUBLIC_HOST=$(extract_value "cdn_public_host")
 API_HOST=$(extract_value "api_host")
 APP_HOST=$(extract_value "app_host")
 
-QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.queue_name // empty')
+VARIANT_QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.variant_queue_name // empty')
+BACKUP_QUEUE_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.backup_queue_name // empty')
 VECTORIZE_INDEX_NAME=$(echo "$WRANGLER_CONFIG" | jq -r '.vectorize_index_name // empty')
 CF_ACCESS_AUD=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_aud // empty')
 CF_ACCESS_CERTS_URL=$(echo "$WRANGLER_CONFIG" | jq -r '.cf_access_certs_url // empty')
@@ -67,6 +68,7 @@ ANALYTICS_REALTIME_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_realtim
 ANALYTICS_BATCH_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_batch_enabled // "true"')
 ANALYTICS_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_aggregation_cron // "0 2 * * *"')
 CLEANUP_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.cleanup_cron // "0 1 * * *"')
+BACKUP_SYNC_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.backup_sync_cron // "0 3 * * *"')
 ANALYTICS_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_retention_days // "90"')
 SOFT_DELETE_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.soft_delete_retention_days // "30"')
 
@@ -102,17 +104,32 @@ binding = "KV_CACHE"
 id = "$KV_NAMESPACE_ID"
 EOF
 
-  if [[ -n "$QUEUE_NAME" ]]; then
+  if [[ -n "$VARIANT_QUEUE_NAME" ]]; then
     cat << EOF
 
 [[queues.producers]]
 binding = "VARIANT_QUEUE"
-queue = "$QUEUE_NAME"
+queue = "$VARIANT_QUEUE_NAME"
 
 [[queues.consumers]]
-queue = "$QUEUE_NAME"
-max_batch_size = 10
+queue = "$VARIANT_QUEUE_NAME"
+max_batch_size = 5
 max_batch_timeout = 30
+max_retries = 3
+EOF
+  fi
+
+  if [[ -n "$BACKUP_QUEUE_NAME" ]]; then
+    cat << EOF
+
+[[queues.producers]]
+binding = "BACKUP_QUEUE"
+queue = "$BACKUP_QUEUE_NAME"
+
+[[queues.consumers]]
+queue = "$BACKUP_QUEUE_NAME"
+max_batch_size = 10
+max_batch_timeout = 60
 max_retries = 3
 EOF
   fi
@@ -170,7 +187,7 @@ EOF
   cat << EOF
 
 [triggers]
-crons = ["$CLEANUP_CRON", "$ANALYTICS_CRON"]
+crons = ["$CLEANUP_CRON", "$ANALYTICS_CRON", "$BACKUP_SYNC_CRON"]
 
 [observability]
 enabled = true

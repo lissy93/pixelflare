@@ -50,3 +50,14 @@ export {
   getImageFlows,
   type ImageFlowData,
 } from './operations/analytics';
+
+// Re-export backup endpoints
+export {
+  getBackupConfig,
+  createBackupConfig,
+  updateBackupConfig,
+  deleteBackupConfig,
+  testBackupConnection,
+  triggerBackupSync,
+  getBackupStats,
+} from './operations/backup';

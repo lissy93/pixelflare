@@ -153,6 +153,13 @@ variable "upload_token_secret" {
   sensitive   = true
 }
 
+variable "backup_encryption_key" {
+  description = "Encryption key for S3 backup credentials (auto-generated if not provided)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 # ============================================================================
 # Turnstile Configuration
 # ============================================================================
@@ -226,6 +233,12 @@ variable "cleanup_cron" {
   description = "Cron schedule for cleanup job (delete old soft-deleted images)"
   type        = string
   default     = "0 1 * * *" # Daily at 1 AM UTC
+}
+
+variable "backup_sync_cron" {
+  description = "Cron schedule for S3 backup sync job"
+  type        = string
+  default     = "0 3 * * *" # Daily at 3 AM UTC
 }
 
 variable "analytics_retention_days" {

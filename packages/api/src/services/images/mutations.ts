@@ -87,6 +87,10 @@ export async function createImage(
     created_at: timestamp,
     updated_at: timestamp,
     last_accessed_at: null,
+    backup_status: 'pending',
+    backup_synced_at: null,
+    backup_s3_key: null,
+    backup_error: null,
   };
 
   await db.insert(images).values(imageRecord);

@@ -27,12 +27,22 @@ preview_id = "local-kv"
 
 [[queues.producers]]
 binding = "VARIANT_QUEUE"
-queue = "pixflare-processing-queue-local"
+queue = "pixflare-image-processing-queue-dev"
 
 [[queues.consumers]]
-queue = "pixflare-processing-queue-local"
+queue = "pixflare-image-processing-queue-dev"
 max_batch_size = 5
 max_batch_timeout = 30
+max_retries = 3
+
+[[queues.producers]]
+binding = "BACKUP_QUEUE"
+queue = "pixflare-backup-queue-dev"
+
+[[queues.consumers]]
+queue = "pixflare-backup-queue-dev"
+max_batch_size = 10
+max_batch_timeout = 60
 max_retries = 3
 
 [[analytics_engine_datasets]]
@@ -57,7 +67,8 @@ index_name = "pixflare-dev-image-embeddings"
 [triggers]
 # Cleanup old deleted images (runs daily at 1 AM UTC)
 # Analytics aggregation (runs daily at 2 AM UTC)
-crons = ["0 1 * * *", "0 2 * * *"]
+# S3 backup sync (runs daily at 3 AM UTC)
+crons = ["0 1 * * *", "0 2 * * *", "0 3 * * *"]
 
 # ============================================================================
 # Local Development Environment Variables
@@ -92,6 +103,7 @@ TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
 # Security secrets (dev only - use strong random secrets in production)
 API_HASH_SECRET = "dev-hash-secret-do-not-use-in-production"
 UPLOAD_TOKEN_SECRET = "dev-upload-token-secret-do-not-use-in-production"
+BACKUP_ENCRYPTION_KEY = "dev-backup-encryption-key-do-not-use-in-production"
 
 ALLOWED_VARIANTS = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
 

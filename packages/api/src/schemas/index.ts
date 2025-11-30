@@ -13,6 +13,7 @@ export * from './resources';
 // Route schemas
 export * from './albums';
 export * from './analytics';
+export * from './backup';
 export * from './favourites';
 export * from './images';
 export * from './keys';

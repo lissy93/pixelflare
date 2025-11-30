@@ -1,0 +1,210 @@
+<script lang="ts">
+  import { Database, HardDrive, KeyRound, Globe, FolderTree } from 'lucide-svelte';
+  import type { BackupConfigResource } from '$shared/types';
+
+  interface Props {
+    config?: BackupConfigResource;
+    saving: boolean;
+    onSave: (data: {
+      enabled: boolean;
+      s3_endpoint: string;
+      s3_region: string;
+      s3_bucket: string;
+      s3_path_prefix?: string;
+      s3_access_key_id?: string;
+      s3_secret_access_key?: string;
+    }) => Promise<void>;
+    onCancel?: () => void;
+  }
+
+  const { config, saving, onSave, onCancel }: Props = $props();
+
+  let enabled = $state(config?.enabled ?? false);
+  let endpoint = $state(config?.s3_endpoint ?? '');
+  let region = $state(config?.s3_region ?? 'us-east-1');
+  let bucket = $state(config?.s3_bucket ?? '');
+  let pathPrefix = $state(config?.s3_path_prefix ?? '');
+  let accessKeyId = $state('');
+  let secretAccessKey = $state('');
+
+  const isEditing = !!config;
+
+  async function handleSubmit() {
+    await onSave({
+      enabled,
+      s3_endpoint: endpoint,
+      s3_region: region,
+      s3_bucket: bucket,
+      s3_path_prefix: pathPrefix || undefined,
+      s3_access_key_id: accessKeyId || undefined,
+      s3_secret_access_key: secretAccessKey || undefined,
+    });
+  }
+</script>
+
+<form
+  onsubmit={(e) => {
+    e.preventDefault();
+    handleSubmit();
+  }}
+  class="space-y-6"
+>
+  <div class="form-control">
+    <label class="label cursor-pointer justify-start gap-3">
+      <input
+        type="checkbox"
+        bind:checked={enabled}
+        class="toggle toggle-primary"
+        disabled={saving}
+      />
+      <span class="label-text font-medium">Enable S3 Backup</span>
+    </label>
+    <span class="label-text-alt opacity-70 mt-1">
+      Automatically sync uploaded images to your S3-compatible storage
+    </span>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="space-y-4">
+    <h3 class="font-semibold flex items-center gap-2">
+      <Database class="w-4 h-4" />
+      S3 Configuration
+    </h3>
+
+    <div class="form-control">
+      <label for="endpoint" class="label">
+        <span class="label-text font-medium flex items-center gap-2">
+          <Globe class="w-4 h-4" />
+          S3 Endpoint
+        </span>
+      </label>
+      <input
+        id="endpoint"
+        type="url"
+        class="input input-bordered w-full"
+        placeholder="https://s3.amazonaws.com"
+        bind:value={endpoint}
+        disabled={saving}
+        required
+      />
+      <span class="label-text-alt opacity-70 mt-1">
+        Full S3 endpoint URL (e.g., https://s3.us-east-1.amazonaws.com)
+      </span>
+    </div>
+
+    <div class="form-control">
+      <label for="region" class="label">
+        <span class="label-text font-medium">Region</span>
+      </label>
+      <input
+        id="region"
+        type="text"
+        class="input input-bordered w-full"
+        placeholder="us-east-1"
+        bind:value={region}
+        disabled={saving}
+        required
+      />
+      <span class="label-text-alt opacity-70 mt-1">AWS region (e.g., us-east-1, eu-west-1)</span>
+    </div>
+
+    <div class="form-control">
+      <label for="bucket" class="label">
+        <span class="label-text font-medium flex items-center gap-2">
+          <HardDrive class="w-4 h-4" />
+          Bucket Name
+        </span>
+      </label>
+      <input
+        id="bucket"
+        type="text"
+        class="input input-bordered w-full"
+        placeholder="my-backup-bucket"
+        bind:value={bucket}
+        disabled={saving}
+        required
+      />
+      <span class="label-text-alt opacity-70 mt-1">S3 bucket name for backup storage</span>
+    </div>
+
+    <div class="form-control">
+      <label for="pathPrefix" class="label">
+        <span class="label-text font-medium flex items-center gap-2">
+          <FolderTree class="w-4 h-4" />
+          Path Prefix (Optional)
+        </span>
+      </label>
+      <input
+        id="pathPrefix"
+        type="text"
+        class="input input-bordered w-full"
+        placeholder="pixflare-backups/"
+        bind:value={pathPrefix}
+        disabled={saving}
+      />
+      <span class="label-text-alt opacity-70 mt-1">
+        Optional prefix for all backup files (e.g., "backups/" or "cdn/images/")
+      </span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="space-y-4">
+    <h3 class="font-semibold flex items-center gap-2">
+      <KeyRound class="w-4 h-4" />
+      S3 Credentials
+    </h3>
+
+    {#if isEditing}
+      <div class="alert alert-soft alert-info">
+        <span class="text-sm">
+          Credentials are encrypted and stored securely. Leave fields empty to keep existing
+          credentials.
+        </span>
+      </div>
+    {/if}
+
+    <div class="form-control">
+      <label for="accessKeyId" class="label">
+        <span class="label-text font-medium">Access Key ID</span>
+      </label>
+      <input
+        id="accessKeyId"
+        type="text"
+        class="input input-bordered w-full font-mono text-sm"
+        placeholder={isEditing ? '(unchanged)' : 'AKIA...'}
+        bind:value={accessKeyId}
+        disabled={saving}
+        required={!isEditing}
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="form-control">
+      <label for="secretAccessKey" class="label">
+        <span class="label-text font-medium">Secret Access Key</span>
+      </label>
+      <input
+        id="secretAccessKey"
+        type="password"
+        class="input input-bordered w-full font-mono text-sm"
+        placeholder={isEditing ? '(unchanged)' : 'Your secret key'}
+        bind:value={secretAccessKey}
+        disabled={saving}
+        required={!isEditing}
+        autocomplete="new-password"
+      />
+    </div>
+  </div>
+
+  <div class="flex gap-2 justify-end">
+    {#if onCancel}
+      <button type="button" class="btn" onclick={onCancel} disabled={saving}>Cancel</button>
+    {/if}
+    <button type="submit" class="btn btn-primary" disabled={saving}>
+      {saving ? 'Saving...' : isEditing ? 'Update Configuration' : 'Save Configuration'}
+    </button>
+  </div>
+</form>

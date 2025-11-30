@@ -28,14 +28,24 @@ output "kv_namespace_name" {
   value       = cloudflare_workers_kv_namespace.cache.title
 }
 
-output "queue_id" {
-  description = "Image processing queue ID (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.image_processing[0].id : null
+output "variant_queue_id" {
+  description = "Variant processing queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].id : null
 }
 
-output "queue_name" {
-  description = "Image processing queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.image_processing[0].name : null
+output "variant_queue_name" {
+  description = "Variant processing queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].name : null
+}
+
+output "backup_queue_id" {
+  description = "Backup sync queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].id : null
+}
+
+output "backup_queue_name" {
+  description = "Backup sync queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].name : null
 }
 
 output "vectorize_index_name" {

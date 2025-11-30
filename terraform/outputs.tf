@@ -23,9 +23,14 @@ output "kv_namespace_id" {
   value       = module.storage.kv_namespace_id
 }
 
-output "queue_name" {
-  description = "Name of the variant queue"
-  value       = module.storage.queue_name
+output "variant_queue_name" {
+  description = "Name of the variant processing queue"
+  value       = module.storage.variant_queue_name
+}
+
+output "backup_queue_name" {
+  description = "Name of the backup sync queue"
+  value       = module.storage.backup_queue_name
 }
 
 # Workers
@@ -105,7 +110,8 @@ output "wrangler_config" {
     d1_database_id              = module.storage.d1_database_id
     d1_database_name            = module.storage.d1_database_name
     kv_namespace_id             = module.storage.kv_namespace_id
-    queue_name                  = module.storage.queue_name
+    variant_queue_name          = module.storage.variant_queue_name
+    backup_queue_name           = module.storage.backup_queue_name
     vectorize_index_name        = module.storage.vectorize_index_name
     cf_access_aud               = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url         = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
@@ -119,6 +125,7 @@ output "wrangler_config" {
     analytics_batch_enabled     = var.analytics_batch_enabled
     analytics_aggregation_cron  = var.analytics_aggregation_cron
     cleanup_cron                = var.cleanup_cron
+    backup_sync_cron            = var.backup_sync_cron
     analytics_retention_days    = var.analytics_retention_days
     soft_delete_retention_days  = var.soft_delete_retention_days
   }
@@ -134,6 +141,12 @@ output "api_hash_secret" {
 output "upload_token_secret" {
   description = "Upload token secret for HMAC signing (for secure storage)"
   value       = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  sensitive   = true
+}
+
+output "backup_encryption_key" {
+  description = "Backup encryption key for S3 credentials (for secure storage)"
+  value       = var.backup_encryption_key != "" ? var.backup_encryption_key : random_password.backup_encryption_key[0].result
   sensitive   = true
 }
 

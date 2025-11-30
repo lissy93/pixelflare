@@ -9,11 +9,12 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
-import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
+import type { Env, VariantQueueMessage, BackupQueueMessage } from '@pixflare/shared/types';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { handleVariantQueue } from '@/queue/variant-consumer';
+import { handleBackupQueue } from '@/queue/backup-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
 import { rootRouter } from '@/routes/root';
@@ -150,6 +151,7 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
     getCronJobType,
     CLEANUP_CRON_DEFAULT,
     ANALYTICS_CRON_DEFAULT,
+    BACKUP_SYNC_CRON_DEFAULT,
     parseSoftDeleteRetentionMs,
   } = await import('@pixflare/config');
 
@@ -157,8 +159,10 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
   const cronConfig = {
     cleanupCron: env.CLEANUP_CRON || CLEANUP_CRON_DEFAULT,
     analyticsCron: env.ANALYTICS_AGGREGATION_CRON || ANALYTICS_CRON_DEFAULT,
+    backupCron: env.BACKUP_SYNC_CRON || BACKUP_SYNC_CRON_DEFAULT,
     cleanupEnabled: true, // Always enabled if configured
     analyticsEnabled: true, // Always enabled if configured
+    backupEnabled: true, // Always enabled if configured
   };
 
   const jobType = getCronJobType(event.cron, cronConfig);
@@ -206,11 +210,36 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       logger.error('Scheduled analytics aggregation job failed', error);
     }
   }
+
+  // S3 backup sync job
+  if (jobType === 'backup') {
+    const logger = createLogger({ job: 'backup-sync', type: 'scheduled' });
+    logger.info('Starting scheduled backup sync job', { cron: event.cron });
+
+    try {
+      const { handleScheduledBackupSync } = await import('@/scheduled/backup-sync');
+      const result = await handleScheduledBackupSync(env);
+      logger.info('Backup sync job completed successfully', result);
+    } catch (error) {
+      logger.error('Scheduled backup sync job failed', error);
+    }
+  }
 };
 
-// Queue handler for image processing (variants + AI classification)
-const queue = async (batch: MessageBatch<VariantQueueMessage>, env: Env): Promise<void> => {
-  await handleVariantQueue(batch, env);
+// Queue handler for image processing (variants + AI classification + S3 backup)
+const queue = async (
+  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage>,
+  env: Env
+): Promise<void> => {
+  // Route to appropriate handler based on queue name
+  if (batch.queue.includes('image-processing-queue')) {
+    await handleVariantQueue(batch as MessageBatch<VariantQueueMessage>, env);
+  } else if (batch.queue.includes('backup-queue')) {
+    await handleBackupQueue(batch as MessageBatch<BackupQueueMessage>, env);
+  } else {
+    const logger = createLogger({ queue: batch.queue });
+    logger.warn('Unknown queue', { queue: batch.queue });
+  }
 };
 
 // Export fetch, scheduled, and queue handlers

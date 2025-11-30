@@ -12,6 +12,11 @@ moved {
   to   = cloudflare_queue.image_processing[0]
 }
 
+moved {
+  from = cloudflare_queue.image_processing[0]
+  to   = cloudflare_queue.variant_queue[0]
+}
+
 # ============================================================================
 # R2 Bucket for Image Storage
 # ============================================================================
@@ -84,11 +89,19 @@ resource "cloudflare_workers_kv_namespace" "cache" {
 }
 
 # Queue for image processing (variants + AI classification)
-resource "cloudflare_queue" "image_processing" {
+resource "cloudflare_queue" "variant_queue" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
   name       = "${var.name_prefix}-image-processing-queue"
+}
+
+# Queue for S3 backup sync
+resource "cloudflare_queue" "backup_queue" {
+  count = var.enable_queues ? 1 : 0
+
+  account_id = var.account_id
+  name       = "${var.name_prefix}-backup-queue"
 }
 
 # ============================================================================

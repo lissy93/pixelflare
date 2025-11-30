@@ -44,12 +44,21 @@ resource "cloudflare_workers_script" "api" {
     namespace_id = var.kv_namespace_id
   }
 
-  # Queue binding (if enabled)
+  # Variant queue binding (if enabled)
   dynamic "queue_binding" {
-    for_each = var.queue_name != null ? [1] : []
+    for_each = var.variant_queue_name != null ? [1] : []
     content {
-      binding = "IMAGE_PROCESSING_QUEUE"
-      queue   = var.queue_name
+      binding = "VARIANT_QUEUE"
+      queue   = var.variant_queue_name
+    }
+  }
+
+  # Backup queue binding (if enabled)
+  dynamic "queue_binding" {
+    for_each = var.backup_queue_name != null ? [1] : []
+    content {
+      binding = "BACKUP_QUEUE"
+      queue   = var.backup_queue_name
     }
   }
 
@@ -127,6 +136,14 @@ resource "cloudflare_workers_script" "api" {
   secret_text_binding {
     name = "UPLOAD_TOKEN_SECRET"
     text = var.upload_token_secret
+  }
+
+  dynamic "secret_text_binding" {
+    for_each = var.backup_encryption_key != "" ? [1] : []
+    content {
+      name = "BACKUP_ENCRYPTION_KEY"
+      text = var.backup_encryption_key
+    }
   }
 
   dynamic "secret_text_binding" {

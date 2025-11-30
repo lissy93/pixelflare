@@ -8,6 +8,7 @@
 import { apiReference } from '@scalar/hono-api-reference';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
+import { backupRouter } from './backup';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
@@ -325,6 +326,7 @@ apiRouter.route('/albums', albumsRouter);
 apiRouter.route('/tags', tagsRouter);
 apiRouter.route('/keys', keysRouter);
 apiRouter.route('/analytics', analyticsRouter);
+apiRouter.route('/backup', backupRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);
