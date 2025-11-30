@@ -27,6 +27,7 @@ import { getImage } from './queries';
 import { imageToResource } from './utils';
 import type { Database } from '@/lib/db';
 import { generateSignedUploadUrl } from '@/lib/storage';
+import { invalidateImageCache } from '@/lib/cache';
 
 /**
  * Create a new image record
@@ -292,7 +293,9 @@ export async function deleteImage(
   db: Database,
   owner: string,
   imageId: string,
-  cdnHost: string
+  cdnHost: string,
+  zoneId?: string,
+  apiToken?: string
 ): Promise<ImageResource | null> {
   const timestamp = now();
 
@@ -309,12 +312,28 @@ export async function deleteImage(
     return null;
   }
 
+  const image = result[0];
+
+  // Invalidate cache for this image (fire and forget)
+  invalidateImageCache(
+    zoneId,
+    apiToken,
+    cdnHost,
+    image.owner,
+    image.album_slug,
+    image.filename,
+    image.variants_ready,
+    image.id
+  ).catch(() => {
+    /* Cache invalidation is best-effort */
+  });
+
   // Fetch tags
   const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
-  return imageToResource(result[0], tags, cdnHost);
+  return imageToResource(image, tags, cdnHost);
 }
 
 /**
@@ -364,9 +383,6 @@ export async function requestVariants(
   if (!image) {
     return null;
   }
-
-  // TODO: Enqueue variant generation jobs in Phase 7
-  // For now, just return the image as-is
-
+  // TODO: Enqueue variant generation jobs. For now, we just return as-is
   return image;
 }

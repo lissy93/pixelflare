@@ -19,6 +19,7 @@ import {
   updateImageRoute,
   deleteImageRoute,
   restoreImageRoute,
+  permanentDeleteImageRoute,
   generateVariantsRoute,
   completeUploadRoute,
   getImageAIRoute,
@@ -36,6 +37,7 @@ import {
   getImageById,
   getImagesBatch,
 } from '@/services/images';
+import { hardDeleteImage } from '@/services/images/cleanup';
 import { ensureUserExists } from '@/services/users';
 
 export const imagesRouter = createRouter();
@@ -190,7 +192,14 @@ imagesRouter.openapi(deleteImageRoute, async (c) => {
   const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
-  const image = await deleteImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+  const image = await deleteImage(
+    db,
+    auth.owner,
+    imageId,
+    c.env.CDN_PUBLIC_HOST,
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN
+  );
 
   if (!image) {
     throw new NotFoundError('Image not found');
@@ -214,6 +223,33 @@ imagesRouter.openapi(restoreImageRoute, async (c) => {
   }
 
   return c.json(image);
+});
+
+/**
+ * DELETE /images/:id/permanent - Permanently delete image
+ * Requires an image to have already been soft-deleted first
+ */
+imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+
+  const success = await hardDeleteImage(
+    db,
+    c.env.R2_BUCKET,
+    auth.owner,
+    imageId,
+    c.env.CDN_PUBLIC_HOST,
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN,
+    true // requireSoftDeleted - CRITICAL SECURITY
+  );
+
+  if (!success) {
+    throw new NotFoundError('Image not found or not deleted');
+  }
+
+  return c.json({ success: true, message: 'Image permanently deleted' });
 });
 
 /**

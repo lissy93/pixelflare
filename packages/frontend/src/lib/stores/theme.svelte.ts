@@ -112,10 +112,34 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     isDark: true,
   },
   {
+    value: 'dracula',
+    label: 'Dracula',
+    description: 'Dark purple theme',
+    isDark: true,
+  },
+  {
+    value: 'night',
+    label: 'Night',
+    description: 'Deep navy blue',
+    isDark: true,
+  },
+  {
+    value: 'nord',
+    label: 'Nord',
+    description: 'Nordic inspired palette',
+    isDark: false,
+  },
+  {
     value: 'winter',
     label: 'White',
     description: 'Clean minimal white',
     isDark: false,
+  },
+  {
+    value: 'synthwave',
+    label: 'Synth',
+    description: 'Retro 80s neon',
+    isDark: true,
   },
   {
     value: 'cupcake',
@@ -130,21 +154,33 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     isDark: false,
   },
   {
+    value: 'dim',
+    label: 'Dim',
+    description: 'Dimmed dark gray',
+    isDark: true,
+  },
+  {
+    value: 'sunset',
+    label: 'Sunset',
+    description: 'Warm sunset tones',
+    isDark: true,
+  },
+  {
     value: 'pastel',
     label: 'Pastel',
     description: 'Soft pastel palette',
     isDark: false,
   },
   {
-    value: 'valentine',
-    label: 'Pink',
-    description: 'Romantic pink theme',
-    isDark: false,
-  },
-  {
     value: 'aqua',
     label: 'Blue',
     description: 'Ocean aqua blue',
+    isDark: false,
+  },
+  {
+    value: 'valentine',
+    label: 'Pink',
+    description: 'Romantic pink theme',
     isDark: false,
   },
   {
@@ -160,45 +196,9 @@ export const THEME_CONFIGS: ThemeConfig[] = [
     isDark: false,
   },
   {
-    value: 'nord',
-    label: 'Nord',
-    description: 'Nordic inspired palette',
-    isDark: false,
-  },
-  {
-    value: 'dracula',
-    label: 'Dracula',
-    description: 'Dark purple theme',
-    isDark: true,
-  },
-  {
-    value: 'night',
-    label: 'Night',
-    description: 'Deep navy blue',
-    isDark: true,
-  },
-  {
-    value: 'synthwave',
-    label: 'Synth',
-    description: 'Retro 80s neon',
-    isDark: true,
-  },
-  {
     value: 'business',
     label: 'Business',
     description: 'Professional dark theme',
-    isDark: true,
-  },
-  {
-    value: 'dim',
-    label: 'Dim',
-    description: 'Dimmed dark gray',
-    isDark: true,
-  },
-  {
-    value: 'sunset',
-    label: 'Sunset',
-    description: 'Warm sunset tones',
     isDark: true,
   },
 ];

@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Search, Trash2 } from 'lucide-svelte';
+  import { Search, Trash2, AlertTriangle } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
-  import { listImages, listTags } from '$lib/api/client';
+  import { listImages, listTags, permanentlyDeleteImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import { PAGINATION } from '@pixflare/config';
+  import { PAGINATION, DELETION_RETENTION_DAYS } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 
   let loading = $state(true);
   let loadingMore = $state(false);
@@ -15,6 +16,8 @@
   let nextCursor = $state<string | null>(null);
   let tags = $state<TagResource[]>([]);
   let searchQuery = $state('');
+  let showDeleteDialog = $state(false);
+  let imageToDelete = $state<ImageResource | null>(null);
 
   onMount(async () => {
     await Promise.all([loadDeletedImages(), loadTags()]);
@@ -94,6 +97,47 @@
       ? images.filter((img) => img.filename.toLowerCase().includes(searchQuery.toLowerCase()))
       : images
   );
+
+  function handlePermanentDelete(image: ImageResource) {
+    imageToDelete = image;
+    showDeleteDialog = true;
+  }
+
+  async function confirmPermanentDelete() {
+    if (!imageToDelete) return;
+
+    showDeleteDialog = false;
+
+    try {
+      await permanentlyDeleteImage(imageToDelete.id);
+      toast.success('Image permanently deleted');
+
+      // Remove from list
+      images = images.filter((img) => img.id !== imageToDelete!.id);
+      imageToDelete = null;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Permanently delete image',
+        component: 'RecycleBinPage',
+      });
+      toast.fromError(err);
+    }
+  }
+
+  function cancelDelete() {
+    showDeleteDialog = false;
+    imageToDelete = null;
+  }
+
+  function getDaysUntilDeletion(deletedAt: string): number {
+    const deletedDate = new Date(deletedAt);
+    const expiryDate = new Date(
+      deletedDate.getTime() + DELETION_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    );
+    const now = new Date();
+    const daysLeft = Math.ceil((expiryDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
+    return Math.max(0, daysLeft);
+  }
 </script>
 
 <svelte:head>
@@ -114,22 +158,30 @@
     {/if}
   </div>
 
-  <!-- Info Alert -->
-  <div class="alert alert-info">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      class="stroke-current shrink-0 w-6 h-6"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-      ></path>
-    </svg>
-    <span>Deleted images can be restored by right-clicking and selecting "Restore".</span>
+  <!-- Info Alerts -->
+  <div class="space-y-2">
+    <div class="alert alert-info alert-soft">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        class="stroke-current shrink-0 w-5 h-5"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        ></path>
+      </svg>
+      <span>Deleted images can be restored by right-clicking and selecting "Restore".</span>
+    </div>
+    <div class="alert alert-warning alert-soft">
+      <AlertTriangle class="w-5 h-5" />
+      <span
+        >Images are automatically permanently deleted {DELETION_RETENTION_DAYS} days after deletion.</span
+      >
+    </div>
   </div>
 
   <!-- Search -->
@@ -153,7 +205,15 @@
       <p class="text-sm opacity-50 mt-2">Deleted images will appear here</p>
     </div>
   {:else}
-    <ImageGrid images={filteredImages} {loading} {tagsMap} showAlbumBadge={true} />
+    <ImageGrid
+      images={filteredImages}
+      {loading}
+      {tagsMap}
+      showAlbumBadge={true}
+      onPermanentDelete={handlePermanentDelete}
+      showDeletionInfo={true}
+      {getDaysUntilDeletion}
+    />
 
     <!-- Pagination (only show when not searching) -->
     {#if !searchQuery}
@@ -166,3 +226,14 @@
     {/if}
   {/if}
 </div>
+
+<ConfirmDialog
+  bind:isOpen={showDeleteDialog}
+  title="Permanently Delete Image?"
+  message="This will immediately and permanently delete the image from storage. This action cannot be undone and the image cannot be restored."
+  confirmLabel="Permanently Delete"
+  cancelLabel="Cancel"
+  variant="danger"
+  onConfirm={confirmPermanentDelete}
+  onCancel={cancelDelete}
+/>

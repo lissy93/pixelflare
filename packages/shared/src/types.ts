@@ -475,6 +475,7 @@ export interface Env {
   // Required for batch aggregation of analytics data
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_API_TOKEN?: string; // Must have Analytics:Read permission
+  CLOUDFLARE_ZONE_ID?: string; // Zone ID for cache purging
 
   // Analytics feature flags and configuration
   ANALYTICS_REALTIME_ENABLED?: string; // 'true' or 'false' (default: 'true')

@@ -13,16 +13,22 @@ import { parseJsonSafe } from '@pixflare/shared/utils';
 import { getImageById } from './queries';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { invalidateImageCache } from '@/lib/cache';
 
 /**
  * Permanently delete an image (hard delete)
  * Removes the R2 file and database records
+ * Requires image to of already been soft-deleted / or past expiration
  */
 export async function hardDeleteImage(
   db: Database,
   r2Bucket: R2Bucket,
   owner: string,
-  imageId: string
+  imageId: string,
+  cdnHost?: string,
+  zoneId?: string,
+  apiToken?: string,
+  requireSoftDeleted = true
 ): Promise<boolean> {
   // Get the image data first and verify ownership
   const imageData = await getImageById(db, imageId);
@@ -38,6 +44,16 @@ export async function hardDeleteImage(
       imageId,
       requestedBy: owner,
       actualOwner: imageData.owner,
+    });
+    return false;
+  }
+
+  // CRITICAL SECURITY: Only allow hard delete if image is already soft-deleted or past expiration
+  if (requireSoftDeleted && !imageData.deleted_at) {
+    const logger = createLogger({ operation: 'hardDeleteImage' });
+    logger.error('Attempted hard delete of non-deleted image', undefined, {
+      imageId,
+      owner,
     });
     return false;
   }
@@ -74,6 +90,22 @@ export async function hardDeleteImage(
   // Delete image aliases
   await db.delete(imageAliases).where(eq(imageAliases.image_id, imageId));
 
+  // Invalidate cache (fire and forget)
+  if (cdnHost && zoneId && apiToken) {
+    invalidateImageCache(
+      zoneId,
+      apiToken,
+      cdnHost,
+      imageData.owner,
+      imageData.album_slug,
+      imageData.filename,
+      imageData.variants_ready,
+      imageData.id
+    ).catch(() => {
+      /* Cache invalidation is best-effort */
+    });
+  }
+
   // Finally, delete the image record itself
   await db.delete(images).where(eq(images.id, imageId));
 
@@ -107,7 +139,7 @@ export async function cleanupOldDeletedImages(
 
   for (const image of oldDeletedImages) {
     try {
-      const success = await hardDeleteImage(db, r2Bucket, image.owner, image.id);
+      const success = await hardDeleteImage(db, r2Bucket, image.owner, image.id, undefined, undefined, undefined, false);
       if (success) {
         deletedCount++;
         logger.info('Permanently deleted image', { imageId: image.id, filename: image.filename });

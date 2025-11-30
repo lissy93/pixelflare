@@ -212,8 +212,8 @@
       {:else if usageStats}
         <div class="alert alert-soft alert-success gap-2">
           <Check class="w-5 h-5" />
-          Currently using {formatBytes(usageStats.storage.total_bytes)} across {usageStats.storage
-            .total_images}
+          Currently using {formatBytes(usageStats.storage.total_bytes)} of storage across {usageStats
+            .storage.total_images}
           image{usageStats.storage.total_images === 1 ? '' : 's'}
         </div>
       {:else}

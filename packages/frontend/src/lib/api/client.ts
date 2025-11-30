@@ -22,6 +22,7 @@ export {
   updateImage,
   deleteImage,
   restoreImage,
+  permanentlyDeleteImage,
   generateVariants,
   uploadImageFile,
   completeImageUpload,

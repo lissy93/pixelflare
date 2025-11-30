@@ -50,6 +50,9 @@
     onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
     onHover?: (shiftKey: boolean) => void;
     onFavouriteChange?: (imageId: string, isFavourited: boolean) => void | Promise<void>;
+    onPermanentDelete?: (image: ImageResource) => void;
+    showDeletionInfo?: boolean;
+    getDaysUntilDeletion?: (deletedAt: string) => number;
   }
 
   const {
@@ -61,6 +64,9 @@
     onToggleSelection,
     onHover,
     onFavouriteChange,
+    onPermanentDelete,
+    showDeletionInfo = false,
+    getDaysUntilDeletion,
   }: Props = $props();
 
   let showContextMenu = $state(false);
@@ -234,6 +240,10 @@
     }
   }
 
+  function handlePermanentDeleteClick() {
+    onPermanentDelete?.(image);
+  }
+
   const contextMenuItems = $derived<ContextMenuItem[]>(
     image.status.deleted_at || isPendingDelete
       ? [
@@ -242,6 +252,17 @@
             icon: Undo2,
             action: handleRestoreClick,
           },
+          ...(onPermanentDelete
+            ? [
+                {
+                  label: 'Permanently Delete',
+                  icon: Trash,
+                  action: handlePermanentDeleteClick,
+                  danger: true,
+                  separator: true,
+                },
+              ]
+            : []),
           {
             label: 'View',
             icon: Eye,
@@ -462,6 +483,15 @@
           <span class="badge badge-info badge-sm gap-1">
             <Loader class="w-3 h-3 animate-spin" />
             Processing
+          </span>
+        {/if}
+
+        {#if showDeletionInfo && image.status.deleted_at && getDaysUntilDeletion}
+          {@const daysLeft = getDaysUntilDeletion(image.status.deleted_at)}
+          <span class="badge badge-error badge-sm gap-1">
+            <Clock class="w-3 h-3" />
+            {daysLeft}
+            {daysLeft === 1 ? 'day' : 'days'} left
           </span>
         {/if}
 

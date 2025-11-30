@@ -244,6 +244,41 @@ export const restoreImageRoute = createRoute({
 });
 
 // ====================================================================================
+// DELETE /v1/images/{id}/permanent - Permanently delete image
+// ====================================================================================
+
+export const permanentDeleteImageRoute = createRoute({
+  method: 'delete',
+  path: '/{id}/permanent',
+  tags: ['Images'],
+  summary: 'Permanently delete image',
+  description:
+    'Permanently deletes an image from R2 storage and database. ONLY works on images that have already been soft-deleted. Returns 401 if unauthorized, 404 if not found, or 400 if image is not deleted.',
+  security: [{ Bearer: ['delete'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            success: z.boolean(),
+            message: z.string(),
+          }),
+        },
+      },
+      description: 'Image permanently deleted',
+    },
+  },
+});
+
+// ====================================================================================
 // POST /v1/images/:id/variants - Generate image variants
 // ====================================================================================
 

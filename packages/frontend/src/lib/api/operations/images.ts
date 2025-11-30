@@ -125,6 +125,17 @@ export async function restoreImage(
   });
 }
 
+export async function permanentlyDeleteImage(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<{ success: boolean; message: string }> {
+  return apiRequest(`/v1/images/${id}/permanent`, {
+    method: 'DELETE',
+    errorContext: 'Permanently delete image',
+    fetch,
+  });
+}
+
 export async function generateVariants(
   id: string,
   data: GenerateVariantsRequest,

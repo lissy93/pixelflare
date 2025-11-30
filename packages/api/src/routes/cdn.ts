@@ -10,7 +10,7 @@
 
 import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import { images } from '@database';
-import { eq, and, isNull } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { Hono } from 'hono';
 import {
   VARIANT_PRESETS,
@@ -167,6 +167,12 @@ cdnRouter.get('/*', async (c) => {
     }
 
     const image = result[0];
+
+    // Return 410 Gone if image is deleted
+    if (image.deleted_at) {
+      return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+    }
+
     const canonicalUrl = buildCdnUrl(
       c.env.CDN_PUBLIC_HOST,
       image.owner,
@@ -222,24 +228,23 @@ async function serveImage(
   const authenticatedOwner = await getAuthenticatedOwner(c);
 
   // Look up image in database
-  const result = await db
+  // First check if image exists (including deleted)
+  const imageCheck = await db
     .select()
     .from(images)
-    .where(
-      and(
-        eq(images.owner, owner),
-        eq(images.album_slug, album),
-        eq(images.filename, filename),
-        isNull(images.deleted_at)
-      )
-    )
+    .where(and(eq(images.owner, owner), eq(images.album_slug, album), eq(images.filename, filename)))
     .limit(1);
 
-  if (result.length === 0) {
+  if (imageCheck.length === 0) {
     return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
   }
 
-  const image = result[0];
+  // Return 410 Gone if image is deleted
+  if (imageCheck[0].deleted_at) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  const image = imageCheck[0];
 
   // SECURITY: Check privacy ATOMICALLY with owner check to prevent race conditions
   // The image owner cannot change between this check and serving the file
