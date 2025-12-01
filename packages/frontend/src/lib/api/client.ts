@@ -71,3 +71,6 @@ export {
   checkAuditLogStatus,
   downloadAuditLogCsv,
 } from './operations/audit-logs';
+
+// Re-export status endpoints
+export { getSystemStatus, getDetailedSystemStatus } from './operations/status';

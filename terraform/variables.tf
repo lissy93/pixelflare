@@ -199,6 +199,78 @@ variable "enable_vectorize" {
   default     = false
 }
 
+variable "enable_ai_classification" {
+  description = "Enable AI-powered image classification and tagging (requires Workers AI)"
+  type        = bool
+  default     = false
+}
+
+variable "enable_ai_nsfw_detection" {
+  description = "Enable AI-powered NSFW content detection (requires Workers AI)"
+  type        = bool
+  default     = false
+}
+
+variable "audit_log_enabled" {
+  description = "Enable audit logging for all resource changes"
+  type        = bool
+  default     = true
+}
+
+variable "usage_limits_enabled" {
+  description = "Enable per-user upload quotas and usage limits"
+  type        = bool
+  default     = false
+}
+
+variable "ai_batch_size" {
+  description = "Number of images to process per AI queue batch"
+  type        = number
+  default     = 5
+}
+
+variable "ai_processing_timeout_ms" {
+  description = "Timeout for AI processing in milliseconds"
+  type        = number
+  default     = 30000
+}
+
+variable "ai_image_downscale_width" {
+  description = "Width to downscale images to before AI processing"
+  type        = number
+  default     = 384
+}
+
+variable "ai_min_classification_score" {
+  description = "Minimum confidence score for AI classification labels (0.0-1.0)"
+  type        = number
+  default     = 0.3
+}
+
+variable "ai_max_labels" {
+  description = "Maximum number of labels to store per image"
+  type        = number
+  default     = 10
+}
+
+variable "allowed_variants" {
+  description = "JSON array of allowed variant presets"
+  type        = string
+  default     = "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"
+}
+
+variable "default_variant" {
+  description = "Default variant preset for image URLs"
+  type        = string
+  default     = "w1024"
+}
+
+variable "max_upload_bytes" {
+  description = "Maximum upload size in bytes"
+  type        = number
+  default     = 104857600 # 100 MB
+}
+
 variable "enable_analytics" {
   description = "Enable Analytics Engine for tracking CDN usage metrics (bandwidth, requests). Free tier: 10M writes/month, 1M queries/month."
   type        = bool

@@ -14,7 +14,7 @@
   <div class="card-body">
     <h3 class="card-title text-lg">{title}</h3>
     {#if description}
-      <p class="text-sm text-base-content/70">{description}</p>
+      <p class="text-sm text-base-content/70 flex-0">{description}</p>
     {/if}
 
     {@render children()}

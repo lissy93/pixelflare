@@ -83,6 +83,11 @@
 
       nextCursor = result.next_cursor;
     } catch (err) {
+      // Check if audit logging was disabled (503 status)
+      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+        auditEnabled = false;
+        return;
+      }
       handleError(err, { operation: 'Load audit logs', component: 'AuditLogPage' });
       toast.fromError(err);
     } finally {
@@ -97,6 +102,11 @@
     try {
       stats = await getAuditLogStats(30);
     } catch (err) {
+      // Check if audit logging was disabled (503 status)
+      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+        auditEnabled = false;
+        return;
+      }
       handleError(err, { operation: 'Load audit log stats', component: 'AuditLogPage' });
     }
   }
@@ -128,6 +138,12 @@
 
       toast.success('Audit log exported successfully');
     } catch (err) {
+      // Check if audit logging was disabled (503 status)
+      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+        auditEnabled = false;
+        toast.error('Audit logging is not enabled on this instance');
+        return;
+      }
       handleError(err, { operation: 'Export audit log', component: 'AuditLogPage' });
       toast.fromError(err);
     } finally {

@@ -184,6 +184,80 @@ export interface HealthResponse {
   owner_scope_valid?: boolean;
 }
 
+// Status endpoint - dependency health
+export interface DependencyStatus {
+  ok: boolean;
+  latency_ms?: number;
+  error?: string;
+}
+
+export interface ScheduledJobInfo {
+  name: string;
+  enabled: boolean;
+  schedule: string;
+  description: string;
+}
+
+export interface BindingInfo {
+  database?: string;
+  storage_bucket?: string;
+  cache_namespace?: string;
+  variant_queue?: string;
+  backup_queue?: string;
+  analytics?: string;
+  vectorize_index?: string;
+}
+
+export interface StatusResponse {
+  status: 'ok' | 'degraded' | 'error';
+  timestamp: string;
+  app: {
+    name: string;
+    version: string;
+    environment: string;
+  };
+  features: {
+    ai_classification: boolean;
+    nsfw_detection: boolean;
+    vectorize_search: boolean;
+    realtime_analytics: boolean;
+    batch_analytics: boolean;
+    audit_logs: boolean;
+    usage_limits: boolean;
+    backup: boolean;
+    cloudflare_access: boolean;
+    turnstile_captcha: boolean;
+  };
+  dependencies: {
+    database: DependencyStatus;
+    storage: DependencyStatus;
+    cache: DependencyStatus;
+    analytics?: DependencyStatus;
+    ai?: DependencyStatus;
+    vectorize?: DependencyStatus;
+    queues?: DependencyStatus;
+    turnstile?: DependencyStatus;
+  };
+}
+
+export interface DetailedStatusResponse extends StatusResponse {
+  system: {
+    migration_version: string;
+    resource_counts: {
+      images: number;
+      albums: number;
+      users: number;
+    };
+    scheduled_jobs: ScheduledJobInfo[];
+    bindings: BindingInfo;
+  };
+  request: {
+    colo: string;
+    country: string;
+    request_id: string;
+  };
+}
+
 // /me endpoint - user identity and authentication status
 export interface MeResponse {
   authenticated: boolean;

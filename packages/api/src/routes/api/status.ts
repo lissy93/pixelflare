@@ -1,0 +1,112 @@
+/**
+ * Status API Routes
+ *
+ * GET /v1/status - Public system status and dependency health
+ * GET /v1/status/detailed - Detailed status (authenticated)
+ */
+
+import { createRouter } from '@/lib/router';
+import { getStatusRoute, getDetailedStatusRoute } from '@/schemas/status';
+import {
+  checkDependencyHealth,
+  getFeatureFlags,
+  getLatestMigration,
+  getResourceCounts,
+  getScheduledJobsInfo,
+  getBindingInfo,
+  getOverallStatus,
+} from '@/lib/status';
+import { getVersion, getEnvironment } from '@/lib/env';
+import type { StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
+
+export const statusRouter = createRouter();
+
+/**
+ * GET /v1/status - Public system status
+ * No authentication required
+ */
+statusRouter.openapi(getStatusRoute, async (c) => {
+  const env = c.env;
+  const db = c.get('db');
+
+  // Check dependency health
+  const dependencies = await checkDependencyHealth(env, db);
+
+  // Determine overall status
+  const status = getOverallStatus(dependencies);
+
+  // Get feature flags
+  const features = getFeatureFlags(env);
+
+  const response: StatusResponse = {
+    status,
+    timestamp: new Date().toISOString(),
+    app: {
+      name: 'Pixelflare API',
+      version: getVersion(env),
+      environment: getEnvironment(env),
+    },
+    features,
+    dependencies,
+  };
+
+  return c.json(response, 200);
+});
+
+/**
+ * GET /v1/status/detailed - Detailed system status
+ * Requires authentication
+ */
+statusRouter.openapi(getDetailedStatusRoute, async (c) => {
+  // Auth middleware is applied via route definition security field
+  const auth = c.get('auth');
+  if (!auth?.owner) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  const env = c.env;
+  const db = c.get('db');
+
+  // Get all basic status info (same as public endpoint)
+  const dependencies = await checkDependencyHealth(env, db);
+  const status = getOverallStatus(dependencies);
+  const features = getFeatureFlags(env);
+
+  // Get detailed system info (authenticated only)
+  const [migrationVersion, resourceCounts] = await Promise.all([
+    getLatestMigration(env.DB),
+    getResourceCounts(db),
+  ]);
+
+  const scheduledJobs = getScheduledJobsInfo(env);
+  const bindings = getBindingInfo(env);
+
+  // Get request metadata
+  const cf = c.req.raw.cf;
+  const requestId = c.req.header('cf-ray') || 'unknown';
+
+  const response: DetailedStatusResponse = {
+    status,
+    timestamp: new Date().toISOString(),
+    app: {
+      name: 'Pixelflare API',
+      version: getVersion(env),
+      environment: getEnvironment(env),
+    },
+    features,
+    dependencies,
+    system: {
+      migration_version: migrationVersion,
+      resource_counts: resourceCounts,
+      scheduled_jobs: scheduledJobs,
+      bindings,
+    },
+    request: {
+      colo: (cf?.colo as string) || 'unknown',
+      country: (cf?.country as string) || 'unknown',
+      request_id: requestId,
+    },
+  };
+
+  return c.json(response, 200);
+});

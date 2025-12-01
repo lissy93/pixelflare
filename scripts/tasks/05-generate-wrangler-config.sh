@@ -71,6 +71,18 @@ CLEANUP_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.cleanup_cron // "0 1 * * *"')
 BACKUP_SYNC_CRON=$(echo "$WRANGLER_CONFIG" | jq -r '.backup_sync_cron // "0 3 * * *"')
 ANALYTICS_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.analytics_retention_days // "90"')
 SOFT_DELETE_RETENTION_DAYS=$(echo "$WRANGLER_CONFIG" | jq -r '.soft_delete_retention_days // "30"')
+ENABLE_AI_CLASSIFICATION=$(echo "$WRANGLER_CONFIG" | jq -r '.enable_ai_classification // "false"')
+ENABLE_AI_NSFW_DETECTION=$(echo "$WRANGLER_CONFIG" | jq -r '.enable_ai_nsfw_detection // "false"')
+AUDIT_LOG_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.audit_log_enabled // "true"')
+USAGE_LIMITS_ENABLED=$(echo "$WRANGLER_CONFIG" | jq -r '.usage_limits_enabled // "false"')
+AI_BATCH_SIZE=$(echo "$WRANGLER_CONFIG" | jq -r '.ai_batch_size // "5"')
+AI_PROCESSING_TIMEOUT_MS=$(echo "$WRANGLER_CONFIG" | jq -r '.ai_processing_timeout_ms // "30000"')
+AI_IMAGE_DOWNSCALE_WIDTH=$(echo "$WRANGLER_CONFIG" | jq -r '.ai_image_downscale_width // "384"')
+AI_MIN_CLASSIFICATION_SCORE=$(echo "$WRANGLER_CONFIG" | jq -r '.ai_min_classification_score // "0.3"')
+AI_MAX_LABELS=$(echo "$WRANGLER_CONFIG" | jq -r '.ai_max_labels // "10"')
+ALLOWED_VARIANTS=$(echo "$WRANGLER_CONFIG" | jq -r '.allowed_variants // "[\"w128\",\"w256\",\"w512\",\"w1024\",\"w1536\",\"w2048\",\"thumb\",\"og-image\"]"' | sed 's/"/\\"/g')
+DEFAULT_VARIANT=$(echo "$WRANGLER_CONFIG" | jq -r '.default_variant // "w1024"')
+MAX_UPLOAD_BYTES=$(echo "$WRANGLER_CONFIG" | jq -r '.max_upload_bytes // "104857600"')
 
 if [[ "$NAME" =~ ^[^-]+-([^-]+)-[^-]+$ ]]; then
   ENVIRONMENT="${BASH_REMATCH[1]}"
@@ -143,11 +155,18 @@ dataset = "$ANALYTICS_DATASET_NAME"
 EOF
   fi
 
-  if [[ -n "$VECTORIZE_INDEX_NAME" ]]; then
+  # AI binding (enabled if AI classification or NSFW detection is enabled)
+  if [[ "$ENABLE_AI_CLASSIFICATION" == "true" || "$ENABLE_AI_NSFW_DETECTION" == "true" ]]; then
     cat << EOF
 
 [ai]
 binding = "AI"
+EOF
+  fi
+
+  # Vectorize binding (separate from AI - for semantic search)
+  if [[ -n "$VECTORIZE_INDEX_NAME" ]]; then
+    cat << EOF
 
 [[vectorize]]
 binding = "VECTORIZE"
@@ -178,10 +197,18 @@ ANALYTICS_REALTIME_ENABLED = "$ANALYTICS_REALTIME_ENABLED"
 ANALYTICS_BATCH_ENABLED = "$ANALYTICS_BATCH_ENABLED"
 ANALYTICS_RETENTION_DAYS = "$ANALYTICS_RETENTION_DAYS"
 SOFT_DELETE_RETENTION_DAYS = "$SOFT_DELETE_RETENTION_DAYS"
-EOF
-
-  [[ -n "$VECTORIZE_INDEX_NAME" ]] && cat << EOF
-ENABLE_AI_CLASSIFICATION = "true"
+ENABLE_AI_CLASSIFICATION = "$ENABLE_AI_CLASSIFICATION"
+ENABLE_AI_NSFW_DETECTION = "$ENABLE_AI_NSFW_DETECTION"
+AUDIT_LOG_ENABLED = "$AUDIT_LOG_ENABLED"
+USAGE_LIMITS_ENABLED = "$USAGE_LIMITS_ENABLED"
+AI_BATCH_SIZE = "$AI_BATCH_SIZE"
+AI_PROCESSING_TIMEOUT_MS = "$AI_PROCESSING_TIMEOUT_MS"
+AI_IMAGE_DOWNSCALE_WIDTH = "$AI_IMAGE_DOWNSCALE_WIDTH"
+AI_MIN_CLASSIFICATION_SCORE = "$AI_MIN_CLASSIFICATION_SCORE"
+AI_MAX_LABELS = "$AI_MAX_LABELS"
+ALLOWED_VARIANTS = "$ALLOWED_VARIANTS"
+DEFAULT_VARIANT = "$DEFAULT_VARIANT"
+MAX_UPLOAD_BYTES = "$MAX_UPLOAD_BYTES"
 EOF
 
   cat << EOF

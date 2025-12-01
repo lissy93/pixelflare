@@ -31,7 +31,24 @@ declare -A CONFIG=(
   [ENABLE_QUEUES]="true"
   [ENABLE_CUSTOM_DOMAIN]="true"
   [ENABLE_ANALYTICS]="true"
+  [ENABLE_VECTORIZE]="false"
   [ENABLE_AI_CLASSIFICATION]="false"
+  [ENABLE_AI_NSFW_DETECTION]="false"
+  [AUDIT_LOG_ENABLED]="true"
+  [USAGE_LIMITS_ENABLED]="false"
+  [AI_BATCH_SIZE]="5"
+  [AI_PROCESSING_TIMEOUT_MS]="30000"
+  [AI_IMAGE_DOWNSCALE_WIDTH]="384"
+  [AI_MIN_CLASSIFICATION_SCORE]="0.3"
+  [AI_MAX_LABELS]="10"
+  [ALLOWED_VARIANTS]='["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]'
+  [DEFAULT_VARIANT]="w1024"
+  [MAX_UPLOAD_BYTES]="104857600"
+  [CLEANUP_CRON]="0 1 * * *"
+  [ANALYTICS_AGGREGATION_CRON]="0 2 * * *"
+  [BACKUP_SYNC_CRON]="0 3 * * *"
+  [ANALYTICS_RETENTION_DAYS]="90"
+  [SOFT_DELETE_RETENTION_DAYS]="30"
   [GITHUB_OAUTH_CLIENT_ID]=""
   [GITHUB_OAUTH_CLIENT_SECRET]=""
   [API_HASH_SECRET]=""
@@ -81,11 +98,31 @@ subdomains = {
   cdn = "${CONFIG[SUBDOMAIN_CDN]}"
 }
 
-enable_access        = ${CONFIG[ENABLE_ACCESS]}
-enable_queues        = ${CONFIG[ENABLE_QUEUES]}
-enable_custom_domain = ${CONFIG[ENABLE_CUSTOM_DOMAIN]}
-enable_analytics     = ${CONFIG[ENABLE_ANALYTICS]}
-enable_vectorize     = ${CONFIG[ENABLE_AI_CLASSIFICATION]}
+enable_access               = ${CONFIG[ENABLE_ACCESS]}
+enable_queues               = ${CONFIG[ENABLE_QUEUES]}
+enable_custom_domain        = ${CONFIG[ENABLE_CUSTOM_DOMAIN]}
+enable_analytics            = ${CONFIG[ENABLE_ANALYTICS]}
+enable_vectorize            = ${CONFIG[ENABLE_VECTORIZE]}
+enable_ai_classification    = ${CONFIG[ENABLE_AI_CLASSIFICATION]}
+enable_ai_nsfw_detection    = ${CONFIG[ENABLE_AI_NSFW_DETECTION]}
+audit_log_enabled           = ${CONFIG[AUDIT_LOG_ENABLED]}
+usage_limits_enabled        = ${CONFIG[USAGE_LIMITS_ENABLED]}
+
+ai_batch_size                  = ${CONFIG[AI_BATCH_SIZE]}
+ai_processing_timeout_ms       = ${CONFIG[AI_PROCESSING_TIMEOUT_MS]}
+ai_image_downscale_width       = ${CONFIG[AI_IMAGE_DOWNSCALE_WIDTH]}
+ai_min_classification_score    = ${CONFIG[AI_MIN_CLASSIFICATION_SCORE]}
+ai_max_labels                  = ${CONFIG[AI_MAX_LABELS]}
+
+allowed_variants = $(echo "${CONFIG[ALLOWED_VARIANTS]}" | sed 's/"/\\"/g' | sed 's/^/"/; s/$/"/')
+default_variant  = "${CONFIG[DEFAULT_VARIANT]}"
+max_upload_bytes = ${CONFIG[MAX_UPLOAD_BYTES]}
+
+cleanup_cron                = "${CONFIG[CLEANUP_CRON]}"
+analytics_aggregation_cron  = "${CONFIG[ANALYTICS_AGGREGATION_CRON]}"
+backup_sync_cron            = "${CONFIG[BACKUP_SYNC_CRON]}"
+analytics_retention_days    = ${CONFIG[ANALYTICS_RETENTION_DAYS]}
+soft_delete_retention_days  = ${CONFIG[SOFT_DELETE_RETENTION_DAYS]}
 EOF
 
   [[ -n "${CONFIG[ACCESS_TEAM_DOMAIN]}" ]] && cat << EOF

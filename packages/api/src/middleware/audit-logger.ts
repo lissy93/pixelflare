@@ -223,9 +223,11 @@ export const auditLoggerMiddleware = createMiddleware<{
       metadata.ip = ip;
     }
 
-    // Log the audit entry (fire-and-forget)
+    // Log the audit entry (fire-and-forget with waitUntil)
     const db = getDb(c.env.DB);
-    logAuditEntry(db, {
+
+    // Use waitUntil to ensure the promise completes even after response is sent
+    const auditPromise = logAuditEntry(db, {
       owner,
       action,
       resourceType,
@@ -237,5 +239,8 @@ export const auditLoggerMiddleware = createMiddleware<{
       // Never let audit logging break the main flow
       logger.warn('Failed to log audit entry', { error, action, resourceType });
     });
+
+    // Need the workers runtime to keep this promise alive until resolves
+    c.executionCtx.waitUntil(auditPromise);
   }
 });

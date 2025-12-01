@@ -115,6 +115,9 @@ AI_PROCESSING_TIMEOUT_MS = "30000"
 AI_IMAGE_DOWNSCALE_WIDTH = "384"
 AI_MIN_CLASSIFICATION_SCORE = "0.3"
 AI_MAX_LABELS = "10"
+
+# Feature Flags
+AUDIT_LOG_ENABLED = "true"
 USAGE_LIMITS_ENABLED = "true"
 
 # ============================================================================

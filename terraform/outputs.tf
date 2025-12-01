@@ -128,6 +128,18 @@ output "wrangler_config" {
     backup_sync_cron            = var.backup_sync_cron
     analytics_retention_days    = var.analytics_retention_days
     soft_delete_retention_days  = var.soft_delete_retention_days
+    enable_ai_classification    = var.enable_ai_classification
+    enable_ai_nsfw_detection    = var.enable_ai_nsfw_detection
+    audit_log_enabled           = var.audit_log_enabled
+    usage_limits_enabled        = var.usage_limits_enabled
+    ai_batch_size               = var.ai_batch_size
+    ai_processing_timeout_ms    = var.ai_processing_timeout_ms
+    ai_image_downscale_width    = var.ai_image_downscale_width
+    ai_min_classification_score = var.ai_min_classification_score
+    ai_max_labels               = var.ai_max_labels
+    allowed_variants            = var.allowed_variants
+    default_variant             = var.default_variant
+    max_upload_bytes            = var.max_upload_bytes
   }
   sensitive = false
 }

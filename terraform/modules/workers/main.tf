@@ -92,6 +92,27 @@ resource "cloudflare_workers_script" "api" {
     text = var.environment
   }
 
+  # Feature flags
+  plain_text_binding {
+    name = "AUDIT_LOG_ENABLED"
+    text = tostring(var.audit_log_enabled)
+  }
+
+  plain_text_binding {
+    name = "USAGE_LIMITS_ENABLED"
+    text = tostring(var.usage_limits_enabled)
+  }
+
+  plain_text_binding {
+    name = "ENABLE_AI_CLASSIFICATION"
+    text = tostring(var.enable_ai_classification)
+  }
+
+  plain_text_binding {
+    name = "ENABLE_AI_NSFW_DETECTION"
+    text = tostring(var.enable_ai_nsfw_detection)
+  }
+
   # Auth configuration (only if Access is enabled)
   dynamic "plain_text_binding" {
     for_each = var.cf_access_aud != "" ? [1] : []

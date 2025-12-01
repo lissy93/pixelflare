@@ -21,6 +21,17 @@ auditLogsRouter.use('*', requireScopesByMethod());
  * GET /audit-logs - List audit logs with pagination
  */
 auditLogsRouter.get('/', async (c) => {
+  // Check if audit logging is enabled
+  if (c.env.AUDIT_LOG_ENABLED === 'false') {
+    return c.json(
+      {
+        error: 'Service Unavailable',
+        message: 'Audit logging is not enabled on this instance',
+      },
+      503,
+    );
+  }
+
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
 
@@ -51,6 +62,17 @@ auditLogsRouter.get('/', async (c) => {
  * GET /audit-logs/stats - Get audit log statistics
  */
 auditLogsRouter.get('/stats', async (c) => {
+  // Check if audit logging is enabled
+  if (c.env.AUDIT_LOG_ENABLED === 'false') {
+    return c.json(
+      {
+        error: 'Service Unavailable',
+        message: 'Audit logging is not enabled on this instance',
+      },
+      503,
+    );
+  }
+
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
 
@@ -70,6 +92,17 @@ auditLogsRouter.get('/stats', async (c) => {
  * GET /audit-logs/export - Export audit logs to CSV
  */
 auditLogsRouter.get('/export', async (c) => {
+  // Check if audit logging is enabled
+  if (c.env.AUDIT_LOG_ENABLED === 'false') {
+    return c.json(
+      {
+        error: 'Service Unavailable',
+        message: 'Audit logging is not enabled on this instance',
+      },
+      503,
+    );
+  }
+
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
 

@@ -67,6 +67,6 @@ resource "cloudflare_record" "apex" {
   content = "192.0.2.1"
   type    = "A"
   proxied = true
-  ttl     = 1  # Auto TTL when proxied
+  ttl     = 1 # Auto TTL when proxied
   comment = "Apex domain for gateway worker"
 }

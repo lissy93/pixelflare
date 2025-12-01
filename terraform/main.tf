@@ -156,31 +156,37 @@ module "workers" {
   # Without gateway: CDN URLs use subdomain (cdn.pixelflare.cc/user/album/file)
   cdn_public_host = var.enable_gateway ? var.domain : local.cdn_domain
   # API_HOST includes /api path when gateway is enabled (for upload URLs)
-  api_host        = var.enable_gateway ? "${var.domain}/api" : local.api_domain
-  app_host        = var.enable_gateway ? var.domain : local.app_domain
+  api_host = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+  app_host = var.enable_gateway ? var.domain : local.app_domain
 
   # Auth configuration
   cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
   cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
 
   # Security
-  api_hash_secret        = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
-  upload_token_secret    = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
-  backup_encryption_key  = var.backup_encryption_key != "" ? var.backup_encryption_key : random_password.backup_encryption_key[0].result
+  api_hash_secret       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  upload_token_secret   = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  backup_encryption_key = var.backup_encryption_key != "" ? var.backup_encryption_key : random_password.backup_encryption_key[0].result
 
   # Turnstile
   turnstile_site_key   = var.turnstile_site_key
   turnstile_secret_key = var.turnstile_secret_key
 
   # Analytics
-  enable_analytics            = var.enable_analytics
-  analytics_dataset_name      = var.analytics_dataset_name
-  analytics_realtime_enabled  = var.analytics_realtime_enabled
-  analytics_batch_enabled     = var.analytics_batch_enabled
-  analytics_aggregation_cron  = var.analytics_aggregation_cron
-  cleanup_cron                = var.cleanup_cron
-  analytics_retention_days    = var.analytics_retention_days
-  soft_delete_retention_days  = var.soft_delete_retention_days
+  enable_analytics           = var.enable_analytics
+  analytics_dataset_name     = var.analytics_dataset_name
+  analytics_realtime_enabled = var.analytics_realtime_enabled
+  analytics_batch_enabled    = var.analytics_batch_enabled
+  analytics_aggregation_cron = var.analytics_aggregation_cron
+  cleanup_cron               = var.cleanup_cron
+  analytics_retention_days   = var.analytics_retention_days
+  soft_delete_retention_days = var.soft_delete_retention_days
+
+  # Feature flags
+  enable_ai_classification = var.enable_ai_classification
+  enable_ai_nsfw_detection = var.enable_ai_nsfw_detection
+  audit_log_enabled        = var.audit_log_enabled
+  usage_limits_enabled     = var.usage_limits_enabled
 
   # Custom domain
   enable_custom_domain = var.enable_custom_domain
@@ -205,7 +211,7 @@ module "pages" {
   app_subdomain = var.subdomains.app
   # When gateway is enabled, don't set api_host - frontend will use relative path '/api'
   # When gateway is disabled, use the subdomain 'api.domain.com'
-  api_host      = var.enable_gateway ? "" : local.api_domain
+  api_host = var.enable_gateway ? "" : local.api_domain
 
   # Build configuration
   build_command   = "pnpm install && pnpm build"

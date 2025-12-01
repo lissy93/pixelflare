@@ -148,6 +148,31 @@ variable "soft_delete_retention_days" {
   default     = 30
 }
 
+# Feature flags
+variable "enable_ai_classification" {
+  description = "Enable AI-powered image classification"
+  type        = bool
+  default     = false
+}
+
+variable "enable_ai_nsfw_detection" {
+  description = "Enable AI-powered NSFW detection"
+  type        = bool
+  default     = false
+}
+
+variable "audit_log_enabled" {
+  description = "Enable audit logging"
+  type        = bool
+  default     = true
+}
+
+variable "usage_limits_enabled" {
+  description = "Enable usage limits"
+  type        = bool
+  default     = false
+}
+
 # Worker configuration
 variable "compatibility_date" {
   description = "Worker compatibility date"

@@ -321,7 +321,7 @@
               Recycle Bin
             </button>
           </a>
-          <a href="/app/settings">
+          <a href="/app/settings/audit-log">
             <button type="button" class="btn btn-sm btn-primary">
               <FileClock class="w-3 h-3" />
               View Audit Log
