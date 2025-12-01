@@ -400,6 +400,39 @@ export const UsageStatsResourceSchema = z
   .openapi('UsageStatsResource');
 
 /**
+ * Usage Limit Info Schema
+ * User's usage limit and quota information
+ */
+export const UsageLimitInfoSchema = z
+  .object({
+    enabled: z.boolean().openapi({
+      example: true,
+      description: 'Whether usage limits are enabled',
+    }),
+    current: z.number().int().openapi({
+      example: 245,
+      description: 'Current number of images uploaded',
+    }),
+    limit: z.number().int().nullable().openapi({
+      example: 1000,
+      description: 'Maximum images allowed for user plan (null = unlimited)',
+    }),
+    percentage: z.number().openapi({
+      example: 24.5,
+      description: 'Usage percentage (0-100+)',
+    }),
+    plan: z.string().openapi({
+      example: 'free',
+      description: 'User plan tier (free, starter, pro, unlimited)',
+    }),
+    grace_percentage: z.number().openapi({
+      example: 1,
+      description: 'Grace buffer percentage over limit',
+    }),
+  })
+  .openapi('UsageLimitInfo');
+
+/**
  * Image Stats Resource Schema
  * Per-image consumption statistics with variant and country breakdown
  */

@@ -1,5 +1,35 @@
 <script lang="ts">
-  import { BarChart3 } from 'lucide-svelte';
+  import { onMount, onDestroy } from 'svelte';
+  import * as echarts from 'echarts/core';
+  import type { ComposeOption } from 'echarts/core';
+  import { LineChart } from 'echarts/charts';
+  import type { LineSeriesOption } from 'echarts/charts';
+  import {
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    LegendComponent,
+  } from 'echarts/components';
+  import type {
+    TitleComponentOption,
+    TooltipComponentOption,
+    GridComponentOption,
+  } from 'echarts/components';
+  import { CanvasRenderer } from 'echarts/renderers';
+
+  type ECOption = ComposeOption<
+    LineSeriesOption | TitleComponentOption | TooltipComponentOption | GridComponentOption
+  >;
+
+  // Register required ECharts components (tree-shakeable)
+  echarts.use([
+    TitleComponent,
+    TooltipComponent,
+    GridComponent,
+    LegendComponent,
+    LineChart,
+    CanvasRenderer,
+  ]);
 
   const {
     data,
@@ -10,6 +40,9 @@
     metric: 'bandwidth' | 'requests';
     loading?: boolean;
   } = $props();
+
+  let chartContainer = $state<HTMLDivElement>();
+  let chart = $state<echarts.ECharts | null>(null);
 
   // Format bytes to human-readable
   function formatBytes(bytes: number): string {
@@ -25,47 +58,164 @@
     return num.toLocaleString();
   }
 
-  // Calculate max value for scaling
-  const maxValue = $derived(data.length > 0 ? Math.max(...data.map((d) => d.value)) : 0);
-
-  // Format date to short form
-  function formatDate(dateStr: string): string {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // Format value based on metric type
+  function formatValue(value: number): string {
+    return metric === 'bandwidth' ? formatBytes(value) : formatNumber(value);
   }
+
+  // Initialize and update chart
+  function updateChart() {
+    if (!chartContainer || loading || data.length === 0) return;
+
+    // Initialize chart if not exists
+    if (!chart) {
+      chart = echarts.init(chartContainer, null, {
+        renderer: 'canvas',
+        useDirtyRect: false,
+      });
+    }
+
+    // Prepare data
+    const dates = data.map((d) => d.date);
+    const values = data.map((d) => d.value);
+
+    // Chart options
+    const option: ECOption = {
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        top: '3%',
+        containLabel: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: dates,
+        boundaryGap: false,
+        axisLine: {
+          lineStyle: {
+            color: 'rgba(128, 128, 128, 0.3)',
+          },
+        },
+        axisLabel: {
+          color: 'rgba(128, 128, 128, 0.8)',
+          fontSize: 11,
+          formatter: (value: string) => {
+            // Format date as MM/DD
+            const date = new Date(value);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+          },
+        },
+        splitLine: {
+          show: false,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: {
+          show: false,
+        },
+        axisLabel: {
+          color: 'rgba(128, 128, 128, 0.8)',
+          fontSize: 11,
+          formatter: (value: number) => formatValue(value),
+        },
+        splitLine: {
+          lineStyle: {
+            color: 'rgba(128, 128, 128, 0.1)',
+          },
+        },
+      },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        borderColor: 'transparent',
+        textStyle: {
+          color: '#fff',
+          fontSize: 12,
+        },
+        formatter: (params: unknown) => {
+          const paramArray = params as Array<{ name: string; value: number }>;
+          const param = paramArray[0];
+          const date = new Date(param.name);
+          const dateStr = date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          });
+          return `${dateStr}<br/>${formatValue(param.value)}`;
+        },
+      },
+      series: [
+        {
+          type: 'line',
+          data: values,
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 6,
+          lineStyle: {
+            width: 2,
+            color: metric === 'bandwidth' ? '#8b5cf6' : '#3b82f6',
+          },
+          itemStyle: {
+            color: metric === 'bandwidth' ? '#8b5cf6' : '#3b82f6',
+          },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              {
+                offset: 0,
+                color:
+                  metric === 'bandwidth' ? 'rgba(139, 92, 246, 0.3)' : 'rgba(59, 130, 246, 0.3)',
+              },
+              {
+                offset: 1,
+                color:
+                  metric === 'bandwidth' ? 'rgba(139, 92, 246, 0.05)' : 'rgba(59, 130, 246, 0.05)',
+              },
+            ]),
+          },
+        },
+      ],
+    };
+
+    chart.setOption(option);
+  }
+
+  // Handle window resize
+  function handleResize() {
+    chart?.resize();
+  }
+
+  onMount(() => {
+    // Add resize listener
+    window.addEventListener('resize', handleResize);
+
+    // Update chart when ready
+    updateChart();
+  });
+
+  // Update chart when data or metric changes
+  $effect(() => {
+    if (data && metric && !loading) {
+      updateChart();
+    }
+  });
+
+  onDestroy(() => {
+    window.removeEventListener('resize', handleResize);
+    chart?.dispose();
+    chart = null;
+  });
 </script>
 
 {#if loading}
-  <div class="flex items-center justify-center h-64 bg-base-300 rounded-lg">
+  <div class="flex items-center justify-center h-64">
     <span class="loading loading-spinner loading-lg"></span>
   </div>
 {:else if data.length === 0}
-  <div class="flex items-center justify-center h-64 bg-base-300 rounded-lg">
-    <div class="text-center text-base-content/50">
-      <BarChart3 class="w-16 h-16 mx-auto mb-3 opacity-50" />
-      <p>No data available for this period</p>
-    </div>
+  <div class="flex items-center justify-center h-64 text-base-content/50">
+    <span>No data available</span>
   </div>
 {:else}
-  <div class="bg-base-300 rounded-lg p-4">
-    <div class="flex items-end justify-between h-48 gap-1">
-      {#each data as item}
-        {@const height = maxValue > 0 ? (item.value / maxValue) * 100 : 0}
-        <div class="flex flex-col items-center flex-1 group">
-          <div class="relative w-full">
-            <div
-              class="w-full bg-primary rounded-t transition-all hover:bg-primary-focus cursor-pointer"
-              style="height: {height}%"
-              title="{formatDate(item.date)}: {metric === 'bandwidth'
-                ? formatBytes(item.value)
-                : formatNumber(item.value)} {metric === 'requests' ? 'requests' : ''}"
-            ></div>
-          </div>
-          <div class="text-xs text-base-content/50 mt-2 truncate w-full text-center">
-            {formatDate(item.date)}
-          </div>
-        </div>
-      {/each}
-    </div>
-  </div>
+  <div bind:this={chartContainer} class="w-full h-64"></div>
 {/if}

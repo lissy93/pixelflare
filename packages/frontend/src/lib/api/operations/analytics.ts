@@ -7,7 +7,11 @@
  */
 
 import { PAGINATION } from '@pixflare/config';
-import type { UsageStatsResource, ImageStatsResource } from '@pixflare/shared/types';
+import type {
+  UsageStatsResource,
+  ImageStatsResource,
+  UsageLimitInfo,
+} from '@pixflare/shared/types';
 import { apiRequest } from '../request';
 
 /**
@@ -82,4 +86,14 @@ export async function getImageFlows(
       method: 'GET',
     }
   );
+}
+
+/**
+ * Get user's usage limit information
+ * Returns current quota usage and plan tier
+ */
+export async function getUsageLimits(): Promise<UsageLimitInfo> {
+  return apiRequest<UsageLimitInfo>(`/v1/analytics/usage-limits`, {
+    method: 'GET',
+  });
 }

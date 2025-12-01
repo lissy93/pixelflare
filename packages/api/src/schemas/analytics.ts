@@ -6,7 +6,7 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
-import { UsageStatsResourceSchema, ImageStatsResourceSchema } from './resources';
+import { UsageStatsResourceSchema, ImageStatsResourceSchema, UsageLimitInfoSchema } from './resources';
 
 // ====================================================================================
 // GET /v1/analytics/usage - Get user usage statistics
@@ -150,6 +150,30 @@ export const getImageFlowsRoute = createRoute({
               requests: z.number(),
             })
           ),
+        },
+      },
+    },
+  },
+});
+
+// ====================================================================================
+// GET /v1/analytics/usage-limits - Get user's usage limit information
+// ====================================================================================
+
+export const getUsageLimitsRoute = createRoute({
+  method: 'get',
+  path: '/usage-limits',
+  tags: ['Analytics'],
+  summary: 'Get usage limit information',
+  description:
+    'Returns current usage and limit information for the authenticated user. Shows quota status and plan tier. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  responses: {
+    200: {
+      description: 'Usage limit information retrieved successfully',
+      content: {
+        'application/json': {
+          schema: UsageLimitInfoSchema,
         },
       },
     },

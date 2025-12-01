@@ -115,6 +115,7 @@ AI_PROCESSING_TIMEOUT_MS = "30000"
 AI_IMAGE_DOWNSCALE_WIDTH = "384"
 AI_MIN_CLASSIFICATION_SCORE = "0.3"
 AI_MAX_LABELS = "10"
+USAGE_LIMITS_ENABLED = "true"
 
 # ============================================================================
 # Development Settings

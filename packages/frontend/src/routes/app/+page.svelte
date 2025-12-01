@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { invalidate } from '$app/navigation';
   import QuickUploadSection from '$lib/components/dashboard/QuickUploadSection.svelte';
   import SearchSection from '$lib/components/dashboard/SearchSection.svelte';
@@ -6,10 +7,14 @@
   import FavouritesSection from '$lib/components/dashboard/FavouritesSection.svelte';
   import AlbumsSection from '$lib/components/dashboard/AlbumsSection.svelte';
   import MiniStatsOverview from '$lib/components/stats/MiniStatsOverview.svelte';
-  import type { TagResource } from '$shared/types';
+  import UsageLimitAlert from '$lib/components/dashboard/UsageLimitAlert.svelte';
+  import type { TagResource, UsageLimitInfo } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { getUsageLimits } from '$lib/api/client';
 
   const { data } = $props();
+
+  let usageLimitAlert = $state<UsageLimitInfo | null>(null);
 
   // Create a performant tags map for O(1) color lookups
   const tagsMap = $derived.by(() => {
@@ -27,6 +32,20 @@
 
   const title = $derived.by(() => t(m.dashboard_title));
   const welcome = $derived.by(() => t(m.dashboard_welcome));
+
+  // Load usage limits on mount (non-blocking, after page is loaded)
+  onMount(async () => {
+    try {
+      const limits = await getUsageLimits();
+      // Only show alert if limits enabled and usage > 95%
+      if (limits.enabled && limits.percentage > 95) {
+        usageLimitAlert = limits;
+      }
+    } catch (error) {
+      // Fail silently - non-critical feature
+      console.debug('Failed to load usage limits:', error);
+    }
+  });
 </script>
 
 <svelte:head>
@@ -44,6 +63,16 @@
       <SearchSection compact={true} />
     </div>
   </div>
+
+  <!-- Usage Limit Alert (if approaching limit) -->
+  {#if usageLimitAlert}
+    <UsageLimitAlert
+      current={usageLimitAlert.current}
+      limit={usageLimitAlert.limit}
+      plan={usageLimitAlert.plan}
+      percentage={usageLimitAlert.percentage}
+    />
+  {/if}
 
   <!-- Quick Upload -->
   <QuickUploadSection />

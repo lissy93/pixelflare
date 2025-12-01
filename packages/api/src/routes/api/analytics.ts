@@ -13,8 +13,9 @@ import { ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS, PAGINATION } from '@pixflar
 import { NotFoundError, ForbiddenError, ValidationError, RateLimitError } from '@/lib/errors';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouter, requireScopes } from '@/lib/router';
+import { getUsageLimitInfo } from '@/lib/usage-limits';
 import { authMiddleware } from '@/middleware/auth';
-import { getUserUsageRoute, getImageStatsRoute, getImageFlowsRoute } from '@/schemas/analytics';
+import { getUserUsageRoute, getImageStatsRoute, getImageFlowsRoute, getUsageLimitsRoute } from '@/schemas/analytics';
 import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
 
 export const analyticsRouter = createRouter();
@@ -129,4 +130,16 @@ analyticsRouter.openapi(getImageFlowsRoute, async (c) => {
   const flows = await getImageFlows(c.env, c.env.DB, auth.owner, days, offset, limit);
 
   return c.json(flows, 200);
+});
+
+/**
+ * GET /v1/analytics/usage-limits - Get user's usage limit information
+ */
+analyticsRouter.openapi(getUsageLimitsRoute, async (c) => {
+  const auth = c.get('auth');
+  const db = c.get('db');
+
+  const info = await getUsageLimitInfo(c.env, db, c.env.KV_CACHE, auth.owner);
+
+  return c.json(info, 200);
 });

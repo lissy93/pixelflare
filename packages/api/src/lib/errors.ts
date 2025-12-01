@@ -111,6 +111,16 @@ export class RateLimitError extends ApiError {
 }
 
 /**
+ * 402 - Quota exceeded (usage limit)
+ */
+export class QuotaExceededError extends ApiError {
+  constructor(message = 'Quota exceeded', details?: ErrorDetails) {
+    super(message, 402, 'QUOTA_EXCEEDED', details);
+    Object.setPrototypeOf(this, QuotaExceededError.prototype);
+  }
+}
+
+/**
  * 503 - Service unavailable
  */
 export class ServiceUnavailableError extends ApiError {

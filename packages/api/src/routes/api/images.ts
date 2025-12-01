@@ -8,10 +8,11 @@ import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/config';
 import { getDb } from '@/lib/db';
-import { NotFoundError, ValidationError, RateLimitError, ServiceUnavailableError } from '@/lib/errors';
+import { NotFoundError, ValidationError, RateLimitError, QuotaExceededError, ServiceUnavailableError } from '@/lib/errors';
 import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { checkUsageLimits, invalidateUsageCache } from '@/lib/usage-limits';
 import {
   listImagesRoute,
   createImageRoute,
@@ -122,6 +123,17 @@ imagesRouter.openapi(createImageRoute, async (c) => {
     throw new RateLimitError('Upload rate limit exceeded');
   }
 
+  // Check usage limits (if enabled)
+  const usageCheck = await checkUsageLimits(c.env, db, c.env.KV_CACHE, auth.owner);
+  if (!usageCheck.allowed) {
+    throw new QuotaExceededError('Upload limit reached', {
+      limit: usageCheck.limit,
+      current: usageCheck.current,
+      percentage: usageCheck.percentage,
+      plan: usageCheck.plan,
+    });
+  }
+
   // Ensure user exists
   await ensureUserExists(db, auth.owner, auth.email || '', auth.owner);
 
@@ -137,6 +149,11 @@ imagesRouter.openapi(createImageRoute, async (c) => {
     c.env.API_HOST,
     c.env.UPLOAD_TOKEN_SECRET
   );
+
+  // Invalidate usage cache after successful upload
+  invalidateUsageCache(c.env.KV_CACHE, auth.owner).catch(() => {
+    // Non-critical, ignore errors
+  });
 
   return c.json(result.image, 201);
 });
@@ -205,6 +222,11 @@ imagesRouter.openapi(deleteImageRoute, async (c) => {
     throw new NotFoundError('Image not found');
   }
 
+  // Invalidate usage cache after successful deletion
+  invalidateUsageCache(c.env.KV_CACHE, auth.owner).catch(() => {
+    // Non-critical, ignore errors
+  });
+
   return c.json(image);
 });
 
@@ -221,6 +243,11 @@ imagesRouter.openapi(restoreImageRoute, async (c) => {
   if (!image) {
     throw new NotFoundError('Image not found');
   }
+
+  // Invalidate usage cache after successful restore
+  invalidateUsageCache(c.env.KV_CACHE, auth.owner).catch(() => {
+    // Non-critical, ignore errors
+  });
 
   return c.json(image);
 });
@@ -248,6 +275,11 @@ imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
   if (!success) {
     throw new NotFoundError('Image not found or not deleted');
   }
+
+  // Invalidate usage cache (though count shouldn't change for permanent delete of soft-deleted image)
+  invalidateUsageCache(c.env.KV_CACHE, auth.owner).catch(() => {
+    // Non-critical, ignore errors
+  });
 
   return c.json({ success: true, message: 'Image permanently deleted' });
 });

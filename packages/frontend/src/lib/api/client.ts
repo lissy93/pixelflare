@@ -49,6 +49,7 @@ export {
   getImageStats,
   getImageStatsBatch,
   getImageFlows,
+  getUsageLimits,
   type ImageFlowData,
 } from './operations/analytics';
 

@@ -488,6 +488,9 @@ export interface Env {
 
   // Audit Log Configuration
   AUDIT_LOG_ENABLED?: string; // 'true' or 'false' (default: 'true')
+
+  // Usage Limits Configuration
+  USAGE_LIMITS_ENABLED?: string; // 'true' or 'false' (default: 'false')
 }
 
 // ============================================================================
@@ -602,6 +605,33 @@ export interface ListAuditLogsParams {
   status?: string; // Filter by status
   date_from?: string; // ISO 8601 date (YYYY-MM-DD)
   date_to?: string; // ISO 8601 date (YYYY-MM-DD)
+}
+
+// ============================================================================
+// Usage Limits Types
+// ============================================================================
+
+/**
+ * Result of usage limit check
+ */
+export interface UsageLimitCheck {
+  allowed: boolean; // Whether the operation is allowed
+  current: number; // Current image count
+  limit: number | null; // Limit for the user's plan (null = unlimited)
+  percentage: number; // Usage percentage (0-100+)
+  plan: string; // Plan tier name
+}
+
+/**
+ * Usage limit information (for API responses)
+ */
+export interface UsageLimitInfo {
+  enabled: boolean; // Whether usage limits are enabled
+  current: number; // Current image count
+  limit: number | null; // Max images allowed (null = unlimited)
+  percentage: number; // Usage percentage
+  plan: string; // Plan tier
+  grace_percentage: number; // Grace buffer percentage
 }
 
 // ============================================================================

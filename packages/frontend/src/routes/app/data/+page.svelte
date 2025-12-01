@@ -14,8 +14,8 @@
     Trash,
   } from 'lucide-svelte';
   import { API_BASE_URL } from '$lib/api/config';
-  import { listApiKeys, getBackupConfig, getUserUsageStats } from '$lib/api/client';
-  import type { BackupConfigResource, UsageStatsResource } from '$shared/types';
+  import { listApiKeys, getBackupConfig, getUserUsageStats, getUsageLimits } from '$lib/api/client';
+  import type { BackupConfigResource, UsageStatsResource, UsageLimitInfo } from '$shared/types';
   import { formatBytes } from '$lib/utils/format';
 
   let fullApiBaseUrl = $state<string>(API_BASE_URL);
@@ -23,6 +23,7 @@
   let apiKeysCount = $state<number | undefined>();
   let backupConfig = $state<BackupConfigResource | undefined>();
   let usageStats = $state<UsageStatsResource | undefined>();
+  let usageLimitInfo = $state<UsageLimitInfo | undefined>();
   let loading = $state(true);
 
   onMount(async () => {
@@ -52,10 +53,17 @@
 
   async function loadUsageStats() {
     try {
-      usageStats = await getUserUsageStats(30);
+      const [stats, limits] = await Promise.all([getUserUsageStats(30), getUsageLimits()]);
+      usageStats = stats;
+      usageLimitInfo = limits;
     } catch {
       // Show unavailable state
     }
+  }
+
+  // Format number with commas
+  function formatNumber(num: number): string {
+    return num.toLocaleString();
   }
 </script>
 
@@ -232,6 +240,22 @@
       </p>
       {#if loading}
         <div class="skeleton h-12 w-full"></div>
+      {:else if usageStats && usageLimitInfo?.enabled}
+        {@const percentage = usageLimitInfo.percentage}
+        {@const alertType =
+          percentage >= 95 ? 'alert-error' : percentage >= 80 ? 'alert-warning' : 'alert-success'}
+        {@const IconComponent = percentage >= 95 || percentage >= 80 ? Info : Check}
+        <div class="alert alert-soft {alertType} gap-2">
+          <IconComponent class="w-5 h-5" />
+          <div>
+            Currently using {formatBytes(usageStats.storage.total_bytes)} of storage across
+            {formatNumber(usageLimitInfo.current)}
+            image{usageLimitInfo.current === 1 ? '' : 's'}
+            {#if usageLimitInfo.limit}
+              ({percentage.toFixed(1)}% of {usageLimitInfo.plan} plan limit)
+            {/if}
+          </div>
+        </div>
       {:else if usageStats}
         <div class="alert alert-soft alert-success gap-2">
           <Check class="w-5 h-5" />
