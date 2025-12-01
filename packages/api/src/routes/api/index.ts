@@ -8,6 +8,7 @@
 import { apiReference } from '@scalar/hono-api-reference';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
+import { auditLogsRouter } from './audit-logs';
 import { backupRouter } from './backup';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
@@ -17,6 +18,7 @@ import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
 import { authMiddleware } from '@/middleware/auth';
+import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { getLogger } from '@/middleware/logging';
 import { getImageById, markImageAsUploaded } from '@/services/images';
 
@@ -217,6 +219,10 @@ apiRouter.put('/upload/:id', async (c) => {
 // Auth middleware handles all modes: no-auth, mock auth, and real auth
 apiRouter.use('*', authMiddleware);
 
+// Apply audit logger middleware (after auth, so we have user context)
+// This logs all mutations (POST/PUT/PATCH/DELETE) to the audit log
+apiRouter.use('*', auditLoggerMiddleware);
+
 // Health check (authenticated)
 apiRouter.get('/health', (c) => {
   const auth = c.get('auth');
@@ -326,6 +332,7 @@ apiRouter.route('/albums', albumsRouter);
 apiRouter.route('/tags', tagsRouter);
 apiRouter.route('/keys', keysRouter);
 apiRouter.route('/analytics', analyticsRouter);
+apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)

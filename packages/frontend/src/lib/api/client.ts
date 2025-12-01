@@ -62,3 +62,11 @@ export {
   triggerBackupSync,
   getBackupStats,
 } from './operations/backup';
+
+// Re-export audit log endpoints
+export {
+  listAuditLogs,
+  getAuditLogStats,
+  checkAuditLogStatus,
+  downloadAuditLogCsv,
+} from './operations/audit-logs';

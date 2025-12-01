@@ -215,7 +215,7 @@
     <div class="card bg-base-200 border-2 border-dashed border-base-content/20 animate-pulse">
       <div
         class="card-body items-center text-center p-4 {miniView || lessPadding
-          ? 'sm:py-8'
+          ? 'sm:py-6'
           : 'sm:py-16'}"
       >
         {#if miniView}
@@ -264,7 +264,7 @@
     >
       <div
         class="card-body items-center text-center p-4 {miniView || lessPadding
-          ? 'sm:py-8'
+          ? 'sm:py-6 gap-0'
           : 'sm:py-16'}"
       >
         {#if miniView}
@@ -276,7 +276,7 @@
             Drag & drop, click to browse, or press {@render pasteShortcut('xs')} to paste
           </p>
         {:else}
-          <Upload class="w-16 h-16 opacity-40 mb-4" />
+          <Upload class="{lessPadding ? 'w-12 h-12' : 'w-16 h-16'} opacity-40 mb-4" />
           <h3 class="text-xl font-semibold mb-2">
             {isDragging ? 'Drop images here' : 'Drag and drop images here'}
           </h3>

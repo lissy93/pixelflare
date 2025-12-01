@@ -48,11 +48,11 @@
   <!-- Quick Upload -->
   <QuickUploadSection />
 
-  <!-- Mini Stats Overview -->
-  <MiniStatsOverview />
-
   <!-- Recent Images -->
   <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />
+
+  <!-- Mini Stats Overview -->
+  <MiniStatsOverview />
 
   <!-- Albums -->
   <AlbumsSection albums={data.albums} />

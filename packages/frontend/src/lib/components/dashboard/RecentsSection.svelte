@@ -3,6 +3,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { ImageOff } from 'lucide-svelte';
 
   interface Props {
     images: ImageResource[];
@@ -26,10 +27,12 @@
 
   {#if images.length === 0}
     <EmptyState
+      fullWidth={true}
       title={emptyTitle}
       actionText={uploadBtn}
       actionHref="/app/upload"
       showCard={true}
+      icon={ImageOff}
     />
   {:else}
     <ImageGrid {images} {tagsMap} showAlbumBadge={true} {onDataChange} />

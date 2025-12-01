@@ -251,6 +251,33 @@ export const imageAliases = sqliteTable(
 );
 
 // ============================================================================
+// AUDIT LOGS
+// ============================================================================
+
+export const auditLogs = sqliteTable(
+  'audit_logs',
+  {
+    id: text('id').primaryKey().notNull(),
+    owner: text('owner')
+      .notNull()
+      .references(() => users.owner, { onDelete: 'cascade' }),
+    created_at: text('created_at').notNull(),
+    action: text('action').notNull(), // 'create', 'update', 'delete', 'restore'
+    resource_type: text('resource_type').notNull(), // 'image', 'album', 'tag', etc.
+    resource_id: text('resource_id'), // Can be null for bulk ops or failed attempts
+    status: text('status').notNull(), // 'success', 'failed'
+    affected_count: integer('affected_count').notNull().default(1),
+    metadata: text('metadata'), // JSON string
+  },
+  (table) => ({
+    ownerCreatedIdx: index('idx_audit_logs_owner_created').on(table.owner, table.created_at),
+    createdIdx: index('idx_audit_logs_created').on(table.created_at),
+    resourceIdx: index('idx_audit_logs_resource').on(table.resource_type, table.resource_id),
+    actionIdx: index('idx_audit_logs_action').on(table.owner, table.action),
+  })
+);
+
+// ============================================================================
 // TYPE INFERENCE EXPORTS
 // ============================================================================
 
@@ -299,6 +326,10 @@ export type NewImageAlias = InferInsertModel<typeof imageAliases>;
 // User Backup Configs
 export type UserBackupConfig = InferSelectModel<typeof userBackupConfigs>;
 export type NewUserBackupConfig = InferInsertModel<typeof userBackupConfigs>;
+
+// Audit Logs
+export type AuditLog = InferSelectModel<typeof auditLogs>;
+export type NewAuditLog = InferInsertModel<typeof auditLogs>;
 
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES

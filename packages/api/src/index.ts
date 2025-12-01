@@ -182,6 +182,8 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       const { getDb } = await import('@/lib/db');
       const { cleanupOldDeletedImages } = await import('@/services/images');
       const { softDeleteExpiredImages } = await import('@/services/images/expiration');
+      const { cleanupOldAuditLogs } = await import('@/services/audit-logs/cleanup');
+      const { AUDIT_LOG } = await import('@pixflare/config');
 
       const db = getDb(env.DB);
       const r2Bucket = env.R2_BUCKET;
@@ -198,9 +200,17 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       // Then, permanently delete old soft-deleted images
       const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs);
 
+      // Finally, cleanup old audit log entries
+      let auditLogsDeleted = 0;
+      const auditEnabled = env.AUDIT_LOG_ENABLED !== 'false';
+      if (auditEnabled) {
+        auditLogsDeleted = await cleanupOldAuditLogs(db, AUDIT_LOG.RETENTION_DAYS);
+      }
+
       logger.info('Cleanup job completed successfully', {
         expiredCount,
         deletedCount,
+        auditLogsDeleted,
         maxAgeMs: retentionMs,
       });
     } catch (error) {

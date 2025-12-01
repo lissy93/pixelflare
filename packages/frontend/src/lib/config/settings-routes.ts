@@ -12,6 +12,7 @@ import {
   Upload,
   BarChart3,
   Info,
+  FileClock,
   type Icon,
 } from 'lucide-svelte';
 import { m } from '$lib/utils/language';
@@ -66,6 +67,12 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     titleKey: m.settings_usage_title,
     descriptionKey: m.settings_usage_description,
     icon: BarChart3,
+  },
+  {
+    href: '/app/settings/audit-log',
+    titleKey: () => 'Audit Log',
+    descriptionKey: () => 'Track all changes made to your images, albums, and settings',
+    icon: FileClock,
   },
   {
     href: '/app/settings/debug',

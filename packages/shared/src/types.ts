@@ -485,6 +485,9 @@ export interface Env {
   CLEANUP_CRON?: string; // Cron schedule for cleanup job
   ANALYTICS_AGGREGATION_CRON?: string; // Cron schedule for analytics aggregation
   BACKUP_SYNC_CRON?: string; // Cron schedule for S3 backup sync
+
+  // Audit Log Configuration
+  AUDIT_LOG_ENABLED?: string; // 'true' or 'false' (default: 'true')
 }
 
 // ============================================================================
@@ -546,6 +549,59 @@ export interface HybridSearchResult {
   score: number;
   vectorScore: number;
   ftsScore: number;
+}
+
+// ============================================================================
+// Audit Log Types
+// ============================================================================
+
+/**
+ * Metadata stored with audit log entries
+ */
+export interface AuditLogMetadata {
+  fields?: string[]; // Changed fields for updates (e.g., ['description', 'tags'])
+  error?: string; // Error message for failed operations
+  ip?: string; // Optional IP tracking
+  bulkIds?: string[]; // IDs affected by bulk operations
+}
+
+/**
+ * Audit log entry resource (for API responses)
+ */
+export interface AuditLogResource {
+  id: string;
+  created_at: string;
+  action: string; // 'create', 'update', 'delete', 'restore'
+  resource_type: string; // 'image', 'album', 'tag', etc.
+  resource_id: string | null;
+  status: string; // 'success', 'failed'
+  affected_count: number;
+  description: string; // Human-readable description
+}
+
+/**
+ * Statistics for audit log entries
+ */
+export interface AuditLogStats {
+  total_entries: number;
+  additions: number; // count of 'create' actions
+  updates: number; // count of 'update' actions
+  deletions: number; // count of 'delete' actions
+  restores: number; // count of 'restore' actions
+  failed_operations: number; // count of 'failed' status
+}
+
+/**
+ * Parameters for listing audit logs
+ */
+export interface ListAuditLogsParams {
+  limit?: number;
+  cursor?: string;
+  action?: string; // Filter by action type
+  resource_type?: string; // Filter by resource type
+  status?: string; // Filter by status
+  date_from?: string; // ISO 8601 date (YYYY-MM-DD)
+  date_to?: string; // ISO 8601 date (YYYY-MM-DD)
 }
 
 // ============================================================================

@@ -20,3 +20,4 @@ export * from './scheduled.js';
 export * from './ui.js';
 export * from './ai-classification.js';
 export * from './deletion.js';
+export * from './audit.js';

@@ -53,8 +53,8 @@
       if (statsData.status === 'fulfilled') {
         stats = statsData.value;
       }
-    } catch (err: any) {
-      if (err?.status !== 404) {
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'status' in err && err.status !== 404) {
         handleError(err, {
           operation: 'Load S3 backup config',
           component: 'S3ConfigWrapper',

@@ -23,7 +23,13 @@
   </div>
 
   {#if albums.length === 0}
-    <EmptyState icon={Folder} title={emptyTitle} description={emptyDescription} showCard={true} />
+    <EmptyState
+      icon={Folder}
+      fullWidth={true}
+      title={emptyTitle}
+      description={emptyDescription}
+      showCard={true}
+    />
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each albums.slice(0, 6) as album}

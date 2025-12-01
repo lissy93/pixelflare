@@ -86,7 +86,7 @@
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <KeyRound class="w-5 h-5" />
           API
         </h2>
@@ -127,11 +127,13 @@
     </div>
   </div>
 
+  <hr class="my-4 border-base-content opacity-20" />
+
   <!-- Backup and sync intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <DatabaseBackup class="w-5 h-5" />
           Backup & Sync
         </h2>
@@ -169,11 +171,13 @@
     </div>
   </div>
 
+  <hr class="my-4 border-base-content opacity-20" />
+
   <!-- Custom domain intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <GlobeLock class="w-5 h-5" />
           Custom CDN Domain
         </h2>
@@ -186,10 +190,11 @@
           </a>
         </div>
       </div>
-      <p>
-        Pixelflare allows you to use your own custom domain for your image CDN requests.<br />
-        Enabling increased performance, BYO SSL, and improved branding. This also makes switching to/from
-        any other CDN, or a self-hosted instance seamless, without the need to change any URLs.
+      <p>Pixelflare allows you to use your own custom domain for your image CDN requests.</p>
+      <p class="mt-1">
+        Using your own domain can help with increasing performance, BYO SSL, and improved branding.
+        This also makes switching to/from any other CDN, or a self-hosted instance seamless, without
+        the need to change any URLs.
       </p>
       {#if loading}
         <div class="skeleton h-12 w-full"></div>
@@ -202,11 +207,13 @@
     </div>
   </div>
 
+  <hr class="my-4 border-base-content opacity-20" />
+
   <!-- Usage and limits intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <InfinityIcon class="w-5 h-5" />
           Manage Usage
         </h2>
@@ -241,11 +248,13 @@
     </div>
   </div>
 
+  <hr class="my-4 border-base-content opacity-20" />
+
   <!-- Usage and limits intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <Settings class="w-5 h-5" />
           User Data
         </h2>
@@ -271,11 +280,13 @@
     </div>
   </div>
 
+  <hr class="my-4 border-base-content opacity-20" />
+
   <!-- Recycle bin and audit log intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-xl font-semibold flex gap-2 items-center">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <FileClock class="w-5 h-5" />
           Audit Log & Deletion
         </h2>
@@ -295,11 +306,13 @@
         </div>
       </div>
       <p>
-        Export a log of all actions performed on your account, including image uploads,
-        modifications, deletions, and settings changes.
-        <br />
-        Deleted content is retained for a configurable period before permanent deletion, view pending
-        removals in the
+        For compliance purposes, you can export a log of all actions performed on your account,
+        including image uploads, modifications, deletions, and settings changes.
+      </p>
+      <p class="mt-1">
+        Pixelflare also provides data removal tools, to help you manage your data in accordance with
+        privacy regulations. Deleted content is retained for a configurable period before permanent
+        eradication. You can view pending removals in the
         <a href="/app/recycle-bin" class="text-primary hover:underline">recycle bin</a>, to restore
         or permanently erase them immediately.
       </p>
