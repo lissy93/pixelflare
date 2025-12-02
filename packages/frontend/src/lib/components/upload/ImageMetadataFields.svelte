@@ -4,7 +4,7 @@
   import Textarea from '$lib/components/form/Textarea.svelte';
   import Select from '$lib/components/form/Select.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import { LICENSES, EXPIRATION_OPTIONS, LOCKED_EXPIRATION_MESSAGE, NSFW_ALLOWED } from '@pixflare/config';
+  import { LICENSES, EXPIRATION_OPTIONS, NSFW_ALLOWED } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE } from '$lib/constants/visibility';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
 
@@ -64,6 +64,7 @@
         <input
           type="checkbox"
           bind:checked={file.nsfw}
+          onchange={() => (file.nsfwManuallyModified = true)}
           disabled={!NSFW_ALLOWED || uploading}
           class="checkbox checkbox-sm"
         />
@@ -79,6 +80,7 @@
         <input
           type="checkbox"
           bind:checked={file.stripMetadata}
+          onchange={() => (file.stripMetadataManuallyModified = true)}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -97,6 +99,7 @@
         <input
           type="checkbox"
           bind:checked={file.preserveExtension}
+          onchange={() => (file.preserveExtensionManuallyModified = true)}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -115,6 +118,7 @@
     id={`license-${file.id}`}
     label="License"
     bind:value={file.license}
+    onchange={() => (file.licenseManuallyModified = true)}
     disabled={uploading}
     tooltip="Choose a license for this image"
   >
@@ -128,6 +132,7 @@
     id={`visibility-${file.id}`}
     label="Visibility"
     bind:value={file.visibility}
+    onchange={() => (file.visibilityManuallyModified = true)}
     disabled={true}
     tooltip={LOCKED_VISIBILITY_MESSAGE}
   >
@@ -141,8 +146,9 @@
     id={`expiration-${file.id}`}
     label="Expiration"
     bind:value={file.expiration}
-    disabled={true}
-    tooltip={LOCKED_EXPIRATION_MESSAGE}
+    onchange={() => (file.expirationManuallyModified = true)}
+    disabled={uploading}
+    tooltip="Set when this image should automatically be deleted"
   >
     {#each EXPIRATION_OPTIONS as expiration}
       <option value={expiration.key} title={expiration.description}>{expiration.name}</option>

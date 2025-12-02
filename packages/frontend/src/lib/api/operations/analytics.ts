@@ -25,7 +25,10 @@ export interface ImageFlowData {
 /**
  * Get user's overall usage statistics
  */
-export async function getUserUsageStats(days: number = 30, offset: number = 0): Promise<UsageStatsResource> {
+export async function getUserUsageStats(
+  days: number = 30,
+  offset: number = 0
+): Promise<UsageStatsResource> {
   return apiRequest<UsageStatsResource>(`/v1/analytics/usage?days=${days}&offset=${offset}`, {
     method: 'GET',
   });
@@ -34,28 +37,49 @@ export async function getUserUsageStats(days: number = 30, offset: number = 0): 
 /**
  * Get per-image consumption statistics
  */
-export async function getImageStats(imageId: string, days: number = 30, offset: number = 0): Promise<ImageStatsResource> {
-  return apiRequest<ImageStatsResource>(`/v1/analytics/images/${imageId}?days=${days}&offset=${offset}`, {
-    method: 'GET',
-  });
+export async function getImageStats(
+  imageId: string,
+  days: number = 30,
+  offset: number = 0
+): Promise<ImageStatsResource> {
+  return apiRequest<ImageStatsResource>(
+    `/v1/analytics/images/${imageId}?days=${days}&offset=${offset}`,
+    {
+      method: 'GET',
+    }
+  );
 }
 
 /**
  * Get stats for multiple images in a single request
  */
-export async function getImageStatsBatch(imageIds: string[], days: number = 30, offset: number = 0): Promise<ImageStatsResource[]> {
+export async function getImageStatsBatch(
+  imageIds: string[],
+  days: number = 30,
+  offset: number = 0
+): Promise<ImageStatsResource[]> {
   // Use comma-separated IDs in URL path
   const ids = imageIds.join(',');
-  return apiRequest<ImageStatsResource[]>(`/v1/analytics/images/${ids}?days=${days}&offset=${offset}`, {
-    method: 'GET',
-  });
+  return apiRequest<ImageStatsResource[]>(
+    `/v1/analytics/images/${ids}?days=${days}&offset=${offset}`,
+    {
+      method: 'GET',
+    }
+  );
 }
 
 /**
  * Get image request flows for Sankey diagram
  */
-export async function getImageFlows(days: number = 30, offset: number = 0, limit: number = PAGINATION.DEFAULT_LIMIT): Promise<ImageFlowData[]> {
-  return apiRequest<ImageFlowData[]>(`/v1/analytics/flows?days=${days}&offset=${offset}&limit=${limit}`, {
-    method: 'GET',
-  });
+export async function getImageFlows(
+  days: number = 30,
+  offset: number = 0,
+  limit: number = PAGINATION.DEFAULT_LIMIT
+): Promise<ImageFlowData[]> {
+  return apiRequest<ImageFlowData[]>(
+    `/v1/analytics/flows?days=${days}&offset=${offset}&limit=${limit}`,
+    {
+      method: 'GET',
+    }
+  );
 }

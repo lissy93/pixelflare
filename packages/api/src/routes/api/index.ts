@@ -5,29 +5,34 @@
  * Routes: /v1/*
  */
 
-import { OpenAPIHono } from '@hono/zod-openapi';
 import { apiReference } from '@scalar/hono-api-reference';
-import type { Env, CloudflareAccessIdentity } from '@pixflare/shared/types';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
+import { backupRouter } from './backup';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
 import { tagsRouter } from './tags';
 import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
-import { validationHook } from '@/lib/validation-hook';
-import type { AuthContext } from '@/middleware/auth';
+import { createRouter } from '@/lib/router';
 import { authMiddleware } from '@/middleware/auth';
-import { getImageById, markImageAsUploaded } from '@/services/images';
 import { getLogger } from '@/middleware/logging';
+import { getImageById, markImageAsUploaded } from '@/services/images';
 
-export const apiRouter = new OpenAPIHono<{
-  Bindings: Env;
-  Variables: { auth: AuthContext };
-}>({
-  defaultHook: validationHook,
-});
+// Cloudflare Access Identity structure
+interface CloudflareAccessIdentity {
+  email?: string;
+  name?: string;
+  idp?: {
+    type?: string;
+  };
+  geo?: {
+    country?: string;
+  };
+}
+
+export const apiRouter = createRouter();
 
 // Configure OpenAPI metadata
 apiRouter.doc('/openapi.json', {
@@ -92,7 +97,7 @@ apiRouter.put('/upload/:id', async (c) => {
     }
 
     // Get the file from the request body
-    const fileData = await c.req.arrayBuffer();
+    let fileData = await c.req.arrayBuffer();
 
     if (!fileData || fileData.byteLength === 0) {
       throw new ValidationError('No file data provided', {
@@ -114,6 +119,26 @@ apiRouter.put('/upload/:id', async (c) => {
       }
     }
 
+    // Strip EXIF metadata if requested
+    if (imageRecord.strip_metadata && imageRecord.content_type === 'image/jpeg') {
+      try {
+        const { stripJpegMetadata } = await import('@/lib/image-processing');
+        const originalSize = fileData.byteLength;
+        fileData = stripJpegMetadata(fileData);
+        logger.debug('Stripped EXIF metadata from JPEG', {
+          imageId,
+          originalSize,
+          processedSize: fileData.byteLength,
+        });
+      } catch (err) {
+        // If metadata stripping fails, log but continue with original
+        logger.warn('Failed to strip EXIF metadata, uploading original', {
+          imageId,
+          error: err instanceof Error ? err.message : 'Unknown error',
+        });
+      }
+    }
+
     // Build the R2 key
     const { buildR2Key } = await import('@pixflare/shared/urls');
     const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
@@ -123,6 +148,7 @@ apiRouter.put('/upload/:id', async (c) => {
       r2Key,
       size: fileData.byteLength,
       contentType: imageRecord.content_type,
+      metadataStripped: imageRecord.strip_metadata,
     });
 
     // Check if R2_BUCKET is available
@@ -252,6 +278,7 @@ apiRouter.get('/me', async (c) => {
       });
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Response.json() returns any, assertion is needed
     const identity = (await identityResponse.json()) as CloudflareAccessIdentity;
 
     // Map IDP type to friendly provider name
@@ -299,6 +326,7 @@ apiRouter.route('/albums', albumsRouter);
 apiRouter.route('/tags', tagsRouter);
 apiRouter.route('/keys', keysRouter);
 apiRouter.route('/analytics', analyticsRouter);
+apiRouter.route('/backup', backupRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);

@@ -1,44 +1,39 @@
 <script lang="ts">
-  import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
-  import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
-  import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
-  import LanguageSelector from '$lib/components/settings/LanguageSelector.svelte';
   import { t, m } from '$lib/utils/language';
+  import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
 
-  const title = $derived.by(() => t(m.settings_appearance_title));
-  const description = $derived.by(() => t(m.settings_appearance_description));
-  const themeTitle = $derived.by(() => t(m.settings_theme_title));
-  const themeDescription = $derived.by(() => t(m.settings_theme_description));
-  const languageTitle = $derived.by(() => t(m.settings_language_title));
-  const languageDescription = $derived.by(() => t(m.settings_language_description));
-  const accessibilityTitle = $derived.by(() => t(m.settings_accessibility_title));
-  const accessibilityDescription = $derived.by(() => t(m.settings_accessibility_description));
+  const title = $derived.by(() => t(m.settings_title));
 </script>
 
 <svelte:head>
-  <title>{title} - Settings - PixelFlare CDN</title>
+  <title>{title} - PixelFlare CDN</title>
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader {title} {description} />
+  <div>
+    <h1 class="text-3xl font-bold">{title}</h1>
+    <p class="text-base-content/70 mt-2">Manage your account settings and preferences</p>
+  </div>
 
-  <!-- Theme -->
-  <SettingsCard title={themeTitle} description={themeDescription}>
-    <ThemeSelector />
-  </SettingsCard>
-
-  <!-- Language -->
-  <SettingsCard title={languageTitle} description={languageDescription}>
-    <div class="mt-4">
-      <LanguageSelector />
-    </div>
-  </SettingsCard>
-
-  <!-- Accessibility -->
-  <SettingsCard title={accessibilityTitle} description={accessibilityDescription}>
-    <div class="mt-4">
-      <AccessibilitySettings />
-    </div>
-  </SettingsCard>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {#each SETTINGS_ROUTES as section}
+      {@const IconComponent = section.icon}
+      <a
+        href={section.href}
+        class="card bg-base-200 hover:bg-base-300 transition-colors duration-200 cursor-pointer"
+      >
+        <div class="card-body">
+          <div class="flex items-start gap-4">
+            <div class="p-3 rounded-lg bg-primary/10">
+              <IconComponent class="w-6 h-6 text-primary" />
+            </div>
+            <div class="flex-1">
+              <h2 class="card-title text-lg">{t(section.titleKey)}</h2>
+              <p class="text-sm text-base-content/70 mt-1">{t(section.descriptionKey)}</p>
+            </div>
+          </div>
+        </div>
+      </a>
+    {/each}
+  </div>
 </div>

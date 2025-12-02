@@ -145,6 +145,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
  * Get transform options for a variant preset
  */
 export function getVariantTransform(variant: VariantPreset): ImageTransformOptions {
+  // eslint-disable-next-line security/detect-object-injection -- variant is type-checked enum
   return VARIANT_CONFIG[variant].transform;
 }
 
@@ -152,6 +153,7 @@ export function getVariantTransform(variant: VariantPreset): ImageTransformOptio
  * Get label for a variant preset (for UI display)
  */
 export function getVariantLabel(variant: VariantPreset): string {
+  // eslint-disable-next-line security/detect-object-injection -- variant is type-checked enum
   return VARIANT_CONFIG[variant].label;
 }
 
@@ -176,6 +178,7 @@ export function getLegacyVariantConfig(variant: VariantPreset): {
   fit?: ImageFitMode;
   description: string;
 } {
+  // eslint-disable-next-line security/detect-object-injection -- variant is type-checked enum
   const config = VARIANT_CONFIG[variant];
   return {
     width: config.transform.width,

@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Star } from 'lucide-svelte';
-  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
-  import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import { listFavourites, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
@@ -12,17 +11,18 @@
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
-  let loading = $state(true);
+  let _loading = $state(true);
   let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
   let tags = $state<TagResource[]>([]);
+  let searchMode = $state(false);
 
   const pageTitle = $derived.by(() => t(m.favourites_title));
   const subtitle = $derived.by(() => t(m.favourites_subtitle));
   const emptyTitle = $derived.by(() => t(m.favourites_empty));
   const emptyDescription = $derived.by(() => t(m.favourites_emptyAction));
-  const browseImages = $derived.by(() => t(m.favourites_browseImages));
+  const _browseImages = $derived.by(() => t(m.favourites_browseImages));
 
   onMount(async () => {
     await Promise.all([loadFavourites(), loadTags()]);
@@ -42,7 +42,7 @@
 
       loadingMore = true;
     } else {
-      loading = true;
+      _loading = true;
       images = [];
       nextCursor = null;
     }
@@ -55,7 +55,11 @@
 
       if (append) {
         const newImages = [...images, ...response.data];
-        const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+        const { items: limitedImages, limitReached } = enforceMemoryLimit(
+          newImages,
+          MAX_ITEMS_IN_MEMORY,
+          false
+        );
         images = limitedImages;
         nextCursor = limitReached ? null : response.next_cursor;
 
@@ -73,7 +77,7 @@
       });
       toast.fromError(err);
     } finally {
-      loading = false;
+      _loading = false;
       loadingMore = false;
     }
   }
@@ -94,17 +98,10 @@
     }
   }
 
-  // Create a performant tags map for O(1) color lookups
-  const tagsMap = $derived.by(() => {
-    const map = new Map<string, TagResource>();
-    for (const tag of tags) {
-      map.set(tag.tag, tag);
+  function handleDataChange(imageId?: string, isFavourited?: boolean) {
+    if (imageId !== undefined && isFavourited === false) {
+      images = images.filter((img) => img.id !== imageId);
     }
-    return map;
-  });
-
-  async function handleDataChange() {
-    await loadFavourites();
   }
 </script>
 
@@ -113,7 +110,6 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <!-- Header -->
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-3xl font-bold">{pageTitle}</h1>
@@ -121,19 +117,18 @@
     </div>
   </div>
 
-  <!-- Images Grid or Empty State -->
-  {#if !loading && images.length === 0}
-    <EmptyState
-      icon={Star}
-      title={emptyTitle}
-      description={emptyDescription}
-      actionText={browseImages}
-      actionHref="/app/images"
-    />
-  {:else}
-    <ImageGrid {images} {loading} {tagsMap} showAlbumBadge={true} onDataChange={handleDataChange} />
+  <ImagesViewContainer
+    bind:images
+    bind:searchMode
+    {tags}
+    emptyStateTitle={emptyTitle}
+    emptyStateDescription={emptyDescription}
+    emptyStateIcon={Star}
+    showAlbumBadge={true}
+    onDataChange={handleDataChange}
+  />
 
-    <!-- Pagination -->
+  {#if !searchMode && images.length > 0}
     <Pagination
       hasMore={!!nextCursor}
       loading={loadingMore}

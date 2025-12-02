@@ -111,6 +111,16 @@ export class RateLimitError extends ApiError {
 }
 
 /**
+ * 503 - Service unavailable
+ */
+export class ServiceUnavailableError extends ApiError {
+  constructor(message = 'Service unavailable', details?: ErrorDetails) {
+    super(message, 503, 'SERVICE_UNAVAILABLE', details);
+    Object.setPrototypeOf(this, ServiceUnavailableError.prototype);
+  }
+}
+
+/**
  * 500 - Internal server error
  */
 export class InternalError extends ApiError {

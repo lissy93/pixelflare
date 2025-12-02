@@ -7,6 +7,7 @@
   import SearchFilters from '$lib/components/search/SearchFilters.svelte';
   import RecentSearches from '$lib/components/search/RecentSearches.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import type { SortOption } from '$lib/stores/search.svelte';
 
@@ -395,26 +396,13 @@
   {:else}
     <!-- Empty State: Placeholder + Recent Searches -->
     <div class="space-y-6">
-      <div class="card bg-base-200 shadow-lg">
-        <div class="card-body text-center">
-          <SearchIcon class="w-16 h-16 mx-auto opacity-30" />
-          <h3 class="text-xl font-semibold mt-4">Start searching</h3>
-          <p class="opacity-70 mb-4">Search for images by filename, description, tags, and more</p>
-
-          <!-- Example Searches -->
-          <!-- <div class="flex flex-wrap gap-2 justify-center">
-            <span class="text-sm opacity-50">Try:</span>
-            {#each exampleSearches as example}
-              <button
-                class="badge hover:badge-outline cursor-pointer"
-                onclick={() => goto(`?q=${encodeURIComponent(example)}`)}
-              >
-                {example}
-              </button>
-            {/each}
-          </div> -->
-        </div>
-      </div>
+      <EmptyState
+        icon={SearchIcon}
+        title="Start searching"
+        fullWidth={true}
+        description="Search for images by filename, description, tags, and more"
+        showCard={true}
+      />
       <RecentSearches onSelectSearch={handleSelectRecentSearch} />
     </div>
   {/if}

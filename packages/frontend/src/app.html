@@ -13,7 +13,7 @@
     />
     <script>
       // Apply theme immediately to prevent FOUC
-      (function() {
+      (function () {
         const theme = localStorage.getItem('theme') || 'auto';
         if (theme === 'auto') {
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

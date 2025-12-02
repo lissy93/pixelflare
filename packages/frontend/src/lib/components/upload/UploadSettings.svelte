@@ -5,7 +5,6 @@
   import {
     LICENSES,
     EXPIRATION_OPTIONS,
-    LOCKED_EXPIRATION_MESSAGE,
     NSFW_ALLOWED,
     type LicenseKey,
     type ExpirationKey,
@@ -94,8 +93,8 @@
         id="bulk-expiration"
         label="Expiration"
         bind:value={expiration}
-        disabled={true}
-        tooltip={LOCKED_EXPIRATION_MESSAGE}
+        disabled={uploading}
+        tooltip="Set when all images should automatically be deleted"
       >
         {#each EXPIRATION_OPTIONS as expirationOption}
           <option value={expirationOption.key} title={expirationOption.description}
@@ -133,7 +132,8 @@
             />
             <span
               class="label-text font-medium tooltip tooltip-right"
-              data-tip="Remove EXIF data from images on upload">Strip Metadata</span
+              data-tip="Remove EXIF data from images on upload (applied to all files)"
+              >Strip Metadata</span
             >
           </label>
         </div>
@@ -149,7 +149,8 @@
             />
             <span
               class="label-text font-medium tooltip tooltip-right"
-              data-tip="Keep the file extension in the filename">Preserve Extension</span
+              data-tip="Keep the file extension in the filename (applied to all files)"
+              >Preserve Extension</span
             >
           </label>
         </div>

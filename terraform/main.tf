@@ -55,6 +55,13 @@ resource "random_password" "upload_token_secret" {
   special = false
 }
 
+# Generate backup encryption key if not provided
+resource "random_password" "backup_encryption_key" {
+  count   = var.backup_encryption_key == "" ? 1 : 0
+  length  = 64
+  special = false
+}
+
 # ============================================================================
 # Storage Module
 # ============================================================================
@@ -70,7 +77,8 @@ module "storage" {
   d1_database_name  = var.d1_database_name
   kv_namespace_name = var.kv_namespace_name
 
-  enable_queues = var.enable_queues
+  enable_queues    = var.enable_queues
+  enable_vectorize = var.enable_vectorize
 
   # R2 custom domain for image resizing
   zone_id          = data.cloudflare_zone.main.id
@@ -137,10 +145,11 @@ module "workers" {
   environment        = var.environment
 
   # Bindings
-  r2_bucket_id    = module.storage.r2_bucket_id
-  d1_database_id  = module.storage.d1_database_id
-  kv_namespace_id = module.storage.kv_namespace_id
-  queue_name      = var.enable_queues ? module.storage.queue_name : null
+  r2_bucket_id       = module.storage.r2_bucket_id
+  d1_database_id     = module.storage.d1_database_id
+  kv_namespace_id    = module.storage.kv_namespace_id
+  variant_queue_name = var.enable_queues ? module.storage.variant_queue_name : null
+  backup_queue_name  = var.enable_queues ? module.storage.backup_queue_name : null
 
   # Environment variables
   # With gateway: CDN URLs use root domain (pixelflare.cc/user/album/file)
@@ -155,8 +164,9 @@ module "workers" {
   cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
 
   # Security
-  api_hash_secret     = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
-  upload_token_secret = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  api_hash_secret        = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
+  upload_token_secret    = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
+  backup_encryption_key  = var.backup_encryption_key != "" ? var.backup_encryption_key : random_password.backup_encryption_key[0].result
 
   # Turnstile
   turnstile_site_key   = var.turnstile_site_key

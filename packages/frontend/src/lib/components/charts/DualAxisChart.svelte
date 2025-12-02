@@ -1,230 +1,241 @@
 <script lang="ts">
-	/**
-	 * DualAxisChart Component
-	 *
-	 * Line chart with dual y-axes for comparing two metrics over time.
-	 * Can toggle between line chart and stacked bar chart.
-	 */
+  /**
+   * DualAxisChart Component
+   *
+   * Line chart with dual y-axes for comparing two metrics over time.
+   * Can toggle between line chart and stacked bar chart.
+   */
 
-	import { echartsAction } from '$lib/actions/echarts';
-	import { getEChartsBaseOptions, getEChartsTheme, getChartColorPalette } from '$lib/utils/echarts-theme';
-	import { formatChartDate } from '$lib/utils/chart-helpers';
-	import type { EChartsOption } from 'echarts';
+  import { echartsAction } from '$lib/actions/echarts';
+  import {
+    getEChartsBaseOptions,
+    getEChartsTheme,
+    getChartColorPalette,
+  } from '$lib/utils/echarts-theme';
+  import { formatChartDate } from '$lib/utils/chart-helpers';
+  import type { EChartsOption } from 'echarts';
 
-	const {
-		data,
-		loading = false,
-		height = '400px',
-		leftFormatter,
-		rightFormatter,
-		variantData,
-	}: {
-		data: Array<{ date: string; requests: number; bandwidth: number }>;
-		loading?: boolean;
-		height?: string;
-		leftFormatter?: (value: number) => string;
-		rightFormatter?: (value: number) => string;
-		variantData?: Array<{ date: string; variant: string; bytes: number }>;
-	} = $props();
+  const {
+    data,
+    loading = false,
+    height = '400px',
+    leftFormatter,
+    rightFormatter,
+    variantData,
+  }: {
+    data: Array<{ date: string; requests: number; bandwidth: number }>;
+    loading?: boolean;
+    height?: string;
+    leftFormatter?: (value: number) => string;
+    rightFormatter?: (value: number) => string;
+    variantData?: Array<{ date: string; variant: string; bytes: number }>;
+  } = $props();
 
-	let chartOption = $derived.by((): EChartsOption => {
-		const baseOptions = getEChartsBaseOptions();
-		const theme = getEChartsTheme();
-		const colorPalette = getChartColorPalette();
+  const chartOption = $derived.by((): EChartsOption => {
+    const baseOptions = getEChartsBaseOptions();
+    const theme = getEChartsTheme();
+    const colorPalette = getChartColorPalette();
 
-		// Transform variant data for stacked bars
-		const variantMap = new Map<string, Map<string, number>>();
-		const allDates = new Set<string>();
+    // Transform variant data for stacked bars
+    const variantMap = new Map<string, Map<string, number>>();
+    const allDates = new Set<string>();
 
-		if (variantData && variantData.length > 0) {
-			for (const item of variantData) {
-				allDates.add(item.date);
-				if (!variantMap.has(item.variant)) {
-					variantMap.set(item.variant, new Map());
-				}
-				variantMap.get(item.variant)!.set(item.date, item.bytes);
-			}
-		}
+    if (variantData && variantData.length > 0) {
+      for (const item of variantData) {
+        allDates.add(item.date);
+        if (!variantMap.has(item.variant)) {
+          variantMap.set(item.variant, new Map());
+        }
+        variantMap.get(item.variant)!.set(item.date, item.bytes);
+      }
+    }
 
-		const dates = data.map((item) => formatChartDate(item.date));
-		const variants = Array.from(variantMap.keys()).sort();
+    const dates = data.map((item) => formatChartDate(item.date));
+    const variants = Array.from(variantMap.keys()).sort();
 
-		// Build series array
-		const series: any[] = [
-			// Requests line
-			{
-				name: 'Requests',
-				type: 'line',
-				yAxisIndex: 0,
-				data: data.map((item) => item.requests),
-				smooth: true,
-				lineStyle: {
-					width: 2,
-					color: theme.primary,
-				},
-				itemStyle: {
-					color: theme.primary,
-				},
-				areaStyle: {
-					opacity: 0.02,
-				},
-				emphasis: {
-					focus: 'series' as const,
-					lineStyle: {
-						width: 2,
-						color: theme.primary,
-					},
-					areaStyle: {
-						opacity: 0.03,
-					},
-				},
-			},
-		];
+    // Build series array
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const series: any[] = [
+      // Requests line
+      {
+        name: 'Requests',
+        type: 'line',
+        yAxisIndex: 0,
+        data: data.map((item) => item.requests),
+        smooth: true,
+        lineStyle: {
+          width: 2,
+          color: theme.primary,
+        },
+        itemStyle: {
+          color: theme.primary,
+        },
+        areaStyle: {
+          opacity: 0.02,
+        },
+        emphasis: {
+          focus: 'series' as const,
+          lineStyle: {
+            width: 2,
+            color: theme.primary,
+          },
+          areaStyle: {
+            opacity: 0.03,
+          },
+        },
+      },
+    ];
 
-		// Add bandwidth variant bars
-		if (variants.length > 0) {
-			for (let index = 0; index < variants.length; index++) {
-				const variant = variants[index];
-				series.push({
-					name: variant,
-					type: 'bar',
-					stack: 'bandwidth',
-					yAxisIndex: 1,
-					data: data.map((item) => variantMap.get(variant)?.get(item.date) || 0),
-					itemStyle: {
-						color: colorPalette[index % colorPalette.length],
-					},
-					emphasis: {
-						focus: 'series' as const,
-						itemStyle: {
-							color: colorPalette[index % colorPalette.length],
-						},
-					},
-				});
-			}
-		}
+    // Add bandwidth variant bars
+    if (variants.length > 0) {
+      for (let index = 0; index < variants.length; index++) {
+        const variant = variants[index];
+        series.push({
+          name: variant,
+          type: 'bar',
+          stack: 'bandwidth',
+          yAxisIndex: 1,
+          data: data.map((item) => variantMap.get(variant)?.get(item.date) || 0),
+          itemStyle: {
+            color: colorPalette[index % colorPalette.length],
+          },
+          emphasis: {
+            focus: 'series' as const,
+            itemStyle: {
+              color: colorPalette[index % colorPalette.length],
+            },
+          },
+        });
+      }
+    }
 
-		return {
-			...baseOptions,
-			grid: {
-				...baseOptions.grid,
-				top: 50,
-				bottom: 40,
-			},
-			tooltip: {
-				trigger: 'axis',
-				backgroundColor: theme.neutral,
-				borderColor: theme.neutral,
-				textStyle: {
-					color: theme.neutralContent,
-				},
-				axisPointer: {
-					type: 'cross',
-					animation: false,
-					label: {
-						backgroundColor: theme.primary,
-					},
-				},
-				formatter: (params: any) => {
-					if (!Array.isArray(params) || params.length === 0) return '';
-					const date = params[0]?.axisValue || '';
-					let content = `<strong>${date}</strong><br/>`;
+    return {
+      ...baseOptions,
+      grid: {
+        ...baseOptions.grid,
+        top: 50,
+        bottom: 40,
+      },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: theme.neutral,
+        borderColor: theme.neutral,
+        textStyle: {
+          color: theme.neutralContent,
+        },
+        axisPointer: {
+          type: 'cross',
+          animation: false,
+          label: {
+            backgroundColor: theme.primary,
+          },
+        },
+        formatter: (params: unknown) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const p = params as any;
+          if (!Array.isArray(p) || p.length === 0) return '';
+          const date = p[0]?.axisValue || '';
+          let content = `<strong>${date}</strong><br/>`;
 
-					let bandwidthTotal = 0;
-					for (const param of params) {
-						if (param.seriesName === 'Requests') {
-							const value = leftFormatter ? leftFormatter(param.value) : param.value;
-							content += `${param.marker} ${param.seriesName}: <strong>${value}</strong><br/>`;
-						} else {
-							// Bandwidth variant
-							bandwidthTotal += param.value;
-							const value = rightFormatter ? rightFormatter(param.value) : param.value;
-							content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
-						}
-					}
+          let bandwidthTotal = 0;
+          for (const param of p) {
+            if (param.seriesName === 'Requests') {
+              const value = leftFormatter ? leftFormatter(param.value) : param.value;
+              content += `${param.marker} ${param.seriesName}: <strong>${value}</strong><br/>`;
+            } else {
+              // Bandwidth variant
+              bandwidthTotal += param.value;
+              const value = rightFormatter ? rightFormatter(param.value) : param.value;
+              content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
+            }
+          }
 
-					// Add total bandwidth if there are variants
-					if (bandwidthTotal > 0 && params.length > 1) {
-						const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
-						content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;
-					}
+          // Add total bandwidth if there are variants
+          if (bandwidthTotal > 0 && p.length > 1) {
+            const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
+            content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;
+          }
 
-					return content;
-				},
-			},
-			legend: {
-				data: ['Requests', ...variants],
-				bottom: 0,
-				textStyle: {
-					color: theme.baseContent,
-				},
-				type: 'scroll',
-			},
-			xAxis: {
-				type: 'category',
-				boundaryGap: false,
-				data: dates,
-				axisLabel: {
-					color: theme.baseContent,
-				},
-				axisPointer: {
-					show: true,
-					snap: true,
-				},
-			},
-			yAxis: [
-				{
-					type: 'value',
-					name: 'Requests',
-					position: 'left',
-					axisLabel: {
-						formatter: leftFormatter || ((value: number) => value.toString()),
-						color: theme.baseContent,
-					},
-					splitLine: {
-						lineStyle: {
-							color: theme.base300,
-						},
-					},
-					nameTextStyle: {
-						color: theme.baseContent,
-					},
-					axisPointer: {
-						show: true,
-					},
-				},
-				{
-					type: 'value',
-					name: 'Bandwidth',
-					position: 'right',
-					axisLabel: {
-						formatter: rightFormatter || ((value: number) => value.toString()),
-						color: theme.baseContent,
-					},
-					splitLine: {
-						show: false,
-					},
-					nameTextStyle: {
-						color: theme.baseContent,
-					},
-					axisPointer: {
-						show: true,
-					},
-				},
-			],
-			series,
-		};
-	});
+          return content;
+        },
+      },
+      legend: {
+        data: ['Requests', ...variants],
+        bottom: 0,
+        textStyle: {
+          color: theme.baseContent,
+        },
+        type: 'scroll',
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: dates,
+        axisLabel: {
+          color: theme.baseContent,
+        },
+        axisPointer: {
+          show: true,
+          snap: true,
+        },
+      },
+      yAxis: [
+        {
+          type: 'value',
+          name: 'Requests',
+          position: 'left',
+          axisLabel: {
+            formatter: leftFormatter || ((value: number) => value.toString()),
+            color: theme.baseContent,
+          },
+          splitLine: {
+            lineStyle: {
+              color: theme.base300,
+            },
+          },
+          nameTextStyle: {
+            color: theme.baseContent,
+          },
+          axisPointer: {
+            show: true,
+          },
+        },
+        {
+          type: 'value',
+          name: 'Bandwidth',
+          position: 'right',
+          axisLabel: {
+            formatter: rightFormatter || ((value: number) => value.toString()),
+            color: theme.baseContent,
+          },
+          splitLine: {
+            show: false,
+          },
+          nameTextStyle: {
+            color: theme.baseContent,
+          },
+          axisPointer: {
+            show: true,
+          },
+        },
+      ],
+      series,
+    };
+  });
 </script>
 
 {#if loading}
-	<div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
-		<span class="loading loading-spinner loading-lg text-primary"></span>
-	</div>
+  <div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
 {:else if data.length === 0}
-	<div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
-		<p class="text-base-content/60">No data available</p>
-	</div>
+  <div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
+    <p class="text-base-content/60">No data available</p>
+  </div>
 {:else}
-	<div class="rounded-lg" style="height: {height}" use:echartsAction={{ option: chartOption }}></div>
+  <div
+    class="rounded-lg"
+    style="height: {height}"
+    use:echartsAction={{ option: chartOption }}
+  ></div>
 {/if}

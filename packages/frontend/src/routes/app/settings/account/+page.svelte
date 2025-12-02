@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { Trash2, AlertTriangle, LogOut } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import { getUserInfo, type UserInfo } from '$lib/api/client';
   import { tooltip } from '$lib/actions/tooltip';
@@ -17,7 +16,8 @@
 
   function handleLogout() {
     // Clear the Cloudflare Access JWT cookie
-    document.cookie = 'CF_Authorization=; path=/; domain=.pixelflare.cc; expires=Thu, 01 Jan 1970 00:00:00 UTC; secure; samesite=strict';
+    document.cookie =
+      'CF_Authorization=; path=/; domain=.pixelflare.cc; expires=Thu, 01 Jan 1970 00:00:00 UTC; secure; samesite=strict';
 
     // Redirect to Cloudflare Access logout endpoint
     // This ensures the user is fully logged out from Cloudflare Access
@@ -64,11 +64,6 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader
-    title="Account"
-    description="Manage your account settings and authentication"
-  />
-
   <!-- Authentication Method -->
   <SettingsCard title="Authentication Method" description="How you sign in to PixelFlare">
     {#if loading}
@@ -134,7 +129,11 @@
       {#if isAuthConfigured}
         <!-- Logout Button -->
         <div class="mt-4">
-          <button class="btn btn-soft btn-primary btn-sm flex mx-auto" onclick={handleLogout} use:tooltip={"Sign out of your account and return to the login page"}>
+          <button
+            class="btn btn-soft btn-primary btn-sm flex mx-auto"
+            onclick={handleLogout}
+            use:tooltip={'Sign out of your account and return to the login page'}
+          >
             <LogOut class="w-4 h-4" />
             Log Out
           </button>
@@ -154,10 +153,9 @@
           {:else}
             <p class="font-medium">⚠️ Authentication is currently disabled</p>
             <p class="text-sm opacity-90">
-              To secure your deployment, configure Cloudflare Access in your Terraform variables
-              and set the <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
-                >CF_ACCESS_AUD</code
-              > environment variable.
+              To secure your deployment, configure Cloudflare Access in your Terraform variables and
+              set the <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">CF_ACCESS_AUD</code> environment
+              variable.
             </p>
           {/if}
         </div>

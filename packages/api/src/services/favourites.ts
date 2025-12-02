@@ -4,8 +4,8 @@
  * Functions for managing user's favourite images.
  */
 
-import { eq, and, desc } from 'drizzle-orm';
 import { favourites } from '@database';
+import { eq, and, desc } from 'drizzle-orm';
 import type { Database } from '@/lib/db';
 
 /**

@@ -65,7 +65,11 @@
       });
 
       const newImages = [...images, ...response.data];
-      const { items: limitedImages, limitReached } = enforceMemoryLimit(newImages, MAX_ITEMS_IN_MEMORY, false);
+      const { items: limitedImages, limitReached } = enforceMemoryLimit(
+        newImages,
+        MAX_ITEMS_IN_MEMORY,
+        false
+      );
 
       images = limitedImages;
       nextCursor = limitReached ? null : response.next_cursor;

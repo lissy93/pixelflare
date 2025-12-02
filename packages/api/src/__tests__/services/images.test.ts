@@ -45,6 +45,10 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        backup_status: 'pending',
+        backup_synced_at: null,
+        backup_s3_key: null,
+        backup_error: null,
       };
 
       const result = imageToResource(image, ['nature', 'travel'], 'cdn.example.com', false);

@@ -6,12 +6,13 @@
 
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 import {
-  sqliteTable,
-  text,
-  integer,
-  primaryKey,
-  uniqueIndex,
-  index,
+	sqliteTable,
+	text,
+	integer,
+	real,
+	primaryKey,
+	uniqueIndex,
+	index,
 } from 'drizzle-orm/sqlite-core';
 
 // ============================================================================
@@ -78,6 +79,10 @@ export const images = sqliteTable(
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
     last_accessed_at: text('last_accessed_at'),
+    backup_status: text('backup_status').default('pending'),
+    backup_synced_at: text('backup_synced_at'),
+    backup_s3_key: text('backup_s3_key'),
+    backup_error: text('backup_error'),
   },
   (table) => ({
     ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(
@@ -154,6 +159,37 @@ export const favourites = sqliteTable(
 );
 
 // ============================================================================
+// IMAGE_AI (AI Classification Results)
+// ============================================================================
+
+export const imageAi = sqliteTable(
+  'image_ai',
+  {
+    owner: text('owner')
+      .notNull()
+      .references(() => users.owner),
+    image_id: text('image_id')
+      .notNull()
+      .references(() => images.id, { onDelete: 'cascade' }),
+    analyzed_at: text('analyzed_at').notNull(),
+    labels_json: text('labels_json'),
+    label_scores_json: text('label_scores_json'),
+    caption: text('caption'),
+    colors_json: text('colors_json'),
+    nsfw_score: real('nsfw_score'),
+    nsfw_flagged: integer('nsfw_flagged').notNull().default(0),
+    model_version: text('model_version'),
+    processing_time_ms: integer('processing_time_ms'),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.owner, table.image_id] }),
+    ownerIdx: index('image_ai_owner_idx').on(table.owner),
+    nsfwIdx: index('image_ai_nsfw_idx').on(table.nsfw_flagged),
+    analyzedAtIdx: index('image_ai_analyzed_at_idx').on(table.analyzed_at),
+  })
+);
+
+// ============================================================================
 // API_KEYS
 // ============================================================================
 
@@ -163,10 +199,35 @@ export const apiKeys = sqliteTable('api_keys', {
     .notNull()
     .references(() => users.owner),
   key_hash: text('key_hash').notNull(),
+  name: text('name'),
   scopes: text('scopes').notNull(),
   created_at: text('created_at').notNull(),
+  expires_at: text('expires_at'),
   revoked_at: text('revoked_at'),
   last_used_at: text('last_used_at'),
+  allowed_ips: text('allowed_ips'),
+});
+
+// ============================================================================
+// USER_BACKUP_CONFIGS
+// ============================================================================
+
+export const userBackupConfigs = sqliteTable('user_backup_configs', {
+  owner: text('owner')
+    .primaryKey()
+    .notNull()
+    .references(() => users.owner),
+  enabled: integer('enabled').notNull().default(0),
+  s3_endpoint: text('s3_endpoint').notNull(),
+  s3_region: text('s3_region').notNull(),
+  s3_bucket: text('s3_bucket').notNull(),
+  s3_path_prefix: text('s3_path_prefix').notNull().default(''),
+  s3_access_key_id_hash: text('s3_access_key_id_hash').notNull(),
+  last_tested_at: text('last_tested_at'),
+  test_status: text('test_status'),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+  last_sync_at: text('last_sync_at'),
 });
 
 // ============================================================================
@@ -223,6 +284,10 @@ export type NewImageTag = InferInsertModel<typeof imageTags>;
 export type Favourite = InferSelectModel<typeof favourites>;
 export type NewFavourite = InferInsertModel<typeof favourites>;
 
+// Image AI
+export type ImageAi = InferSelectModel<typeof imageAi>;
+export type NewImageAi = InferInsertModel<typeof imageAi>;
+
 // API Keys
 export type ApiKey = InferSelectModel<typeof apiKeys>;
 export type NewApiKey = InferInsertModel<typeof apiKeys>;
@@ -230,6 +295,10 @@ export type NewApiKey = InferInsertModel<typeof apiKeys>;
 // Image Aliases
 export type ImageAlias = InferSelectModel<typeof imageAliases>;
 export type NewImageAlias = InferInsertModel<typeof imageAliases>;
+
+// User Backup Configs
+export type UserBackupConfig = InferSelectModel<typeof userBackupConfigs>;
+export type NewUserBackupConfig = InferInsertModel<typeof userBackupConfigs>;
 
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES

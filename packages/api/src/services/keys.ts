@@ -4,10 +4,10 @@
  * Functions for API key management.
  */
 
+import { apiKeys } from '@database';
 import { eq, and } from 'drizzle-orm';
 import type { ApiKeyResource, CreateApiKeyRequest, ApiKeyScope } from '@pixflare/shared/types';
 import { now, parseJsonSafe } from '@pixflare/shared/utils';
-import { apiKeys } from '@database';
 import { generateApiKey, hashApiKey, generateRandomId } from '@/lib/crypto';
 import type { Database } from '@/lib/db';
 
@@ -19,10 +19,13 @@ export async function listApiKeys(db: Database, owner: string): Promise<ApiKeyRe
 
   return results.map((key) => ({
     key_id: key.key_id,
+    name: key.name,
     scopes: parseJsonSafe<string[]>(key.scopes, []),
     created_at: key.created_at,
+    expires_at: key.expires_at,
     last_used_at: key.last_used_at,
     revoked_at: key.revoked_at,
+    allowed_ips: key.allowed_ips ? parseJsonSafe<string[]>(key.allowed_ips, []) : null,
   }));
 }
 
@@ -46,23 +49,34 @@ export async function createApiKey(
   const validScopes: ApiKeyScope[] = ['read', 'write', 'delete'];
   const scopes = request.scopes.filter((s) => validScopes.includes(s));
 
+  // Calculate expiration if provided
+  const expiresAt = request.expires_in_days
+    ? new Date(Date.now() + request.expires_in_days * 24 * 60 * 60 * 1000).toISOString()
+    : null;
+
   await db.insert(apiKeys).values({
     key_id: keyId,
     owner,
     key_hash: keyHash,
+    name: request.name || null,
     scopes: JSON.stringify(scopes),
     created_at: timestamp,
+    expires_at: expiresAt,
     revoked_at: null,
     last_used_at: null,
+    allowed_ips: request.allowed_ips ? JSON.stringify(request.allowed_ips) : null,
   });
 
   return {
     key_id: keyId,
     key: plaintextKey, // Only returned once!
+    name: request.name || null,
     scopes,
     created_at: timestamp,
+    expires_at: expiresAt,
     last_used_at: null,
     revoked_at: null,
+    allowed_ips: request.allowed_ips || null,
   };
 }
 

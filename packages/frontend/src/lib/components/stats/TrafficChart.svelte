@@ -1,58 +1,61 @@
 <script lang="ts">
-	/**
-	 * TrafficChart Component
-	 *
-	 * Dual-axis chart showing requests and bandwidth usage over time.
-	 */
+  /**
+   * TrafficChart Component
+   *
+   * Dual-axis chart showing requests and bandwidth usage over time.
+   */
 
-	import { ChartSpline } from 'lucide-svelte';
-	import type { UsageStatsResource } from '@pixflare/shared/types';
-	import { formatBytes } from '$lib/utils/format';
-	import { formatCompactNumber } from '$lib/utils/chart-helpers';
-	import { t, m } from '$lib/utils/language';
-	import DualAxisChart from '$lib/components/charts/DualAxisChart.svelte';
+  import { ChartSpline } from 'lucide-svelte';
+  import type { UsageStatsResource } from '@pixflare/shared/types';
+  import { formatBytes } from '$lib/utils/format';
+  import { formatCompactNumber } from '$lib/utils/chart-helpers';
+  import { t, m } from '$lib/utils/language';
+  import DualAxisChart from '$lib/components/charts/DualAxisChart.svelte';
 
-	const {
-		stats,
-		loading = false,
-	}: {
-		stats: UsageStatsResource | null;
-		loading?: boolean;
-	} = $props();
+  const {
+    stats,
+    loading = false,
+  }: {
+    stats: UsageStatsResource | null;
+    loading?: boolean;
+  } = $props();
 
-	// Transform data for dual-axis chart
-	const trafficData = $derived.by(() => {
-		if (!stats?.bandwidth.by_day || !stats?.requests.by_day) return [];
-		const bandwidthByDay = new Map(stats.bandwidth.by_day.map((d) => [d.date, d.bytes]));
-		const requestsByDay = new Map(stats.requests.by_day.map((d) => [d.date, d.count]));
+  // Transform data for dual-axis chart
+  const trafficData = $derived.by(() => {
+    if (!stats?.bandwidth.by_day || !stats?.requests.by_day) return [];
+    const bandwidthByDay = new Map(stats.bandwidth.by_day.map((d) => [d.date, d.bytes]));
+    const requestsByDay = new Map(stats.requests.by_day.map((d) => [d.date, d.count]));
 
-		const allDates = Array.from(
-			new Set([...stats.bandwidth.by_day.map((d) => d.date), ...stats.requests.by_day.map((d) => d.date)])
-		);
+    const allDates = Array.from(
+      new Set([
+        ...stats.bandwidth.by_day.map((d) => d.date),
+        ...stats.requests.by_day.map((d) => d.date),
+      ])
+    );
 
-		return allDates.map((date) => ({
-			date,
-			requests: requestsByDay.get(date) || 0,
-			bandwidth: bandwidthByDay.get(date) || 0,
-		}));
-	});
+    return allDates.map((date) => ({
+      date,
+      requests: requestsByDay.get(date) || 0,
+      bandwidth: bandwidthByDay.get(date) || 0,
+    }));
+  });
 
-	const title = $derived.by(() => t(m.stats_chart_traffic));
+  const title = $derived.by(() => t(m.stats_chart_traffic));
 </script>
 
 <div class="card bg-base-200 shadow-sm">
-	<div class="card-body">
-		<h2 class="card-title mb-4">
-			<ChartSpline class="w-5 h-5" />
-			{title}
-		</h2>
+  <div class="card-body">
+    <h2 class="card-title mb-4">
+      <ChartSpline class="w-5 h-5" />
+      {title}
+    </h2>
 
-		<DualAxisChart
-			data={trafficData}
-			{loading}
-			leftFormatter={formatCompactNumber}
-			rightFormatter={formatBytes}
-			variantData={stats?.bandwidth.by_variant_by_day}
-		/>
-	</div>
+    <DualAxisChart
+      data={trafficData}
+      {loading}
+      leftFormatter={formatCompactNumber}
+      rightFormatter={formatBytes}
+      variantData={stats?.bandwidth.by_variant_by_day}
+    />
+  </div>
 </div>

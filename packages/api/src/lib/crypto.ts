@@ -61,3 +61,71 @@ export function generateRandomId(length: number = DEFAULT_RANDOM_ID_LENGTH): str
 
   return id;
 }
+
+/**
+ * Encrypt S3 credentials using AES-256-GCM
+ * Returns base64-encoded encrypted data with IV prepended (IV:ciphertext format)
+ */
+export async function encryptCredentials(
+  accessKeyId: string,
+  secretAccessKey: string,
+  encryptionKey: string
+): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(JSON.stringify({ accessKeyId, secretAccessKey }));
+
+  const keyData = encoder.encode(encryptionKey);
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    await crypto.subtle.digest('SHA-256', keyData),
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt']
+  );
+
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    cryptoKey,
+    data
+  );
+
+  const combined = new Uint8Array(iv.length + encrypted.byteLength);
+  combined.set(iv);
+  combined.set(new Uint8Array(encrypted), iv.length);
+
+  return btoa(String.fromCharCode(...combined));
+}
+
+/**
+ * Decrypt S3 credentials encrypted with AES-256-GCM
+ * Expects base64-encoded data with IV prepended (IV:ciphertext format)
+ */
+export async function decryptCredentials(
+  encryptedData: string,
+  encryptionKey: string
+): Promise<{ accessKeyId: string; secretAccessKey: string }> {
+  const encoder = new TextEncoder();
+  const combined = Uint8Array.from(atob(encryptedData), c => c.charCodeAt(0));
+
+  const iv = combined.slice(0, 12);
+  const ciphertext = combined.slice(12);
+
+  const keyData = encoder.encode(encryptionKey);
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    await crypto.subtle.digest('SHA-256', keyData),
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+
+  const decrypted = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv },
+    cryptoKey,
+    ciphertext
+  );
+
+  const decoder = new TextDecoder();
+  return JSON.parse(decoder.decode(decrypted));
+}

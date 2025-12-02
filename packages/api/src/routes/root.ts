@@ -4,8 +4,8 @@
 
 import { Hono } from 'hono';
 import type { Env } from '@pixflare/shared/types';
-import { tryAuthenticate } from '@/middleware/auth';
 import { getVersion, getEnvironment } from '@/lib/env';
+import { tryAuthenticate } from '@/middleware/auth';
 
 export const rootRouter = new Hono<{ Bindings: Env }>();
 
@@ -31,12 +31,12 @@ rootRouter.get('/', async (c) => {
       title,
       message,
       icon: `${baseUrl}/favicon.png`,
-      schema: `${baseUrl}/v1/openapi.json`,
+      schema: `${baseUrl}/api/v1/openapi.json`,
     },
     links: {
       web_ui: baseUrl,
       docs: 'https://pixelflare.cc/docs',
-      api_spec: `${baseUrl}/v1/docs`,
+      api_spec: `${baseUrl}/api/v1/docs`,
       github: `${repo.host}/${repo.user}/${repo.name}`,
     },
     legal: {

@@ -153,6 +153,13 @@ variable "upload_token_secret" {
   sensitive   = true
 }
 
+variable "backup_encryption_key" {
+  description = "Encryption key for S3 backup credentials (auto-generated if not provided)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 # ============================================================================
 # Turnstile Configuration
 # ============================================================================
@@ -184,6 +191,12 @@ variable "enable_queues" {
   description = "Enable Cloudflare Queues for async variant generation (requires Workers Paid plan). When disabled, requested variants will serve original images instead."
   type        = bool
   default     = true
+}
+
+variable "enable_vectorize" {
+  description = "Enable Cloudflare Vectorize for AI image embeddings and semantic search (requires Workers Paid plan with AI)"
+  type        = bool
+  default     = false
 }
 
 variable "enable_analytics" {
@@ -220,6 +233,12 @@ variable "cleanup_cron" {
   description = "Cron schedule for cleanup job (delete old soft-deleted images)"
   type        = string
   default     = "0 1 * * *" # Daily at 1 AM UTC
+}
+
+variable "backup_sync_cron" {
+  description = "Cron schedule for S3 backup sync job"
+  type        = string
+  default     = "0 3 * * *" # Daily at 3 AM UTC
 }
 
 variable "analytics_retention_days" {

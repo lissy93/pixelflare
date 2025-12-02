@@ -8,7 +8,9 @@
  * - /{shortId} → 301 redirect to canonical URL
  */
 
-import { eq, and, isNull } from 'drizzle-orm';
+import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import { images } from '@database';
+import { eq, and } from 'drizzle-orm';
 import { Hono } from 'hono';
 import {
   VARIANT_PRESETS,
@@ -23,18 +25,17 @@ import {
   X_IMAGE_ID,
   DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
-import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
-import { images } from '@database';
+import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
+import { NotFoundError } from '@/lib/errors';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
 import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
-import { writeDataPoint } from '@/lib/analytics';
 
 export const cdnRouter = new Hono<{ Bindings: Env }>();
 
@@ -83,10 +84,11 @@ async function getAuthenticatedOwner(
     const token = authHeader.substring(7);
 
     // Try API key verification first
-    const apiKeyResult = await verifyApiKey(token, c.env);
+    const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+    const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
     if (apiKeyResult) {
-      // SECURITY: Verify API key has images:read scope for private image access
-      if (!apiKeyResult.scopes.includes('images:read')) {
+      // SECURITY: Verify API key has read scope for private image access
+      if (!apiKeyResult.scopes.includes('read')) {
         return null;
       }
       return apiKeyResult.owner;
@@ -165,6 +167,12 @@ cdnRouter.get('/*', async (c) => {
     }
 
     const image = result[0];
+
+    // Return 410 Gone if image is deleted
+    if (image.deleted_at) {
+      return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+    }
+
     const canonicalUrl = buildCdnUrl(
       c.env.CDN_PUBLIC_HOST,
       image.owner,
@@ -191,22 +199,11 @@ cdnRouter.get('/*', async (c) => {
       );
     }
 
-    try {
-      return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
-    } catch (error) {
-      const logger = getLogger(c);
-      logger.error('Failed to serve image', error, {
-        owner: parsed.owner,
-        album: parsed.album,
-        filename: parsed.filename,
-        variant: requestedVariant,
-      });
-      return c.json({ code: 'INTERNAL_ERROR', message: 'Failed to serve image' }, 500);
-    }
+    return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
   }
 
-  // Not a valid CDN path
-  return c.json({ code: 'NOT_FOUND', message: 'Resource not found' }, 404);
+  // Not a valid CDN path - let error middleware handle it
+  throw new NotFoundError('Resource not found');
 });
 
 /**
@@ -231,24 +228,23 @@ async function serveImage(
   const authenticatedOwner = await getAuthenticatedOwner(c);
 
   // Look up image in database
-  const result = await db
+  // First check if image exists (including deleted)
+  const imageCheck = await db
     .select()
     .from(images)
-    .where(
-      and(
-        eq(images.owner, owner),
-        eq(images.album_slug, album),
-        eq(images.filename, filename),
-        isNull(images.deleted_at)
-      )
-    )
+    .where(and(eq(images.owner, owner), eq(images.album_slug, album), eq(images.filename, filename)))
     .limit(1);
 
-  if (result.length === 0) {
+  if (imageCheck.length === 0) {
     return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
   }
 
-  const image = result[0];
+  // Return 410 Gone if image is deleted
+  if (imageCheck[0].deleted_at) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  const image = imageCheck[0];
 
   // SECURITY: Check privacy ATOMICALLY with owner check to prevent race conditions
   // The image owner cannot change between this check and serving the file

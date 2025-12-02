@@ -8,10 +8,10 @@
  */
 
 import type { Env } from '@pixflare/shared/types';
-import { getDb } from '@/lib/db';
-import { aggregateDailyToD1 } from '@/services/analytics';
 import { getDateDaysAgo } from '@/lib/analytics';
+import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
+import { aggregateDailyToD1 } from '@/services/analytics';
 
 /**
  * Scheduled handler for daily analytics aggregation

@@ -1,0 +1,160 @@
+/**
+ * Analytics Service - Image Statistics
+ *
+ * Functions for querying per-image consumption stats and flows
+ */
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- Analytics data is dynamically typed from D1 */
+
+import type { Env } from '@pixflare/shared/types';
+import type { ImageStatsResource, ImageFlowRow } from './types';
+import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
+
+/**
+ * Get image request flows for Sankey diagram
+ * Returns top images by request count with album and variant breakdown
+ */
+export async function getImageFlows(
+  env: Env,
+  rawDb: any,
+  owner: string,
+  days: number = 30,
+  offset: number = 0,
+  limit: number = 100
+): Promise<ImageFlowRow[]> {
+  const enabled = isAnalyticsEnabled(env);
+
+  if (!enabled) {
+    return [];
+  }
+
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
+  // Query for top images flow (for Sankey diagram)
+  // Get top images by request count, with their album and variant breakdown
+  const topImagesFlow: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        i.owner,
+        i.album_slug,
+        i.filename,
+        i.id as image_id,
+        a.variant,
+        SUM(a.requests) as requests
+      FROM analytics_daily a
+      JOIN images i ON a.image_id = i.id
+      WHERE a.owner = ?
+        AND a.date >= ?
+        AND a.date <= ?
+        AND a.image_id != ''
+      GROUP BY i.id, a.variant
+      ORDER BY requests DESC
+      LIMIT ?
+    `
+    )
+    .bind(owner, startDate, endDate, limit)
+    .all();
+
+  return (topImagesFlow.results || []) as ImageFlowRow[];
+}
+
+/**
+ * Get per-image consumption statistics
+ * Includes breakdown by variant and country
+ */
+export async function getImageStats(
+  env: Env,
+  _drizzleDb: any,
+  rawDb: any,
+  imageId: string,
+  days: number = 30,
+  offset: number = 0
+): Promise<ImageStatsResource> {
+  const enabled = isAnalyticsEnabled(env);
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
+  if (!enabled) {
+    return {
+      enabled: false,
+      image_id: imageId,
+      period: { start: startDate, end: endDate, days },
+      bandwidth: { total_bytes: 0, by_variant: {} },
+      requests: { total_count: 0, by_variant: {} },
+    };
+  }
+
+  // Query D1 analytics_daily for this specific image
+  const dailyStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        date,
+        variant,
+        country,
+        SUM(bandwidth_bytes) as bytes,
+        SUM(requests) as count
+      FROM analytics_daily
+      WHERE image_id = ?
+        AND date >= ?
+        AND date <= ?
+      GROUP BY date, variant, country
+      ORDER BY date ASC
+    `
+    )
+    .bind(imageId, startDate, endDate)
+    .all();
+
+  const rows = dailyStats.results || [];
+
+  // Aggregate totals
+  const total_bytes = rows.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
+  const total_count = rows.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
+
+  // Aggregate by variant
+  const by_variant_bytes: Record<string, number> = {};
+  const by_variant_count: Record<string, number> = {};
+  for (const row of rows as any[]) {
+    by_variant_bytes[row.variant] = (by_variant_bytes[row.variant] || 0) + row.bytes;
+    by_variant_count[row.variant] = (by_variant_count[row.variant] || 0) + row.count;
+  }
+
+  // Aggregate by country
+  const by_country: Record<string, number> = {};
+  for (const row of rows as any[]) {
+    by_country[row.country] = (by_country[row.country] || 0) + row.count;
+  }
+
+  // Aggregate by day
+  const by_day_map = new Map<string, { bytes: number; count: number }>();
+  for (const row of rows as any[]) {
+    const existing = by_day_map.get(row.date) || { bytes: 0, count: 0 };
+    by_day_map.set(row.date, {
+      bytes: existing.bytes + row.bytes,
+      count: existing.count + row.count,
+    });
+  }
+  const by_day = Array.from(by_day_map.entries()).map(([date, data]: [string, any]) => ({
+    date,
+    bytes: data.bytes,
+  }));
+
+  return {
+    enabled: true,
+    image_id: imageId,
+    period: { start: startDate, end: endDate, days },
+    bandwidth: {
+      total_bytes,
+      by_variant: by_variant_bytes,
+      by_day,
+    },
+    requests: {
+      total_count,
+      by_variant: by_variant_count,
+      by_country,
+      by_day: by_day.map((row) => ({ date: row.date, count: by_day_map.get(row.date)!.count })),
+    },
+  };
+}

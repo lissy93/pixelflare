@@ -49,7 +49,10 @@
     showAlbumBadge?: boolean;
     onToggleSelection?: (shiftKey: boolean, ctrlKey: boolean) => void;
     onHover?: (shiftKey: boolean) => void;
-    onFavouriteChange?: () => void | Promise<void>;
+    onFavouriteChange?: (imageId: string, isFavourited: boolean) => void | Promise<void>;
+    onPermanentDelete?: (image: ImageResource) => void;
+    showDeletionInfo?: boolean;
+    getDaysUntilDeletion?: (deletedAt: string) => number;
   }
 
   const {
@@ -61,6 +64,9 @@
     onToggleSelection,
     onHover,
     onFavouriteChange,
+    onPermanentDelete,
+    showDeletionInfo = false,
+    getDaysUntilDeletion,
   }: Props = $props();
 
   let showContextMenu = $state(false);
@@ -73,6 +79,8 @@
   let imageLoadError = $state(false);
   let isPendingDelete = $state(false);
   let isPendingRestore = $state(false);
+  let imageLoading = $state(true);
+  let imageLoaded = $state(false);
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
@@ -212,12 +220,12 @@
         toast.success('Added to favourites');
       }
 
-      // Reload data to keep consistent
-      await invalidate(() => true);
-
       // Notify parent if callback provided (for client-side data like favourites page)
       if (onFavouriteChange) {
-        await onFavouriteChange();
+        await onFavouriteChange(image.id, !previousState);
+      } else {
+        // Only reload if no callback (for pages using SvelteKit load function)
+        await invalidate(() => true);
       }
     } catch (err) {
       // Revert optimistic update on error
@@ -232,6 +240,10 @@
     }
   }
 
+  function handlePermanentDeleteClick() {
+    onPermanentDelete?.(image);
+  }
+
   const contextMenuItems = $derived<ContextMenuItem[]>(
     image.status.deleted_at || isPendingDelete
       ? [
@@ -240,6 +252,17 @@
             icon: Undo2,
             action: handleRestoreClick,
           },
+          ...(onPermanentDelete
+            ? [
+                {
+                  label: 'Permanently Delete',
+                  icon: Trash,
+                  action: handlePermanentDeleteClick,
+                  danger: true,
+                  separator: true,
+                },
+              ]
+            : []),
           {
             label: 'View',
             icon: Eye,
@@ -287,6 +310,18 @@
         ]
   );
 
+  function handleImageLoad() {
+    imageLoading = false;
+    requestAnimationFrame(() => {
+      imageLoaded = true;
+    });
+  }
+
+  function handleImageError() {
+    imageLoading = false;
+    imageLoadError = true;
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
     // Handle Enter or Space to open image
     if (e.key === 'Enter' || e.key === ' ') {
@@ -329,12 +364,22 @@
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
+      <!-- Skeleton loader -->
+      {#if imageLoading && !imageLoadError}
+        <div class="skeleton w-full h-full absolute inset-0"></div>
+      {/if}
+
+      <!-- Actual image -->
       <img
         src={getImageUrl(image, 'w256')}
         alt={image.alt || image.filename}
-        class="actual-image w-full h-full object-cover"
+        class="actual-image w-full h-full object-cover transition-opacity duration-200 ease-out {imageLoaded
+          ? 'opacity-100'
+          : 'opacity-0'}"
         loading="lazy"
-        onerror={() => (imageLoadError = true)}
+        decoding="async"
+        onload={handleImageLoad}
+        onerror={handleImageError}
       />
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
@@ -441,6 +486,15 @@
           </span>
         {/if}
 
+        {#if showDeletionInfo && image.status.deleted_at && getDaysUntilDeletion}
+          {@const daysLeft = getDaysUntilDeletion(image.status.deleted_at)}
+          <span class="badge badge-error badge-sm gap-1">
+            <Clock class="w-3 h-3" />
+            {daysLeft}
+            {daysLeft === 1 ? 'day' : 'days'} left
+          </span>
+        {/if}
+
         {#if image.license && image.license !== 'none'}
           {@const licenseInfo = LICENSES.find((l) => l.key === image.license)}
           <span class="badge badge-ghost badge-sm gap-1" title={licenseInfo?.name || image.license}>
@@ -498,12 +552,11 @@
   onCancel={cancelDelete}
 />
 
-
 <style>
-.image-card:hover .actual-image {
-  transform: scale(1.02);
-}
-.image-card .actual-image {
-  transition: transform 0.35s ease-in-out;
-}
+  .image-card:hover .actual-image {
+    transform: scale(1.02);
+  }
+  .image-card .actual-image {
+    transition: transform 0.35s ease-in-out;
+  }
 </style>

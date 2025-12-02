@@ -4,12 +4,12 @@
  * Functions for album management.
  */
 
+import { albums, images } from '@database';
 import { eq, and, sql, isNull } from 'drizzle-orm';
 import { DEFAULT_ALBUM } from '@pixflare/config';
 import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
-import { albums, images } from '@database';
 import type { Database } from '@/lib/db';
 import { ConflictError, ValidationError } from '@/lib/errors';
 

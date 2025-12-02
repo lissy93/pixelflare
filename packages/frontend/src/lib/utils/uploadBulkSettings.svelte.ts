@@ -50,10 +50,12 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
           (file: import('$lib/stores/upload.svelte').FileMetadata) => {
             const updates: Partial<typeof file> = {};
 
-            // Checkboxes always apply to all files
-            updates.nsfw = bulkSettings.nsfw;
-            updates.stripMetadata = bulkSettings.stripMetadata;
-            updates.preserveExtension = bulkSettings.preserveExtension;
+            // Checkboxes always apply to all files that haven't been manually modified
+            if (!file.nsfwManuallyModified) updates.nsfw = bulkSettings.nsfw;
+            if (!file.stripMetadataManuallyModified)
+              updates.stripMetadata = bulkSettings.stripMetadata;
+            if (!file.preserveExtensionManuallyModified)
+              updates.preserveExtension = bulkSettings.preserveExtension;
 
             // License only updates files that match the previous bulk license
             if (file.license === state.previousBulkLicense) {

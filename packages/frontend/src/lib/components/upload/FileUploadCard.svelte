@@ -28,7 +28,7 @@
 
   /* eslint-disable prefer-const */
   let {
-    file,
+    file = $bindable(),
     uploading,
     onEdit,
     onRemove,

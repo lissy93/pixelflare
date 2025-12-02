@@ -4,8 +4,8 @@
  * Handles user creation and management.
  */
 
-import { eq } from 'drizzle-orm';
 import { users } from '@database';
+import { eq } from 'drizzle-orm';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 
@@ -14,10 +14,10 @@ import { createLogger } from '@/lib/logger';
  * Creates one if it doesn't exist (upsert pattern).
  */
 export async function ensureUserExists(
+  db: Database | undefined,
   owner: string,
   email: string,
   displayName?: string,
-  db?: Database,
   cfSub?: string
 ): Promise<void> {
   if (!db) {
@@ -44,7 +44,7 @@ export async function ensureUserExists(
         })
         .onConflictDoNothing()
         .run();
-    } catch (insertError) {
+    } catch {
       // If cf_sub column doesn't exist, try without it
       await db
         .insert(users)
@@ -71,7 +71,7 @@ export async function ensureUserExists(
 /**
  * Get user by owner slug
  */
-export async function getUser(owner: string, db: Database) {
+export async function getUser(db: Database, owner: string) {
   const result = await db.select().from(users).where(eq(users.owner, owner)).limit(1);
 
   return result[0] || null;
@@ -81,9 +81,9 @@ export async function getUser(owner: string, db: Database) {
  * Update user profile
  */
 export async function updateUser(
+  db: Database,
   owner: string,
-  updates: { display_name?: string; email?: string },
-  db: Database
+  updates: { display_name?: string; email?: string }
 ) {
   const now = new Date().toISOString();
 

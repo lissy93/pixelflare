@@ -3,7 +3,7 @@
  *
  * D1 database schema definition using Drizzle ORM.
  */
-import { sqliteTable, text, integer, primaryKey, uniqueIndex, index, } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, primaryKey, uniqueIndex, index, } from 'drizzle-orm/sqlite-core';
 // ============================================================================
 // USERS
 // ============================================================================
@@ -107,6 +107,31 @@ export const favourites = sqliteTable('favourites', {
     ownerIdx: index('favourites_owner_idx').on(table.owner),
     imageIdIdx: index('favourites_image_id_idx').on(table.image_id),
     createdAtIdx: index('favourites_created_at_idx').on(table.created_at),
+}));
+// ============================================================================
+// IMAGE_AI (AI Classification Results)
+// ============================================================================
+export const imageAi = sqliteTable('image_ai', {
+    owner: text('owner')
+        .notNull()
+        .references(() => users.owner),
+    image_id: text('image_id')
+        .notNull()
+        .references(() => images.id, { onDelete: 'cascade' }),
+    analyzed_at: text('analyzed_at').notNull(),
+    labels_json: text('labels_json'),
+    label_scores_json: text('label_scores_json'),
+    caption: text('caption'),
+    colors_json: text('colors_json'),
+    nsfw_score: real('nsfw_score'),
+    nsfw_flagged: integer('nsfw_flagged').notNull().default(0),
+    model_version: text('model_version'),
+    processing_time_ms: integer('processing_time_ms'),
+}, (table) => ({
+    pk: primaryKey({ columns: [table.owner, table.image_id] }),
+    ownerIdx: index('image_ai_owner_idx').on(table.owner),
+    nsfwIdx: index('image_ai_nsfw_idx').on(table.nsfw_flagged),
+    analyzedAtIdx: index('image_ai_analyzed_at_idx').on(table.analyzed_at),
 }));
 // ============================================================================
 // API_KEYS

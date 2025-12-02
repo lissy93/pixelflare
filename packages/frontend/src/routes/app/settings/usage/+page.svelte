@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { BarChart3, HardDrive, Zap, Image, TrendingUp } from 'lucide-svelte';
+  import { BarChart3, HardDrive, Image, TrendingUp } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { getUserUsageStats } from '$lib/api/client';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import SettingsPageHeader from '$lib/components/settings/SettingsPageHeader.svelte';
   import StatCard from '$lib/components/analytics/StatCard.svelte';
   import UsageChart from '$lib/components/analytics/UsageChart.svelte';
   import * as m from '@pixflare/i18n/messages';
@@ -58,8 +57,6 @@
 </svelte:head>
 
 <div class="space-y-6">
-  <SettingsPageHeader title={m.settings_usage_title()} description={m.settings_usage_description()} />
-
   <!-- Period selector -->
   <div class="flex justify-end gap-2">
     <button
@@ -122,7 +119,10 @@
   </SettingsCard>
 
   <!-- Bandwidth Usage -->
-  <SettingsCard title={m.settings_usage_bandwidthTitle()} description={m.settings_usage_bandwidthDescription()}>
+  <SettingsCard
+    title={m.settings_usage_bandwidthTitle()}
+    description={m.settings_usage_bandwidthDescription()}
+  >
     <div class="grid gap-4 md:grid-cols-2 mt-4">
       <StatCard
         Icon={TrendingUp}
@@ -146,7 +146,10 @@
 
   <!-- Bandwidth History -->
   {#if stats?.enabled}
-    <SettingsCard title={m.settings_usage_bandwidthHistoryTitle()} description={m.settings_usage_bandwidthHistoryDescription()}>
+    <SettingsCard
+      title={m.settings_usage_bandwidthHistoryTitle()}
+      description={m.settings_usage_bandwidthHistoryDescription()}
+    >
       <UsageChart
         data={stats.bandwidth.by_day?.map((d) => ({ date: d.date, value: d.bytes })) || []}
         metric="bandwidth"
@@ -155,7 +158,10 @@
     </SettingsCard>
 
     <!-- Request History -->
-    <SettingsCard title={m.settings_usage_requestHistoryTitle()} description={m.settings_usage_requestHistoryDescription()}>
+    <SettingsCard
+      title={m.settings_usage_requestHistoryTitle()}
+      description={m.settings_usage_requestHistoryDescription()}
+    >
       <UsageChart
         data={stats.requests.by_day?.map((d) => ({ date: d.date, value: d.count })) || []}
         metric="requests"

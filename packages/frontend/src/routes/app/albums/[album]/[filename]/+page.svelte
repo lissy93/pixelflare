@@ -17,6 +17,7 @@
   import ImageViewerSkeleton from '$lib/components/image-viewer/ImageViewerSkeleton.svelte';
   import ImageActionToolbar from '$lib/components/image-viewer/ImageActionToolbar.svelte';
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
+  import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
 
   import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -26,6 +27,7 @@
   import { useIsDesktop } from '$lib/utils/useMediaQuery.svelte';
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
+  import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
 
   const [send, receive] = crossfade({
     duration: 300,
@@ -308,15 +310,15 @@
           {#each image.tags as tag (tag)}
             <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}
-        <button
-          type="button"
-          class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
-          title="Click to copy short URL"
-          onclick={copyShortUrl}
-        >
-          <Link class="w-3 h-3" />
-          {shortUrlDisplay}
-        </button>
+          <button
+            type="button"
+            class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
+            title="Click to copy short URL"
+            onclick={copyShortUrl}
+          >
+            <Link class="w-3 h-3" />
+            {shortUrlDisplay}
+          </button>
         </div>
       </div>
       <ImageActionToolbar
@@ -349,9 +351,10 @@
           <div class="md:col-span-2">
             <EmbedCodesSection {image} />
           </div>
+          <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
           <ImageStatsSection {image} />
           <ImageDetailsSection {image} />
-          
+          <AIAnalysisSection {image} />
           <ExifViewer {image} />
         </div>
       </div>
@@ -401,21 +404,15 @@
 
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
             <EmbedCodesSection {image} />
-            <ImageDetailsSection {image} />
           </div>
         </div>
       </div>
       <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
+        <ImageDetailsSection {image} />
         <ImageStatsSection {image} />
+        <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
         <ExifViewer {image} />
-        <div>
-          <div class="card bg-base-200 shadow-lg w-full">
-            <div class="card-body">
-              <h2 class="card-title">Image Attributes</h2>
-              <div class="alert alert-soft alert-neutral">Coming Soon</div>
-            </div>
-          </div>
-        </div>
+        <AIAnalysisSection {image} />
       </div>
     {/if}
   </div>

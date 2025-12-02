@@ -1,5 +1,6 @@
 <script lang="ts">
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -20,16 +21,16 @@
 <section>
   <div class="flex items-center justify-between mb-4">
     <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/images" class="btn btn-sm btn-ghost">{viewAll}</a>
+    <a href="/app/images" class="btn btn-sm">{viewAll}</a>
   </div>
 
   {#if images.length === 0}
-    <div class="card bg-base-200 shadow-lg">
-      <div class="card-body text-center py-12">
-        <p class="opacity-70 mb-4">{emptyTitle}</p>
-        <a href="/app/upload" class="btn btn-primary">{uploadBtn}</a>
-      </div>
-    </div>
+    <EmptyState
+      title={emptyTitle}
+      actionText={uploadBtn}
+      actionHref="/app/upload"
+      showCard={true}
+    />
   {:else}
     <ImageGrid {images} {tagsMap} showAlbumBadge={true} {onDataChange} />
   {/if}

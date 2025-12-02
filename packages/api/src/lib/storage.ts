@@ -210,6 +210,21 @@ export function getVariantKey(
 }
 
 /**
+ * Get image data from R2 bucket
+ * Returns null if image not found
+ */
+export async function getImageData(
+  bucket: R2Bucket,
+  owner: string,
+  albumSlug: string,
+  filename: string
+): Promise<ArrayBuffer | null> {
+  const key = buildR2Key(owner, albumSlug, filename);
+  const object = await bucket.get(key);
+  return object ? await object.arrayBuffer() : null;
+}
+
+/**
  * Extract image dimensions from R2 object
  * This is a simplified version - in production you'd use image parsing libraries
  */

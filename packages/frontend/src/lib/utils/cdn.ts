@@ -64,27 +64,26 @@ export function buildImageUrl(
 }
 
 /**
- * Get image URL from ImageResource with optional variant
- *
- * Falls back to building URL if not available in resource
+ * Get image URL from ImageResource with optional variant (if exists)
+ * Note that in this function, we don't generate a variant if it don't yet exist
+ * Instead, we just falls back to the original/full URL
  *
  * @param image - ImageResource object
  * @param variant - Optional variant name ('thumbnail', 'w400', etc.)
  * @returns Full CDN URL for the image
  */
 export function getImageUrl(image: ImageResource, variant?: string): string {
-  // If image has URLs object, try to use it
   if (image.urls) {
-    // Check variants first
+    // If image has urls object, we'll try use it
     if (variant && image.urls.variants?.[variant]) {
       return image.urls.variants[variant];
     }
-    // Check top-level variant (like 'original')
     if (variant === 'original' && image.urls.original) {
+      // Checks top-level variant
       return image.urls.original;
     }
-    // Fallback to default
     if (image.urls.default) {
+      // Fallback to default URL
       return image.urls.default;
     }
   }
@@ -100,5 +99,3 @@ export function getImageUrl(image: ImageResource, variant?: string): string {
 export function getThumbnailUrl(image: ImageResource): string {
   return getImageUrl(image, 'thumbnail');
 }
-
-

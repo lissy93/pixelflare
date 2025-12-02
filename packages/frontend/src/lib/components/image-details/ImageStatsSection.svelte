@@ -1,23 +1,21 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { ChartColumn, ChevronDown, ChevronUp, Globe, Lightbulb, TrendingUp } from 'lucide-svelte';
+  import { ChartColumn, ChevronDown, ChevronUp, TrendingUp } from 'lucide-svelte';
   import type { ImageResource, ImageStatsResource } from '@pixflare/shared/types';
   import { getImageStats } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
-  import BarChart from '$lib/components/charts/BarChart.svelte';
-  import DonutChart from '$lib/components/charts/DonutChart.svelte';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
-  import MiniBarChart from '$lib/components/charts/MiniBarChart.svelte';
+  import VariantUsageChart from '$lib/components/charts/VariantUsageChart.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
   let loading = $state(true);
   let stats = $state<ImageStatsResource | null>(null);
   let selectedPeriod = $state(30);
-  let expanded = $state({
+  const expanded = $state({
     requestsOverTime: true,
     topCountries: true,
     variantUsage: false,
@@ -25,7 +23,6 @@
 
   const periods = [7, 30, 90];
 
-  // Transform data for charts
   const countryChartData = $derived.by(() => {
     if (!stats?.requests.by_country) return [];
     return Object.entries(stats.requests.by_country)
@@ -33,26 +30,7 @@
         flag: getCountryFlag(code),
         name: getCountryName(code),
         code: code.toLocaleLowerCase(),
-        value: count
-      }))
-      .sort((a, b) => b.value - a.value);
-  });
-
-  const variantChartData = $derived.by(() => {
-    if (!stats?.requests.by_variant) return [];
-    return Object.entries(stats.requests.by_variant)
-      .map(([variant, count]) => ({
-        name: variant,
-        value: count
-      }));
-  });
-
-  const bandwidthChartData = $derived.by(() => {
-    if (!stats?.bandwidth.by_variant) return [];
-    return Object.entries(stats.bandwidth.by_variant)
-      .map(([variant, bytes]) => ({
-        name: variant,
-        value: bytes
+        value: count,
       }))
       .sort((a, b) => b.value - a.value);
   });
@@ -64,9 +42,9 @@
 
   const requestsOverTime = $derived.by(() => {
     if (!stats?.requests.by_day) return [];
-    return stats.requests.by_day.map(item => ({
+    return stats.requests.by_day.map((item) => ({
       date: item.date,
-      value: item.count
+      value: item.count,
     }));
   });
 
@@ -85,7 +63,7 @@
   // Load stats on mount and when period changes
   $effect(() => {
     // Track selectedPeriod as dependency
-    const period = selectedPeriod;
+    void selectedPeriod;
     // Run loadStats untracked to prevent infinite loops
     untrack(() => {
       loadStats();
@@ -103,11 +81,9 @@
   const requestsOverTimeLabel = $derived.by(() => t(m.stats_image_requestsOverTime));
   const topCountriesLabel = $derived.by(() => t(m.stats_image_topCountries));
   const variantUsageLabel = $derived.by(() => t(m.stats_image_variantUsage));
-  const tipTitle = $derived.by(() => t(m.stats_image_tip));
-  const tipDesc = $derived.by(() => t(m.stats_image_variantTip));
 </script>
 
-{#snippet collapsibleSection(key: keyof typeof expanded, title: string, children: any)}
+{#snippet collapsibleSection(key: keyof typeof expanded, title: string, children: Snippet)}
   <button
     class="w-full flex items-center justify-between text-base-content/60 mt-4 mb-2 hover:text-base-content transition-colors"
     onclick={() => (expanded[key] = !expanded[key])}
@@ -126,7 +102,7 @@
   {/if}
 {/snippet}
 
-<div class="card w-full bg-base-200 shadow-sm row-span-3">
+<div class="card w-full bg-base-200 shadow-sm row-span-2">
   <div class="card-body p-4">
     <div class="flex items-center justify-between mb-4">
       <h3 class="card-title text-lg">{title}</h3>
@@ -184,7 +160,11 @@
 
         <!-- Requests Over Time Sparkline -->
         {#if requestsOverTime.length > 0}
-          {@render collapsibleSection('requestsOverTime', requestsOverTimeLabel, requestsOverTimeContent)}
+          {@render collapsibleSection(
+            'requestsOverTime',
+            requestsOverTimeLabel,
+            requestsOverTimeContent
+          )}
         {/if}
 
         {#snippet requestsOverTimeContent()}
@@ -202,7 +182,11 @@
               {@const percentage = (country.value / countryChartData[0].value) * 100}
               <div class="flex items-center gap-2">
                 <div class="w-24 truncate" title={country.name}>
-                  <img src="{`https://flagcdn.com/w40/${country.code}.png`}" alt="{country.flag}" class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover" />
+                  <img
+                    src={`https://flagcdn.com/w40/${country.code}.png`}
+                    alt={country.flag}
+                    class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover"
+                  />
                   {country.name}
                 </div>
                 <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
@@ -225,24 +209,11 @@
         {/if}
 
         {#snippet variantUsageContent()}
-          <div class="grid grid-cols-3 mb-3">
-            {#if variantChartData.length > 0}
-              <DonutChart data={variantChartData} height="128px" formatter={formatNumber} />
-            {/if}
-            {#if bandwidthChartData.length > 0}
-              <div class="col-span-2">
-                <MiniBarChart data={bandwidthChartData} height="128px" formatter={formatBytes} />
-              </div>
-            {/if}
-          </div>
-          <div role="alert" class="alert alert-info alert-soft">
-            <Lightbulb />
-            <span>
-              <strong>{tipTitle}</strong> {tipDesc}
-            </span>
-          </div>
+          <VariantUsageChart
+            requestsByVariant={stats!.requests.by_variant}
+            bandwidthByVariant={stats!.bandwidth.by_variant}
+          />
         {/snippet}
-        
       </div>
     {/if}
   </div>

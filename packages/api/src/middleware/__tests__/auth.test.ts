@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Hono } from 'hono';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
 import { authMiddleware, requireScopes, type AuthContext } from '@/middleware/auth';
 
@@ -20,24 +20,13 @@ vi.mock('@/lib/db', () => ({
 }));
 
 vi.mock('@/lib/crypto', () => ({
-  hashApiKey: vi.fn(async (key: string) => `hashed_${key}`),
+  hashApiKey: vi.fn((key: string) => Promise.resolve(`hashed_${key}`)),
 }));
 
 vi.mock('@/services/users', () => ({
   ensureUserExists: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-interface TestSuccessResponse {
-  auth: AuthContext;
-}
-
-interface TestErrorResponse {
-  code: string;
-  message?: string;
-  details?: {
-    required_scopes?: string[];
-  };
-}
 
 vi.mock('@/lib/logger', () => ({
   createLogger: vi.fn(() => ({
@@ -47,6 +36,19 @@ vi.mock('@/lib/logger', () => ({
     debug: vi.fn(),
   })),
 }));
+
+// Test response types
+interface TestResponse {
+  auth: AuthContext;
+}
+
+interface ErrorResponse {
+  code?: string;
+  message?: string;
+  details?: {
+    required_scopes?: string[];
+  };
+}
 
 // Helper to create test app
 function createTestApp(env: Partial<Env> = {}) {
@@ -96,7 +98,7 @@ describe('authMiddleware', () => {
       });
 
       const res = await app.request('/test', {}, env);
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('admin');
@@ -110,7 +112,7 @@ describe('authMiddleware', () => {
       });
 
       const res = await app.request('/test', {}, env);
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('admin');
@@ -123,7 +125,7 @@ describe('authMiddleware', () => {
       });
 
       const res = await app.request('/test', {}, env);
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('custom-user');
@@ -144,7 +146,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('alice');
@@ -165,7 +167,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('alice-example');
@@ -185,7 +187,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('admin');
@@ -205,7 +207,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('admin');
@@ -239,7 +241,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('bob');
@@ -262,7 +264,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestSuccessResponse;
+      const data = await res.json<TestResponse>();
 
       expect(res.status).toBe(200);
       expect(data.auth.owner).toBe('charlie');
@@ -317,7 +319,7 @@ describe('authMiddleware', () => {
       });
 
       const res = await app.request('/test', {}, env);
-      const data = await res.json() as TestErrorResponse;
+      const data = await res.json<ErrorResponse>();
 
       expect(res.status).toBe(401);
       expect(data.code).toBe('UNAUTHORIZED');
@@ -340,7 +342,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestErrorResponse;
+      const data = await res.json<ErrorResponse>();
 
       expect(res.status).toBe(401);
       expect(data.code).toBe('UNAUTHORIZED');
@@ -361,7 +363,7 @@ describe('authMiddleware', () => {
         },
         env
       );
-      const data = await res.json() as TestErrorResponse;
+      const data = await res.json<ErrorResponse>();
 
       expect(res.status).toBe(401);
       expect(data.message).toBe('Missing authentication');
@@ -435,7 +437,7 @@ describe('requireScopes', () => {
         }),
       },
     });
-    const data = await res.json() as TestErrorResponse;
+    const data = await res.json<ErrorResponse>();
 
     expect(res.status).toBe(403);
     expect(data.code).toBe('FORBIDDEN');
@@ -478,7 +480,7 @@ describe('requireScopes', () => {
     const app = createScopedApp();
 
     const res = await app.request('/write', {});
-    const data = await res.json() as TestErrorResponse;
+    const data = await res.json<ErrorResponse>();
 
     expect(res.status).toBe(401);
     expect(data.code).toBe('UNAUTHORIZED');

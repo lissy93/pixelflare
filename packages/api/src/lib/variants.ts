@@ -5,8 +5,8 @@
  * @see https://developers.cloudflare.com/images/transform-images/transform-via-workers/
  */
 
-import type { VariantPreset, ImageTransformOptions } from '@pixflare/config';
 import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import type { VariantPreset, ImageTransformOptions } from '@pixflare/config';
 import { getVariantTransform } from '@pixflare/config';
 
 /**

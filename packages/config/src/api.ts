@@ -46,6 +46,14 @@ export const MAX_API_KEY_NAME_LENGTH = 100;
 export const DEFAULT_RANDOM_ID_LENGTH = 16;
 
 /**
+ * Time constants
+ */
+export const MS_PER_SECOND = 1000;
+export const MS_PER_MINUTE = 60 * MS_PER_SECOND;
+export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+export const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+/**
  * Logging configuration
  */
 

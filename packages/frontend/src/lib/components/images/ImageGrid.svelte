@@ -15,7 +15,11 @@
     emptyActionHref?: string;
     tagsMap?: Map<string, TagResource>;
     showAlbumBadge?: boolean;
-    onDataChange?: () => void | Promise<void>;
+    onDataChange?: (imageId?: string, isFavourited?: boolean) => void | Promise<void>;
+    onPermanentDelete?: (image: ImageResource) => void;
+    showDeletionInfo?: boolean;
+    getDaysUntilDeletion?: (deletedAt: string) => number;
+    variant?: 'default' | 'recycle-bin';
   }
 
   const {
@@ -28,6 +32,10 @@
     tagsMap = new Map(),
     showAlbumBadge = false,
     onDataChange,
+    onPermanentDelete,
+    showDeletionInfo = false,
+    getDaysUntilDeletion,
+    variant = 'default',
   }: Props = $props();
 
   // Multi-select state
@@ -171,6 +179,7 @@
         {selectedImages}
         {tagsMap}
         {onDataChange}
+        {variant}
         onClearSelection={clearSelection}
         onSelectAll={selectAll}
         totalCount={images.length}
@@ -189,6 +198,9 @@
           onToggleSelection={(shiftKey, ctrlKey) => toggleSelection(image.id, shiftKey, ctrlKey)}
           onHover={(shiftKey) => updateRangePreview(image.id, shiftKey)}
           onFavouriteChange={onDataChange}
+          {onPermanentDelete}
+          {showDeletionInfo}
+          {getDaysUntilDeletion}
         />
       {/each}
     </div>

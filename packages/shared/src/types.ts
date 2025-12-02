@@ -3,13 +3,20 @@
  *
  * Type definitions used across API and frontend packages.
  */
-import type { R2Bucket, D1Database, KVNamespace, Queue } from '@cloudflare/workers-types';
 import type {
-  VariantPreset,
-  AcceptedImageType,
-  ExpirationKey,
-  LicenseKey,
-  VisibilityKey,
+	R2Bucket,
+	D1Database,
+	KVNamespace,
+	Queue,
+	Ai,
+	VectorizeIndex,
+} from '@cloudflare/workers-types';
+import type {
+	VariantPreset,
+	AcceptedImageType,
+	ExpirationKey,
+	LicenseKey,
+	VisibilityKey,
 } from '@pixflare/config';
 
 // Re-export config types for convenience
@@ -38,6 +45,8 @@ export type {
   NewFavourite,
   ImageAlias,
   NewImageAlias,
+  UserBackupConfig,
+  NewUserBackupConfig,
 } from '@pixflare/database/schema';
 
 // ============================================================================
@@ -103,10 +112,13 @@ export interface TagResource {
 export interface ApiKeyResource {
   key_id: string;
   key?: string; // Only present on creation
+  name: string | null;
   scopes: string[];
   created_at: string;
+  expires_at: string | null;
   last_used_at: string | null;
   revoked_at: string | null;
+  allowed_ips: string[] | null;
 }
 
 export interface UsageStatsResource {
@@ -254,10 +266,69 @@ export interface UpdateTagRequest {
 // API key creation request
 export interface CreateApiKeyRequest {
   scopes: ApiKeyScope[];
+  name?: string;
+  expires_in_days?: number;
+  allowed_ips?: string[];
 }
 
 // API key scopes
 export type ApiKeyScope = 'read' | 'write' | 'delete';
+
+// S3 backup configuration (API resource)
+export interface BackupConfigResource {
+  enabled: boolean;
+  s3_endpoint: string;
+  s3_region: string;
+  s3_bucket: string;
+  s3_path_prefix: string;
+  s3_access_key_id: string; // Not hashed - only returned on GET (decrypted from KV)
+  last_tested_at: string | null;
+  test_status: 'success' | 'failed' | null;
+  last_sync_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// S3 backup configuration (create/update request)
+export interface CreateBackupConfigRequest {
+  enabled: boolean;
+  s3_endpoint: string;
+  s3_region: string;
+  s3_bucket: string;
+  s3_path_prefix?: string;
+  s3_access_key_id: string;
+  s3_secret_access_key: string; // Never returned, only accepted
+}
+
+export interface UpdateBackupConfigRequest {
+  enabled?: boolean;
+  s3_endpoint?: string;
+  s3_region?: string;
+  s3_bucket?: string;
+  s3_path_prefix?: string;
+  s3_access_key_id?: string;
+  s3_secret_access_key?: string;
+}
+
+// S3 backup test result
+export interface BackupTestResult {
+  success: boolean;
+  message: string;
+  tested_at: string;
+}
+
+// S3 backup sync stats
+export interface BackupStatsResource {
+  total_images: number;
+  pending: number;
+  syncing: number;
+  synced: number;
+  failed: number;
+  last_sync_at: string | null;
+}
+
+// Backup status types
+export type BackupStatus = 'pending' | 'syncing' | 'synced' | 'failed';
 
 // ============================================================================
 // Query Parameters
@@ -342,8 +413,11 @@ export interface Env {
   R2_BUCKET: R2Bucket;
   DB: D1Database;
   KV_CACHE: KVNamespace;
-  VARIANT_QUEUE?: Queue; // Optional - requires Workers Paid plan
+  VARIANT_QUEUE?: Queue; // Optional - for variants + AI processing
+  BACKUP_QUEUE?: Queue; // Optional - for S3 backup processing
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
+  AI?: Ai; // Optional - Workers AI for image classification
+  VECTORIZE?: VectorizeIndex; // Optional - Vector database for semantic search
 
   // Environment variables
   VERSION?: string;
@@ -369,6 +443,7 @@ export interface Env {
   // Security
   API_HASH_SECRET: string;
   UPLOAD_TOKEN_SECRET: string; // Secret for HMAC signing of upload tokens
+  BACKUP_ENCRYPTION_KEY?: string; // AES-256 key for encrypting S3 credentials in KV
 
   // Config (optional overrides)
   ALLOWED_VARIANTS?: string; // JSON array
@@ -386,11 +461,21 @@ export interface Env {
   // Should be a public custom domain pointing to the R2 bucket
   R2_CUSTOM_DOMAIN?: string;
 
+  // AI Classification Configuration
+  ENABLE_AI_CLASSIFICATION?: string; // 'true' or 'false' (default: 'false')
+  ENABLE_AI_NSFW_DETECTION?: string; // 'true' or 'false' (default: 'false')
+  AI_BATCH_SIZE?: string; // Number of images to process per queue batch
+  AI_PROCESSING_TIMEOUT_MS?: string; // Timeout for AI processing
+  AI_IMAGE_DOWNSCALE_WIDTH?: string; // Width to downscale images to before AI processing
+  AI_MIN_CLASSIFICATION_SCORE?: string; // Minimum confidence score for labels (0.0-1.0)
+  AI_MAX_LABELS?: string; // Maximum number of labels to store per image
+
   // Analytics Configuration
   // Cloudflare account ID and API token for querying Analytics Engine
   // Required for batch aggregation of analytics data
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_API_TOKEN?: string; // Must have Analytics:Read permission
+  CLOUDFLARE_ZONE_ID?: string; // Zone ID for cache purging
 
   // Analytics feature flags and configuration
   ANALYTICS_REALTIME_ENABLED?: string; // 'true' or 'false' (default: 'true')
@@ -399,6 +484,7 @@ export interface Env {
   SOFT_DELETE_RETENTION_DAYS?: string; // Number of days to retain soft-deleted images
   CLEANUP_CRON?: string; // Cron schedule for cleanup job
   ANALYTICS_AGGREGATION_CRON?: string; // Cron schedule for analytics aggregation
+  BACKUP_SYNC_CRON?: string; // Cron schedule for S3 backup sync
 }
 
 // ============================================================================
@@ -411,6 +497,55 @@ export interface VariantQueueMessage {
   album_slug: string;
   filename: string;
   variant: VariantPreset;
+}
+
+export interface BackupQueueMessage {
+  image_id: string;
+  owner: string;
+  retry_count?: number;
+}
+
+// ============================================================================
+// AI Classification Types
+// ============================================================================
+
+export interface RGBColor {
+  r: number;
+  g: number;
+  b: number;
+  percentage: number;
+}
+
+export interface AIClassificationResult {
+  labels: string[];
+  labelScores: number[];
+  caption: string | null;
+  colors: RGBColor[];
+  nsfwScore: number | null;
+  nsfwFlagged: boolean;
+  modelVersion: string;
+  processingTimeMs: number;
+}
+
+export interface AIAnalysisResource {
+  image_id: string;
+  labels: string[];
+  label_scores: number[];
+  caption: string | null;
+  colors: RGBColor[];
+  nsfw_score: number | null;
+  nsfw_flagged: boolean;
+  model_version: string;
+  processing_time_ms: number;
+  created_at: string;
+}
+
+export interface HybridSearchResult {
+  imageId: string;
+  owner: string;
+  score: number;
+  vectorScore: number;
+  ftsScore: number;
 }
 
 // ============================================================================

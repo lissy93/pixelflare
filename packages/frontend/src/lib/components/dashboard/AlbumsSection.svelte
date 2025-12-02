@@ -2,6 +2,7 @@
   import { Folder } from 'lucide-svelte';
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
 
   interface Props {
     albums: AlbumResource[];
@@ -18,19 +19,11 @@
 <section>
   <div class="flex items-center justify-between mb-4">
     <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/albums" class="btn btn-sm btn-ghost">{viewAll}</a>
+    <a href="/app/albums" class="btn btn-sm">{viewAll}</a>
   </div>
 
   {#if albums.length === 0}
-    <div class="card bg-base-200 shadow-lg">
-      <div class="card-body text-center py-12">
-        <div class="flex justify-center mb-4">
-          <Folder class="w-12 h-12 opacity-30" />
-        </div>
-        <p class="opacity-70 mb-2">{emptyTitle}</p>
-        <p class="text-sm opacity-50">{emptyDescription}</p>
-      </div>
-    </div>
+    <EmptyState icon={Folder} title={emptyTitle} description={emptyDescription} showCard={true} />
   {:else}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each albums.slice(0, 6) as album}

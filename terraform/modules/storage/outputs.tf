@@ -28,14 +28,44 @@ output "kv_namespace_name" {
   value       = cloudflare_workers_kv_namespace.cache.title
 }
 
-output "queue_id" {
-  description = "Queue ID (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.variants[0].id : null
+output "variant_queue_id" {
+  description = "Variant processing queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].id : null
 }
 
-output "queue_name" {
-  description = "Queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.variants[0].name : null
+output "variant_queue_name" {
+  description = "Variant processing queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].name : null
+}
+
+output "backup_queue_id" {
+  description = "Backup sync queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].id : null
+}
+
+output "backup_queue_name" {
+  description = "Backup sync queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].name : null
+}
+
+output "vectorize_index_name" {
+  description = "Vectorize index name for image embeddings (manual creation required)"
+  value       = var.enable_vectorize ? "${var.name_prefix}-image-embeddings" : null
+}
+
+output "vectorize_setup_instructions" {
+  description = "Instructions for manually creating Vectorize index"
+  value = var.enable_vectorize ? join("\n", [
+    "Manual Step Required: Create Vectorize Index",
+    "",
+    "Run this command:",
+    "  npx wrangler vectorize create ${var.name_prefix}-image-embeddings --dimensions=${var.vectorize_dimensions} --metric=${var.vectorize_metric}",
+    "",
+    "Then update wrangler.toml with the index name:",
+    "  [[vectorize]]",
+    "  binding = \"VECTORIZE\"",
+    "  index_name = \"${var.name_prefix}-image-embeddings\"",
+  ]) : ""
 }
 
 output "r2_custom_domain" {
