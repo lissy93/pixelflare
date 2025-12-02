@@ -89,10 +89,10 @@ run_step "Pre-flight checks" "$TASKS_DIR/01-preflight-checks.sh" || {
 
 if ! $SKIP_TERRAFORM; then
   if [[ -d "$ROOT_DIR/terraform" ]]; then
-    run_step "Generate Terraform variables from .env" "$TASKS_DIR/02-env-to-tfvars.sh" "true"
+    run_step "Generate Terraform variables from .env" "$TASKS_DIR/02-env-to-tfvars.cjs" "true"
     run_step "Apply Terraform changes" "$TASKS_DIR/03-terraform-apply.sh" || exit 1
     run_step "Setup non-Terraform resources" "$TASKS_DIR/04-non-terraform-setup.sh" "true"
-    run_step "Generate Wrangler configs" "$TASKS_DIR/05-generate-wrangler-config.sh $ENV_NAME" "true"
+    run_step "Generate Wrangler configs" "$TASKS_DIR/05-generate-wrangler-config.cjs $ENV_NAME" "true"
   else
     echo ""
     echo -e "${YELLOW}⊙ SKIP${NC}  Terraform (directory not found)"
