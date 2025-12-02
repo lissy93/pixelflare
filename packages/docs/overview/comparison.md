@@ -1,0 +1,39 @@
+<script setup>
+import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
+</script>
+
+<div class="full-width-wrapper">
+  <ComparisonTable />
+</div>
+
+## How does Pixelflare to other image serving alternatives?
+
+### Pixelflare vs S3-style Storage
+- Edge delivery for faster global image loading
+- On-the-fly image transformations (like requesting specific size) to reduce bandwidth and speed up your app
+- Nice 'n easy web UI, to make uploading quick and managing easy
+- Real-time analytics to track image traffic and origins
+
+### Pixelflare vs Free Image Hosts
+- Images never expire or get deleted
+- Optional backup/sync to your own bucket
+- Fast, clean, ad-free UI
+
+### Pixelflare vs Commercial Image CDNs
+- Lower cost - Pixelflare is free, and you only pay for the compute and bandwidth that you actually use
+- No vendor lock-in — URL format is standard, making migration easy
+- Full flexibility of self-hosting
+
+
+### Pixelflare vs General File Storage Services
+- No rate limits
+- Stable, short, permanent URLs
+- Optimized specifically for images (faster than generic file hosting)
+
+
+## Drawbacks of Pixelflare
+- Very much built for Cloudflare, and can't (yet) be deployed easily to other clouds
+- Requires some technical knowledge for setup and maintenance
+- Built by an individual (not corporate backed)
+- No guarantees, SLA or professional audit
+
