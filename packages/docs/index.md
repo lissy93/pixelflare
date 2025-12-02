@@ -23,3 +23,6 @@ features:
   - title: Modern Stack
     details: SvelteKit frontend, Hono API, TypeScript throughout, with GitHub SSO
 ---
+
+
+Installation, Deployment & Self-Hosting
