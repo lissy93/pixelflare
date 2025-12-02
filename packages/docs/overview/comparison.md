@@ -6,16 +6,6 @@ import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
   <ComparisonTable />
 </div>
 
-<style>
-.full-width-wrapper {
-  /* width: 100vw;
-  margin-left: calc(-50vw + 70%);
-  padding: 0 2rem;
-  box-sizing: border-box;
-  overflow-x: hidden; */
-}
-</style>
-
 ## How does Pixelflare to other image serving alternatives?
 
 ### Pixelflare vs S3-style Storage
