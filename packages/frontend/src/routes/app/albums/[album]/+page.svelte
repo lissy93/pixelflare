@@ -5,6 +5,7 @@
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
@@ -191,9 +192,11 @@
   }
 </script>
 
-<svelte:head>
-  <title>{album.title} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta
+  route="album"
+  dynamic={{ albumName: album.title, imageCount: images.length }}
+  ogContext={{ albumImages: images }}
+/>
 
 <div class="space-y-6">
   <!-- Header -->

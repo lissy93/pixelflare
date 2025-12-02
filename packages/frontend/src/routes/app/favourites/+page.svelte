@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { Star } from 'lucide-svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
@@ -105,9 +106,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{pageTitle} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="favourites" />
 
 <div class="space-y-6">
   <div class="flex items-center justify-between">

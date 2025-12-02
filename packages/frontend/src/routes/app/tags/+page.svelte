@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { Tags, Plus } from 'lucide-svelte';
   import { createTag, updateTag, deleteTag } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -112,9 +113,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{pageTitle} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="tags" />
 
 <div class="max-w-7xl mx-auto">
   <div class="mb-8 flex items-center justify-between">

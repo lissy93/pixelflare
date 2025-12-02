@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
   import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
@@ -12,6 +13,8 @@
   const accessibilityTitle = $derived.by(() => t(m.settings_accessibility_title));
   const accessibilityDescription = $derived.by(() => t(m.settings_accessibility_description));
 </script>
+
+<PageMeta route="settings-appearance" />
 
 <div class="space-y-6">
   <!-- Theme -->

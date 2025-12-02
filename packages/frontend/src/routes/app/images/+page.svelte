@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -101,9 +102,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Images - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="images" />
 
 <div class="space-y-6">
   <div class="flex items-center justify-between">

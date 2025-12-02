@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { Trash2, AlertTriangle, LogOut } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
@@ -59,9 +60,7 @@
   const isAuthConfigured = $derived.by(() => userInfo?.authMode === 'cloudflare-access');
 </script>
 
-<svelte:head>
-  <title>Account - Settings - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings-account" />
 
 <div class="space-y-6">
   <!-- Authentication Method -->

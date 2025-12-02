@@ -1,13 +1,12 @@
 <script lang="ts">
   import { t, m } from '$lib/utils/language';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
 
   const title = $derived.by(() => t(m.settings_title));
 </script>
 
-<svelte:head>
-  <title>{title} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings" />
 
 <div class="space-y-6">
   <div>

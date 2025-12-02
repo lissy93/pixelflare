@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { slide } from 'svelte/transition';
   import { BarChart3, ChevronDown, AlertCircle, Clock } from 'lucide-svelte';
   import { PAGINATION } from '@pixflare/config';
@@ -180,9 +181,7 @@
   const showMore = $derived.by(() => t(m.stats_action_showMore));
 </script>
 
-<svelte:head>
-  <title>Analytics Dashboard - PixFlare</title>
-</svelte:head>
+<PageMeta route="stats" />
 
 <div class="container mx-auto px-4 py-6 max-w-7xl">
   <!-- Header -->

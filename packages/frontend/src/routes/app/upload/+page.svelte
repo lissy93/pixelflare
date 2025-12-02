@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { Loader2, Upload } from 'lucide-svelte';
@@ -273,9 +274,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Upload Images - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="upload" />
 
 <input
   type="file"

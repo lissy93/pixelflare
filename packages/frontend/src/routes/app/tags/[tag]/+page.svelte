@@ -7,6 +7,7 @@
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import TagModal from '$lib/components/tags/TagModal.svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { getTagColorClass } from '$lib/constants/colors';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
@@ -124,9 +125,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{tag} - Tags - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="tag" dynamic={{ tagName: tag }} ogContext={{ tagImages: images }} />
 
 <div class="max-w-7xl mx-auto">
   <!-- Header -->

@@ -28,6 +28,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { ImageResource, TagResource } from '$shared/types';
   import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
 
   const [send, receive] = crossfade({
     duration: 300,
@@ -270,9 +271,11 @@
   });
 </script>
 
-<svelte:head>
-  <title>{image?.filename || 'Image'} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta
+  route="image"
+  dynamic={{ imageName: image?.filename || 'Image', albumName: $page.params.album }}
+  ogContext={{ imageUrl: image?.urls?.default }}
+/>
 
 {#if loading}
   <ImageViewerSkeleton {isExpanded} />

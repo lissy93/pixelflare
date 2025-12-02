@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { Search, Trash2, AlertTriangle, Clock } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
@@ -192,9 +193,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Recycle Bin - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="recycle-bin" />
 
 <div class="space-y-6">
   <!-- Header -->

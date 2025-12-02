@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import {
     FileClock,
     Plus,
@@ -189,9 +190,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Audit Log - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings-audit-log" />
 
 <div class="space-y-6">
   <!-- Header -->

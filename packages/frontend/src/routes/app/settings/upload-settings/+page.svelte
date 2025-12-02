@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { CircleCheckBig, RotateCcw, UserCheck } from 'lucide-svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
@@ -85,9 +86,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Upload Defaults - Settings - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings-upload-settings" />
 
 <div class="space-y-6">
   <div class="flex justify-end w-full mt-0 mb-2">

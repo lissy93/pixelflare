@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { RefreshCw } from 'lucide-svelte';
   import { getSystemStatus } from '$lib/api/client';
   import AppStatusCard from '$lib/components/settings/status/AppStatusCard.svelte';
@@ -37,9 +38,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>Debug - {m.settings_title()} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings-debug" />
 
 <div class="space-y-6">
   <!-- Header with Refresh Button -->

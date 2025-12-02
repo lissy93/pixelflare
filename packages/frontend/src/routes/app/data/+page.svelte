@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import APIKeysIntro from '$lib/components/data-sync/api-keys/APIKeysIntro.svelte';
   import {
     BookText,
@@ -67,9 +68,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>API Keys - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="data" />
 
 <div class="mb-6">
   <div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { invalidate } from '$app/navigation';
   import { PAGINATION } from '@pixflare/config';
   import type { UsageStatsResource, AlbumResource } from '$shared/types';
@@ -128,9 +129,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{pageTitle} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="albums" />
 
 <div class="space-y-6">
   <div class="flex items-center justify-between">

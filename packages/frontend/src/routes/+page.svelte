@@ -2,6 +2,7 @@
   import { Rocket, ShieldCheck, Zap, CheckCircle } from 'lucide-svelte';
   import Navbar from '$lib/components/layout/Navbar.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
 
   const features = [
@@ -28,13 +29,7 @@
   ];
 </script>
 
-<svelte:head>
-  <title>PixelFlare CDN - Self-hosted Image CDN on Cloudflare</title>
-  <meta
-    name="description"
-    content="Deploy your own Imgur alternative on Cloudflare. Fast, secure, and cost-effective image hosting with automatic transformations."
-  />
-</svelte:head>
+<PageMeta route="home" />
 
 <div class="flex flex-col min-h-screen">
   <Navbar transparent />

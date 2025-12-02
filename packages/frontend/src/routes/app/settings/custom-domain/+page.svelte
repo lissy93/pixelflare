@@ -1,6 +1,9 @@
 <script lang="ts">
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
 </script>
+
+<PageMeta route="settings-custom-domain" />
 
 <div class="space-y-6">
   <SettingsCard title="Custom Domain" description="Connect your own domain for CDN requests">

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import {
     BarChart3,
     HardDrive,
@@ -54,9 +55,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{m.settings_usage_title()} - {m.settings_title()} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="settings-usage" />
 
 <div class="space-y-6">
   <!-- Header with link to detailed analytics -->

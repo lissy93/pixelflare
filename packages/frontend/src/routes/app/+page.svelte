@@ -8,6 +8,7 @@
   import AlbumsSection from '$lib/components/dashboard/AlbumsSection.svelte';
   import MiniStatsOverview from '$lib/components/stats/MiniStatsOverview.svelte';
   import UsageLimitAlert from '$lib/components/dashboard/UsageLimitAlert.svelte';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import type { TagResource, UsageLimitInfo } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { getUsageLimits } from '$lib/api/client';
@@ -48,9 +49,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{title} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="dashboard" />
 
 <div class="space-y-8">
   <!-- Header with Search -->

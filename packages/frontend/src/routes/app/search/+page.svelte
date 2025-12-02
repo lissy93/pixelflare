@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
   import { Search as SearchIcon, X, Filter as FilterIcon } from 'lucide-svelte';
   import SearchBar from '$lib/components/search/SearchBar.svelte';
@@ -155,9 +156,7 @@
   const _exampleSearches = ['sunset', 'logo', 'screenshot', 'profile'];
 </script>
 
-<svelte:head>
-  <title>{urlQuery ? `Search: ${urlQuery}` : 'Search Images'} - PixelFlare CDN</title>
-</svelte:head>
+<PageMeta route="search" />
 
 <div class="space-y-6">
   <!-- Header -->
