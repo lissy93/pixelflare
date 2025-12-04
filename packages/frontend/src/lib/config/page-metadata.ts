@@ -186,9 +186,9 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: '/og-default.png',
   },
-  'settings-debug': {
-    titleKey: 'meta_title_settings_debug',
-    descriptionKey: 'meta_desc_settings_debug',
+  'settings-info': {
+    titleKey: 'meta_title_settings_info',
+    descriptionKey: 'meta_desc_settings_info',
     ogType: 'website',
     noindex: true,
     ogImage: '/og-default.png',

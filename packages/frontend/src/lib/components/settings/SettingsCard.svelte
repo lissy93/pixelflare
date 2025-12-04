@@ -1,18 +1,28 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import type { Snippet, ComponentType } from 'svelte';
+  import type { Icon } from 'lucide-svelte';
 
   interface Props {
-    title: string;
+    title?: string;
     description?: string;
+    icon?: ComponentType<Icon>;
     children: Snippet;
   }
 
-  const { title, description, children }: Props = $props();
+  const { title, description, icon, children }: Props = $props();
 </script>
 
 <div class="card bg-base-200">
   <div class="card-body">
-    <h3 class="card-title text-lg">{title}</h3>
+    {#if title}
+      <h3 class="card-title text-lg">
+        {#if icon}
+          {@const Icon = icon}
+          <Icon class="w-5 h-5" />
+        {/if}
+        {title}
+      </h3>
+    {/if}
     {#if description}
       <p class="text-sm text-base-content/70 flex-0">{description}</p>
     {/if}

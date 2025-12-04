@@ -82,7 +82,7 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     icon: Activity,
   },
   {
-    href: '/app/settings/debug',
+    href: '/app/settings/info',
     titleKey: () => 'About',
     descriptionKey: () => 'Information about this PixelFlare instance',
     icon: Info,

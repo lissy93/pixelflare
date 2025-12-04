@@ -16,7 +16,6 @@
     Timer,
   } from 'lucide-svelte';
   import SettingsCard from '../SettingsCard.svelte';
-  import { tooltip } from '$lib/actions/tooltip';
   import { DEPENDENCY_SERVICES } from '@pixflare/config';
   import type { StatusResponse } from '@pixflare/shared/types';
   import type { ComponentType } from 'svelte';

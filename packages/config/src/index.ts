@@ -23,3 +23,4 @@ export * from './deletion.js';
 export * from './audit.js';
 export * from './usage-limits.js';
 export * from './status-checks.js';
+export * from './about.js';

@@ -6,6 +6,7 @@ import { Hono } from 'hono';
 import type { Env } from '@pixflare/shared/types';
 import { getVersion, getEnvironment } from '@/lib/env';
 import { tryAuthenticate } from '@/middleware/auth';
+import { SITE, LINKS, LEGAL, AUTHOR } from '@pixflare/config';
 
 export const rootRouter = new Hono<{ Bindings: Env }>();
 
@@ -15,9 +16,8 @@ rootRouter.get('/', async (c) => {
   const authenticated = (await tryAuthenticate(c)) !== null;
   const url = new URL(c.req.url);
   const baseUrl = `${url.protocol}//${url.host}`;
-  const repo = { host: 'https://github.com', user: 'lissy93', name: 'pixelflare' };
   const alive = true; // you are reading this, so i guess so
-  const title = 'Pixelflare API';
+  const title = `${SITE.title} API`;
   const message = 'Welcome to Pixelflare. The edge-powered image CDN - fast, free, and fully under your control 🌈';
 
   return c.json({
@@ -30,26 +30,26 @@ rootRouter.get('/', async (c) => {
     about: {
       title,
       message,
-      icon: `${baseUrl}/favicon.png`,
+      icon: `${baseUrl}${SITE.icon}`,
       schema: `${baseUrl}/api/v1/openapi.json`,
     },
     links: {
       web_ui: baseUrl,
-      docs: 'https://pixelflare.cc/docs',
+      docs: LINKS.docs,
       api_spec: `${baseUrl}/api/v1/docs`,
-      github: `${repo.host}/${repo.user}/${repo.name}`,
+      github: LINKS.github,
     },
     legal: {
-      license: `${repo.host}/${repo.user}/${repo.name}/blob/main/LICENSE`,
-      security: `${baseUrl}/security.txt`,
-      privacy: `${baseUrl}/docs/legal/privacy`,
-      terms: `${baseUrl}/docs/legal/terms`,
+      license: LEGAL.license,
+      security: `${baseUrl}${LEGAL.security}`,
+      privacy: `${baseUrl}${LEGAL.privacy}`,
+      terms: `${baseUrl}${LEGAL.terms}`,
     },
     author: {
-      name: 'Alicia Sykes',
-      github: 'https://github.com/lissy93',
-      sponsor: 'https://github.com/sponsors/lissy93',
-      website: 'https://aliciasykes.com',
+      name: AUTHOR.name,
+      github: AUTHOR.github,
+      sponsor: AUTHOR.sponsor,
+      website: AUTHOR.website,
     },
   });
 });
