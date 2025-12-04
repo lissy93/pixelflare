@@ -74,3 +74,6 @@ export {
 
 // Re-export status endpoints
 export { getSystemStatus, getDetailedSystemStatus } from './operations/status';
+
+// Re-export settings endpoints
+export { getUserSettings, updateUserSettings } from './operations/settings';

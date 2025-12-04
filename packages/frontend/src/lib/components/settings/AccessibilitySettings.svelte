@@ -3,6 +3,7 @@
   import ToggleSetting from './ToggleSetting.svelte';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
   import { setAccessibilitySetting, type AccessibilitySettings } from '$lib/utils/userSettings';
+  import { settingsStore } from '$lib/stores/settings.svelte';
   import { t, m } from '$lib/utils/language';
   import type { ComponentType } from 'svelte';
 
@@ -10,8 +11,9 @@
 
   function toggleSetting(key: keyof AccessibilitySettings) {
     const newValue = !settings[key];
-    setAccessibilitySetting(key, newValue);
+    setAccessibilitySetting(key, newValue); // Update localStorage immediately
     accessibilityStore.update(key, newValue);
+    settingsStore.updateAccessibility(key, newValue); // Save to API (debounced)
   }
 
   type AccessibilityOption = {

@@ -13,6 +13,7 @@ import { backupRouter } from './backup';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
+import { settingsRouter } from './settings';
 import { statusRouter } from './status';
 import { tagsRouter } from './tags';
 import { getDb } from '@/lib/db';
@@ -335,6 +336,7 @@ apiRouter.route('/keys', keysRouter);
 apiRouter.route('/analytics', analyticsRouter);
 apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
+apiRouter.route('/settings', settingsRouter);
 apiRouter.route('/status', statusRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)

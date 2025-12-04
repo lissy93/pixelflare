@@ -190,6 +190,7 @@
         </div>
       </div>
     </SettingsCard>
+    <hr class="mt-6 mb-3 border-base-content opacity-20" />
   </div>
 
   <!-- Support Card -->

@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+  import { settingsStore } from '$lib/stores/settings.svelte';
   import { initializeLanguage } from '$lib/utils/language';
   import { Toaster } from '$lib/components/ui/Toast';
 
@@ -15,6 +16,8 @@
     authStore.check(false);
     // Initialize accessibility settings
     accessibilityStore.init();
+    // Load user settings from API (non-blocking, background)
+    settingsStore.load();
   });
 </script>
 

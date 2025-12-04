@@ -20,7 +20,13 @@ import type {
 } from '@pixflare/config';
 
 // Re-export config types for convenience
-export type { ExpirationKey, LicenseKey, VisibilityKey, VariantPreset, AcceptedImageType };
+export type {
+  ExpirationKey,
+  LicenseKey,
+  VisibilityKey,
+  VariantPreset,
+  AcceptedImageType,
+};
 
 // ============================================================================
 // Database Models (from Drizzle schema)
@@ -269,6 +275,69 @@ export interface MeResponse {
   provider?: string; // e.g., 'GitHub', 'Google', 'Microsoft', 'Azure AD'
   geo?: string; // ISO country code
   authMode: 'cloudflare-access' | 'no-auth' | 'mock';
+}
+
+// User settings - appearance, accessibility, and upload defaults
+
+// Valid theme values (must match API schema)
+export type ThemeSetting =
+  | 'auto'
+  | 'light'
+  | 'dark'
+  | 'dracula'
+  | 'night'
+  | 'winter'
+  | 'synthwave'
+  | 'valentine'
+  | 'aqua'
+  | 'lofi'
+  | 'dim'
+  | 'pastel'
+  | 'business'
+  | 'nord'
+  | 'sunset'
+  | 'fantasy'
+  | 'cupcake'
+  | 'emerald';
+
+// Valid language codes (must match API schema)
+export type LanguageSetting = 'en' | 'es' | 'fr' | 'zh' | 'hi' | 'ar' | 'pt' | 'de' | 'id' | 'ru' | 'ko' | 'it';
+
+export interface AccessibilitySettings {
+  reduceMotion: boolean;
+  highContrast: boolean;
+  largeText: boolean;
+  dyslexiaFont: boolean;
+  underlineLinks: boolean;
+  enhancedFocus: boolean;
+  reducedTransparency: boolean;
+  touchTargets: boolean;
+}
+
+export interface UploadDefaults {
+  license?: LicenseKey;
+  album?: string;
+  stripMetadata: boolean;
+  preserveExtension: boolean;
+  visibility: VisibilityKey;
+  expiration?: ExpirationKey;
+}
+
+export interface UserSettings {
+  owner: string;
+  theme: ThemeSetting;
+  language: LanguageSetting;
+  accessibility: AccessibilitySettings;
+  upload: UploadDefaults;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserSettingsResponse {
+  theme: ThemeSetting;
+  language: LanguageSetting;
+  accessibility: AccessibilitySettings;
+  upload: UploadDefaults;
 }
 
 // Paginated list responses

@@ -1,16 +1,14 @@
 {
   "extends": "@pixflare/tooling/tsconfig/lib.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src",
     "types": ["@cloudflare/workers-types"],
     "baseUrl": "./src",
     "paths": {
       "@/*": ["./*"],
       "@database": ["../../database"]
-    }
+    },
+    "composite": false
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"],
-  "references": [{ "path": "../shared" }]
+  "exclude": ["node_modules", "dist"]
 }

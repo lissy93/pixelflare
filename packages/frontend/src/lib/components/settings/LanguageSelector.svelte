@@ -3,6 +3,7 @@
   import OptionButton from './OptionButton.svelte';
   import { getAllLanguages, languageStore, getFlagUrl } from '$lib/stores/language.svelte';
   import { switchLanguage } from '$lib/utils/language';
+  import { settingsStore } from '$lib/stores/settings.svelte';
 
   const languages = getAllLanguages();
 
@@ -13,6 +14,12 @@
     failedFlags.add(code);
     failedFlags = failedFlags; // Trigger reactivity
   }
+
+  function handleLanguageChange(code: string) {
+    const locale = code as any; // Cast to Locale type
+    switchLanguage(locale); // Update localStorage immediately
+    settingsStore.updateLanguage(locale); // Save to API (debounced)
+  }
 </script>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
@@ -21,7 +28,7 @@
       label={language.localName}
       description={language.name}
       isActive={languageStore.currentLocale === language.code}
-      onClick={() => switchLanguage(language.code)}
+      onClick={() => handleLanguageChange(language.code)}
     >
       {#snippet icon()}
         {#if !failedFlags.has(language.code)}

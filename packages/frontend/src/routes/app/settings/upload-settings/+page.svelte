@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { CircleCheckBig, RotateCcw, UserCheck } from 'lucide-svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
@@ -18,6 +18,7 @@
     setUploadDefaults,
     clearUploadDefaults,
   } from '$lib/utils/userSettings';
+  import { settingsStore } from '$lib/stores/settings.svelte';
   import toast from '$lib/components/ui/Toast';
 
   let licenseValue = $state<LicenseKey>('none');
@@ -57,21 +58,33 @@
   $effect(() => {
     if (isInitialLoad) return;
 
-    saveStatus = 'saving';
-    setUploadDefaults({
+    // Capture values in effect scope
+    const uploadSettings = {
       license: licenseValue,
       album: albumValue,
       stripMetadata,
       preserveExtension,
       visibility: visibilityValue,
       expiration: expirationValue === 'forever' ? undefined : expirationValue,
-    });
-    saveStatus = 'saved';
+    };
 
-    // Reset to idle after 2 seconds
-    setTimeout(() => {
-      saveStatus = 'idle';
-    }, 2000);
+    // Use untrack to prevent save operations from triggering this effect
+    untrack(() => {
+      saveStatus = 'saving';
+
+      // Save to localStorage immediately
+      setUploadDefaults(uploadSettings);
+
+      // Save to API (debounced)
+      settingsStore.updateUpload(uploadSettings);
+
+      saveStatus = 'saved';
+
+      // Reset to idle after 2 seconds
+      setTimeout(() => {
+        saveStatus = 'idle';
+      }, 2000);
+    });
   });
 
   function handleReset() {

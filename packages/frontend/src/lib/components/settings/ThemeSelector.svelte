@@ -5,13 +5,15 @@
     type Theme,
     type ThemeConfig,
   } from '$lib/stores/theme.svelte';
+  import { settingsStore } from '$lib/stores/settings.svelte';
   import { Sun, Moon, Monitor } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
 
   function handleThemeChange(theme: Theme) {
-    themeStore.set(theme);
+    themeStore.set(theme); // Update localStorage immediately
+    settingsStore.updateTheme(theme); // Save to API (debounced)
   }
 
   function getIcon(theme: ThemeConfig): ComponentType {
