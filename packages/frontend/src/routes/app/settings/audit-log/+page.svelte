@@ -85,7 +85,7 @@
       nextCursor = result.next_cursor;
     } catch (err) {
       // Check if audit logging was disabled (503 status)
-      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+      if (err instanceof Error && 'status' in err && (err as { status: number }).status === 503) {
         auditEnabled = false;
         return;
       }
@@ -104,7 +104,7 @@
       stats = await getAuditLogStats(30);
     } catch (err) {
       // Check if audit logging was disabled (503 status)
-      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+      if (err instanceof Error && 'status' in err && (err as { status: number }).status === 503) {
         auditEnabled = false;
         return;
       }
@@ -140,7 +140,7 @@
       toast.success('Audit log exported successfully');
     } catch (err) {
       // Check if audit logging was disabled (503 status)
-      if (err instanceof Error && 'status' in err && (err as any).status === 503) {
+      if (err instanceof Error && 'status' in err && (err as { status: number }).status === 503) {
         auditEnabled = false;
         toast.error('Audit logging is not enabled on this instance');
         return;

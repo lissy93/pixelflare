@@ -6,12 +6,12 @@ hero:
   text: "Self-hosted image CDN"
   tagline: Deploy your own Imgur alternative on Cloudflare
   actions:
-    - theme: brand
-      text: Get Started
-      link: /guide/getting-started
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/lissy93/pixelflare
+    # - theme: brand
+    #   text: Get Started
+    #   link: /guide/getting-started
+    # - theme: alt
+    #   text: View on GitHub
+    #   link: https://github.com/lissy93/pixelflare
 
 features:
   - title: Easy to Deploy

@@ -26,6 +26,7 @@ const POSITION_CLASSES: Record<TooltipPosition, string> = {
 export function tooltip(node: HTMLElement, param: TooltipParameter) {
   let options: TooltipOptions;
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let isActive = false;
 
   function parseOptions(param: TooltipParameter): TooltipOptions {
     if (typeof param === 'string') {
@@ -38,7 +39,18 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
     };
   }
 
+  function isTextEmpty(text: string | undefined): boolean {
+    return !text || text.trim().length === 0;
+  }
+
   function applyTooltip(opts: TooltipOptions) {
+    // Skip if text is empty or undefined
+    if (isTextEmpty(opts.text)) {
+      return;
+    }
+
+    isActive = true;
+
     // Add DaisyUI tooltip class
     node.classList.add('tooltip');
 
@@ -59,12 +71,17 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
   }
 
   function removeTooltip() {
+    if (!isActive) return;
+    isActive = false;
     node.classList.remove('tooltip');
     Object.values(POSITION_CLASSES).forEach((cls) => node.classList.remove(cls));
     node.removeAttribute('data-tip');
   }
 
   function handleMouseEnter() {
+    // Skip if tooltip is not active
+    if (!isActive) return;
+
     // Clear any existing timeout
     if (timeoutId) {
       clearTimeout(timeoutId);
@@ -84,6 +101,8 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
   }
 
   function handleMouseLeave() {
+    if (!isActive) return;
+
     // Clear timeout if mouse leaves before tooltip shows
     if (timeoutId) {
       clearTimeout(timeoutId);
@@ -94,10 +113,12 @@ export function tooltip(node: HTMLElement, param: TooltipParameter) {
   }
 
   function handleFocus() {
+    if (!isActive) return;
     node.classList.add('tooltip-open');
   }
 
   function handleBlur() {
+    if (!isActive) return;
     node.classList.remove('tooltip-open');
   }
 

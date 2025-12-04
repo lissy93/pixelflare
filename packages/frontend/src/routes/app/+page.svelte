@@ -42,9 +42,8 @@
       if (limits.enabled && limits.percentage > 95) {
         usageLimitAlert = limits;
       }
-    } catch (error) {
-      // Fail silently - non-critical feature
-      console.debug('Failed to load usage limits:', error);
+    } catch {
+      // Fail silently - non-critical feature (usage limits load failed)
     }
   });
 </script>

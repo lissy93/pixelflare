@@ -12,9 +12,12 @@ export const users = sqliteTable('users', {
     cf_sub: text('cf_sub').unique(), // Cloudflare Access subject (UUID) - unique identifier
     display_name: text('display_name'),
     email: text('email'),
+    plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
-});
+}, (table) => ({
+    planTierIdx: index('idx_users_plan_tier').on(table.plan_tier),
+}));
 // ============================================================================
 // ALBUMS
 // ============================================================================

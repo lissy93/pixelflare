@@ -189,6 +189,7 @@ export interface DependencyStatus {
   ok: boolean;
   latency_ms?: number;
   error?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface ScheduledJobInfo {
@@ -237,6 +238,7 @@ export interface StatusResponse {
     vectorize?: DependencyStatus;
     queues?: DependencyStatus;
     turnstile?: DependencyStatus;
+    pages?: DependencyStatus;
   };
 }
 

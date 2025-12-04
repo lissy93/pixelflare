@@ -76,6 +76,23 @@ export declare const users: import("drizzle-orm/sqlite-core").SQLiteTableWithCol
             identity: undefined;
             generated: undefined;
         }, object>;
+        plan_tier: import("drizzle-orm/sqlite-core").SQLiteColumn<{
+            name: "plan_tier";
+            tableName: "users";
+            dataType: "string";
+            columnType: "SQLiteText";
+            data: string;
+            driverParam: string;
+            notNull: true;
+            hasDefault: true;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, object>;
         created_at: import("drizzle-orm/sqlite-core").SQLiteColumn<{
             name: "created_at";
             tableName: "users";

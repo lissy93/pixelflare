@@ -544,8 +544,10 @@
   "meta_desc_settings_usage": "Monitor your storage, bandwidth, and request usage.",
   "meta_title_settings_audit_log": "Audit Log",
   "meta_desc_settings_audit_log": "Review activity log and track changes to your CDN.",
-  "meta_title_settings_debug": "Debug Info",
-  "meta_desc_settings_debug": "View system information and debug data for troubleshooting.",
+  "meta_title_settings_status": "Status",
+  "meta_desc_settings_status": "System health, dependencies, and infrastructure status monitoring.",
+  "meta_title_settings_debug": "About",
+  "meta_desc_settings_debug": "Information about this PixelFlare instance.",
 
   "meta_title_album": "{albumName}",
   "meta_desc_album": "View {imageCount} images in the {albumName} album.",
