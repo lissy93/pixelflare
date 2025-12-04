@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Package, Server, Clock, XCircle } from 'lucide-svelte';
+  import { Package, Server, Clock, XCircle, Database, MapPin, FileKey } from 'lucide-svelte';
   import SettingsCard from '../SettingsCard.svelte';
-  import type { StatusResponse } from '@pixflare/shared/types';
+  import type { DetailedStatusResponse } from '@pixflare/shared/types';
 
   interface Props {
-    status: StatusResponse | null;
+    status: DetailedStatusResponse | null;
     loading?: boolean;
     error?: string | null;
   }
@@ -94,6 +94,62 @@
           </div>
         </div>
       </div>
+
+      <!-- Migration Version -->
+      {#if status.system?.migration_version}
+        <div
+          class="flex items-start justify-between rounded-lg border border-base-300 bg-base-100 p-4"
+        >
+          <div class="flex items-center gap-3">
+            <div class="rounded-full bg-base-200 p-2">
+              <Database class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-sm text-base-content/60">Database Schema</p>
+              <p class="font-semibold font-mono text-sm">{status.system.migration_version}</p>
+            </div>
+          </div>
+        </div>
+      {/if}
+
+      <!-- Datacenter/Colo -->
+      {#if status.request?.colo}
+        <div
+          class="flex items-start justify-between rounded-lg border border-base-300 bg-base-100 p-4"
+        >
+          <div class="flex items-center gap-3">
+            <div class="rounded-full bg-base-200 p-2">
+              <MapPin class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-sm text-base-content/60">Datacenter</p>
+              <p class="font-semibold">
+                {status.request.colo}
+                {#if status.request.country && status.request.country !== 'unknown'}
+                  <span class="text-xs text-base-content/60 ml-2">({status.request.country})</span>
+                {/if}
+              </p>
+            </div>
+          </div>
+        </div>
+      {/if}
+
+      <!-- Request ID -->
+      {#if status.request?.request_id && status.request.request_id !== 'unknown'}
+        <div
+          class="flex items-start justify-between rounded-lg border border-base-300 bg-base-100 p-4"
+        >
+          <div class="flex items-center gap-3">
+            <div class="rounded-full bg-base-200 p-2">
+              <FileKey class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-sm text-base-content/60">Request ID</p>
+              <p class="font-semibold font-mono text-xs">{status.request.request_id}</p>
+            </div>
+          </div>
+        </div>
+      {/if}
     </div>
   {:else}
     <div class="alert alert-info">

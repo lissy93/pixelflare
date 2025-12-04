@@ -8,11 +8,19 @@
     Zap,
     Brain,
     Network,
-    MessageSquare,
+    Sparkles,
+    Layers,
     ShieldCheck,
+    FileCode,
+    Ban,
+    Timer,
   } from 'lucide-svelte';
   import SettingsCard from '../SettingsCard.svelte';
+  import { tooltip } from '$lib/actions/tooltip';
+  import { DEPENDENCY_SERVICES } from '@pixflare/config';
   import type { StatusResponse } from '@pixflare/shared/types';
+  import type { ComponentType } from 'svelte';
+  import type { Icon } from 'lucide-svelte';
 
   interface Props {
     status: StatusResponse | null;
@@ -22,16 +30,17 @@
 
   const { status, loading = false, error = null }: Props = $props();
 
-  // Map dependency names to icons and labels
-  const dependencyConfig = {
-    database: { icon: Database, label: 'Database (D1)' },
-    storage: { icon: HardDrive, label: 'Storage (R2)' },
-    cache: { icon: Zap, label: 'Cache (KV)' },
-    analytics: { icon: Network, label: 'Analytics Engine' },
-    ai: { icon: Brain, label: 'Workers AI' },
-    vectorize: { icon: MessageSquare, label: 'Vectorize' },
-    queues: { icon: MessageSquare, label: 'Queues' },
-    turnstile: { icon: ShieldCheck, label: 'Turnstile Captcha' },
+  // Icon mapping for lucide-svelte
+  const iconMap: Record<string, ComponentType<Icon>> = {
+    Database,
+    HardDrive,
+    Zap,
+    Brain,
+    Network,
+    Sparkles,
+    Layers,
+    ShieldCheck,
+    FileCode,
   };
 
   // Get status badge color
@@ -85,31 +94,53 @@
 
     <!-- Dependencies Grid -->
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {#each Object.entries(status.dependencies) as [key, dep]}
-        {@const config = dependencyConfig[key as keyof typeof dependencyConfig]}
-        {@const Icon = config?.icon}
-        {#if config && Icon}
-          <div class="rounded-lg border border-base-300 bg-base-100 p-4">
+      {#each DEPENDENCY_SERVICES as service}
+        {@const dep = status.dependencies[service.key]}
+        {@const Icon = iconMap[service.icon]}
+        {@const isConfigured = dep !== undefined}
+        {#if Icon}
+          <div
+            class="rounded-lg border border-base-300 p-4 {isConfigured
+              ? 'bg-base-100'
+              : 'bg-base-100/80'}"
+          >
             <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
-                <div class="rounded-full bg-base-200 p-2">
-                  <Icon class="w-4 h-4" />
+                <div class="rounded-full bg-base-200 p-2 {isConfigured ? '' : 'opacity-50'}">
+                  <Icon class="w-5 h-5" />
                 </div>
-                <div>
-                  <p class="font-medium text-sm">{config.label}</p>
-                  {#if dep.latency_ms !== undefined}
-                    <p class="text-xs text-base-content/60">{dep.latency_ms}ms</p>
-                  {/if}
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <p class="font-medium text-sm {isConfigured ? '' : 'text-base-content/60'}">
+                      {service.label}
+                    </p>
+                  </div>
+                  <p class="text-xs text-base-content/60 max-w-full">{service.description}</p>
+                  <div class="mt-1 flex flex-wrap gap-1 items-center mt-1">
+                    {#if !isConfigured}
+                      <div class="badge badge-xs badge-ghost">Disabled</div>
+                    {/if}
+                    {#if isConfigured && dep && dep.latency_ms !== undefined && dep.latency_ms > 0}
+                      <div class="badge badge-xs badge-ghost">
+                        <Timer class="w-3 h-3" />
+                        {dep.latency_ms}ms
+                      </div>
+                    {/if}
+                  </div>
                 </div>
               </div>
-              {#if dep.ok}
-                <CheckCircle class="w-5 h-5 text-success" />
+              {#if isConfigured && dep}
+                {#if dep.ok}
+                  <CheckCircle class="w-5 h-5 text-success" />
+                {:else}
+                  <XCircle class="w-5 h-5 text-error" />
+                {/if}
               {:else}
-                <XCircle class="w-5 h-5 text-error" />
+                <Ban class="w-5 h-5 text-base-content/30" />
               {/if}
             </div>
-            {#if dep.error}
-              <p class="mt-2 text-xs text-error">{dep.error}</p>
+            {#if isConfigured && dep?.error}
+              <p class="text-xs text-error">{dep.error}</p>
             {/if}
           </div>
         {/if}

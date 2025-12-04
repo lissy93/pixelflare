@@ -96,10 +96,10 @@
         {@const Icon = config?.icon}
         {#if config && Icon}
           <div class="rounded-lg border border-base-300 bg-base-100 p-4">
-            <div class="flex items-start justify-between mb-2">
+            <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
                 <div class="rounded-full bg-base-200 p-2">
-                  <Icon class="w-4 h-4" />
+                  <Icon class="w-5 h-5" />
                 </div>
                 <div>
                   <p class="font-medium text-sm">{config.label}</p>

@@ -13,6 +13,7 @@ import {
   BarChart3,
   Info,
   FileClock,
+  Activity,
   type Icon,
 } from 'lucide-svelte';
 import { m } from '$lib/utils/language';
@@ -75,9 +76,15 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     icon: FileClock,
   },
   {
+    href: '/app/settings/status',
+    titleKey: () => 'Status',
+    descriptionKey: () => 'System health, dependencies, and infrastructure status',
+    icon: Activity,
+  },
+  {
     href: '/app/settings/debug',
-    titleKey: m.settings_debug_title,
-    descriptionKey: m.settings_debug_description,
+    titleKey: () => 'About',
+    descriptionKey: () => 'Information about this PixelFlare instance',
     icon: Info,
   },
 ] as const;

@@ -5,6 +5,7 @@
 
 import { images, albums, users } from '@database';
 import { isNull, sql } from 'drizzle-orm';
+import { CORE_SERVICES, QUEUE_BINDINGS } from '@pixflare/config';
 import type {
   Env,
   DependencyStatus,
@@ -18,19 +19,23 @@ import { createLogger } from './logger';
 const logger = createLogger({ operation: 'status' });
 
 /**
- * Check database health with latency measurement
+ * Generic health check wrapper with error handling and latency measurement
  */
-async function checkDatabaseHealth(db: Database): Promise<DependencyStatus> {
+async function withHealthCheck<T = void>(
+  name: string,
+  check: () => Promise<T>,
+  getMetadata?: (result: T) => Record<string, unknown>
+): Promise<DependencyStatus> {
   const start = Date.now();
   try {
-    // Simple query to check database connectivity using sql template
-    await db.select({ health: sql<number>`1` }).from(sql`(SELECT 1)`).limit(1);
+    const result = await check();
     return {
       ok: true,
       latency_ms: Date.now() - start,
+      ...(getMetadata && { metadata: getMetadata(result) }),
     };
   } catch (error) {
-    logger.error('Database health check failed', error);
+    logger.error(`${name} health check failed`, error);
     return {
       ok: false,
       error: error instanceof Error ? error.message : 'Unknown error',
@@ -39,51 +44,71 @@ async function checkDatabaseHealth(db: Database): Promise<DependencyStatus> {
 }
 
 /**
- * Check R2 storage health
+ * Synchronous health check wrapper for instant checks
  */
-async function checkStorageHealth(env: Env): Promise<DependencyStatus> {
+function withSyncHealthCheck(
+  name: string,
+  check: () => void,
+  metadata?: Record<string, unknown>
+): DependencyStatus {
   const start = Date.now();
   try {
-    // Just check if binding exists - actual head() call would fail on non-existent object
-    if (!env.R2_BUCKET) {
-      return { ok: false, error: 'R2 binding not found' };
-    }
-    // Simple binding check
+    check();
     return {
       ok: true,
       latency_ms: Date.now() - start,
+      ...(metadata && { metadata }),
     };
   } catch (error) {
-    logger.error('Storage health check failed', error);
+    logger.error(`${name} health check failed`, error);
     return {
       ok: false,
       error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
+}
+
+/**
+ * Check database health with latency measurement
+ */
+async function checkDatabaseHealth(db: Database, env: Env): Promise<DependencyStatus> {
+  return withHealthCheck(
+    'Database',
+    async () => {
+      await db.select({ health: sql<number>`1` }).from(sql`(SELECT 1)`).limit(1);
+    },
+    () => ({ database_name: env.D1_DB_NAME || 'unknown' })
+  );
+}
+
+/**
+ * Check R2 storage health
+ */
+function checkStorageHealth(env: Env): DependencyStatus {
+  if (!env.R2_BUCKET) {
+    return { ok: false, error: 'R2 binding not found' };
+  }
+  return withSyncHealthCheck(
+    'Storage',
+    () => {
+      // Verify binding exists
+      if (!env.R2_BUCKET) throw new Error('R2 binding not found');
+    },
+    { bucket_name: env.R2_BUCKET_NAME || 'unknown' }
+  );
 }
 
 /**
  * Check KV cache health
  */
 async function checkCacheHealth(env: Env): Promise<DependencyStatus> {
-  const start = Date.now();
-  try {
-    if (!env.KV_CACHE) {
-      return { ok: false, error: 'KV binding not found' };
-    }
-    // Attempt to read a health check key
-    await env.KV_CACHE.get('health:check');
-    return {
-      ok: true,
-      latency_ms: Date.now() - start,
-    };
-  } catch (error) {
-    logger.error('Cache health check failed', error);
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
+  if (!env.KV_CACHE) {
+    return { ok: false, error: 'KV binding not found' };
   }
+  return withHealthCheck('Cache', async () => {
+    // Attempt to read a health check key (will return null but proves connection)
+    await env.KV_CACHE.get('health:check');
+  });
 }
 
 /**
@@ -93,8 +118,10 @@ function checkAnalyticsHealth(env: Env): DependencyStatus {
   if (!env.ANALYTICS) {
     return { ok: false, error: 'Analytics binding not found' };
   }
-  // Analytics Engine doesn't have a simple health check
-  return { ok: true };
+  // Don't write actual data to avoid pollution - just check binding exists
+  return withSyncHealthCheck('Analytics', () => {
+    if (!env.ANALYTICS) throw new Error('Analytics binding not found');
+  });
 }
 
 /**
@@ -104,58 +131,90 @@ function checkAIHealth(env: Env): DependencyStatus {
   if (!env.AI) {
     return { ok: false, error: 'AI binding not found' };
   }
-  // Workers AI doesn't have a simple health check
-  return { ok: true };
+  // Binding check only - actual inference would add significant latency
+  return withSyncHealthCheck('AI', () => {
+    if (!env.AI) throw new Error('AI binding not found');
+  });
 }
 
 /**
  * Check Vectorize health
  */
-function checkVectorizeHealth(env: Env): DependencyStatus {
+async function checkVectorizeHealth(env: Env): Promise<DependencyStatus> {
   if (!env.VECTORIZE) {
     return { ok: false, error: 'Vectorize binding not found' };
   }
-  // Vectorize doesn't have a simple health check
-  return { ok: true };
+  const vectorize = env.VECTORIZE;
+  return withHealthCheck('Vectorize', async () => {
+    // Lightweight query - will succeed even if index is empty
+    await vectorize.query([0.0], { topK: 1 });
+  });
 }
 
 /**
  * Check queues health
  */
 function checkQueuesHealth(env: Env): DependencyStatus {
-  const hasVariantQueue = !!env.VARIANT_QUEUE;
-  const hasBackupQueue = !!env.BACKUP_QUEUE;
+  const enabledQueues = QUEUE_BINDINGS.filter((queue) => !!env[queue.key]).map((queue) => queue.label);
 
-  if (!hasVariantQueue && !hasBackupQueue) {
+  if (enabledQueues.length === 0) {
     return { ok: false, error: 'No queue bindings found' };
   }
 
-  return { ok: true };
+  return withSyncHealthCheck(
+    'Queues',
+    () => {
+      if (enabledQueues.length === 0) {
+        throw new Error('No queue bindings found');
+      }
+    },
+    { queues: enabledQueues }
+  );
 }
 
 /**
  * Check Turnstile health
  */
-async function checkTurnstileHealth(env: Env): Promise<DependencyStatus> {
+function checkTurnstileHealth(env: Env): DependencyStatus {
   if (!env.TURNSTILE_SECRET_KEY || !env.TURNSTILE_SITE_KEY) {
     return { ok: false, error: 'Turnstile not configured' };
   }
+  // Config check only - external API call would add latency
+  return withSyncHealthCheck('Turnstile', () => {
+    if (!env.TURNSTILE_SECRET_KEY || !env.TURNSTILE_SITE_KEY) {
+      throw new Error('Turnstile not configured');
+    }
+  });
+}
 
-  // Turnstile is an external API - we could do a lightweight check
-  // but for now just verify configuration exists
-  // A real check would require making an API call which adds latency
-  return { ok: true };
+/**
+ * Check Cloudflare Pages health
+ */
+function checkPagesHealth(env: Env): DependencyStatus {
+  if (!env.APP_HOST) {
+    return { ok: false, error: 'Pages not configured' };
+  }
+  return withSyncHealthCheck(
+    'Pages',
+    () => {
+      if (!env.APP_HOST) throw new Error('Pages not configured');
+    },
+    { host: env.APP_HOST }
+  );
 }
 
 /**
  * Check all dependency health
  */
 export async function checkDependencyHealth(env: Env, db: Database) {
-  const [database, storage, cache] = await Promise.all([
-    checkDatabaseHealth(db),
-    checkStorageHealth(env),
+  // Run core async checks in parallel
+  const [database, cache] = await Promise.all([
+    checkDatabaseHealth(db, env),
     checkCacheHealth(env),
   ]);
+
+  // Sync checks can run immediately
+  const storage = checkStorageHealth(env);
 
   const dependencies: {
     database: DependencyStatus;
@@ -166,27 +225,34 @@ export async function checkDependencyHealth(env: Env, db: Database) {
     vectorize?: DependencyStatus;
     queues?: DependencyStatus;
     turnstile?: DependencyStatus;
+    pages?: DependencyStatus;
   } = {
     database,
     storage,
     cache,
   };
 
-  // Add optional dependencies if bindings exist
+  // Add optional dependencies
+  // Sync checks
   if (env.ANALYTICS) {
     dependencies.analytics = checkAnalyticsHealth(env);
   }
   if (env.AI) {
     dependencies.ai = checkAIHealth(env);
   }
-  if (env.VECTORIZE) {
-    dependencies.vectorize = checkVectorizeHealth(env);
-  }
-  if (env.VARIANT_QUEUE || env.BACKUP_QUEUE) {
+  if (QUEUE_BINDINGS.some((queue) => !!env[queue.key])) {
     dependencies.queues = checkQueuesHealth(env);
   }
   if (env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY) {
-    dependencies.turnstile = await checkTurnstileHealth(env);
+    dependencies.turnstile = checkTurnstileHealth(env);
+  }
+  if (env.APP_HOST) {
+    dependencies.pages = checkPagesHealth(env);
+  }
+
+  // Async checks
+  if (env.VECTORIZE) {
+    dependencies.vectorize = await checkVectorizeHealth(env);
   }
 
   return dependencies;
@@ -323,9 +389,8 @@ export function getBindingInfo(env: Env): BindingInfo {
  * Determine overall system status based on dependencies
  */
 export function getOverallStatus(dependencies: Record<string, DependencyStatus>): 'ok' | 'degraded' | 'error' {
-  const criticalDeps = ['database', 'storage', 'cache'];
   const allOk = Object.values(dependencies).every((dep) => dep.ok);
-  const criticalOk = criticalDeps.every((key) => dependencies[key]?.ok);
+  const criticalOk = CORE_SERVICES.every((key) => dependencies[key]?.ok);
 
   if (allOk) return 'ok';
   if (criticalOk) return 'degraded';
