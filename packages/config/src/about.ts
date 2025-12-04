@@ -15,6 +15,7 @@ export const REPO = {
 };
 
 export const LINKS = {
+  homepage: 'https://pixelflare.cc',
   web_ui: '',
   docs: 'https://pixelflare.cc/docs',
   api_spec: `/api/v1/docs`,

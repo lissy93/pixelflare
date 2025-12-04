@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import {
@@ -23,11 +24,23 @@
     OTHER_APPS,
     GITHUB_ISSUES,
   } from '@pixflare/config';
+  import { getSystemStatus } from '$lib/api/client';
+
+  let version = $state<string>('');
 
   const links = [
     { label: 'Docs', href: LINKS.docs, icon: Book, class: 'btn-primary' },
     { label: 'GitHub', href: LINKS.github, icon: Github, class: 'btn-secondary' },
   ];
+
+  onMount(async () => {
+    try {
+      const status = await getSystemStatus();
+      version = status.app.version;
+    } catch {
+      /* couldn't get app version. */
+    }
+  });
 
   const colorMap = {
     pink: {
@@ -65,11 +78,12 @@
   buttonLabel: string,
   href: string,
   icon: ComponentType<Icon>,
-  color: keyof typeof colorMap
+  color: keyof typeof colorMap,
+  hide: boolean = false
 )}
   {@const colors = colorMap[color]}
   {@const Icon = icon}
-  <div class="rounded-lg {colors.bg} border {colors.border} p-4 space-y-3">
+  <div class="rounded-lg {colors.bg} border {colors.border} p-4 space-y-3 {hide ? 'hidden' : ''}">
     <div class="text-center">
       <p class="font-semibold {colors.text}">{title}</p>
       <p class="text-sm text-base-content/80 mt-1">{description}</p>
@@ -124,7 +138,12 @@
         </div>
 
         <div class="text-center space-y-4">
-          <h3 class="text-2xl font-bold">{SITE.title}</h3>
+          <h3 class="text-2xl font-bold">
+            {SITE.title}
+            {#if version}
+              <span class="text-base-content/50 font-normal text-lg ml-2">v{version}</span>
+            {/if}
+          </h3>
           <p class="text-base-content/90 max-w-xl mx-auto">{SITE.descriptionLong}</p>
         </div>
 
@@ -145,7 +164,14 @@
 
         <div class="pt-4 border-t border-base-300 text-center">
           <p class="text-sm text-base-content/60">
-            {SITE.title} is licensed under
+            <a
+              href={LINKS.homepage}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link link-primary"
+              >{SITE.title}
+            </a>
+            is licensed under
             <a
               href={LICENSE.url}
               target="_blank"
@@ -186,9 +212,8 @@
         <hr class="my-4 border-base-content opacity-20" />
 
         <p class="text-base-content/70">
-          For self-hosted users, we have community-driven support, including comprehensive docs,
-          setup guides and our GitHub repository. If you have found something that is not working as
-          expected, please check our docs or open a ticket on GitHub.
+          For self-hosted users, we have comprehensive docs. Found a bug? Please open an issue on
+          GitHub.
         </p>
 
         {@render multiButtonCta(
@@ -244,7 +269,8 @@
           'lissy93.github.io',
           OTHER_APPS.url,
           Laugh,
-          'teal'
+          'teal',
+          true
         )}
       </div>
     </SettingsCard>

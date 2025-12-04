@@ -88,7 +88,7 @@
   </div>
 </div> -->
 
-<div class="space-y-4">
+<div class="space-y-4 max-w-5xl mx-auto">
   <!-- API key intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">

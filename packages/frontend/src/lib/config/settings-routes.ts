@@ -71,20 +71,20 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
   },
   {
     href: '/app/settings/audit-log',
-    titleKey: () => 'Audit Log',
-    descriptionKey: () => 'Track all changes made to your images, albums, and settings',
+    titleKey: m.settings_audit_log_title,
+    descriptionKey: m.settings_audit_log_description,
     icon: FileClock,
   },
   {
     href: '/app/settings/status',
-    titleKey: () => 'Status',
-    descriptionKey: () => 'System health, dependencies, and infrastructure status',
+    titleKey: m.settings_status_title,
+    descriptionKey: m.settings_status_description,
     icon: Activity,
   },
   {
     href: '/app/settings/info',
-    titleKey: () => 'About',
-    descriptionKey: () => 'Information about this PixelFlare instance',
+    titleKey: m.settings_info_title,
+    descriptionKey: m.settings_info_description,
     icon: Info,
   },
 ] as const;
