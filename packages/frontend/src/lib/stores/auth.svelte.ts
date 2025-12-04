@@ -4,6 +4,7 @@
 
 import { checkAuth } from '$lib/api/client';
 import { getMockAuthHeader } from '$lib/api/config';
+import { clearAllSettings } from '$lib/utils/userSettings';
 
 interface MockUser {
   owner: string;
@@ -90,6 +91,7 @@ function createAuthStore() {
       // Cloudflare Access logout
       isAuthenticated = false;
       clearMockUser();
+      clearAllSettings();
     },
   };
 }

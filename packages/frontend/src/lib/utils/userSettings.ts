@@ -3,8 +3,15 @@
  * Handles localStorage with safe fallbacks for SSR and errors
  */
 
-import type { LicenseKey, ExpirationKey } from '@pixflare/config';
-import type { VisibilityKey } from '$lib/constants/visibility';
+import type {
+  AccessibilitySettings,
+  UploadDefaults,
+  LicenseKey,
+  ExpirationKey,
+  VisibilityKey,
+} from '@pixflare/shared/types';
+
+export type { AccessibilitySettings, UploadDefaults };
 
 const STORAGE_PREFIX = 'pixflare:';
 
@@ -34,26 +41,6 @@ const KEYS = {
 
 // Types
 export type ViewMode = 'regular' | 'expanded';
-
-export interface UploadDefaults {
-  license?: LicenseKey;
-  album?: string;
-  stripMetadata: boolean;
-  preserveExtension: boolean;
-  visibility: VisibilityKey;
-  expiration?: ExpirationKey;
-}
-
-export interface AccessibilitySettings {
-  reduceMotion: boolean;
-  highContrast: boolean;
-  largeText: boolean;
-  dyslexiaFont: boolean;
-  underlineLinks: boolean;
-  enhancedFocus: boolean;
-  reducedTransparency: boolean;
-  touchTargets: boolean;
-}
 
 /**
  * Check if localStorage is available
@@ -195,10 +182,6 @@ export function clearUploadDefaults(): void {
   removeItem(KEYS.UPLOAD_VISIBILITY);
   removeItem(KEYS.UPLOAD_EXPIRATION);
 }
-
-// ============================================================================
-// Clear All Settings
-// ============================================================================
 
 // ============================================================================
 // Accessibility Settings

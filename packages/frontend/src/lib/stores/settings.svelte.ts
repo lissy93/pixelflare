@@ -16,6 +16,7 @@ import { getUploadDefaults, getAccessibilitySettings } from '$lib/utils/userSett
 import { themeStore, type Theme } from './theme.svelte';
 import { type Locale } from './language.svelte';
 import { switchLanguage, getCurrentLanguage } from '$lib/utils/language';
+import toast from '$lib/components/ui/Toast';
 
 // Default settings for new users
 const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
@@ -51,6 +52,7 @@ function createSettingsStore() {
 
   // Debounce timer for auto-save
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingSave: Partial<UserSettingsResponse> | null = null;
 
   /**
    * Load settings from API (non-blocking, background)
@@ -94,6 +96,9 @@ function createSettingsStore() {
   function scheduleSave(partial: Partial<UserSettingsResponse>) {
     if (!browser) return;
 
+    // Track pending changes
+    pendingSave = { ...pendingSave, ...partial };
+
     // Clear existing timer
     if (saveTimer) {
       clearTimeout(saveTimer);
@@ -101,19 +106,44 @@ function createSettingsStore() {
 
     // Schedule new save with 500ms debounce
     saveTimer = setTimeout(async () => {
-      try {
-        isSaving = true;
-        saveError = null;
-
-        await updateUserSettings(partial);
-
-        isSaving = false;
-      } catch (err) {
-        console.error('Failed to save settings to API:', err);
-        isSaving = false;
-        saveError = 'Failed to save';
-      }
+      await flushSave();
     }, 500);
+  }
+
+  /**
+   * Immediately flush pending save (for beforeunload)
+   */
+  async function flushSave() {
+    if (!pendingSave) return;
+
+    const toSave = pendingSave;
+    pendingSave = null;
+    saveTimer = null;
+
+    try {
+      isSaving = true;
+      saveError = null;
+
+      await updateUserSettings(toSave);
+
+      isSaving = false;
+    } catch (err) {
+      console.error('Failed to save settings to API:', err);
+      isSaving = false;
+      saveError = 'Failed to save';
+      toast.error('Failed to save settings to server. Changes are saved locally.');
+    }
+  }
+
+  // Flush pending saves before page unload
+  if (browser) {
+    window.addEventListener('beforeunload', () => {
+      if (pendingSave) {
+        // Use navigator.sendBeacon for reliable data transmission during unload
+        const blob = new Blob([JSON.stringify(pendingSave)], { type: 'application/json' });
+        navigator.sendBeacon('/v1/settings', blob);
+      }
+    });
   }
 
   /**
