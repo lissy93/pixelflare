@@ -7,6 +7,7 @@
 import { createRoute, z } from '@hono/zod-openapi';
 import { ApiKeyResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/lib/validation';
+import { ErrorResponses } from './resources';
 
 // ====================================================================================
 // GET /v1/keys - List API keys
@@ -31,6 +32,9 @@ export const listKeysRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -65,6 +69,10 @@ export const createKeyRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -96,5 +104,9 @@ export const revokeKeyRoute = createRoute({
     204: {
       description: 'API key revoked successfully',
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

@@ -6,7 +6,7 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { PAGINATION, VARIANT_PRESETS } from '@pixflare/config';
-import { ImageResourceSchema, PaginatedImagesSchema, AIAnalysisResourceSchema } from './resources';
+import { ImageResourceSchema, PaginatedImagesSchema, AIAnalysisResourceSchema, ErrorResponses } from './resources';
 import { schemas } from './validation';
 
 // ====================================================================================
@@ -74,6 +74,10 @@ export const listImagesRoute = createRoute({
       },
       description: 'Paginated list of images',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -107,6 +111,11 @@ export const createImageRoute = createRoute({
       },
       description: 'Image resource created with upload URL',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    409: ErrorResponses[409],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -138,6 +147,11 @@ export const getImageRoute = createRoute({
       },
       description: 'Image resource or array of resources (for batch requests)',
     },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -177,6 +191,13 @@ export const updateImageRoute = createRoute({
       },
       description: 'Updated image resource',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    409: ErrorResponses[409],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -209,6 +230,11 @@ export const deleteImageRoute = createRoute({
       },
       description: 'Image deleted successfully',
     },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -240,6 +266,11 @@ export const restoreImageRoute = createRoute({
       },
       description: 'Restored image resource',
     },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -275,6 +306,12 @@ export const permanentDeleteImageRoute = createRoute({
       },
       description: 'Image permanently deleted',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -319,6 +356,12 @@ export const generateVariantsRoute = createRoute({
       },
       description: 'Variant generation queued',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -351,6 +394,12 @@ export const completeUploadRoute = createRoute({
       },
       description: 'Upload completed successfully',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -381,6 +430,11 @@ export const getImageAIRoute = createRoute({
       },
       description: 'AI analysis data',
     },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -411,5 +465,11 @@ export const analyzeImageRoute = createRoute({
       },
       description: 'AI analysis completed',
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

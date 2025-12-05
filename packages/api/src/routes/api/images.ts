@@ -49,6 +49,7 @@ imagesRouter.use('*', requireScopesByMethod());
 /**
  * GET /images - List images
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(listImagesRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
@@ -161,6 +162,7 @@ imagesRouter.openapi(createImageRoute, async (c) => {
 /**
  * GET /images/:id - Get single or multiple images
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(getImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageIds } = c.req.valid('param');
@@ -186,6 +188,7 @@ imagesRouter.openapi(getImageRoute, async (c) => {
 /**
  * PATCH /images/:id - Update image metadata
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(updateImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
@@ -204,6 +207,7 @@ imagesRouter.openapi(updateImageRoute, async (c) => {
 /**
  * DELETE /images/:id - Soft delete image
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(deleteImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
@@ -233,6 +237,7 @@ imagesRouter.openapi(deleteImageRoute, async (c) => {
 /**
  * POST /images/:id/restore - Restore a soft-deleted image
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(restoreImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
@@ -256,6 +261,7 @@ imagesRouter.openapi(restoreImageRoute, async (c) => {
  * DELETE /images/:id/permanent - Permanently delete image
  * Requires an image to have already been soft-deleted first
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');

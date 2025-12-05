@@ -33,6 +33,215 @@ export const ErrorResponseSchema = z
   .openapi('ErrorResponse');
 
 /**
+ * Standard Error Responses
+ * Reusable error response definitions for common HTTP status codes
+ */
+export const ErrorResponses = {
+  400: {
+    description: 'Bad Request - Invalid input or validation error',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          validation: {
+            summary: 'Validation error',
+            value: {
+              code: 'VALIDATION_ERROR',
+              message: 'Request validation failed',
+              details: {
+                filename: 'Filename is required',
+                album: 'Album must be a valid slug',
+              },
+            },
+          },
+          invalidFormat: {
+            summary: 'Invalid format',
+            value: {
+              code: 'VALIDATION_ERROR',
+              message: 'Invalid file format',
+              details: {
+                contentType: 'image/gif not supported',
+                allowed: ['image/jpeg', 'image/png', 'image/webp'],
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  401: {
+    description: 'Unauthorised - Authentication required',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          noToken: {
+            summary: 'Missing authentication',
+            value: {
+              code: 'UNAUTHORIZED',
+              message: 'Authentication required',
+            },
+          },
+          invalidToken: {
+            summary: 'Invalid token',
+            value: {
+              code: 'UNAUTHORIZED',
+              message: 'Invalid or expired authentication token',
+            },
+          },
+        },
+      },
+    },
+  },
+  403: {
+    description: 'Forbidden - Insufficient permissions',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          forbidden: {
+            summary: 'Insufficient permissions',
+            value: {
+              code: 'FORBIDDEN',
+              message: 'You do not have permission to access this resource',
+            },
+          },
+          ownerMismatch: {
+            summary: 'Resource owned by another user',
+            value: {
+              code: 'FORBIDDEN',
+              message: 'Cannot modify resources owned by other users',
+            },
+          },
+        },
+      },
+    },
+  },
+  404: {
+    description: 'Not Found - Resource does not exist',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          notFound: {
+            summary: 'Resource not found',
+            value: {
+              code: 'NOT_FOUND',
+              message: 'The requested resource was not found',
+            },
+          },
+          imageNotFound: {
+            summary: 'Image not found',
+            value: {
+              code: 'NOT_FOUND',
+              message: 'Image not found',
+              details: {
+                imageId: 'img_abc123',
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  409: {
+    description: 'Conflict - Resource already exists',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          duplicate: {
+            summary: 'Resource already exists',
+            value: {
+              code: 'CONFLICT',
+              message: 'An image with this filename already exists in the album',
+              details: {
+                filename: 'sunset.jpg',
+                album: 'vacation-2024',
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  429: {
+    description: 'Too Many Requests - Rate limit exceeded',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          rateLimit: {
+            summary: 'Rate limit exceeded',
+            value: {
+              code: 'RATE_LIMIT_EXCEEDED',
+              message: 'Rate limit exceeded. Try again in 60 seconds.',
+              details: {
+                limit: 100,
+                window: '1 minute',
+                retryAfter: 60,
+              },
+            },
+          },
+        },
+      },
+    },
+    headers: z.object({
+      'X-RateLimit-Limit': z.string().openapi({
+        description: 'Maximum requests allowed per window',
+        example: '100',
+      }),
+      'X-RateLimit-Remaining': z.string().openapi({
+        description: 'Remaining requests in current window',
+        example: '0',
+      }),
+      'X-RateLimit-Reset': z.string().openapi({
+        description: 'Unix timestamp when the rate limit resets',
+        example: '1704067200',
+      }),
+      'Retry-After': z.string().openapi({
+        description: 'Seconds until the rate limit resets',
+        example: '60',
+      }),
+    }),
+  },
+  500: {
+    description: 'Internal Server Error - Unexpected server error',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          serverError: {
+            summary: 'Internal error',
+            value: {
+              code: 'INTERNAL_ERROR',
+              message: 'An unexpected error occurred. Please try again later.',
+            },
+          },
+        },
+      },
+    },
+  },
+  503: {
+    description: 'Service Unavailable - Service temporarily unavailable',
+    content: {
+      'application/json': {
+        schema: ErrorResponseSchema,
+        examples: {
+          maintenance: {
+            summary: 'Service unavailable',
+            value: {
+              code: 'SERVICE_UNAVAILABLE',
+              message: 'Service temporarily unavailable. Please try again later.',
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+/**
  * Image Resource Schema
  * Complete image resource with metadata, URLs, and status
  */

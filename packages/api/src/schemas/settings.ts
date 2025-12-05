@@ -5,6 +5,7 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
+import { ErrorResponses } from './resources';
 
 // ====================================================================================
 // Zod Schemas
@@ -93,6 +94,9 @@ export const getUserSettingsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -127,5 +131,9 @@ export const updateUserSettingsRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

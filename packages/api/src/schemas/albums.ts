@@ -5,7 +5,7 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
-import { AlbumResourceSchema } from './resources';
+import { AlbumResourceSchema, ErrorResponses } from './resources';
 import { schemas } from './validation';
 
 // ====================================================================================
@@ -31,6 +31,9 @@ export const listAlbumsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -65,6 +68,11 @@ export const createAlbumRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    409: ErrorResponses[409],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -101,6 +109,10 @@ export const getAlbumRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -145,6 +157,11 @@ export const updateAlbumRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -176,5 +193,9 @@ export const deleteAlbumRoute = createRoute({
     204: {
       description: 'Album deleted successfully',
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

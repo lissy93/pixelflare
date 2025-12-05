@@ -24,6 +24,7 @@ tagsRouter.use('*', requireScopesByMethod());
 /**
  * GET /tags - List tags
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 tagsRouter.openapi(listTagsRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
@@ -60,6 +61,7 @@ tagsRouter.openapi(createTagRoute, async (c) => {
 /**
  * GET /tags/:tag - Get a specific tag
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 tagsRouter.openapi(getTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');
@@ -76,6 +78,7 @@ tagsRouter.openapi(getTagRoute, async (c) => {
 /**
  * PATCH /tags/:tag - Update a tag
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 tagsRouter.openapi(updateTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');
@@ -93,6 +96,7 @@ tagsRouter.openapi(updateTagRoute, async (c) => {
 /**
  * DELETE /tags/:tag - Delete a tag
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 tagsRouter.openapi(deleteTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');

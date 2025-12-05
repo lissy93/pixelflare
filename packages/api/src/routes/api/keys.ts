@@ -24,6 +24,7 @@ keysRouter.use('*', async (c, next) => {
 /**
  * GET /keys - List API keys
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 keysRouter.openapi(listKeysRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);

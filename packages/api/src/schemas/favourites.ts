@@ -5,7 +5,7 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
-import { PaginatedImagesSchema } from './resources';
+import { PaginatedImagesSchema, ErrorResponses } from './resources';
 import { schemas } from './validation';
 
 // ====================================================================================
@@ -45,6 +45,10 @@ export const addFavouriteRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -84,6 +88,10 @@ export const removeFavouriteRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -111,5 +119,8 @@ export const listFavouritesRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

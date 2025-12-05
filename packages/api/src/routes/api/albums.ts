@@ -25,6 +25,7 @@ albumsRouter.use('*', requireScopesByMethod());
 /**
  * GET /albums - List albums
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 albumsRouter.openapi(listAlbumsRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
@@ -54,6 +55,7 @@ albumsRouter.openapi(createAlbumRoute, async (c) => {
 /**
  * GET /albums/:album - Get album details
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 albumsRouter.openapi(getAlbumRoute, async (c) => {
   const auth = c.get('auth');
   const { album: albumSlug } = c.req.valid('param');
@@ -71,6 +73,7 @@ albumsRouter.openapi(getAlbumRoute, async (c) => {
 /**
  * PATCH /albums/:album - Update album
  */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 albumsRouter.openapi(updateAlbumRoute, async (c) => {
   const auth = c.get('auth');
   const { album: albumSlug } = c.req.valid('param');

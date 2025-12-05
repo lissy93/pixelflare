@@ -5,6 +5,7 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
+import { ErrorResponses } from './resources';
 
 // ====================================================================================
 // Response Schemas
@@ -247,6 +248,7 @@ export const getStatusRoute = createRoute({
         },
       },
     },
+    500: ErrorResponses[500],
   },
 });
 
@@ -271,15 +273,8 @@ export const getDetailedStatusRoute = createRoute({
         },
       },
     },
-    401: {
-      description: 'Unauthorized - authentication required',
-      content: {
-        'application/json': {
-          schema: z.object({
-            error: z.string(),
-          }),
-        },
-      },
-    },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

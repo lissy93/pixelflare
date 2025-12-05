@@ -56,7 +56,7 @@ favouritesRouter.openapi(removeFavouriteRoute, async (c) => {
 /**
  * GET /favourites - List favourited images
  */
-
+// @ts-expect-error - Handler returns success, errors thrown by middleware
 favouritesRouter.openapi(listFavouritesRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);

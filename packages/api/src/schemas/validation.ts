@@ -110,8 +110,14 @@ export function validateQuery<T extends z.ZodTypeAny>(c: Context, schema: T): z.
 export const schemas = {
   // Pagination
   pagination: z.object({
-    limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT),
-    cursor: z.string().optional(),
+    limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT).openapi({
+      description: 'Number of items per page',
+      example: PAGINATION.DEFAULT_LIMIT,
+    }),
+    cursor: z.string().optional().openapi({
+      description: 'Pagination cursor from previous response',
+      example: 'img_xyz789',
+    }),
   }),
 
   // ID parameter
@@ -137,7 +143,7 @@ export const schemas = {
         .transform((val) => validateFilename(val))
         .openapi({
           example: 'sunset.jpg',
-          description: 'Image filename with extension (automatically validated for security)',
+          description: 'Your image filename with extension',
         }),
       content_type: z
         .string()
@@ -145,7 +151,7 @@ export const schemas = {
         .transform((val) => (val ? validateContentType(val) : undefined))
         .openapi({
           example: 'image/jpeg',
-          description: 'MIME type of the image (optional, detected from file if not provided)',
+          description: "MIME type - we'll detect it if you don't provide it",
         }),
       size_bytes: z
         .number()
@@ -158,15 +164,15 @@ export const schemas = {
         )
         .openapi({
           example: 1048576,
-          description: `File size in bytes (optional, max ${MAX_FILE_SIZE / 1024 / 1024}MB)`,
+          description: `File size in bytes - max ${MAX_FILE_SIZE / 1024 / 1024}MB`,
         }),
       width: z.number().int().positive().optional().openapi({
         example: 1920,
-        description: 'Image width in pixels (optional, extracted from file)',
+        description: "Width in pixels - we'll extract this from your file",
       }),
       height: z.number().int().positive().optional().openapi({
         example: 1080,
-        description: 'Image height in pixels (optional, extracted from file)',
+        description: "Height in pixels - we'll extract this too",
       }),
       album: z
         .string()
@@ -175,18 +181,18 @@ export const schemas = {
         .transform((val) => (val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined))
         .openapi({
           example: 'vacation-2024',
-          description: 'Album slug to organize the image (defaults to "images" if not provided)',
+          description: 'Album to file the image in - defaults to "images"',
         }),
       tags: z
         .array(z.string())
         .optional()
         .openapi({
           example: ['nature', 'sunset', 'beach'],
-          description: 'Tags for categorizing the image (optional)',
+          description: 'Tags for organising your images',
         }),
       strip_metadata: z.boolean().optional().openapi({
         example: true,
-        description: 'Whether to strip EXIF metadata from the image (optional)',
+        description: 'Remove EXIF data from the image',
       }),
       alt: z
         .string()
@@ -195,11 +201,11 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_ALT_TEXT_LENGTH) : undefined))
         .openapi({
           example: 'A stunning sunset over the Pacific Ocean',
-          description: 'Alt text for accessibility (optional)',
+          description: 'Alt text for accessibility',
         }),
       nsfw: z.boolean().optional().openapi({
         example: false,
-        description: 'Whether the image is NSFW (Not Safe For Work) (optional)',
+        description: 'Is this image NSFW?',
       }),
       license: z
         .preprocess(
@@ -208,19 +214,19 @@ export const schemas = {
         )
         .openapi({
           example: 'cc-by',
-          description: 'Image license type (optional)',
+          description: 'License for your image',
         }),
       visibility: z.enum(['public', 'private']).optional().openapi({
         example: 'public',
-        description: 'Image visibility setting (optional, defaults to public)',
+        description: 'Who can see this? Defaults to public',
       }),
       expiration: z.string().optional().openapi({
         example: '30d',
-        description: 'Expiration duration key (optional, e.g., "7d", "30d", "never")',
+        description: 'When should this expire? Try "7d", "30d", or "never"',
       }),
       turnstile_token: z.string().optional().openapi({
         example: 'eyJ...',
-        description: 'Cloudflare Turnstile token for bot protection (optional)',
+        description: 'Cloudflare Turnstile token for bot protection',
       }),
     })
     .openapi('CreateImageRequest'),
@@ -236,7 +242,7 @@ export const schemas = {
         .transform((val) => (val ? validateFilename(val) : undefined))
         .openapi({
           example: 'renamed-sunset.jpg',
-          description: 'Updated filename (old URLs will redirect via aliases)',
+          description: 'Rename the file - old URLs will redirect',
         }),
       album: z
         .string()
@@ -245,14 +251,14 @@ export const schemas = {
         .transform((val) => (val ? validateSlug(val, MAX_ALBUM_SLUG_LENGTH) : undefined))
         .openapi({
           example: 'nature-photos',
-          description: 'Move image to a different album',
+          description: 'Move to a different album',
         }),
       tags: z
         .array(z.string())
         .optional()
         .openapi({
           example: ['nature', 'ocean'],
-          description: 'Updated tags (replaces all existing tags)',
+          description: 'Replace all tags with these ones',
         }),
       alt: z
         .string()
@@ -261,11 +267,11 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_ALT_TEXT_LENGTH) : undefined))
         .openapi({
           example: 'An even more stunning sunset over the Pacific',
-          description: 'Updated alt text for accessibility',
+          description: 'Update the alt text',
         }),
       nsfw: z.boolean().optional().openapi({
         example: false,
-        description: 'Updated NSFW flag',
+        description: 'Change NSFW status',
       }),
       license: z
         .preprocess(
@@ -274,19 +280,19 @@ export const schemas = {
         )
         .openapi({
           example: 'cc-by-sa',
-          description: 'Updated license type',
+          description: 'Change the license',
         }),
       visibility: z.enum(['public', 'private']).optional().openapi({
         example: 'private',
-        description: 'Updated visibility setting',
+        description: 'Make it public or private',
       }),
       expiration: z.string().optional().openapi({
         example: 'never',
-        description: 'Updated expiration duration key',
+        description: 'Change when it expires',
       }),
       is_private: z.boolean().optional().openapi({
         example: false,
-        description: 'Updated privacy setting',
+        description: 'Alternative way to set privacy',
       }),
     })
     .openapi('UpdateImageRequest'),
@@ -302,7 +308,7 @@ export const schemas = {
         .transform((val) => validateSlug(val, MAX_ALBUM_SLUG_LENGTH))
         .openapi({
           example: 'vacation-2024',
-          description: 'Album slug (unique identifier, lowercase alphanumeric with hyphens)',
+          description: 'Slug for the album - lowercase letters, numbers, hyphens',
         }),
       title: z
         .string()
@@ -311,7 +317,7 @@ export const schemas = {
         .transform((val) => sanitizeText(val, MAX_ALBUM_TITLE_LENGTH))
         .openapi({
           example: 'Summer Vacation 2024',
-          description: 'Human-readable album title',
+          description: 'Display name for the album',
         }),
       description: z
         .string()
@@ -320,7 +326,7 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined))
         .openapi({
           example: 'Photos from our summer vacation to Hawaii',
-          description: 'Album description (optional)',
+          description: 'What this album is about',
         }),
     })
     .openapi('CreateAlbumRequest'),
@@ -336,7 +342,7 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_ALBUM_TITLE_LENGTH) : undefined))
         .openapi({
           example: 'Updated Vacation Photos',
-          description: 'Updated album title',
+          description: 'New name for the album',
         }),
       description: z
         .string()
@@ -345,7 +351,7 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_ALBUM_DESCRIPTION_LENGTH) : undefined))
         .openapi({
           example: 'Updated description',
-          description: 'Updated album description',
+          description: 'New description',
         }),
     })
     .openapi('UpdateAlbumRequest'),
@@ -355,7 +361,7 @@ export const schemas = {
     .object({
       tag: z.string().min(1).max(50).openapi({
         example: 'nature',
-        description: 'Tag name (will be normalized to lowercase slug)',
+        description: "Tag name - I'll convert it to lowercase",
       }),
       description: z
         .string()
@@ -364,14 +370,14 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined))
         .openapi({
           example: 'Photos of natural landscapes and wildlife',
-          description: 'Tag description (optional)',
+          description: 'What this tag means',
         }),
       color: z
         .string()
         .optional()
         .openapi({
           example: 'red',
-          description: 'Color name for the tag, uses tailwind colors (optional)',
+          description: 'Colour for this tag - uses Tailwind colour names',
         }),
     })
     .openapi('CreateTagRequest'),
@@ -386,14 +392,14 @@ export const schemas = {
         .transform((val) => (val ? sanitizeText(val, MAX_TAG_DESCRIPTION_LENGTH) : undefined))
         .openapi({
           example: 'Updated tag description',
-          description: 'Updated tag description',
+          description: 'New description for this tag',
         }),
       color: z
         .string()
         .optional()
         .openapi({
           example: 'pink',
-          description: 'Updated hex color code for the tag (optional)',
+          description: 'New colour - use Tailwind colour names',
         }),
     })
     .openapi('UpdateTagRequest'),
@@ -403,14 +409,14 @@ export const schemas = {
     .object({
       name: z.string().min(1).max(MAX_API_KEY_NAME_LENGTH).optional().openapi({
         example: 'CI/CD Pipeline Key',
-        description: 'Human-readable key name (optional)',
+        description: 'Name to help you remember what this key is for',
       }),
       scopes: z
         .array(z.enum(['read', 'write', 'delete']))
         .min(1)
         .openapi({
           example: ['read', 'write'],
-          description: 'Permissions granted to this API key (at least one required)',
+          description: 'What can this key do? Pick at least one',
         }),
       expires_in_days: z
         .number()
@@ -420,14 +426,14 @@ export const schemas = {
         .optional()
         .openapi({
           example: 90,
-          description: `Number of days until key expires (optional, max ${MAX_API_KEY_EXPIRATION_DAYS})`,
+          description: `Days until expiry - max ${MAX_API_KEY_EXPIRATION_DAYS}`,
         }),
       allowed_ips: z
         .array(z.string())
         .optional()
         .openapi({
           example: ['192.168.1.1', '10.0.0.0/24'],
-          description: 'IP addresses or CIDR ranges allowed to use this key (optional, allows all if not specified)',
+          description: 'Limit to specific IPs or CIDR ranges - leave empty to allow all',
         }),
     })
     .openapi('CreateApiKeyRequest'),
@@ -440,7 +446,7 @@ export const schemas = {
         .min(1)
         .openapi({
           example: ['thumb', 'large', 'square'],
-          description: 'List of variant presets to generate',
+          description: 'Which variants to generate - try thumb, large, or square',
         }),
     })
     .openapi('GenerateVariantsRequest'),

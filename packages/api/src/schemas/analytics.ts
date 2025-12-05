@@ -6,7 +6,7 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
-import { UsageStatsResourceSchema, ImageStatsResourceSchema, UsageLimitInfoSchema } from './resources';
+import { UsageStatsResourceSchema, ImageStatsResourceSchema, UsageLimitInfoSchema, ErrorResponses } from './resources';
 
 // ====================================================================================
 // GET /v1/analytics/usage - Get user usage statistics
@@ -47,6 +47,9 @@ export const getUserUsageRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -95,6 +98,11 @@ export const getImageStatsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -153,6 +161,9 @@ export const getImageFlowsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -177,5 +188,8 @@ export const getUsageLimitsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });

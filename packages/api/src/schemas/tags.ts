@@ -5,7 +5,7 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
-import { TagResourceSchema } from './resources';
+import { TagResourceSchema, ErrorResponses } from './resources';
 import { schemas } from './validation';
 
 // ====================================================================================
@@ -31,6 +31,9 @@ export const listTagsRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -65,6 +68,11 @@ export const createTagRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    409: ErrorResponses[409],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -101,6 +109,10 @@ export const getTagRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -145,6 +157,11 @@ export const updateTagRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
 
@@ -185,5 +202,9 @@ export const deleteTagRoute = createRoute({
         },
       },
     },
+    401: ErrorResponses[401],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
   },
 });
