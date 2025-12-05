@@ -23,6 +23,7 @@ import { authMiddleware } from '@/middleware/auth';
 import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { getLogger } from '@/middleware/logging';
 import { getImageById, markImageAsUploaded } from '@/services/images';
+import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
 
 // Cloudflare Access Identity structure
 interface CloudflareAccessIdentity {
@@ -38,188 +39,17 @@ interface CloudflareAccessIdentity {
 
 export const apiRouter = createRouter();
 
+// Register Bearer security scheme
+registerSecurityScheme(apiRouter);
+
 // Configure OpenAPI metadata
-apiRouter.doc('/openapi.json', {
-  openapi: '3.1.0',
-  info: {
-    title: 'PixelFlare CDN API',
-    version: '1.0.0',
-    // @ts-expect-error - summary field is valid in OpenAPI 3.1.0 but not in current type definitions
-    summary: 'Self-hosted image CDN with AI-powered organization and variant generation',
-    description: `
-
-### TL;DR Quick Start
-1. **Authentication**: All API endpoints require authentication (see below)
-2. **Create an Image**: POST to \`/images\` to get a signed upload URL
-3. **Upload File**: PUT your image to the signed URL
-4. **Access via CDN**: Images are served at
-  - \`/{owner}/{album}/{filename}\`
-  - \`/{owner}/{album}/{filename}/{variant}\`
-  - \`/i/{image-id}\`
-
-
-### Authentication
-This API uses:
-- **Cloudflare Access**: JWT-based authentication (if enabled)
-- **API Keys**: Bearer token authentication for programmatic access
-
-You can generate a key in the PixelFlare app at [Settings > API Keys](https://pixelflare.cc/app/settings/api-keys), or use the \`POST /keys\` endpoint.
-
-## Rate Limiting
-Unless otherwise specified, the following rate limits apply:
-- API endpoints: 100 requests/minute per user
-- CDN endpoints: 1000 requests/minute per IP (does not apply to cached content)
-    `,
-    termsOfService: 'https://pixelflare.cc/terms',
-    contact: {
-      name: 'PixelFlare Support',
-      url: 'https://github.com/lissy93/pixelflare/issues',
-    },
-    license: {
-      name: 'MIT',
-      url: 'https://github.com/lissy93/pixelflare/blob/main/LICENSE',
-    },
-  },
-  servers: [
-    {
-      url: 'https://api.pixelflare.cc/v1',
-      description: 'Production API',
-    },
-    {
-      url: 'http://localhost:8787/v1',
-      description: 'Local Development',
-    },
-  ],
-  externalDocs: {
-    url: 'https://pixelflare.cc/docs',
-    description: 'Full Documentation',
-  },
-  tags: [
-    {
-      name: 'Images',
-      description: 'The `/images` endpoint covers everything from uploading, retrieving, updating, deleting, and managing image variants.',
-    },
-    {
-      name: 'Albums',
-      description: 'Albums let you organise your images into folders. They relate to physical directories on-disk in the bucket, but can also have custom metadata and settings.',
-    },
-    {
-      name: 'Tags',
-      description: 'Images can have zero or more tags, to make searching and organisation easier. The tags endpoint let you fetch, create, edit and delete tags, but won\'t affect the images themselves.',
-    },
-    {
-      name: 'Favourites',
-      description: 'Mark and retrieve your favorite images for quick access and (where supported) offline viewing.',
-    },
-    {
-      name: 'Analytics',
-      description: 'Track CDN usage, bandwidth consumption, and image performance metrics with detailed breakdowns.',
-    },
-    {
-      name: 'API Keys',
-      description: 'Manage API keys for programmatic access. Supports scoped permissions and expiration.',
-      externalDocs: {
-        url: 'https://pixelflare.cc/docs/api/authentication',
-        description: 'Authentication Guide',
-      },
-    },
-    {
-      name: 'Backup',
-      description: 'Configure S3 backup for redundancy. Supports automatic sync and encryption.',
-    },
-    {
-      name: 'Settings',
-      description: 'Manage user preferences including theme, language, accessibility options, and default upload settings.',
-    },
-    {
-      name: 'Status',
-      description: 'Check API health, service status, and system information.',
-    },
-  ],
-  components: {
-    securitySchemes: {
-      Bearer: {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'API Key',
-        description: `API key authentication for all endpoints.
-
-**How to authenticate:**
-1. Generate an API key in the PixelFlare app at [Settings > API Keys](https://pixelflare.cc/app/settings/api-keys), or use POST /v1/keys
-2. Click the "Authorize" button (lock icon) in the top right of this documentation
-3. Enter your API key in the "Bearer" field
-4. Click "Authorize" - your key will be included in all "Try It" requests
-
-Your API key will be sent as: \`Authorization: Bearer YOUR_API_KEY\`
-
-**Security:** Keep your API keys secure. Never share them publicly or commit them to version control.`,
-      },
-    },
-  },
-});
+apiRouter.doc('/openapi.json', openApiConfig);
 
 // Serve interactive API documentation at /docs
-const docsConfig = {
-  // Theme and layout
-  theme: 'purple',
-  layout: 'modern',
-  darkMode: true,
-  defaultOpenAllTags: false,
-  showSidebar: true,
-
-  // Metadata for SEO and social sharing
-  metaData: {
-    title: 'PixelFlare API Documentation',
-    description: 'Self-hosted image CDN API with AI-powered organization',
-    ogDescription: 'Powerful image hosting and CDN API built on Cloudflare\'s edge network',
-    ogTitle: 'PixelFlare CDN API',
-    ogImage: 'https://pixelflare.cc/og-image.png',
-    twitterCard: 'summary_large_image',
-  },
-  favicon: 'https://pixelflare.cc/favicon.ico',
-
-  // Search configuration
-  searchHotKey: 'k',
-
-  // HTTP client configuration for code examples
-  defaultHttpClient: {
-    targetKey: 'node',
-    clientKey: 'fetch',
-  },
-
-  // Hide specific HTTP clients from code examples
-  hiddenClients: ['c', 'clojure', 'csharp', 'java', 'kotlin', 'objc', 'ocaml', 'powershell', 'r', 'swift'],
-
-  // Authentication configuration - prominent and easy to use
-  authentication: {
-    preferredSecurityScheme: 'Bearer',
-  },
-
-  // Save authentication between sessions
-  persistAuth: true,
-
-  // Show required properties first for better readability
-  orderRequiredPropertiesFirst: true,
-
-  // Enable URL-based navigation to specific operations
-  pathRouting: {
-    basePath: '/api/v1/docs',
-  },
-
-  // Expand all responses by default so users can see everything
-  expandAllResponses: false,
-
-  // Custom CSS for branding
-  customCss: '',
-  spec: {
-    url: '/api/v1/openapi.json',
-  },
-};
-
-// @ts-expect-error - spec.url is supported at runtime but not in type definitions
-apiRouter.get('/docs', apiReference(docsConfig));
-// @ts-expect-error - spec.url is supported at runtime but not in type definitions
-apiRouter.get('/docs/', apiReference(docsConfig));
+type ScalarConfig = Parameters<typeof apiReference>[0];
+const docsHandler = apiReference(scalarConfig as ScalarConfig);
+apiRouter.get('/docs', docsHandler);
+apiRouter.get('/docs/', docsHandler);
 
 /**
  * PUT /upload/:id - Upload file to R2 (with token authentication)

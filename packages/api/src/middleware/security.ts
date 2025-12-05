@@ -34,7 +34,7 @@ export async function securityHeadersAPI(c: Context, next: Next) {
 
   // Special CSP for /docs route to allow Scalar API Reference to load
   const path = c.req.path;
-  if (path === '/v1/docs') {
+  if (path === '/v1/docs' || path === '/v1/docs/') {
     c.res.headers.set('Content-Security-Policy', CSP_API_DOCS);
   } else {
     c.res.headers.set('Content-Security-Policy', CSP_API);
