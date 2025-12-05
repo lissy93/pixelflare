@@ -3,12 +3,12 @@
  * Enforces per-user upload quotas with KV caching
  */
 
+import type { KVNamespace } from '@cloudflare/workers-types';
 import { users, images } from '@database';
 import { and, eq, isNull } from 'drizzle-orm';
 import { USAGE_LIMITS, type PlanTier } from '@pixflare/config';
 import type { Env, UsageLimitCheck } from '@pixflare/shared/types';
 import type { Database } from './db';
-import type { KVNamespace } from '@cloudflare/workers-types';
 import { createLogger } from './logger';
 
 /**
@@ -43,6 +43,7 @@ export async function checkUsageLimits(
     const planTier = (userRecord[0]?.plan_tier || 'free') as PlanTier;
 
     // Get plan limits
+    // eslint-disable-next-line security/detect-object-injection
     const planLimits = USAGE_LIMITS.PLANS[planTier];
     const limit = planLimits.MAX_IMAGES;
 

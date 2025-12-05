@@ -36,6 +36,7 @@ export function stripJpegMetadata(imageBuffer: ArrayBuffer): ArrayBuffer {
   // Process markers
   while (i < bytes.length - 1) {
     // Check for marker (should be FF)
+    // eslint-disable-next-line security/detect-object-injection
     if (bytes[i] !== 0xff) {
       // Invalid JPEG, return original
       return imageBuffer;
@@ -70,6 +71,7 @@ export function stripJpegMetadata(imageBuffer: ArrayBuffer): ArrayBuffer {
 
     // For markers with data, read length and copy segment
     if (i + 1 < bytes.length) {
+      // eslint-disable-next-line security/detect-object-injection
       const segmentLength = (bytes[i] << 8) | bytes[i + 1];
       // Copy the length bytes and segment data
       for (let j = 0; j < segmentLength; j++) {

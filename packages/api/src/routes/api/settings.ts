@@ -4,10 +4,10 @@
  * User settings management endpoints with OpenAPI documentation
  */
 
+import type { UserSettingsResponse, AccessibilitySettings, UploadDefaults } from '@pixflare/shared/types';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { getUserSettingsRoute, updateUserSettingsRoute } from '@/schemas/settings';
 import { getUserSettings, upsertUserSettings } from '@/services/settings';
-import type { UserSettingsResponse, AccessibilitySettings, UploadDefaults } from '@pixflare/shared/types';
 
 export const settingsRouter = createRouter();
 

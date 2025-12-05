@@ -13,8 +13,8 @@ import type { Env, VariantQueueMessage, BackupQueueMessage } from '@pixflare/sha
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
-import { handleVariantQueue } from '@/queue/variant-consumer';
 import { handleBackupQueue } from '@/queue/backup-consumer';
+import { handleVariantQueue } from '@/queue/variant-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
 import { rootRouter } from '@/routes/root';

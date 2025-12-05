@@ -34,6 +34,7 @@ Or, if using an API client, add a header: \`Authorization: Bearer YOUR_API_KEY\`
 /**
  * Register security scheme with the OpenAPI registry
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function registerSecurityScheme(router: OpenAPIHono<any>) {
   router.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', securityScheme);
 }
@@ -209,6 +210,10 @@ export const openApiConfig = {
       description: 'Track CDN usage, bandwidth consumption, and image performance metrics with detailed breakdowns.',
     },
     {
+      name: 'Audit Logs',
+      description: 'View audit logs of all API actions and mutations. Track who did what, when, and from where.',
+    },
+    {
       name: 'API Keys',
       description: 'Manage API keys for programmatic access. Supports scoped permissions and expiration.',
       externalDocs: {
@@ -232,11 +237,15 @@ export const openApiConfig = {
   'x-tagGroups': [
     {
       name: 'Media Management',
-      tags: ['Images', 'Albums', 'Tags', 'Favourites', 'Analytics'],
+      tags: ['Images', 'Albums', 'Tags', 'Favourites'],
     },
     {
       name: 'Configuration',
       tags: ['Settings', 'API Keys', 'Backup'],
+    },
+    {
+      name: 'Stats & Logs',
+      tags: ['Analytics', 'Audit Logs'],
     },
     {
       name: 'Misc',

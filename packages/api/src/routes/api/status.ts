@@ -5,8 +5,9 @@
  * GET /v1/status/detailed - Detailed status (authenticated)
  */
 
+import type { StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
+import { getVersion, getEnvironment } from '@/lib/env';
 import { createRouter } from '@/lib/router';
-import { getStatusRoute, getDetailedStatusRoute } from '@/schemas/status';
 import {
   checkDependencyHealth,
   getFeatureFlags,
@@ -16,8 +17,7 @@ import {
   getBindingInfo,
   getOverallStatus,
 } from '@/lib/status';
-import { getVersion, getEnvironment } from '@/lib/env';
-import type { StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
+import { getStatusRoute, getDetailedStatusRoute } from '@/schemas/status';
 
 export const statusRouter = createRouter();
 

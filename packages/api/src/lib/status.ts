@@ -390,6 +390,7 @@ export function getBindingInfo(env: Env): BindingInfo {
  */
 export function getOverallStatus(dependencies: Record<string, DependencyStatus>): 'ok' | 'degraded' | 'error' {
   const allOk = Object.values(dependencies).every((dep) => dep.ok);
+  // eslint-disable-next-line security/detect-object-injection
   const criticalOk = CORE_SERVICES.every((key) => dependencies[key]?.ok);
 
   if (allOk) return 'ok';

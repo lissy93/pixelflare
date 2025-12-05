@@ -4,9 +4,9 @@
  * Nightly cron job to sync pending images to S3
  */
 
+import { images, userBackupConfigs } from '@database';
 import { eq, and, sql } from 'drizzle-orm';
 import type { Env, BackupQueueMessage } from '@pixflare/shared/types';
-import { images, userBackupConfigs } from '@database';
 import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
 

@@ -59,6 +59,7 @@ export function extractChangedFields<T extends Record<string, unknown>>(
   const changed: string[] = [];
 
   for (const key in newData) {
+    // eslint-disable-next-line security/detect-object-injection
     if (newData[key] !== oldData[key]) {
       changed.push(key);
     }
@@ -101,6 +102,7 @@ function getActionPastTense(action: AuditAction): string {
     delete: 'Deleted',
     restore: 'Restored',
   };
+  // eslint-disable-next-line security/detect-object-injection
   return pastTenseMap[action];
 }
 
@@ -121,5 +123,6 @@ function pluralize(word: string, count: number): string {
     user: 'users',
   };
 
+  // eslint-disable-next-line security/detect-object-injection
   return pluralMap[word] || `${word}s`;
 }

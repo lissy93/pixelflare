@@ -5,9 +5,8 @@
  */
 
 import { S3Client, PutObjectCommand, HeadBucketCommand } from '@aws-sdk/client-s3';
-import { eq, and, sql } from 'drizzle-orm';
 import { images, userBackupConfigs, type UserBackupConfig } from '@database';
-import type { Database } from '@/lib/db';
+import { eq, and, sql } from 'drizzle-orm';
 import type {
   CreateBackupConfigRequest,
   UpdateBackupConfigRequest,
@@ -17,6 +16,7 @@ import type {
   Env,
 } from '@pixflare/shared/types';
 import { encryptCredentials, decryptCredentials } from '@/lib/crypto';
+import type { Database } from '@/lib/db';
 import { logger } from '@/lib/logger';
 
 const KV_KEY_PREFIX = 'backup_credentials:';

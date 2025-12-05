@@ -416,7 +416,7 @@ export async function getImage(
         or(
           isNull(images.expiration_date),
           sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
-        )!
+        )
       )
     )
     .limit(1);
@@ -461,7 +461,7 @@ export async function getImagesBatch(
         or(
           isNull(images.expiration_date),
           sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
-        )!
+        )
       )
     );
 

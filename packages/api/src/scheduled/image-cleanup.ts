@@ -3,8 +3,8 @@
  * Permanently deletes soft-deleted images that are older than the retention period
  */
 
-import type { Env } from '@pixflare/shared/types';
 import { DELETION_RETENTION_DAYS } from '@pixflare/config';
+import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { cleanupOldDeletedImages } from '@/services/images/cleanup';
 

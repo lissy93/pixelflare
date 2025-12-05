@@ -4,6 +4,9 @@
  * S3 backup configuration and sync endpoints
  */
 
+import { images, userBackupConfigs } from '@database';
+import { eq, and, sql } from 'drizzle-orm';
+import type { BackupQueueMessage } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { ValidationError, NotFoundError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
@@ -24,9 +27,6 @@ import {
   updateTestStatus,
   getBackupStats,
 } from '@/services/s3-backup';
-import { eq, and, sql } from 'drizzle-orm';
-import { images, userBackupConfigs } from '@database';
-import type { BackupQueueMessage } from '@pixflare/shared/types';
 
 export const backupRouter = createRouter();
 

@@ -3,10 +3,10 @@
  */
 
 import { Hono } from 'hono';
+import { SITE, LINKS, LEGAL, AUTHOR } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getVersion, getEnvironment } from '@/lib/env';
 import { tryAuthenticate } from '@/middleware/auth';
-import { SITE, LINKS, LEGAL, AUTHOR } from '@pixflare/config';
 
 export const rootRouter = new Hono<{ Bindings: Env }>();
 

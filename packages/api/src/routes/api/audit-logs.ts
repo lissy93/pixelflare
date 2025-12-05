@@ -1,14 +1,18 @@
 /**
  * PixelFlare CDN - Audit Logs API Router
  *
- * Audit log query endpoints
+ * Audit log query endpoints with OpenAPI documentation
  */
 
-import { PAGINATION } from '@pixflare/config';
 import type { ListAuditLogsParams } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
-import { ValidationError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
+import {
+  listAuditLogsRoute,
+  getAuditLogStatsRoute,
+  exportAuditLogsRoute,
+  getAuditLogStatusRoute,
+} from '@/schemas/audit-logs';
 import { exportAuditLogsToCsv } from '@/services/audit-logs/export';
 import { listAuditLogs, getAuditLogStats } from '@/services/audit-logs/queries';
 
@@ -20,7 +24,8 @@ auditLogsRouter.use('*', requireScopesByMethod());
 /**
  * GET /audit-logs - List audit logs with pagination
  */
-auditLogsRouter.get('/', async (c) => {
+// @ts-expect-error - Handler returns success, errors thrown by middleware
+auditLogsRouter.openapi(listAuditLogsRoute, async (c) => {
   // Check if audit logging is enabled
   if (c.env.AUDIT_LOG_ENABLED === 'false') {
     return c.json(
@@ -34,23 +39,16 @@ auditLogsRouter.get('/', async (c) => {
 
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
-
-  // Parse query parameters
-  const limitParam = c.req.query('limit');
-  const limit = limitParam ? parseInt(limitParam, 10) : PAGINATION.DEFAULT_LIMIT;
-
-  if (limit < 1 || limit > PAGINATION.MAX_LIMIT) {
-    throw new ValidationError(`Limit must be between 1 and ${PAGINATION.MAX_LIMIT}`);
-  }
+  const query = c.req.valid('query');
 
   const params: ListAuditLogsParams = {
-    limit,
-    cursor: c.req.query('cursor') || undefined,
-    action: c.req.query('action') || undefined,
-    resource_type: c.req.query('resource_type') || undefined,
-    status: c.req.query('status') || undefined,
-    date_from: c.req.query('date_from') || undefined,
-    date_to: c.req.query('date_to') || undefined,
+    limit: query.limit,
+    cursor: query.cursor,
+    action: query.action,
+    resource_type: query.resource_type,
+    status: query.status,
+    date_from: query.date_from,
+    date_to: query.date_to,
   };
 
   const result = await listAuditLogs(db, auth.owner, params);
@@ -61,7 +59,8 @@ auditLogsRouter.get('/', async (c) => {
 /**
  * GET /audit-logs/stats - Get audit log statistics
  */
-auditLogsRouter.get('/stats', async (c) => {
+// @ts-expect-error - Handler returns success, errors thrown by middleware
+auditLogsRouter.openapi(getAuditLogStatsRoute, async (c) => {
   // Check if audit logging is enabled
   if (c.env.AUDIT_LOG_ENABLED === 'false') {
     return c.json(
@@ -75,15 +74,9 @@ auditLogsRouter.get('/stats', async (c) => {
 
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
+  const query = c.req.valid('query');
 
-  const daysParam = c.req.query('days');
-  const days = daysParam ? parseInt(daysParam, 10) : 30;
-
-  if (days < 1 || days > 365) {
-    throw new ValidationError('Days must be between 1 and 365');
-  }
-
-  const stats = await getAuditLogStats(db, auth.owner, days);
+  const stats = await getAuditLogStats(db, auth.owner, query.days);
 
   return c.json(stats);
 });
@@ -91,7 +84,7 @@ auditLogsRouter.get('/stats', async (c) => {
 /**
  * GET /audit-logs/export - Export audit logs to CSV
  */
-auditLogsRouter.get('/export', async (c) => {
+auditLogsRouter.openapi(exportAuditLogsRoute, async (c) => {
   // Check if audit logging is enabled
   if (c.env.AUDIT_LOG_ENABLED === 'false') {
     return c.json(
@@ -105,14 +98,14 @@ auditLogsRouter.get('/export', async (c) => {
 
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
+  const query = c.req.valid('query');
 
-  // Parse query parameters (same as list endpoint)
   const params: ListAuditLogsParams = {
-    action: c.req.query('action') || undefined,
-    resource_type: c.req.query('resource_type') || undefined,
-    status: c.req.query('status') || undefined,
-    date_from: c.req.query('date_from') || undefined,
-    date_to: c.req.query('date_to') || undefined,
+    action: query.action,
+    resource_type: query.resource_type,
+    status: query.status,
+    date_from: query.date_from,
+    date_to: query.date_to,
   };
 
   const csv = await exportAuditLogsToCsv(db, auth.owner, params);
@@ -130,7 +123,7 @@ auditLogsRouter.get('/export', async (c) => {
 /**
  * GET /audit-logs/status - Check if audit logging is enabled
  */
-auditLogsRouter.get('/status', (c) => {
+auditLogsRouter.openapi(getAuditLogStatusRoute, (c) => {
   const enabled = c.env.AUDIT_LOG_ENABLED !== 'false';
 
   return c.json({ enabled });
