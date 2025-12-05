@@ -1,7 +1,7 @@
 .PHONY: help setup dev build test check deploy clean \
-	01-preflight-checks 02-env-to-tfvars 03-terraform-apply 04-non-terraform-setup \
-	05-generate-wrangler 06-install-dependencies 07-build-packages 08-migrate-database \
-	09-deploy-workers 10-deploy-frontend 11-set-secrets 12-smoke-tests
+	preflight-checks env-to-tfvars terraform-apply non-terraform-setup \
+	generate-wrangler install-dependencies build-packages migrate-database \
+	deploy-workers deploy-frontend set-secrets smoke-tests
 
 .DEFAULT_GOAL := help
 
@@ -88,15 +88,6 @@ format: ## Format all code
 
 deploy: ## Full deployment using deploy.sh (all steps)
 	@./scripts/deploy.sh $(ENV)
-
-deploy-dev: ## Deploy to dev environment
-	@./scripts/deploy.sh dev --skip-tests
-
-deploy-workers: ## Deploy only workers (skip frontend)
-	@./scripts/deploy.sh $(ENV) --workers-only --skip-terraform
-
-deploy-frontend: ## Deploy only frontend (skip workers)
-	@./scripts/deploy.sh $(ENV) --frontend-only --skip-terraform
 
 # ==============================================================================
 # Individual deployment steps

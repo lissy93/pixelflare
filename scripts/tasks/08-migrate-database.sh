@@ -16,4 +16,4 @@ if [[ "$ENV_NAME" != "production" ]]; then
 fi
 
 cd "$ROOT_DIR"
-pnpm migrate:d1
+echo "Y" | pnpm migrate:d1
