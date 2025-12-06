@@ -59,7 +59,8 @@
   const nextImage = $derived(hasNext ? albumImages[currentImageIndex + 1] : null);
   const shortUrlDisplay = $derived.by(() => {
     if (!image) return '';
-    const host = customDomain?.status === 'active' ? customDomain.hostname : new URL(image.urls.default).host;
+    const host =
+      customDomain?.status === 'active' ? customDomain.hostname : new URL(image.urls.default).host;
     return `${host}/${image.id}`;
   });
 

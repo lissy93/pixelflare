@@ -14,8 +14,10 @@ export interface VariantSizeOption {
  */
 export const SIZE_OPTIONS: VariantSizeOption[] = [
   { value: null, label: 'Original - Full resolution' },
-  ...VARIANT_PRESETS.filter((preset: VariantPreset) => preset !== 'original').map((preset: VariantPreset) => ({
-    value: preset,
-    label: VARIANT_CONFIG[preset].label,
-  })),
+  ...VARIANT_PRESETS.filter((preset: VariantPreset) => preset !== 'original').map(
+    (preset: VariantPreset) => ({
+      value: preset,
+      label: VARIANT_CONFIG[preset].label,
+    })
+  ),
 ];

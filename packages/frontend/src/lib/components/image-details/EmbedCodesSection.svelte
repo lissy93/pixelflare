@@ -6,8 +6,8 @@
   import { SIZE_OPTIONS } from '$lib/constants/imageVariants';
   import { EMBED_FORMATS, formatEmbedCode, buildImageUrl } from '$lib/utils/embedCodes';
   import { getEmbedPreferences, setEmbedPreferences } from '$lib/stores/embedPreferences';
-  import { getCustomDomain } from '$lib/api/client';
-  import type { ImageResource, CustomDomainResource } from '$shared/types';
+  import { getCustomDomain, getImageAI } from '$lib/api/client';
+  import type { ImageResource, CustomDomainResource, AIAnalysisResource } from '$shared/types';
 
   interface Props {
     image: ImageResource;
@@ -20,6 +20,7 @@
   let urlFormat = $state<'full' | 'short'>('full');
   let hostSelection = $state<'default' | 'custom'>('default');
   let customDomain = $state<CustomDomainResource | null>(null);
+  let aiAnalysis = $state<AIAnalysisResource | null>(null);
   let baseHost = $state('');
 
   const useCustomDomain = $derived(hostSelection === 'custom');
@@ -38,6 +39,12 @@
     } catch {
       customDomain = null;
       hostSelection = 'default';
+    }
+
+    try {
+      aiAnalysis = await getImageAI(image.id);
+    } catch {
+      // No AI analysis available
     }
 
     baseHost = window.location.host;
@@ -67,7 +74,10 @@
       baseHost,
     });
 
-    const alt = image.alt || image.filename;
+    const alt =
+      embedFormat === 'html'
+        ? image.alt || aiAnalysis?.caption || image.filename
+        : image.alt || image.filename;
     return formatEmbedCode(url, embedFormat, alt);
   });
 </script>

@@ -11,6 +11,7 @@
     label?: string;
   }
 
+  // eslint-disable-next-line prefer-const -- value is bindable and requires let
   let { options, value = $bindable(), onchange, label }: Props = $props();
 
   const controlId = `segmented-${Math.random().toString(36).substring(2, 9)}`;
