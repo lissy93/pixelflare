@@ -116,7 +116,7 @@ module "access" {
 
 module "dns" {
   source = "./modules/dns"
-  count  = var.enable_custom_domain ? 1 : 0
+  count  = var.enable_worker_routes ? 1 : 0
 
   zone_id    = data.cloudflare_zone.main.id
   account_id = var.cloudflare_account_id
@@ -128,6 +128,17 @@ module "dns" {
 
   # Skip CDN DNS record if R2 custom domain uses the same subdomain (R2 auto-creates it)
   skip_cdn_dns_record = var.r2_subdomain == var.subdomains.cdn
+
+  # Add fallback origin DNS record for custom domains feature
+  additional_records = var.enable_custom_domains ? {
+    custom_domain_fallback = {
+      name    = var.custom_domain_fallback_subdomain
+      type    = "AAAA"
+      content = "100::" # Dummy IPv6 for proxied Workers
+      proxied = true
+      ttl     = 1
+    }
+  } : {}
 }
 
 # ============================================================================
@@ -188,9 +199,15 @@ module "workers" {
   audit_log_enabled        = var.audit_log_enabled
   usage_limits_enabled     = var.usage_limits_enabled
 
-  # Custom domain
-  enable_custom_domain = var.enable_custom_domain
-  custom_domains       = var.enable_custom_domain ? [local.api_domain, local.cdn_domain] : []
+  # Worker custom domain routes
+  enable_worker_routes = var.enable_worker_routes
+  custom_domains       = var.enable_worker_routes ? [local.api_domain, local.cdn_domain] : []
+
+  # Custom domains feature (Cloudflare for SaaS)
+  enable_custom_domains         = var.enable_custom_domains
+  custom_domain_fallback_cname  = var.enable_custom_domains ? "${var.custom_domain_fallback_subdomain}.${var.domain}" : ""
+  cloudflare_zone_id            = var.enable_custom_domains ? (var.cloudflare_zone_id_for_custom_domains != "" ? var.cloudflare_zone_id_for_custom_domains : data.cloudflare_zone.main.id) : ""
+  cloudflare_api_token          = var.cloudflare_api_token_for_custom_domains
 
   # R2 custom domain for image resizing
   r2_custom_domain = module.storage.r2_custom_domain

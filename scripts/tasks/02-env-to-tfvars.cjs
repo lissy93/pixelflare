@@ -112,6 +112,18 @@ function generateTerraformVars(env) {
   if (env.ALLOWED_EMAILS) addVar('ALLOWED_EMAILS');
   if (env.ALLOWED_EMAIL_DOMAINS) addVar('ALLOWED_EMAIL_DOMAINS');
 
+  // Custom domains credentials (set same token for both)
+  if (env.ENABLE_CUSTOM_DOMAINS === 'true') {
+    lines.push('# Custom Domains Configuration');
+    if (env.CLOUDFLARE_ZONE_ID) {
+      lines.push(`cloudflare_zone_id_for_custom_domains = "${env.CLOUDFLARE_ZONE_ID}"`);
+    }
+    if (env.CLOUDFLARE_API_TOKEN) {
+      lines.push(`cloudflare_api_token_for_custom_domains = "${env.CLOUDFLARE_API_TOKEN}"`);
+    }
+    lines.push('');
+  }
+
   return lines.join('\n');
 }
 

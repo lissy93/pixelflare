@@ -104,6 +104,14 @@ resource "cloudflare_queue" "backup_queue" {
   name       = "${var.name_prefix}-backup-queue"
 }
 
+# Queue for custom domain verification
+resource "cloudflare_queue" "custom_domain_queue" {
+  count = var.enable_queues ? 1 : 0
+
+  account_id = var.account_id
+  name       = "${var.name_prefix}-custom-domain-queue"
+}
+
 # ============================================================================
 # Vectorize Index for AI Image Embeddings (Optional)
 # ============================================================================

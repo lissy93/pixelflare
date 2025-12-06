@@ -113,6 +113,29 @@ resource "cloudflare_workers_script" "api" {
     text = tostring(var.enable_ai_nsfw_detection)
   }
 
+  plain_text_binding {
+    name = "ENABLE_CUSTOM_DOMAINS"
+    text = tostring(var.enable_custom_domains)
+  }
+
+  # Custom domains configuration (only if enabled)
+  dynamic "plain_text_binding" {
+    for_each = var.enable_custom_domains && var.custom_domain_fallback_cname != "" ? [1] : []
+    content {
+      name = "CUSTOM_DOMAIN_FALLBACK_CNAME"
+      text = var.custom_domain_fallback_cname
+    }
+  }
+
+  # Cloudflare Zone ID for custom domains (not sensitive, just an ID)
+  dynamic "plain_text_binding" {
+    for_each = var.enable_custom_domains && var.cloudflare_zone_id != "" ? [1] : []
+    content {
+      name = "CLOUDFLARE_ZONE_ID"
+      text = var.cloudflare_zone_id
+    }
+  }
+
   # Auth configuration (only if Access is enabled)
   dynamic "plain_text_binding" {
     for_each = var.cf_access_aud != "" ? [1] : []
@@ -175,22 +198,48 @@ resource "cloudflare_workers_script" "api" {
     }
   }
 
+  # Cloudflare API token for custom domains (secret)
+  dynamic "secret_text_binding" {
+    for_each = var.enable_custom_domains && var.cloudflare_api_token != "" ? [1] : []
+    content {
+      name = "CLOUDFLARE_API_TOKEN"
+      text = var.cloudflare_api_token
+    }
+  }
+
   # Lifecycle: Ignore content changes (managed by Wrangler)
   lifecycle {
     ignore_changes = [content]
   }
 }
 
-# Custom domain routes (if enabled)
-# Note: Custom domains are configured via wrangler.toml or Cloudflare dashboard
-# The Workers script will be accessible at {script-name}.{account-subdomain}.workers.dev
-# For custom domains, use cloudflare_worker_route or configure in wrangler.toml
+# Worker custom domain routes (if enabled)
+# Routes for api.domain.com and cdn.domain.com
+# The Workers script will also be accessible at {script-name}.{account-subdomain}.workers.dev
 
 resource "cloudflare_workers_route" "domains" {
-  for_each = var.enable_custom_domain ? toset(var.custom_domains) : []
+  for_each = var.enable_worker_routes ? toset(var.custom_domains) : []
 
   zone_id     = var.zone_id
   pattern     = "${each.value}/*"
+  script_name = cloudflare_workers_script.api.name
+}
+
+# Fallback origin route for Cloudflare for SaaS custom domains
+resource "cloudflare_workers_route" "custom_domain_fallback" {
+  count = var.enable_custom_domains && var.custom_domain_fallback_cname != "" ? 1 : 0
+
+  zone_id     = var.zone_id
+  pattern     = "${var.custom_domain_fallback_cname}/*"
+  script_name = cloudflare_workers_script.api.name
+}
+
+# Wildcard route to catch all custom hostname traffic (for Cloudflare for SaaS)
+resource "cloudflare_workers_route" "custom_hostnames_wildcard" {
+  count = var.enable_custom_domains ? 1 : 0
+
+  zone_id     = var.zone_id
+  pattern     = "*/*"
   script_name = cloudflare_workers_script.api.name
 }
 

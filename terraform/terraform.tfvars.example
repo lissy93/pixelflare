@@ -82,11 +82,27 @@ api_hash_secret = ""
 # Features
 # ============================================================================
 
-# Enable custom domains for Workers
-enable_custom_domain = true
+# Configure custom domain routes for Workers (api.domain.com, cdn.domain.com)
+enable_worker_routes = true
 
 # Enable Cloudflare Queues for async variant generation
 enable_queues = true
+
+# Enable Cloudflare for SaaS custom domain feature (user custom domains)
+# Requires: Cloudflare for SaaS enabled in your zone
+enable_custom_domains = false
+
+# Subdomain for custom domain fallback origin
+# Creates: fallback.example.com
+custom_domain_fallback_subdomain = "fallback"
+
+# Cloudflare credentials for custom domain management
+# IMPORTANT: Set these via environment variables for security:
+#   export TF_VAR_cloudflare_zone_id_for_custom_domains="your_zone_id"
+#   export TF_VAR_cloudflare_api_token_for_custom_domains="your_api_token"
+# Or uncomment and set here (NOT recommended for production):
+# cloudflare_zone_id_for_custom_domains = ""  # Leave empty to use main zone
+# cloudflare_api_token_for_custom_domains = "your_token_with_ssl_cert_edit_permission"
 
 # ============================================================================
 # Resource Names (Optional)

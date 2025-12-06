@@ -77,3 +77,11 @@ export { getSystemStatus, getDetailedSystemStatus } from './operations/status';
 
 // Re-export settings endpoints
 export { getUserSettings, updateUserSettings } from './operations/settings';
+
+// Re-export custom domain endpoints
+export {
+  getCustomDomain,
+  createCustomDomain,
+  verifyCustomDomain,
+  deleteCustomDomain,
+} from './operations/custom-domain';

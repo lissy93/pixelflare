@@ -10,6 +10,7 @@ import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
 import { auditLogsRouter } from './audit-logs';
 import { backupRouter } from './backup';
+import { customDomainRouter } from './custom-domain';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
@@ -318,6 +319,7 @@ apiRouter.route('/analytics', analyticsRouter);
 apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
 apiRouter.route('/settings', settingsRouter);
+apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/status', statusRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)

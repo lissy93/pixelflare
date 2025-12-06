@@ -230,6 +230,10 @@ export const openApiConfig = {
       description: 'Manage user preferences including theme, language, accessibility options, and default upload settings.',
     },
     {
+      name: 'Custom Domains',
+      description: 'Configure custom subdomains for serving images from your own domain (e.g., cdn.yourdomain.com).',
+    },
+    {
       name: 'Status',
       description: 'Check API health, service status, and system information.',
     },
@@ -241,7 +245,7 @@ export const openApiConfig = {
     },
     {
       name: 'Configuration',
-      tags: ['Settings', 'API Keys', 'Backup'],
+      tags: ['Settings', 'API Keys', 'Backup', 'Custom Domains'],
     },
     {
       name: 'Stats & Logs',

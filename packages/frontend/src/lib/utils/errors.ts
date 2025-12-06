@@ -201,6 +201,9 @@ export function getUserMessage(error: unknown): string {
     if (appError.status === 429 || appError.code === 'RATE_LIMITED') {
       return 'Too many requests. Please try again later';
     }
+    if (appError.status && appError.status === 503) {
+      return 'Service unavailable. This feature may not yet be configured on this instance.';
+    }
     if (appError.status && appError.status >= 500) {
       return 'A server error occurred. Please try again later';
     }

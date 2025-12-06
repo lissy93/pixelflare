@@ -174,11 +174,15 @@ async function parseResponseError(response: Response): Promise<AppError> {
   if (contentType?.includes('application/json')) {
     try {
       const json = await response.json();
+
+      // Handle API error format: { success: false, error: { message, code } }
+      const errorData = json.error || json;
+
       return {
-        message: json.message || response.statusText || 'Request failed',
-        code: json.code,
+        message: errorData.message || json.message || response.statusText || 'Request failed',
+        code: errorData.code || json.code,
         status: response.status,
-        details: json.details,
+        details: errorData.details || json.details,
       };
     } catch {
       // Fall through to generic error
@@ -210,11 +214,14 @@ async function parseResponse<T>(response: Response): Promise<T> {
 
       // API error format
       if (!response.ok && json && typeof json === 'object') {
+        // Handle API error format: { success: false, error: { message, code } }
+        const errorData = json.error || json;
+
         const apiError: AppError = {
-          message: json.message || response.statusText || 'Request failed',
-          code: json.code,
+          message: errorData.message || json.message || response.statusText || 'Request failed',
+          code: errorData.code || json.code,
           status: response.status,
-          details: json.details,
+          details: errorData.details || json.details,
         };
         throw apiError;
       }

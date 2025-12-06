@@ -15,7 +15,8 @@ const TERRAFORM_DIR = path.join(ROOT_DIR, 'terraform');
 
 const QUEUE_CONFIG = {
   variant: { batch: 5, timeout: 30, retries: 3 },
-  backup: { batch: 10, timeout: 60, retries: 3 }
+  backup: { batch: 10, timeout: 60, retries: 3 },
+  custom_domain: { batch: 5, timeout: 30, retries: 3 }
 };
 
 function generateWranglerConfig(config, environment) {
@@ -63,6 +64,10 @@ function generateWranglerConfig(config, environment) {
     addQueue(config.backup_queue_name, { ...QUEUE_CONFIG.backup, binding: 'BACKUP_QUEUE' });
   }
 
+  if (config.custom_domain_queue_name) {
+    addQueue(config.custom_domain_queue_name, { ...QUEUE_CONFIG.custom_domain, binding: 'CUSTOM_DOMAIN_QUEUE' });
+  }
+
   // Analytics Engine
   if (config.enable_analytics === true && config.analytics_dataset_name) {
     lines.push('[[analytics_engine_datasets]]', 'binding = "ANALYTICS"');
@@ -103,6 +108,9 @@ function generateWranglerConfig(config, environment) {
   addVar('ENABLE_AI_NSFW_DETECTION', config.enable_ai_nsfw_detection || 'false');
   addVar('AUDIT_LOG_ENABLED', config.audit_log_enabled || 'true');
   addVar('USAGE_LIMITS_ENABLED', config.usage_limits_enabled || 'false');
+  addVar('ENABLE_CUSTOM_DOMAINS', config.enable_custom_domains || 'false');
+  addVar('CUSTOM_DOMAIN_FALLBACK_CNAME', config.custom_domain_fallback_cname);
+  addVar('CLOUDFLARE_ZONE_ID', config.cloudflare_zone_id);
   addVar('ALLOWED_VARIANTS', (config.allowed_variants || '["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]').replace(/"/g, '\\"'));
   addVar('DEFAULT_VARIANT', config.default_variant || 'w1024');
   addVar('MAX_UPLOAD_BYTES', config.max_upload_bytes || '104857600');

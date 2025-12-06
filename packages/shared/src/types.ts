@@ -476,6 +476,34 @@ export interface BackupStatsResource {
 export type BackupStatus = 'pending' | 'syncing' | 'synced' | 'failed';
 
 // ============================================================================
+// Custom Domain Types
+// ============================================================================
+
+export type CustomDomainStatus = 'pending' | 'active' | 'blocked' | 'error';
+export type CustomDomainVerificationMethod = 'txt' | 'http';
+
+export interface CustomDomainResource {
+  id: string;
+  hostname: string;
+  status: CustomDomainStatus;
+  verification_method?: CustomDomainVerificationMethod;
+  cname_target?: string;
+  txt_name?: string;
+  txt_value?: string;
+  last_error?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateCustomDomainRequest {
+  hostname: string;
+}
+
+export interface UpdateCustomDomainRequest {
+  hostname: string;
+}
+
+// ============================================================================
 // Query Parameters
 // ============================================================================
 
@@ -560,6 +588,7 @@ export interface Env {
   KV_CACHE: KVNamespace;
   VARIANT_QUEUE?: Queue; // Optional - for variants + AI processing
   BACKUP_QUEUE?: Queue; // Optional - for S3 backup processing
+  CUSTOM_DOMAIN_QUEUE?: Queue; // Optional - for custom domain verification
   ANALYTICS?: AnalyticsEngineDataset; // Optional - Analytics Engine for metrics
   AI?: Ai; // Optional - Workers AI for image classification
   VECTORIZE?: VectorizeIndex; // Optional - Vector database for semantic search
@@ -574,6 +603,11 @@ export interface Env {
   // Cloudflare Access (optional - when not set, auth is disabled)
   CF_ACCESS_AUD?: string;
   CF_ACCESS_CERTS_URL?: string;
+
+  // Custom Domains Configuration
+  ENABLE_CUSTOM_DOMAINS?: string; // 'true' or 'false' (default: 'false')
+  CUSTOM_DOMAIN_FALLBACK_CNAME?: string; // CNAME target for custom domains
+  CLOUDFLARE_ZONE_ID?: string; // Zone ID for custom hostname management
 
   // Mock auth for local testing (only works when CF_ACCESS_AUD is set)
   MOCK_AUTH_ENABLED?: string;
@@ -619,8 +653,7 @@ export interface Env {
   // Cloudflare account ID and API token for querying Analytics Engine
   // Required for batch aggregation of analytics data
   CLOUDFLARE_ACCOUNT_ID?: string;
-  CLOUDFLARE_API_TOKEN?: string; // Must have Analytics:Read permission
-  CLOUDFLARE_ZONE_ID?: string; // Zone ID for cache purging
+  CLOUDFLARE_API_TOKEN?: string; // Must have Analytics:Read and Custom Hostnames permissions
 
   // Analytics feature flags and configuration
   ANALYTICS_REALTIME_ENABLED?: string; // 'true' or 'false' (default: 'true')
@@ -653,6 +686,12 @@ export interface VariantQueueMessage {
 export interface BackupQueueMessage {
   image_id: string;
   owner: string;
+  retry_count?: number;
+}
+
+export interface CustomDomainQueueMessage {
+  owner: string;
+  hostname: string;
   retry_count?: number;
 }
 

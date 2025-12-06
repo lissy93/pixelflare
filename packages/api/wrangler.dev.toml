@@ -45,6 +45,16 @@ max_batch_size = 10
 max_batch_timeout = 60
 max_retries = 3
 
+[[queues.producers]]
+binding = "CUSTOM_DOMAIN_QUEUE"
+queue = "pixflare-custom-domain-queue-dev"
+
+[[queues.consumers]]
+queue = "pixflare-custom-domain-queue-dev"
+max_batch_size = 5
+max_batch_timeout = 30
+max_retries = 3
+
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
 dataset = "pixflare_cdn_metrics_dev"
@@ -119,6 +129,14 @@ AI_MAX_LABELS = "10"
 # Feature Flags
 AUDIT_LOG_ENABLED = "true"
 USAGE_LIMITS_ENABLED = "true"
+ENABLE_CUSTOM_DOMAINS = "true"
+
+# Custom Domains Configuration (requires Cloudflare for SaaS)
+# Note: For domain creation to work, you need real Cloudflare credentials
+#       Without them, only GET endpoint works (returns 404 for non-existent domains)
+# CLOUDFLARE_ZONE_ID = "your_real_zone_id_here"
+# CLOUDFLARE_API_TOKEN = "your_real_api_token_here"
+# CUSTOM_DOMAIN_FALLBACK_CNAME = "cdn.example.com"
 
 # ============================================================================
 # Development Settings

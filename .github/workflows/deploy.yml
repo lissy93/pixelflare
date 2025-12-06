@@ -80,7 +80,7 @@ jobs:
           # Feature Flags
           ENABLE_ACCESS=${{ secrets.ENABLE_ACCESS || 'true' }}
           ENABLE_QUEUES=${{ secrets.ENABLE_QUEUES || 'true' }}
-          ENABLE_CUSTOM_DOMAIN=${{ secrets.ENABLE_CUSTOM_DOMAIN || 'true' }}
+          ENABLE_WORKER_ROUTES=${{ secrets.ENABLE_WORKER_ROUTES || 'true' }}
           ENABLE_ANALYTICS=${{ secrets.ENABLE_ANALYTICS || 'true' }}
           ENABLE_VECTORIZE=${{ secrets.ENABLE_VECTORIZE || 'false' }}
           ENABLE_AI_CLASSIFICATION=${{ secrets.ENABLE_AI_CLASSIFICATION || 'true' }}

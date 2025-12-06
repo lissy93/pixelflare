@@ -33,6 +33,11 @@ output "backup_queue_name" {
   value       = module.storage.backup_queue_name
 }
 
+output "custom_domain_queue_name" {
+  description = "Name of the custom domain verification queue"
+  value       = module.storage.custom_domain_queue_name
+}
+
 # Workers
 output "worker_script_name" {
   description = "Name of the Worker script"
@@ -112,6 +117,7 @@ output "wrangler_config" {
     kv_namespace_id             = module.storage.kv_namespace_id
     variant_queue_name          = module.storage.variant_queue_name
     backup_queue_name           = module.storage.backup_queue_name
+    custom_domain_queue_name    = module.storage.custom_domain_queue_name
     vectorize_index_name        = module.storage.vectorize_index_name
     cf_access_aud               = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url         = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
@@ -132,6 +138,9 @@ output "wrangler_config" {
     enable_ai_nsfw_detection    = var.enable_ai_nsfw_detection
     audit_log_enabled           = var.audit_log_enabled
     usage_limits_enabled        = var.usage_limits_enabled
+    enable_custom_domains       = var.enable_custom_domains
+    custom_domain_fallback_cname = var.enable_custom_domains ? "${var.custom_domain_fallback_subdomain}.${var.domain}" : ""
+    cloudflare_zone_id          = var.enable_custom_domains ? (var.cloudflare_zone_id_for_custom_domains != "" ? var.cloudflare_zone_id_for_custom_domains : data.cloudflare_zone.main.id) : ""
     ai_batch_size               = var.ai_batch_size
     ai_processing_timeout_ms    = var.ai_processing_timeout_ms
     ai_image_downscale_width    = var.ai_image_downscale_width
@@ -140,6 +149,7 @@ output "wrangler_config" {
     allowed_variants            = var.allowed_variants
     default_variant             = var.default_variant
     max_upload_bytes            = var.max_upload_bytes
+    turnstile_site_key          = var.turnstile_site_key
   }
   sensitive = false
 }

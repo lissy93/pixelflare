@@ -28,7 +28,7 @@ module "pixflare" {
 
   # Enable all features
   enable_queues        = true
-  enable_custom_domain = true
+  enable_worker_routes = true
 
   # Turnstile for bot protection
   turnstile_site_key   = var.turnstile_site_key

@@ -173,6 +173,31 @@ variable "usage_limits_enabled" {
   default     = false
 }
 
+variable "enable_custom_domains" {
+  description = "Enable Cloudflare for SaaS custom domain feature"
+  type        = bool
+  default     = false
+}
+
+variable "custom_domain_fallback_cname" {
+  description = "Fallback origin hostname for custom domains (e.g., domains.pixelflare.cc)"
+  type        = string
+  default     = ""
+}
+
+variable "cloudflare_zone_id" {
+  description = "Cloudflare Zone ID for custom domain management"
+  type        = string
+  default     = ""
+}
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token for custom domain management"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 # Worker configuration
 variable "compatibility_date" {
   description = "Worker compatibility date"
@@ -186,9 +211,9 @@ variable "compatibility_flags" {
   default     = []
 }
 
-# Custom domain
-variable "enable_custom_domain" {
-  description = "Enable custom domain for Worker"
+# Worker custom domain routes
+variable "enable_worker_routes" {
+  description = "Configure custom domain routes for Workers (api.domain.com, cdn.domain.com)"
   type        = bool
   default     = true
 }

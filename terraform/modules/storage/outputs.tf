@@ -48,6 +48,16 @@ output "backup_queue_name" {
   value       = var.enable_queues ? cloudflare_queue.backup_queue[0].name : null
 }
 
+output "custom_domain_queue_id" {
+  description = "Custom domain verification queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.custom_domain_queue[0].id : null
+}
+
+output "custom_domain_queue_name" {
+  description = "Custom domain verification queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.custom_domain_queue[0].name : null
+}
+
 output "vectorize_index_name" {
   description = "Vectorize index name for image embeddings (manual creation required)"
   value       = var.enable_vectorize ? "${var.name_prefix}-image-embeddings" : null

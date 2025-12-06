@@ -9,11 +9,12 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
-import type { Env, VariantQueueMessage, BackupQueueMessage } from '@pixflare/shared/types';
+import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMessage } from '@pixflare/shared/types';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { handleBackupQueue } from '@/queue/backup-consumer';
+import { handleCustomDomainQueue } from '@/queue/custom-domain-consumer';
 import { handleVariantQueue } from '@/queue/variant-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
@@ -249,7 +250,7 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
 
 // Queue handler for image processing (variants + AI classification + S3 backup)
 const queue = async (
-  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage>,
+  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage>,
   env: Env
 ): Promise<void> => {
   // Route to appropriate handler based on queue name
@@ -257,6 +258,8 @@ const queue = async (
     await handleVariantQueue(batch as MessageBatch<VariantQueueMessage>, env);
   } else if (batch.queue.includes('backup-queue')) {
     await handleBackupQueue(batch as MessageBatch<BackupQueueMessage>, env);
+  } else if (batch.queue.includes('custom-domain-queue')) {
+    await handleCustomDomainQueue(batch as MessageBatch<CustomDomainQueueMessage>, env);
   } else {
     const logger = createLogger({ queue: batch.queue });
     logger.warn('Unknown queue', { queue: batch.queue });

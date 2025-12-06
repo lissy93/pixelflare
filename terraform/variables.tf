@@ -181,8 +181,8 @@ variable "turnstile_secret_key" {
 # Feature Flags
 # ============================================================================
 
-variable "enable_custom_domain" {
-  description = "Enable custom domain configuration for Workers"
+variable "enable_worker_routes" {
+  description = "Configure custom domain routes for Workers (api.domain.com, cdn.domain.com)"
   type        = bool
   default     = true
 }
@@ -221,6 +221,31 @@ variable "usage_limits_enabled" {
   description = "Enable per-user upload quotas and usage limits"
   type        = bool
   default     = false
+}
+
+variable "enable_custom_domains" {
+  description = "Enable Cloudflare for SaaS custom domain feature (allows users to serve images from their own domains)"
+  type        = bool
+  default     = false
+}
+
+variable "custom_domain_fallback_subdomain" {
+  description = "Subdomain for custom domain fallback origin (e.g., 'fallback' for domains.pixelflare.cc)"
+  type        = string
+  default     = "fallback"
+}
+
+variable "cloudflare_zone_id_for_custom_domains" {
+  description = "Cloudflare Zone ID for custom domain management (optional, can also use main zone)"
+  type        = string
+  default     = ""
+}
+
+variable "cloudflare_api_token_for_custom_domains" {
+  description = "Cloudflare API token for custom domain management (with SSL and Certificates Edit permission)"
+  type        = string
+  sensitive   = true
+  default     = ""
 }
 
 variable "ai_batch_size" {
