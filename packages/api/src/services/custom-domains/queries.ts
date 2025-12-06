@@ -101,6 +101,15 @@ export async function hasCustomDomain(
 }
 
 /**
+ * Get total count of custom domains (for instance limit checking)
+ */
+export async function getCustomDomainCount(db: D1Database): Promise<number> {
+  const stmt = db.prepare(`SELECT COUNT(*) as count FROM custom_domains`);
+  const result = await stmt.first<{ count: number }>();
+  return result?.count ?? 0;
+}
+
+/**
  * Create a new custom domain
  */
 export async function createCustomDomain(

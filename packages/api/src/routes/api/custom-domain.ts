@@ -19,6 +19,7 @@ import {
   getCustomDomain,
   createCustomDomain,
   deleteCustomDomain,
+  getCustomDomainCount,
 } from '@/services/custom-domains/queries';
 import { validateHostname, normalizeHostname } from '@/services/custom-domains/validation';
 import { updateVerificationStatus, queueVerificationCheck, invalidateHostnameCache } from '@/services/custom-domains/verification';
@@ -87,6 +88,20 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   if (existing && existing.hostname === hostname) {
     logger.info('Custom domain already configured with same hostname', { owner: auth.owner, hostname });
     return c.json(existing, isUpdate ? 200 : 201);
+  }
+
+  if (!isUpdate) {
+    const { MAX_CUSTOM_DOMAINS, ERROR_MESSAGES } = await import('@pixflare/config');
+    const totalDomains = await getCustomDomainCount(db);
+
+    if (totalDomains >= MAX_CUSTOM_DOMAINS) {
+      logger.warn('Instance custom domain limit reached', {
+        totalDomains,
+        limit: MAX_CUSTOM_DOMAINS,
+        requestedBy: auth.owner,
+      });
+      throw new ValidationError(ERROR_MESSAGES.INSTANCE_LIMIT_REACHED);
+    }
   }
 
   await validateHostname(db, hostname);

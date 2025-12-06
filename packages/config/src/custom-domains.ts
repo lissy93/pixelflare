@@ -33,6 +33,10 @@ export const HOSTNAME_CACHE_TTL_SECONDS = 3600;
 // KV cache key prefix
 export const HOSTNAME_CACHE_KEY_PREFIX = 'custom_domain:';
 
+// Maximum custom domains per instance (Cloudflare Enterprise includes first 100 free)
+// Set to 99 to stay safely within free tier and prevent unexpected billing
+export const MAX_CUSTOM_DOMAINS = 99;
+
 // Default SSL mode for custom hostnames
 export const DEFAULT_SSL_MODE = 'flexible' as const;
 
@@ -78,5 +82,5 @@ export const ERROR_MESSAGES = {
   VERIFICATION_TIMEOUT: 'Domain verification timed out. Please check your DNS records and try again.',
   CF_API_ERROR: 'Failed to communicate with Cloudflare API',
   FEATURE_DISABLED: 'Custom domains feature is not enabled',
-  LIMIT_REACHED: 'You have reached the maximum number of custom domains',
+  INSTANCE_LIMIT_REACHED: `This instance has reached the maximum limit of ${MAX_CUSTOM_DOMAINS} custom domains. Please contact your administrator.`,
 } as const;
