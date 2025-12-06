@@ -10,11 +10,11 @@ export interface VariantSizeOption {
 
 /**
  * Size options for UI dropdowns/selects
- * Includes "Original" option with null value, plus all variant presets
+ * Includes "Original" option with null value, plus all variant presets (excluding 'original' to avoid duplicate)
  */
 export const SIZE_OPTIONS: VariantSizeOption[] = [
-  { value: null, label: 'Original — Full resolution' },
-  ...VARIANT_PRESETS.map((preset: VariantPreset) => ({
+  { value: null, label: 'Original - Full resolution' },
+  ...VARIANT_PRESETS.filter((preset: VariantPreset) => preset !== 'original').map((preset: VariantPreset) => ({
     value: preset,
     label: VARIANT_CONFIG[preset].label,
   })),

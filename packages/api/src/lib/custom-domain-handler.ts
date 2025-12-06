@@ -58,6 +58,7 @@ export async function resolveCustomDomain(
  * Parse custom domain path
  * Supports:
  * - /:id - Image by ID
+ * - /:id/:variant - Image by ID with variant
  * - /:album/:filename - Image in album
  * - /:album/:filename/:variant - Image in album with variant
  */
@@ -74,14 +75,22 @@ export function parseCustomDomainPath(pathname: string): {
     return { type: 'invalid' };
   }
 
-  if (parts.length === 1) {
+  // Check if first part is a 6-character ID (short format)
+  if (parts.length === 1 && parts[0].length === 6) {
     return { type: 'id', imageId: parts[0] };
   }
 
+  // Short format with variant: /:id/:variant
+  if (parts.length === 2 && parts[0].length === 6) {
+    return { type: 'id', imageId: parts[0], variant: parts[1] };
+  }
+
+  // Full format: /:album/:filename
   if (parts.length === 2) {
     return { type: 'album', album: parts[0], filename: parts[1] };
   }
 
+  // Full format with variant: /:album/:filename/:variant
   if (parts.length === 3) {
     return { type: 'album', album: parts[0], filename: parts[1], variant: parts[2] };
   }

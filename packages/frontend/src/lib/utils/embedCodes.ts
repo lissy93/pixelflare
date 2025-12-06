@@ -41,12 +41,14 @@ export function buildImageUrl(options: BuildUrlOptions): string {
   const protocol = host.startsWith('localhost') ? 'http://' : 'https://';
 
   if (urlFormat === 'short') {
-    // Short format: /i/[image-id] or /[image-id] (custom domain)
-    const path = customDomain ? `/${imageId}` : `/i/${imageId}`;
+    // Short format: /i/[image-id]/[variant] or /[image-id]/[variant] (custom domain)
+    const pathParts = customDomain ? [imageId] : ['i', imageId];
+    if (variant) pathParts.push(variant);
+    const path = `/${pathParts.join('/')}`;
     return `${protocol}${host}${path}`;
   }
 
-  // Full format: /[owner]/[album]/[filename] or /[album]/[filename] (custom domain)
+  // Full format: /[owner]/[album]/[filename]/[variant] or /[album]/[filename]/[variant] (custom domain)
   const pathParts = customDomain ? [album, filename] : [owner, album, filename];
   if (variant) pathParts.push(variant);
   const path = `/${pathParts.join('/')}`;

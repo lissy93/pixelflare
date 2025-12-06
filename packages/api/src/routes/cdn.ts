@@ -26,7 +26,7 @@ import {
   DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { parseCdnPath, buildCdnUrl } from '@pixflare/shared/urls';
+import { parseCdnPath } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
@@ -218,8 +218,21 @@ async function handleCustomDomainRequest(
       return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
     }
 
+    const requestedVariant = (customPath.variant || DEFAULT_VARIANT) as VariantPreset;
+
+    if (!VARIANT_PRESETS.includes(requestedVariant)) {
+      return c.json(
+        {
+          code: 'INVALID_VARIANT',
+          message: 'Invalid variant specified',
+          details: { allowed_variants: VARIANT_PRESETS },
+        },
+        400
+      );
+    }
+
     const image = result[0];
-    return await serveImage(c, image.owner, image.album_slug, image.filename, DEFAULT_VARIANT);
+    return await serveImage(c, image.owner, image.album_slug, image.filename, requestedVariant);
   }
 
   if (customPath.type === 'album' && customPath.album && customPath.filename) {
@@ -259,12 +272,11 @@ cdnRouter.get('/*', async (c) => {
   // Standard pixelflare domain handling
   const parsed = parseCdnPath(pathname);
 
-  // Short ID redirect
-  if (parsed.isShortId) {
+  // Short ID format: /{id} or /{id}/{variant}
+  if (parsed.isShortId && parsed.shortId) {
     const db = getDb(c.env.DB);
-    const imageId = pathname.substring(1); // Remove leading slash
 
-    const result = await db.select().from(images).where(eq(images.id, imageId)).limit(1);
+    const result = await db.select().from(images).where(eq(images.id, parsed.shortId)).limit(1);
 
     if (result.length === 0) {
       return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
@@ -277,14 +289,21 @@ cdnRouter.get('/*', async (c) => {
       return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
     }
 
-    const canonicalUrl = buildCdnUrl(
-      c.env.CDN_PUBLIC_HOST,
-      image.owner,
-      image.album_slug,
-      image.filename
-    );
+    const requestedVariant = (parsed.variant || DEFAULT_VARIANT) as VariantPreset;
 
-    return c.redirect(canonicalUrl, 301);
+    // Validate variant
+    if (!VARIANT_PRESETS.includes(requestedVariant)) {
+      return c.json(
+        {
+          code: 'INVALID_VARIANT',
+          message: 'Invalid variant specified',
+          details: { allowed_variants: VARIANT_PRESETS },
+        },
+        400
+      );
+    }
+
+    return await serveImage(c, image.owner, image.album_slug, image.filename, requestedVariant);
   }
 
   // Full path: /{owner}/{album}/{filename}/{variant?}

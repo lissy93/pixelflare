@@ -40,7 +40,7 @@ export const DEFAULT_VARIANT: VariantPreset = 'original';
 export interface VariantConfig {
   /** Human-readable description */
   description: string;
-  /** Short label for UI display (e.g., "Large — 1024px") */
+  /** Short label for UI display (e.g., "Large - 1024px") */
   label: string;
   /** Cloudflare image transformation options */
   transform: ImageTransformOptions;
@@ -53,7 +53,7 @@ export interface VariantConfig {
 export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   original: {
     description: 'Original image (no transformation)',
-    label: 'Original — Full resolution',
+    label: 'Original - Full resolution',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       // No width/height means no transformation
@@ -61,7 +61,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w128: {
     description: 'Max width 128px',
-    label: 'Tiny — 128px',
+    label: 'Tiny - 128px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 128,
@@ -70,7 +70,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w256: {
     description: 'Max width 256px',
-    label: 'Small — 256px',
+    label: 'Small - 256px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 256,
@@ -79,7 +79,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w512: {
     description: 'Max width 512px',
-    label: 'Medium — 512px',
+    label: 'Medium - 512px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 512,
@@ -88,7 +88,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w1024: {
     description: 'Max width 1024px',
-    label: 'Large — 1024px',
+    label: 'Large - 1024px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 1024,
@@ -97,7 +97,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w1536: {
     description: 'Max width 1536px',
-    label: 'X-Large — 1536px',
+    label: 'X-Large - 1536px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 1536,
@@ -106,7 +106,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   w2048: {
     description: 'Max width 2048px',
-    label: 'XX-Large — 2048px',
+    label: 'XX-Large - 2048px',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 2048,
@@ -115,7 +115,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   thumb: {
     description: 'Square thumbnail 128×128',
-    label: 'Thumbnail — 128×128',
+    label: 'Thumbnail - 128×128',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 128,
@@ -126,7 +126,7 @@ export const VARIANT_CONFIG: Record<VariantPreset, VariantConfig> = {
   },
   'og-image': {
     description: 'Social media card 1200×630',
-    label: 'Social — 1200×630',
+    label: 'Social - 1200×630',
     transform: {
       ...DEFAULT_TRANSFORM_OPTIONS,
       width: 1200,

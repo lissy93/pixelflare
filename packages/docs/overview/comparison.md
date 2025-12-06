@@ -21,7 +21,7 @@ import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 
 ### Pixelflare vs Commercial Image CDNs
 - Lower cost - Pixelflare is free, and you only pay for the compute and bandwidth that you actually use
-- No vendor lock-in — URL format is standard, making migration easy
+- No vendor lock-in - URL format is standard, making migration easy
 - Full flexibility of self-hosting
 
 

@@ -31,10 +31,11 @@ export function buildCdnUrl(
 /**
  * Build CDN short URL using image ID
  */
-export function buildShortUrl(cdnHost: string, imageId: string): string {
+export function buildShortUrl(cdnHost: string, imageId: string, variant?: VariantPreset): string {
   const protocol =
     cdnHost.includes('localhost') || cdnHost.startsWith('127.0.0.1') ? 'http://' : 'https://';
-  return `${protocol}${cdnHost}/${imageId}`;
+  const path = variant ? `/${imageId}/${variant}` : `/${imageId}`;
+  return `${protocol}${cdnHost}${path}`;
 }
 
 /**
@@ -78,18 +79,20 @@ export function parseCdnPath(pathname: string): {
   filename: string | null;
   variant: string | null;
   isShortId: boolean;
+  shortId: string | null;
 } {
   // Remove leading slash
   const parts = pathname.replace(/^\//, '').split('/');
 
-  // Short ID format: /{id}
-  if (parts.length === 1 && parts[0].length === 6) {
+  // Short ID format: /{id} or /{id}/{variant}
+  if ((parts.length === 1 || parts.length === 2) && parts[0].length === 6) {
     return {
       owner: null,
       album: null,
       filename: null,
-      variant: null,
+      variant: parts[1] || null,
       isShortId: true,
+      shortId: parts[0],
     };
   }
 
@@ -101,6 +104,7 @@ export function parseCdnPath(pathname: string): {
       filename: parts[2],
       variant: parts[3] || null,
       isShortId: false,
+      shortId: null,
     };
   }
 
@@ -110,6 +114,7 @@ export function parseCdnPath(pathname: string): {
     filename: null,
     variant: null,
     isShortId: false,
+    shortId: null,
   };
 }
 
