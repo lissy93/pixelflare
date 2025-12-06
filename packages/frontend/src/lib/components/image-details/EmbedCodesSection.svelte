@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Select from '$lib/components/ui/Select.svelte';
+  import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import { SIZE_OPTIONS } from '$lib/constants/imageVariants';
-  import { EMBED_FORMATS, formatEmbedCode } from '$lib/utils/embedCodes';
-  import type { ImageResource } from '$shared/types';
+  import { EMBED_FORMATS, formatEmbedCode, buildImageUrl } from '$lib/utils/embedCodes';
+  import { getEmbedPreferences, setEmbedPreferences } from '$lib/stores/embedPreferences';
+  import { getCustomDomain } from '$lib/api/client';
+  import type { ImageResource, CustomDomainResource } from '$shared/types';
 
   interface Props {
     image: ImageResource;
@@ -13,16 +17,56 @@
 
   let selectedSize = $state<string | null>(null);
   let embedFormat = $state('url');
+  let urlFormat = $state<'full' | 'short'>('full');
+  let hostSelection = $state<'default' | 'custom'>('default');
+  let customDomain = $state<CustomDomainResource | null>(null);
+  let baseHost = $state('');
 
-  // Get the URL for the selected size
-  function getImageUrl(baseUrl: string): string {
-    if (!selectedSize) return baseUrl;
-    // Append variant to URL path
-    return `${baseUrl}/${selectedSize}`;
+  const useCustomDomain = $derived(hostSelection === 'custom');
+
+  onMount(async () => {
+    const prefs = getEmbedPreferences();
+    urlFormat = prefs.urlFormat;
+    hostSelection = prefs.useCustomDomain ? 'custom' : 'default';
+
+    try {
+      customDomain = await getCustomDomain();
+      if (customDomain?.status !== 'active') {
+        customDomain = null;
+        hostSelection = 'default';
+      }
+    } catch {
+      customDomain = null;
+      hostSelection = 'default';
+    }
+
+    baseHost = window.location.host;
+  });
+
+  function handleUrlFormatChange(format: 'full' | 'short') {
+    urlFormat = format;
+    setEmbedPreferences({ urlFormat: format });
+  }
+
+  function handleHostChange(selection: 'default' | 'custom') {
+    hostSelection = selection;
+    setEmbedPreferences({ useCustomDomain: selection === 'custom' });
   }
 
   const embedCode = $derived.by(() => {
-    const url = getImageUrl(image.urls.default);
+    if (!baseHost) return '';
+
+    const url = buildImageUrl({
+      owner: image.owner,
+      album: image.album,
+      filename: image.filename,
+      imageId: image.id,
+      variant: selectedSize,
+      customDomain: useCustomDomain && customDomain ? customDomain.hostname : null,
+      urlFormat,
+      baseHost,
+    });
+
     const alt = image.alt || image.filename;
     return formatEmbedCode(url, embedFormat, alt);
   });
@@ -30,7 +74,32 @@
 
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
-    <h2 class="card-title mb-4">Embed Codes</h2>
+    <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
+      <h2 class="card-title">Embed Codes</h2>
+      <div class="flex gap-2 items-center">
+        <!-- URL Format Toggle -->
+        <SegmentedControl
+          bind:value={urlFormat}
+          options={[
+            { value: 'full', label: 'Full Path' },
+            { value: 'short', label: 'Short ID' },
+          ]}
+          onchange={handleUrlFormatChange}
+        />
+
+        <!-- Host Selection (only show if custom domain is active) -->
+        {#if customDomain}
+          <SegmentedControl
+            bind:value={hostSelection}
+            options={[
+              { value: 'default', label: baseHost },
+              { value: 'custom', label: customDomain.hostname },
+            ]}
+            onchange={handleHostChange}
+          />
+        {/if}
+      </div>
+    </div>
 
     <!-- Size Selector -->
     <Select bind:value={selectedSize} options={SIZE_OPTIONS} label="Image Size" id="size-select" />
