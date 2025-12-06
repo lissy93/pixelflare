@@ -181,7 +181,8 @@
               <p class="font-medium">1. CNAME record</p>
               {#if domain.cname_target}
                 <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
-                  <pre class="whitespace-pre"><code>{domain.hostname} → {domain.cname_target}</code></pre>
+                  <pre class="whitespace-pre"><code>{domain.hostname} → {domain.cname_target}</code
+                    ></pre>
                 </div>
               {/if}
             </div>
@@ -190,7 +191,8 @@
               <div>
                 <p class="font-medium">2. TXT record</p>
                 <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
-                  <pre class="whitespace-pre"><code>{domain.txt_name} → {domain.txt_value}</code></pre>
+                  <pre class="whitespace-pre"><code>{domain.txt_name} → {domain.txt_value}</code
+                    ></pre>
                 </div>
               </div>
             {/if}

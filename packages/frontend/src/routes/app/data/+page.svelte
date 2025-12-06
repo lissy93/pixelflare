@@ -15,20 +15,37 @@
     Trash,
   } from 'lucide-svelte';
   import { API_BASE_URL } from '$lib/api/config';
-  import { listApiKeys, getBackupConfig, getUserUsageStats, getUsageLimits } from '$lib/api/client';
-  import type { BackupConfigResource, UsageStatsResource, UsageLimitInfo } from '$shared/types';
+  import {
+    listApiKeys,
+    getBackupConfig,
+    getUserUsageStats,
+    getUsageLimits,
+    getCustomDomain,
+  } from '$lib/api/client';
+  import type {
+    BackupConfigResource,
+    UsageStatsResource,
+    UsageLimitInfo,
+    CustomDomainResource,
+  } from '$shared/types';
   import { formatBytes } from '$lib/utils/format';
 
   let fullApiBaseUrl = $state<string>(API_BASE_URL);
 
   let apiKeysCount = $state<number | undefined>();
   let backupConfig = $state<BackupConfigResource | undefined>();
+  let customDomain = $state<CustomDomainResource | undefined>();
   let usageStats = $state<UsageStatsResource | undefined>();
   let usageLimitInfo = $state<UsageLimitInfo | undefined>();
   let loading = $state(true);
 
   onMount(async () => {
-    await Promise.allSettled([loadApiKeys(), loadBackupData(), loadUsageStats()]);
+    await Promise.allSettled([
+      loadApiKeys(),
+      loadBackupData(),
+      loadCustomDomain(),
+      loadUsageStats(),
+    ]);
     loading = false;
     fullApiBaseUrl = API_BASE_URL.startsWith('http')
       ? API_BASE_URL
@@ -47,6 +64,14 @@
   async function loadBackupData() {
     try {
       backupConfig = await getBackupConfig();
+    } catch {
+      // Show not configured state
+    }
+  }
+
+  async function loadCustomDomain() {
+    try {
+      customDomain = await getCustomDomain();
     } catch {
       // Show not configured state
     }
@@ -192,7 +217,11 @@
           <a href="/app/settings/custom-domain">
             <button type="button" class="btn btn-sm btn-primary">
               <GlobeLock class="w-3 h-3" />
-              Setup Domain
+              {#if loading || !customDomain}
+                Setup Domain
+              {:else}
+                Manage Domain
+              {/if}
             </button>
           </a>
         </div>
@@ -205,6 +234,31 @@
       </p>
       {#if loading}
         <div class="skeleton h-12 w-full"></div>
+      {:else if customDomain}
+        {@const statusClass =
+          customDomain.status === 'active'
+            ? 'alert-success'
+            : customDomain.status === 'pending'
+              ? 'alert-warning'
+              : 'alert-error'}
+        {@const StatusIcon = customDomain.status === 'active' ? Check : Info}
+        <div class="alert alert-soft {statusClass} gap-2">
+          <StatusIcon class="w-5 h-5" />
+          <div>
+            Custom domain configured: <span class="font-mono font-semibold"
+              >{customDomain.hostname}</span
+            >
+            {#if customDomain.status === 'active'}
+              (Active)
+            {:else if customDomain.status === 'pending'}
+              (Pending verification)
+            {:else if customDomain.status === 'error'}
+              (Verification failed)
+            {:else}
+              ({customDomain.status})
+            {/if}
+          </div>
+        </div>
       {:else}
         <div class="alert alert-soft alert-info gap-2">
           <Info class="w-5 h-5" />
