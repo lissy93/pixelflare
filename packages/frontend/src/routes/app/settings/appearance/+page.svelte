@@ -4,6 +4,7 @@
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
   import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
   import LanguageSelector from '$lib/components/settings/LanguageSelector.svelte';
+  import ImageViewEmbedSettings from '$lib/components/settings/ImageViewEmbedSettings.svelte';
   import { t, m } from '$lib/utils/language';
 
   const themeTitle = $derived.by(() => t(m.settings_theme_title));
@@ -33,6 +34,16 @@
   <SettingsCard title={accessibilityTitle} description={accessibilityDescription}>
     <div class="mt-4">
       <AccessibilitySettings />
+    </div>
+  </SettingsCard>
+
+  <!-- Image View & Embed Preferences -->
+  <SettingsCard
+    title="Image View & Embed Preferences"
+    description="Customize how images are displayed and how embed codes are generated"
+  >
+    <div class="mt-4">
+      <ImageViewEmbedSettings />
     </div>
   </SettingsCard>
 </div>
