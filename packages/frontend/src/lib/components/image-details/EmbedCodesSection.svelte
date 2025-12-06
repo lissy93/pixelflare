@@ -76,7 +76,7 @@
   <div class="card-body">
     <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
       <h2 class="card-title">Embed Codes</h2>
-      <div class="flex gap-2 items-center">
+      <div class="flex gap-2 items-center flex-wrap">
         <!-- URL Format Toggle -->
         <SegmentedControl
           bind:value={urlFormat}

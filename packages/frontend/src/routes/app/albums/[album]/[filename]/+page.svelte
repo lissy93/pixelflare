@@ -19,14 +19,14 @@
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
   import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
 
-  import { listImages, deleteImage, updateImage, listTags } from '$lib/api/client';
+  import { listImages, deleteImage, updateImage, listTags, getCustomDomain } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { downloadImage as downloadImageUtil } from '$lib/utils/download';
   import { getImageViewMode, setImageViewMode } from '$lib/utils/preferences';
   import { useKeyboardNavigation } from '$lib/utils/useKeyboardNavigation.svelte';
   import { useIsDesktop } from '$lib/utils/useMediaQuery.svelte';
   import toast from '$lib/components/ui/Toast';
-  import type { ImageResource, TagResource } from '$shared/types';
+  import type { ImageResource, TagResource, CustomDomainResource } from '$shared/types';
   import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
 
@@ -47,6 +47,7 @@
   let albumImages = $state<ImageResource[]>([]);
   let currentImageIndex = $state(-1);
   let lastLoadedFilename = $state<string>('');
+  let customDomain = $state<CustomDomainResource | null>(null);
 
   // Responsive detection
   const isDesktop = useIsDesktop();
@@ -58,8 +59,8 @@
   const nextImage = $derived(hasNext ? albumImages[currentImageIndex + 1] : null);
   const shortUrlDisplay = $derived.by(() => {
     if (!image) return '';
-    const url = new URL(image.urls.default);
-    return `${url.host}/i/${image.id}`;
+    const host = customDomain?.status === 'active' ? customDomain.hostname : new URL(image.urls.default).host;
+    return `${host}/${image.id}`;
   });
 
   // Tags map for O(1) lookups
@@ -146,9 +147,11 @@
 
   async function copyShortUrl() {
     if (!image) return;
-    // Extract host from the default URL (e.g., https://cdn.example.com/i/abc123 -> https://cdn.example.com)
     const url = new URL(image.urls.default);
-    const shortUrl = `${url.origin}/i/${image.id}`;
+    const host = customDomain?.status === 'active' ? customDomain.hostname : url.host;
+    const protocol = host.includes('localhost') ? 'http://' : 'https://';
+    const path = customDomain?.status === 'active' ? `/${image.id}` : `/i/${image.id}`;
+    const shortUrl = `${protocol}${host}${path}`;
     try {
       await navigator.clipboard.writeText(shortUrl);
       toast.success('Short URL copied to clipboard');
@@ -214,12 +217,17 @@
   });
 
   // Lifecycle & effects
-  onMount(() => {
+  onMount(async () => {
     if (isDesktop.matches) {
       const savedMode = getImageViewMode();
       if (savedMode === 'expanded') {
         isExpanded = true;
       }
+    }
+    try {
+      customDomain = await getCustomDomain();
+    } catch {
+      // No custom domain configured
     }
     loadImage();
   });
