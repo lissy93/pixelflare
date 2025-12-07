@@ -237,6 +237,14 @@ export const openApiConfig = {
       name: 'Status',
       description: 'Check API health, service status, and system information.',
     },
+    {
+      name: 'Image Serving',
+      description: 'Public CDN routes for accessing and serving images. These endpoints deliver your images globally via Cloudflare\'s edge network with automatic caching and image transformations.',
+      externalDocs: {
+        url: 'https://pixelflare.cc/docs/cdn',
+        description: 'CDN Usage Guide',
+      },
+    },
   ],
   'x-tagGroups': [
     {
@@ -250,6 +258,10 @@ export const openApiConfig = {
     {
       name: 'Stats & Logs',
       tags: ['Analytics', 'Audit Logs'],
+    },
+    {
+      name: 'CDN',
+      tags: ['Image Serving'],
     },
     {
       name: 'Misc',

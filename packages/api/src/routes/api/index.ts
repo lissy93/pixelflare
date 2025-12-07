@@ -6,6 +6,7 @@
  */
 
 import { apiReference } from '@scalar/hono-api-reference';
+import { cdnRouter } from '../cdn';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
 import { auditLogsRouter } from './audit-logs';
@@ -324,3 +325,8 @@ apiRouter.route('/status', statusRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);
+
+// CDN routes (for OpenAPI documentation only - actual serving happens at root level)
+// Note: These routes are mounted here to include them in the OpenAPI spec
+// The actual CDN serving is handled by cdnRouter mounted on the main app at '/'
+apiRouter.route('/', cdnRouter);

@@ -84,7 +84,19 @@ export function parseCdnPath(pathname: string): {
   // Remove leading slash
   const parts = pathname.replace(/^\//, '').split('/');
 
-  // Short ID format: /{id} or /{id}/{variant}
+  // Short ID format: /i/{id} or /i/{id}/{variant}
+  if (parts[0] === 'i' && parts.length >= 2 && parts.length <= 3 && parts[1].length === 6) {
+    return {
+      owner: null,
+      album: null,
+      filename: null,
+      variant: parts[2] || null,
+      isShortId: true,
+      shortId: parts[1],
+    };
+  }
+
+  // Legacy short ID format (custom domains): /{id} or /{id}/{variant}
   if ((parts.length === 1 || parts.length === 2) && parts[0].length === 6) {
     return {
       owner: null,

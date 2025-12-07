@@ -10,8 +10,8 @@
 
 import type { RequestInitCfProperties } from '@cloudflare/workers-types';
 import { images } from '@database';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { eq, and } from 'drizzle-orm';
-import { Hono } from 'hono';
 import {
   VARIANT_PRESETS,
   CACHE_CONTROL_IMMUTABLE,
@@ -26,18 +26,22 @@ import {
   DEFAULT_IMAGE_MIME_TYPE,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { parseCdnPath } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
-import { NotFoundError } from '@/lib/errors';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
 import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
+import {
+  serveImageOriginalRoute,
+  serveImageVariantRoute,
+  serveImageByIdRoute,
+  serveImageVariantByIdRoute,
+} from '@/schemas/cdn';
 
-export const cdnRouter = new Hono<{ Bindings: Env }>();
+export const cdnRouter = new OpenAPIHono<{ Bindings: Env }>();
 
 function trackImageServe(
   ctx: ExecutionContext,
@@ -256,77 +260,83 @@ async function handleCustomDomainRequest(
 }
 
 /**
- * Handle CDN requests
+ * Middleware: Handle custom domain requests
  */
-cdnRouter.get('/*', async (c) => {
+cdnRouter.use('/*', async (c, next) => {
   const url = new URL(c.req.url);
-  const pathname = url.pathname;
   const hostname = url.hostname;
+  const pathname = url.pathname;
 
-  // Check if this is a custom domain request
   const customDomainResponse = await handleCustomDomainRequest(c, hostname, pathname);
   if (customDomainResponse) {
     return customDomainResponse;
   }
 
-  // Standard pixelflare domain handling
-  const parsed = parseCdnPath(pathname);
+  return next();
+});
 
-  // Short ID format: /{id} or /{id}/{variant}
-  if (parsed.isShortId && parsed.shortId) {
-    const db = getDb(c.env.DB);
+/**
+ * GET /{owner}/{album}/{filename}
+ * Serve image (original size)
+ */
+cdnRouter.openapi(serveImageOriginalRoute, async (c) => {
+  const { owner, album, filename } = c.req.valid('param');
+  return await serveImage(c, owner, album, filename, DEFAULT_VARIANT);
+});
 
-    const result = await db.select().from(images).where(eq(images.id, parsed.shortId)).limit(1);
+/**
+ * GET /{owner}/{album}/{filename}/{variant}
+ * Serve image variant
+ */
+cdnRouter.openapi(serveImageVariantRoute, async (c) => {
+  const { owner, album, filename, variant } = c.req.valid('param');
+  return await serveImage(c, owner, album, filename, variant as VariantPreset);
+});
 
-    if (result.length === 0) {
-      return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
-    }
+/**
+ * GET /i/{id}
+ * Serve image by short ID (original)
+ */
+cdnRouter.openapi(serveImageByIdRoute, async (c) => {
+  const { id } = c.req.valid('param');
+  const db = getDb(c.env.DB);
 
-    const image = result[0];
+  const result = await db.select().from(images).where(eq(images.id, id)).limit(1);
 
-    // Return 410 Gone if image is deleted
-    if (image.deleted_at) {
-      return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
-    }
-
-    const requestedVariant = (parsed.variant || DEFAULT_VARIANT) as VariantPreset;
-
-    // Validate variant
-    if (!VARIANT_PRESETS.includes(requestedVariant)) {
-      return c.json(
-        {
-          code: 'INVALID_VARIANT',
-          message: 'Invalid variant specified',
-          details: { allowed_variants: VARIANT_PRESETS },
-        },
-        400
-      );
-    }
-
-    return await serveImage(c, image.owner, image.album_slug, image.filename, requestedVariant);
+  if (result.length === 0) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
   }
 
-  // Full path: /{owner}/{album}/{filename}/{variant?}
-  if (parsed.owner && parsed.album && parsed.filename) {
-    const requestedVariant = (parsed.variant || DEFAULT_VARIANT) as VariantPreset;
+  const image = result[0];
 
-    // Validate variant
-    if (!VARIANT_PRESETS.includes(requestedVariant)) {
-      return c.json(
-        {
-          code: 'INVALID_VARIANT',
-          message: 'Invalid variant specified',
-          details: { allowed_variants: VARIANT_PRESETS },
-        },
-        400
-      );
-    }
-
-    return await serveImage(c, parsed.owner, parsed.album, parsed.filename, requestedVariant);
+  if (image.deleted_at) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
   }
 
-  // Not a valid CDN path - let error middleware handle it
-  throw new NotFoundError('Resource not found');
+  return await serveImage(c, image.owner, image.album_slug, image.filename, DEFAULT_VARIANT);
+});
+
+/**
+ * GET /i/{id}/{variant}
+ * Serve image variant by short ID
+ */
+cdnRouter.openapi(serveImageVariantByIdRoute, async (c) => {
+  const { id, variant } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+
+  const result = await db.select().from(images).where(eq(images.id, id)).limit(1);
+
+  if (result.length === 0) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
+  }
+
+  const image = result[0];
+
+  if (image.deleted_at) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  return await serveImage(c, image.owner, image.album_slug, image.filename, variant as VariantPreset);
 });
 
 /**
