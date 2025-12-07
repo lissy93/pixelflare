@@ -23,7 +23,7 @@
     <a href={baseUrl} class="text-primary font-mono text-sm"><code>{baseUrl}</code></a>
   </div>
 
-  <div>
+  <div class="hidden">
     <h3 class="font-semibold mb-2">Get Started</h3>
     <ol class="list-decimal list-inside space-y-1 text-sm">
       <li>

@@ -113,7 +113,7 @@
   </div>
 </div> -->
 
-<div class="space-y-4 max-w-5xl mx-auto">
+<div class="grid max-w-6xl mx-auto grid-cols-1 gap-4 lg:grid-cols-2">
   <!-- API key intro/summary -->
   <div class="card bg-base-200">
     <div class="card-body">
@@ -124,7 +124,7 @@
         </h2>
         <div class="flex gap-2">
           <a
-            class="btn btn-secondary btn-sm"
+            class="btn btn-soft btn-secondary btn-sm"
             href="{fullApiBaseUrl}/v1/docs"
             target="_blank"
             rel="noopener noreferrer"
@@ -133,7 +133,7 @@
             API Docs
           </a>
           <a href="/app/settings/api-keys">
-            <button type="button" class="btn btn-primary btn-sm">
+            <button type="button" class="btn btn-soft btn-primary btn-sm">
               <KeyRound class="w-3 h-3" />
               Manage Keys
             </button>
@@ -159,51 +159,7 @@
     </div>
   </div>
 
-  <hr class="my-4 border-base-content opacity-20" />
-
-  <!-- Backup and sync intro/summary -->
-  <div class="card bg-base-200">
-    <div class="card-body">
-      <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
-        <h2 class="text-2xl font-semibold flex gap-2 items-center">
-          <DatabaseBackup class="w-5 h-5" />
-          Backup & Sync
-        </h2>
-        <div class="flex gap-2">
-          <a href="/app/settings/s3-backup">
-            <button type="button" class="btn btn-primary btn-sm">
-              <DatabaseBackup class="w-3 h-3" />
-              {#if loading || !backupConfig?.enabled}
-                Setup Backups
-              {:else if backupConfig?.enabled}
-                Manage Backups
-              {/if}
-            </button>
-          </a>
-        </div>
-      </div>
-      <p>
-        Pixelflare supports automated off-site backups of your images to any S3-compatible storage
-        provider.
-      </p>
-      {#if loading}
-        <div class="skeleton h-12 w-full"></div>
-      {:else if backupConfig?.enabled}
-        {@const fullPath = `${backupConfig.s3_endpoint}/${backupConfig.s3_bucket}${backupConfig.s3_path_prefix ? `/${backupConfig.s3_path_prefix}` : ''}`}
-        <div class="alert alert-soft alert-success gap-2">
-          <Check class="w-5 h-5" />
-          Backups are enabled, and your images are being mirrored to {fullPath}
-        </div>
-      {:else}
-        <div class="alert alert-soft alert-info gap-2">
-          <Info class="w-5 h-5" />
-          No remote backup destinations configured yet
-        </div>
-      {/if}
-    </div>
-  </div>
-
-  <hr class="my-4 border-base-content opacity-20" />
+  <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Custom domain intro/summary -->
   <div class="card bg-base-200">
@@ -215,7 +171,7 @@
         </h2>
         <div class="flex gap-2">
           <a href="/app/settings/custom-domain">
-            <button type="button" class="btn btn-sm btn-primary">
+            <button type="button" class="btn btn-soft btn-sm btn-primary">
               <GlobeLock class="w-3 h-3" />
               {#if loading || !customDomain}
                 Setup Domain
@@ -268,7 +224,51 @@
     </div>
   </div>
 
-  <hr class="my-4 border-base-content opacity-20" />
+  <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
+
+  <!-- Backup and sync intro/summary -->
+  <div class="card bg-base-200">
+    <div class="card-body">
+      <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
+        <h2 class="text-2xl font-semibold flex gap-2 items-center">
+          <DatabaseBackup class="w-5 h-5" />
+          Backup & Sync
+        </h2>
+        <div class="flex gap-2">
+          <a href="/app/settings/s3-backup">
+            <button type="button" class="btn btn-soft btn-primary btn-sm">
+              <DatabaseBackup class="w-3 h-3" />
+              {#if loading || !backupConfig?.enabled}
+                Setup Backups
+              {:else if backupConfig?.enabled}
+                Manage Backups
+              {/if}
+            </button>
+          </a>
+        </div>
+      </div>
+      <p>
+        Pixelflare supports automated off-site backups of your images to any S3-compatible storage
+        provider.
+      </p>
+      {#if loading}
+        <div class="skeleton h-12 w-full"></div>
+      {:else if backupConfig?.enabled}
+        {@const fullPath = `${backupConfig.s3_endpoint}/${backupConfig.s3_bucket}${backupConfig.s3_path_prefix ? `/${backupConfig.s3_path_prefix}` : ''}`}
+        <div class="alert alert-soft alert-success gap-2">
+          <Check class="w-5 h-5" />
+          Backups are enabled, and your images are being mirrored to {fullPath}
+        </div>
+      {:else}
+        <div class="alert alert-soft alert-info gap-2">
+          <Info class="w-5 h-5" />
+          No remote backup destinations configured yet
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Usage and limits intro/summary -->
   <div class="card bg-base-200">
@@ -280,7 +280,7 @@
         </h2>
         <div class="flex gap-2">
           <a href="/app/settings/usage">
-            <button type="button" class="btn btn-sm btn-primary">
+            <button type="button" class="btn btn-soft btn-sm btn-primary">
               <InfinityIcon class="w-3 h-3" />
               View Usage
             </button>
@@ -325,7 +325,7 @@
     </div>
   </div>
 
-  <hr class="my-4 border-base-content opacity-20" />
+  <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Usage and limits intro/summary -->
   <div class="card bg-base-200">
@@ -337,7 +337,7 @@
         </h2>
         <div class="flex gap-2">
           <a href="/app/settings">
-            <button type="button" class="btn btn-sm btn-primary">
+            <button type="button" class="btn btn-soft btn-sm btn-primary">
               <Settings class="w-3 h-3" />
               Manage Settings
             </button>
@@ -357,7 +357,7 @@
     </div>
   </div>
 
-  <hr class="my-4 border-base-content opacity-20" />
+  <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Recycle bin and audit log intro/summary -->
   <div class="card bg-base-200">
@@ -365,17 +365,17 @@
       <div class="flex items-center justify-between flex-col sm:flex-row gap-4 mb-0">
         <h2 class="text-2xl font-semibold flex gap-2 items-center">
           <FileClock class="w-5 h-5" />
-          Audit Log & Deletion
+          Audit Log
         </h2>
         <div class="flex gap-2">
           <a href="/app/recycle-bin">
-            <button type="button" class="btn btn-sm btn-primary">
+            <button type="button" class="btn btn-soft btn-sm btn-primary">
               <Trash class="w-3 h-3" />
               Recycle Bin
             </button>
           </a>
           <a href="/app/settings/audit-log">
-            <button type="button" class="btn btn-sm btn-primary">
+            <button type="button" class="btn btn-soft btn-sm btn-primary">
               <FileClock class="w-3 h-3" />
               View Audit Log
             </button>

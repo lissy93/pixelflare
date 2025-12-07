@@ -502,8 +502,8 @@
   "meta_title_default": "PixelFlare CDN",
   "meta_desc_default": "Self-hosted image CDN on Cloudflare",
 
-  "meta_title_home": "Home",
-  "meta_desc_home": "Self-hosted image CDN on Cloudflare. Fast, secure, and scalable image hosting and delivery.",
+  "meta_title_home": "Fast, Secure Image CDN with AI Search & Custom Domains",
+  "meta_desc_home": "Never-expiring image hosting with on-the-fly transformations, real-time stats, automated S3 backups, and AI-powered search. Free tier forever. Open source CDN built on Cloudflare.",
   "meta_title_about": "About",
   "meta_desc_about": "Learn about PixelFlare CDN - a powerful self-hosted image CDN built on Cloudflare infrastructure.",
   "meta_title_docs": "Documentation",
