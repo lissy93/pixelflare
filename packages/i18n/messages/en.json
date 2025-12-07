@@ -504,6 +504,13 @@
 
   "meta_title_home": "Fast, Secure Image CDN with AI Search & Custom Domains",
   "meta_desc_home": "Never-expiring image hosting with on-the-fly transformations, real-time stats, automated S3 backups, and AI-powered search. Free tier forever. Open source CDN built on Cloudflare.",
+
+  "home_cloudflare_title": "Powered by Cloudflare",
+  "home_cloudflare_description": "Built on the world's fastest, most reliable network. Cloudflare delivers unmatched performance, enterprise-grade security, and cost-effective scalability for every image served.",
+  "home_cloudflare_metric_edge": "Edge locations",
+  "home_cloudflare_metric_uptime": "Uptime SLA",
+  "home_cloudflare_metric_countries": "Countries",
+
   "meta_title_about": "About",
   "meta_desc_about": "Learn about PixelFlare CDN - a powerful self-hosted image CDN built on Cloudflare infrastructure.",
   "meta_title_docs": "Documentation",

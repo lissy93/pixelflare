@@ -5,6 +5,7 @@
 	import HeroSection from '$lib/components/home/HeroSection.svelte';
 	import FeaturesTimeline from '$lib/components/home/FeaturesTimeline.svelte';
 	import TechSpecsSection from '$lib/components/home/TechSpecsSection.svelte';
+	import CloudflareSection from '$lib/components/home/CloudflareSection.svelte';
 	import CTASection from '$lib/components/home/CTASection.svelte';
 </script>
 
@@ -16,7 +17,7 @@
 	<main>
 		<HeroSection />
 		<FeaturesTimeline />
-		<TechSpecsSection />
+		<CloudflareSection />
 		<CTASection />
 	</main>
 

@@ -32,7 +32,7 @@
 	}
 
 	const ICON_SIZES: Record<FeatureSize, number> = {
-		mini: 20,
+		mini: 28,
 		small: 28,
 		medium: 28,
 		large: 32,
@@ -166,20 +166,18 @@
 					>
 						<div class="card h-full backdrop-blur-sm">
 							<div
-								class="card-body bg-base-200/80 flex flex-col"
-								class:p-4={isMini(size)}
+								class="card-body bg-base-300/60 flex flex-col p-6"
 								class:justify-center={isMini(size)}
 								class:items-center={isMini(size)}
 								class:text-center={isMini(size)}
-								class:p-6={!isMini(size)}
 								class:md:p-8={!isMini(size)}
 							>
 								{#if isMini(size)}
 									<div class="icon-container-mini icon-hover mb-2">
 										<Icon size={ICON_SIZES[size]} />
 									</div>
-									<h3 class="text-sm font-bold">{title}</h3>
-									<p class="text-xs text-base-content/60 mt-1">{description}</p>
+									<h3 class="text-lg font-bold">{title}</h3>
+									<p class="text-base-content/60 m-0">{description}</p>
 								{:else}
 									<div class="flex items-center gap-3 mb-3">
 										<div class="icon-container icon-hover" class:icon-large={size === 'large'}>
@@ -299,18 +297,154 @@
 		justify-content: center;
 		border-radius: 0.75rem;
 		corner-shape: round;
-		background: linear-gradient(135deg, oklch(var(--p) / 0.9), oklch(var(--a) / 0.9));
-		box-shadow:
-			0 8px 16px -4px oklch(var(--p) / 0.3),
-			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
-			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
-			0 0 0 1px oklch(var(--p) / 0.2);
 		transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-		color: oklch(var(--pc));
+		color: white;
 		flex-shrink: 0;
 	}
 
-	.icon-container {
+	/* Color gradients for each feature */
+	.bento-card:nth-child(1) .icon-container,
+	.bento-card:nth-child(1) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(239 68 68), rgb(220 38 38));
+		box-shadow:
+			0 8px 16px -4px rgb(239 68 68 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(239 68 68 / 0.2);
+	}
+
+	.bento-card:nth-child(2) .icon-container,
+	.bento-card:nth-child(2) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(251 146 60), rgb(249 115 22));
+		box-shadow:
+			0 8px 16px -4px rgb(251 146 60 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(251 146 60 / 0.2);
+	}
+
+	.bento-card:nth-child(3) .icon-container,
+	.bento-card:nth-child(3) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(251 191 36), rgb(245 158 11));
+		box-shadow:
+			0 8px 16px -4px rgb(251 191 36 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(251 191 36 / 0.2);
+	}
+
+	.bento-card:nth-child(4) .icon-container,
+	.bento-card:nth-child(4) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(163 230 53), rgb(132 204 22));
+		box-shadow:
+			0 8px 16px -4px rgb(163 230 53 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(163 230 53 / 0.2);
+	}
+
+	.bento-card:nth-child(5) .icon-container,
+	.bento-card:nth-child(5) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(52 211 153), rgb(16 185 129));
+		box-shadow:
+			0 8px 16px -4px rgb(52 211 153 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(52 211 153 / 0.2);
+	}
+
+	.bento-card:nth-child(6) .icon-container,
+	.bento-card:nth-child(6) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(20 184 166), rgb(13 148 136));
+		box-shadow:
+			0 8px 16px -4px rgb(20 184 166 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(20 184 166 / 0.2);
+	}
+
+	.bento-card:nth-child(7) .icon-container,
+	.bento-card:nth-child(7) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(56 189 248), rgb(14 165 233));
+		box-shadow:
+			0 8px 16px -4px rgb(56 189 248 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(56 189 248 / 0.2);
+	}
+
+	.bento-card:nth-child(8) .icon-container,
+	.bento-card:nth-child(8) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(59 130 246), rgb(37 99 235));
+		box-shadow:
+			0 8px 16px -4px rgb(59 130 246 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(59 130 246 / 0.2);
+	}
+
+	.bento-card:nth-child(9) .icon-container,
+	.bento-card:nth-child(9) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(99 102 241), rgb(79 70 229));
+		box-shadow:
+			0 8px 16px -4px rgb(99 102 241 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(99 102 241 / 0.2);
+	}
+
+	.bento-card:nth-child(10) .icon-container,
+	.bento-card:nth-child(10) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(139 92 246), rgb(124 58 237));
+		box-shadow:
+			0 8px 16px -4px rgb(139 92 246 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(139 92 246 / 0.2);
+	}
+
+	.bento-card:nth-child(11) .icon-container,
+	.bento-card:nth-child(11) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(232 121 249), rgb(217 70 239));
+		box-shadow:
+			0 8px 16px -4px rgb(232 121 249 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(232 121 249 / 0.2);
+	}
+
+	.bento-card:nth-child(12) .icon-container,
+	.bento-card:nth-child(12) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(244 114 182), rgb(236 72 153));
+		box-shadow:
+			0 8px 16px -4px rgb(244 114 182 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(244 114 182 / 0.2);
+	}
+
+	.bento-card:nth-child(13) .icon-container,
+	.bento-card:nth-child(13) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(251 113 133), rgb(244 63 94));
+		box-shadow:
+			0 8px 16px -4px rgb(251 113 133 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(251 113 133 / 0.2);
+	}
+
+	.bento-card:nth-child(14) .icon-container,
+	.bento-card:nth-child(14) .icon-container-mini {
+		background: linear-gradient(135deg, rgb(34 197 94), rgb(22 163 74));
+		box-shadow:
+			0 8px 16px -4px rgb(34 197 94 / 0.3),
+			inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+			inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+			0 0 0 1px rgb(34 197 94 / 0.2);
+	}
+
+	.icon-container,
+	.icon-container-mini {
 		width: 3rem;
 		height: 3rem;
 	}
@@ -320,13 +454,9 @@
 		height: 3.5rem;
 	}
 
-	.icon-container-mini {
-		width: 2.5rem;
-		height: 2.5rem;
-	}
-
 	@media (min-width: 768px) {
-		.icon-container {
+		.icon-container,
+		.icon-container-mini {
 			width: 3.5rem;
 			height: 3.5rem;
 		}
@@ -353,13 +483,133 @@
 
 	.group:hover .icon-hover {
 		transform: scale(1.04) rotate(1.5deg);
+		filter: brightness(1.1);
+	}
+
+	.bento-card:nth-child(1) .group:hover .icon-hover {
 		box-shadow:
-			0 12px 24px -6px oklch(var(--p) / 0.4),
+			0 12px 24px -6px rgb(239 68 68 / 0.4),
 			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
 			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
-			0 0 0 1px oklch(var(--p) / 0.3),
-			0 0 20px oklch(var(--p) / 0.2);
-		filter: brightness(1.1);
+			0 0 0 1px rgb(239 68 68 / 0.3),
+			0 0 20px rgb(239 68 68 / 0.2);
+	}
+
+	.bento-card:nth-child(2) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(251 146 60 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(251 146 60 / 0.3),
+			0 0 20px rgb(251 146 60 / 0.2);
+	}
+
+	.bento-card:nth-child(3) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(251 191 36 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(251 191 36 / 0.3),
+			0 0 20px rgb(251 191 36 / 0.2);
+	}
+
+	.bento-card:nth-child(4) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(163 230 53 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(163 230 53 / 0.3),
+			0 0 20px rgb(163 230 53 / 0.2);
+	}
+
+	.bento-card:nth-child(5) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(52 211 153 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(52 211 153 / 0.3),
+			0 0 20px rgb(52 211 153 / 0.2);
+	}
+
+	.bento-card:nth-child(6) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(20 184 166 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(20 184 166 / 0.3),
+			0 0 20px rgb(20 184 166 / 0.2);
+	}
+
+	.bento-card:nth-child(7) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(56 189 248 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(56 189 248 / 0.3),
+			0 0 20px rgb(56 189 248 / 0.2);
+	}
+
+	.bento-card:nth-child(8) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(59 130 246 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(59 130 246 / 0.3),
+			0 0 20px rgb(59 130 246 / 0.2);
+	}
+
+	.bento-card:nth-child(9) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(99 102 241 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(99 102 241 / 0.3),
+			0 0 20px rgb(99 102 241 / 0.2);
+	}
+
+	.bento-card:nth-child(10) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(139 92 246 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(139 92 246 / 0.3),
+			0 0 20px rgb(139 92 246 / 0.2);
+	}
+
+	.bento-card:nth-child(11) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(232 121 249 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(232 121 249 / 0.3),
+			0 0 20px rgb(232 121 249 / 0.2);
+	}
+
+	.bento-card:nth-child(12) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(244 114 182 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(244 114 182 / 0.3),
+			0 0 20px rgb(244 114 182 / 0.2);
+	}
+
+	.bento-card:nth-child(13) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(251 113 133 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(251 113 133 / 0.3),
+			0 0 20px rgb(251 113 133 / 0.2);
+	}
+
+	.bento-card:nth-child(14) .group:hover .icon-hover {
+		box-shadow:
+			0 12px 24px -6px rgb(34 197 94 / 0.4),
+			inset 0 -3px 10px 0 rgb(0 0 0 / 0.25),
+			inset 0 3px 6px 0 rgb(255 255 255 / 0.3),
+			0 0 0 1px rgb(34 197 94 / 0.3),
+			0 0 20px rgb(34 197 94 / 0.2);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
