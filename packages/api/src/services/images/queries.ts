@@ -198,7 +198,8 @@ export async function listImages(
             ${params.is_favourited !== undefined ? (params.is_favourited ? 'AND f.image_id IS NOT NULL' : 'AND f.image_id IS NULL') : ''}
             ${likeCursorClause}
             AND (
-              LOWER(i.filename) LIKE ?
+              LOWER(i.id) LIKE ?
+              OR LOWER(i.filename) LIKE ?
               OR LOWER(i.alt) LIKE ?
               OR LOWER(ia.caption) LIKE ?
               OR LOWER(ia.labels_json) LIKE ?
@@ -221,6 +222,7 @@ export async function listImages(
           ...(params.dateFrom ? [params.dateFrom] : []),
           ...(params.dateTo ? [params.dateTo] : []),
           ...likeCursorParams,
+          searchPattern,
           searchPattern,
           searchPattern,
           searchPattern,

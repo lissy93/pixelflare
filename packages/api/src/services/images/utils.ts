@@ -32,6 +32,13 @@ export function buildFtsQuery(searchQuery: string): string {
     const parts = [];
     const lowerTerm = term.toLowerCase();
 
+    // Image ID gets very high priority (boost ~5x) for exact matching
+    parts.push(`image_id:${lowerTerm}*`);
+    parts.push(`image_id:${lowerTerm}*`);
+    parts.push(`image_id:${lowerTerm}*`);
+    parts.push(`image_id:${lowerTerm}*`);
+    parts.push(`image_id:${lowerTerm}*`);
+
     // Filename gets highest priority (boost ~3x via repetition)
     parts.push(`filename:${lowerTerm}*`);
     parts.push(`filename:${lowerTerm}*`);
