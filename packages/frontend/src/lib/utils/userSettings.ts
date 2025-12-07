@@ -1,6 +1,6 @@
 /**
  * User settings storage utility
- * Handles localStorage with safe fallbacks for SSR and errors
+ * Syncs with user settings API and caches in localStorage
  */
 
 import type {
@@ -9,9 +9,12 @@ import type {
   LicenseKey,
   ExpirationKey,
   VisibilityKey,
+  ViewMode,
 } from '@pixflare/shared/types';
+import { getUserSettings, updateUserSettings } from '$lib/api/client';
+import { logger } from '$lib/utils/logger';
 
-export type { AccessibilitySettings, UploadDefaults };
+export type { AccessibilitySettings, UploadDefaults, ViewMode };
 
 const STORAGE_PREFIX = 'pixflare:';
 
@@ -39,9 +42,6 @@ const KEYS = {
   A11Y_TOUCH_TARGETS: `${STORAGE_PREFIX}a11y:touchTargets`,
 } as const;
 
-// Types
-export type ViewMode = 'regular' | 'expanded';
-
 /**
  * Check if localStorage is available
  */
@@ -67,7 +67,7 @@ function getItem(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch (err) {
-    console.warn(`Failed to read from localStorage (${key}):`, err);
+    logger.warn(`Failed to read from localStorage (${key})`, { error: err, key });
     return null;
   }
 }
@@ -81,7 +81,7 @@ function setItem(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch (err) {
-    console.warn(`Failed to write to localStorage (${key}):`, err);
+    logger.warn(`Failed to write to localStorage (${key})`, { error: err, key });
   }
 }
 
@@ -94,7 +94,7 @@ function removeItem(key: string): void {
   try {
     localStorage.removeItem(key);
   } catch (err) {
-    console.warn(`Failed to remove from localStorage (${key}):`, err);
+    logger.warn(`Failed to remove from localStorage (${key})`, { error: err, key });
   }
 }
 
@@ -102,6 +102,10 @@ function removeItem(key: string): void {
 // Appearance Settings
 // ============================================================================
 
+/**
+ * Get image view mode from localStorage cache
+ * For initial/sync values, use loadImageViewModeFromApi()
+ */
 export function getImageViewMode(): ViewMode | null {
   const saved = getItem(KEYS.IMAGE_VIEW_MODE);
   if (saved === 'regular' || saved === 'expanded') {
@@ -110,8 +114,35 @@ export function getImageViewMode(): ViewMode | null {
   return null;
 }
 
+/**
+ * Load image view mode from API and cache to localStorage
+ */
+export async function loadImageViewModeFromApi(): Promise<ViewMode> {
+  if (typeof window === 'undefined') return 'regular';
+
+  try {
+    const settings = await getUserSettings();
+    setItem(KEYS.IMAGE_VIEW_MODE, settings.image_view_mode);
+    return settings.image_view_mode;
+  } catch (err) {
+    logger.warn('Failed to load image view mode from API', { error: err });
+    return getImageViewMode() || 'regular';
+  }
+}
+
+/**
+ * Update image view mode in API and localStorage
+ */
 export function setImageViewMode(mode: ViewMode): void {
+  // Update localStorage immediately for fast UI updates
   setItem(KEYS.IMAGE_VIEW_MODE, mode);
+
+  // Sync to API in background
+  updateUserSettings({
+    image_view_mode: mode,
+  }).catch((err) => {
+    logger.error('Failed to sync image view mode to API', err);
+  });
 }
 
 // ============================================================================
@@ -242,6 +273,6 @@ export function clearAllSettings(): void {
       }
     }
   } catch (err) {
-    console.warn('Failed to clear all settings:', err);
+    logger.warn('Failed to clear all settings', { error: err });
   }
 }

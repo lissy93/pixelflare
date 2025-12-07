@@ -1,18 +1,37 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { Maximize2, Grid, Link2, Globe, Code } from 'lucide-svelte';
   import OptionButton from './OptionButton.svelte';
-  import { getImageViewMode, setImageViewMode, type ViewMode } from '$lib/utils/userSettings';
+  import {
+    getImageViewMode,
+    setImageViewMode,
+    loadImageViewModeFromApi,
+    type ViewMode,
+  } from '$lib/utils/userSettings';
   import {
     getEmbedPreferences,
     setEmbedPreferences,
     getEnabledEmbedFormats,
     setEnabledEmbedFormats,
+    loadEmbedPreferencesFromApi,
   } from '$lib/stores/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
+  import { logger } from '$lib/utils/logger';
 
   let viewMode = $state<ViewMode>(getImageViewMode() || 'regular');
   let embedPrefs = $state(getEmbedPreferences());
   let enabledFormats = $state<Set<string>>(new Set(getEnabledEmbedFormats()));
+
+  onMount(async () => {
+    // Load preferences from API on mount
+    try {
+      viewMode = await loadImageViewModeFromApi();
+      embedPrefs = await loadEmbedPreferencesFromApi();
+      enabledFormats = new Set(getEnabledEmbedFormats());
+    } catch (err) {
+      logger.warn('Failed to load preferences from API', { error: err });
+    }
+  });
 
   function handleViewModeChange(mode: ViewMode) {
     viewMode = mode;

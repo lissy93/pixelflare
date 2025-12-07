@@ -1,15 +1,18 @@
 /**
  * Embed code preferences store
- * Persists user's URL format and host preferences to localStorage
+ * Syncs with user settings API and caches in localStorage
  */
 
 import { browser } from '$app/environment';
+import { getUserSettings, updateUserSettings } from '$lib/api/client';
+import type { UrlFormat } from '@pixflare/shared/types';
+import { logger } from '$lib/utils/logger';
 
 const STORAGE_KEY = 'pixflare_embed_preferences';
 const FORMATS_KEY = 'pixflare_embed_formats';
 
 export interface EmbedPreferences {
-  urlFormat: 'full' | 'short';
+  urlFormat: UrlFormat;
   useCustomDomain: boolean;
 }
 
@@ -20,6 +23,10 @@ const defaultPreferences: EmbedPreferences = {
 
 const defaultEnabledFormats: string[] = ['url', 'markdown', 'html', 'bbcode'];
 
+/**
+ * Get embed preferences from localStorage cache
+ * For initial/sync values, use loadEmbedPreferencesFromApi()
+ */
 export function getEmbedPreferences(): EmbedPreferences {
   if (!browser) return defaultPreferences;
 
@@ -37,13 +44,50 @@ export function getEmbedPreferences(): EmbedPreferences {
   }
 }
 
+/**
+ * Load preferences from API and cache to localStorage
+ */
+export async function loadEmbedPreferencesFromApi(): Promise<EmbedPreferences> {
+  if (!browser) return defaultPreferences;
+
+  try {
+    const settings = await getUserSettings();
+    const prefs: EmbedPreferences = {
+      urlFormat: settings.embed_url_format,
+      useCustomDomain: settings.embed_use_custom_domain,
+    };
+
+    // Cache to localStorage
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    localStorage.setItem(FORMATS_KEY, JSON.stringify(settings.embed_enabled_formats));
+
+    return prefs;
+  } catch (err) {
+    logger.warn('Failed to load embed preferences from API', { error: err });
+    return getEmbedPreferences();
+  }
+}
+
+/**
+ * Update embed preferences in API and localStorage
+ */
 export function setEmbedPreferences(preferences: Partial<EmbedPreferences>): void {
   if (!browser) return;
 
   try {
     const current = getEmbedPreferences();
     const updated = { ...current, ...preferences };
+
+    // Update localStorage immediately for fast UI updates
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
+    // Sync to API in background
+    updateUserSettings({
+      embed_url_format: updated.urlFormat,
+      embed_use_custom_domain: updated.useCustomDomain,
+    }).catch((err) => {
+      logger.error('Failed to sync embed preferences to API', err);
+    });
   } catch {
     // Silently fail if localStorage is unavailable
   }
@@ -63,11 +107,22 @@ export function getEnabledEmbedFormats(): string[] {
   }
 }
 
+/**
+ * Update enabled embed formats in API and localStorage
+ */
 export function setEnabledEmbedFormats(formats: string[]): void {
   if (!browser) return;
 
   try {
+    // Update localStorage immediately
     localStorage.setItem(FORMATS_KEY, JSON.stringify(formats));
+
+    // Sync to API in background
+    updateUserSettings({
+      embed_enabled_formats: formats,
+    }).catch((err) => {
+      logger.error('Failed to sync embed formats to API', err);
+    });
   } catch {
     // Silently fail if localStorage is unavailable
   }

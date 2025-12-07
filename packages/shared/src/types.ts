@@ -303,6 +303,12 @@ export type ThemeSetting =
 // Valid language codes (must match API schema)
 export type LanguageSetting = 'en' | 'es' | 'fr' | 'zh' | 'hi' | 'ar' | 'pt' | 'de' | 'id' | 'ru' | 'ko' | 'it';
 
+// Image view mode (for image detail page)
+export type ViewMode = 'regular' | 'expanded';
+
+// URL format for embed codes
+export type UrlFormat = 'full' | 'short';
+
 export interface AccessibilitySettings {
   reduceMotion: boolean;
   highContrast: boolean;
@@ -329,6 +335,10 @@ export interface UserSettings {
   language: LanguageSetting;
   accessibility: AccessibilitySettings;
   upload: UploadDefaults;
+  image_view_mode: ViewMode;
+  embed_url_format: UrlFormat;
+  embed_use_custom_domain: boolean;
+  embed_enabled_formats: string[];
   created_at: string;
   updated_at: string;
 }
@@ -338,6 +348,10 @@ export interface UserSettingsResponse {
   language: LanguageSetting;
   accessibility: AccessibilitySettings;
   upload: UploadDefaults;
+  image_view_mode: ViewMode;
+  embed_url_format: UrlFormat;
+  embed_use_custom_domain: boolean;
+  embed_enabled_formats: string[];
 }
 
 // Paginated list responses

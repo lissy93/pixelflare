@@ -285,6 +285,50 @@ export const auditLogs = sqliteTable(
 );
 
 // ============================================================================
+// USER SETTINGS
+// ============================================================================
+
+export const userSettings = sqliteTable('user_settings', {
+  owner: text('owner')
+    .primaryKey()
+    .notNull()
+    .references(() => users.owner, { onDelete: 'cascade' }),
+  theme: text('theme').notNull().default('auto'),
+  language: text('language').notNull().default('en'),
+  accessibility_settings: text('accessibility_settings').notNull().default('{}'),
+  upload_defaults: text('upload_defaults').notNull().default('{}'),
+  image_view_mode: text('image_view_mode').notNull().default('regular'),
+  embed_url_format: text('embed_url_format').notNull().default('full'),
+  embed_use_custom_domain: integer('embed_use_custom_domain').notNull().default(0),
+  embed_enabled_formats: text('embed_enabled_formats')
+    .notNull()
+    .default('["url","markdown","html","bbcode"]'),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+});
+
+// ============================================================================
+// CUSTOM DOMAINS
+// ============================================================================
+
+export const customDomains = sqliteTable('custom_domains', {
+  id: text('id').primaryKey().notNull(),
+  owner: text('owner')
+    .notNull()
+    .references(() => users.owner, { onDelete: 'cascade' }),
+  hostname: text('hostname').notNull().unique(),
+  status: text('status').notNull().default('pending'),
+  cloudflare_id: text('cloudflare_id'),
+  verification_method: text('verification_method'),
+  cname_target: text('cname_target'),
+  txt_name: text('txt_name'),
+  txt_value: text('txt_value'),
+  last_error: text('last_error'),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+});
+
+// ============================================================================
 // TYPE INFERENCE EXPORTS
 // ============================================================================
 
@@ -337,6 +381,14 @@ export type NewUserBackupConfig = InferInsertModel<typeof userBackupConfigs>;
 // Audit Logs
 export type AuditLog = InferSelectModel<typeof auditLogs>;
 export type NewAuditLog = InferInsertModel<typeof auditLogs>;
+
+// User Settings
+export type UserSetting = InferSelectModel<typeof userSettings>;
+export type NewUserSetting = InferInsertModel<typeof userSettings>;
+
+// Custom Domains
+export type CustomDomain = InferSelectModel<typeof customDomains>;
+export type NewCustomDomain = InferInsertModel<typeof customDomains>;
 
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES

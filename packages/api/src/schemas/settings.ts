@@ -39,6 +39,12 @@ const VALID_LANGUAGES = ['en', 'es', 'fr', 'zh', 'hi', 'ar', 'pt', 'de', 'id', '
 // Valid visibility values
 const VALID_VISIBILITY = ['public', 'private', 'unlisted'] as const;
 
+// Valid view modes
+const VALID_VIEW_MODES = ['regular', 'expanded'] as const;
+
+// Valid URL formats for embed codes
+const VALID_URL_FORMATS = ['full', 'short'] as const;
+
 const AccessibilitySettingsSchema = z.object({
   reduceMotion: z.boolean(),
   highContrast: z.boolean(),
@@ -64,6 +70,10 @@ const UserSettingsResponseSchema = z.object({
   language: z.enum(VALID_LANGUAGES),
   accessibility: AccessibilitySettingsSchema,
   upload: UploadDefaultsSchema,
+  image_view_mode: z.enum(VALID_VIEW_MODES),
+  embed_url_format: z.enum(VALID_URL_FORMATS),
+  embed_use_custom_domain: z.boolean(),
+  embed_enabled_formats: z.array(z.string()),
 });
 
 const UpdateSettingsRequestSchema = z.object({
@@ -71,6 +81,10 @@ const UpdateSettingsRequestSchema = z.object({
   language: z.enum(VALID_LANGUAGES).optional(),
   accessibility: AccessibilitySettingsSchema.partial().optional(),
   upload: UploadDefaultsSchema.partial().optional(),
+  image_view_mode: z.enum(VALID_VIEW_MODES).optional(),
+  embed_url_format: z.enum(VALID_URL_FORMATS).optional(),
+  embed_use_custom_domain: z.boolean().optional(),
+  embed_enabled_formats: z.array(z.string()).optional(),
 });
 
 // ====================================================================================

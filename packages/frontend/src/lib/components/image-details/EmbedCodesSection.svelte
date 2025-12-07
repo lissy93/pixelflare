@@ -9,6 +9,7 @@
     getEmbedPreferences,
     setEmbedPreferences,
     getEnabledEmbedFormats,
+    loadEmbedPreferencesFromApi,
   } from '$lib/stores/embedPreferences';
   import { getCustomDomain, getImageAI } from '$lib/api/client';
   import type { ImageResource, CustomDomainResource, AIAnalysisResource } from '$shared/types';
@@ -33,7 +34,8 @@
   const currentFormat = $derived(availableFormats.find((f) => f.value === embedFormat));
 
   onMount(async () => {
-    const prefs = getEmbedPreferences();
+    // Load preferences from API (with localStorage fallback)
+    const prefs = await loadEmbedPreferencesFromApi();
     urlFormat = prefs.urlFormat;
     hostSelection = prefs.useCustomDomain ? 'custom' : 'default';
     enabledFormats = new Set(getEnabledEmbedFormats());
