@@ -2,92 +2,182 @@ import { defineConfig } from 'vitepress';
 
 export default defineConfig({
   title: 'PixelFlare',
-  description: 'Self-hosted image CDN powered by Cloudflare',
+  description: 'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
+  lang: 'en-US',
 
-  head: [['link', { rel: 'icon', href: '/favicon.ico' }]],
+  base: process.env.NODE_ENV === 'production' ? '/docs/' : '/',
 
-  // Ignore localhost links (used in dev docs) and relative file links
-  ignoreDeadLinks: [
-    /^http:\/\/localhost/,
-    /^\.\/[A-Z]+$/,  // ./API, ./DEPLOY, etc.
+  head: [
+    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['meta', { name: 'theme-color', content: '#3b82f6' }],
+    ['meta', { name: 'og:type', content: 'website' }],
+    ['meta', { name: 'og:locale', content: 'en' }],
+    ['meta', { name: 'og:site_name', content: 'PixelFlare Documentation' }],
+    ['meta', { name: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
   ],
 
+  ignoreDeadLinks: [
+    /^http:\/\/localhost/,
+    /^\.\/[A-Z]+$/,
+  ],
+
+  sitemap: {
+    hostname: 'https://pixelflare.cc',
+  },
+
   themeConfig: {
+    logo: '/logo.svg',
+
     nav: [
-      { text: 'Guide', link: '/guide/' },
-      { text: 'API', link: '/api/' },
-      { text: 'Deploy', link: '/deploy/terraform' },
-      { text: 'Reference', link: '/reference/image-variants' },
+      { text: 'Overview', link: '/overview/', activeMatch: '/overview/' },
+      { text: 'Deploy', link: '/deploy/', activeMatch: '/deploy/' },
+      { text: 'Develop', link: '/develop/', activeMatch: '/develop/' },
+      { text: 'Usage', link: '/usage/cdn', activeMatch: '/usage/' },
+      {
+        text: 'More',
+        items: [
+          { text: 'Legal', link: '/legal/license' },
+          { text: 'Site Map', link: '/sitemap' },
+          { text: 'GitHub', link: 'https://github.com/lissy93/pixelflare' },
+        ],
+      },
     ],
 
     sidebar: {
-      '/guide/': [
+      '/overview/': [
         {
-          text: 'Introduction',
+          text: 'Overview',
           items: [
-            { text: 'What is PixelFlare?', link: '/guide/' },
-            { text: 'Getting Started', link: '/guide/getting-started' },
+            { text: 'What is PixelFlare?', link: '/overview/' },
+            { text: 'Features', link: '/overview/features' },
+            { text: 'Comparison', link: '/overview/comparison' },
+            { text: 'Motivation', link: '/overview/motivation' },
+            { text: 'FAQ', link: '/overview/faq' },
           ],
-        },
-        {
-          text: 'Features',
-          items: [
-            { text: 'Authentication', link: '/guide/authentication' },
-            { text: 'Public Embedding', link: '/guide/public-embedding' },
-          ],
-        },
-        {
-          text: 'Development',
-          items: [
-            { text: 'Local Development', link: '/guide/local-dev' },
-            { text: 'Contributing', link: '/guide/contributing' },
-          ],
-        },
-      ],
-      '/api/': [
-        {
-          text: 'API',
-          items: [{ text: 'API Reference', link: '/api/' }],
         },
       ],
       '/deploy/': [
         {
-          text: 'Deployment',
+          text: 'Getting Started',
           items: [
+            { text: 'Overview', link: '/deploy/' },
+            { text: 'Quick Start', link: '/deploy/quick-start' },
             { text: 'Terraform Setup', link: '/deploy/terraform' },
-            { text: 'Manual Steps', link: '/deploy/manual-steps' },
-            { text: 'GitHub Actions', link: '/deploy/github-setup' },
+            { text: 'Manual Setup', link: '/deploy/manual' },
+            { text: 'GitHub Actions', link: '/deploy/github-actions' },
             { text: 'Troubleshooting', link: '/deploy/troubleshooting' },
           ],
         },
-      ],
-      '/reference/': [
         {
-          text: 'Architecture',
+          text: 'Configuration',
           items: [
-            { text: 'Image Variants', link: '/reference/image-variants' },
-            { text: 'Project Specification', link: '/reference/spec' },
+            { text: 'Turnstile', link: '/deploy/config/turnstile' },
+            { text: 'GitHub Auth', link: '/deploy/config/auth' },
+            { text: 'Image Transformations', link: '/deploy/config/transformations' },
+            { text: 'Queues', link: '/deploy/config/queues' },
+            { text: 'Rate Limiting', link: '/deploy/config/rate-limiting' },
+            { text: 'Usage Limits', link: '/deploy/config/usage-limits' },
+            { text: 'AI Classification', link: '/deploy/config/ai-classification' },
+            { text: 'API Access', link: '/deploy/config/api-access' },
+            { text: 'Logging', link: '/deploy/config/logging' },
+            { text: 'Analytics', link: '/deploy/config/analytics' },
+            { text: 'Audit Log', link: '/deploy/config/audit-log' },
+            { text: 'Custom Domains', link: '/deploy/config/custom-domains' },
+          ],
+        },
+      ],
+      '/develop/': [
+        {
+          text: 'Development',
+          items: [
+            { text: 'Overview', link: '/develop/' },
+            { text: 'Local Setup', link: '/develop/local-setup' },
+            { text: 'Architecture', link: '/develop/architecture' },
+            { text: 'Testing', link: '/develop/testing' },
+            { text: 'Contributing', link: '/develop/contributing' },
           ],
         },
         {
-          text: 'Technical Details',
+          text: 'Best Practices',
           items: [
-            { text: 'Authentication Status', link: '/reference/auth-status' },
-            { text: 'Security Headers', link: '/reference/security-headers' },
-            { text: 'R2 Configuration', link: '/reference/r2-configuration' },
+            { text: 'Error Handling', link: '/develop/error-handling' },
+            { text: 'Logging', link: '/develop/logging' },
+            { text: 'Validation', link: '/develop/validation' },
+            { text: 'Security', link: '/develop/security' },
+          ],
+        },
+        {
+          text: 'CI/CD',
+          items: [
+            { text: 'GitHub Actions', link: '/develop/github-actions' },
+            { text: 'Deployment Workflow', link: '/develop/deployment' },
+          ],
+        },
+      ],
+      '/usage/': [
+        {
+          text: 'Using PixelFlare',
+          items: [
+            { text: 'CDN Embedding', link: '/usage/cdn' },
+            { text: 'API Reference', link: '/usage/api' },
+            { text: 'Data Management', link: '/usage/data-management' },
+          ],
+        },
+        {
+          text: 'Web Interface',
+          items: [
+            { text: 'Images', link: '/usage/ui/images' },
+            { text: 'Uploads', link: '/usage/ui/uploads' },
+            { text: 'Image Options', link: '/usage/ui/image-options' },
+            { text: 'Search', link: '/usage/ui/search' },
+            { text: 'Organization', link: '/usage/ui/organization' },
+            { text: 'Analytics', link: '/usage/ui/analytics' },
+            { text: 'Settings', link: '/usage/ui/settings' },
+          ],
+        },
+      ],
+      '/legal/': [
+        {
+          text: 'Legal',
+          items: [
+            { text: 'License', link: '/legal/license' },
+            { text: 'Privacy', link: '/legal/privacy' },
+            { text: 'Security', link: '/legal/security' },
+            { text: 'Terms', link: '/legal/terms' },
           ],
         },
       ],
     },
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/lissy93/pixelflare' }],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/lissy93/pixelflare' },
+    ],
 
     search: {
       provider: 'local',
+      options: {
+        detailedView: true,
+      },
     },
 
     footer: {
       message: 'Released under the MIT License.',
+      copyright: 'Copyright © 2025-present Alicia Sykes',
+    },
+
+    editLink: {
+      pattern: 'https://github.com/lissy93/pixelflare/edit/main/packages/docs/:path',
+      text: 'Edit this page on GitHub',
+    },
+
+    lastUpdated: {
+      text: 'Updated at',
+      formatOptions: {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      },
     },
   },
 });

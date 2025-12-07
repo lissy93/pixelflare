@@ -1,3 +1,17 @@
+---
+title: Comparison
+description: How PixelFlare compares to other image hosting solutions
+head:
+  - - meta
+    - name: og:title
+      content: PixelFlare vs Alternatives
+  - - meta
+    - name: og:description
+      content: Compare PixelFlare with popular image hosts and CDNs
+---
+
+# Comparison
+
 <script setup>
 import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 </script>
