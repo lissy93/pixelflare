@@ -29,14 +29,12 @@
   /* Enable smooth scrolling globally */
   :global(html) {
     scroll-behavior: smooth;
-    scroll-snap-type: y proximity;
   }
 
   /* Disable smooth scrolling for users who prefer reduced motion */
   @media (prefers-reduced-motion: reduce) {
     :global(html) {
       scroll-behavior: auto;
-      scroll-snap-type: none;
     }
   }
 
@@ -45,9 +43,23 @@
     contain: layout style;
   }
 
-  /* Each section snaps to start when scrolling */
-  main > :global(section) {
-    scroll-snap-align: start;
-    scroll-snap-stop: normal;
+  /* Only enable scroll snap on larger viewports where sections are more distinct */
+  @media (min-height: 800px) {
+    :global(html) {
+      scroll-snap-type: y proximity;
+    }
+
+    /* Each section snaps to start when scrolling, but only short sections */
+    main > :global(section:not(.no-snap)) {
+      scroll-snap-align: start;
+      scroll-snap-stop: normal;
+    }
+
+    /* Disable scroll snap for users who prefer reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      :global(html) {
+        scroll-snap-type: none;
+      }
+    }
   }
 </style>

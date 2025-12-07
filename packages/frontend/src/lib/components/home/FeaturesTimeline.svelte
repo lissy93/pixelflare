@@ -140,7 +140,7 @@
   const isMini = (size: FeatureSize) => size === 'mini';
 </script>
 
-<section class="py-20 md:py-32 bg-base-100 relative overflow-hidden">
+<section class="no-snap py-20 md:py-32 bg-base-100 relative overflow-hidden">
   <div
     class="absolute inset-0 bg-gradient-to-b from-base-100 via-primary/5 to-base-100 -z-10"
   ></div>
@@ -167,9 +167,9 @@
             class:hidden={desktopOnly}
             class:lg:block={desktopOnly}
           >
-            <div class="card h-full backdrop-blur-sm">
+            <div class="card bg-base-200/80 backdrop-blur border border-base-300/50 shadow-lg h-full">
               <div
-                class="card-body bg-base-300/60 flex flex-col p-6"
+                class="card-body flex flex-col p-6"
                 class:justify-center={isMini(size)}
                 class:items-center={isMini(size)}
                 class:text-center={isMini(size)}
@@ -263,17 +263,8 @@
   .card {
     position: relative;
     overflow: hidden;
-    min-width: 0;
-    box-sizing: border-box;
     border-radius: 1rem;
     corner-shape: round;
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.15),
-      0 2px 6px -2px rgb(0 0 0 / 0.1),
-      inset 0 2px 4px 0 rgb(255 255 255 / 0.2),
-      inset 0 -3px 6px 0 rgb(0 0 0 / 0.15),
-      inset 1px 0 2px 0 rgb(255 255 255 / 0.1),
-      inset -1px 0 2px 0 rgb(0 0 0 / 0.05);
   }
 
   .card::before {
@@ -282,12 +273,11 @@
     inset: 0;
     background: linear-gradient(
       135deg,
-      rgb(255 255 255 / 0.15) 0%,
-      rgb(255 255 255 / 0.05) 40%,
-      rgb(255 255 255 / 0) 60%,
-      rgb(0 0 0 / 0.02) 100%
+      rgb(255 255 255 / 0.1) 0%,
+      rgb(255 255 255 / 0.03) 40%,
+      transparent 60%
     );
-    opacity: 0.2;
+    opacity: 0.3;
     border-radius: inherit;
     pointer-events: none;
   }
