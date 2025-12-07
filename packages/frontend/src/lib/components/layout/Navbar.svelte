@@ -3,13 +3,46 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import { themeStore } from '$lib/stores/theme.svelte';
   import { Moon, Sun, Menu } from 'lucide-svelte';
+  import { onMount } from 'svelte';
 
-  const { transparent = false } = $props();
+  const { transparent = false, hideOnTop = false } = $props();
 
   const isActive = (path: string) => $page.url.pathname === path;
+
+  let isVisible = $state(!hideOnTop);
+
+  // When hideOnTop is active, show solid background when visible, transparent when hidden
+  const navBackground = $derived(
+    hideOnTop
+      ? isVisible
+        ? 'bg-base-100'
+        : 'bg-transparent'
+      : transparent
+        ? 'bg-transparent'
+        : 'bg-base-100'
+  );
+
+  onMount(() => {
+    if (!hideOnTop) return;
+
+    const handleScroll = () => {
+      const scrollThreshold = window.innerHeight * 0.3;
+      isVisible = window.scrollY > scrollThreshold;
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  });
 </script>
 
-<nav class="navbar {transparent ? 'bg-transparent' : 'bg-base-100'} shadow-sm">
+<nav
+  class="navbar {navBackground} shadow-sm transition-all duration-300"
+  class:navbar-hidden={!isVisible}
+>
   <div class="navbar-start">
     <div class="dropdown">
       <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -57,3 +90,17 @@
     {/if}
   </div>
 </nav>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+  }
+
+  .navbar-hidden {
+    transform: translateY(-100%);
+  }
+</style>
