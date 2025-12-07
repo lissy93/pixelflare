@@ -158,7 +158,7 @@
 
 <section
   id="cloudflare-section"
-  class="py-20 md:py-32 bg-gradient-to-b from-base-200 to-base-100 relative overflow-hidden"
+  class="py-8 md:py-16 bg-gradient-to-b from-base-200 to-base-100 relative overflow-hidden"
 >
   <div
     class="absolute top-0 left-0 w-96 h-96 rounded-full blur-3xl opacity-20"

@@ -85,7 +85,7 @@
       {#if isMounted && shouldAnimate}
         <span class="relative inline-block align-baseline">
           <!-- Invisible placeholder to reserve space -->
-          <span class="invisible">README files</span>
+          <span class="invisible">website</span>
           <!-- Animated words positioned absolutely on top -->
           {#each targetWords as word, i}
             {#if i === currentTargetIndex}
@@ -106,7 +106,8 @@
     <!-- Subtext -->
     <p class="text-lg sm:text-xl md:text-2xl text-base-content/70 mb-12 max-w-3xl mx-auto">
       The never-expiring, high-res image hosting solution.<br />
-      On-the-fly transformations, custom domains, AI-powered search, automated backups and so much more.
+      On-the-fly resizing, custom domains, real-time stats, AI search, automated S3-sync, API-enabled,
+      and so much more.
     </p>
 
     <!-- CTAs -->

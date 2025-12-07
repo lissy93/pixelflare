@@ -408,26 +408,16 @@
 
   .bento-card:nth-child(11) .icon-container,
   .bento-card:nth-child(11) .icon-container-mini {
-    background: linear-gradient(135deg, rgb(232 121 249), rgb(217 70 239));
+    background: linear-gradient(135deg, rgb(34 197 94), rgb(22 163 74));
     box-shadow:
-      0 8px 16px -4px rgb(232 121 249 / 0.3),
+      0 8px 16px -4px rgb(34 197 94 / 0.3),
       inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
       inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
-      0 0 0 1px rgb(232 121 249 / 0.2);
+      0 0 0 1px rgb(34 197 94 / 0.2);
   }
 
   .bento-card:nth-child(12) .icon-container,
   .bento-card:nth-child(12) .icon-container-mini {
-    background: linear-gradient(135deg, rgb(244 114 182), rgb(236 72 153));
-    box-shadow:
-      0 8px 16px -4px rgb(244 114 182 / 0.3),
-      inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
-      inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
-      0 0 0 1px rgb(244 114 182 / 0.2);
-  }
-
-  .bento-card:nth-child(13) .icon-container,
-  .bento-card:nth-child(13) .icon-container-mini {
     background: linear-gradient(135deg, rgb(251 113 133), rgb(244 63 94));
     box-shadow:
       0 8px 16px -4px rgb(251 113 133 / 0.3),
@@ -436,14 +426,24 @@
       0 0 0 1px rgb(251 113 133 / 0.2);
   }
 
-  .bento-card:nth-child(14) .icon-container,
-  .bento-card:nth-child(14) .icon-container-mini {
-    background: linear-gradient(135deg, rgb(34 197 94), rgb(22 163 74));
+  .bento-card:nth-child(13) .icon-container,
+  .bento-card:nth-child(13) .icon-container-mini {
+    background: linear-gradient(135deg, rgb(244 114 182), rgb(236 72 153));
     box-shadow:
-      0 8px 16px -4px rgb(34 197 94 / 0.3),
+      0 8px 16px -4px rgb(244 114 182 / 0.3),
       inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
       inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
-      0 0 0 1px rgb(34 197 94 / 0.2);
+      0 0 0 1px rgb(244 114 182 / 0.2);
+  }
+
+  .bento-card:nth-child(14) .icon-container,
+  .bento-card:nth-child(14) .icon-container-mini {
+    background: linear-gradient(135deg, rgb(232 121 249), rgb(217 70 239));
+    box-shadow:
+      0 8px 16px -4px rgb(232 121 249 / 0.3),
+      inset 0 -2px 8px 0 rgb(0 0 0 / 0.2),
+      inset 0 2px 4px 0 rgb(255 255 255 / 0.25),
+      0 0 0 1px rgb(232 121 249 / 0.2);
   }
 
   .icon-container,
