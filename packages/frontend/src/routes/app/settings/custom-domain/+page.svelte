@@ -3,6 +3,7 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import CustomDomainManager from '$lib/components/settings/CustomDomainManager.svelte';
+  import CustomDomainGuide from '$lib/components/settings/CustomDomainGuide.svelte';
   import { getCustomDomain } from '$lib/api/client';
   import { logger } from '$lib/utils/logger';
   import { getUserMessage } from '$lib/utils/errors';
@@ -79,4 +80,15 @@
       {/if}
     </div>
   </SettingsCard>
+
+  {#if featureEnabled && !loading}
+    <SettingsCard
+      title="How Custom Domains Work"
+      description="How and when to use custom domains to access/embed images"
+    >
+      <div class="mt-4">
+        <CustomDomainGuide {customDomain} />
+      </div>
+    </SettingsCard>
+  {/if}
 </div>

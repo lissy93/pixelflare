@@ -6,7 +6,6 @@
   import { SIZE_OPTIONS } from '$lib/constants/imageVariants';
   import { EMBED_FORMATS, formatEmbedCode, buildImageUrl } from '$lib/utils/embedCodes';
   import {
-    getEmbedPreferences,
     setEmbedPreferences,
     getEnabledEmbedFormats,
     loadEmbedPreferencesFromApi,
