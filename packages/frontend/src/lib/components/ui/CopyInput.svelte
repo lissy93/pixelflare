@@ -8,9 +8,10 @@
     label?: string;
     copied?: boolean;
     onCopy?: () => void;
+    multiline?: boolean;
   }
 
-  const { value, label, copied = false, onCopy }: Props = $props();
+  const { value, label, copied = false, onCopy, multiline = false }: Props = $props();
 
   let localCopied = $state(false);
   let copying = $state(false);
@@ -56,18 +57,34 @@
       {/if}
     </label>
   {/if}
-  <div class="join w-full">
-    <input
-      type="text"
-      {value}
-      readonly
-      class="input input-bordered input-sm join-item flex-1 font-mono text-xs overflow-x-auto
-             focus:input-primary focus:outline-none transition-colors duration-200"
-      aria-label={label || 'Copy input'}
-      onclick={(e) => e.currentTarget.select()}
-    />
+  <div class="join w-full {multiline ? 'flex-col sm:flex-row' : ''}">
+    {#if multiline}
+      <textarea
+        {value}
+        readonly
+        rows={value.split('\n').length}
+        class="textarea textarea-bordered join-item flex-1 font-mono text-xs resize-none
+               focus:textarea-primary focus:outline-none transition-colors duration-200
+               whitespace-pre overflow-x-auto"
+        style="tab-size: 2;"
+        aria-label={label || 'Copy input'}
+        onclick={(e) => e.currentTarget.select()}
+      ></textarea>
+    {:else}
+      <input
+        type="text"
+        {value}
+        readonly
+        class="input input-bordered input-sm join-item flex-1 font-mono text-xs overflow-x-auto
+               focus:input-primary focus:outline-none transition-colors duration-200"
+        aria-label={label || 'Copy input'}
+        onclick={(e) => e.currentTarget.select()}
+      />
+    {/if}
     <button
-      class="btn btn-sm join-item transition-all duration-200 bg-base-100"
+      class="btn btn-sm join-item transition-all duration-200 bg-base-100 {multiline
+        ? 'self-start'
+        : ''}"
       class:btn-success={isCopied}
       class:hover:btn-primary={!isCopied}
       onclick={handleCopy}

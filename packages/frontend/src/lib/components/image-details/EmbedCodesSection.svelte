@@ -5,7 +5,11 @@
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import { SIZE_OPTIONS } from '$lib/constants/imageVariants';
   import { EMBED_FORMATS, formatEmbedCode, buildImageUrl } from '$lib/utils/embedCodes';
-  import { getEmbedPreferences, setEmbedPreferences } from '$lib/stores/embedPreferences';
+  import {
+    getEmbedPreferences,
+    setEmbedPreferences,
+    getEnabledEmbedFormats,
+  } from '$lib/stores/embedPreferences';
   import { getCustomDomain, getImageAI } from '$lib/api/client';
   import type { ImageResource, CustomDomainResource, AIAnalysisResource } from '$shared/types';
 
@@ -22,13 +26,17 @@
   let customDomain = $state<CustomDomainResource | null>(null);
   let aiAnalysis = $state<AIAnalysisResource | null>(null);
   let baseHost = $state('');
+  let enabledFormats = $state<Set<string>>(new Set());
 
   const useCustomDomain = $derived(hostSelection === 'custom');
+  const availableFormats = $derived(EMBED_FORMATS.filter((f) => enabledFormats.has(f.value)));
+  const currentFormat = $derived(availableFormats.find((f) => f.value === embedFormat));
 
   onMount(async () => {
     const prefs = getEmbedPreferences();
     urlFormat = prefs.urlFormat;
     hostSelection = prefs.useCustomDomain ? 'custom' : 'default';
+    enabledFormats = new Set(getEnabledEmbedFormats());
 
     try {
       customDomain = await getCustomDomain();
@@ -78,7 +86,28 @@
       embedFormat === 'html'
         ? image.alt || aiAnalysis?.caption || image.filename
         : image.alt || image.filename;
-    return formatEmbedCode(url, embedFormat, alt);
+
+    // URL builder for multi-variant formats
+    const urlBuilder = (variant: string) =>
+      buildImageUrl({
+        owner: image.owner,
+        album: image.album,
+        filename: image.filename,
+        imageId: image.id,
+        variant,
+        customDomain: useCustomDomain && customDomain ? customDomain.hostname : null,
+        urlFormat,
+        baseHost,
+      });
+
+    return formatEmbedCode({
+      url,
+      format: embedFormat,
+      alt,
+      width: image.info.width || 1024,
+      height: image.info.height || 640,
+      urlBuilder,
+    });
   });
 </script>
 
@@ -117,7 +146,7 @@
     <!-- Embed Format Selector -->
     <Select
       bind:value={embedFormat}
-      options={EMBED_FORMATS}
+      options={availableFormats}
       label="Embed Format"
       id="embed-format-select"
     />
@@ -126,7 +155,8 @@
     <div class="mt-6">
       <CopyInput
         value={embedCode}
-        label={EMBED_FORMATS.find((f) => f.value === embedFormat)?.label || 'Embed Code'}
+        label={currentFormat?.label || 'Embed Code'}
+        multiline={currentFormat?.multiline || false}
       />
     </div>
   </div>

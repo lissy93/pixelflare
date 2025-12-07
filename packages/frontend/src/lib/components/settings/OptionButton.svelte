@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { ComponentType, Snippet } from 'svelte';
+  import { scale, fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
 
   interface Props {
     label?: string;
@@ -23,16 +25,23 @@
   type="button"
   onclick={onClick}
   {disabled}
-  class="btn btn-lg justify-start {isActive ? 'btn-primary' : 'btn-ghost'}"
+  class="group btn btn-lg justify-start transition-all duration-300
+         {isActive ? 'btn-primary scale-[1.02]' : 'btn-soft hover:scale-[1.01]'}"
 >
-  {#if icon}
-    {#if isComponent(icon)}
-      {@const Icon = icon}
-      <Icon class="w-5 h-5" />
-    {:else}
-      {@render icon()}
+  <div
+    class="transition-all duration-300 {isActive
+      ? 'scale-110 animate-pulse-subtle'
+      : 'group-hover:scale-110'}"
+  >
+    {#if icon}
+      {#if isComponent(icon)}
+        {@const Icon = icon}
+        <Icon class="w-5 h-5" />
+      {:else}
+        {@render icon()}
+      {/if}
     {/if}
-  {/if}
+  </div>
   <div class="flex-1 text-left">
     {#if label}
       <div class="font-medium">{label}</div>
@@ -42,6 +51,28 @@
     {/if}
   </div>
   {#if isActive}
-    <div class="badge badge-primary badge-sm">Active</div>
+    <div
+      class="badge badge-primary badge-sm"
+      in:fly={{ x: 10, duration: 300, easing: cubicOut }}
+      out:scale={{ duration: 200, easing: cubicOut }}
+    >
+      Active
+    </div>
   {/if}
 </button>
+
+<style>
+  @keyframes pulse-subtle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  .animate-pulse-subtle {
+    animation: pulse-subtle 2s ease-in-out infinite;
+  }
+</style>

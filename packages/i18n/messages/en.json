@@ -60,7 +60,7 @@
 
   "settings_title": "Settings",
   "settings_appearance_title": "App Settings",
-  "settings_appearance_description": "Language, theme and accessibility options",
+  "settings_appearance_description": "Language, theme, accessibility and display options",
   "settings_account_title": "Account",
   "settings_account_description": "Manage account settings and authentication",
   "settings_custom_domain_title": "Custom domain",
