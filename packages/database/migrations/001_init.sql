@@ -1,4 +1,4 @@
--- PixelFlare CDN - Initial Schema Migration
+-- Pixelflare CDN - Initial Schema Migration
 -- Creates all core tables for users, albums, images, tags, and API keys
 
 -- ============================================================================

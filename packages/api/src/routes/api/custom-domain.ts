@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Custom Domain API Router
+ * Pixelflare CDN - Custom Domain API Router
  *
  * Custom domain management endpoints with OpenAPI documentation
  */

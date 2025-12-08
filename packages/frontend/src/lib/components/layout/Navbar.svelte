@@ -59,7 +59,7 @@
         <li><a href="/docs" class:active={isActive('/docs')}>Docs</a></li>
       </ul>
     </div>
-    <a href="/" class="btn btn-ghost text-xl font-semibold">PixelFlare</a>
+    <a href="/" class="btn btn-ghost text-xl font-semibold">Pixelflare</a>
   </div>
 
   <div class="navbar-center hidden lg:flex">

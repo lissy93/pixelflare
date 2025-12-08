@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Shared TypeScript Types
+ * Pixelflare CDN - Shared TypeScript Types
  *
  * Type definitions used across API and frontend packages.
  */

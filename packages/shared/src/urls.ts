@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - URL Builders
+ * Pixelflare CDN - URL Builders
  *
  * Helpers to construct CDN and API URLs consistently across packages.
  */

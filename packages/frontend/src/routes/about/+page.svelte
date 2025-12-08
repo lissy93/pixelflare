@@ -11,18 +11,18 @@
 
   <main class="flex-1 bg-base-100">
     <div class="max-w-4xl mx-auto px-4 py-16">
-      <h1 class="mb-8 text-4xl font-extrabold">About PixelFlare</h1>
+      <h1 class="mb-8 text-4xl font-extrabold">About Pixelflare</h1>
 
       <div class="prose prose-lg max-w-none">
         <p class="lead text-lg opacity-80">
-          PixelFlare is a self-hosted image CDN that runs entirely on Cloudflare's infrastructure.
+          Pixelflare is a self-hosted image CDN that runs entirely on Cloudflare's infrastructure.
           Built for developers who need a reliable, fast, and cost-effective image hosting solution.
         </p>
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Why We Built This</h2>
         <p>
           Traditional image hosting services can be expensive, restrictive, or require complex
-          setup. PixelFlare leverages Cloudflare's generous free tier to provide enterprise-grade
+          setup. Pixelflare leverages Cloudflare's generous free tier to provide enterprise-grade
           image hosting that anyone can deploy in minutes.
         </p>
 
@@ -51,7 +51,7 @@
         </ul>
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Technology Stack</h2>
-        <p>PixelFlare is built with modern, production-ready technologies:</p>
+        <p>Pixelflare is built with modern, production-ready technologies:</p>
         <ul>
           <li><strong>Cloudflare Workers</strong> - Serverless compute at the edge</li>
           <li><strong>R2 Storage</strong> - S3-compatible object storage</li>
@@ -62,7 +62,7 @@
 
         <h2 class="text-2xl font-bold mt-8 mb-4">Open Source</h2>
         <p>
-          PixelFlare is fully open source under the MIT license. We believe in transparency,
+          Pixelflare is fully open source under the MIT license. We believe in transparency,
           community collaboration, and giving developers the tools they need without vendor lock-in.
         </p>
 

@@ -1,21 +1,21 @@
 ---
 title: Quick Start
-description: Deploy PixelFlare in under 30 minutes
+description: Deploy Pixelflare in under 30 minutes
 head:
   - - meta
     - name: og:title
-      content: PixelFlare Quick Start
+      content: Pixelflare Quick Start
 ---
 
 # Quick Start
 
 <UnderDevelopment />
 
-Get your PixelFlare instance running in approximately 30 minutes using our automated setup.
+Get your Pixelflare instance running in approximately 30 minutes using our automated setup.
 
 ## Step 1: Fork the Repository
 
-Fork the PixelFlare repository to your GitHub account:
+Fork the Pixelflare repository to your GitHub account:
 
 [Fork on GitHub](https://github.com/lissy93/pixelflare/fork)
 

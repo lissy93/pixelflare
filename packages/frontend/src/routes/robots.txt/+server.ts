@@ -7,7 +7,7 @@
 
 import type { RequestHandler } from './$types';
 
-const ROBOTS_TEMPLATE = `# PixelFlare CDN - robots.txt
+const ROBOTS_TEMPLATE = `# Pixelflare CDN - robots.txt
 User-agent: *
 Allow: /
 Disallow: /app/

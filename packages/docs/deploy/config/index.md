@@ -1,13 +1,13 @@
 ---
 title: Configuration
-description: Configure PixelFlare features and options
+description: Configure Pixelflare features and options
 ---
 
 # Configuration
 
 <UnderDevelopment />
 
-Configure PixelFlare's optional features and settings.
+Configure Pixelflare's optional features and settings.
 
 ## Environment Variables
 

@@ -1,4 +1,4 @@
--- PixelFlare CDN - Tags Table Migration
+-- Pixelflare CDN - Tags Table Migration
 -- Adds a dedicated tags table with metadata (description, color)
 
 -- ============================================================================

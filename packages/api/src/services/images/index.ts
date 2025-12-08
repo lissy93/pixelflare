@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Service
+ * Pixelflare CDN - Image Service
  *
  * Re-exports all image service functions
  */

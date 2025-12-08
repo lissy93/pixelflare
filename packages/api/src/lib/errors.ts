@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Custom Error Classes
+ * Pixelflare CDN - Custom Error Classes
  *
  * Type-safe error hierarchy for consistent error handling across the API.
  */

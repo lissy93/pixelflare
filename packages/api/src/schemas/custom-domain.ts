@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Custom Domain API Route Schemas
+ * Pixelflare CDN - Custom Domain API Route Schemas
  *
  * OpenAPI route definitions for custom domain endpoints
  */

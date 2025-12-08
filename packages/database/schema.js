@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Drizzle Schema
+ * Pixelflare CDN - Drizzle Schema
  *
  * D1 database schema definition using Drizzle ORM.
  */

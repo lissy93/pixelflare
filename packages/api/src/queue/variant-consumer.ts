@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Variant Queue Consumer
+ * Pixelflare CDN - Variant Queue Consumer
  *
  * Processes variant generation jobs from the queue.
  */

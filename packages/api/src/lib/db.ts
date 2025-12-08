@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - D1 Database Client
+ * Pixelflare CDN - D1 Database Client
  *
  * Drizzle ORM setup and query helpers.
  */

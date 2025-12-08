@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - API Constants
+ * Pixelflare CDN - API Constants
  *
  * HTTP status codes and error codes for API responses.
  */

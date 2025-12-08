@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Images API Router
+ * Pixelflare CDN - Images API Router
  *
  * Image management endpoints with OpenAPI documentation
  */

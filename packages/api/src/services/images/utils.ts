@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Service Utilities
+ * Pixelflare CDN - Image Service Utilities
  *
  * Helper functions for image operations
  */

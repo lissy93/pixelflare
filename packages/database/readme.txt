@@ -1,4 +1,4 @@
-PixelFlare Database Package
+Pixelflare Database Package
 ==========================
 > pixel-flare → packages → database
 > Database schema, migrations, and type definitions

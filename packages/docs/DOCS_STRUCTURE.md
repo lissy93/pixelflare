@@ -1,6 +1,6 @@
-# PixelFlare Documentation Structure
+# Pixelflare Documentation Structure
 
-This document describes the structure and organization of the PixelFlare documentation.
+This document describes the structure and organization of the Pixelflare documentation.
 
 ## Navigation Fixed
 
@@ -27,7 +27,7 @@ A dynamic page tree component has been added that automatically generates an int
 ## Documentation Sections
 
 ### Overview (`/overview/`)
-- What is PixelFlare?
+- What is Pixelflare?
 - Features
 - Comparison
 - Motivation

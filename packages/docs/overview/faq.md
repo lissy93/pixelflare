@@ -1,13 +1,13 @@
 ---
 title: FAQ
-description: Frequently asked questions about PixelFlare
+description: Frequently asked questions about Pixelflare
 head:
   - - meta
     - name: og:title
-      content: PixelFlare FAQ
+      content: Pixelflare FAQ
   - - meta
     - name: og:description
-      content: Common questions about PixelFlare image CDN
+      content: Common questions about Pixelflare image CDN
 ---
 
 # Frequently Asked Questions
@@ -16,17 +16,17 @@ head:
 
 ## General
 
-### What is PixelFlare?
-PixelFlare is a self-hosted image CDN built specifically for Cloudflare's edge platform. It provides image hosting, management, transformations, and delivery at scale.
+### What is Pixelflare?
+Pixelflare is a self-hosted image CDN built specifically for Cloudflare's edge platform. It provides image hosting, management, transformations, and delivery at scale.
 
 ### How much does it cost?
-PixelFlare itself is free and open-source. You only pay for the Cloudflare resources you use. Most personal deployments fit within Cloudflare's generous free tier.
+Pixelflare itself is free and open-source. You only pay for the Cloudflare resources you use. Most personal deployments fit within Cloudflare's generous free tier.
 
 ### Do I need a Cloudflare account?
-Yes, PixelFlare is built specifically for Cloudflare's platform and requires an account with a domain added.
+Yes, Pixelflare is built specifically for Cloudflare's platform and requires an account with a domain added.
 
 ### Is it production-ready?
-PixelFlare is actively developed and used in production. However, it's maintained by an individual (not a company), so there are no SLAs or guarantees.
+Pixelflare is actively developed and used in production. However, it's maintained by an individual (not a company), so there are no SLAs or guarantees.
 
 ## Deployment
 
@@ -40,21 +40,21 @@ Yes, manual deployment is possible but not recommended. Terraform automates most
 Basic familiarity with command-line tools, Git, and environment variables is helpful but not strictly required for deployment.
 
 ### Can I deploy to other cloud providers?
-Not currently. PixelFlare is specifically designed for Cloudflare's platform and uses services that aren't available elsewhere.
+Not currently. Pixelflare is specifically designed for Cloudflare's platform and uses services that aren't available elsewhere.
 
 ## Features
 
 ### What image formats are supported?
-PixelFlare supports all common image formats: JPEG, PNG, GIF, WebP, AVIF, and more.
+Pixelflare supports all common image formats: JPEG, PNG, GIF, WebP, AVIF, and more.
 
 ### What's the maximum image size?
 The default limit is configurable. Cloudflare R2 supports objects up to 5TB, though practical limits depend on your quotas.
 
 ### Can I use my own domain?
-Yes! PixelFlare supports custom domains for both the main app and user-specific subdomains (with Cloudflare for SaaS).
+Yes! Pixelflare supports custom domains for both the main app and user-specific subdomains (with Cloudflare for SaaS).
 
 ### Does it support video?
-Not yet. PixelFlare is currently focused on images, but video support is planned for the future.
+Not yet. Pixelflare is currently focused on images, but video support is planned for the future.
 
 ## Usage
 
@@ -84,15 +84,15 @@ Use the direct CDN URL in your HTML, markdown, or any platform that accepts imag
 Yes, the frontend is open-source and can be modified to fit your needs.
 
 ### Is there an API?
-Yes! PixelFlare provides a comprehensive RESTful API for programmatic access.
+Yes! Pixelflare provides a comprehensive RESTful API for programmatic access.
 
 ### How do I backup my data?
-PixelFlare includes automated backup to S3-compatible storage, plus manual export capabilities.
+Pixelflare includes automated backup to S3-compatible storage, plus manual export capabilities.
 
 ## Security
 
 ### Is it secure?
-PixelFlare implements security best practices including rate limiting, Turnstile protection, and audit logging. However, you're responsible for securing your deployment.
+Pixelflare implements security best practices including rate limiting, Turnstile protection, and audit logging. However, you're responsible for securing your deployment.
 
 ### Who can access my images?
 By default, anyone with the URL can access images. You can configure authentication via Cloudflare Access.
@@ -115,13 +115,13 @@ Not currently, but may be available in the future for enterprise deployments.
 ## Comparison
 
 ### How does it compare to Imgur?
-PixelFlare gives you full control and ownership, with no ads or compression. However, Imgur has a larger community and doesn't require setup.
+Pixelflare gives you full control and ownership, with no ads or compression. However, Imgur has a larger community and doesn't require setup.
 
 ### Is it better than S3?
-For images specifically, yes - PixelFlare offers better UX, automatic transformations, and edge delivery. For general storage, S3 may be better.
+For images specifically, yes - Pixelflare offers better UX, automatic transformations, and edge delivery. For general storage, S3 may be better.
 
 ### What about Cloudinary or Imgix?
-PixelFlare offers similar features at much lower cost (free tier) but requires self-hosting and lacks some enterprise features.
+Pixelflare offers similar features at much lower cost (free tier) but requires self-hosting and lacks some enterprise features.
 
 ---
 

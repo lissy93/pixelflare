@@ -28,10 +28,10 @@ export interface Service {
 }
 
 export const services: Service[] = [
-  // ---------------- PixelFlare ----------------
+  // ---------------- Pixelflare ----------------
   {
     id: 'pixelflare',
-    name: 'PixelFlare',
+    name: 'Pixelflare',
     url: 'https://example.com/pixelflare',
     shortDescription:
       'Open-source, Cloudflare-based image hosting and CDN with albums, AI search, and APIs.',

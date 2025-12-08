@@ -88,10 +88,6 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
 <template>
   <section class="cmp" aria-labelledby="cmp-heading">
     <header class="cmp-header">
-      <div>
-        <h1 id="cmp-heading" class="cmp-title">Image Host & CDN Comparison</h1>
-        <p class="cmp-subtitle">Compare PixelFlare against popular image hosts, CDNs and self-hosted options.</p>
-      </div>
       <div class="cmp-controls" role="search">
         <label class="cmp-field">
           <span class="cmp-label">Search</span>
@@ -294,13 +290,16 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
 .cmp-table-wrap {
   overflow-x: auto;
   border-radius: 0.5rem;
+  border: 1px solid var(--vp-c-divider);
+  max-width: 100%;
 }
 
 .cmp-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.8rem;
-  min-width: 700px;
+  min-width: max-content;
+  overflow: hidden;
 }
 
 .cmp-th,
@@ -470,8 +469,18 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
     font-size: 0.9rem;
   }
 
-  .cmp-table {
-    min-width: 600px;
+  .cmp-th--name,
+  .cmp-provider {
+    min-width: 180px;
+  }
+
+  .cmp-th,
+  .cmp-cell {
+    width: 4rem;
+    min-width: 4rem;
+    max-width: 4rem;
+    padding: 0.3rem 0.25rem;
+    font-size: 0.75rem;
   }
 }
 </style>

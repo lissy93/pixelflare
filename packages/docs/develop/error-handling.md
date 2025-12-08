@@ -1,13 +1,13 @@
 ---
 title: Error Handling
-description: Using error utilities in PixelFlare
+description: Using error utilities in Pixelflare
 ---
 
 # Error Handling
 
 <UnderDevelopment />
 
-Best practices for error handling in PixelFlare.
+Best practices for error handling in Pixelflare.
 
 ## Error Classes
 

@@ -7,7 +7,7 @@ description: Common deployment issues and solutions
 
 <UnderDevelopment />
 
-Common issues and their solutions when deploying PixelFlare.
+Common issues and their solutions when deploying Pixelflare.
 
 ## Terraform Issues
 

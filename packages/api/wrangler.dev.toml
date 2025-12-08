@@ -1,4 +1,4 @@
-# PixelFlare CDN - Local Development Configuration
+# Pixelflare CDN - Local Development Configuration
 # Use this for local development: wrangler dev --config wrangler.dev.toml
 
 name = "pixflare-api-dev"

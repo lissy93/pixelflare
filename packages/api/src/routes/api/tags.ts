@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Tags API Router
+ * Pixelflare CDN - Tags API Router
  *
  * Tag management endpoints with OpenAPI documentation
  */

@@ -81,7 +81,7 @@
               </svg>
             </a>
           {:else}
-            <a href="/" class="text-xl font-semibold">PixelFlare</a>
+            <a href="/" class="text-xl font-semibold">Pixelflare</a>
             <div class="flex gap-1">
               <button
                 class="btn btn-ghost btn-circle btn-sm"
@@ -133,7 +133,7 @@
           </label>
         </div>
         <div class="flex-1">
-          <a href="/" class="text-xl font-semibold px-2">PixelFlare</a>
+          <a href="/" class="text-xl font-semibold px-2">Pixelflare</a>
         </div>
         <div class="flex-none">
           <button
@@ -167,7 +167,7 @@
     <label for="mobile-drawer" class="drawer-overlay" aria-label="Close menu"></label>
     <aside class="bg-base-200 w-full sm:w-80 max-w-sm h-full flex flex-col">
       <div class="flex items-center justify-between p-4 border-b border-base-300">
-        <a href="/" class="text-xl font-semibold" onclick={closeMobileMenu}> PixelFlare </a>
+        <a href="/" class="text-xl font-semibold" onclick={closeMobileMenu}> Pixelflare </a>
         <label for="mobile-drawer" class="btn btn-ghost btn-circle btn-sm" aria-label="Close menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

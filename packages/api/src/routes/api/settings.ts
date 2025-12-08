@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Settings API Router
+ * Pixelflare CDN - Settings API Router
  *
  * User settings management endpoints with OpenAPI documentation
  */

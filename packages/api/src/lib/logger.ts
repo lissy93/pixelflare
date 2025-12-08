@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Structured Logging
+ * Pixelflare CDN - Structured Logging
  *
  * Production-ready structured logging for Cloudflare Workers
  * Outputs JSON logs that can be parsed by log aggregators

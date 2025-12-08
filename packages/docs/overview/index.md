@@ -1,24 +1,22 @@
 ---
-title: What is PixelFlare?
+title: What is Pixelflare?
 description: A self-hosted, Cloudflare-native image CDN with library management
 head:
   - - meta
     - name: og:title
-      content: What is PixelFlare?
+      content: What is Pixelflare?
   - - meta
     - name: og:description
       content: Deploy your own Imgur alternative on Cloudflare with modern web technologies
 ---
 
-# What is PixelFlare?
+# What is Pixelflare?
 
-<UnderDevelopment message="This overview page is being written. See the README for now." />
-
-PixelFlare is a self-hostable, Cloudflare-native image CDN with library management capabilities. Think of it as your own personal Imgur, but deployed on Cloudflare's infrastructure for performance, reliability, and cost-effectiveness.
+Pixelflare is a self-hostable, Cloudflare-native image CDN with library management capabilities. Think of it as your own personal Imgur, but deployed on Cloudflare's infrastructure for performance, reliability, and cost-effectiveness.
 
 ## Quick Overview
 
-PixelFlare provides a complete solution for hosting, managing, and delivering images at scale. Whether you need a personal image host, a CDN for your blog, or an image management system for your organization, PixelFlare offers the tools you need.
+Pixelflare provides a complete solution for hosting, managing, and delivering images at scale. Whether you need a personal image host, a CDN for your blog, or an image management system for your organization, Pixelflare offers the tools you need.
 
 ## Key Benefits
 
@@ -36,8 +34,10 @@ PixelFlare provides a complete solution for hosting, managing, and delivering im
 - Screenshot and file sharing
 - Portfolio and gallery hosting
 
-## Next Steps
+## Learn More
 
-- [Explore Features](/overview/features) - See what PixelFlare can do
-- [Compare with Alternatives](/overview/comparison) - How does it stack up?
-- [Deploy Your Own](/deploy/) - Get started in 30 minutes
+<script setup>
+import SectionIndex from '../.vitepress/components/SectionIndex.vue'
+</script>
+
+<SectionIndex section="overview" />

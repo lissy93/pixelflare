@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Favourites API Route Schemas
+ * Pixelflare CDN - Favourites API Route Schemas
  *
  * OpenAPI route definitions for favourites endpoints
  */

@@ -30,7 +30,7 @@
 </script>
 
 <svelte:head>
-  <title>{settingsTitle} - PixelFlare CDN</title>
+  <title>{settingsTitle} - Pixelflare CDN</title>
 </svelte:head>
 
 <div class="flex">

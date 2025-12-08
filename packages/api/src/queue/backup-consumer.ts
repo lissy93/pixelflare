@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Backup Queue Consumer
+ * Pixelflare CDN - Backup Queue Consumer
  *
  * Processes S3 backup sync jobs from the queue with exponential backoff retry
  */

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - User Service
+ * Pixelflare CDN - User Service
  *
  * Handles user creation and management.
  */

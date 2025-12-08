@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - S3 Backup Router
+ * Pixelflare CDN - S3 Backup Router
  *
  * S3 backup configuration and sync endpoints
  */

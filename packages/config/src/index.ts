@@ -1,5 +1,5 @@
 /**
- * PixelFlare Configuration
+ * Pixelflare Configuration
  * This package contains all values and defaults which can be configured
  * Values here are used across API, frontend and other packages
  */

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Albums API Router
+ * Pixelflare CDN - Albums API Router
  *
  * Album management endpoints with OpenAPI documentation
  */

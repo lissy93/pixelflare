@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Albums API Route Schemas
+ * Pixelflare CDN - Albums API Route Schemas
  *
  * OpenAPI route definitions for album endpoints
  */

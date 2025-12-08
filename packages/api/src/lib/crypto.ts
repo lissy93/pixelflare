@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Cryptographic Utilities
+ * Pixelflare CDN - Cryptographic Utilities
  *
  * Secure hashing and key generation functions.
  */

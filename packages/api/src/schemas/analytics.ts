@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Analytics API Route Schemas
+ * Pixelflare CDN - Analytics API Route Schemas
  *
  * OpenAPI route definitions for analytics endpoints
  */

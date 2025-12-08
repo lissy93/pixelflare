@@ -7,7 +7,7 @@ description: Add Cloudflare Turnstile bot protection
 
 <UnderDevelopment />
 
-Add Cloudflare Turnstile to protect your PixelFlare instance from bots and abuse.
+Add Cloudflare Turnstile to protect your Pixelflare instance from bots and abuse.
 
 ## What is Turnstile?
 

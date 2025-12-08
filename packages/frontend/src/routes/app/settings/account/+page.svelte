@@ -64,7 +64,7 @@
 
 <div class="space-y-6">
   <!-- Authentication Method -->
-  <SettingsCard title="Authentication Method" description="How you sign in to PixelFlare">
+  <SettingsCard title="Authentication Method" description="How you sign in to Pixelflare">
     {#if loading}
       <div class="mt-4 flex items-center gap-3 p-4 bg-base-300 rounded-lg">
         <span class="loading loading-spinner"></span>

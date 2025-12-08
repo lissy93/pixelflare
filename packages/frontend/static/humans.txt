@@ -3,7 +3,7 @@
 
 # TEAM
 
-    Developer: PixelFlare Team
+    Developer: Pixelflare Team
     Contact: hello@pixflare.cc
     Location: Remote
 

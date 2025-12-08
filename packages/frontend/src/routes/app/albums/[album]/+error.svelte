@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-  <title>{status === 404 ? 'Album Not Found' : 'Error'} - PixelFlare CDN</title>
+  <title>{status === 404 ? 'Album Not Found' : 'Error'} - Pixelflare CDN</title>
 </svelte:head>
 
 {#if status === 404}

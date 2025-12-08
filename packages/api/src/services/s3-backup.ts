@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - S3 Backup Service
+ * Pixelflare CDN - S3 Backup Service
  *
  * Service for backing up images to external S3-compatible storage
  */

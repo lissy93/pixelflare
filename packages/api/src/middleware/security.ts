@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Security Headers Middleware
+ * Pixelflare CDN - Security Headers Middleware
  *
  * Adds security headers to all responses to protect against common web vulnerabilities
  */

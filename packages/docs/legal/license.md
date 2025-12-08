@@ -1,15 +1,15 @@
 ---
 title: License
-description: PixelFlare is released under the MIT License
+description: Pixelflare is released under the MIT License
 ---
 
 # License
 
-PixelFlare is open-source software released under the MIT License.
+Pixelflare is open-source software released under the MIT License.
 
 ## MIT License
 
-Copyright (c) 2024 Alicia Sykes
+Copyright (c) 2025 Alicia Sykes
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +31,7 @@ SOFTWARE.
 
 ## What This Means
 
-- ✓ You can use PixelFlare commercially
+- ✓ You can use Pixelflare commercially
 - ✓ You can modify the source code
 - ✓ You can distribute copies
 - ✓ You can use it privately
@@ -41,8 +41,8 @@ The only requirement is that you include the copyright notice and license text.
 
 ## Third-Party Licenses
 
-PixelFlare uses various open-source dependencies. See `package.json` files for details.
+Pixelflare uses various open-source dependencies. See `package.json` files for details.
 
 ## Contributing
 
-By contributing to PixelFlare, you agree that your contributions will be licensed under the MIT License.
+By contributing to Pixelflare, you agree that your contributions will be licensed under the MIT License.

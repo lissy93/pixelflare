@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Audit Logs Route Schemas
+ * Pixelflare CDN - Audit Logs Route Schemas
  *
  * OpenAPI route definitions for audit log endpoints
  */

@@ -47,7 +47,7 @@
           <section id="getting-started">
             <h2>Getting Started</h2>
             <p>
-              PixelFlare is designed to be deployed on Cloudflare's infrastructure. You'll need a
+              Pixelflare is designed to be deployed on Cloudflare's infrastructure. You'll need a
               Cloudflare account to get started.
             </p>
 
@@ -82,7 +82,7 @@ API_HASH_SECRET=random_secret_key</code
 
           <section id="api" class="mt-12">
             <h2>API Reference</h2>
-            <p>PixelFlare provides a RESTful API for programmatic access.</p>
+            <p>Pixelflare provides a RESTful API for programmatic access.</p>
 
             <div class="space-y-2 mt-4 not-prose">
               <div class="collapse collapse-plus bg-base-200">
@@ -121,7 +121,7 @@ API_HASH_SECRET=random_secret_key</code
 
           <section id="variants" class="mt-12">
             <h2>Image Variants</h2>
-            <p>PixelFlare automatically generates image variants for optimal delivery:</p>
+            <p>Pixelflare automatically generates image variants for optimal delivery:</p>
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2 not-prose">
               <div class="card bg-base-200 shadow-md">
@@ -154,10 +154,10 @@ API_HASH_SECRET=random_secret_key</code
             <div class="space-y-2 mt-4 not-prose">
               <div class="collapse collapse-arrow bg-base-200">
                 <input type="radio" name="faq-accordion" />
-                <div class="collapse-title text-lg font-medium">Is PixelFlare really free?</div>
+                <div class="collapse-title text-lg font-medium">Is Pixelflare really free?</div>
                 <div class="collapse-content">
                   <p>
-                    Yes! PixelFlare runs on Cloudflare's generous free tier. You only pay if you
+                    Yes! Pixelflare runs on Cloudflare's generous free tier. You only pay if you
                     exceed the free limits, which are quite high for most use cases.
                   </p>
                 </div>

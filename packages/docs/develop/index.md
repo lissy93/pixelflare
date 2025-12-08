@@ -1,13 +1,13 @@
 ---
 title: Development Overview
-description: Guide to developing PixelFlare locally
+description: Guide to developing Pixelflare locally
 ---
 
 # Development Overview
 
 <UnderDevelopment />
 
-Welcome to the PixelFlare development guide. This section covers running PixelFlare locally, contributing, and following best practices.
+Welcome to the Pixelflare development guide. This section covers running Pixelflare locally, contributing, and following best practices.
 
 ## Quick Start
 
@@ -39,3 +39,11 @@ Visit `http://localhost:5173`
 
 - [GitHub Actions](/develop/github-actions) - Automated workflows
 - [Deployment](/develop/deployment) - Deployment process
+
+## All Development Topics
+
+<script setup>
+import SectionIndex from '../.vitepress/components/SectionIndex.vue'
+</script>
+
+<SectionIndex section="develop" />

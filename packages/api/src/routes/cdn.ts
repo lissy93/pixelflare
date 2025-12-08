@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - CDN Router
+ * Pixelflare CDN - CDN Router
  *
  * Public CDN routes for serving images and variants.
  * Routes:

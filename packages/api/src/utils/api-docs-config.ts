@@ -73,7 +73,7 @@ This API uses:
 - **Cloudflare Access**: JWT-based authentication (if enabled)
 - **API Keys**: Bearer token authentication for programmatic access (if enabled)
 
-You can generate a key in the PixelFlare app at [Settings > API Keys](https://pixelflare.cc/app/settings/api-keys), or use the \`POST /keys\` endpoint.
+You can generate a key in the Pixelflare app at [Settings > API Keys](https://pixelflare.cc/app/settings/api-keys), or use the \`POST /keys\` endpoint.
 
 > [!CAUTION]
 > Keep your API keys secure. They grant access to your account
@@ -284,10 +284,10 @@ export const scalarConfig = {
   telemetry: false,
   baseServerURL: 'https://api.pixelflare.cc',
   metaData: {
-    title: 'PixelFlare API Documentation',
+    title: 'Pixelflare API Documentation',
     description: 'Self-hosted image CDN API with AI-powered organization',
     ogDescription: 'Powerful image hosting and CDN API built on Cloudflare\'s edge network',
-    ogTitle: 'PixelFlare CDN API',
+    ogTitle: 'Pixelflare CDN API',
     ogImage: 'https://pixelflare.cc/og-image.png',
     twitterCard: 'summary_large_image',
   },

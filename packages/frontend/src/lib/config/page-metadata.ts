@@ -227,7 +227,7 @@ export const DEFAULT_METADATA: PageMetadata = {
 };
 
 /** Base title suffix (appended to all titles) */
-export const BASE_TITLE_SUFFIX = 'PixelFlare CDN';
+export const BASE_TITLE_SUFFIX = 'Pixelflare CDN';
 
 /** Default OG image (fallback) */
 export const DEFAULT_OG_IMAGE = '/og-default.png';

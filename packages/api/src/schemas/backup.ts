@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - S3 Backup API Schemas
+ * Pixelflare CDN - S3 Backup API Schemas
  *
  * OpenAPI route definitions and Zod schemas for S3 backup endpoints
  */

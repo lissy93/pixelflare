@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Tag Business Logic
+ * Pixelflare CDN - Tag Business Logic
  *
  * Functions for tag management.
  */

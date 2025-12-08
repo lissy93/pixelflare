@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - OpenAPI Response Schemas
+ * Pixelflare CDN - OpenAPI Response Schemas
  *
  * Zod schemas for API responses used in OpenAPI documentation.
  * These schemas define the structure of JSON responses returned by the API.

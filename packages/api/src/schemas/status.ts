@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Status API Route Schemas
+ * Pixelflare CDN - Status API Route Schemas
  *
  * OpenAPI route definitions for system status endpoints
  */

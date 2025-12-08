@@ -102,12 +102,8 @@ const tree = ref(buildTree());
 
 <style scoped>
 .page-tree {
-  margin: 2rem 0;
-  padding: 2rem;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 0.5rem;
   font-family: var(--vp-font-family-base);
+  padding-bottom: 2rem;
 }
 
 .tree-section {
@@ -119,7 +115,7 @@ const tree = ref(buildTree());
 }
 
 .section-title {
-  font-size: 1.25rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--vp-c-text-1);
   cursor: pointer;
@@ -168,7 +164,7 @@ const tree = ref(buildTree());
 }
 
 .page-item {
-  margin: 0.5rem 0;
+  margin: 0.25rem 0;
 }
 
 .page-link {
@@ -176,6 +172,9 @@ const tree = ref(buildTree());
   color: var(--vp-c-text-1);
   text-decoration: none;
   font-weight: 500;
+  min-width: 12rem;
+  margin-right: 0.5rem;
+  display: inline-block;
 }
 
 .page-link:hover {
@@ -192,12 +191,13 @@ const tree = ref(buildTree());
 }
 
 .page-description::before {
-  content: ' - ';
-  color: var(--vp-c-text-3);
+  /* content: ' - ';
+  color: var(--vp-c-text-3); */
 }
 
 .subsection {
   margin: 0.75rem 0;
+  .page-link { min-width: 10.5rem; }
 }
 
 .subsection-title {

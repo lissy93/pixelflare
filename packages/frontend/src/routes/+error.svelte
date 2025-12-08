@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-  <title>{status} - PixelFlare CDN</title>
+  <title>{status} - Pixelflare CDN</title>
 </svelte:head>
 
 <div class="flex flex-col min-h-screen">

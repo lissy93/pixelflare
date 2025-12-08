@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Shared Package
+ * Pixelflare CDN - Shared Package
  *
  * Main entry point for shared types, constants, and utilities.
  */

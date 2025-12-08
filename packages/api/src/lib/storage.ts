@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - R2 Storage Utilities
+ * Pixelflare CDN - R2 Storage Utilities
  *
  * Functions for interacting with Cloudflare R2 storage.
  */

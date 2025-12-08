@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Mutation Operations
+ * Pixelflare CDN - Image Mutation Operations
  *
  * Functions for creating, updating, and deleting images
  */

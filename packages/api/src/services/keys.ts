@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - API Key Business Logic
+ * Pixelflare CDN - API Key Business Logic
  *
  * Functions for API key management.
  */

@@ -2,16 +2,19 @@
 layout: home
 
 hero:
-  name: "PixelFlare"
-  text: "Self-hosted image CDN"
+  name: "Pixelflare"
+  text: "The self-hosted CDN"
   tagline: Deploy your own Imgur alternative on Cloudflare
   actions:
     - theme: brand
-      text: Get Started
+      text: Deploy!
       link: /deploy/quick-start
     - theme: alt
-      text: View Features
-      link: /overview/features
+      text: Learn more
+      link: /overview
+    - theme: alt
+      text: API Docs
+      link: https://pixelflare.cc/api/v1/docs
     - theme: alt
       text: GitHub
       link: https://github.com/lissy93/pixelflare
@@ -78,22 +81,46 @@ hero:
 #     link: /legal/license
 ---
 
+<script setup>
+  import Features from './.vitepress/components/Features.vue'
+  import PageList from './.vitepress/components/PageList.vue'
+</script>
+
+
+<section class="card">
+
 ## Why Pixelflare?
 
-Pixelflare was built to solve the common problems with existing image hosting solutions.
+Our goal was to build a high-performance, free/cost-effective, self-hosted image CDN that anyone can deploy and use very easily
 
-- 😔 Free services compress and delete images
-- 😔 Commercial CDNs are expensive and inflexible
-- 😔 S3-style storage lacks transformations and UX
-- 😔 Self-hosted options require complex infrastructure
+<div class="why-block">
+  <div class="left">
+    <span>Existing image hosting solutions have some issues</span>
+    <ul>
+      <li>😔 Free services compress and delete images</li>
+      <li>😔 Commercial CDNs are expensive and inflexible</li>
+      <li>😔 S3-style storage lacks transformations and UX</li>
+      <li>😔 Self-hosted options require complex infrastructure</li>
+    </ul>
+  </div>
+  <div class="right">
+    <span>Pixelflare was built to fix these</span>
+    <ul>
+      <li>☺️ Permanent image hosting</li>
+      <li>☺️ Super-fast global CDN delivery</li>
+      <li>☺️ Automatic transformations</li>
+      <li>☺️ Nice clean web UI</li>
+    </ul>
+  </div>
+</div>
 
-PixelFlare gives you the best of all worlds:
-- ☺️ Permanent image hosting
-- ☺️ Super-fast global CDN delivery
-- ☺️ Automatic transformations
-- ☺️ Nice clean web UI
+But we went further, to make it the most complete self-hosted image CDN solution available...
+<Features />
 
-...and all while keeping costs minimal and giving you full control over your images and data
+</section>
+
+
+<section class="card">
 
 ## Quick Start
 
@@ -121,11 +148,49 @@ pnpm deploy
 
 [Full deployment guide →](/deploy/quick-start)
 
+</section>
 
-## Contents
 
-<script setup>
-import PageList from './.vitepress/components/PageList.vue'
-</script>
+<section class="card">
+
+## Documentation Contents
 
 <PageList />
+
+</section>
+
+<style>
+  .card {
+    padding: 0 1.6rem;
+    margin: 1.6rem 0;
+    background: var(--vp-c-bg-soft);
+    background: color-mix(in srgb, var(--vp-c-bg-soft), transparent 60%);
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 0.5rem;
+    h2 {
+      margin-top: 0;
+      border-top: 0;
+    }
+  }
+  .why-block {
+    display: flex;
+    gap: 2rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+    .left, .right {
+      flex: 1;
+      background: var(--vp-c-bg-soft);
+      border: 1px solid var(--vp-c-divider);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      ul {
+        margin-top: 0.5rem;
+        list-style: none;
+        padding: 0;
+        li {
+          margin-bottom: 0.5rem;
+        }
+      }
+    }
+  }
+</style>

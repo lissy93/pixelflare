@@ -1,4 +1,4 @@
--- PixelFlare CDN - FTS5 Search Migration
+-- Pixelflare CDN - FTS5 Search Migration
 -- Creates FTS5 virtual table for full-text search with triggers to maintain index
 
 -- ============================================================================

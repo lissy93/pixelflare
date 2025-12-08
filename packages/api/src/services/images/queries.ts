@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Query Operations
+ * Pixelflare CDN - Image Query Operations
  *
  * Functions for reading and listing images
  */

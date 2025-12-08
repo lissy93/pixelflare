@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - API Worker Entry Point
+ * Pixelflare CDN - API Worker Entry Point
  *
  * Main Cloudflare Worker handling both:
  * - Public CDN routes (/{owner}/{album}/{filename}/{variant?})

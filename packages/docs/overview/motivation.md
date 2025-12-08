@@ -1,10 +1,10 @@
 ---
 title: Motivation
-description: Why PixelFlare exists
+description: Why Pixelflare exists
 head:
   - - meta
     - name: og:title
-      content: Why PixelFlare?
+      content: Why Pixelflare?
   - - meta
     - name: og:description
       content: The story behind building a self-hosted image CDN

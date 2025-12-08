@@ -7,4 +7,4 @@ description: Step-by-step manual deployment guide
 
 <UnderDevelopment />
 
-Step-by-step guide for manual PixelFlare deployment without Terraform.
+Step-by-step guide for manual Pixelflare deployment without Terraform.

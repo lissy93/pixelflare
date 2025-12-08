@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - API Keys Router
+ * Pixelflare CDN - API Keys Router
  *
  * API key management endpoints with OpenAPI documentation
  */

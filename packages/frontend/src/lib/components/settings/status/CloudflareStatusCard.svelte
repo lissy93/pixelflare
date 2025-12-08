@@ -75,7 +75,7 @@
   let showMaintenance = $state(false);
   let showAllServices = $state(false);
 
-  // Key Cloudflare services to display (services used by PixelFlare)
+  // Key Cloudflare services to display (services used by Pixelflare)
   const keyServices = [
     { name: 'Cloudflare CDN', icon: Cloud, aliases: ['CDN'] },
     { name: 'DNS', icon: Globe, aliases: [] },

@@ -1,5 +1,5 @@
 /**
- * PixelFlare Documentation Theme
+ * Pixelflare Documentation Theme
  * Custom styles for brand consistency
  */
 
@@ -37,7 +37,7 @@
 }
 
 /* Full width content wrapper */
-.full-width-wrapper {
+/* .full-width-wrapper {
   margin-left: calc(-50vw + 50%);
   margin-right: calc(-50vw + 50%);
   padding: 2rem;
@@ -50,7 +50,7 @@
     margin-left: -1.5rem;
     margin-right: -1.5rem;
   }
-}
+} */
 
 /* Code blocks */
 .vp-doc div[class*='language-'] {

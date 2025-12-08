@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Logging Middleware
+ * Pixelflare CDN - Logging Middleware
  *
  * Adds request context to logs and tracks request/response lifecycle
  */

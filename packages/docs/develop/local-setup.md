@@ -1,13 +1,13 @@
 ---
 title: Local Setup
-description: Run PixelFlare locally for development
+description: Run Pixelflare locally for development
 ---
 
 # Local Setup
 
 <UnderDevelopment />
 
-Set up PixelFlare for local development.
+Set up Pixelflare for local development.
 
 ## Prerequisites
 

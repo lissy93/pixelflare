@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Cleanup Operations
+ * Pixelflare CDN - Image Cleanup Operations
  *
  * Functions for permanent deletion and cleanup
  */

@@ -7,7 +7,7 @@ description: How to embed images in your website
 
 <UnderDevelopment />
 
-Learn how to embed PixelFlare images in your websites and applications.
+Learn how to embed Pixelflare images in your websites and applications.
 
 ## Direct URLs
 

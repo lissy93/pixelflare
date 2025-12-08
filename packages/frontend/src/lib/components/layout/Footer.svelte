@@ -46,7 +46,7 @@
   <aside class="w-full border-t border-base-300 pt-6 mt-6">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <p class="text-sm">
-        Copyright © {new Date().getFullYear()} PixelFlare. All rights reserved.
+        Copyright © {new Date().getFullYear()} Pixelflare. All rights reserved.
       </p>
       <p class="text-sm opacity-70">Built with Cloudflare</p>
     </div>

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Scheduled Backup Sync
+ * Pixelflare CDN - Scheduled Backup Sync
  *
  * Nightly cron job to sync pending images to S3
  */

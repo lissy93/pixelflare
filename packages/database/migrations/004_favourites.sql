@@ -1,4 +1,4 @@
--- PixelFlare CDN - Favourites Table Migration
+-- Pixelflare CDN - Favourites Table Migration
 -- Adds ability for users to favourite images
 
 -- ============================================================================

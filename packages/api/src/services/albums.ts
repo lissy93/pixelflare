@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Album Business Logic
+ * Pixelflare CDN - Album Business Logic
  *
  * Functions for album management.
  */

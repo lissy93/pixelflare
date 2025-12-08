@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Favourites Business Logic
+ * Pixelflare CDN - Favourites Business Logic
  *
  * Functions for managing user's favourite images.
  */

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Main API Router
+ * Pixelflare CDN - Main API Router
  *
  * Aggregates all feature routers and applies shared middleware
  * Routes: /v1/*

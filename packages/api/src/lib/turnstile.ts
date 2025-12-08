@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Turnstile Verification
+ * Pixelflare CDN - Turnstile Verification
  *
  * Cloudflare Turnstile CAPTCHA verification.
  */

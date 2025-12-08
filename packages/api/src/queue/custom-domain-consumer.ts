@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Custom Domain Queue Consumer
+ * Pixelflare CDN - Custom Domain Queue Consumer
  *
  * Processes custom domain verification checks from the queue.
  */

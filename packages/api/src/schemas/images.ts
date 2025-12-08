@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Images API Route Schemas
+ * Pixelflare CDN - Images API Route Schemas
  *
  * OpenAPI route definitions for image endpoints
  */

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Rate Limiting
+ * Pixelflare CDN - Rate Limiting
  *
  * KV-based rate limiting for uploads and CDN requests.
  */

@@ -1,13 +1,13 @@
 ---
 title: Comparison
-description: How PixelFlare compares to other image hosting solutions
+description: How Pixelflare compares to other image hosting solutions
 head:
   - - meta
     - name: og:title
-      content: PixelFlare vs Alternatives
+      content: Pixelflare vs Alternatives
   - - meta
     - name: og:description
-      content: Compare PixelFlare with popular image hosts and CDNs
+      content: Compare Pixelflare with popular image hosts and CDNs
 ---
 
 # Comparison
@@ -16,9 +16,6 @@ head:
 import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 </script>
 
-<div class="full-width-wrapper">
-  <ComparisonTable />
-</div>
 
 ## How does Pixelflare to other image serving alternatives?
 
@@ -44,10 +41,67 @@ import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 - Stable, short, permanent URLs
 - Optimized specifically for images (faster than generic file hosting)
 
+## Interactive Comparison
+
+<div class="full-width-wrapper">
+  <ComparisonTable />
+</div>
 
 ## Drawbacks of Pixelflare
-- Very much built for Cloudflare, and can't (yet) be deployed easily to other clouds
+- Very much built for Cloudflare, and can't (currently) be easily deployed to other clouds
 - Requires some technical knowledge for setup and maintenance
 - Built by an individual (not corporate backed)
-- No guarantees, SLA or professional audit
+- No guarantees, SLA or professional audit (yet!)
 
+
+## More Alternatives
+- Optimole
+- Bunny Optimizer
+- Cloudimage
+- Uploadcare
+- Cloudflare
+- Fastly
+- Amazon CloudFront
+- Akamai
+- Cloudinary
+- KeyCDN
+- StackPath
+- Imgix
+- Imagekit.io
+- Rackspace CDN
+- Microsoft Azure CDN
+- Google Cloud CDN
+- Limelight Networks CDN
+- Imperva CDN
+- CDN77
+- CacheFly
+- LeaseWeb CDN
+- MetaCDN
+- BelugaCDN
+- G-Core Labs CDN
+- Verizon Media
+- Netlify Image Transformations
+- Sucuri Firewall & CDN
+- MaxCDN
+- Cachoid CDN
+- OnApp Federation CDN
+- Highwinds
+- CDNetworks
+- NGENIX
+- ChinaCache CDN
+- QUANTIL
+- FastComet Image Optimization & CDN Service
+- SiteLock TrueSpeed CDN
+- Yottaa Website Acceleration & CDN Service
+- Photon by Jetpack
+- Kinsta CDN
+- Siteground SuperCacher & Cloudflare CDN
+- WPX Hosting CDN
+- Flywheel's Fastly CDN
+- CloudwaysCDN
+- Pressable's CDN
+- Pantheon Global CDN
+- A2 Hosting Turbo Servers & Cloudflare CDN
+- DreamHost DreamSpeed CDN
+- Webflow CDN
+- Gumlet Image CDN

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Queue Helpers
+ * Pixelflare CDN - Queue Helpers
  *
  * Functions for enqueuing variant generation jobs.
  */

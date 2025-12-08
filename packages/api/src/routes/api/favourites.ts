@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Favourites API Router
+ * Pixelflare CDN - Favourites API Router
  *
  * Favourites management endpoints with OpenAPI documentation
  */

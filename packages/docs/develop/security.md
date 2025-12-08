@@ -7,7 +7,7 @@ description: Security best practices
 
 <UnderDevelopment />
 
-Security considerations when developing PixelFlare.
+Security considerations when developing Pixelflare.
 
 ## Best Practices
 

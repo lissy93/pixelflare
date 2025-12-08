@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Shared Utilities
+ * Pixelflare CDN - Shared Utilities
  *
  * General utility functions used across packages.
  */

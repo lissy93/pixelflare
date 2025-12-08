@@ -1,10 +1,10 @@
 ---
 title: Deployment Overview
-description: Get started deploying PixelFlare to Cloudflare
+description: Get started deploying Pixelflare to Cloudflare
 head:
   - - meta
     - name: og:title
-      content: Deploy PixelFlare
+      content: Deploy Pixelflare
   - - meta
     - name: og:description
       content: Self-host your own image CDN on Cloudflare in 30 minutes
@@ -14,7 +14,7 @@ head:
 
 <UnderDevelopment />
 
-Welcome to the PixelFlare deployment guide. This section will walk you through getting your own instance up and running on Cloudflare's infrastructure.
+Welcome to the Pixelflare deployment guide. This section will walk you through getting your own instance up and running on Cloudflare's infrastructure.
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ Automated CI/CD deployment using GitHub Actions.
 
 ## What Gets Deployed
 
-Your PixelFlare deployment includes:
+Your Pixelflare deployment includes:
 
 - **API Worker** - Hono-based REST API
 - **Frontend** - SvelteKit web application
@@ -79,3 +79,11 @@ Most personal deployments fit entirely within Cloudflare's free tier:
 - [Troubleshooting Guide](/deploy/troubleshooting)
 - [GitHub Discussions](https://github.com/lissy93/pixelflare/discussions)
 - [Open an Issue](https://github.com/lissy93/pixelflare/issues)
+
+## All Deployment Topics
+
+<script setup>
+import SectionIndex from '../.vitepress/components/SectionIndex.vue'
+</script>
+
+<SectionIndex section="deploy" />

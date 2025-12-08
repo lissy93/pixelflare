@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Variant Generation
+ * Pixelflare CDN - Image Variant Generation
  *
  * Functions for generating and transforming image variants using Cloudflare Image Resizing.
  * @see https://developers.cloudflare.com/images/transform-images/transform-via-workers/

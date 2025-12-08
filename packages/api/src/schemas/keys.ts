@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - API Keys Route Schemas
+ * Pixelflare CDN - API Keys Route Schemas
  *
  * OpenAPI route definitions for API key management endpoints
  */

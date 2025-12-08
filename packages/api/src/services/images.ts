@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Image Business Logic
+ * Pixelflare CDN - Image Business Logic
  *
  * Core functions for image management.
  *

@@ -167,7 +167,9 @@
             class:hidden={desktopOnly}
             class:lg:block={desktopOnly}
           >
-            <div class="card bg-base-200/80 backdrop-blur border border-base-300/50 shadow-lg h-full">
+            <div
+              class="card bg-base-200/80 backdrop-blur border border-base-300/50 shadow-lg h-full"
+            >
               <div
                 class="card-body flex flex-col p-6"
                 class:justify-center={isMini(size)}

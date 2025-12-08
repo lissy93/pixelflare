@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Audit Logs API Router
+ * Pixelflare CDN - Audit Logs API Router
  *
  * Audit log query endpoints with OpenAPI documentation
  */

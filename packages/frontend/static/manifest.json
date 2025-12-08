@@ -1,6 +1,6 @@
 {
-  "name": "PixelFlare CDN",
-  "short_name": "PixelFlare",
+  "name": "Pixelflare CDN",
+  "short_name": "Pixelflare",
   "description": "Self-hosted image CDN on Cloudflare",
   "start_url": "/",
   "display": "standalone",

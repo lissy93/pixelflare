@@ -7,7 +7,7 @@ description: CI/CD workflows
 
 <UnderDevelopment />
 
-Understanding PixelFlare's GitHub Actions workflows.
+Understanding Pixelflare's GitHub Actions workflows.
 
 ## Workflows
 

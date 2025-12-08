@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Response Helpers
+ * Pixelflare CDN - Response Helpers
  *
  * Standardized JSON response builders and error mapping.
  */

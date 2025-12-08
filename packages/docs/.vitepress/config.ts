@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 export default defineConfig({
-  title: 'PixelFlare',
+  title: 'Pixelflare',
   description: 'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
   lang: 'en-US',
 
@@ -12,7 +12,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#3b82f6' }],
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:locale', content: 'en' }],
-    ['meta', { name: 'og:site_name', content: 'PixelFlare Documentation' }],
+    ['meta', { name: 'og:site_name', content: 'Pixelflare Documentation' }],
     ['meta', { name: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
@@ -50,7 +50,7 @@ export default defineConfig({
         {
           text: 'Overview',
           items: [
-            { text: 'What is PixelFlare?', link: '/overview/' },
+            { text: 'What is Pixelflare?', link: '/overview/' },
             { text: 'Features', link: '/overview/features' },
             { text: 'Comparison', link: '/overview/comparison' },
             { text: 'Motivation', link: '/overview/motivation' },
@@ -118,7 +118,7 @@ export default defineConfig({
       ],
       '/usage/': [
         {
-          text: 'Using PixelFlare',
+          text: 'Using Pixelflare',
           items: [
             { text: 'CDN Embedding', link: '/usage/cdn' },
             { text: 'API Reference', link: '/usage/api' },
@@ -142,10 +142,14 @@ export default defineConfig({
         {
           text: 'Legal',
           items: [
-            { text: 'License', link: '/legal/license' },
-            { text: 'Privacy', link: '/legal/privacy' },
-            { text: 'Security', link: '/legal/security' },
-            { text: 'Terms', link: '/legal/terms' },
+            { text: 'Terms of Service', link: '/legal/terms' },
+            { text: 'Privacy Policy', link: '/legal/privacy' },
+            { text: 'Acceptable Use', link: '/legal/acceptable-use' },
+            { text: 'Copyright & DMCA', link: '/legal/copyright' },
+            { text: 'Cookie Policy', link: '/legal/cookies' },
+            { text: 'Security Policy', link: '/legal/security' },
+            { text: 'Self-Hosted Terms', link: '/legal/self-hosted' },
+            { text: 'License (MIT)', link: '/legal/license' },
           ],
         },
       ],

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Request Validation
+ * Pixelflare CDN - Request Validation
  *
  * Type-safe request validation using Zod schemas with security checks.
  * Schemas include OpenAPI metadata for automatic API documentation generation.

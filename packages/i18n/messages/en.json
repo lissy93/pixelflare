@@ -78,7 +78,7 @@
   "settings_status_title": "Status",
   "settings_status_description": "System health, dependencies, and infrastructure status",
   "settings_info_title": "About",
-  "settings_info_description": "Information about this PixelFlare instance",
+  "settings_info_description": "Information about this Pixelflare instance",
   "settings_usage_periodLast7": "Last 7 days",
   "settings_usage_periodLast30": "Last 30 days",
   "settings_usage_periodLast90": "Last 90 days",
@@ -132,7 +132,7 @@
   "settings_accessibility_largerTargets_description": "Increase clickable areas",
 
   "settings_account_authMethod": "Authentication Method",
-  "settings_account_authMethod_description": "How you sign in to PixelFlare",
+  "settings_account_authMethod_description": "How you sign in to Pixelflare",
   "settings_account_authMethod_github": "GitHub via Cloudflare Access",
   "settings_account_authMethod_info": "You're currently authenticated through Cloudflare Access using your GitHub account. Your session is managed automatically.",
   "settings_account_ownerId": "Owner ID",
@@ -499,7 +499,7 @@
   "stats_image_tip": "Tip:",
   "stats_image_variantTip": "You can save bandwidth by using image variants in your embed codes.",
 
-  "meta_title_default": "PixelFlare CDN",
+  "meta_title_default": "Pixelflare CDN",
   "meta_desc_default": "Self-hosted image CDN on Cloudflare",
 
   "meta_title_home": "Fast, Secure Image CDN with AI Search & Custom Domains",
@@ -512,12 +512,12 @@
   "home_cloudflare_metric_countries": "Countries",
 
   "meta_title_about": "About",
-  "meta_desc_about": "Learn about PixelFlare CDN - a powerful self-hosted image CDN built on Cloudflare infrastructure.",
+  "meta_desc_about": "Learn about Pixelflare CDN - a powerful self-hosted image CDN built on Cloudflare infrastructure.",
   "meta_title_docs": "Documentation",
-  "meta_desc_docs": "Complete documentation for PixelFlare CDN. Learn how to upload, manage, and deliver images.",
+  "meta_desc_docs": "Complete documentation for Pixelflare CDN. Learn how to upload, manage, and deliver images.",
 
   "meta_title_dashboard": "Dashboard",
-  "meta_desc_dashboard": "Your PixelFlare CDN dashboard. Quick access to uploads, recent images, and statistics.",
+  "meta_desc_dashboard": "Your Pixelflare CDN dashboard. Quick access to uploads, recent images, and statistics.",
   "meta_title_upload": "Upload",
   "meta_desc_upload": "Upload images to your CDN. Drag and drop or select files to get started.",
   "meta_title_images": "All Images",
@@ -538,7 +538,7 @@
   "meta_desc_data": "Export, import, and manage your CDN data and backups.",
 
   "meta_title_settings": "Settings",
-  "meta_desc_settings": "Configure your PixelFlare CDN preferences and account settings.",
+  "meta_desc_settings": "Configure your Pixelflare CDN preferences and account settings.",
   "meta_title_settings_appearance": "Appearance Settings",
   "meta_desc_settings_appearance": "Customize theme, language, and accessibility options.",
   "meta_title_settings_account": "Account Settings",

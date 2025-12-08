@@ -30,7 +30,7 @@
 
       <!-- Subtext -->
       <p class="text-lg md:text-xl text-base-content/70 mb-8 max-w-2xl mx-auto">
-        Join thousands of developers who trust PixelFlare for their image hosting needs. Start for
+        Join thousands of developers who trust Pixelflare for their image hosting needs. Start for
         free, upgrade when you need more.
       </p>
 

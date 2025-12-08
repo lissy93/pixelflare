@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - AI Image Classification Service
+ * Pixelflare CDN - AI Image Classification Service
  *
  * Functions for AI-powered image analysis:
  * - Image classification (labels)

@@ -1,13 +1,13 @@
 ---
 title: Contributing
-description: How to contribute to PixelFlare
+description: How to contribute to Pixelflare
 ---
 
 # Contributing
 
 <UnderDevelopment />
 
-Guidelines for contributing to PixelFlare.
+Guidelines for contributing to Pixelflare.
 
 ## Getting Started
 

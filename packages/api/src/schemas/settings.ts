@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Settings API Route Schemas
+ * Pixelflare CDN - Settings API Route Schemas
  *
  * OpenAPI route definitions for user settings endpoints
  */

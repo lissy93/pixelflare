@@ -1,10 +1,10 @@
 ---
 title: Terraform Setup
-description: Deploy PixelFlare infrastructure with Terraform
+description: Deploy Pixelflare infrastructure with Terraform
 ---
 
 # Terraform Setup
 
 <UnderDevelopment />
 
-Detailed guide for deploying PixelFlare using Terraform (Infrastructure as Code).
+Detailed guide for deploying Pixelflare using Terraform (Infrastructure as Code).

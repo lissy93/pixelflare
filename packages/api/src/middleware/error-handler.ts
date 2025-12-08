@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Error Handler Middleware
+ * Pixelflare CDN - Error Handler Middleware
  *
  * Centralized error handling that catches all errors and formats responses consistently.
  */

@@ -1,5 +1,5 @@
 /**
- * PixelFlare CDN - Security Validation
+ * Pixelflare CDN - Security Validation
  *
  * Comprehensive input validation to prevent security vulnerabilities
  */

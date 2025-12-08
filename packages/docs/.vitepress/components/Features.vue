@@ -1,0 +1,276 @@
+<script setup lang="ts">
+import { Icon } from '@iconify/vue';
+
+interface Props {
+  long?: boolean;
+}
+
+withDefaults(defineProps<Props>(), {
+  long: false,
+});
+
+const categorizedFeatures = [
+  {
+    category: 'Core Features',
+    features: [
+      { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads' },
+      { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites' },
+      { icon: 'lucide:tags', title: 'Image meta', desc: 'Add additional attributes to your images, for improved organisation' },
+      { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)' },
+      { icon: 'lucide:scaling', title: 'Image Resizing', desc: 'Request images in specific sized, to save on bandwidth and speed up your app' },
+      { icon: 'lucide:image', title: 'Multi-format', desc: 'Supports almost ever image format, plus live conversions' },
+    ],
+  },
+  {
+    category: 'Performance & Delivery',
+    features: [
+      { icon: 'lucide:zap', title: 'Lightening fast', desc: 'Served at the edge, with images cached in 300+ locations, for speedy delivery' },
+      { icon: 'lucide:database', title: 'Smart caching', desc: 'Intelligent geo-based global caching for speed and reliability' },
+      { icon: 'lucide:globe', title: 'Custom domains', desc: 'Link your domains, for custom image links' },
+      { icon: 'lucide:share-2', title: 'Embed anywhere', desc: 'Get instant embed codes for any platform or format' },
+      { icon: 'lucide:link', title: 'Short URLs', desc: 'Generate short embed URLs for any image' },
+    ],
+  },
+  {
+    category: 'AI & Automation',
+    features: [
+      { icon: 'lucide:brain', title: 'Auto-classification', desc: 'AI-powered deep search that recognizes objects, scenes, and more.' },
+      { icon: 'lucide:text-cursor', title: 'Auto-alt text', desc: 'Automatically generated perfect image descriptions for accessibility' },
+      { icon: 'lucide:cloud-upload', title: 'Auto backup', desc: 'Off-site backups to sync your images to your own S3-compatible storage' },
+    ],
+  },
+  {
+    category: 'Analytics & Monitoring',
+    features: [
+      { icon: 'lucide:bar-chart-3', title: 'Real-time stats', desc: 'Get detailed analytics for each image\'s views, bandwidth and countries' },
+      { icon: 'lucide:gauge', title: 'Usage controls', desc: 'Set limits, and monitor bandwidth, storage and compute usage' },
+      { icon: 'lucide:activity', title: 'Status monitor', desc: 'Built-in status checks, uptime and performance stats' },
+      { icon: 'lucide:scroll-text', title: 'Audit log', desc: 'Keep track of all changes ever made, for compliance purposes' },
+    ],
+  },
+  {
+    category: 'Security & Privacy',
+    features: [
+      { icon: 'lucide:lock', title: 'Encrypted pictures', desc: 'Enable encryption, to keep personal images secure and private' },
+      { icon: 'lucide:shield-check', title: 'Bot protection', desc: 'Configure safeguards to prevent abuse from automated bots' },
+      { icon: 'lucide:key-round', title: 'SSO login', desc: 'Authenticate with an OAuth provider of your choice' },
+      { icon: 'lucide:eye-off', title: 'Privacy-respecting', desc: 'No invasive tracking or unnecessary data collection' },
+    ],
+  },
+  {
+    category: 'Developer Experience',
+    features: [
+      { icon: 'lucide:code-2', title: 'Public API', desc: 'Integrate into your existing apps and workflows with free REST API' },
+      { icon: 'lucide:book-open', title: 'Documented', desc: 'Full docs, interactive spec, and schemas' },
+      { icon: 'lucide:check-circle', title: 'Tested', desc: 'Automated unit, e2e, contract and integration tests for peace of mind' },
+      { icon: 'lucide:workflow', title: 'Fully automated', desc: 'Easy Terraform deployments via GitHub Actions' },
+      { icon: 'lucide:sparkles', title: 'Neat code', desc: 'Artisan hand-crafted code, no AI slop here!' },
+    ],
+  },
+  {
+    category: 'User Experience',
+    features: [
+      { icon: 'lucide:moon', title: 'Dark mode', desc: 'Configure your UI a choice of 12 built-in themes, or build your own' },
+      { icon: 'lucide:languages', title: 'Multi-language', desc: 'Fully internationalized, with 12+ built-in locales' },
+      { icon: 'lucide:accessibility', title: 'Accessible', desc: 'Accessible web UI, with custom options for specific needs' },
+      { icon: 'lucide:smartphone', title: 'Mobile-first', desc: 'Fully responsive, performant web UI optimized for mobile' },
+      { icon: 'lucide:trash-2', title: 'Recycle bin', desc: 'Easily restore any accidentally deleted images for upto 30 days' },
+    ],
+  },
+  {
+    category: 'Platform',
+    features: [
+      { icon: 'lucide:git-branch', title: 'Open source', desc: 'All code is 100% free and open source under the MIT license' },
+      { icon: 'lucide:coins', title: 'Free / cheap', desc: 'Zero cost required to get started, and very cheap to scale' },
+      { icon: 'lucide:repeat', title: 'Easy migration', desc: 'Limited vendor lock-in, easily switch to/from other services' },
+    ],
+  },
+];
+
+// Flatten for compact view
+const allFeatures = categorizedFeatures.flatMap(cat => cat.features);
+</script>
+
+<template>
+  <!-- Compact Grid View (default) -->
+  <div v-if="!long" class="features-grid">
+    <div
+      v-for="(feature, index) in allFeatures"
+      :key="index"
+      class="feature"
+      :title="feature.desc"
+    >
+      <Icon :icon="feature.icon" class="feature-icon" />
+      <span class="feature-title">{{ feature.title }}</span>
+    </div>
+  </div>
+
+  <!-- Long Categorized View -->
+  <div v-else class="features-long">
+    <div v-for="(category, catIndex) in categorizedFeatures" :key="catIndex" class="feature-category">
+      <h3 class="category-title">{{ category.category }}</h3>
+      <div class="feature-list">
+        <div v-for="(feature, index) in category.features" :key="index" class="feature-item">
+          <div class="feature-header">
+            <Icon :icon="feature.icon" class="feature-icon-long" />
+            <h4 class="feature-title-long">{{ feature.title }}</h4>  
+          </div>
+          <div class="feature-content">
+            
+            <p class="feature-description">{{ feature.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* Compact Grid View */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  margin: 2rem 0;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: var(--vp-c-bg-soft);
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 0.375rem;
+    transition: all 0.15s ease;
+    cursor: help;
+
+    &:hover {
+      background: var(--vp-c-bg-alt);
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    @media (max-width: 768px) {
+      padding: 0.4rem;
+    }
+
+    .feature-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      line-height: 1;
+
+      @media (max-width: 768px) {
+        font-size: 1rem;
+      }
+    }
+
+    .feature-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--vp-c-text-1);
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      @media (max-width: 768px) {
+        font-size: 0.75rem;
+      }
+    }
+  }
+}
+
+/* Long Categorized View */
+.features-long {
+  margin: 2rem 0;
+
+  .feature-category {
+    margin-bottom: 3rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .category-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--vp-c-text-1);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--vp-c-divider);
+
+      @media (max-width: 768px) {
+        font-size: 1.25rem;
+      }
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+      .feature-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: var(--vp-c-bg-soft);
+        border: 1px solid var(--vp-c-divider);
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+
+        .feature-header {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          h4 { margin: 0; }
+        }
+
+        &:hover {
+          transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        .feature-icon-long {
+          font-size: 1.5rem;
+          color: var(--vp-c-brand-1);
+          flex-shrink: 0;
+          @media (max-width: 768px) {
+            font-size: 1.5rem;
+          }
+        }
+
+        .feature-content {
+          flex: 1;
+
+          .feature-title-long {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--vp-c-text-1);
+            margin: 0 0 0.5rem 0;
+          }
+
+          .feature-description {
+            font-size: 0.95rem;
+            color: var(--vp-c-text-2);
+            margin: 0;
+            line-height: 1.6;
+          }
+        }
+      }
+    }
+  }
+}
+</style>

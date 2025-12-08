@@ -1,6 +1,6 @@
 ---
 title: API Reference
-description: PixelFlare REST API documentation
+description: Pixelflare REST API documentation
 ---
 
 # API Reference

@@ -1,4 +1,4 @@
--- PixelFlare CDN - Image Aliases Migration
+-- Pixelflare CDN - Image Aliases Migration
 -- Adds optional alias table for backward compatibility when renaming/moving images
 
 CREATE TABLE IF NOT EXISTS image_aliases (

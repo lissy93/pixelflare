@@ -13,7 +13,7 @@ export interface PageMeta {
 }
 
 export function buildPageMeta(meta: PageMeta) {
-  const baseTitle = 'PixelFlare CDN';
+  const baseTitle = 'Pixelflare CDN';
   const title = meta.title ? `${meta.title} | ${baseTitle}` : baseTitle;
 
   return {

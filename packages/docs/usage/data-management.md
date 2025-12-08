@@ -7,11 +7,11 @@ description: Backup, restore, and manage your data
 
 <UnderDevelopment />
 
-Tools and strategies for backing up and managing your PixelFlare data.
+Tools and strategies for backing up and managing your Pixelflare data.
 
 ## Backup
 
-PixelFlare includes automated backup to S3-compatible storage.
+Pixelflare includes automated backup to S3-compatible storage.
 
 Details coming soon.
 

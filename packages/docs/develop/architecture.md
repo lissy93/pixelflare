@@ -1,13 +1,13 @@
 ---
 title: Architecture
-description: PixelFlare system architecture
+description: Pixelflare system architecture
 ---
 
 # Architecture
 
 <UnderDevelopment />
 
-Understanding PixelFlare's architecture and design decisions.
+Understanding Pixelflare's architecture and design decisions.
 
 ## System Design
 
