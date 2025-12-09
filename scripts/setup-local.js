@@ -9,7 +9,7 @@ import { execSync } from 'child_process';
 import { existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
-console.log('🚀 Setting up PixelFlare for local development...\n');
+console.log('🚀 Setting up Pixelflare for local development...\n');
 
 // Check if .dev.vars exists
 const devVarsPath = join(process.cwd(), '.dev.vars');

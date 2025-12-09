@@ -63,13 +63,14 @@ START_TIME=$(date +%s)
 
 echo ""
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${PURPLE}PixelFlare CDN - Deployment${NC}"
+echo -e "${PURPLE}Pixelflare CDN - Deployment${NC}"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 echo "Environment: $ENV_NAME"
 echo "Terraform:   $(if $SKIP_TERRAFORM; then echo "skipped"; else echo "yes"; fi)"
 echo "Workers:     $(if $FRONTEND_ONLY; then echo "skipped"; else echo "yes"; fi)"
 echo "Frontend:    $(if $WORKERS_ONLY; then echo "skipped"; else echo "yes"; fi)"
+echo "Docs:        $(if $WORKERS_ONLY; then echo "skipped"; else echo "yes"; fi)"
 echo "Tests:       $(if $SKIP_TESTS; then echo "skipped"; else echo "yes"; fi)"
 echo "Migrations:  $(if $SKIP_MIGRATIONS; then echo "skipped"; else echo "yes"; fi)"
 echo "Secrets:     $(if $SKIP_SECRETS; then echo "skipped"; else echo "yes"; fi)"
@@ -126,8 +127,12 @@ if ! $WORKERS_ONLY; then
   run_step "Deploy Frontend" "$TASKS_DIR/10-deploy-frontend.sh" || exit 1
 fi
 
+if ! $WORKERS_ONLY; then
+  run_step "Deploy Docs" "$TASKS_DIR/11-deploy-docs.sh" || exit 1
+fi
+
 if ! $SKIP_SECRETS && ! $FRONTEND_ONLY; then
-  run_step "Set Worker secrets" "$TASKS_DIR/11-set-secrets.sh $ENV_NAME" "true"
+  run_step "Set Worker secrets" "$TASKS_DIR/12-set-secrets.sh $ENV_NAME" "true"
 fi
 
 if ! $SKIP_SMOKE_TESTS; then
@@ -136,7 +141,7 @@ if ! $SKIP_SMOKE_TESTS; then
   if ! $DRY_RUN; then
     sleep 10
   fi
-  run_step "Smoke tests" "$TASKS_DIR/12-smoke-tests.sh $ENV_NAME" "true"
+  run_step "Smoke tests" "$TASKS_DIR/13-smoke-tests.sh $ENV_NAME" "true"
 fi
 
 END_TIME=$(date +%s)
