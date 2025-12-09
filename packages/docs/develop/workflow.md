@@ -1,6 +1,7 @@
 ---
 title: Deployment Workflow
 description: How deployment works
+mermaid: true
 ---
 
 # Deployment Workflow

@@ -13,9 +13,6 @@ const categorizedFeatures = [
   {
     category: 'Core Features',
     features: [
-      { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads' },
-      { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites' },
-      { icon: 'lucide:tags', title: 'Image meta', desc: 'Add additional attributes to your images, for improved organisation' },
       { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)' },
       { icon: 'lucide:scaling', title: 'Image Resizing', desc: 'Request images in specific sized, to save on bandwidth and speed up your app' },
       { icon: 'lucide:image', title: 'Multi-format', desc: 'Supports almost ever image format, plus live conversions' },
@@ -29,14 +26,24 @@ const categorizedFeatures = [
       { icon: 'lucide:globe', title: 'Custom domains', desc: 'Link your domains, for custom image links' },
       { icon: 'lucide:share-2', title: 'Embed anywhere', desc: 'Get instant embed codes for any platform or format' },
       { icon: 'lucide:link', title: 'Short URLs', desc: 'Generate short embed URLs for any image' },
+      { icon: 'lucide:code-2', title: 'Public API', desc: 'Integrate into your existing apps and workflows with free REST API' },
+    ],
+  },
+  {
+    category: 'Organization & Management',
+    features: [
+      { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads' },
+      { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites' },
+      { icon: 'lucide:tags', title: 'Image meta', desc: 'Add additional attributes to your images, for improved organisation' },
+      { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)' },
     ],
   },
   {
     category: 'AI & Automation',
     features: [
-      { icon: 'lucide:brain', title: 'Auto-classification', desc: 'AI-powered deep search that recognizes objects, scenes, and more.' },
+      { icon: 'lucide:brain', title: 'Image classification', desc: 'AI-powered deep search that recognizes objects, scenes, and more.' },
       { icon: 'lucide:text-cursor', title: 'Auto-alt text', desc: 'Automatically generated perfect image descriptions for accessibility' },
-      { icon: 'lucide:cloud-upload', title: 'Auto backup', desc: 'Off-site backups to sync your images to your own S3-compatible storage' },
+      { icon: 'lucide:cloud-upload', title: 'Scheduled backups', desc: 'Off-site backups to sync your images to your own S3-compatible storage' },
     ],
   },
   {
@@ -60,11 +67,10 @@ const categorizedFeatures = [
   {
     category: 'Developer Experience',
     features: [
-      { icon: 'lucide:code-2', title: 'Public API', desc: 'Integrate into your existing apps and workflows with free REST API' },
       { icon: 'lucide:book-open', title: 'Documented', desc: 'Full docs, interactive spec, and schemas' },
       { icon: 'lucide:check-circle', title: 'Tested', desc: 'Automated unit, e2e, contract and integration tests for peace of mind' },
       { icon: 'lucide:workflow', title: 'Fully automated', desc: 'Easy Terraform deployments via GitHub Actions' },
-      { icon: 'lucide:sparkles', title: 'Neat code', desc: 'Artisan hand-crafted code, no AI slop here!' },
+      { icon: 'lucide:sparkles', title: 'Neat code', desc: 'Artisan code, hand-crafted by a real human, no AI slop here!' },
     ],
   },
   {
