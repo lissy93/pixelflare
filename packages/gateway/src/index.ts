@@ -22,6 +22,8 @@ const RESERVED_PATHS = new Set([
   'docs',
   'api',
   'i',
+  'auth',
+  'health',
   '_app',
   '_auth-check',
   '_gateway',
@@ -71,6 +73,16 @@ export default {
 
     // /_auth-check -> API Worker (auth verification endpoint)
     if (path === '/_auth-check') {
+      return env.API_WORKER.fetch(request);
+    }
+
+    // /health -> API Worker (health check endpoint)
+    if (path === '/health') {
+      return env.API_WORKER.fetch(request);
+    }
+
+    // /auth/* -> API Worker (Auth.js endpoints)
+    if (path.startsWith('/auth/')) {
       return env.API_WORKER.fetch(request);
     }
 

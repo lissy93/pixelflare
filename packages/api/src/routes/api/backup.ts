@@ -45,7 +45,7 @@ backupRouter.openapi(getBackupConfigRoute, async (c) => {
   const config = await getBackupConfig(
     db,
     auth.owner,
-    c.env.KV_CACHE,
+    c.env.KV_CACHE as KVNamespace,
     c.env.BACKUP_ENCRYPTION_KEY
   );
 
@@ -78,7 +78,7 @@ backupRouter.openapi(upsertBackupConfigRoute, async (c) => {
     db,
     auth.owner,
     body,
-    c.env.KV_CACHE,
+    c.env.KV_CACHE as KVNamespace,
     c.env.BACKUP_ENCRYPTION_KEY
   );
 
@@ -112,7 +112,7 @@ backupRouter.openapi(updateBackupConfigRoute, async (c) => {
     db,
     auth.owner,
     body,
-    c.env.KV_CACHE,
+    c.env.KV_CACHE as KVNamespace,
     c.env.BACKUP_ENCRYPTION_KEY
   );
 
@@ -126,7 +126,7 @@ backupRouter.openapi(deleteBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
 
-  const deleted = await deleteBackupConfig(db, auth.owner, c.env.KV_CACHE);
+  const deleted = await deleteBackupConfig(db, auth.owner, c.env.KV_CACHE as KVNamespace);
 
   if (!deleted) {
     throw new NotFoundError('Backup configuration not found');
@@ -150,7 +150,7 @@ backupRouter.openapi(testBackupConnectionRoute, async (c) => {
   const config = await getBackupConfig(
     db,
     auth.owner,
-    c.env.KV_CACHE,
+    c.env.KV_CACHE as KVNamespace,
     c.env.BACKUP_ENCRYPTION_KEY
   );
 

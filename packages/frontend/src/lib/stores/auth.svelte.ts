@@ -1,8 +1,9 @@
 /**
  * Auth Store - Authentication state management
+ * Supports Cloudflare Access, Auth.js, and mock authentication
  */
 
-import { checkAuth } from '$lib/api/client';
+import { checkAuth, getUserInfo, type UserInfo } from '$lib/api/client';
 import { getMockAuthHeader } from '$lib/api/config';
 import { clearAllSettings } from '$lib/utils/userSettings';
 
@@ -15,6 +16,7 @@ function createAuthStore() {
   let isAuthenticated = $state(false);
   let isChecking = $state(true);
   let mockUser = $state<MockUser | null>(null);
+  let userInfo = $state<UserInfo | null>(null);
 
   // Check for mock user configuration
   function updateMockUser() {
@@ -33,26 +35,39 @@ function createAuthStore() {
 
   /**
    * Check auth status and optionally redirect if not authenticated
-   * @param redirectOnFailure - If true, redirects to trigger Cloudflare Access re-auth
+   * @param redirectOnFailure - If true, redirects to login (Auth.js) or triggers Cloudflare Access re-auth
    */
   async function check(redirectOnFailure = false) {
     isChecking = true;
     updateMockUser();
     try {
       isAuthenticated = await checkAuth();
+
+      if (isAuthenticated) {
+        // Fetch user info to determine auth mode
+        userInfo = await getUserInfo();
+      } else {
+        userInfo = null;
+      }
+
       if (!isAuthenticated && redirectOnFailure && typeof window !== 'undefined') {
-        // Clear any stale service worker cache and redirect to trigger Access re-auth
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((key) => caches.delete(key)));
+        // Avoid redirect loop - don't redirect if already on login page
+        if (window.location.pathname === '/login') {
+          return;
         }
-        // Redirect to the same page - Cloudflare Access will intercept and show login
-        window.location.reload();
+
+        // For Auth.js mode, redirect to login page
+        // For Cloudflare Access, redirect will be intercepted by Access
+        window.location.href = '/login';
       }
     } catch {
       isAuthenticated = false;
+      userInfo = null;
       if (redirectOnFailure && typeof window !== 'undefined') {
-        window.location.reload();
+        // Avoid redirect loop
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       }
     } finally {
       isChecking = false;
@@ -80,18 +95,53 @@ function createAuthStore() {
     get mockUser() {
       return mockUser;
     },
+    get userInfo() {
+      return userInfo;
+    },
     check,
     setMockUser,
     clearMockUser,
     login() {
-      // Redirect to Cloudflare Access login
-      window.location.href = '/app';
+      // Check auth mode and redirect appropriately
+      if (userInfo?.authMode === 'authjs') {
+        window.location.href = '/login';
+      } else {
+        // Redirect to Cloudflare Access login
+        window.location.href = '/app';
+      }
     },
-    logout() {
-      // Cloudflare Access logout
-      isAuthenticated = false;
-      clearMockUser();
-      clearAllSettings();
+    async logout() {
+      try {
+        // Check auth mode before clearing state
+        const authMode = userInfo?.authMode;
+
+        // Clear local state
+        isAuthenticated = false;
+        userInfo = null;
+        clearMockUser();
+        clearAllSettings();
+
+        // Redirect to appropriate logout endpoint based on auth mode
+        if (typeof window !== 'undefined') {
+          if (authMode === 'authjs') {
+            // Auth.js logout - gateway forwards /auth/* to API worker
+            window.location.href = '/auth/signout';
+          } else {
+            // For Cloudflare Access, logout is handled by clearing the session
+            window.location.href = '/';
+          }
+        }
+      } catch (error) {
+        console.error('Logout failed:', error);
+        // Clear local state anyway
+        isAuthenticated = false;
+        userInfo = null;
+        clearMockUser();
+        clearAllSettings();
+        if (typeof window !== 'undefined') {
+          window.location.href = '/';
+        }
+      }
     },
   };
 }

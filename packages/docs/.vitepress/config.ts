@@ -112,7 +112,7 @@ export default defineConfig({
           text: 'CI/CD',
           items: [
             { text: 'GitHub Actions', link: '/develop/github-actions' },
-            { text: 'Deployment Workflow', link: '/develop/deployment' },
+            { text: 'Deployment Workflow', link: '/develop/workflow' },
           ],
         },
       ],

@@ -25,6 +25,8 @@ declare -A REQUIRED_SECRETS=(
 
 declare -A OPTIONAL_SECRETS=(
   ["GITHUB_OAUTH_CLIENT_SECRET"]="GitHub OAuth application client secret"
+  ["GOOGLE_OAUTH_CLIENT_SECRET"]="Google OAuth application client secret"
+  ["AUTH_SECRET"]="Better Auth secret key"
 )
 
 if ! command -v wrangler &> /dev/null; then
@@ -61,6 +63,8 @@ read_from_terraform() {
       UPLOAD_TOKEN_SECRET) value=$(terraform output -raw upload_token_secret 2>/dev/null || terraform output -raw api_hash_secret 2>/dev/null || echo "") ;;
       TURNSTILE_SECRET_KEY) value=$(terraform output -raw turnstile_secret_key 2>/dev/null || echo "") ;;
       GITHUB_OAUTH_CLIENT_SECRET) value=$(terraform output -raw github_oauth_client_secret 2>/dev/null || echo "") ;;
+      GOOGLE_OAUTH_CLIENT_SECRET) value=$(terraform output -raw google_oauth_client_secret 2>/dev/null || echo "") ;;
+      AUTH_SECRET) value="" ;; # Not in terraform, must be in .env
     esac
     cd - > /dev/null
   fi

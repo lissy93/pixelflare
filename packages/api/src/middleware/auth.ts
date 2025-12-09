@@ -1,6 +1,6 @@
 /**
  * Authentication Middleware
- * Handles Cloudflare Access JWT and API key authentication
+ * Handles Cloudflare Access JWT, Auth.js, and API key authentication
  */
 
 import { apiKeys, users } from '@database';
@@ -322,8 +322,19 @@ function checkMockAuth(c: { req: { header: (name: string) => string | undefined 
   return parsed ? createAuthContext(parsed.owner, parsed.email) : null;
 }
 
+function getAuthMode(env: Env): 'none' | 'cloudflare' | 'authjs' {
+  if (env.AUTH_MODE === 'none') return 'none';
+  if (env.AUTH_MODE === 'authjs') return 'authjs';
+  if (env.AUTH_MODE === 'cloudflare') return 'cloudflare';
+
+  // Legacy support: check CF_ACCESS_AUD for backward compatibility
+  if (!env.CF_ACCESS_AUD || env.CF_ACCESS_AUD === 'dev') return 'none';
+
+  return 'cloudflare';
+}
+
 function isAuthDisabled(env: Env): boolean {
-  return !env.CF_ACCESS_AUD || env.CF_ACCESS_AUD === 'dev';
+  return getAuthMode(env) === 'none';
 }
 
 function createNoAuthContext(c: {
@@ -367,31 +378,106 @@ async function authenticateWithJwt(
   return createAuthContext(owner, claims.email);
 }
 
+async function authenticateWithAuthJS(
+  c: any // c.get('authUser') is set by Auth.js middleware
+): Promise<AuthContext | null> {
+  const logger = createLogger({ operation: 'authenticateWithAuthJS' });
+
+  try {
+    const session = c.get('authUser');
+
+    if (!session || !session.user) {
+      logger.debug('No Auth.js session found');
+      return null;
+    }
+
+    const userEmail = session.user.email;
+    const userId = session.user.id;
+
+    if (!userEmail) {
+      logger.warn('Auth.js session missing email');
+      return null;
+    }
+
+    // Find or create user in our users table based on email
+    const db = getDb(c.env.DB);
+    const existing = await db.select().from(users).where(eq(users.email, userEmail)).limit(1);
+
+    if (existing.length) {
+      // Update authjs_user_id to link to Auth.js user
+      try {
+        await db
+          .update(users)
+          .set({ authjs_user_id: userId })
+          .where(eq(users.owner, existing[0].owner))
+          .run();
+      } catch {
+        // authjs_user_id column might not exist yet
+      }
+
+      return createAuthContext(existing[0].owner, userEmail);
+    }
+
+    // Create new user from Auth.js session
+    const username = userEmail.split('@')[0];
+    const usernameSlug = sanitizeUsername(username).slice(0, MAX_OWNER_USERNAME_LENGTH);
+    const owner = usernameSlug || (await hashUsername(userId, OWNER_USERNAME_HASH_LENGTH));
+
+    try {
+      await ensureUserExists(db, owner, userEmail, username, undefined, userId);
+    } catch (error) {
+      logger.warn('Failed to ensure user exists for Auth.js', { owner, error });
+    }
+
+    return createAuthContext(owner, userEmail);
+  } catch (error) {
+    logger.error('Auth.js authentication failed', error);
+    return null;
+  }
+}
+
 export async function tryAuthenticate(c: {
-  req: { header: (name: string) => string | undefined };
+  req: { header: (name: string) => string | undefined; raw: Request };
   env: Env;
 }): Promise<AuthContext | null> {
-  if (isAuthDisabled(c.env)) return createNoAuthContext(c);
+  const authMode = getAuthMode(c.env);
 
+  // No-auth mode: always return default user
+  if (authMode === 'none') {
+    return createNoAuthContext(c);
+  }
+
+  // Mock auth (for testing in any mode)
   const mockAuth = checkMockAuth(c);
   if (mockAuth) return mockAuth;
 
+  // Check for API key in Authorization header
   const authHeader = c.req.header('Authorization');
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.substring(7);
+    const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+    const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
+    if (apiKeyResult) {
+      return createAuthContext(apiKeyResult.owner, '', true, apiKeyResult.scopes);
+    }
 
-  if (!authHeader?.startsWith('Bearer ')) {
-    const jwt = extractJwtFromRequest(c);
-    return jwt ? authenticateWithJwt(jwt, c.env) : null;
+    // If API key verification fails in Auth.js mode, don't try JWT (Bearer tokens are for API keys only)
+    if (authMode === 'authjs') {
+      return null;
+    }
+
+    // In Cloudflare mode, Bearer token might be a JWT
+    return authenticateWithJwt(token, c.env);
   }
 
-  const token = authHeader.substring(7);
-
-  const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
-  const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
-  if (apiKeyResult) {
-    return createAuthContext(apiKeyResult.owner, '', true, apiKeyResult.scopes);
+  // Auth.js mode: check session from middleware
+  if (authMode === 'authjs') {
+    return authenticateWithAuthJS(c);
   }
 
-  return authenticateWithJwt(token, c.env);
+  // Cloudflare mode: check JWT from header or cookie
+  const jwt = extractJwtFromRequest(c);
+  return jwt ? authenticateWithJwt(jwt, c.env) : null;
 }
 
 export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { auth: AuthContext } }>(

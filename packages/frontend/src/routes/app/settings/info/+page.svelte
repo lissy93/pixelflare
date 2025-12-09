@@ -14,7 +14,6 @@
   } from 'lucide-svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
   import type { ComponentType } from 'svelte';
-  import type { Icon } from 'lucide-svelte';
   import {
     SITE,
     LINKS,
@@ -77,7 +76,7 @@
   description: string,
   buttonLabel: string,
   href: string,
-  icon: ComponentType<Icon>,
+  icon: ComponentType,
   color: keyof typeof colorMap,
   hide: boolean = false
 )}
@@ -101,7 +100,7 @@
 {#snippet multiButtonCta(
   title: string,
   description: string,
-  buttons: Array<{ label: string; href: string; icon: ComponentType<Icon> }>,
+  buttons: { label: string; href: string; icon: ComponentType }[],
   color: keyof typeof colorMap
 )}
   {@const colors = colorMap[color]}

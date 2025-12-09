@@ -24,6 +24,7 @@ export const users = sqliteTable(
   {
     owner: text('owner').primaryKey().notNull(),
     cf_sub: text('cf_sub').unique(), // Cloudflare Access subject (UUID) - unique identifier
+    authjs_user_id: text('authjs_user_id'), // Auth.js user ID - for authjs mode
     display_name: text('display_name'),
     email: text('email'),
     plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
@@ -32,6 +33,60 @@ export const users = sqliteTable(
   },
   (table) => ({
     planTierIdx: index('idx_users_plan_tier').on(table.plan_tier),
+  })
+);
+
+// ============================================================================
+// AUTH.JS TABLES (for authjs mode)
+// ============================================================================
+
+export const authjsUsers = sqliteTable('authjs_users', {
+  id: text('id').primaryKey(),
+  name: text('name'),
+  email: text('email').notNull().unique(),
+  emailVerified: integer('emailVerified', { mode: 'timestamp_ms' }),
+  image: text('image'),
+});
+
+export const authjsAccounts = sqliteTable(
+  'authjs_accounts',
+  {
+    userId: text('userId')
+      .notNull()
+      .references(() => authjsUsers.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    provider: text('provider').notNull(),
+    providerAccountId: text('providerAccountId').notNull(),
+    refresh_token: text('refresh_token'),
+    access_token: text('access_token'),
+    expires_at: integer('expires_at'),
+    token_type: text('token_type'),
+    scope: text('scope'),
+    id_token: text('id_token'),
+    session_state: text('session_state'),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.provider, table.providerAccountId] }),
+  })
+);
+
+export const authjsSessions = sqliteTable('authjs_sessions', {
+  sessionToken: text('sessionToken').primaryKey(),
+  userId: text('userId')
+    .notNull()
+    .references(() => authjsUsers.id, { onDelete: 'cascade' }),
+  expires: integer('expires', { mode: 'timestamp_ms' }).notNull(),
+});
+
+export const authjsVerificationTokens = sqliteTable(
+  'authjs_verification_tokens',
+  {
+    identifier: text('identifier').notNull(),
+    token: text('token').notNull(),
+    expires: integer('expires', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.identifier, table.token] }),
   })
 );
 

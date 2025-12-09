@@ -114,7 +114,7 @@
     <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
       <!-- Primary CTA -->
       <a
-        href="/dashboard"
+        href="/app"
         class="btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-105 group"
       >
         Get Started

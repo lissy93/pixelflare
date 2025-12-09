@@ -274,7 +274,7 @@ export interface MeResponse {
   name?: string;
   provider?: string; // e.g., 'GitHub', 'Google', 'Microsoft', 'Azure AD'
   geo?: string; // ISO country code
-  authMode: 'cloudflare-access' | 'no-auth' | 'mock';
+  authMode: 'cloudflare-access' | 'authjs' | 'no-auth' | 'mock';
 }
 
 // User settings - appearance, accessibility, and upload defaults
@@ -614,9 +614,23 @@ export interface Env {
   API_HOST: string;
   APP_HOST: string;
 
+  // Authentication Configuration
+  // AUTH_MODE: 'none' | 'cloudflare' | 'authjs' (default: 'cloudflare')
+  AUTH_MODE?: string;
+
   // Cloudflare Access (optional - when not set, auth is disabled)
   CF_ACCESS_AUD?: string;
   CF_ACCESS_CERTS_URL?: string;
+
+  // Auth.js Configuration (when AUTH_MODE='authjs')
+  // Note: Uses trustHost for auto URL detection, no AUTH_URL needed
+  AUTH_SECRET?: string;
+
+  // OAuth Provider Credentials (for Auth.js)
+  GITHUB_OAUTH_CLIENT_ID?: string;
+  GITHUB_OAUTH_CLIENT_SECRET?: string;
+  GOOGLE_OAUTH_CLIENT_ID?: string;
+  GOOGLE_OAUTH_CLIENT_SECRET?: string;
 
   // Custom Domains Configuration
   ENABLE_CUSTOM_DOMAINS?: string; // 'true' or 'false' (default: 'false')

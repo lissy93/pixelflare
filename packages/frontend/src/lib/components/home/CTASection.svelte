@@ -65,7 +65,7 @@
       <!-- Primary CTA -->
       <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
         <a
-          href="/dashboard"
+          href="/app"
           class="btn btn-primary btn-lg text-lg px-10 shadow-2xl hover:shadow-primary/50 transition-all hover:scale-105 group"
         >
           Start for Free

@@ -32,6 +32,7 @@ function generateWranglerConfig(config, environment) {
   lines.push(`name = "${config.name}"`);
   lines.push('main = "src/index.ts"');
   lines.push(`compatibility_date = "${process.env.WRANGLER_COMPATIBILITY_DATE || '2024-11-01'}"`);
+  // lines.push('compatibility_flags = ["nodejs_compat"]'); // Adding this will break everything. Don't uncomment.
   lines.push('');
 
   // D1 Database
@@ -99,6 +100,9 @@ function generateWranglerConfig(config, environment) {
   addVar('QUEUE_VARIANT_NAME', config.variant_queue_name);
   addVar('CF_ACCESS_AUD', config.cf_access_aud);
   addVar('CF_ACCESS_CERTS_URL', config.cf_access_certs_url);
+  addVar('AUTH_MODE', config.auth_mode || 'cloudflare');
+  addVar('GITHUB_OAUTH_CLIENT_ID', config.github_oauth_client_id);
+  addVar('GOOGLE_OAUTH_CLIENT_ID', config.google_oauth_client_id);
   addVar('R2_CUSTOM_DOMAIN', config.r2_custom_domain);
   addVar('ANALYTICS_REALTIME_ENABLED', config.analytics_realtime_enabled || 'true');
   addVar('ANALYTICS_BATCH_ENABLED', config.analytics_batch_enabled || 'true');

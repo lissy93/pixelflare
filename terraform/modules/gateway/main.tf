@@ -15,8 +15,9 @@ resource "cloudflare_workers_script" "gateway" {
     }
   EOT
 
-  compatibility_date = var.compatibility_date
-  module             = true
+  compatibility_date  = var.compatibility_date
+  compatibility_flags = var.compatibility_flags
+  module              = true
 
   # Service binding to API Worker
   service_binding {

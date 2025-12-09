@@ -5,24 +5,26 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import { getUserInfo, type UserInfo } from '$lib/api/client';
+  import { authStore } from '$lib/stores/auth.svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   let userInfo: UserInfo | null = $state(null);
   let loading = $state(true);
+  let loggingOut = $state(false);
 
   onMount(async () => {
     userInfo = await getUserInfo();
     loading = false;
   });
 
-  function handleLogout() {
-    // Clear the Cloudflare Access JWT cookie
-    document.cookie =
-      'CF_Authorization=; path=/; domain=.pixelflare.cc; expires=Thu, 01 Jan 1970 00:00:00 UTC; secure; samesite=strict';
-
-    // Redirect to Cloudflare Access logout endpoint
-    // This ensures the user is fully logged out from Cloudflare Access
-    window.location.href = 'https://as93.cloudflareaccess.com/cdn-cgi/access/logout';
+  async function handleLogout() {
+    loggingOut = true;
+    try {
+      await authStore.logout();
+    } catch (error) {
+      console.error('Logout failed:', error);
+      loggingOut = false;
+    }
   }
 
   // Computed values
@@ -30,6 +32,9 @@
     if (!userInfo) return 'Unknown';
     if (userInfo.authMode === 'cloudflare-access') {
       return userInfo.provider || 'OAuth Provider';
+    }
+    if (userInfo.authMode === 'authjs') {
+      return userInfo.provider ? `Auth.js (${userInfo.provider})` : 'Auth.js';
     }
     if (userInfo.authMode === 'no-auth') {
       return 'No Authentication';
@@ -48,6 +53,9 @@
       }
       return 'Secured with Cloudflare Access using OAuth for identity verification';
     }
+    if (userInfo.authMode === 'authjs') {
+      return 'Secured with Auth.js supporting GitHub OAuth authentication';
+    }
     if (userInfo.authMode === 'no-auth') {
       return 'Authentication is disabled. All requests use a default user account. Not recommended for production.';
     }
@@ -57,7 +65,9 @@
     return '';
   });
 
-  const isAuthConfigured = $derived.by(() => userInfo?.authMode === 'cloudflare-access');
+  const isAuthConfigured = $derived.by(
+    () => userInfo?.authMode === 'cloudflare-access' || userInfo?.authMode === 'authjs'
+  );
 </script>
 
 <PageMeta route="settings-account" />
@@ -131,9 +141,14 @@
           <button
             class="btn btn-soft btn-primary btn-sm flex mx-auto"
             onclick={handleLogout}
+            disabled={loggingOut}
             use:tooltip={'Sign out of your account and return to the login page'}
           >
-            <LogOut class="w-4 h-4" />
+            {#if loggingOut}
+              <span class="loading loading-spinner loading-xs"></span>
+            {:else}
+              <LogOut class="w-4 h-4" />
+            {/if}
             Log Out
           </button>
         </div>
@@ -142,19 +157,36 @@
       <div class="mt-4 alert alert-info">
         <div class="flex flex-col gap-2">
           {#if isAuthConfigured}
-            <p class="font-medium">
-              Authentication is managed through Cloudflare Access configuration
-            </p>
-            <p class="text-sm opacity-90">
-              To add or change authentication providers (Google, Microsoft, etc.), update your
-              Cloudflare Zero Trust settings and Terraform configuration.
-            </p>
+            {#if userInfo?.authMode === 'authjs'}
+              <p class="font-medium">Authentication is managed through Auth.js</p>
+              <p class="text-sm opacity-90">
+                Using Auth.js with support for GitHub OAuth authentication. Configure providers via
+                environment variables (<code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
+                  >GITHUB_OAUTH_CLIENT_ID</code
+                >,
+                <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
+                  >GITHUB_OAUTH_CLIENT_SECRET</code
+                >).
+              </p>
+            {:else}
+              <p class="font-medium">
+                Authentication is managed through Cloudflare Access configuration
+              </p>
+              <p class="text-sm opacity-90">
+                To add or change authentication providers (Google, Microsoft, etc.), update your
+                Cloudflare Zero Trust settings and Terraform configuration.
+              </p>
+            {/if}
           {:else}
             <p class="font-medium">⚠️ Authentication is currently disabled</p>
             <p class="text-sm opacity-90">
-              To secure your deployment, configure Cloudflare Access in your Terraform variables and
-              set the <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">CF_ACCESS_AUD</code> environment
-              variable.
+              To secure your deployment, set <code
+                class="text-xs bg-base-300/10 px-1 py-0.5 rounded">AUTH_MODE</code
+              >
+              to either <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">cloudflare</code>
+              or
+              <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">authjs</code> and configure the
+              required environment variables.
             </p>
           {/if}
         </div>

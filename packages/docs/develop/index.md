@@ -38,7 +38,7 @@ Visit `http://localhost:5173`
 ## CI/CD
 
 - [GitHub Actions](/develop/github-actions) - Automated workflows
-- [Deployment](/develop/deployment) - Deployment process
+- [Deployment](/develop/workflow) - Deployment process
 
 ## All Development Topics
 

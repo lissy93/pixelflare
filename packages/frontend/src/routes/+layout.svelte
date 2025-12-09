@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-  <title>Pixelflare CDN - Self-hosted Image CDN</title>
+  <title>PixelFlare CDN - Self-hosted Image CDN</title>
   <meta name="description" content="Self-hosted image CDN on Cloudflare" />
 </svelte:head>
 

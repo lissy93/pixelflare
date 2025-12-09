@@ -58,7 +58,9 @@ export default ts.config(
 
       // Svelte - balanced warnings
       'svelte/no-at-html-tags': 'warn',
-      'svelte/valid-compile': 'error',
+      'svelte/valid-compile': ['error', {
+        ignoreWarnings: true, // Don't treat compiler warnings as errors
+      }],
       'svelte/no-unused-svelte-ignore': 'warn',
 
       // General

@@ -13,7 +13,7 @@ export interface UserInfo {
   name?: string;
   provider?: string;
   geo?: string;
-  authMode: 'no-auth' | 'mock' | 'cloudflare-access';
+  authMode: 'no-auth' | 'mock' | 'cloudflare-access' | 'authjs';
 }
 
 export async function checkAuth(fetch?: typeof globalThis.fetch): Promise<boolean> {

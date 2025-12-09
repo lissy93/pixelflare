@@ -160,7 +160,7 @@ export async function getObjectMetadata(
  * Get image from R2
  */
 export async function getObject(bucket: R2Bucket, key: string): Promise<R2ObjectBody | null> {
-  return await bucket.get(key);
+  return (await bucket.get(key)) as R2ObjectBody | null;
 }
 
 /**
@@ -175,7 +175,7 @@ export async function putObject(
     customMetadata?: Record<string, string>;
   }
 ): Promise<void> {
-  await bucket.put(key, data, {
+  await bucket.put(key, data as any, {
     httpMetadata: {
       contentType: options?.contentType,
     },

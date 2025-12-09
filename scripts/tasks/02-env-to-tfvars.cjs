@@ -92,11 +92,13 @@ function generateTerraformVars(env) {
     lines.push('');
   }
 
-  if (env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET) {
-    lines.push('# GitHub OAuth', 'github_oauth = {');
-    lines.push(`  client_id     = "${env.GITHUB_OAUTH_CLIENT_ID}"`);
-    lines.push(`  client_secret = "${env.GITHUB_OAUTH_CLIENT_SECRET}"`);
-    lines.push('}', '');
+  // Better Auth configuration
+  if (env.AUTH_MODE) {
+    lines.push('# Better Auth');
+    addVar('AUTH_MODE');
+    if (env.GITHUB_OAUTH_CLIENT_ID) addVar('GITHUB_OAUTH_CLIENT_ID');
+    if (env.GOOGLE_OAUTH_CLIENT_ID) addVar('GOOGLE_OAUTH_CLIENT_ID');
+    lines.push('');
   }
 
   if (env.API_HASH_SECRET) {

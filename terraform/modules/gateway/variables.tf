@@ -43,3 +43,9 @@ variable "compatibility_date" {
   type        = string
   default     = "2024-11-01"
 }
+
+variable "compatibility_flags" {
+  description = "Worker compatibility flags"
+  type        = list(string)
+  default     = []
+}

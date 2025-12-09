@@ -105,7 +105,12 @@ module "access" {
   environment      = var.environment
   session_duration = var.session_duration
 
-  github_oauth          = var.github_oauth
+  # Construct github_oauth object from flat variables if they exist
+  github_oauth = var.github_oauth_client_id != "" && var.github_oauth_client_secret != "" ? {
+    client_id     = var.github_oauth_client_id
+    client_secret = var.github_oauth_client_secret
+  } : null
+
   allowed_emails        = var.allowed_emails
   allowed_email_domains = var.allowed_email_domains
 }
@@ -154,6 +159,9 @@ module "workers" {
   name_prefix        = local.name_prefix
   worker_script_name = var.worker_script_name
   environment        = var.environment
+
+  # Worker configuration
+  compatibility_flags = ["nodejs_compat"]
 
   # Bindings
   r2_bucket_id       = module.storage.r2_bucket_id
@@ -262,6 +270,9 @@ module "gateway" {
   zone_id     = data.cloudflare_zone.main.id
   name_prefix = local.name_prefix
   environment = var.environment
+
+  # Worker configuration
+  compatibility_flags = ["nodejs_compat"]
 
   domain          = var.domain
   api_worker_name = module.workers.worker_script_name

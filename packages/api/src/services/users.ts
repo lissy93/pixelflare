@@ -12,13 +12,15 @@ import { createLogger } from '@/lib/logger';
 /**
  * Ensure a user record exists in the database.
  * Creates one if it doesn't exist (upsert pattern).
+ * Supports both Cloudflare Access (cfSub) and Auth.js (authjsUserId).
  */
 export async function ensureUserExists(
   db: Database | undefined,
   owner: string,
   email: string,
   displayName?: string,
-  cfSub?: string
+  cfSub?: string,
+  authjsUserId?: string
 ): Promise<void> {
   if (!db) {
     return;
@@ -29,14 +31,15 @@ export async function ensureUserExists(
   try {
     const now = new Date().toISOString();
 
-    // Try to insert the user with cf_sub if provided
-    // Use try-catch for backward compatibility (cf_sub column may not exist)
+    // Try to insert the user with all optional fields
+    // Use try-catch for backward compatibility (cf_sub/authjs_user_id columns may not exist)
     try {
       await db
         .insert(users)
         .values({
           owner,
           cf_sub: cfSub || null,
+          authjs_user_id: authjsUserId || null,
           email,
           display_name: displayName || owner,
           created_at: now,
@@ -45,7 +48,7 @@ export async function ensureUserExists(
         .onConflictDoNothing()
         .run();
     } catch {
-      // If cf_sub column doesn't exist, try without it
+      // If cf_sub/authjs_user_id columns don't exist, try without them
       await db
         .insert(users)
         .values({
@@ -59,7 +62,7 @@ export async function ensureUserExists(
         .run();
     }
 
-    logger.debug('User ensured', { owner, email, cf_sub: cfSub });
+    logger.debug('User ensured', { owner, email, cf_sub: cfSub, authjs_user_id: authjsUserId });
   } catch (error) {
     // Log but don't fail - user might already exist
     logger.warn('Failed to ensure user exists', {

@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { browser } from '$app/environment';
   import { dismiss, toasts } from './toast.svelte';
 
   const { zIndex = 50 }: { zIndex?: number } = $props();
 
-  // Reactive derived values
-  const toastPositions = $derived(new Set(toasts.map((toast) => toast.options.position)));
+  // Reactive derived values - only compute on client side
+  const toastPositions = $derived(
+    browser ? new Set(toasts.map((toast) => toast.options.position)) : new Set<string>()
+  );
 
   const positionGroups = $derived(
     Array.from(toastPositions).map((position) => {

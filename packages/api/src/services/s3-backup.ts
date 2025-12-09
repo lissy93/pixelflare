@@ -320,7 +320,7 @@ export async function syncImageToS3(
     throw new Error('BACKUP_ENCRYPTION_KEY not configured');
   }
 
-  const credentials = await retrieveCredentials(owner, env.KV_CACHE, env.BACKUP_ENCRYPTION_KEY);
+  const credentials = await retrieveCredentials(owner, env.KV_CACHE as KVNamespace, env.BACKUP_ENCRYPTION_KEY);
   if (!credentials) {
     throw new Error('Credentials not found');
   }
@@ -347,7 +347,7 @@ export async function syncImageToS3(
       new PutObjectCommand({
         Bucket: config.s3_bucket,
         Key: s3Key,
-        Body: imageData.body,
+        Body: imageData.body as ReadableStream,
         ContentType: image.content_type ?? undefined,
       })
     );

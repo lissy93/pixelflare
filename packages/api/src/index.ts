@@ -7,9 +7,11 @@
  */
 
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
+import { initAuthConfig, authHandler } from '@hono/auth-js';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMessage } from '@pixflare/shared/types';
+import { createAuthConfig } from './lib/authjs';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
@@ -73,6 +75,35 @@ app.use(
   })
 );
 
+// CORS for Auth.js routes
+app.use(
+  '/auth/*',
+  cors({
+    origin: (origin, c) => {
+      const appHost = c.env.APP_HOST;
+      if (origin.includes(appHost)) {
+        return origin;
+      }
+      return null;
+    },
+    credentials: true,
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 86400,
+  })
+);
+
+// Initialize Auth.js config - pass directly as middleware
+app.use(
+  '*',
+  initAuthConfig((c) => {
+    if (c.env.AUTH_MODE !== 'authjs') {
+      return { secret: '', providers: [] };
+    }
+    return createAuthConfig(c.env);
+  })
+);
+
 // Health check endpoint (public, for monitoring)
 app.get('/health', (c) => {
   return c.json({ status: 'ok', time: new Date().toISOString() });
@@ -80,11 +111,10 @@ app.get('/health', (c) => {
 
 // Auth check endpoint - verifies if request is authenticated
 // Returns 204 if authenticated, 401 if not
-app.get('/_auth-check', (c) => {
-  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
-
-  // In dev mode, always authenticated (no auth required)
-  if (isDev) {
+app.get('/_auth-check', async (c) => {
+  const authMode = c.env.AUTH_MODE || 'cloudflare';
+  // No-auth mode: always authenticated
+  if (authMode === 'none' || (!c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev')) {
     return c.body(null, 204);
   }
 
@@ -103,7 +133,25 @@ app.get('/_auth-check', (c) => {
     }
   }
 
-  // Check for Access JWT in header or cookie
+  // Auth.js mode: check session from Auth.js middleware
+  if (authMode === 'authjs') {
+    try {
+      const session = c.get('authUser');
+      if (session && session.user) {
+        return c.body(null, 204);
+      }
+    } catch (error) {
+      const logger = c.get('logger');
+      logger.error('Auth.js session check error', { error: error instanceof Error ? error.message : String(error) });
+      // If Auth.js check fails, return helpful error
+      if (error instanceof Error && (error.message.includes('not specified') || error.message.includes('not configured'))) {
+        return c.json({ code: 'CONFIGURATION_ERROR', message: error.message }, 500);
+      }
+    }
+    return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
+  }
+
+  // Cloudflare Access mode: check JWT in header or cookie
   let accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
 
   // If not in header, check cookie (for CORS requests from frontend)
@@ -129,6 +177,10 @@ app.get('/_auth-check', (c) => {
 
   return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
 });
+
+// Auth.js routes (signin, callback, signout, session, etc.)
+// Mount without wildcard - let authHandler handle all /auth/* routes internally
+app.on(['GET', 'POST'], '/auth/*', authHandler());
 
 // Mount routers
 app.route('/v1', apiRouter); // Private API routes

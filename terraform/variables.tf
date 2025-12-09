@@ -55,14 +55,18 @@ variable "access_team_domain" {
   default     = ""
 }
 
-variable "github_oauth" {
-  description = "GitHub OAuth configuration for Cloudflare Access"
-  type = object({
-    client_id     = string
-    client_secret = string
-  })
-  default   = null
-  sensitive = true
+variable "github_oauth_client_secret" {
+  description = "GitHub OAuth Client Secret for Better Auth. Set via .env file"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "google_oauth_client_secret" {
+  description = "Google OAuth Client Secret for Better Auth. Set via .env file"
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 
 variable "allowed_emails" {
@@ -81,6 +85,33 @@ variable "session_duration" {
   description = "Access session duration"
   type        = string
   default     = "24h"
+}
+
+# ============================================================================
+# Auth.js Configuration
+# ============================================================================
+
+variable "auth_mode" {
+  description = "Authentication mode: 'cloudflare' (Cloudflare Access), 'authjs' (Auth.js), or 'none' (dev only)"
+  type        = string
+  default     = "cloudflare"
+
+  validation {
+    condition     = contains(["none", "cloudflare", "authjs"], var.auth_mode)
+    error_message = "auth_mode must be one of: none, cloudflare, authjs."
+  }
+}
+
+variable "github_oauth_client_id" {
+  description = "GitHub OAuth Client ID for Auth.js (optional). Set via TF_VAR_github_oauth_client_id or GITHUB_OAUTH_CLIENT_ID"
+  type        = string
+  default     = ""
+}
+
+variable "google_oauth_client_id" {
+  description = "Google OAuth Client ID for Auth.js (optional). Set via TF_VAR_google_oauth_client_id or GOOGLE_OAUTH_CLIENT_ID"
+  type        = string
+  default     = ""
 }
 
 # ============================================================================

@@ -121,6 +121,9 @@ output "wrangler_config" {
     vectorize_index_name        = module.storage.vectorize_index_name
     cf_access_aud               = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url         = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+    auth_mode                   = try(var.auth_mode, "cloudflare")
+    github_oauth_client_id      = try(var.github_oauth_client_id, "")
+    google_oauth_client_id      = try(var.google_oauth_client_id, "")
     cdn_public_host             = var.enable_gateway ? var.domain : local.cdn_domain
     api_host                    = var.enable_gateway ? "${var.domain}/api" : local.api_domain
     app_host                    = local.app_domain
@@ -180,7 +183,13 @@ output "turnstile_secret_key" {
 
 output "github_oauth_client_secret" {
   description = "GitHub OAuth client secret (for secure storage)"
-  value       = var.github_oauth != null ? var.github_oauth.client_secret : ""
+  value       = var.github_oauth_client_secret
+  sensitive   = true
+}
+
+output "google_oauth_client_secret" {
+  description = "Google OAuth client secret (for secure storage)"
+  value       = var.google_oauth_client_secret
   sensitive   = true
 }
 
