@@ -1,5 +1,5 @@
 # ============================================================================
-# PixelFlare CDN - Main Terraform Configuration
+# Pixelflare CDN - Main Terraform Configuration
 # ============================================================================
 
 provider "cloudflare" {

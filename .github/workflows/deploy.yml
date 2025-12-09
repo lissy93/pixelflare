@@ -12,7 +12,7 @@ env:
 
 jobs:
   deploy:
-    name: Deploy PixelFlare CDN
+    name: Deploy Pixelflare CDN
     runs-on: ubuntu-latest
     
     permissions:
@@ -144,11 +144,14 @@ jobs:
       
       - name: 10 - Deploy frontend
         run: make deploy-frontend
-      
-      - name: 11 - Set Worker secrets
+
+      - name: 11 - Deploy docs
+        run: make deploy-docs
+
+      - name: 12 - Set Worker secrets
         run: make set-secrets ENV=production
-      
-      - name: 12 - Run smoke tests
+
+      - name: 13 - Run smoke tests
         run: make smoke-tests ENV=production
       
       - name: Deployment summary

@@ -1,5 +1,5 @@
 
-<h1 align="center">PixelFlare</h1>
+<h1 align="center">Pixelflare</h1>
 <p align="center">
   <i>Edge-powered image CDN - fast, free, and fully under your control</i><br>
   🌐 <b><a href="https://pixelflare.cc">pixelflare.cc</a></b>
@@ -13,7 +13,7 @@
 
 ## Features
 
-PixelFlare is an open-source, Cloudflare-based image hosting and CDN solution.
+Pixelflare is an open-source, Cloudflare-based image hosting and CDN solution.
 Optimized for performance, cost-efficiency and user control.
 
 > Deploy your own Imgur alternative on Cloudflare!

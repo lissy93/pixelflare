@@ -1,6 +1,6 @@
-# PixelFlare Terraform Infrastructure
+# Pixelflare Terraform Infrastructure
 
-Infrastructure as Code for deploying PixelFlare CDN to Cloudflare.
+Infrastructure as Code for deploying Pixelflare CDN to Cloudflare.
 
 
 ## Running the Terraform Configuration

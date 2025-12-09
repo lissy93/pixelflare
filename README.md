@@ -1,4 +1,4 @@
-# PixelFlare CDN
+# Pixelflare CDN
 
 > Deploy your own Imgur alternative on Cloudflare!
 

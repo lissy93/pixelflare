@@ -1,5 +1,5 @@
 # ============================================================================
-# PixelFlare Terraform Configuration Example
+# Pixelflare Terraform Configuration Example
 # ============================================================================
 # Copy this file to terraform.tfvars and fill in your values
 # NEVER commit terraform.tfvars to version control!

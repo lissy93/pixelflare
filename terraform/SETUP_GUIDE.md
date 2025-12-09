@@ -1,4 +1,4 @@
-# PixelFlare Complete Setup Guide
+# Pixelflare Complete Setup Guide
 
 This guide walks through the complete setup process, combining Terraform automation with manual steps.
 
@@ -15,7 +15,7 @@ This guide walks through the complete setup process, combining Terraform automat
 1. Go to https://github.com/settings/developers
 2. Click "New OAuth App"
 3. Fill in:
-   - **Application name**: PixelFlare (or your name)
+   - **Application name**: Pixelflare (or your name)
    - **Homepage URL**: `https://app.yourdomain.com`
    - **Authorization callback URL**: Leave blank for now (we'll get this from Terraform)
 4. Click "Register application"

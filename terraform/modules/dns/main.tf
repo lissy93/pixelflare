@@ -1,5 +1,5 @@
 # ============================================================================
-# DNS Module - DNS Records for PixelFlare
+# DNS Module - DNS Records for Pixelflare
 # ============================================================================
 
 # Note: When using Workers Custom Domains, Cloudflare automatically manages

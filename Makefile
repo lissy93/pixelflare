@@ -1,7 +1,7 @@
 .PHONY: help setup dev build test check deploy clean \
 	preflight-checks env-to-tfvars terraform-apply non-terraform-setup \
 	generate-wrangler install-dependencies build-packages migrate-database \
-	deploy-workers deploy-frontend set-secrets smoke-tests
+	deploy-workers deploy-frontend deploy-docs set-secrets smoke-tests
 
 .DEFAULT_GOAL := help
 
@@ -15,7 +15,7 @@ NC := \033[0m
 ENV ?= production
 
 help: ## Show this help message
-	@echo "$(CYAN)PixelFlare CDN - Available Commands$(NC)"
+	@echo "$(CYAN)Pixelflare CDN - Available Commands$(NC)"
 	@echo ""
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-25s$(NC) %s\n", $$1, $$2}'
 	@echo ""
@@ -34,7 +34,7 @@ help: ## Show this help message
 # ==============================================================================
 
 setup: ## First-time setup (install deps, configure env)
-	@echo "$(CYAN)Setting up PixelFlare CDN...$(NC)"
+	@echo "$(CYAN)Setting up Pixelflare CDN...$(NC)"
 	@test -f .env || (echo "$(YELLOW)Creating .env from .env.example$(NC)" && cp .env.example .env)
 	@pnpm install
 	@echo "$(GREEN)✓ Dependencies installed$(NC)"
@@ -122,11 +122,14 @@ deploy-workers: ## Deploy Cloudflare Workers
 deploy-frontend: ## Deploy frontend to Cloudflare Pages
 	@./scripts/tasks/10-deploy-frontend.sh
 
+deploy-docs: ## Deploy docs site to Cloudflare Pages
+	@./scripts/tasks/11-deploy-docs.sh
+
 set-secrets: ## Set Worker secrets
-	@./scripts/tasks/11-set-secrets.sh $(ENV)
+	@./scripts/tasks/12-set-secrets.sh $(ENV)
 
 smoke-tests: ## Run smoke tests
-	@./scripts/tasks/12-smoke-tests.sh $(ENV)
+	@./scripts/tasks/13-smoke-tests.sh $(ENV)
 
 # ==============================================================================
 # Utilities

@@ -62,7 +62,7 @@ jobs:
 
           enable_access        = ${{ vars.ENABLE_ACCESS || 'true' }}
           enable_queues        = ${{ vars.ENABLE_QUEUES || 'true' }}
-          enable_custom_domain = ${{ vars.ENABLE_CUSTOM_DOMAIN || 'true' }}
+          enable_worker_routes = ${{ vars.ENABLE_WORKER_ROUTES || 'true' }}
           EOF
 
           # Add GitHub OAuth if configured
