@@ -184,6 +184,18 @@ export const CSP_CDN = "default-src 'none'; img-src 'self'; style-src 'unsafe-in
 export const CSP_API_DOCS =
   "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com https://fonts.scalar.com; connect-src 'self' https://cdn.jsdelivr.net;";
 
+/**
+ * CSP_AUTHJS
+ *
+ * Content Security Policy for Auth.js routes (/auth/*). Allows Auth.js to function properly with:
+ * - Inline scripts for CSRF token handling
+ * - Images from authjs.dev for provider logos
+ * - Inline styles for Auth.js UI
+ * - Form actions and fetch requests
+ */
+export const CSP_AUTHJS =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://authjs.dev; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self';";
+
 // ============================================================================
 // Content Headers
 // ============================================================================

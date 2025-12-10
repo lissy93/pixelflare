@@ -60,6 +60,15 @@ export function createAuthConfig(env: Env): AuthConfig {
           secure: env.ENVIRONMENT === 'production',
         },
       },
+      csrfToken: {
+        name: `${env.ENVIRONMENT === 'production' ? '__Host-' : ''}authjs.csrf-token`,
+        options: {
+          httpOnly: false, // Must be false so client can read it
+          sameSite: 'lax',
+          path: '/',
+          secure: env.ENVIRONMENT === 'production',
+        },
+      },
     },
 
     callbacks: {
@@ -83,20 +92,31 @@ export function createAuthConfig(env: Env): AuthConfig {
       },
 
       async redirect({ url, baseUrl }) {
-        // Handle relative URLs
+        // Handle relative URLs (e.g., "/app", "/settings")
         if (url.startsWith('/')) {
           return `${baseUrl}${url}`;
         }
-        // Handle same-origin absolute URLs
+
+        // Handle absolute URLs
         try {
           const urlObj = new URL(url);
-          if (urlObj.origin === baseUrl) {
+          const baseUrlObj = new URL(baseUrl);
+
+          // If URL is same origin as base
+          if (urlObj.origin === baseUrlObj.origin) {
+            // If it's just the base URL without a path (e.g., "https://pixelflare.cc/" or "https://pixelflare.cc")
+            // redirect to /app instead
+            if (urlObj.pathname === '/' || urlObj.pathname === '') {
+              return `${baseUrl}/app`;
+            }
+            // Otherwise, use the provided URL with its path
             return url;
           }
         } catch {
           // Invalid URL, fall through to default
         }
-        // Default: redirect to /app
+
+        // Default: redirect to /app for any external URLs or errors
         return `${baseUrl}/app`;
       },
     },

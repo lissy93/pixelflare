@@ -4,7 +4,7 @@
  */
 
 // Re-export security headers for backwards compatibility
-export { SECURITY_HEADERS, CSP_API, CSP_CDN, HSTS_HEADER } from './headers.js';
+export { SECURITY_HEADERS, CSP_API, CSP_CDN, CSP_AUTHJS, HSTS_HEADER } from './headers.js';
 
 /**
  * Rate limiting configuration

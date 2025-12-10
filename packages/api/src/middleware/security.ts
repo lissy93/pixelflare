@@ -11,6 +11,7 @@ import {
   CSP_API,
   CSP_CDN,
   CSP_API_DOCS,
+  CSP_AUTHJS,
   STRICT_TRANSPORT_SECURITY,
   NO_CACHE_HEADERS,
   CACHE_CONTROL_IMMUTABLE,
@@ -32,10 +33,12 @@ export async function securityHeadersAPI(c: Context, next: Next) {
     c.res.headers.set(key, value);
   });
 
-  // Special CSP for /docs route to allow Scalar API Reference to load
+  // Apply appropriate CSP based on route
   const path = c.req.path;
   if (path === '/v1/docs' || path === '/v1/docs/') {
     c.res.headers.set('Content-Security-Policy', CSP_API_DOCS);
+  } else if (path.startsWith('/auth/')) {
+    c.res.headers.set('Content-Security-Policy', CSP_AUTHJS);
   } else {
     c.res.headers.set('Content-Security-Policy', CSP_API);
   }

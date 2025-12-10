@@ -30,11 +30,14 @@ app.use('*', loggingMiddleware);
 // Security headers for API routes
 app.use('/v1/*', securityHeadersAPI);
 
+// Security headers for Auth.js routes
+app.use('/auth/*', securityHeadersAPI);
+
 // Security headers for CDN routes (with caching)
-// Only apply to routes that are NOT /v1/* or /health
+// Only apply to routes that are NOT /v1/*, /auth/*, or /health
 app.use('*', async (c, next) => {
   const path = c.req.path;
-  if (!path.startsWith('/v1') && path !== '/health') {
+  if (!path.startsWith('/v1') && !path.startsWith('/auth') && path !== '/health') {
     return securityHeadersCDN(c, next);
   }
   await next();

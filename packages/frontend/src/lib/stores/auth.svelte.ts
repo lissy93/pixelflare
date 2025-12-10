@@ -3,13 +3,53 @@
  * Supports Cloudflare Access, Auth.js, and mock authentication
  */
 
-import { checkAuth, getUserInfo, type UserInfo } from '$lib/api/client';
+import { checkAuth, getUserInfo, type UserInfo, API_BASE_URL } from '$lib/api/client';
 import { getMockAuthHeader } from '$lib/api/config';
 import { clearAllSettings } from '$lib/utils/userSettings';
+import toast from '$lib/components/ui/Toast';
+import { handleError } from '$lib/utils/errors';
 
 interface MockUser {
   owner: string;
   email: string;
+}
+
+/**
+ * Clear authentication cookies (fallback for non-Auth.js modes)
+ */
+function clearAuthCookies() {
+  if (typeof document === 'undefined') return;
+
+  const cookiesToDelete = [
+    'authjs.session-token',
+    '__Secure-authjs.session-token',
+    '__Host-authjs.session-token',
+    'authjs.csrf-token',
+    '__Host-authjs.csrf-token',
+    'authjs.callback-url',
+    '__Secure-authjs.callback-url',
+    'CF_Authorization',
+    'CF_AppSession',
+  ];
+
+  const domain = window.location.hostname;
+
+  cookiesToDelete.forEach((cookieName) => {
+    if (cookieName.startsWith('__Host-')) {
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
+    } else if (cookieName.startsWith('__Secure-')) {
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}; secure;`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}; secure;`;
+    } else {
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain};`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}; secure;`;
+      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}; secure;`;
+    }
+  });
 }
 
 function createAuthStore() {
@@ -111,67 +151,65 @@ function createAuthStore() {
       }
     },
     async logout() {
+      if (typeof window === 'undefined') return;
+
+      toast.success('Logged out, redirecting...');
+
+      const authMode = userInfo?.authMode;
+
+      // Clear local state
+      isAuthenticated = false;
+      userInfo = null;
+      clearMockUser();
+      clearAllSettings();
+
       try {
-        // Check auth mode before clearing state
-        const authMode = userInfo?.authMode;
+        if (authMode === 'authjs') {
+          // Fetch fresh CSRF token and call Auth.js signout endpoint
+          const csrfResponse = await fetch(`${API_BASE_URL}/auth/csrf`, {
+            credentials: 'include',
+          });
 
-        // Clear local state
-        isAuthenticated = false;
-        userInfo = null;
-        clearMockUser();
-        clearAllSettings();
-
-        // Redirect to appropriate logout endpoint based on auth mode
-        if (typeof window !== 'undefined') {
-          if (authMode === 'authjs') {
-            // Auth.js logout - POST to /auth/signout to properly clear session
-            // Create a form and submit it to trigger Auth.js signout
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '/auth/signout';
-
-            // Add CSRF token from cookie if exists
-            const csrfToken = document.cookie
-              .split('; ')
-              .find(
-                (row) =>
-                  row.startsWith('authjs.csrf-token=') ||
-                  row.startsWith('__Host-authjs.csrf-token=')
-              )
-              ?.split('=')[1];
-
-            if (csrfToken) {
-              const input = document.createElement('input');
-              input.type = 'hidden';
-              input.name = 'csrfToken';
-              input.value = csrfToken.split('|')[0]; // CSRF token is in format: token|hash
-              form.appendChild(input);
-            }
-
-            // Add callbackUrl to redirect to homepage after logout
-            const callbackInput = document.createElement('input');
-            callbackInput.type = 'hidden';
-            callbackInput.name = 'callbackUrl';
-            callbackInput.value = '/';
-            form.appendChild(callbackInput);
-
-            document.body.appendChild(form);
-            form.submit();
-          } else {
-            // For Cloudflare Access, logout is handled by clearing the session
-            window.location.href = '/';
+          if (!csrfResponse.ok) {
+            throw new Error('Failed to fetch CSRF token');
           }
+
+          const { csrfToken } = await csrfResponse.json();
+
+          if (!csrfToken) {
+            throw new Error('No CSRF token returned');
+          }
+
+          const signoutResponse = await fetch(`${API_BASE_URL}/auth/signout`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+              csrfToken,
+              json: 'true',
+            }).toString(),
+            credentials: 'include',
+          });
+
+          if (!signoutResponse.ok) {
+            throw new Error(`Signout failed: ${signoutResponse.status}`);
+          }
+
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 500);
+        } else {
+          // For Cloudflare Access or mock auth modes
+          clearAuthCookies();
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 500);
         }
       } catch (error) {
-        console.error('Logout failed:', error);
-        // Clear local state anyway
-        isAuthenticated = false;
-        userInfo = null;
-        clearMockUser();
-        clearAllSettings();
-        if (typeof window !== 'undefined') {
-          window.location.href = '/';
-        }
+        handleError(error, { operation: 'Logout', component: 'authStore' });
+        clearAuthCookies();
+        window.location.href = '/';
       }
     },
   };

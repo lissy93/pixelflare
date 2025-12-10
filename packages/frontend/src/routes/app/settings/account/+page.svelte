@@ -178,62 +178,40 @@
         </div>
       {/if}
 
-      {#if isAuthConfigured}
-        <!-- Logout Button -->
-        <div class="mt-4">
-          <button
-            class="btn btn-soft btn-primary btn-sm flex mx-auto"
-            onclick={handleLogout}
-            disabled={loggingOut}
-            use:tooltip={'Sign out of your account and return to the login page'}
-          >
-            {#if loggingOut}
-              <span class="loading loading-spinner loading-xs"></span>
-            {:else}
-              <LogOut class="w-4 h-4" />
-            {/if}
-            Log Out
-          </button>
+      <!-- Logout Button -->
+      <div class="mt-4">
+        <button
+          class="btn btn-soft btn-primary btn-sm flex mx-auto"
+          onclick={handleLogout}
+          disabled={loggingOut}
+          use:tooltip={'Sign out of your account and return to the login page'}
+        >
+          {#if loggingOut}
+            <span class="loading loading-spinner loading-xs"></span>
+          {:else}
+            <LogOut class="w-4 h-4" />
+          {/if}
+          Log Out
+        </button>
+      </div>
+
+      {#if !isAuthConfigured}
+        <div class="mt-4 alert alert-info flex flex-col gap-1">
+          <p class="font-bold">⚠️ Authentication is currently disabled</p>
+          <p class="text-sm opacity-90">
+            To secure your deployment, set <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
+              >AUTH_MODE</code
+            >
+            to your desired auth method, then configure the required environmental variables. See the
+            <a
+              href="https://pixelflare.cc/docs/deploy/config/authentication"
+              target="_blank"
+              class="underline font-medium"
+              rel="noopener noreferrer">Authentication Documentation</a
+            > for setup guide.
+          </p>
         </div>
       {/if}
-
-      <div class="mt-4 alert alert-info">
-        <div class="flex flex-col gap-2">
-          {#if isAuthConfigured}
-            {#if userInfo?.authMode === 'authjs'}
-              <p class="font-medium">Authentication is managed through Auth.js</p>
-              <p class="text-sm opacity-90">
-                Using Auth.js with support for GitHub OAuth authentication. Configure providers via
-                environment variables (<code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
-                  >GITHUB_OAUTH_CLIENT_ID</code
-                >,
-                <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
-                  >GITHUB_OAUTH_CLIENT_SECRET</code
-                >).
-              </p>
-            {:else}
-              <p class="font-medium">
-                Authentication is managed through Cloudflare Access configuration
-              </p>
-              <p class="text-sm opacity-90">
-                To add or change authentication providers (Google, Microsoft, etc.), update your
-                Cloudflare Zero Trust settings and Terraform configuration.
-              </p>
-            {/if}
-          {:else}
-            <p class="font-medium">⚠️ Authentication is currently disabled</p>
-            <p class="text-sm opacity-90">
-              To secure your deployment, set <code
-                class="text-xs bg-base-300/10 px-1 py-0.5 rounded">AUTH_MODE</code
-              >
-              to either <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">cloudflare</code>
-              or
-              <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">authjs</code> and configure the
-              required environment variables.
-            </p>
-          {/if}
-        </div>
-      </div>
     {/if}
   </SettingsCard>
 
