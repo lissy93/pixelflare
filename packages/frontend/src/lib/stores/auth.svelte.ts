@@ -124,8 +124,39 @@ function createAuthStore() {
         // Redirect to appropriate logout endpoint based on auth mode
         if (typeof window !== 'undefined') {
           if (authMode === 'authjs') {
-            // Auth.js logout - gateway forwards /auth/* to API worker
-            window.location.href = '/auth/signout';
+            // Auth.js logout - POST to /auth/signout to properly clear session
+            // Create a form and submit it to trigger Auth.js signout
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/auth/signout';
+
+            // Add CSRF token from cookie if exists
+            const csrfToken = document.cookie
+              .split('; ')
+              .find(
+                (row) =>
+                  row.startsWith('authjs.csrf-token=') ||
+                  row.startsWith('__Host-authjs.csrf-token=')
+              )
+              ?.split('=')[1];
+
+            if (csrfToken) {
+              const input = document.createElement('input');
+              input.type = 'hidden';
+              input.name = 'csrfToken';
+              input.value = csrfToken.split('|')[0]; // CSRF token is in format: token|hash
+              form.appendChild(input);
+            }
+
+            // Add callbackUrl to redirect to homepage after logout
+            const callbackInput = document.createElement('input');
+            callbackInput.type = 'hidden';
+            callbackInput.name = 'callbackUrl';
+            callbackInput.value = '/';
+            form.appendChild(callbackInput);
+
+            document.body.appendChild(form);
+            form.submit();
           } else {
             // For Cloudflare Access, logout is handled by clearing the session
             window.location.href = '/';

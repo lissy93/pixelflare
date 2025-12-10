@@ -27,14 +27,37 @@
     }
   }
 
+  // Helper function to generate Gravatar URL
+  function getGravatarUrl(email: string | undefined): string {
+    if (!email) return '';
+    const hash = crypto.subtle
+      ? ''
+      : btoa(email.toLowerCase().trim()).replace(/=/g, '').toLowerCase();
+    return `https://www.gravatar.com/avatar/${hash}?d=identicon&s=200`;
+  }
+
   // Computed values
+  const profileImage = $derived.by(() => {
+    if (!userInfo) return null;
+    // Use provided image first
+    if (userInfo.image) return userInfo.image;
+    // Fallback to Gravatar
+    if (userInfo.email) return getGravatarUrl(userInfo.email);
+    return null;
+  });
+
+  const displayName = $derived.by(() => {
+    if (!userInfo) return null;
+    return userInfo.name || userInfo.email?.split('@')[0] || userInfo.owner;
+  });
+
   const authProvider = $derived.by(() => {
     if (!userInfo) return 'Unknown';
     if (userInfo.authMode === 'cloudflare-access') {
-      return userInfo.provider || 'OAuth Provider';
+      return userInfo.provider ? `OAuth via ${userInfo.provider}` : 'OAuth Provider';
     }
     if (userInfo.authMode === 'authjs') {
-      return userInfo.provider ? `Auth.js (${userInfo.provider})` : 'Auth.js';
+      return userInfo.provider ? `OAuth via ${userInfo.provider}` : 'OAuth';
     }
     if (userInfo.authMode === 'no-auth') {
       return 'No Authentication';
@@ -82,13 +105,33 @@
       </div>
     {:else if userInfo}
       <div class="mt-4">
-        <div class="flex items-center gap-3 p-4 bg-base-300 rounded-lg">
+        <div class="flex items-center gap-4 p-4 bg-base-300 rounded-lg">
+          <!-- Profile Picture -->
+          {#if profileImage}
+            <div class="avatar">
+              <div
+                class="w-16 h-16 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2"
+              >
+                <img src={profileImage} alt={displayName || 'User avatar'} />
+              </div>
+            </div>
+          {/if}
+
           <div class="flex-1">
-            <div class="font-medium text-lg">{authProvider}</div>
+            <!-- Display Name -->
+            {#if displayName}
+              <div class="font-semibold text-lg">{displayName}</div>
+            {/if}
+
+            <!-- Auth Provider -->
+            <div class="font-medium text-base opacity-90">{authProvider}</div>
+
+            <!-- Auth Description -->
             <div class="text-sm opacity-70 mt-1">{authDescription}</div>
           </div>
+
           <div
-            class="badge"
+            class="badge badge-lg"
             class:badge-success={isAuthConfigured}
             class:badge-warning={userInfo.authMode === 'no-auth' || userInfo.authMode === 'mock'}
           >
@@ -126,9 +169,9 @@
               class="input input-bordered w-full font-mono focus:!outline-none"
               readonly
             />
-            <div class="label">
-              <span class="label-text-alt opacity-70">
-                This is your unique identifier used for API access and resource ownership
+            <div class="label max-w-full">
+              <span class="truncate label-text-alt opacity-70">
+                Your unique identifier for CDN URLs
               </span>
             </div>
           </div>

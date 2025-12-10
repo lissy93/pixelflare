@@ -113,12 +113,13 @@ app.get('/health', (c) => {
 // Returns 204 if authenticated, 401 if not
 app.get('/_auth-check', async (c) => {
   const authMode = c.env.AUTH_MODE || 'cloudflare';
-  // No-auth mode: always authenticated
-  if (authMode === 'none' || (!c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev')) {
+
+  // No-auth mode: always authenticated (development only)
+  if (authMode === 'none') {
     return c.body(null, 204);
   }
 
-  // Check for mock auth (when MOCK_AUTH_ENABLED=true)
+  // Mock auth mode (when MOCK_AUTH_ENABLED=true)
   if (c.env.MOCK_AUTH_ENABLED === 'true') {
     const mockAuthHeader = c.req.header('X-Mock-Auth');
     if (mockAuthHeader) {
@@ -128,30 +129,69 @@ app.get('/_auth-check', async (c) => {
           return c.body(null, 204);
         }
       } catch {
-        // Invalid mock auth header, fall through to other checks
+        // Invalid mock auth header, fall through
       }
     }
-  }
-
-  // Auth.js mode: check session from Auth.js middleware
-  if (authMode === 'authjs') {
-    try {
-      const session = c.get('authUser');
-      if (session && session.user) {
-        return c.body(null, 204);
-      }
-    } catch (error) {
-      const logger = c.get('logger');
-      logger.error('Auth.js session check error', { error: error instanceof Error ? error.message : String(error) });
-      // If Auth.js check fails, return helpful error
-      if (error instanceof Error && (error.message.includes('not specified') || error.message.includes('not configured'))) {
-        return c.json({ code: 'CONFIGURATION_ERROR', message: error.message }, 500);
-      }
-    }
+    // Mock auth enabled but no valid header - return 401
     return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
   }
 
+  // Auth.js mode: verify session JWT
+  if (authMode === 'authjs') {
+    try {
+      const cookieHeader = c.req.header('Cookie');
+      if (!cookieHeader) {
+        return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
+      }
+
+      // Auth.js sets session token in cookie
+      const sessionMatch = cookieHeader.match(/(?:__Secure-)?authjs\.session-token=([^;]+)/);
+      if (!sessionMatch) {
+        return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
+      }
+
+      const sessionToken = sessionMatch[1];
+
+      // Verify JWT using Auth.js decode function
+      if (!c.env.AUTH_SECRET) {
+        const logger = c.get('logger');
+        logger.error('AUTH_SECRET not configured');
+        return c.json({ code: 'UNAUTHORIZED', message: 'Authentication not configured' }, 401);
+      }
+
+      // Import decode function from @auth/core/jwt
+      const { decode } = await import('@auth/core/jwt');
+
+      // Auth.js uses the cookie name as salt for JWT encryption
+      const cookieName = c.env.ENVIRONMENT === 'production'
+        ? '__Secure-authjs.session-token'
+        : 'authjs.session-token';
+
+      const payload = await decode({
+        token: sessionToken,
+        secret: c.env.AUTH_SECRET,
+        salt: cookieName,
+      });
+
+      if (!payload || !payload.email) {
+        return c.json({ code: 'UNAUTHORIZED', message: 'Invalid session' }, 401);
+      }
+
+      // Session is valid
+      return c.body(null, 204);
+    } catch (error) {
+      const logger = c.get('logger');
+      logger.error('Auth.js session verification error', { error: error instanceof Error ? error.message : String(error) });
+      return c.json({ code: 'UNAUTHORIZED', message: 'Invalid session' }, 401);
+    }
+  }
+
   // Cloudflare Access mode: check JWT in header or cookie
+  // Development mode: if CF_ACCESS_AUD is 'dev', skip authentication
+  if (c.env.CF_ACCESS_AUD === 'dev') {
+    return c.body(null, 204);
+  }
+
   let accessJwt = c.req.header('Cf-Access-Jwt-Assertion');
 
   // If not in header, check cookie (for CORS requests from frontend)

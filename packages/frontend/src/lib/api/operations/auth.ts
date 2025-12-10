@@ -11,6 +11,7 @@ export interface UserInfo {
   owner: string;
   email?: string;
   name?: string;
+  image?: string;
   provider?: string;
   geo?: string;
   authMode: 'no-auth' | 'mock' | 'cloudflare-access' | 'authjs';

@@ -6,6 +6,8 @@
  */
 
 import { apiReference } from '@scalar/hono-api-reference';
+import { authjsUsers, authjsAccounts } from '@database';
+import { eq } from 'drizzle-orm';
 import { cdnRouter } from '../cdn';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
@@ -237,16 +239,94 @@ apiRouter.get('/user', (c) => {
 // /me endpoint - enriched user identity from Cloudflare Access
 apiRouter.get('/me', async (c) => {
   const auth = c.get('auth');
-  const isDev = !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev';
+  const authMode = c.env.AUTH_MODE || 'cloudflare';
   const isMock = c.env.MOCK_AUTH_ENABLED === 'true';
 
-  // For no-auth or mock mode, return basic info
-  if (isDev || isMock) {
+  // For mock mode, return basic info
+  if (isMock) {
     return c.json({
       authenticated: true,
       owner: auth.owner,
       email: auth.email,
-      authMode: isDev ? 'no-auth' : 'mock',
+      authMode: 'mock',
+    });
+  }
+
+  // For Auth.js mode, fetch user info from database
+  if (authMode === 'authjs') {
+    try {
+      const db = getDb(c.env.DB);
+
+      // Find user by email
+      const userResult = await db
+        .select({
+          id: authjsUsers.id,
+          name: authjsUsers.name,
+          email: authjsUsers.email,
+          image: authjsUsers.image,
+        })
+        .from(authjsUsers)
+        .where(eq(authjsUsers.email, auth.email || ''))
+        .limit(1);
+
+      if (userResult.length === 0) {
+        return c.json({
+          authenticated: true,
+          owner: auth.owner,
+          email: auth.email,
+          authMode: 'authjs',
+        });
+      }
+
+      const user = userResult[0];
+
+      // Get provider info from accounts table
+      const accountResult = await db
+        .select({
+          provider: authjsAccounts.provider,
+        })
+        .from(authjsAccounts)
+        .where(eq(authjsAccounts.userId, user.id))
+        .limit(1);
+
+      const providerMap: Record<string, string> = {
+        github: 'GitHub',
+        google: 'Google',
+      };
+
+      const provider = accountResult.length > 0
+        ? providerMap[accountResult[0].provider] || accountResult[0].provider
+        : undefined;
+
+      return c.json({
+        authenticated: true,
+        owner: auth.owner,
+        email: user.email,
+        name: user.name,
+        image: user.image,
+        provider,
+        authMode: 'authjs',
+      });
+    } catch (error) {
+      const logger = getLogger(c);
+      logger.error('Failed to fetch Auth.js user info', error);
+
+      return c.json({
+        authenticated: true,
+        owner: auth.owner,
+        email: auth.email,
+        authMode: 'authjs',
+      });
+    }
+  }
+
+  // For no-auth mode (development)
+  if (authMode === 'none' || (!c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev')) {
+    return c.json({
+      authenticated: true,
+      owner: auth.owner,
+      email: auth.email,
+      authMode: 'no-auth',
     });
   }
 

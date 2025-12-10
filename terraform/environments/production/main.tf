@@ -11,9 +11,11 @@ module "pixflare" {
   environment  = "production"
   project_name = "pixflare"
 
-  # Enable authentication
-  enable_access = true
-  github_oauth  = var.github_oauth
+  # Enable Auth.js authentication with GitHub OAuth
+  auth_mode                  = "authjs"
+  auth_secret                = var.auth_secret
+  github_oauth_client_id     = var.github_oauth_client_id
+  github_oauth_client_secret = var.github_oauth_client_secret
 
   # Restrict to specific users if needed
   allowed_emails        = var.allowed_emails

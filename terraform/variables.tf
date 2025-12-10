@@ -102,6 +102,13 @@ variable "auth_mode" {
   }
 }
 
+variable "auth_secret" {
+  description = "Auth.js secret for JWT encryption (required when auth_mode is 'authjs'). Set via TF_VAR_auth_secret or AUTH_SECRET"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "github_oauth_client_id" {
   description = "GitHub OAuth Client ID for Auth.js (optional). Set via TF_VAR_github_oauth_client_id or GITHUB_OAUTH_CLIENT_ID"
   type        = string

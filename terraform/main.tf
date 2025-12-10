@@ -91,7 +91,9 @@ module "storage" {
 
 module "access" {
   source = "./modules/access"
-  count  = var.enable_access ? 1 : 0
+  # Only enable Cloudflare Access when auth_mode is "cloudflare"
+  # When auth_mode is "authjs" or "none", Cloudflare Access is disabled
+  count  = var.auth_mode == "cloudflare" ? 1 : 0
 
   account_id  = var.cloudflare_account_id
   team_domain = var.access_team_domain
@@ -179,8 +181,16 @@ module "workers" {
   app_host = var.enable_gateway ? var.domain : local.app_domain
 
   # Auth configuration
-  cf_access_aud       = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
-  cf_access_certs_url = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""
+  auth_mode = var.auth_mode
+  # Only set CF Access values when using Cloudflare Access mode
+  cf_access_aud       = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
+  cf_access_certs_url = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].certs_url : ""
+  # Auth.js secrets
+  auth_secret                = var.auth_secret
+  github_oauth_client_id     = var.github_oauth_client_id
+  github_oauth_client_secret = var.github_oauth_client_secret
+  google_oauth_client_id     = var.google_oauth_client_id
+  google_oauth_client_secret = var.google_oauth_client_secret
 
   # Security
   api_hash_secret       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result

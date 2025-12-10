@@ -11,12 +11,21 @@ variable "domain" {
   type = string
 }
 
-variable "github_oauth" {
-  type = object({
-    client_id     = string
-    client_secret = string
-  })
-  sensitive = true
+variable "auth_secret" {
+  description = "Auth.js secret for JWT encryption"
+  type        = string
+  sensitive   = true
+}
+
+variable "github_oauth_client_id" {
+  description = "GitHub OAuth Client ID for Auth.js"
+  type        = string
+}
+
+variable "github_oauth_client_secret" {
+  description = "GitHub OAuth Client Secret for Auth.js"
+  type        = string
+  sensitive   = true
 }
 
 variable "allowed_emails" {

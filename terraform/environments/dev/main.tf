@@ -12,7 +12,7 @@ module "pixflare" {
   project_name = "pixflare"
 
   # Disable auth for easier development
-  enable_access = false
+  auth_mode = "none"
 
   # Use dev subdomains
   subdomains = {

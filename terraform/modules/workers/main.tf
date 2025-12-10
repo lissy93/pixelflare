@@ -92,6 +92,11 @@ resource "cloudflare_workers_script" "api" {
     text = var.environment
   }
 
+  plain_text_binding {
+    name = "AUTH_MODE"
+    text = var.auth_mode
+  }
+
   # Feature flags
   plain_text_binding {
     name = "AUDIT_LOG_ENABLED"
@@ -195,6 +200,47 @@ resource "cloudflare_workers_script" "api" {
     content {
       name = "TURNSTILE_SECRET_KEY"
       text = var.turnstile_secret_key
+    }
+  }
+
+  # Auth.js secrets (only if auth_mode is authjs)
+  dynamic "secret_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.auth_secret != "" ? [1] : []
+    content {
+      name = "AUTH_SECRET"
+      text = var.auth_secret
+    }
+  }
+
+  dynamic "secret_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.github_oauth_client_id != "" && var.github_oauth_client_secret != "" ? [1] : []
+    content {
+      name = "GITHUB_OAUTH_CLIENT_SECRET"
+      text = var.github_oauth_client_secret
+    }
+  }
+
+  dynamic "plain_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.github_oauth_client_id != "" ? [1] : []
+    content {
+      name = "GITHUB_OAUTH_CLIENT_ID"
+      text = var.github_oauth_client_id
+    }
+  }
+
+  dynamic "secret_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.google_oauth_client_id != "" && var.google_oauth_client_secret != "" ? [1] : []
+    content {
+      name = "GOOGLE_OAUTH_CLIENT_SECRET"
+      text = var.google_oauth_client_secret
+    }
+  }
+
+  dynamic "plain_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.google_oauth_client_id != "" ? [1] : []
+    content {
+      name = "GOOGLE_OAUTH_CLIENT_ID"
+      text = var.google_oauth_client_id
     }
   }
 

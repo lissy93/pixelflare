@@ -67,6 +67,45 @@ variable "app_host" {
   type        = string
 }
 
+variable "auth_mode" {
+  description = "Authentication mode: 'cloudflare' (Cloudflare Access), 'authjs' (Auth.js), or 'none'"
+  type        = string
+  default     = "cloudflare"
+}
+
+variable "auth_secret" {
+  description = "Auth.js secret for JWT encryption"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "github_oauth_client_id" {
+  description = "GitHub OAuth Client ID for Auth.js"
+  type        = string
+  default     = ""
+}
+
+variable "github_oauth_client_secret" {
+  description = "GitHub OAuth Client Secret for Auth.js"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "google_oauth_client_id" {
+  description = "Google OAuth Client ID for Auth.js"
+  type        = string
+  default     = ""
+}
+
+variable "google_oauth_client_secret" {
+  description = "Google OAuth Client Secret for Auth.js"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "cf_access_aud" {
   description = "Cloudflare Access audience tag"
   type        = string

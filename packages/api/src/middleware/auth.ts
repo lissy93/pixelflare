@@ -13,6 +13,7 @@ import {
   OWNER_USERNAME_PREFIX_LENGTH,
 } from '@pixflare/config';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
+import { decode } from '@auth/core/jwt';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb, type Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
@@ -378,28 +379,108 @@ async function authenticateWithJwt(
   return createAuthContext(owner, claims.email);
 }
 
+/**
+ * Generate a clean, short owner ID with smart fallback strategy
+ * 1. Try username from OAuth provider
+ * 2. Try email prefix
+ * 3. Append digits (1, 2, 3...) until unique
+ */
+async function generateOwnerIdForAuthJS(
+  db: Database,
+  email: string,
+  name?: string
+): Promise<string> {
+  // Helper to check if owner ID is available (not taken by a different email)
+  const isOwnerAvailable = async (ownerId: string): Promise<boolean> => {
+    const existing = await db.select().from(users).where(eq(users.owner, ownerId)).limit(1);
+    return existing.length === 0 || existing[0].email === email;
+  };
+
+  // Sanitize and truncate to max length
+  const clean = (str: string) =>
+    sanitizeUsername(str).slice(0, MAX_OWNER_USERNAME_LENGTH);
+
+  // Try username first (from OAuth provider profile)
+  if (name) {
+    const username = clean(name);
+    if (username && (await isOwnerAvailable(username))) {
+      return username;
+    }
+  }
+
+  // Try email prefix
+  const emailPrefix = clean(email.split('@')[0]);
+  if (emailPrefix && (await isOwnerAvailable(emailPrefix))) {
+    return emailPrefix;
+  }
+
+  // Append digits until we find a unique ID
+  const base = emailPrefix || clean(email.split('@')[0]) || 'user';
+  for (let i = 1; i < 1000; i++) {
+    const candidate = `${base}${i}`;
+    if (await isOwnerAvailable(candidate)) {
+      return candidate;
+    }
+  }
+
+  // Fallback to hash (should never reach here)
+  return base + (await hashUsername(email, 6));
+}
+
 async function authenticateWithAuthJS(
-  c: any // c.get('authUser') is set by Auth.js middleware
+  c: any
 ): Promise<AuthContext | null> {
   const logger = createLogger({ operation: 'authenticateWithAuthJS' });
 
   try {
-    const session = c.get('authUser');
-
-    if (!session || !session.user) {
-      logger.debug('No Auth.js session found');
+    // Read session cookie directly instead of relying on authHandler middleware
+    const cookieHeader = c.req.header('Cookie');
+    if (!cookieHeader) {
+      logger.debug('No cookies found');
       return null;
     }
 
-    const userEmail = session.user.email;
-    const userId = session.user.id;
+    // Auth.js sets session token in cookie
+    const sessionMatch = cookieHeader.match(/(?:__Secure-)?authjs\.session-token=([^;]+)/);
+    if (!sessionMatch) {
+      logger.debug('No Auth.js session cookie found');
+      return null;
+    }
+
+    const sessionToken = sessionMatch[1];
+
+    // Decode Auth.js JWT using the proper decode function
+    if (!c.env.AUTH_SECRET) {
+      logger.warn('AUTH_SECRET not configured');
+      return null;
+    }
+
+    // Auth.js uses the cookie name as salt for JWT encryption
+    const cookieName = c.env.ENVIRONMENT === 'production'
+      ? '__Secure-authjs.session-token'
+      : 'authjs.session-token';
+
+    const payload = await decode({
+      token: sessionToken,
+      secret: c.env.AUTH_SECRET,
+      salt: cookieName,
+    });
+
+    if (!payload) {
+      logger.warn('Failed to decode session token');
+      return null;
+    }
+
+    const userEmail = payload.email as string | undefined;
+    const userId = payload.sub as string | undefined;
+    const userName = payload.name as string | undefined;
 
     if (!userEmail) {
       logger.warn('Auth.js session missing email');
       return null;
     }
 
-    // Find or create user in our users table based on email
+    // Find existing user by email (link multiple OAuth providers to same account)
     const db = getDb(c.env.DB);
     const existing = await db.select().from(users).where(eq(users.email, userEmail)).limit(1);
 
@@ -418,13 +499,12 @@ async function authenticateWithAuthJS(
       return createAuthContext(existing[0].owner, userEmail);
     }
 
-    // Create new user from Auth.js session
-    const username = userEmail.split('@')[0];
-    const usernameSlug = sanitizeUsername(username).slice(0, MAX_OWNER_USERNAME_LENGTH);
-    const owner = usernameSlug || (await hashUsername(userId, OWNER_USERNAME_HASH_LENGTH));
+    // Generate clean owner ID with smart fallback
+    // userName from OAuth (GitHub login or display name)
+    const owner = await generateOwnerIdForAuthJS(db, userEmail, userName);
 
     try {
-      await ensureUserExists(db, owner, userEmail, username, undefined, userId);
+      await ensureUserExists(db, owner, userEmail, userName || owner, undefined, userId);
     } catch (error) {
       logger.warn('Failed to ensure user exists for Auth.js', { owner, error });
     }

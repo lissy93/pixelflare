@@ -50,6 +50,18 @@ export function createAuthConfig(env: Env): AuthConfig {
       maxAge: 7 * 24 * 60 * 60,
     },
 
+    cookies: {
+      sessionToken: {
+        name: `${env.ENVIRONMENT === 'production' ? '__Secure-' : ''}authjs.session-token`,
+        options: {
+          httpOnly: true,
+          sameSite: 'lax',
+          path: '/',
+          secure: env.ENVIRONMENT === 'production',
+        },
+      },
+    },
+
     callbacks: {
       async signIn() {
         return true;
@@ -71,8 +83,20 @@ export function createAuthConfig(env: Env): AuthConfig {
       },
 
       async redirect({ url, baseUrl }) {
-        if (url.startsWith('/')) return `${baseUrl}${url}`;
-        if (new URL(url).origin === baseUrl) return url;
+        // Handle relative URLs
+        if (url.startsWith('/')) {
+          return `${baseUrl}${url}`;
+        }
+        // Handle same-origin absolute URLs
+        try {
+          const urlObj = new URL(url);
+          if (urlObj.origin === baseUrl) {
+            return url;
+          }
+        } catch {
+          // Invalid URL, fall through to default
+        }
+        // Default: redirect to /app
         return `${baseUrl}/app`;
       },
     },
