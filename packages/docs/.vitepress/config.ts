@@ -74,7 +74,17 @@ export default defineConfig({
           text: 'Configuration',
           items: [
             { text: 'Turnstile', link: '/deploy/config/turnstile' },
-            { text: 'Auth', link: '/deploy/config/auth' },
+            {
+              text: 'Authentication',
+              link: '/deploy/config/authentication',
+              collapsed: false,
+              items: [
+                { text: 'Cloudflare Zero Trust', link: '/deploy/config/authentication/cloudflare-zero-trust' },
+                { text: 'OAuth SSO', link: '/deploy/config/authentication/oauth-sso' },
+                { text: 'No Auth', link: '/deploy/config/authentication/no-auth' },
+                { text: 'Mock Auth', link: '/deploy/config/authentication/mock-auth' },
+              ],
+            },
             { text: 'Image Transformations', link: '/deploy/config/transformations' },
             { text: 'Queues', link: '/deploy/config/queues' },
             { text: 'Rate Limiting', link: '/deploy/config/rate-limiting' },

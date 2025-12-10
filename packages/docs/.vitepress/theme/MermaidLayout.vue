@@ -7,33 +7,45 @@ const { Layout } = DefaultTheme;
 const { page, isDark } = useData();
 
 const initMermaid = async () => {
-  if (!page.value.frontmatter.mermaid) return;
+  if (!page.value?.frontmatter?.mermaid) return;
 
-  if (!window.mermaid) {
-    const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.2/+esm');
-    window.mermaid = mermaid;
-  }
+  try {
+    if (!window.mermaid) {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.2/+esm');
+      window.mermaid = mermaid;
+    }
 
-  window.mermaid.initialize({
-    startOnLoad: false,
-    theme: isDark.value ? 'dark' : 'default',
-  });
-
-  const mermaidBlocks = document.querySelectorAll('.language-mermaid');
-  mermaidBlocks.forEach((block, index) => {
-    const codeElement = block.querySelector('code');
-    if (!codeElement) return;
-
-    const code = codeElement.textContent?.trim() || '';
-    const id = `mermaid-${index}`;
-    const container = document.createElement('div');
-    container.className = 'mermaid-container';
-
-    window.mermaid.render(id, code).then(({ svg }) => {
-      container.innerHTML = svg;
-      block.replaceWith(container);
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: isDark.value ? 'dark' : 'default',
     });
-  });
+
+    const mermaidBlocks = document.querySelectorAll('.language-mermaid');
+    if (mermaidBlocks.length === 0) return;
+
+    mermaidBlocks.forEach((block, index) => {
+      const codeElement = block.querySelector('code');
+      if (!codeElement) return;
+
+      const code = codeElement.textContent?.trim();
+      if (!code) return;
+
+      const id = `mermaid-${Date.now()}-${index}`;
+      const container = document.createElement('div');
+      container.className = 'mermaid-container';
+
+      window.mermaid.render(id, code).then(({ svg }) => {
+        if (svg && block.parentNode) {
+          container.innerHTML = svg;
+          block.replaceWith(container);
+        }
+      }).catch((err) => {
+        console.warn('Mermaid rendering failed:', err);
+      });
+    });
+  } catch (err) {
+    console.warn('Mermaid initialization failed:', err);
+  }
 };
 
 onMounted(() => {

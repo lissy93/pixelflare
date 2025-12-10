@@ -1,0 +1,16 @@
+---
+title: Mock Authentication
+description: Enable mock authentication for local development and testing
+---
+
+# Mock Authentication
+
+For local development, it might be easier to not have any auth, so you can easily inspect requests
+
+```bash
+ENVIRONMENT='development'
+AUTH_MODE='mock'
+```
+
+> [!WARNING]
+> Don't enable mock authentication in production or public environments

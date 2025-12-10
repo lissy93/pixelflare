@@ -17,7 +17,7 @@ All configuration is done via environment variables and Terraform variables. See
 
 ### Security
 - [Turnstile](/deploy/config/turnstile) - Bot protection
-- [GitHub Authentication](/deploy/config/auth) - OAuth setup
+- [Authentication](/deploy/config/authentication) - Cloudflare Zero Trust, OAuth, and more
 
 ### Features
 - [Image Transformations](/deploy/config/transformations) - Resizing and optimization
