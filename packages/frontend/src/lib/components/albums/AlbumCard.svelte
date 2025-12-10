@@ -25,7 +25,7 @@
   let updating = $state(false);
 
   const DEFAULT_ALBUM = 'images';
-  const isDefaultAlbum = album.album === DEFAULT_ALBUM;
+  const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
   // Format date as "5 Nov '25"
   function formatShortDate(dateStr: string): string {

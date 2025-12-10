@@ -172,17 +172,6 @@ const ENV_SCHEMA = {
       validation: 'Long random string (minimum 32 characters)',
       notes: 'Only required when using Auth.js mode. Generate with: openssl rand -base64 32',
     },
-    // {
-    //   name: 'AUTH_URL',
-    //   type: 'string',
-    //   category: 'auth',
-    //   required: false,
-    //   description: 'Base URL for Auth.js (required when AUTH_MODE=authjs)',
-    //   usedIn: ['wrangler'],
-    //   wranglerVar: 'AUTH_URL',
-    //   example: 'https://pixelflare.cc',
-    //   notes: 'Should be your main domain URL. Only required when using Auth.js mode',
-    // },
     {
       name: 'CF_ACCESS_AUD',
       type: 'string',

@@ -5,8 +5,8 @@
  * Routes: /v1/*
  */
 
-import { apiReference } from '@scalar/hono-api-reference';
 import { authjsUsers, authjsAccounts } from '@database';
+import { apiReference } from '@scalar/hono-api-reference';
 import { eq } from 'drizzle-orm';
 import { cdnRouter } from '../cdn';
 import { albumsRouter } from './albums';

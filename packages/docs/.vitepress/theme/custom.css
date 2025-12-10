@@ -52,6 +52,11 @@
   }
 } */
 
+h2 {
+  border: none !important;
+  margin-top: 0 !important;
+}
+
 /* Code blocks */
 .vp-doc div[class*='language-'] {
   border-radius: 8px;

@@ -45,9 +45,14 @@
     success: 'text-success opacity-50',
   };
 
-  const allActions = actionText
-    ? [{ text: actionText, icon: actionIcon, href: actionHref, onClick: actionOnClick }, ...actions]
-    : actions;
+  const allActions = $derived(
+    actionText
+      ? [
+          { text: actionText, icon: actionIcon, href: actionHref, onClick: actionOnClick },
+          ...actions,
+        ]
+      : actions
+  );
 </script>
 
 <div

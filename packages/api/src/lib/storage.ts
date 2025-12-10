@@ -165,6 +165,9 @@ export async function getObject(bucket: R2Bucket, key: string): Promise<R2Object
 
 /**
  * Store object in R2
+ *
+ * Note: Using type assertion here due to ReadableStream type incompatibility
+ * between web standards and Cloudflare Workers types
  */
 export async function putObject(
   bucket: R2Bucket,
@@ -175,6 +178,7 @@ export async function putObject(
     customMetadata?: Record<string, string>;
   }
 ): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await bucket.put(key, data as any, {
     httpMetadata: {
       contentType: options?.contentType,

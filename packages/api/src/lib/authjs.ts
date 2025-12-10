@@ -72,11 +72,11 @@ export function createAuthConfig(env: Env): AuthConfig {
     },
 
     callbacks: {
-      async signIn() {
+      signIn() {
         return true;
       },
 
-      async jwt({ token, user }) {
+      jwt({ token, user }) {
         if (user) {
           token.sub = user.id;
           token.email = user.email;
@@ -84,14 +84,14 @@ export function createAuthConfig(env: Env): AuthConfig {
         return token;
       },
 
-      async session({ session, token }) {
+      session({ session, token }) {
         if (token.sub) {
           session.user.id = token.sub;
         }
         return session;
       },
 
-      async redirect({ url, baseUrl }) {
+      redirect({ url, baseUrl }) {
         // Handle relative URLs (e.g., "/app", "/settings")
         if (url.startsWith('/')) {
           return `${baseUrl}${url}`;

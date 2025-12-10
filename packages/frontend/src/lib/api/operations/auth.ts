@@ -57,8 +57,7 @@ export async function getUserInfo(fetch?: typeof globalThis.fetch): Promise<User
     }
 
     return await response.json();
-  } catch (error) {
-    console.error('Failed to fetch user info:', error);
+  } catch {
     return null;
   }
 }

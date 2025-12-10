@@ -12,6 +12,7 @@ import {
   t,
   m,
 } from '$lib/stores/language.svelte';
+import { logger } from './logger';
 
 // Re-export translation utilities from the store (must be in .svelte.ts for reactivity)
 export { t, m };
@@ -62,7 +63,7 @@ export function getSavedLanguage(): Locale | undefined {
       return saved as Locale;
     }
   } catch (error) {
-    console.warn('Failed to read language preference from localStorage:', error);
+    logger.warn('Failed to read language preference from localStorage', { error });
   }
 
   return undefined;
@@ -80,7 +81,7 @@ export function saveLanguage(code: Locale): void {
   try {
     localStorage.setItem(STORAGE_KEY, code);
   } catch (error) {
-    console.warn('Failed to save language preference to localStorage:', error);
+    logger.warn('Failed to save language preference to localStorage', { error });
   }
 }
 
@@ -120,7 +121,7 @@ export function initializeLanguage(): Locale {
  */
 export function switchLanguage(code: Locale): void {
   if (!isLanguageSupported(code)) {
-    console.warn(`Unsupported language code: ${code}`);
+    logger.warn('Unsupported language code', { code });
     return;
   }
 
@@ -160,6 +161,6 @@ export function clearLanguage(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (error) {
-    console.warn('Failed to clear language preference from localStorage:', error);
+    logger.warn('Failed to clear language preference from localStorage', { error });
   }
 }

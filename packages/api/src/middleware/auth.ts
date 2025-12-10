@@ -3,6 +3,7 @@
  * Handles Cloudflare Access JWT, Auth.js, and API key authentication
  */
 
+import { decode } from '@auth/core/jwt';
 import { apiKeys, users } from '@database';
 import { eq, and, isNull } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
@@ -13,7 +14,6 @@ import {
   OWNER_USERNAME_PREFIX_LENGTH,
 } from '@pixflare/config';
 import type { Env, AccessJwtClaims } from '@pixflare/shared/types';
-import { decode } from '@auth/core/jwt';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb, type Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
@@ -180,6 +180,13 @@ export async function verifyAccessJwt(
 
 /**
  * Check if client IP matches allowed IPs (supports CIDR ranges)
+ *
+ * NOTE: CIDR implementation is simplified and uses basic prefix matching.
+ * For production use with complex CIDR requirements, consider using a proper
+ * CIDR library like 'ipaddr.js' or 'ip-cidr' which properly handle:
+ * - Arbitrary subnet masks (e.g., /25, /27)
+ * - IPv6 CIDR ranges
+ * - Edge cases in IP range calculations
  */
 function isIpAllowed(clientIp: string | undefined, allowedIps: string[] | null): boolean {
   if (!allowedIps || allowedIps.length === 0) return true;
@@ -270,6 +277,11 @@ async function findExistingUser(db: Database, claims: AccessJwtClaims): Promise<
   return null;
 }
 
+/**
+ * Generate owner ID for Cloudflare Access authentication
+ * Strategy: custom username > email prefix, with hash suffix for conflicts
+ * Tracks cf_sub to allow same user to reclaim their owner ID
+ */
 async function generateUniqueOwner(db: Database, claims: AccessJwtClaims): Promise<string> {
   const username = claims.custom?.username || claims.email.split('@')[0];
   const usernameSlug = sanitizeUsername(username).slice(0, MAX_OWNER_USERNAME_LENGTH);
@@ -380,7 +392,9 @@ async function authenticateWithJwt(
 }
 
 /**
- * Generate a clean, short owner ID with smart fallback strategy
+ * Generate owner ID for Auth.js authentication
+ * Strategy: OAuth name > email prefix, with digit suffix for conflicts
+ * Allows same email to reuse owner ID across OAuth providers
  * 1. Try username from OAuth provider
  * 2. Try email prefix
  * 3. Append digits (1, 2, 3...) until unique
@@ -428,7 +442,7 @@ async function generateOwnerIdForAuthJS(
 }
 
 async function authenticateWithAuthJS(
-  c: any
+  c: { req: { header: (name: string) => string | undefined }; env: Env }
 ): Promise<AuthContext | null> {
   const logger = createLogger({ operation: 'authenticateWithAuthJS' });
 
@@ -472,7 +486,7 @@ async function authenticateWithAuthJS(
     }
 
     const userEmail = payload.email as string | undefined;
-    const userId = payload.sub as string | undefined;
+    const userId = payload.sub;
     const userName = payload.name as string | undefined;
 
     if (!userEmail) {

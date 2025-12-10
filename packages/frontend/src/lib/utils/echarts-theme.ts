@@ -5,6 +5,8 @@
  * Colors are read from computed styles of temporary elements.
  */
 
+import { logger } from './logger';
+
 /**
  * Get computed color from a Tailwind/DaisyUI class
  */
@@ -41,7 +43,7 @@ export const adjustColor = (inputColor: string, inputAmount: number, fallback?: 
 
   const colorFormat = hexMatch ? 'hex' : rgbMatch ? 'rgb' : oklchMatch ? 'oklch' : null;
   if (!colorFormat) {
-    console.warn(`adjustColor: unsupported color format "${color}"`);
+    logger.warn('adjustColor: unsupported color format', { color });
     return fallback || color;
   }
 
@@ -80,7 +82,7 @@ export const adjustColor = (inputColor: string, inputAmount: number, fallback?: 
     // Color parsing failed, return fallback below
   }
 
-  console.warn(`adjustColor: unsupported or invalid color "${color}"`);
+  logger.warn('adjustColor: unsupported or invalid color', { color });
   return fallback || color;
 };
 

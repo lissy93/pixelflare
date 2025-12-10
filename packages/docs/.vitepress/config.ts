@@ -74,7 +74,7 @@ export default defineConfig({
           text: 'Configuration',
           items: [
             { text: 'Turnstile', link: '/deploy/config/turnstile' },
-            { text: 'GitHub Auth', link: '/deploy/config/auth' },
+            { text: 'Auth', link: '/deploy/config/auth' },
             { text: 'Image Transformations', link: '/deploy/config/transformations' },
             { text: 'Queues', link: '/deploy/config/queues' },
             { text: 'Rate Limiting', link: '/deploy/config/rate-limiting' },

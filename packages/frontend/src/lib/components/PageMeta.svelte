@@ -19,8 +19,8 @@
 
   const { route, dynamic, ogContext }: Props = $props();
 
-  // Get metadata config for this route
-  const metadata = PAGE_METADATA[route] || DEFAULT_METADATA;
+  // Get metadata config for this route (reactive)
+  const metadata = $derived(PAGE_METADATA[route] || DEFAULT_METADATA);
 
   // Reactive translated title and description
   const title = $derived.by(() => {

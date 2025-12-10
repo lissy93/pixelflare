@@ -17,16 +17,16 @@ import { services, type ServiceCategory, type Service } from '../data/image-serv
 // State
 const search = ref('');
 const category = ref<ServiceCategory | 'all'>('all');
-const selectedFields = ref(new Set<MetricId>(metricDefinitions.map(m => m.id)));
+const selectedFields = ref(new Set<MetricId>(metricDefinitions.filter(m => m).map(m => m.id)));
 const fieldsOpen = ref(false);
 const sortBy = ref<MetricId | null>(null);
 const sortDesc = ref(true);
 const fieldsRef = ref<HTMLElement | null>(null);
 
 // Computed
-const categories = computed(() => ['all', ...new Set(services.map(s => s.category))] as const);
+const categories = computed(() => ['all', ...new Set(services.filter(s => s).map(s => s.category))] as const);
 
-const visibleMetrics = computed(() => metricDefinitions.filter(m => selectedFields.value.has(m.id)));
+const visibleMetrics = computed(() => metricDefinitions.filter(m => m && selectedFields.value.has(m.id)));
 
 const filteredServices = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -74,7 +74,7 @@ const toggleField = (id: MetricId) => {
 };
 
 const setAllFields = (all: boolean) => {
-  selectedFields.value = new Set(all ? metricDefinitions.map(m => m.id) : []);
+  selectedFields.value = new Set(all ? metricDefinitions.filter(m => m).map(m => m.id) : []);
 };
 
 // Click outside
