@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { Github, BookOpen, ArrowRight } from 'lucide-svelte';
   import { parallax } from '$lib/actions/parallax';
+  import { tooltip } from '$lib/actions/tooltip';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
 
   // Rotating words for dynamic text
@@ -57,6 +58,30 @@
     ></div>
   </div>
 
+  <!-- Icon buttons in top-right -->
+  <div class="absolute top-8 right-8 flex gap-2 z-20">
+    <a
+      href="/docs"
+      class="btn btn-circle btn-ghost hover:bg-base-200"
+      use:tooltip={{
+        text: 'Documentation for deploying, developing and using Pixelflare',
+        delay: 300,
+        position: 'left',
+      }}
+    >
+      <BookOpen size={20} />
+    </a>
+    <a
+      href="https://github.com/lissy93/pixelflare"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-circle btn-ghost hover:bg-base-200"
+      use:tooltip={{ text: 'Pixelflare source code on GitHub', delay: 300, position: 'left' }}
+    >
+      <Github size={20} />
+    </a>
+  </div>
+
   <!-- Hero content -->
   <div class="container mx-auto px-4 py-20 text-center max-w-5xl relative z-10">
     <!-- Main headline with animated words -->
@@ -110,33 +135,18 @@
       and so much more.
     </p>
 
-    <!-- CTAs -->
-    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-      <!-- Primary CTA -->
+    <!-- CTA -->
+    <div class="flex justify-center">
       <a
         href="/app"
-        class="btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-105 group"
+        class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
-        Get Started
-        <ArrowRight class="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
+        <span class="relative z-10">Get Started</span>
+        <ArrowRight
+          class="ml-2 group-hover:translate-x-1 transition-transform relative z-10"
+          size={20}
+        />
       </a>
-
-      <!-- Secondary CTAs -->
-      <div class="flex gap-3">
-        <a
-          href="https://github.com/yourusername/pixflare"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-outline btn-lg gap-2 hover:scale-105 transition-transform"
-        >
-          <Github size={20} />
-          <span class="hidden sm:inline">GitHub</span>
-        </a>
-        <a href="/docs" class="btn btn-outline btn-lg gap-2 hover:scale-105 transition-transform">
-          <BookOpen size={20} />
-          <span class="hidden sm:inline">Docs</span>
-        </a>
-      </div>
     </div>
 
     <!-- Trust signals -->
@@ -158,6 +168,55 @@
 </section>
 
 <style>
+  /* CTA Button Glass Effect & Shimmer */
+  .cta-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      transparent 50%,
+      rgba(0, 0, 0, 0.25) 100%
+    );
+    pointer-events: none;
+  }
+
+  .cta-button::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 300%;
+    height: 300%;
+    background: linear-gradient(
+      135deg,
+      transparent 0%,
+      transparent 40%,
+      rgba(255, 255, 255, 0.2) 50%,
+      transparent 60%,
+      transparent 100%
+    );
+    animation: shimmer 5s ease-in-out infinite;
+    animation-delay: 2s;
+    pointer-events: none;
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    15%,
+    95% {
+      opacity: 0;
+    }
+  }
+
   @keyframes word-slide-in {
     0% {
       opacity: 0;
@@ -202,6 +261,9 @@
       animation: none;
       opacity: 1;
       transform: none;
+    }
+    .cta-button::after {
+      animation: none;
     }
   }
 </style>

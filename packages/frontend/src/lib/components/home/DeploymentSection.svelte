@@ -29,12 +29,13 @@
     <div class="max-w-5xl mx-auto">
       <!-- Top header -->
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-accent/10 rounded-full mb-3">
-          <Github size={14} class="text-accent" />
-          <span class="text-xs font-medium text-accent uppercase tracking-wider">Open Source</span>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-400/10 rounded-full mb-3">
+          <Github size={14} class="text-pink-400" />
+          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider">Open Source</span
+          >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Deploy in <span class="text-accent">minutes</span>
+          Deploy in <span class="text-pink-400">minutes</span>
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
           Self-host Pixelflare with our easy automated workflow
@@ -66,14 +67,14 @@
 										rounded-full
 										text-[oklch(var(--p))]
 										text-sm
-										bg-accent/80
+										bg-pink-400/80
 										font-bold"
                   >
                     {i + 1}
                   </div>
                   <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
-                      <Icon size={16} class="text-accent" />
+                      <Icon size={16} class="text-pink-400" />
                       <span class="font-semibold text-sm">{step.title}</span>
                     </div>
                     <p class="text-xs text-base-content/60">{step.description}</p>
@@ -153,7 +154,7 @@
 
       <!-- CTA Card -->
       <div
-        class="card bg-gradient-to-r from-accent/10 via-accent/5 to-accent/10 backdrop-blur border border-accent/20 shadow-lg"
+        class="card bg-gradient-to-r from-pink-400/10 via-pink-400/5 to-pink-400/10 backdrop-blur border border-pink-400/20 shadow-lg"
         use:scrollReveal={{ duration: 600, delay: 200 }}
       >
         <div class="card-body p-6 flex flex-row items-center justify-between">
@@ -164,10 +165,10 @@
             </p>
           </div>
           <a
-            href="https://github.com/aliceisjustplaying/pixelflare"
+            href="https://github.com/lissy93/pixelflare"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-accent gap-2"
+            class="btn btn-pink-400 gap-2"
           >
             <Github size={18} />
             View on GitHub

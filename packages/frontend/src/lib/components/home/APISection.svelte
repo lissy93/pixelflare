@@ -160,8 +160,7 @@
                 <div class="animate-slide-in">
                   <div class="text-xs font-semibold text-base-content/60 mb-1.5">Request</div>
                   <div class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto">
-                    <pre
-                      class="text-xs leading-relaxed text-base-content/80 font-mono"><code
+                    <pre class="text-xs leading-relaxed text-base-content/80 font-mono"><code
                         >{currentFeature.request}</code
                       ></pre>
                   </div>
@@ -170,9 +169,10 @@
                 {#if currentFeature.response}
                   <div class="animate-slide-in" style="animation-delay: 50ms">
                     <div class="text-xs font-semibold text-base-content/60 mb-1.5">Response</div>
-                    <div class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto">
-                      <pre
-                        class="text-xs leading-relaxed text-base-content/80 font-mono"><code
+                    <div
+                      class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto"
+                    >
+                      <pre class="text-xs leading-relaxed text-base-content/80 font-mono"><code
                           >{currentFeature.response}</code
                         ></pre>
                     </div>
@@ -192,9 +192,7 @@
         <div class="card-body p-6 flex flex-row items-center justify-between gap-4 flex-wrap">
           <div>
             <h3 class="font-bold text-lg mb-1">Ready to integrate?</h3>
-            <p class="text-sm text-base-content/60">
-              Generate your API key and start building
-            </p>
+            <p class="text-sm text-base-content/60">Generate your API key and start building</p>
           </div>
           <a
             href="https://pixelflare.cc/api/v1/docs"

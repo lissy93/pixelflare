@@ -3,8 +3,11 @@
   import Footer from '$lib/components/layout/Footer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
-  import FeaturesTimeline from '$lib/components/home/FeaturesTimeline.svelte';
+  // import FeaturesTimeline from '$lib/components/home/FeaturesTimeline.svelte';
   import CloudflareSection from '$lib/components/home/CloudflareSection.svelte';
+  import CoreFeaturesSection from '$lib/components/home/CoreFeaturesSection.svelte';
+  import DataOwnershipSection from '$lib/components/home/DataOwnershipSection.svelte';
+  import WebUISection from '$lib/components/home/WebUISection.svelte';
   import APISection from '$lib/components/home/APISection.svelte';
   import DeploymentSection from '$lib/components/home/DeploymentSection.svelte';
   import CTASection from '$lib/components/home/CTASection.svelte';
@@ -18,10 +21,13 @@
   <main>
     <HeroSection />
     <CloudflareSection />
-    <!-- <FeaturesTimeline /> -->
+    <CoreFeaturesSection />
+    <WebUISection />
+    <DataOwnershipSection />
     <APISection />
     <DeploymentSection />
     <CTASection />
+    <!-- <FeaturesTimeline /> -->
   </main>
 
   <Footer />
@@ -49,9 +55,10 @@
   @media (min-height: 800px) {
     :global(html) {
       scroll-snap-type: y proximity;
+      scroll-padding-top: 4rem; /* Account for navbar height */
     }
 
-    /* Each section snaps to start when scrolling, but only short sections */
+    /* Each section snaps gently to start when scrolling */
     main > :global(section:not(.no-snap)) {
       scroll-snap-align: start;
       scroll-snap-stop: normal;
