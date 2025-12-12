@@ -8,6 +8,7 @@
   import CoreFeaturesSection from '$lib/components/home/CoreFeaturesSection.svelte';
   import DataOwnershipSection from '$lib/components/home/DataOwnershipSection.svelte';
   import WebUISection from '$lib/components/home/WebUISection.svelte';
+  import StatsSection from '$lib/components/home/StatsSection.svelte';
   import APISection from '$lib/components/home/APISection.svelte';
   import DeploymentSection from '$lib/components/home/DeploymentSection.svelte';
   import CTASection from '$lib/components/home/CTASection.svelte';
@@ -23,6 +24,7 @@
     <CloudflareSection />
     <CoreFeaturesSection />
     <WebUISection />
+    <StatsSection />
     <DataOwnershipSection />
     <APISection />
     <DeploymentSection />

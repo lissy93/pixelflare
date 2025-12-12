@@ -8,17 +8,29 @@
 
 import type { RequestHandler } from './$types';
 import { PUBLIC_ROUTES } from '$lib/config/page-metadata';
+import type { DocManifest } from '@pixflare/shared';
+import docsManifestRaw from '@pixflare/shared/docs-manifest.json';
+
+const docsManifest = docsManifestRaw as DocManifest;
 
 export const GET: RequestHandler = ({ url }) => {
-  const urls = Object.values(PUBLIC_ROUTES).map((route) => ({
+  const appUrls = Object.values(PUBLIC_ROUTES).map((route) => ({
     loc: `${url.origin}${route.path}`,
     priority: route.priority,
     changefreq: route.changefreq,
   }));
 
+  const docUrls = docsManifest.pages.map((page) => ({
+    loc: `${url.origin}/docs${page.url}`,
+    priority: page.priority ? page.priority / 100 : 0.5,
+    changefreq: 'weekly' as const,
+  }));
+
+  const allUrls = [...appUrls, ...docUrls];
+
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
+${allUrls
   .map(
     (u) => `  <url>
     <loc>${u.loc}</loc>
