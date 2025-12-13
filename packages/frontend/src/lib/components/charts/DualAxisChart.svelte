@@ -58,7 +58,16 @@
     }
 
     const dates = filledData.map((item) => formatChartDate(item.date));
-    const variants = Array.from(variantMap.keys()).sort();
+
+    // Sort variants by total usage (most used first)
+    const variantTotals = new Map<string, number>();
+    for (const [variant, dateMap] of variantMap) {
+      const total = Array.from(dateMap.values()).reduce((sum, val) => sum + val, 0);
+      variantTotals.set(variant, total);
+    }
+    const variants = Array.from(variantMap.keys()).sort(
+      (a, b) => (variantTotals.get(b) || 0) - (variantTotals.get(a) || 0)
+    );
 
     // Build series array
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -144,21 +153,40 @@
           const date = p[0]?.axisValue || '';
           let content = `<strong>${date}</strong><br/>`;
 
+          // Separate requests from variants
+          const requestsParam = p.find((param: any) => param.seriesName === 'Requests');
+          const variantParams = p.filter((param: any) => param.seriesName !== 'Requests');
+
+          // Show requests
+          if (requestsParam) {
+            const value = leftFormatter ? leftFormatter(requestsParam.value) : requestsParam.value;
+            content += `${requestsParam.marker} ${requestsParam.seriesName}: <strong>${value}</strong><br/>`;
+          }
+
+          // Sort variants by value and take top 6
+          const topVariants = variantParams.sort((a: any, b: any) => b.value - a.value).slice(0, 6);
+
           let bandwidthTotal = 0;
-          for (const param of p) {
-            if (param.seriesName === 'Requests') {
-              const value = leftFormatter ? leftFormatter(param.value) : param.value;
-              content += `${param.marker} ${param.seriesName}: <strong>${value}</strong><br/>`;
-            } else {
-              // Bandwidth variant
-              bandwidthTotal += param.value;
-              const value = rightFormatter ? rightFormatter(param.value) : param.value;
-              content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
+          for (const param of topVariants) {
+            bandwidthTotal += param.value;
+            const value = rightFormatter ? rightFormatter(param.value) : param.value;
+            content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
+          }
+
+          // Add "others" if there are more than 6 variants
+          if (variantParams.length > 6) {
+            const othersTotal = variantParams
+              .slice(6)
+              .reduce((sum: number, param: any) => sum + param.value, 0);
+            bandwidthTotal += othersTotal;
+            if (othersTotal > 0) {
+              const othersFormatted = rightFormatter ? rightFormatter(othersTotal) : othersTotal;
+              content += `<span style="opacity: 0.6">● Others: ${othersFormatted}</span><br/>`;
             }
           }
 
-          // Add total bandwidth if there are variants
-          if (bandwidthTotal > 0 && p.length > 1) {
+          // Add total bandwidth
+          if (bandwidthTotal > 0) {
             const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
             content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;
           }

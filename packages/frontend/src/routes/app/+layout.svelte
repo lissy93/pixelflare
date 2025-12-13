@@ -14,6 +14,18 @@
 
   let mobileMenuOpen = $state(false);
 
+  // Apply overflow hidden to html element for all /app pages
+  $effect(() => {
+    if (browser) {
+      const htmlElement = document.documentElement;
+      const originalOverflow = htmlElement.style.overflow;
+      htmlElement.style.overflow = 'hidden';
+      return () => {
+        htmlElement.style.overflow = originalOverflow;
+      };
+    }
+  });
+
   // Prevent body scroll when mobile menu is open
   $effect(() => {
     if (browser) {
