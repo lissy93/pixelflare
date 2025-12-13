@@ -24,6 +24,7 @@ export {
   restoreImage,
   permanentlyDeleteImage,
   generateVariants,
+  getImageVariants,
   uploadImageFile,
   completeImageUpload,
 } from './operations/images';

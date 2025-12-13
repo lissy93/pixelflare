@@ -113,15 +113,15 @@
             <div>
               <h3 class="font-bold mb-2">Open Source</h3>
               <p class="text-sm text-base-content/70">
-                MIT licensed and community-driven. Deploy your own instance or contribute to
-                development.
+                Fully free MIT-licensed community-driven code. So you can self-host your own
+                instance, make edits, or simply trust that there are no hidden agendas.
               </p>
             </div>
             <div>
-              <h3 class="font-bold mb-2">Edge-First</h3>
+              <h3 class="font-bold mb-2">High Performance</h3>
               <p class="text-sm text-base-content/70">
-                Images served from 300+ data centers worldwide with automatic transformations at the
-                edge.
+                Images served blazingly fast, from 300+ edge locations worldwide with smart caching
+                and automatic transformations.
               </p>
             </div>
             <div>
@@ -135,6 +135,20 @@
               <h3 class="font-bold mb-2">Developer Friendly</h3>
               <p class="text-sm text-base-content/70">
                 Full REST API, comprehensive documentation, and automated deployment workflows.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold mb-2">Genuinely Affordable</h3>
+              <p class="text-sm text-base-content/70">
+                You won't find a more cost-effective solution for high-res, never-expiring image
+                hosting.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold mb-2">Feature-Packed</h3>
+              <p class="text-sm text-base-content/70">
+                Everything you'll ever need: on-the-fly resizing, AI search, real-time stats, custom
+                domains, backups, and so much more.
               </p>
             </div>
           </div>

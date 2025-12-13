@@ -18,6 +18,7 @@
   import ImageActionToolbar from '$lib/components/image-viewer/ImageActionToolbar.svelte';
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
   import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
+  import VariantsList from '$lib/components/image-details/VariantsList.svelte';
 
   import { listImages, deleteImage, updateImage, listTags, getCustomDomain } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -48,6 +49,8 @@
   let currentImageIndex = $state(-1);
   let lastLoadedFilename = $state<string>('');
   let customDomain = $state<CustomDomainResource | null>(null);
+  let selectedVariant = $state<string | undefined>(undefined);
+  let selectedCustomParams = $state<Record<string, string | number>>({});
 
   // Responsive detection
   const isDesktop = useIsDesktop();
@@ -207,6 +210,19 @@
     }
   }
 
+  function handleVariantSelect(
+    variant: string | null,
+    customParams?: Record<string, string | number>
+  ) {
+    if (variant) {
+      selectedVariant = variant;
+      selectedCustomParams = {};
+    } else if (customParams) {
+      selectedVariant = undefined;
+      selectedCustomParams = customParams;
+    }
+  }
+
   // Keyboard navigation
   useKeyboardNavigation({
     onPrevious: navigateToPrevious,
@@ -360,9 +376,14 @@
           class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
           in:fly={{ y: 20, duration: 400, delay: 150, easing: cubicOut }}
         >
-          <div class="md:col-span-2">
-            <EmbedCodesSection {image} />
+          <div class="md:col-span-2 space-y-6">
+            <EmbedCodesSection
+              {image}
+              externalSelectedSize={selectedVariant}
+              externalCustomParams={selectedCustomParams}
+            />
           </div>
+          <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
           <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
           <ImageStatsSection {image} />
           <ImageDetailsSection {image} />
@@ -415,12 +436,17 @@
           </div>
 
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
-            <EmbedCodesSection {image} />
+            <EmbedCodesSection
+              {image}
+              externalSelectedSize={selectedVariant}
+              externalCustomParams={selectedCustomParams}
+            />
           </div>
         </div>
       </div>
       <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
         <ImageDetailsSection {image} />
+        <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
         <ImageStatsSection {image} />
         <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
         <ExifViewer {image} />

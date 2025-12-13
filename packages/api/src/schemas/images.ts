@@ -316,6 +316,69 @@ export const permanentDeleteImageRoute = createRoute({
 });
 
 // ====================================================================================
+// GET /v1/images/:id/variants - List existing image variants
+// ====================================================================================
+
+export const listVariantsRoute = createRoute({
+  method: 'get',
+  path: '/{id}/variants',
+  tags: ['Images'],
+  summary: 'List existing image variants',
+  description:
+    'Returns a list of all existing variants (preset and custom) for an image. Returns 401 if unauthorized or 404 if not found.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            preset: z.array(z.string()).openapi({
+              description: 'List of preset variants that exist in cache',
+              example: ['w800', 'w1024', 'thumb'],
+            }),
+            custom: z.array(
+              z.object({
+                key: z.string().openapi({
+                  description: 'Variant cache key',
+                  example: 'w400-h300-fitcover',
+                }),
+                params: z.record(z.string(), z.union([z.string(), z.number()])).openapi({
+                  description: 'Parsed transformation parameters',
+                  example: { w: 400, h: 300, fit: 'cover' },
+                }),
+                size: z.number().openapi({
+                  description: 'File size in bytes',
+                  example: 45632,
+                }),
+                uploaded: z.string().openapi({
+                  description: 'Upload timestamp (ISO 8601)',
+                  example: '2025-01-13T12:34:56.789Z',
+                }),
+              })
+            ).openapi({
+              description: 'List of custom variants that exist in cache',
+            }),
+          }),
+        },
+      },
+      description: 'List of existing variants',
+    },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
 // POST /v1/images/:id/variants - Generate image variants
 // ====================================================================================
 

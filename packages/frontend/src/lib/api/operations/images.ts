@@ -207,6 +207,28 @@ export async function completeImageUpload(
 }
 
 /**
+ * Get existing variants for an image
+ */
+export async function getImageVariants(
+  id: string,
+  fetch?: typeof globalThis.fetch
+): Promise<{
+  preset: string[];
+  custom: Array<{
+    key: string;
+    params: Record<string, string | number>;
+    size: number;
+    uploaded: string;
+  }>;
+}> {
+  return apiRequest(`/v1/images/${id}/variants`, {
+    method: 'GET',
+    errorContext: 'Get image variants',
+    fetch,
+  });
+}
+
+/**
  * Get AI analysis for an image
  */
 export async function getImageAI(

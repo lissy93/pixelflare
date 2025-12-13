@@ -21,6 +21,7 @@ import {
   deleteImageRoute,
   restoreImageRoute,
   permanentDeleteImageRoute,
+  listVariantsRoute,
   generateVariantsRoute,
   completeUploadRoute,
   getImageAIRoute,
@@ -288,6 +289,73 @@ imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
   });
 
   return c.json({ success: true, message: 'Image permanently deleted' });
+});
+
+/**
+ * GET /images/:id/variants - List existing variants
+ */
+imagesRouter.openapi(listVariantsRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+
+  const imageRecord = await getImageById(db, imageId);
+
+  if (!imageRecord || imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  const { owner, album_slug: album, filename } = imageRecord;
+
+  const preset: string[] = [];
+  const custom: {
+    key: string;
+    params: Record<string, string | number>;
+    size: number;
+    uploaded: string;
+  }[] = [];
+
+  // Check preset variants
+  const { buildR2VariantKey } = await import('@pixflare/shared/urls');
+  for (const variant of VARIANT_PRESETS) {
+    if (variant === 'original') continue;
+    const variantKey = buildR2VariantKey(owner, album, filename, variant);
+    const exists = await bucket.head(variantKey);
+    if (exists) {
+      preset.push(variant);
+    }
+  }
+
+  // List custom variants
+  const customPrefix = `${owner}/${album}/${filename}-custom-`;
+  const listed = await bucket.list({ prefix: customPrefix });
+
+  for (const obj of listed.objects) {
+    const key = obj.key;
+    const variantKey = key.substring(customPrefix.length);
+
+    const params: Record<string, string | number> = {};
+    const parts = variantKey.split('-');
+
+    for (const part of parts) {
+      const match = part.match(/^([a-z]+)(.+)$/);
+      if (match) {
+        const [, paramKey, paramValue] = match;
+        const numValue = parseFloat(paramValue);
+        params[paramKey] = isNaN(numValue) ? paramValue : numValue;
+      }
+    }
+
+    custom.push({
+      key: variantKey,
+      params,
+      size: obj.size,
+      uploaded: obj.uploaded.toISOString(),
+    });
+  }
+
+  return c.json({ preset, custom }, 200);
 });
 
 /**

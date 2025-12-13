@@ -311,6 +311,16 @@
       "learn": false
     },
     {
+      "title": "Image Transforms",
+      "description": "How custom image transformations work in Pixelflare",
+      "url": "/develop/image-transforms",
+      "section": "Develop",
+      "subsection": "Image-transforms",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Logging",
       "description": "Using structured logging",
       "url": "/develop/logging",
@@ -579,5 +589,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2025-12-13T16:51:38.819Z"
+  "generatedAt": "2025-12-13T17:40:16.149Z"
 }

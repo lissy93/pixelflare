@@ -22,9 +22,11 @@
 
   interface Props {
     image: ImageResource;
+    externalSelectedSize?: string;
+    externalCustomParams?: CustomTransformParams;
   }
 
-  const { image }: Props = $props();
+  const { image, externalSelectedSize, externalCustomParams }: Props = $props();
 
   const CUSTOM_SIZE_VALUE = 'custom';
 
@@ -147,6 +149,21 @@
     if (hasCustomParams && selectedSize !== CUSTOM_SIZE_VALUE) {
       tempCustomParams = { ...customParams };
       customParams = {};
+    }
+  });
+
+  $effect(() => {
+    if (externalSelectedSize !== undefined) {
+      selectedSize = externalSelectedSize;
+    }
+  });
+
+  $effect(() => {
+    if (externalCustomParams !== undefined) {
+      customParams = externalCustomParams;
+      if (Object.keys(externalCustomParams).length > 0) {
+        selectedSize = CUSTOM_SIZE_VALUE;
+      }
     }
   });
 
