@@ -109,12 +109,9 @@ export default {
       return newResponse;
     }
 
-    // /i/:id -> Short URL redirect (rewrite to /:id and pass to API Worker)
+    // /i/:id -> Short URL (pass to API Worker without rewriting)
     if (path.startsWith('/i/')) {
-      const imageId = path.slice(3); // Remove /i/
-      const shortUrl = new URL(`/${imageId}${url.search}`, url.origin);
-      const shortRequest = new Request(shortUrl, request);
-      return env.API_WORKER.fetch(shortRequest);
+      return env.API_WORKER.fetch(request);
     }
 
     // /{user}/{album}/{filename} -> CDN (API Worker)
