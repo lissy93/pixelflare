@@ -24,15 +24,20 @@ import {
   X_VARIANT_STATUS,
   X_IMAGE_ID,
   DEFAULT_IMAGE_MIME_TYPE,
+  type CustomTransformParams,
+  parseCustomTransformParams,
+  buildCustomVariantKey,
+  CUSTOM_TRANSFORM_RATE_LIMIT,
+  CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
-import { checkCdnRateLimit } from '@/lib/rate-limit';
+import { checkCdnRateLimit, checkCustomTransformRateLimit } from '@/lib/rate-limit';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
-import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
+import { shouldGenerateVariant, buildCfImageOptions, buildCustomCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
 import {
   serveImageOriginalRoute,
@@ -277,25 +282,43 @@ cdnRouter.use('/*', async (c, next) => {
 
 /**
  * GET /{owner}/{album}/{filename}
- * Serve image (original size)
+ * Serve image (original size or custom transform via query params)
  */
 cdnRouter.openapi(serveImageOriginalRoute, async (c) => {
   const { owner, album, filename } = c.req.valid('param');
+
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  const customParams = parseCustomTransformParams(searchParamsObj);
+
+  if (customParams) {
+    return await serveImageWithCustomTransform(c, owner, album, filename, customParams);
+  }
+
   return await serveImage(c, owner, album, filename, DEFAULT_VARIANT);
 });
 
 /**
  * GET /{owner}/{album}/{filename}/{variant}
- * Serve image variant
+ * Serve image variant (with optional custom transform params)
  */
 cdnRouter.openapi(serveImageVariantRoute, async (c) => {
   const { owner, album, filename, variant } = c.req.valid('param');
+
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  const customParams = parseCustomTransformParams(searchParamsObj);
+
+  if (customParams) {
+    return await serveImageWithCustomTransform(c, owner, album, filename, customParams);
+  }
+
   return await serveImage(c, owner, album, filename, variant as VariantPreset);
 });
 
 /**
  * GET /i/{id}
- * Serve image by short ID (original)
+ * Serve image by short ID (original or custom transform via query params)
  */
 cdnRouter.openapi(serveImageByIdRoute, async (c) => {
   const { id } = c.req.valid('param');
@@ -313,12 +336,20 @@ cdnRouter.openapi(serveImageByIdRoute, async (c) => {
     return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
   }
 
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  const customParams = parseCustomTransformParams(searchParamsObj);
+
+  if (customParams) {
+    return await serveImageWithCustomTransform(c, image.owner, image.album_slug, image.filename, customParams);
+  }
+
   return await serveImage(c, image.owner, image.album_slug, image.filename, DEFAULT_VARIANT);
 });
 
 /**
  * GET /i/{id}/{variant}
- * Serve image variant by short ID
+ * Serve image variant by short ID (with optional custom transform params)
  */
 cdnRouter.openapi(serveImageVariantByIdRoute, async (c) => {
   const { id, variant } = c.req.valid('param');
@@ -334,6 +365,14 @@ cdnRouter.openapi(serveImageVariantByIdRoute, async (c) => {
 
   if (image.deleted_at) {
     return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  const customParams = parseCustomTransformParams(searchParamsObj);
+
+  if (customParams) {
+    return await serveImageWithCustomTransform(c, image.owner, image.album_slug, image.filename, customParams);
   }
 
   return await serveImage(c, image.owner, image.album_slug, image.filename, variant as VariantPreset);
@@ -608,6 +647,212 @@ async function serveImage(
       'Content-Type': contentType,
       'Cache-Control': CACHE_CONTROL_IMMUTABLE,
       ETag: variantObject.etag || '',
+      'Content-Disposition': CONTENT_DISPOSITION_INLINE,
+      [X_IMAGE_ID]: image.id,
+      ...CORS_HEADERS_CDN,
+    },
+  });
+}
+
+/**
+ * Serve an image with custom transformation params
+ */
+async function serveImageWithCustomTransform(
+  c: {
+    req: { header: (name: string) => string | undefined; url: string };
+    env: Env;
+    json: (data: unknown, status: number) => Response;
+    executionCtx: ExecutionContext;
+  },
+  owner: string,
+  album: string,
+  filename: string,
+  customParams: CustomTransformParams
+): Promise<Response> {
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+
+  const authenticatedOwner = await getAuthenticatedOwner(c);
+
+  const imageCheck = await db
+    .select()
+    .from(images)
+    .where(and(eq(images.owner, owner), eq(images.album_slug, album), eq(images.filename, filename)))
+    .limit(1);
+
+  if (imageCheck.length === 0) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
+  }
+
+  if (imageCheck[0].deleted_at) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  const image = imageCheck[0];
+
+  if (image.is_private) {
+    if (!authenticatedOwner || authenticatedOwner !== image.owner) {
+      return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
+    }
+  }
+
+  if (!image.uploaded) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+  }
+
+  const variantKey = buildCustomVariantKey(customParams);
+  const customVariantR2Key = `${owner}/${album}/${filename}-custom-${variantKey}`;
+
+  const cachedVariant = await getObject(bucket, customVariantR2Key);
+
+  if (!cachedVariant) {
+    const clientIp = c.req.header('CF-Connecting-IP') || '0.0.0.0';
+    const rateLimit = await checkCustomTransformRateLimit(
+      c.env.KV_CACHE,
+      clientIp,
+      CUSTOM_TRANSFORM_RATE_LIMIT,
+      CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS
+    );
+
+    if (!rateLimit.allowed) {
+      return c.json(
+        {
+          code: 'RATE_LIMITED',
+          message: 'Too many custom transformation requests. Maximum 10 new variants per minute.',
+        },
+        429
+      );
+    }
+
+    const originalKey = getOriginalKey(owner, album, filename);
+    const originalObject = await getObject(bucket, originalKey);
+
+    if (!originalObject) {
+      return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
+    }
+
+    const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
+    if (contentType === 'image/svg+xml') {
+      const bytesTransferred = Number(originalObject.size || 0);
+      trackImageServe(c.executionCtx, c.env, {
+        owner,
+        imageId: image.id,
+        variant: `custom-${variantKey}`,
+        statusCode: 200,
+        bytesTransferred,
+        cfIpCountry: c.req.header('CF-IPCountry') || null,
+      });
+
+      return new Response(originalObject.body, {
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+          ETag: originalObject.etag || '',
+          [X_VARIANT_STATUS]: 'passthrough',
+          ...CORS_HEADERS_CDN,
+        },
+      });
+    }
+
+    const r2CustomDomain = c.env.R2_CUSTOM_DOMAIN;
+
+    if (r2CustomDomain) {
+      const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
+      const cfOptions = buildCustomCfImageOptions(customParams);
+
+      try {
+        const transformedResponse = await fetch(r2ImageUrl, {
+          cf: cfOptions as RequestInitCfProperties,
+        });
+
+        if (transformedResponse.ok) {
+          const cfResized = transformedResponse.headers.get('cf-resized');
+          const wasTransformed = cfResized !== null;
+          const transformedBody = await transformedResponse.arrayBuffer();
+
+          if (wasTransformed) {
+            c.executionCtx.waitUntil(
+              bucket.put(customVariantR2Key, transformedBody, {
+                httpMetadata: {
+                  contentType: transformedResponse.headers.get('Content-Type') || contentType,
+                },
+              })
+            );
+          }
+
+          const contentLength = transformedResponse.headers.get('Content-Length');
+          const bytesTransferred = contentLength ? parseInt(contentLength, 10) : transformedBody.byteLength;
+          trackImageServe(c.executionCtx, c.env, {
+            owner,
+            imageId: image.id,
+            variant: `custom-${variantKey}`,
+            statusCode: 200,
+            bytesTransferred,
+            cfIpCountry: c.req.header('CF-IPCountry') || null,
+          });
+
+          return new Response(transformedBody, {
+            headers: {
+              'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
+              'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+              ETag: transformedResponse.headers.get('ETag') || '',
+              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'passthrough',
+              ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
+              ...CORS_HEADERS_CDN,
+            },
+          });
+        }
+      } catch {
+        // Fall through
+      }
+    }
+
+    const bytesTransferred = Number(originalObject.size || 0);
+    trackImageServe(c.executionCtx, c.env, {
+      owner,
+      imageId: image.id,
+      variant: `custom-${variantKey}`,
+      statusCode: 200,
+      bytesTransferred,
+      cfIpCountry: c.req.header('CF-IPCountry') || null,
+    });
+
+    return new Response(originalObject.body, {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+        ETag: originalObject.etag || '',
+        [X_VARIANT_STATUS]: 'original',
+        ...CORS_HEADERS_CDN,
+      },
+    });
+  }
+
+  const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
+  const logger = getLogger(c);
+  db.update(images)
+    .set({ last_accessed_at: now() })
+    .where(eq(images.id, image.id))
+    .run()
+    .catch((error) => {
+      logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
+    });
+
+  const bytesTransferred = Number(cachedVariant.size || 0);
+  trackImageServe(c.executionCtx, c.env, {
+    owner,
+    imageId: image.id,
+    variant: `custom-${variantKey}`,
+    statusCode: 200,
+    bytesTransferred,
+    cfIpCountry: c.req.header('CF-IPCountry') || null,
+  });
+
+  return new Response(cachedVariant.body, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+      ETag: cachedVariant.etag || '',
       'Content-Disposition': CONTENT_DISPOSITION_INLINE,
       [X_IMAGE_ID]: image.id,
       ...CORS_HEADERS_CDN,

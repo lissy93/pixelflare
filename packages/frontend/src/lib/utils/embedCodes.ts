@@ -122,6 +122,24 @@ export const EMBED_FORMATS: EmbedFormat[] = [
   },
 ];
 
+export interface CustomTransformParams {
+  w?: number;
+  h?: number;
+  fit?: string;
+  q?: number;
+  f?: string;
+  g?: string;
+  blur?: number;
+  sharpen?: number;
+  br?: number;
+  co?: number;
+  sat?: number;
+  gam?: number;
+  r?: string;
+  flip?: string;
+  bg?: string;
+}
+
 export interface BuildUrlOptions {
   owner: string;
   album: string;
@@ -131,6 +149,30 @@ export interface BuildUrlOptions {
   customDomain?: string | null;
   urlFormat?: 'full' | 'short';
   baseHost: string;
+  customParams?: CustomTransformParams;
+}
+
+function buildQueryString(params: CustomTransformParams): string {
+  const searchParams = new URLSearchParams();
+
+  if (params.w !== undefined) searchParams.set('w', params.w.toString());
+  if (params.h !== undefined) searchParams.set('h', params.h.toString());
+  if (params.fit) searchParams.set('fit', params.fit);
+  if (params.q !== undefined) searchParams.set('q', params.q.toString());
+  if (params.f) searchParams.set('f', params.f);
+  if (params.g) searchParams.set('g', params.g);
+  if (params.blur !== undefined) searchParams.set('blur', params.blur.toString());
+  if (params.sharpen !== undefined) searchParams.set('sharpen', params.sharpen.toString());
+  if (params.br !== undefined) searchParams.set('br', params.br.toString());
+  if (params.co !== undefined) searchParams.set('co', params.co.toString());
+  if (params.sat !== undefined) searchParams.set('sat', params.sat.toString());
+  if (params.gam !== undefined) searchParams.set('gam', params.gam.toString());
+  if (params.r) searchParams.set('r', params.r);
+  if (params.flip) searchParams.set('flip', params.flip);
+  if (params.bg) searchParams.set('bg', params.bg);
+
+  const queryString = searchParams.toString();
+  return queryString ? `?${queryString}` : '';
 }
 
 export function buildImageUrl(options: BuildUrlOptions): string {
@@ -143,24 +185,26 @@ export function buildImageUrl(options: BuildUrlOptions): string {
     customDomain,
     urlFormat = 'full',
     baseHost,
+    customParams,
   } = options;
 
   const host = customDomain || baseHost;
   const protocol = host.startsWith('localhost') ? 'http://' : 'https://';
 
+  let path: string;
+
   if (urlFormat === 'short') {
-    // Short format: /i/[image-id]/[variant] or /[image-id]/[variant] (custom domain)
     const pathParts = customDomain ? [imageId] : ['i', imageId];
     if (variant) pathParts.push(variant);
-    const path = `/${pathParts.join('/')}`;
-    return `${protocol}${host}${path}`;
+    path = `/${pathParts.join('/')}`;
+  } else {
+    const pathParts = customDomain ? [album, filename] : [owner, album, filename];
+    if (variant) pathParts.push(variant);
+    path = `/${pathParts.join('/')}`;
   }
 
-  // Full format: /[owner]/[album]/[filename]/[variant] or /[album]/[filename]/[variant] (custom domain)
-  const pathParts = customDomain ? [album, filename] : [owner, album, filename];
-  if (variant) pathParts.push(variant);
-  const path = `/${pathParts.join('/')}`;
-  return `${protocol}${host}${path}`;
+  const queryString = customParams ? buildQueryString(customParams) : '';
+  return `${protocol}${host}${path}${queryString}`;
 }
 
 interface FormatEmbedCodeOptions {

@@ -63,6 +63,61 @@ const ImageIdParam = z
     },
   });
 
+// Custom transformation query parameters
+const CustomTransformQueryParams = z.object({
+  w: z.coerce.number().int().min(1).max(9999).optional().openapi({
+    param: { name: 'w', in: 'query', description: 'Width in pixels (1-9999)', example: 800 },
+  }),
+  h: z.coerce.number().int().min(1).max(9999).optional().openapi({
+    param: { name: 'h', in: 'query', description: 'Height in pixels (1-9999)', example: 600 },
+  }),
+  fit: z.enum(['scale-down', 'contain', 'cover', 'crop', 'pad', 'squeeze']).optional().openapi({
+    param: { name: 'fit', in: 'query', description: 'Resize fit mode', example: 'cover' },
+  }),
+  q: z.coerce.number().int().min(1).max(100).optional().openapi({
+    param: { name: 'q', in: 'query', description: 'Quality (1-100)', example: 85 },
+  }),
+  f: z.enum(['auto', 'avif', 'webp', 'jpeg', 'png']).optional().openapi({
+    param: { name: 'f', in: 'query', description: 'Output format', example: 'webp' },
+  }),
+  g: z.enum(['auto', 'center', 'left', 'right', 'top', 'bottom', 'face']).optional().openapi({
+    param: { name: 'g', in: 'query', description: 'Gravity/focus point', example: 'auto' },
+  }),
+  trim: z.string().optional().openapi({
+    param: { name: 'trim', in: 'query', description: 'Crop margins (e.g., top:10,left:20)', example: 'top:10,left:20' },
+  }),
+  blur: z.coerce.number().int().min(1).max(250).optional().openapi({
+    param: { name: 'blur', in: 'query', description: 'Blur radius (1-250)', example: 10 },
+  }),
+  sharpen: z.coerce.number().int().min(1).max(10).optional().openapi({
+    param: { name: 'sharpen', in: 'query', description: 'Sharpen amount (1-10)', example: 5 },
+  }),
+  br: z.coerce.number().min(0.5).max(2.0).optional().openapi({
+    param: { name: 'br', in: 'query', description: 'Brightness (0.5-2.0)', example: 1.2 },
+  }),
+  co: z.coerce.number().min(0.5).max(2.0).optional().openapi({
+    param: { name: 'co', in: 'query', description: 'Contrast (0.5-2.0)', example: 1.1 },
+  }),
+  sat: z.coerce.number().min(0).max(2.0).optional().openapi({
+    param: { name: 'sat', in: 'query', description: 'Saturation (0-2.0)', example: 1.0 },
+  }),
+  gam: z.coerce.number().min(0.5).max(2.0).optional().openapi({
+    param: { name: 'gam', in: 'query', description: 'Gamma (0.5-2.0)', example: 1.0 },
+  }),
+  r: z.enum(['0', '90', '180', '270']).optional().openapi({
+    param: { name: 'r', in: 'query', description: 'Rotation angle (0, 90, 180, 270)', example: '90' },
+  }),
+  flip: z.enum(['h', 'v', 'hv']).optional().openapi({
+    param: { name: 'flip', in: 'query', description: 'Flip direction (h=horizontal, v=vertical, hv=both)', example: 'h' },
+  }),
+  bg: z.string().regex(/^[0-9a-fA-F]{6}$/).optional().openapi({
+    param: { name: 'bg', in: 'query', description: 'Background color (hex without #)', example: 'ffffff' },
+  }),
+  meta: z.enum(['keep', 'copyright', 'none']).optional().openapi({
+    param: { name: 'meta', in: 'query', description: 'Metadata handling', example: 'none' },
+  }),
+});
+
 // Response schemas
 const ImageNotFoundResponse = z.object({
   code: z.literal('NOT_FOUND'),
@@ -106,14 +161,14 @@ const cdnServers = [
 
 /**
  * GET /{owner}/{album}/{filename}
- * Serve image at original size
+ * Serve image at original size or with custom transformations
  */
 export const serveImageOriginalRoute = createRoute({
   method: 'get',
   path: '/{owner}/{album}/{filename}',
   tags: ['Image Serving'],
-  summary: 'Serve image (original)',
-  description: `Serve an image at its original size from the CDN.
+  summary: 'Serve image (original or custom transform)',
+  description: `Serve an image at its original size or apply custom transformations via query parameters.
 
 **Path format:** \`/{owner}/{album}/{filename}\`
 
@@ -123,10 +178,12 @@ export const serveImageOriginalRoute = createRoute({
 - Support for private images with authentication
 - CORS enabled for cross-origin requests
 - ETag support for efficient caching
+- Custom transformations via query parameters (w, h, fit, q, f, g, etc.)
 
-**Example:**
+**Examples:**
 \`\`\`
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg
+https://pixelflare.cc/alice/vacation-2024/sunset.jpg?w=800&h=600&fit=cover&q=85
 \`\`\``,
   servers: cdnServers,
   request: {
@@ -135,6 +192,7 @@ https://pixelflare.cc/alice/vacation-2024/sunset.jpg
       album: AlbumParam,
       filename: FilenameParam,
     }),
+    query: CustomTransformQueryParams,
   },
   responses: {
     200: {
@@ -177,19 +235,27 @@ https://pixelflare.cc/alice/vacation-2024/sunset.jpg
         },
       },
     },
+    429: {
+      description: 'Too many custom transformation requests',
+      content: {
+        'application/json': {
+          schema: RateLimitedResponse,
+        },
+      },
+    },
   },
 });
 
 /**
  * GET /{owner}/{album}/{filename}/{variant}
- * Serve image variant (resized)
+ * Serve image variant (resized) or apply custom transformations
  */
 export const serveImageVariantRoute = createRoute({
   method: 'get',
   path: '/{owner}/{album}/{filename}/{variant}',
   tags: ['Image Serving'],
-  summary: 'Serve image variant (resized)',
-  description: `Serve a specific image variant (resized/optimized version) from the CDN.
+  summary: 'Serve image variant or custom transform',
+  description: `Serve a specific image variant (resized/optimized version) or apply custom transformations via query parameters.
 
 **Path format:** \`/{owner}/{album}/{filename}/{variant}\`
 
@@ -200,13 +266,15 @@ export const serveImageVariantRoute = createRoute({
 - Automatic format optimization (WebP when supported)
 - Smart caching (variants are cached after first generation)
 - Fallback to original for unsupported formats (e.g., SVG)
+- Custom transformations via query parameters override variant preset
 
-**Example:**
+**Examples:**
 \`\`\`
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024
+https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024?blur=10&sharpen=5
 \`\`\`
 
-This will serve a 1024px wide version of the image, automatically generated if it doesn't exist yet.`,
+When query params are provided, they override the variant preset.`,
   servers: cdnServers,
   request: {
     params: z.object({
@@ -215,6 +283,7 @@ This will serve a 1024px wide version of the image, automatically generated if i
       filename: FilenameParam,
       variant: z.enum([...VARIANT_PRESETS] as [string, ...string[]]),
     }),
+    query: CustomTransformQueryParams,
   },
   responses: {
     200: {
@@ -283,14 +352,14 @@ This will serve a 1024px wide version of the image, automatically generated if i
 
 /**
  * GET /i/{id}
- * Serve image by short ID (original)
+ * Serve image by short ID (original or custom transform)
  */
 export const serveImageByIdRoute = createRoute({
   method: 'get',
   path: '/i/{id}',
   tags: ['Image Serving'],
-  summary: 'Serve image by ID (original)',
-  description: `Serve an image using its short ID. This provides a shorter, cleaner URL format.
+  summary: 'Serve image by ID (original or custom)',
+  description: `Serve an image using its short ID, with optional custom transformations.
 
 **Path format:** \`/i/{id}\`
 
@@ -298,16 +367,19 @@ export const serveImageByIdRoute = createRoute({
 - Shorter URLs (6 characters instead of full path)
 - Stable links (unaffected by renames/moves)
 - Ideal for sharing and embedding
+- Custom transformations via query parameters
 
-**Example:**
+**Examples:**
 \`\`\`
 https://pixelflare.cc/i/ab12xy
+https://pixelflare.cc/i/ab12xy?w=400&h=300&fit=cover
 \`\`\``,
   servers: cdnServers,
   request: {
     params: z.object({
       id: ImageIdParam,
     }),
+    query: CustomTransformQueryParams,
   },
   responses: {
     200: {
@@ -338,34 +410,40 @@ https://pixelflare.cc/i/ab12xy
       description: 'Image deleted',
       content: { 'application/json': { schema: ImageGoneResponse } },
     },
+    429: {
+      description: 'Too many custom transformation requests',
+      content: { 'application/json': { schema: RateLimitedResponse } },
+    },
   },
 });
 
 /**
  * GET /i/{id}/{variant}
- * Serve image variant by short ID
+ * Serve image variant by short ID with optional custom transformations
  */
 export const serveImageVariantByIdRoute = createRoute({
   method: 'get',
   path: '/i/{id}/{variant}',
   tags: ['Image Serving'],
-  summary: 'Serve image variant by ID',
-  description: `Serve a specific image variant using the short ID format.
+  summary: 'Serve image variant by ID (with optional custom)',
+  description: `Serve a specific image variant using the short ID format, with optional custom transformations.
 
 **Path format:** \`/i/{id}/{variant}\`
 
-**Example:**
+**Examples:**
 \`\`\`
 https://pixelflare.cc/i/ab12xy/w512
+https://pixelflare.cc/i/ab12xy/w512?sharpen=5&q=90
 \`\`\`
 
-This combines the benefits of short URLs with on-demand image transformation.`,
+This combines the benefits of short URLs with on-demand image transformation. Query params override variant preset.`,
   servers: cdnServers,
   request: {
     params: z.object({
       id: ImageIdParam,
       variant: z.enum([...VARIANT_PRESETS] as [string, ...string[]]),
     }),
+    query: CustomTransformQueryParams,
   },
   responses: {
     200: {

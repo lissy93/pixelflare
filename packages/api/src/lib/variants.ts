@@ -6,14 +6,21 @@
  */
 
 import type { RequestInitCfProperties } from '@cloudflare/workers-types';
-import type { VariantPreset, ImageTransformOptions } from '@pixflare/config';
-import { getVariantTransform } from '@pixflare/config';
+import type { VariantPreset, ImageTransformOptions, CustomTransformParams } from '@pixflare/config';
+import { getVariantTransform, customParamsToImageTransformOptions } from '@pixflare/config';
 
 /**
- * Build Cloudflare fetch options for image transformation
+ * Build Cloudflare fetch options for image transformation from preset
  */
 export function buildCfImageOptions(variant: VariantPreset): { image: ImageTransformOptions } {
   return { image: getVariantTransform(variant) };
+}
+
+/**
+ * Build Cloudflare fetch options for custom image transformation
+ */
+export function buildCustomCfImageOptions(params: CustomTransformParams): { image: ImageTransformOptions } {
+  return { image: customParamsToImageTransformOptions(params) };
 }
 
 /**

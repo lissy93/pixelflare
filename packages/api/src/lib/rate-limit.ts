@@ -99,3 +99,18 @@ export async function checkCdnRateLimit(
   const key = `ratelimit:cdn:${ip}`;
   return checkRateLimit(kv, key, limit, windowMs);
 }
+
+/**
+ * Rate limit for custom transform generation (per IP)
+ * Limits the total number of new custom variants an IP can generate per window
+ * Cached variants bypass this check entirely in the route handler
+ */
+export async function checkCustomTransformRateLimit(
+  kv: KVNamespace,
+  ip: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const key = `ratelimit:custom:${ip}`;
+  return checkRateLimit(kv, key, limit, windowMs);
+}

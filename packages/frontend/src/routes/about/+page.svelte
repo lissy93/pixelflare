@@ -19,10 +19,20 @@
 
   const links = [
     { href: '/app', label: 'Get Started', icon: Rocket, primary: true },
-    { href: 'https://github.com/lissy93/pixelflare', label: 'GitHub', icon: Github, external: true },
+    {
+      href: 'https://github.com/lissy93/pixelflare',
+      label: 'GitHub',
+      icon: Github,
+      external: true,
+    },
     { href: '/about/features', label: 'Features', icon: ListChecks },
     { href: '/about/pricing', label: 'Pricing', icon: DollarSign },
-    { href: 'https://pixelflare.cc/api/v1/docs', label: 'API Spec', icon: FileCode, external: true },
+    {
+      href: 'https://pixelflare.cc/api/v1/docs',
+      label: 'API Spec',
+      icon: FileCode,
+      external: true,
+    },
     { href: 'https://pixelflare.cc/docs/', label: 'Documentation', icon: BookOpen, external: true },
     { href: 'https://pixelflare.cc/docs/legal', label: 'Legal', icon: Scale, external: true },
     {
@@ -68,10 +78,10 @@
       <div class="text-center mb-12">
         <h1 class="text-4xl md:text-5xl font-bold mb-4">About Pixelflare</h1>
         <p class="text-md text-base-content/70 max-w-2xl mx-auto">
-          The never-expiring, high-res image hosting solution.<br>
-          On-the-fly resizing, custom domains, real-time stats, AI search,<br>automated S3-sync, API-enabled, and so much more.
+          The never-expiring, high-res image hosting solution.<br />
+          On-the-fly resizing, custom domains, real-time stats, AI search,<br />automated S3-sync,
+          API-enabled, and so much more.
         </p>
-
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
