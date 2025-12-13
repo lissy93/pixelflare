@@ -76,3 +76,7 @@ wrangler.*.toml
 # Temporary files
 .cache/
 *.cache
+
+# VitePress
+.vitepress/cache/
+.vitepress/dist/
