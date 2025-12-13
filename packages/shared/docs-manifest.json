@@ -1,0 +1,583 @@
+{
+  "pages": [
+    {
+      "title": "Quick Start",
+      "description": "Deploy Pixelflare in under 30 minutes",
+      "url": "/deploy/quick-start",
+      "section": "Deploy",
+      "subsection": "Quick-start",
+      "priority": 10,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Manual Setup",
+      "description": "Step-by-step manual deployment guide",
+      "url": "/deploy/manual",
+      "section": "Deploy",
+      "subsection": "Manual",
+      "priority": 12,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "API Reference",
+      "description": "Pixelflare REST API documentation",
+      "url": "/usage/api",
+      "section": "Usage",
+      "subsection": "Api",
+      "priority": 15,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Features",
+      "description": "Explore everything Pixelflare has to offer",
+      "url": "/overview/features",
+      "section": "Overview",
+      "subsection": "Features",
+      "priority": 20,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Image Transformations",
+      "description": "Configure and use on-the-fly image resizing, optimization, and format conversion to improve performance and user experience",
+      "url": "/deploy/config/transformations",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 25,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Local Setup",
+      "description": "Run Pixelflare locally for development",
+      "url": "/develop/local-setup",
+      "section": "Develop",
+      "subsection": "Local-setup",
+      "priority": 30,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Authentication",
+      "description": "Configure authentication for Pixelflare CDN",
+      "url": "/deploy/config/authentication",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 35,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Terraform Setup",
+      "description": "Deploy Pixelflare infrastructure with Terraform",
+      "url": "/deploy/terraform",
+      "section": "Deploy",
+      "subsection": "Terraform",
+      "priority": 40,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Custom Domains",
+      "description": "Configure Cloudflare for SaaS custom domains",
+      "url": "/deploy/config/custom-domains",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 45,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "AI Classification",
+      "description": "Configure AI-powered image classification",
+      "url": "/deploy/config/ai-classification",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Analytics",
+      "description": "Configure Cloudflare Analytics",
+      "url": "/deploy/config/analytics",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "API Access",
+      "description": "Configure API keys and authentication",
+      "url": "/deploy/config/api-access",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Audit Log",
+      "description": "Configure audit logging",
+      "url": "/deploy/config/audit-log",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Checking Logs",
+      "description": "How to check logs for different Pixelflare components",
+      "url": "/deploy/logs",
+      "section": "Deploy",
+      "subsection": "Logs",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Cloudflare Zero Trust",
+      "description": "Configure Cloudflare Zero Trust authentication for Pixelflare CDN",
+      "url": "/deploy/config/authentication/cloudflare-zero-trust",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "GitHub Actions",
+      "description": "Automated CI/CD deployment",
+      "url": "/deploy/github-actions",
+      "section": "Deploy",
+      "subsection": "Github-actions",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Logging",
+      "description": "Configure application logging",
+      "url": "/deploy/config/logging",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Mock Authentication",
+      "description": "Enable mock authentication for local development and testing",
+      "url": "/deploy/config/authentication/mock-auth",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "No Authentication",
+      "description": "Disable authentication for Pixelflare CDN",
+      "url": "/deploy/config/authentication/no-auth",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "OAuth SSO",
+      "description": "Configure OAuth authentication for Pixelflare CDN using Auth.js",
+      "url": "/deploy/config/authentication/oauth-sso",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Queues",
+      "description": "Configure Cloudflare Queues for async processing",
+      "url": "/deploy/config/queues",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Rate Limiting",
+      "description": "Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixflare instance",
+      "url": "/deploy/config/rate-limiting",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Troubleshooting",
+      "description": "Common deployment issues and solutions",
+      "url": "/deploy/troubleshooting",
+      "section": "Deploy",
+      "subsection": "Troubleshooting",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Troubleshooting Common Authentication Issues",
+      "description": "Resolve Cloudflare Zero and OAuth issues",
+      "url": "/deploy/config/authentication/auth-troubleshooting",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Turnstile Configuration",
+      "description": "Add Cloudflare Turnstile bot protection",
+      "url": "/deploy/config/turnstile",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Usage Limits",
+      "description": "Configure per-user storage and bandwidth limits",
+      "url": "/deploy/config/usage-limits",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Architecture",
+      "description": "System architecture and design decisions",
+      "url": "/develop/architecture",
+      "section": "Develop",
+      "subsection": "Architecture",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Contributing",
+      "description": "How to contribute to Pixelflare",
+      "url": "/develop/contributing",
+      "section": "Develop",
+      "subsection": "Contributing",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Deployment Workflow",
+      "description": "How deployment works",
+      "url": "/develop/workflow",
+      "section": "Develop",
+      "subsection": "Workflow",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Error Handling",
+      "description": "Using error utilities in Pixelflare",
+      "url": "/develop/error-handling",
+      "section": "Develop",
+      "subsection": "Error-handling",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "GitHub Actions",
+      "description": "CI/CD workflows",
+      "url": "/develop/github-actions",
+      "section": "Develop",
+      "subsection": "Github-actions",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Logging",
+      "description": "Using structured logging",
+      "url": "/develop/logging",
+      "section": "Develop",
+      "subsection": "Logging",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Security",
+      "description": "Security best practices",
+      "url": "/develop/security",
+      "section": "Develop",
+      "subsection": "Security",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Testing",
+      "description": "Running and writing tests",
+      "url": "/develop/testing",
+      "section": "Develop",
+      "subsection": "Testing",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Validation",
+      "description": "Input validation with Zod",
+      "url": "/develop/validation",
+      "section": "Develop",
+      "subsection": "Validation",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Untitled",
+      "description": "",
+      "url": "/DOCS_STRUCTURE",
+      "section": "DOCS_STRUCTURE",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Acceptable Use Policy",
+      "description": "Guidelines for appropriate use of Pixelflare",
+      "url": "/legal/acceptable-use",
+      "section": "Legal",
+      "subsection": "Acceptable-use",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Cookie Policy",
+      "description": "How Pixelflare uses cookies",
+      "url": "/legal/cookies",
+      "section": "Legal",
+      "subsection": "Cookies",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Copyright & DMCA Policy",
+      "description": "Copyright infringement reporting and DMCA procedures",
+      "url": "/legal/copyright",
+      "section": "Legal",
+      "subsection": "Copyright",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "License",
+      "description": "Pixelflare is released under the MIT License",
+      "url": "/legal/license",
+      "section": "Legal",
+      "subsection": "License",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Privacy Policy",
+      "description": "How Pixelflare collects, uses, and protects your data",
+      "url": "/legal/privacy",
+      "section": "Legal",
+      "subsection": "Privacy",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Security Policy",
+      "description": "Security practices and responsible disclosure",
+      "url": "/legal/security",
+      "section": "Legal",
+      "subsection": "Security",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Self-Hosted Terms",
+      "description": "Terms for operators of self-hosted Pixelflare instances",
+      "url": "/legal/self-hosted",
+      "section": "Legal",
+      "subsection": "Self-hosted",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Terms of Service",
+      "description": "Terms and conditions for using Pixelflare",
+      "url": "/legal/terms",
+      "section": "Legal",
+      "subsection": "Terms",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Untitled",
+      "description": "",
+      "url": "/legal/legal-terms-self-hosted",
+      "section": "Legal",
+      "subsection": "Legal-terms-self-hosted",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Comparison",
+      "description": "How Pixelflare compares to other image hosting solutions",
+      "url": "/overview/comparison",
+      "section": "Overview",
+      "subsection": "Comparison",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "FAQ",
+      "description": "Frequently asked questions about Pixelflare",
+      "url": "/overview/faq",
+      "section": "Overview",
+      "subsection": "Faq",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Motivation",
+      "description": "Why Pixelflare exists",
+      "url": "/overview/motivation",
+      "section": "Overview",
+      "subsection": "Motivation",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Site Map",
+      "description": "Complete navigation of all documentation pages",
+      "url": "/sitemap",
+      "section": "Sitemap",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Analytics",
+      "description": "View image and bandwidth analytics",
+      "url": "/usage/ui/analytics",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "CDN Embedding",
+      "description": "How to embed images in your website",
+      "url": "/usage/cdn",
+      "section": "Usage",
+      "subsection": "Cdn",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Data Management",
+      "description": "Backup, restore, and manage your data",
+      "url": "/usage/data-management",
+      "section": "Usage",
+      "subsection": "Data-management",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Image Options",
+      "description": "Configuring image metadata and options",
+      "url": "/usage/ui/image-options",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Images",
+      "description": "Managing images in the web interface",
+      "url": "/usage/ui/images",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Organization",
+      "description": "Organizing images with albums, tags, and favorites",
+      "url": "/usage/ui/organization",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Search",
+      "description": "Searching and filtering images",
+      "url": "/usage/ui/search",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Settings",
+      "description": "User settings and preferences",
+      "url": "/usage/ui/settings",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Uploads",
+      "description": "Uploading images via the web interface",
+      "url": "/usage/ui/uploads",
+      "section": "Usage",
+      "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    }
+  ],
+  "generatedAt": "2025-12-12T21:15:38.700Z"
+}

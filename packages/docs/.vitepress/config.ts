@@ -1,4 +1,8 @@
 import { defineConfig } from 'vitepress';
+import { writeFileSync, readdirSync, readFileSync, statSync } from 'fs';
+import { resolve, join } from 'path';
+import type { DocManifest, DocPage } from '@pixflare/shared';
+import matter from 'gray-matter';
 
 export default defineConfig({
   title: 'Pixelflare',
@@ -193,5 +197,63 @@ export default defineConfig({
         timeStyle: 'short',
       },
     },
+  },
+
+  async buildEnd() {
+    const docsDir = resolve(__dirname, '..');
+    const pages: DocPage[] = [];
+
+    function scanDirectory(dir: string, baseUrl = '') {
+      const entries = readdirSync(dir);
+
+      for (const entry of entries) {
+        const fullPath = join(dir, entry);
+        const stat = statSync(fullPath);
+
+        if (stat.isDirectory() && !entry.startsWith('.') && entry !== 'node_modules') {
+          scanDirectory(fullPath, `${baseUrl}/${entry}`);
+        } else if (entry.endsWith('.md') && entry !== 'index.md') {
+          const content = readFileSync(fullPath, 'utf-8');
+          const { data } = matter(content);
+
+          const url = `${baseUrl}/${entry.replace(/\.md$/, '')}`;
+          const urlParts = url.split('/').filter(Boolean);
+          const section = urlParts[0]
+            ? urlParts[0].charAt(0).toUpperCase() + urlParts[0].slice(1)
+            : 'Other';
+          const subsection = urlParts[1]
+            ? urlParts[1].charAt(0).toUpperCase() + urlParts[1].slice(1)
+            : undefined;
+
+          pages.push({
+            title: data.title || 'Untitled',
+            description: data.description || '',
+            url,
+            section,
+            subsection,
+            priority: data.priority || 50,
+            featured: data.featured || false,
+            learn: data.learn || false,
+          });
+        }
+      }
+    }
+
+    scanDirectory(docsDir);
+
+    pages.sort((a, b) => {
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      if (a.section !== b.section) return a.section.localeCompare(b.section);
+      return a.title.localeCompare(b.title);
+    });
+
+    const manifest: DocManifest = {
+      pages,
+      generatedAt: new Date().toISOString(),
+    };
+
+    const outputPath = resolve(__dirname, '../../shared/docs-manifest.json');
+    writeFileSync(outputPath, JSON.stringify(manifest, null, 2), 'utf-8');
+    console.log(`Documentation manifest generated at: ${outputPath}`);
   },
 });

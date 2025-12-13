@@ -23,7 +23,8 @@
 </script>
 
 <section
-  class="py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-200 to-base-200/60"
+  id="deployment"
+  class="min-h-[calc(100vh-3rem)] py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-200 to-base-200/60"
 >
   <div class="container mx-auto px-4">
     <div class="max-w-5xl mx-auto">

@@ -9,7 +9,8 @@
     "./constants": "./src/constants.ts",
     "./types": "./src/types.ts",
     "./urls": "./src/urls.ts",
-    "./utils": "./src/utils.ts"
+    "./utils": "./src/utils.ts",
+    "./docs-manifest.json": "./docs-manifest.json"
   },
   "scripts": {
     "type-check": "tsc --noEmit",

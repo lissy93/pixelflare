@@ -1,6 +1,8 @@
 ---
 title: Terraform Setup
 description: Deploy Pixelflare infrastructure with Terraform
+priority: 40
+featured: true
 ---
 
 # Terraform Setup

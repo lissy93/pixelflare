@@ -1,6 +1,7 @@
 <script lang="ts">
   import Navbar from '$lib/components/layout/Navbar.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
+  import SectionNav from '$lib/components/layout/SectionNav.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
   // import FeaturesTimeline from '$lib/components/home/FeaturesTimeline.svelte';
@@ -18,16 +19,17 @@
 
 <div class="flex flex-col min-h-screen">
   <Navbar transparent hideOnTop />
+  <SectionNav />
 
   <main>
     <HeroSection />
-    <CloudflareSection />
     <CoreFeaturesSection />
     <WebUISection />
     <StatsSection />
     <DataOwnershipSection />
     <APISection />
     <DeploymentSection />
+    <CloudflareSection />
     <CTASection />
     <!-- <FeaturesTimeline /> -->
   </main>

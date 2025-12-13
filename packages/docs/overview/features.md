@@ -1,6 +1,8 @@
 ---
 title: Features
 description: Explore everything Pixelflare has to offer
+priority: 20
+featured: true
 head:
   - - meta
     - name: og:title

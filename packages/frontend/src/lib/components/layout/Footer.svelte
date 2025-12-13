@@ -4,51 +4,83 @@
   import { HandMetal, Heart } from 'lucide-svelte';
 
   const docsManifest = docsManifestRaw as DocManifest;
-  const featuredDocs = docsManifest.pages.filter((page) => page.featured).slice(0, 6);
+
+  const deployDocs = docsManifest.pages
+    .filter((page) => page.featured && page.section === 'Deploy' && page.title !== 'Untitled')
+    .slice(0, 6);
+
+  const legalDocs = docsManifest.pages
+    .filter((page) => page.section === 'Legal' && page.title !== 'Untitled')
+    .sort((a, b) => a.title.localeCompare(b.title));
+
+  // Future: Learn section articles
+  // const learnDocs = docsManifest.pages.filter((page) => page.learn).slice(0, 6);
 </script>
 
 <footer class="footer footer-center bg-base-200 text-base-content flex flex-col gap-0">
   <div class="w-full px-8 pt-6 pb-4">
-    <div class="grid w-full grid-cols-2 gap-8 md:grid-cols-4">
+    <div class="grid w-full grid-cols-1 sm:grid-cols-2 gap-8 md:grid-cols-4">
+      <!-- Product Section (Hardcoded) -->
       <nav class="flex flex-col gap-1 items-start">
         <h6 class="footer-title">Product</h6>
-        <a href="/" class="link link-hover">Home</a>
+        <a href="/docs/overview" class="link link-hover">What is Pixelflare?</a>
+        <a href="/docs/overview/features" class="link link-hover">Features</a>
+        <a href="/docs/overview/comparison" class="link link-hover">Comparison</a>
+        <a href="/docs/overview/faq" class="link link-hover">FAQ</a>
         <a href="/about" class="link link-hover">About</a>
-        <a href="/docs" class="link link-hover">Documentation</a>
       </nav>
 
+      <!-- Deploy Section (Dynamic - Featured Deploy Docs) -->
+      {#if deployDocs.length > 0}
+        <nav class="flex flex-col gap-1 items-start">
+          <h6 class="footer-title">Deploy</h6>
+          {#each deployDocs as doc}
+            <a href="/docs{doc.url}" class="link link-hover">{doc.title}</a>
+          {/each}
+        </nav>
+      {/if}
+
+      <!-- Links Section (Hardcoded) -->
       <nav class="flex flex-col gap-1 items-start">
-        <h6 class="footer-title">Resources</h6>
+        <h6 class="footer-title">Links</h6>
+        <a href="/app" class="link link-hover">Login / App</a>
         <a
           href="https://github.com/lissy93/pixelflare"
           class="link link-hover"
           target="_blank"
           rel="noopener noreferrer">GitHub</a
         >
-        <a href="/docs/usage/api" class="link link-hover">API Reference</a>
-        <a href="/docs/sitemap" class="link link-hover">Docs Sitemap</a>
+        <a href="/docs" class="link link-hover">Documentation</a>
+        <a
+          href="https://pixelflare.cc/api/v1/docs"
+          class="link link-hover"
+          target="_blank"
+          rel="noopener noreferrer">API Spec</a
+        >
+        <a
+          href="https://apps.aliciasykes.com"
+          class="link link-hover"
+          target="_blank"
+          rel="noopener noreferrer">More Apps</a
+        >
       </nav>
 
-      {#if featuredDocs.length > 0}
+      <!-- Legal Section (Fully Dynamic - All Legal Docs) -->
+      {#if legalDocs.length > 0}
         <nav class="flex flex-col gap-1 items-start">
-          <h6 class="footer-title">Documentation</h6>
-          {#each featuredDocs as doc}
+          <h6 class="footer-title">Legal</h6>
+          {#each legalDocs as doc}
             <a href="/docs{doc.url}" class="link link-hover">{doc.title}</a>
           {/each}
         </nav>
       {/if}
-
-      <nav class="flex flex-col gap-1 items-start">
-        <h6 class="footer-title">Legal</h6>
-        <a href="/docs/legal/license" class="link link-hover">License (MIT)</a>
-        <a href="/docs/legal/privacy" class="link link-hover">Privacy</a>
-        <a href="/docs/legal/terms" class="link link-hover">Terms</a>
-      </nav>
     </div>
   </div>
 
-  <aside class="w-full border-t border-base-300 mt-3 flex justify-between bg-base-300 p-4">
-    <div class="flex flex-row justify-start gap-4">
+  <aside
+    class="w-full border-t border-base-300 mt-3 flex flex-wrap flex-col-reverse sm:flex-row justify-between bg-base-300 p-4"
+  >
+    <div class="flex flex-row justify-start gap-4 items-center">
       <img
         width="64"
         class="filter grayscale-[0.9] w-16"
@@ -62,7 +94,7 @@
       </div>
     </div>
     <div
-      class="py-1 px-2 bg-indigo-400/10 rounded-lg flex gap-4 items-center opacity-80 hover:opacity-100 transition-opacity duration-200 ease-in-out"
+      class="py-1 px-2 bg-none hover:bg-indigo-400/10 rounded-lg flex gap-4 items-center opacity-80 hover:opacity-100 transition-all duration-200 ease-in-out mb-2 sm:mb-0 w-full sm:w-auto justify-start"
     >
       <a href="https://github.com/lissy93" target="_blank" rel="noopener noreferrer">
         <img

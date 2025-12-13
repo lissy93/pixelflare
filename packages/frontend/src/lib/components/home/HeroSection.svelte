@@ -4,6 +4,7 @@
   import { parallax } from '$lib/actions/parallax';
   import { tooltip } from '$lib/actions/tooltip';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+  import { authStore } from '$lib/stores/auth.svelte';
 
   // Rotating words for dynamic text
   const speedWords = ['fast', 'free', 'easy', 'open', 'safe'];
@@ -41,7 +42,7 @@
   });
 </script>
 
-<section class="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
+<section id="hero" class="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
   <!-- Animated gradient background -->
   <div
     class="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-base-100 -z-10"
@@ -141,7 +142,9 @@
         href="/app"
         class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
-        <span class="relative z-10">Get Started</span>
+        <span class="relative z-10"
+          >{authStore.isAuthenticated ? 'My Dashboard' : 'Get Started'}</span
+        >
         <ArrowRight
           class="ml-2 group-hover:translate-x-1 transition-transform relative z-10"
           size={20}

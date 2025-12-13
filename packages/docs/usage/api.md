@@ -1,6 +1,8 @@
 ---
 title: API Reference
 description: Pixelflare REST API documentation
+priority: 15
+featured: true
 ---
 
 # API Reference

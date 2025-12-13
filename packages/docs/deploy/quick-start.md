@@ -1,6 +1,8 @@
 ---
 title: Quick Start
 description: Deploy Pixelflare in under 30 minutes
+priority: 10
+featured: true
 head:
   - - meta
     - name: og:title

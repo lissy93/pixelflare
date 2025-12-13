@@ -1,6 +1,8 @@
 ---
 title: Image Transformations
 description: Configure and use on-the-fly image resizing, optimization, and format conversion to improve performance and user experience
+priority: 25
+featured: true
 head:
   - - meta
     - name: keywords

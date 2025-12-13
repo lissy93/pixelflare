@@ -1,6 +1,8 @@
 ---
 title: Authentication
 description: Configure authentication for Pixelflare CDN
+priority: 35
+featured: true
 mermaid: true
 ---
 

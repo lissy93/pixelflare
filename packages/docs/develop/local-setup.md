@@ -1,6 +1,8 @@
 ---
 title: Local Setup
 description: Run Pixelflare locally for development
+priority: 30
+featured: true
 ---
 
 # Local Setup

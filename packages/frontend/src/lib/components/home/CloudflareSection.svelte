@@ -158,7 +158,7 @@
 
 <section
   id="cloudflare-section"
-  class="py-8 md:py-16 bg-gradient-to-b from-base-200 to-base-100 relative overflow-hidden"
+  class="min-h-[calc(100vh-3rem)] py-8 md:py-16 bg-gradient-to-b from-base-200 to-base-100 relative overflow-hidden"
 >
   <div
     class="absolute top-0 left-0 w-96 h-96 rounded-full blur-3xl opacity-20"
@@ -214,7 +214,7 @@
     </div>
 
     <div
-      class="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6 mb-4 sm:md-6 md:mb-8 lg:mb-16 max-w-4xl mx-auto"
+      class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-6 mb-4 sm:md-6 md:mb-8 lg:mb-16 max-w-4xl mx-auto"
       use:scrollReveal={{ stagger: 100, staggerSelector: '.metric-card', duration: 600 }}
     >
       {#each metrics as metric}

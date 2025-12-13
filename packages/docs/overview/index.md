@@ -1,6 +1,8 @@
 ---
 title: What is Pixelflare?
 description: A self-hosted, Cloudflare-native image CDN with library management
+priority: 5
+featured: true
 head:
   - - meta
     - name: og:title

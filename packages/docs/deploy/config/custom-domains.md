@@ -1,6 +1,8 @@
 ---
 title: Custom Domains
 description: Configure Cloudflare for SaaS custom domains
+priority: 45
+featured: true
 ---
 
 # Custom Domains

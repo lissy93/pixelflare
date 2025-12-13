@@ -1,6 +1,8 @@
 ---
 title: Manual Setup
 description: Step-by-step manual deployment guide
+priority: 12
+featured: true
 ---
 
 # Manual Setup

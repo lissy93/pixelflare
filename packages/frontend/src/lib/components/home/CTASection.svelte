@@ -4,7 +4,10 @@
   import { parallax } from '$lib/actions/parallax';
 </script>
 
-<section class="py-20 md:py-32 bg-base-100 relative overflow-hidden">
+<section
+  id="cta"
+  class="min-h-[calc(100vh-3rem)] py-20 md:py-32 bg-base-100 relative overflow-hidden"
+>
   <!-- Animated gradient background -->
   <div
     class="absolute inset-0 bg-gradient-to-br from-primary/20 via-accent/10 to-primary/20"
