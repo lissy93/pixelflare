@@ -100,6 +100,7 @@ Our goal was to build a high-performance, free/cost-effective, self-hosted image
       <li>😔 Free services compress and delete images</li>
       <li>😔 Commercial CDNs are expensive and inflexible</li>
       <li>😔 S3-style storage lacks transformations and UX</li>
+      <li>😔 File storage options are slow to load images</li>
       <li>😔 Self-hosted options require complex infrastructure</li>
     </ul>
   </div>
@@ -110,6 +111,7 @@ Our goal was to build a high-performance, free/cost-effective, self-hosted image
       <li>☺️ Super-fast global CDN delivery</li>
       <li>☺️ Automatic transformations</li>
       <li>☺️ Nice clean web UI</li>
+      <li>☺️ Super cheap to run</li>
     </ul>
   </div>
 </div>

@@ -90,7 +90,7 @@
       <p class="text-sm text-base-content/70">
         You can save this embed configuration as a custom variant, so that you can quickly apply it
         to your other images. Saved variants can be managed in the
-        <a href="/app/settings/appearance" class="link link-primary">Settings Page</a>.
+        <a href="/app/settings/embed-settings" class="link link-primary">Embed Settings</a> page.
       </p>
 
       <div class="form-control">

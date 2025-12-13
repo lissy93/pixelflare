@@ -167,8 +167,8 @@
       <Info class="w-5 h-5 shrink-0" />
       <span>
         You can configure embed codes to use your custom domain in
-        <a href="/app/settings/appearance" class="link link-primary">
-          Image View & Embed Settings
+        <a href="/app/settings/embed-settings" class="link link-primary">
+          Embed Settings
         </a>
       </span>
     </div>

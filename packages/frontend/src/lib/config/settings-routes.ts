@@ -14,6 +14,7 @@ import {
   Info,
   FileClock,
   Activity,
+  Code2,
   type Icon,
 } from 'lucide-svelte';
 import { m } from '$lib/utils/language';
@@ -32,6 +33,12 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     titleKey: m.settings_appearance_title,
     descriptionKey: m.settings_appearance_description,
     icon: Palette,
+  },
+  {
+    href: '/app/settings/embed-settings',
+    titleKey: m.settings_embed_settings_title,
+    descriptionKey: m.settings_embed_settings_description,
+    icon: Code2,
   },
   {
     href: '/app/settings/account',

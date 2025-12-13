@@ -142,6 +142,13 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: '/og-default.png',
   },
+  'settings-embed-settings': {
+    titleKey: 'meta_title_settings_embed_settings',
+    descriptionKey: 'meta_desc_settings_embed_settings',
+    ogType: 'website',
+    noindex: true,
+    ogImage: '/og-default.png',
+  },
   'settings-account': {
     titleKey: 'meta_title_settings_account',
     descriptionKey: 'meta_desc_settings_account',
