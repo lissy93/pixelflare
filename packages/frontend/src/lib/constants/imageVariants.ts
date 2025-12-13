@@ -4,16 +4,16 @@
 import { VARIANT_PRESETS, VARIANT_CONFIG, type VariantPreset } from '@pixflare/config';
 
 export interface VariantSizeOption {
-  value: string | null;
+  value: string;
   label: string;
 }
 
 /**
  * Size options for UI dropdowns/selects
- * Includes "Original" option with null value, plus all variant presets (excluding 'original' to avoid duplicate)
+ * Includes "Original" option, plus all variant presets (excluding 'original' to avoid duplicate)
  */
 export const SIZE_OPTIONS: VariantSizeOption[] = [
-  { value: null, label: 'Original - Full resolution' },
+  { value: 'original', label: 'Original - Full resolution' },
   ...VARIANT_PRESETS.filter((preset: VariantPreset) => preset !== 'original').map(
     (preset: VariantPreset) => ({
       value: preset,

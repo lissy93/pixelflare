@@ -12,6 +12,7 @@
     placeholder?: string;
     required?: boolean;
     disabled?: boolean;
+    onchange?: (value: T) => void;
   }
 
   /* eslint-disable prefer-const */
@@ -23,8 +24,16 @@
     placeholder,
     required = false,
     disabled = false,
+    onchange,
   }: Props = $props();
   /* eslint-enable prefer-const */
+
+  function handleChange(e: Event) {
+    const target = e.target as HTMLSelectElement;
+    const newValue = target.value as T;
+    value = newValue;
+    onchange?.(newValue);
+  }
 </script>
 
 <div class="form-control w-full">
@@ -35,7 +44,8 @@
   {/if}
   <select
     {id}
-    bind:value
+    value={value ?? ''}
+    onchange={handleChange}
     {required}
     {disabled}
     aria-label={label || placeholder}

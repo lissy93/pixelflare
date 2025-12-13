@@ -59,7 +59,7 @@ export function buildImageUrl(
   variant?: string
 ): string {
   const host = getCdnHost();
-  const variantPath = variant ? `/${variant}` : '';
+  const variantPath = variant && variant !== 'custom' ? `/${variant}` : '';
   return `${host}/${owner}/${album}/${filename}${variantPath}`;
 }
 

@@ -199,7 +199,7 @@ export function buildImageUrl(options: BuildUrlOptions): string {
     path = `/${pathParts.join('/')}`;
   } else {
     const pathParts = customDomain ? [album, filename] : [owner, album, filename];
-    if (variant) pathParts.push(variant);
+    if (variant && variant !== 'custom') pathParts.push(variant);
     path = `/${pathParts.join('/')}`;
   }
 
