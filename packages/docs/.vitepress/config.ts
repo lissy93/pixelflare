@@ -109,6 +109,7 @@ export default defineConfig({
             { text: 'Overview', link: '/develop/' },
             { text: 'Local Setup', link: '/develop/local-setup' },
             { text: 'Architecture', link: '/develop/architecture' },
+            { text: 'Image Transforms', link: '/develop/image-transforms' },
             { text: 'Testing', link: '/develop/testing' },
             { text: 'Contributing', link: '/develop/contributing' },
           ],

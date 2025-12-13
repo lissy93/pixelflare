@@ -78,5 +78,5 @@ wrangler.*.toml
 *.cache
 
 # VitePress
-.vitepress/cache/
-.vitepress/dist/
+packages/docs/.vitepress/cache/
+packages/docs/.vitepress/dist/
