@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Clock, AlertTriangle } from 'lucide-svelte';
+  import { Clock, TriangleAlert } from 'lucide-svelte';
   import { EXPIRATION_OPTIONS, type ExpirationKey } from '@pixflare/config';
   import { updateImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
@@ -113,7 +113,7 @@
                   ? 'alert-warning'
                   : 'alert-info'}"
           >
-            <AlertTriangle class="w-5 h-5" />
+            <TriangleAlert class="w-5 h-5" />
             <div>
               <div class="font-semibold">
                 {#if timeRemaining.expired}

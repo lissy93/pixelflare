@@ -9,6 +9,7 @@
     Lock,
     Code2,
   } from 'lucide-svelte';
+  import '$lib/styles/card-base.css';
 
   const features = [
     {
@@ -68,7 +69,7 @@
 
       <!-- Main Card with Feature List -->
       <div
-        class="card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg opacity-0"
+        class="card-base bg-base-100/80 backdrop-blur border border-base-300/50 opacity-0"
         use:scrollReveal={{ duration: 600, delay: 100 }}
       >
         <div class="card-body p-8">
@@ -96,30 +97,5 @@
 </section>
 
 <style>
-  .card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    corner-shape: squircle(1rem);
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.12),
-      0 2px 6px -2px rgb(0 0 0 / 0.08),
-      inset 0 1px 2px 0 rgb(255 255 255 / 0.04),
-      inset 0 -1px 3px 0 rgb(0 0 0 / 0.02);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.1) 0%,
-      rgb(255 255 255 / 0.03) 40%,
-      transparent 60%
-    );
-    opacity: 0.3;
-    border-radius: inherit;
-    pointer-events: none;
-  }
+  /* Component-specific styles only */
 </style>

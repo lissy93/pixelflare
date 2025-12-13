@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CheckCircle2, XCircle, Clock, HardDrive, RefreshCw, AlertTriangle } from 'lucide-svelte';
+  import { CheckCircle2, XCircle, Clock, HardDrive, RefreshCw, TriangleAlert } from 'lucide-svelte';
   import type { BackupStatsResource, BackupConfigResource } from '$shared/types';
 
   interface Props {
@@ -113,7 +113,7 @@
 
       {#if config.test_status === 'failed'}
         <div class="alert alert-soft alert-warning">
-          <AlertTriangle class="w-4 h-4" />
+          <TriangleAlert class="w-4 h-4" />
           <div class="w-full">
             <p class="font-semibold text-sm">Connection Test Failed</p>
             <p class="text-xs opacity-80">
@@ -134,7 +134,7 @@
 
   {#if stats.failed > 0}
     <div class="alert alert-soft alert-error">
-      <AlertTriangle class="w-5 h-5" />
+      <TriangleAlert class="w-5 h-5" />
       <div class="w-full">
         <p class="font-semibold">Sync Errors Detected</p>
         <p class="text-sm">

@@ -5,7 +5,7 @@
 import {
   Info as InfoIcon,
   Check as SuccessIcon,
-  AlertTriangle as WarningIcon,
+  TriangleAlert as WarningIcon,
   X as ErrorIcon,
   Loader as LoadingIcon,
 } from 'lucide-svelte';

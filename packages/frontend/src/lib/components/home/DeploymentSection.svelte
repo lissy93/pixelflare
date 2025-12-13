@@ -2,6 +2,7 @@
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { tooltip } from '$lib/actions/tooltip';
   import { GitFork, Key, Rocket, Github, GitBranch, Layers, Package, Zap } from 'lucide-svelte';
+  import '$lib/styles/card-base.css';
 
   const steps = [
     {
@@ -49,9 +50,7 @@
         use:scrollReveal={{ stagger: 100, staggerSelector: '.deploy-card', duration: 600 }}
       >
         <!-- Left Card: Steps -->
-        <div
-          class="deploy-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg"
-        >
+        <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4 flex items-center gap-2">3-Step Deploy</h3>
             <div class="flex flex-col gap-4">
@@ -87,9 +86,7 @@
         </div>
 
         <!-- Right Card: Workflow Diagram -->
-        <div
-          class="deploy-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg"
-        >
+        <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4 flex items-center gap-2">How it works</h3>
             <div class="workflow-diagram flex items-center justify-center gap-2 flex-wrap">
@@ -155,7 +152,7 @@
 
       <!-- CTA Card -->
       <div
-        class="card bg-gradient-to-r from-pink-400/10 via-pink-400/5 to-pink-400/10 backdrop-blur border border-pink-400/20 shadow-lg"
+        class="card-base bg-gradient-to-r from-pink-400/10 via-pink-400/5 to-pink-400/10 backdrop-blur border border-pink-400/20"
         use:scrollReveal={{ duration: 600, delay: 200 }}
       >
         <div class="card-body p-6 flex flex-row items-center justify-between">
@@ -223,33 +220,6 @@
     font-size: 1.25rem;
     color: oklch(var(--p));
     font-weight: bold;
-  }
-
-  .card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    corner-shape: round;
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.12),
-      0 2px 6px -2px rgb(0 0 0 / 0.08),
-      inset 0 1px 2px 0 rgb(255 255 255 / 0.04),
-      inset 0 -1px 3px 0 rgb(0 0 0 / 0.02);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.1) 0%,
-      rgb(255 255 255 / 0.03) 40%,
-      transparent 60%
-    );
-    opacity: 0.3;
-    border-radius: inherit;
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

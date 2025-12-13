@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertCircle, AlertTriangle, CheckCircle, Info } from 'lucide-svelte';
+  import { AlertCircle, TriangleAlert, CheckCircle, Info } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
 
   interface Props {
@@ -12,7 +12,7 @@
 
   const _icons: Record<string, ComponentType> = {
     error: AlertCircle,
-    warning: AlertTriangle,
+    warning: TriangleAlert,
     success: CheckCircle,
     info: Info,
   };
@@ -32,7 +32,7 @@
   {#if type === 'error'}
     <AlertCircle class="w-5 h-5 flex-shrink-0" />
   {:else if type === 'warning'}
-    <AlertTriangle class="w-5 h-5 flex-shrink-0" />
+    <TriangleAlert class="w-5 h-5 flex-shrink-0" />
   {:else if type === 'success'}
     <CheckCircle class="w-5 h-5 flex-shrink-0" />
   {:else}

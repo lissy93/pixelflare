@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { BarChart3, Users, Zap, Image, Sparkles, TrendingUp } from 'lucide-svelte';
+  import '$lib/styles/card-base.css';
 
   const features = [
     {
@@ -53,9 +54,7 @@
         use:scrollReveal={{ stagger: 100, staggerSelector: '.stats-card', duration: 600 }}
       >
         <!-- Left Card: Features List -->
-        <div
-          class="stats-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg"
-        >
+        <div class="stats-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4">Key Insights</h3>
             <div class="flex flex-col gap-4">
@@ -73,9 +72,7 @@
         </div>
 
         <!-- Right Card: Screenshot -->
-        <div
-          class="stats-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg"
-        >
+        <div class="stats-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4">Live Dashboard</h3>
             <div class="rounded-lg overflow-hidden border border-base-300/50 bg-base-200">
@@ -94,30 +91,5 @@
 </section>
 
 <style>
-  .card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    corner-shape: round;
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.12),
-      0 2px 6px -2px rgb(0 0 0 / 0.08),
-      inset 0 1px 2px 0 rgb(255 255 255 / 0.04),
-      inset 0 -1px 3px 0 rgb(0 0 0 / 0.02);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.1) 0%,
-      rgb(255 255 255 / 0.03) 40%,
-      transparent 60%
-    );
-    opacity: 0.3;
-    border-radius: inherit;
-    pointer-events: none;
-  }
+  /* Component-specific styles only */
 </style>

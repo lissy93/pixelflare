@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertTriangle } from 'lucide-svelte';
+  import { TriangleAlert } from 'lucide-svelte';
   import { fade, fly } from 'svelte/transition';
   import InlineAlert from './InlineAlert.svelte';
 
@@ -109,7 +109,7 @@
     >
       <div class="flex gap-4">
         <div class="flex-shrink-0">
-          <AlertTriangle class="w-6 h-6 text-{variant === 'danger' ? 'error' : variant}" />
+          <TriangleAlert class="w-6 h-6 text-{variant === 'danger' ? 'error' : variant}" />
         </div>
         <div class="flex-1 min-w-0">
           <h3 id="dialog-title" class="text-lg font-bold mb-2">{title}</h3>

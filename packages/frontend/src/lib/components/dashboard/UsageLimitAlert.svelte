@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertTriangle } from 'lucide-svelte';
+  import { TriangleAlert } from 'lucide-svelte';
 
   interface Props {
     current: number;
@@ -20,7 +20,7 @@
 </script>
 
 <div class="alert alert-warning shadow-lg">
-  <AlertTriangle class="w-6 h-6" />
+  <TriangleAlert class="w-6 h-6" />
   <div>
     <h3 class="font-bold">Approaching Upload Limit</h3>
     <div class="text-sm">

@@ -3,6 +3,7 @@
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { parallax } from '$lib/actions/parallax';
   import { onMount } from 'svelte';
+  import '$lib/styles/card-base.css';
   import {
     Server,
     Database,
@@ -218,7 +219,7 @@
       use:scrollReveal={{ stagger: 100, staggerSelector: '.metric-card', duration: 600 }}
     >
       {#each metrics as metric}
-        <div class="metric-card card bg-base-100 border border-base-300/50 shadow-lg">
+        <div class="metric-card card-base bg-base-100 border border-base-300/50">
           <div class="card-body items-center text-center p-6">
             <div class="text-4xl md:text-5xl font-bold mb-2" style="color: #f6821f;">
               {#if metric.animate}
@@ -235,14 +236,14 @@
 
     <div class="max-w-7xl mx-auto">
       <div
-        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 grid-flow-dense"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 lg:gap-6 grid-flow-dense"
         use:scrollReveal={{ stagger: 60, staggerSelector: '.service-card', threshold: 0.05 }}
       >
         {#each services as service}
           {@const Icon = service.icon}
           <div class="service-card border-transparent group min-w-0 min-h-0">
             <div
-              class="card bg-base-100/80
+              class="card-base bg-base-100/80
 								flex flex-col gap-1
 								h-full p-3 md:p-4
 								backdrop-blur-sm
@@ -272,36 +273,10 @@
 </section>
 
 <style>
-  .card {
-    position: relative;
-    overflow: hidden;
+  .card-base {
     min-width: 0;
     box-sizing: border-box;
     border-radius: 0.7rem;
-    corner-shape: round;
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.15),
-      0 2px 6px -2px rgb(0 0 0 / 0.1),
-      inset 0 1px 2px 0 rgb(255 255 255 / 0.05),
-      inset 0 -2px 4px 0 rgb(0 0 0 / 0.04),
-      inset 1px 0 1px 0 rgb(255 255 255 / 0.03),
-      inset -1px 0 1px 0 rgb(0 0 0 / 0.02);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.15) 0%,
-      rgb(255 255 255 / 0.05) 40%,
-      rgb(255 255 255 / 0) 60%,
-      rgb(0 0 0 / 0.02) 100%
-    );
-    opacity: 0.2;
-    border-radius: inherit;
-    pointer-events: none;
   }
 
   .service-icon {

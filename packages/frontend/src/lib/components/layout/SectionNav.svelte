@@ -11,13 +11,13 @@
   }
 
   const sections: Section[] = [
-    {
-      id: 'hero',
-      name: 'Home',
-      color: 'border-primary',
-      fillColor: 'bg-primary',
-      ringColor: 'focus-visible:ring-primary',
-    },
+    // {
+    //   id: 'hero',
+    //   name: 'Home',
+    //   color: 'border-primary',
+    //   fillColor: 'bg-primary',
+    //   ringColor: 'focus-visible:ring-primary',
+    // },
     {
       id: 'core-features',
       name: 'Core Features',
@@ -49,9 +49,9 @@
     {
       id: 'api',
       name: 'API',
-      color: 'border-sky-500',
-      fillColor: 'bg-sky-500',
-      ringColor: 'focus-visible:ring-sky-800',
+      color: 'border-cyan-500',
+      fillColor: 'bg-cyan-500',
+      ringColor: 'focus-visible:ring-cyan-800',
     },
     {
       id: 'deployment',
@@ -68,11 +68,18 @@
       ringColor: 'focus-visible:ring-[#c5550a]',
     },
     {
+      id: 'pricing',
+      name: 'Pricing',
+      color: 'border-sky-500',
+      fillColor: 'bg-sky-500',
+      ringColor: 'focus-visible:ring-sky-500',
+    },
+    {
       id: 'cta',
       name: 'Get Started',
-      color: 'border-primary',
-      fillColor: 'bg-primary',
-      ringColor: 'focus-visible:ring-primary',
+      color: 'border-red-400',
+      fillColor: 'bg-red-400',
+      ringColor: 'focus-visible:ring-red-400',
     },
   ];
 

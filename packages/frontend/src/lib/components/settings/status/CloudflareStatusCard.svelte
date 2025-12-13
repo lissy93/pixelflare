@@ -3,7 +3,7 @@
   import {
     CheckCircle,
     XCircle,
-    AlertTriangle,
+    TriangleAlert,
     Cloud,
     Globe,
     Zap,
@@ -115,16 +115,16 @@
   const STATUS_CONFIG = {
     indicator: {
       none: { badge: 'badge-success', icon: CheckCircle, bg: 'green' },
-      minor: { badge: 'badge-warning', icon: AlertTriangle, bg: 'yellow' },
-      major: { badge: 'badge-warning', icon: AlertTriangle, bg: 'yellow' },
+      minor: { badge: 'badge-warning', icon: TriangleAlert, bg: 'yellow' },
+      major: { badge: 'badge-warning', icon: TriangleAlert, bg: 'yellow' },
       critical: { badge: 'badge-error', icon: XCircle, bg: 'red' },
     },
     component: {
       operational: { color: 'text-success', icon: CheckCircle, text: 'Operational' },
-      degraded_performance: { color: 'text-warning', icon: AlertTriangle, text: 'Degraded' },
+      degraded_performance: { color: 'text-warning', icon: TriangleAlert, text: 'Degraded' },
       partial_outage: { color: 'text-error', icon: XCircle, text: 'Partial Outage' },
       major_outage: { color: 'text-error', icon: XCircle, text: 'Major Outage' },
-      under_maintenance: { color: 'text-info', icon: AlertTriangle, text: 'Maintenance' },
+      under_maintenance: { color: 'text-info', icon: TriangleAlert, text: 'Maintenance' },
     },
     impact: {
       none: 'badge-info',
@@ -321,7 +321,7 @@
     {#if status.incidents?.length}
       <div class="mt-4 rounded-lg border border-base-300 bg-base-100">
         {@render collapsibleHeader(
-          AlertTriangle,
+          TriangleAlert,
           `Recent Incidents (${status.incidents.length})`,
           showIncidents,
           () => (showIncidents = !showIncidents),

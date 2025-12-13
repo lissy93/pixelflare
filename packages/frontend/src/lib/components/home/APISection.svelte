@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { Code, Upload, FolderOpen, Search, Settings, BarChart3, FileCode } from 'lucide-svelte';
+  import '$lib/styles/card-base.css';
 
   const features = [
     {
@@ -94,14 +95,14 @@
     <div class="max-w-5xl mx-auto">
       <!-- Top header -->
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-sky-500/10 rounded-full mb-3">
-          <Code size={14} class="text-sky-500" />
-          <span class="text-xs font-medium text-sky-500 uppercase tracking-wider"
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 rounded-full mb-3">
+          <Code size={14} class="text-cyan-500" />
+          <span class="text-xs font-medium text-cyan-500 uppercase tracking-wider"
             >Developer API</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Full <span class="text-sky-500">REST API</span>
+          Full <span class="text-cyan-500">REST API</span>
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
           Integrate Pixelflare into your workflows with our comprehensive API
@@ -114,13 +115,13 @@
         use:scrollReveal={{ stagger: 100, staggerSelector: '.api-card', duration: 600 }}
       >
         <!-- Left Card: Features -->
-        <div class="api-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg">
+        <div class="api-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4 flex items-center gap-2">API Features</h3>
             <div class="flex flex-col gap-1 relative">
               <!-- Floating hover background -->
               <div
-                class="absolute inset-x-0 bg-base-200 border border-sky-500/20 rounded-lg transition-all duration-300 ease-out pointer-events-none"
+                class="absolute inset-x-0 bg-base-200 border border-cyan-500/20 rounded-lg transition-all duration-300 ease-out pointer-events-none"
                 style="height: 68px; transform: translateY({hoveredIndex * 72}px)"
               ></div>
 
@@ -129,7 +130,7 @@
                 <button
                   class="flex items-start gap-3 p-3.5 rounded-lg cursor-pointer transition-all duration-200 border border-transparent relative z-10 h-[68px] {selectedIndex ===
                   i
-                    ? 'bg-sky-500/10 border-sky-500/30'
+                    ? 'bg-cyan-500/10 border-cyan-500/30'
                     : ''}"
                   on:click={() => (selectedIndex = i)}
                   on:mouseenter={() => (hoveredIndex = i)}
@@ -137,7 +138,7 @@
                   <div
                     class="flex items-center justify-center p-2 rounded-lg transition-all duration-200 {selectedIndex ===
                     i
-                      ? 'bg-sky-500/20 text-sky-500'
+                      ? 'bg-cyan-500/20 text-cyan-500'
                       : 'bg-base-200 text-base-content/60'}"
                   >
                     <Icon size={18} />
@@ -153,7 +154,7 @@
         </div>
 
         <!-- Right Card: Code Example -->
-        <div class="api-card card bg-base-100/80 backdrop-blur border border-base-300/50 shadow-lg">
+        <div class="api-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
             <h3 class="font-bold text-lg mb-4 flex items-center gap-2">Example Request</h3>
             <div class="flex flex-col gap-3">
@@ -187,7 +188,7 @@
 
       <!-- CTA Card -->
       <div
-        class="card bg-gradient-to-r from-sky-500/10 via-sky-500/5 to-sky-500/10 backdrop-blur border border-sky-500/20 shadow-lg"
+        class="card-base bg-gradient-to-r from-cyan-500/10 via-cyan-500/5 to-cyan-500/10 backdrop-blur border border-cyan-500/20"
         use:scrollReveal={{ duration: 600, delay: 200 }}
       >
         <div class="card-body p-6 flex flex-row items-center justify-between gap-4 flex-wrap">
@@ -199,7 +200,7 @@
             href="https://pixelflare.cc/api/v1/docs"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn gap-2 bg-sky-500 hover:bg-sky-600 text-white border-0"
+            class="btn gap-2 bg-cyan-500 hover:bg-cyan-600 text-white border-0"
           >
             <FileCode size={18} />
             View API Docs
@@ -224,33 +225,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    corner-shape: round;
-    box-shadow:
-      0 8px 20px -6px rgb(0 0 0 / 0.12),
-      0 2px 6px -2px rgb(0 0 0 / 0.08),
-      inset 0 1px 2px 0 rgb(255 255 255 / 0.04),
-      inset 0 -1px 3px 0 rgb(0 0 0 / 0.02);
-  }
-
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgb(255 255 255 / 0.1) 0%,
-      rgb(255 255 255 / 0.03) 40%,
-      transparent 60%
-    );
-    opacity: 0.3;
-    border-radius: inherit;
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

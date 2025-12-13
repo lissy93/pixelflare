@@ -2,7 +2,7 @@
   import {
     CheckCircle,
     XCircle,
-    AlertTriangle,
+    TriangleAlert,
     Database,
     HardDrive,
     Zap,
@@ -77,7 +77,7 @@
         {#if status.status === 'ok'}
           <CheckCircle class="w-6 h-6 text-success" />
         {:else if status.status === 'degraded'}
-          <AlertTriangle class="w-6 h-6 text-warning" />
+          <TriangleAlert class="w-6 h-6 text-warning" />
         {:else}
           <XCircle class="w-6 h-6 text-error" />
         {/if}

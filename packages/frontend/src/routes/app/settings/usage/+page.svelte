@@ -6,7 +6,7 @@
     HardDrive,
     Image,
     TrendingUp,
-    AlertTriangle,
+    TriangleAlert,
     CheckCircle,
   } from 'lucide-svelte';
   import type { UsageStatsResource, UsageLimitInfo } from '@pixflare/shared/types';
@@ -109,7 +109,7 @@
           <!-- Warning if approaching limit -->
           {#if limitInfo.percentage >= 80 && limitInfo.percentage < 100}
             <div class="alert alert-warning">
-              <AlertTriangle class="w-5 h-5" />
+              <TriangleAlert class="w-5 h-5" />
               <span>
                 You're approaching your upload limit. You have {limitInfo.limit &&
                 limitInfo.limit - limitInfo.current > 0
@@ -119,7 +119,7 @@
             </div>
           {:else if limitInfo.percentage >= 100}
             <div class="alert alert-error">
-              <AlertTriangle class="w-5 h-5" />
+              <TriangleAlert class="w-5 h-5" />
               <span>
                 You've reached your upload limit. Delete some images or upgrade your plan to upload
                 more.

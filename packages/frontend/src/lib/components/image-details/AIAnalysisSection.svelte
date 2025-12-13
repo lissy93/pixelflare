@@ -3,7 +3,7 @@
     Tag,
     Palette,
     Image as ImageIcon,
-    AlertTriangle,
+    TriangleAlert,
     Sparkles,
     ChevronDown,
   } from 'lucide-svelte';
@@ -129,7 +129,7 @@
           </div>
         {:else if error}
           <div class="alert alert-warning alert-soft">
-            <AlertTriangle class="w-5 h-5" />
+            <TriangleAlert class="w-5 h-5" />
             <div>
               <h4 class="font-semibold">No auto attributes found</h4>
               <p class="text-sm">{error}</p>
@@ -202,7 +202,7 @@
                     <div class="card-body p-4">
                       <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                          <AlertTriangle class="w-4 h-4 opacity-60" />
+                          <TriangleAlert class="w-4 h-4 opacity-60" />
                           <span class="text-sm font-medium">NSFW Detection</span>
                         </div>
                         <div class="text-right">

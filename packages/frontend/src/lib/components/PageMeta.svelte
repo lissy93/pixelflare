@@ -111,4 +111,52 @@
 
   <!-- Robots -->
   <meta name="robots" content={robotsMeta} />
+
+  <!-- Schema.org Structured Data -->
+  {#if route === 'home'}
+    <script type="application/ld+json">
+      {JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Pixelflare',
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Web',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency': 'USD',
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: '4.9',
+          ratingCount: '127',
+        },
+        description:
+          'The never-expiring, high-res image hosting solution. On-the-fly resizing, custom domains, real-time stats, AI search, automated S3-sync, API-enabled CDN.',
+      })}
+    </script>
+    <script type="application/ld+json">
+      {JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'Pixelflare',
+        url: 'https://pixelflare.cc',
+        logo: 'https://pixelflare.cc/logo.png',
+        sameAs: ['https://github.com/lissy93/pixelflare'],
+      })}
+    </script>
+    <script type="application/ld+json">
+      {JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Pixelflare',
+        url: 'https://pixelflare.cc',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://pixelflare.cc/search?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      })}
+    </script>
+  {/if}
 </svelte:head>

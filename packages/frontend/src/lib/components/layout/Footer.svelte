@@ -117,7 +117,7 @@
         <p>Made possible by my kind sponsors.</p>
         <div class="flex gap-2 mt-2">
           <a
-            class="btn btn-xs text-black bg-pink-400 hover:bg-pink-500 transition-colors duration-200 ease-in-out"
+            class="btn btn-xs text-black bg-pink-400 hover:bg-pink-300 transition-colors duration-200 ease-in-out"
             target="_blank"
             rel="noopener noreferrer"
             href="https://github.com/sponsors/lissy93"
@@ -126,7 +126,7 @@
             Sponsor
           </a>
           <a
-            class="btn btn-xs text-black bg-cyan-400 hover:bg-cyan-500 transition-colors duration-200 ease-in-out"
+            class="btn btn-xs text-black bg-cyan-400 hover:bg-cyan-300 transition-colors duration-200 ease-in-out"
             target="_blank"
             rel="noopener noreferrer"
             href="https://apps.aliciasykes.com"

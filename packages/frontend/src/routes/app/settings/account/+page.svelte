@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { Trash2, AlertTriangle, LogOut } from 'lucide-svelte';
+  import { Trash2, TriangleAlert, LogOut } from 'lucide-svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
   import { getUserInfo, type UserInfo } from '$lib/api/client';
@@ -219,7 +219,7 @@
   <div class="card bg-base-200 border-2 border-error/20">
     <div class="card-body">
       <h3 class="card-title text-lg text-error">
-        <AlertTriangle class="w-5 h-5" />
+        <TriangleAlert class="w-5 h-5" />
         Danger Zone
       </h3>
       <p class="text-sm text-base-content/70">Irreversible and destructive actions</p>

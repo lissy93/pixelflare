@@ -4,7 +4,6 @@
   import SectionNav from '$lib/components/layout/SectionNav.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
-  // import FeaturesTimeline from '$lib/components/home/FeaturesTimeline.svelte';
   import CloudflareSection from '$lib/components/home/CloudflareSection.svelte';
   import CoreFeaturesSection from '$lib/components/home/CoreFeaturesSection.svelte';
   import DataOwnershipSection from '$lib/components/home/DataOwnershipSection.svelte';
@@ -12,6 +11,7 @@
   import StatsSection from '$lib/components/home/StatsSection.svelte';
   import APISection from '$lib/components/home/APISection.svelte';
   import DeploymentSection from '$lib/components/home/DeploymentSection.svelte';
+  import PricingSection from '$lib/components/home/PricingSection.svelte';
   import CTASection from '$lib/components/home/CTASection.svelte';
 </script>
 
@@ -30,8 +30,8 @@
     <APISection />
     <DeploymentSection />
     <CloudflareSection />
+    <PricingSection />
     <CTASection />
-    <!-- <FeaturesTimeline /> -->
   </main>
 
   <Footer />

@@ -190,7 +190,7 @@
             Docs
           </summary>
           <ul
-            class="dropdown-content menu bg-base-100 rounded-box z-50 p-4 shadow-lg border border-base-300 w-[700px] max-h-[70vh] overflow-y-auto"
+            class="dropdown-content menu bg-base-100 rounded-box z-50 p-4 shadow-lg border border-base-300 w-[90vw] md:w-[700px] max-w-[700px] max-h-[70vh] overflow-y-auto"
           >
             <div class="grid grid-cols-3 gap-6">
               {#each docsSections as section}

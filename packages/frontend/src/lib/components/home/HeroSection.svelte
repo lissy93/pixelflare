@@ -64,6 +64,7 @@
     <a
       href="/docs"
       class="btn btn-circle btn-ghost hover:bg-base-200"
+      aria-label="View documentation"
       use:tooltip={{
         text: 'Documentation for deploying, developing and using Pixelflare',
         delay: 300,
@@ -77,6 +78,7 @@
       target="_blank"
       rel="noopener noreferrer"
       class="btn btn-circle btn-ghost hover:bg-base-200"
+      aria-label="View source code on GitHub"
       use:tooltip={{ text: 'Pixelflare source code on GitHub', delay: 300, position: 'left' }}
     >
       <Github size={20} />
