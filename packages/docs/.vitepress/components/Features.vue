@@ -35,7 +35,6 @@ const categorizedFeatures = [
       { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads' },
       { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites' },
       { icon: 'lucide:tags', title: 'Image meta', desc: 'Add additional attributes to your images, for improved organisation' },
-      { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)' },
     ],
   },
   {

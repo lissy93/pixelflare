@@ -36,6 +36,18 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     ogType: 'website',
     ogImage: '/og-default.png',
   },
+  'about/features': {
+    titleKey: 'meta_title_about_features',
+    descriptionKey: 'meta_desc_about_features',
+    ogType: 'website',
+    ogImage: '/og-default.png',
+  },
+  'about/pricing': {
+    titleKey: 'meta_title_about_pricing',
+    descriptionKey: 'meta_desc_about_pricing',
+    ogType: 'website',
+    ogImage: '/og-default.png',
+  },
   docs: {
     titleKey: 'meta_title_docs',
     descriptionKey: 'meta_desc_docs',
@@ -245,5 +257,7 @@ export interface SitemapRoute {
 export const PUBLIC_ROUTES: Record<string, SitemapRoute> = {
   home: { path: '/', priority: '1.0', changefreq: 'monthly' },
   about: { path: '/about', priority: '0.8', changefreq: 'yearly' },
+  'about-features': { path: '/about/features', priority: '0.7', changefreq: 'monthly' },
+  'about-pricing': { path: '/about/pricing', priority: '0.7', changefreq: 'monthly' },
   docs: { path: '/docs', priority: '0.9', changefreq: 'monthly' },
 };

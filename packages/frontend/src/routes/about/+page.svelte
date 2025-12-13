@@ -2,6 +2,60 @@
   import Navbar from '$lib/components/layout/Navbar.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
+  import {
+    Rocket,
+    Github,
+    FileCode,
+    BookOpen,
+    ListChecks,
+    DollarSign,
+    Scale,
+    Server,
+    Code,
+    BookMarked,
+    HeadphonesIcon,
+    Grid3x3,
+  } from 'lucide-svelte';
+
+  const links = [
+    { href: '/app', label: 'Get Started', icon: Rocket, primary: true },
+    { href: 'https://github.com/lissy93/pixelflare', label: 'GitHub', icon: Github, external: true },
+    { href: '/about/features', label: 'Features', icon: ListChecks },
+    { href: '/about/pricing', label: 'Pricing', icon: DollarSign },
+    { href: 'https://pixelflare.cc/api/v1/docs', label: 'API Spec', icon: FileCode, external: true },
+    { href: 'https://pixelflare.cc/docs/', label: 'Documentation', icon: BookOpen, external: true },
+    { href: 'https://pixelflare.cc/docs/legal', label: 'Legal', icon: Scale, external: true },
+    {
+      href: 'https://pixelflare.cc/docs/deploy',
+      label: 'Self-hosting Guide',
+      icon: Server,
+      external: true,
+    },
+    {
+      href: 'https://pixelflare.cc/docs/develop/',
+      label: 'Developer Guides',
+      icon: Code,
+      external: true,
+    },
+    {
+      href: 'https://pixelflare.cc/docs/usage',
+      label: 'Usage Guides',
+      icon: BookMarked,
+      external: true,
+    },
+    {
+      href: 'https://pixelflare.cc/docs/support',
+      label: 'Support',
+      icon: HeadphonesIcon,
+      external: true,
+    },
+    {
+      href: 'http://apps.aliciasykes.com/',
+      label: 'More Apps',
+      icon: Grid3x3,
+      external: true,
+    },
+  ];
 </script>
 
 <PageMeta route="about" />
@@ -9,71 +63,70 @@
 <div class="flex flex-col min-h-screen">
   <Navbar />
 
-  <main class="flex-1 bg-base-100">
-    <div class="max-w-4xl mx-auto px-4 py-16">
-      <h1 class="mb-8 text-4xl font-extrabold">About Pixelflare</h1>
-
-      <div class="prose prose-lg max-w-none">
-        <p class="lead text-lg opacity-80">
-          Pixelflare is a self-hosted image CDN that runs entirely on Cloudflare's infrastructure.
-          Built for developers who need a reliable, fast, and cost-effective image hosting solution.
+  <main class="flex-1 bg-gradient-to-b from-base-200 to-base-100">
+    <div class="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">About Pixelflare</h1>
+        <p class="text-md text-base-content/70 max-w-2xl mx-auto">
+          The never-expiring, high-res image hosting solution.<br>
+          On-the-fly resizing, custom domains, real-time stats, AI search,<br>automated S3-sync, API-enabled, and so much more.
         </p>
 
-        <h2 class="text-2xl font-bold mt-8 mb-4">Why We Built This</h2>
-        <p>
-          Traditional image hosting services can be expensive, restrictive, or require complex
-          setup. Pixelflare leverages Cloudflare's generous free tier to provide enterprise-grade
-          image hosting that anyone can deploy in minutes.
-        </p>
+      </div>
 
-        <h2 class="text-2xl font-bold mt-8 mb-4">Key Features</h2>
-        <ul>
-          <li>
-            <strong>Global Edge Delivery</strong> - Images served from Cloudflare's network of data centers
-            worldwide
-          </li>
-          <li>
-            <strong>Automatic Transformations</strong> - On-the-fly image resizing, cropping, and format
-            conversion
-          </li>
-          <li>
-            <strong>Immutable URLs</strong> - Once uploaded, image URLs never change
-          </li>
-          <li>
-            <strong>Organized Storage</strong> - Albums and tags for easy organization
-          </li>
-          <li>
-            <strong>API Access</strong> - Full REST API for programmatic integration
-          </li>
-          <li>
-            <strong>Privacy First</strong> - Your images, your infrastructure, your control
-          </li>
-        </ul>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
+        {#each links as link}
+          <a
+            href={link.href}
+            class="btn {link.primary
+              ? 'btn-soft btn-primary'
+              : 'btn-soft'} justify-start gap-3 h-auto py-3"
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            <svelte:component this={link.icon} size={20} />
+            <span class="flex-1 text-left">{link.label}</span>
+          </a>
+        {/each}
+      </div>
 
-        <h2 class="text-2xl font-bold mt-8 mb-4">Technology Stack</h2>
-        <p>Pixelflare is built with modern, production-ready technologies:</p>
-        <ul>
-          <li><strong>Cloudflare Workers</strong> - Serverless compute at the edge</li>
-          <li><strong>R2 Storage</strong> - S3-compatible object storage</li>
-          <li><strong>D1 Database</strong> - SQLite at the edge</li>
-          <li><strong>SvelteKit</strong> - Modern web framework for the UI</li>
-          <li><strong>TypeScript</strong> - End-to-end type safety</li>
-        </ul>
-
-        <h2 class="text-2xl font-bold mt-8 mb-4">Open Source</h2>
-        <p>
-          Pixelflare is fully open source under the MIT license. We believe in transparency,
-          community collaboration, and giving developers the tools they need without vendor lock-in.
-        </p>
-
-        <div class="alert alert-info mt-8">
-          <div>
-            <h3 class="text-xl font-bold">Get Started Today</h3>
-            <p>
-              Deploy your own instance in under 5 minutes. Check out our
-              <a href="/docs" class="link link-hover font-semibold">documentation</a>
-              to get started.
-            </p>
+      <div class="card bg-base-200 backdrop-blur border border-base-300/50">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">What is Pixelflare?</h2>
+          <p class="text-base-content/80 leading-relaxed">
+            Pixelflare is a production-ready, self-hosted image CDN that leverages Cloudflare's
+            global edge network. Built for developers who need reliable, fast, and cost-effective
+            image hosting without vendor lock-in.
+          </p>
+          <div class="divider"></div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="font-bold mb-2">Open Source</h3>
+              <p class="text-sm text-base-content/70">
+                MIT licensed and community-driven. Deploy your own instance or contribute to
+                development.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold mb-2">Edge-First</h3>
+              <p class="text-sm text-base-content/70">
+                Images served from 300+ data centers worldwide with automatic transformations at the
+                edge.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold mb-2">Privacy Focused</h3>
+              <p class="text-sm text-base-content/70">
+                Your images, your infrastructure, your control. No third-party tracking or data
+                mining.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-bold mb-2">Developer Friendly</h3>
+              <p class="text-sm text-base-content/70">
+                Full REST API, comprehensive documentation, and automated deployment workflows.
+              </p>
+            </div>
           </div>
         </div>
       </div>

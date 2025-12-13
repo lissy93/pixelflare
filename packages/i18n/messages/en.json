@@ -513,6 +513,10 @@
 
   "meta_title_about": "About",
   "meta_desc_about": "Learn about Pixelflare CDN - a powerful self-hosted image CDN built on Cloudflare infrastructure.",
+  "meta_title_about_features": "Features",
+  "meta_desc_about_features": "Explore all features of Pixelflare: on-the-fly transformations, AI-powered search, real-time analytics, automated backups, and more.",
+  "meta_title_about_pricing": "Pricing",
+  "meta_desc_about_pricing": "Simple, transparent pricing for Pixelflare. Free tier available, or self-host on Cloudflare starting from ~$7.80/month.",
   "meta_title_docs": "Documentation",
   "meta_desc_docs": "Complete documentation for Pixelflare CDN. Learn how to upload, manage, and deliver images.",
 
