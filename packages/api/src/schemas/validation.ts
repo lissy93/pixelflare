@@ -18,6 +18,7 @@ import {
   MAX_API_KEY_NAME_LENGTH,
   MAX_FILENAME_LEN,
   PAGINATION,
+  MAX_VARIANT_NAME_LENGTH,
   type LicenseKey,
 } from '@pixflare/config';
 import { ValidationError } from '@/lib/errors';
@@ -450,4 +451,19 @@ export const schemas = {
         }),
     })
     .openapi('GenerateVariantsRequest'),
+
+  // Saved custom variant
+  savedCustomVariant: z
+    .object({
+      name: z
+        .string()
+        .min(1, 'Variant name is required')
+        .max(MAX_VARIANT_NAME_LENGTH, `Name must be ${MAX_VARIANT_NAME_LENGTH} characters or less`)
+        .regex(/^[a-zA-Z0-9\s\-_]+$/, 'Name can only contain letters, numbers, spaces, hyphens, and underscores')
+        .transform((val) => sanitizeText(val.trim(), MAX_VARIANT_NAME_LENGTH)),
+      params: z.record(z.string(), z.union([z.string(), z.number(), z.record(z.string(), z.number())])),
+    })
+    .refine((data) => Object.keys(data.params).length > 0, {
+      message: 'At least one transform parameter is required',
+    }),
 };

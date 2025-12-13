@@ -9,9 +9,10 @@
     onClear: () => void;
     onTest?: (url: string) => void;
     testUrl?: string;
+    onSave?: () => void;
   }
 
-  const { params, onUpdate, onClear, onTest, testUrl }: Props = $props();
+  const { params, onUpdate, onClear, onTest, testUrl, onSave }: Props = $props();
 
   function updateParam(key: string, value: string | number | undefined) {
     const newParams = { ...params };
@@ -137,10 +138,12 @@
       Clear All
     </button>
     <div class="flex gap-2 flex-wrap justify-end items-end">
-      <button class="btn btn-sm btn-info btn-soft">
-        <Save class="w-3 h-3" />
-        Save Variant
-      </button>
+      {#if onSave}
+        <button class="btn btn-sm btn-info btn-soft" onclick={onSave}>
+          <Save class="w-3 h-3" />
+          Save Variant
+        </button>
+      {/if}
       {#if testUrl && onTest}
         <button class="btn btn-sm btn-success btn-soft" onclick={() => onTest?.(testUrl)}>
           <Play class="w-3 h-3" />

@@ -275,6 +275,85 @@ It automatically generates form fields from `CUSTOM_TRANSFORM_FIELDS`, handles v
 - Color picker for background color
 - Test button to preview variant in popup
 - Clear button to reset all params
+- Save button to save custom variant combinations
 - Responsive grid layout (2 cols on desktop, 1 col on mobile)
 
 Parameters are validated on input and clamped to valid ranges on blur.
+
+## Saved Custom Variants
+
+Users can save their custom transform parameter combinations for quick reuse across different images.
+
+### How It Works
+
+1. Users build a custom variant using the [`CustomVariantBuilder`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/CustomVariantBuilder.svelte)
+2. Click "Save Variant" to open the save modal
+3. Enter a name (1-50 chars, alphanumeric with spaces/hyphens/underscores)
+4. The variant is saved to their user settings (max 20 per user)
+5. Saved variants appear at the top of the Image Size dropdown with a ⭐ prefix
+6. Clicking a saved variant loads its parameters into the custom builder
+
+### Storage
+
+Saved variants are stored in the `user_settings` table in the `saved_custom_variants` column as JSON:
+
+```typescript
+interface SavedCustomVariant {
+  id: string;                    // Unique ID (variant_xxxxxxxxxxxx)
+  name: string;                  // User-defined name
+  params: CustomTransformParams; // Transform parameters
+  created_at: string;            // ISO timestamp
+  updated_at: string;            // ISO timestamp
+}
+```
+
+### API Endpoints
+
+**Save a variant:**
+```http
+PATCH /v1/settings
+{
+  "saved_custom_variant": {
+    "name": "Blog Thumbnail",
+    "params": { "w": 400, "h": 300, "fit": "cover", "q": 85 }
+  }
+}
+```
+
+**Delete a variant:**
+```http
+PATCH /v1/settings
+{
+  "delete_variant_id": "variant_abc123"
+}
+```
+
+**Update variant name:**
+```http
+PATCH /v1/settings
+{
+  "update_variant": {
+    "id": "variant_abc123",
+    "name": "New Name"
+  }
+}
+```
+
+### Validation Rules
+
+- **Max variants**: 20 per user (enforced server-side)
+- **Name length**: 1-50 characters
+- **Name format**: `/^[a-zA-Z0-9\s\-_]+$/` (alphanumeric, spaces, hyphens, underscores)
+- **Name uniqueness**: Case-insensitive duplicate check
+- **Parameters**: Must have at least one transform parameter
+
+### Management UI
+
+Users can manage their saved variants at `/app/settings/appearance` in the "Saved Custom Variants" section:
+
+- View all saved variants with parameter preview
+- Edit variant names inline
+- Delete variants
+- See count (X of 20)
+
+The UI is implemented in [`SavedVariantsSettings.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/SavedVariantsSettings.svelte).

@@ -4,6 +4,7 @@
   import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import CustomVariantBuilder from './CustomVariantBuilder.svelte';
+  import SaveCustomVariantModal from './SaveCustomVariantModal.svelte';
   import { SIZE_OPTIONS, type VariantSizeOption } from '$lib/constants/imageVariants';
   import {
     EMBED_FORMATS,
@@ -16,9 +17,15 @@
     getEnabledEmbedFormats,
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/embedPreferences';
-  import { getCustomDomain, getImageAI } from '$lib/api/client';
-  import type { ImageResource, CustomDomainResource, AIAnalysisResource } from '$shared/types';
+  import { getCustomDomain, getImageAI, getUserSettings } from '$lib/api/client';
+  import type {
+    ImageResource,
+    CustomDomainResource,
+    AIAnalysisResource,
+    SavedCustomVariant,
+  } from '$shared/types';
   import { Settings2 } from 'lucide-svelte';
+  import { handleError } from '$lib/utils/errors';
 
   interface Props {
     image: ImageResource;
@@ -41,9 +48,12 @@
   let customParams = $state<CustomTransformParams>({});
   let tempCustomParams = $state<CustomTransformParams>({});
   let ignoreNextEffect = $state(false);
+  let savedVariants = $state<SavedCustomVariant[]>([]);
+  let showSaveModal = $state(false);
 
   const sizeOptionsWithCustom = $derived<VariantSizeOption[]>([
     { value: CUSTOM_SIZE_VALUE, label: 'Custom - Build your own' },
+    ...savedVariants.map((v) => ({ value: `saved-${v.id}`, label: `⭐ ${v.name}` })),
     ...SIZE_OPTIONS,
   ]);
 
@@ -137,6 +147,15 @@
       // No AI analysis available
     }
 
+    // Fetch saved custom variants (non-blocking)
+    getUserSettings()
+      .then((settings) => {
+        savedVariants = settings.saved_custom_variants;
+      })
+      .catch(() => {
+        // Fail silently, not critical
+      });
+
     baseHost = window.location.host;
   });
 
@@ -168,6 +187,17 @@
   });
 
   function handleSizeChange(newSize: string) {
+    // Check if this is a saved variant
+    if (newSize.startsWith('saved-')) {
+      const variantId = newSize.replace('saved-', '');
+      const variant = savedVariants.find((v) => v.id === variantId);
+      if (variant) {
+        customParams = variant.params as CustomTransformParams;
+        selectedSize = CUSTOM_SIZE_VALUE;
+        return;
+      }
+    }
+
     if (newSize === CUSTOM_SIZE_VALUE) {
       if (Object.keys(tempCustomParams).length > 0) {
         customParams = { ...tempCustomParams };
@@ -196,6 +226,23 @@
 
   function handleTest(url: string) {
     window.open(url, '_blank', 'width=800,height=600,resizable=yes,scrollbars=yes');
+  }
+
+  function handleOpenSaveModal() {
+    showSaveModal = true;
+  }
+
+  async function handleVariantSaved() {
+    // Refresh the list of saved variants
+    try {
+      const settings = await getUserSettings();
+      savedVariants = settings.saved_custom_variants;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Failed to re-fetch user variants after adding new one',
+        component: 'EmbedCodesSection',
+      });
+    }
   }
 </script>
 
@@ -243,6 +290,7 @@
           onClear={handleCustomParamsClear}
           onTest={handleTest}
           testUrl={imageUrl}
+          onSave={handleOpenSaveModal}
         />
       </div>
     {/if}
@@ -272,3 +320,10 @@
     </div>
   </div>
 </div>
+
+<SaveCustomVariantModal
+  isOpen={showSaveModal}
+  params={customParams}
+  onClose={() => (showSaveModal = false)}
+  onSaved={handleVariantSaved}
+/>

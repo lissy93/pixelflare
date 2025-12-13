@@ -5,6 +5,7 @@
   import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
   import LanguageSelector from '$lib/components/settings/LanguageSelector.svelte';
   import ImageViewEmbedSettings from '$lib/components/settings/ImageViewEmbedSettings.svelte';
+  import SavedVariantsSettings from '$lib/components/settings/SavedVariantsSettings.svelte';
   import { t, m } from '$lib/utils/language';
 
   const themeTitle = $derived.by(() => t(m.settings_theme_title));
@@ -44,6 +45,16 @@
   >
     <div class="mt-4">
       <ImageViewEmbedSettings />
+    </div>
+  </SettingsCard>
+
+  <!-- Saved Custom Variants -->
+  <SettingsCard
+    title="Saved Custom Variants"
+    description="Manage your saved custom transform parameter combinations"
+  >
+    <div class="mt-4">
+      <SavedVariantsSettings />
     </div>
   </SettingsCard>
 </div>

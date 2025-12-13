@@ -6,6 +6,7 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { ErrorResponses } from './resources';
+import { schemas } from './validation';
 
 // ====================================================================================
 // Zod Schemas
@@ -65,6 +66,14 @@ const UploadDefaultsSchema = z.object({
   expiration: z.string().optional(),
 });
 
+const SavedCustomVariantSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  params: z.record(z.string(), z.union([z.string(), z.number(), z.record(z.string(), z.number())])),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
 const UserSettingsResponseSchema = z.object({
   theme: z.enum(VALID_THEMES),
   language: z.enum(VALID_LANGUAGES),
@@ -74,6 +83,7 @@ const UserSettingsResponseSchema = z.object({
   embed_url_format: z.enum(VALID_URL_FORMATS),
   embed_use_custom_domain: z.boolean(),
   embed_enabled_formats: z.array(z.string()),
+  saved_custom_variants: z.array(SavedCustomVariantSchema),
 });
 
 const UpdateSettingsRequestSchema = z.object({
@@ -85,6 +95,12 @@ const UpdateSettingsRequestSchema = z.object({
   embed_url_format: z.enum(VALID_URL_FORMATS).optional(),
   embed_use_custom_domain: z.boolean().optional(),
   embed_enabled_formats: z.array(z.string()).optional(),
+  saved_custom_variant: schemas.savedCustomVariant.optional(),
+  delete_variant_id: z.string().optional(),
+  update_variant: z.object({
+    id: z.string(),
+    name: z.string().min(1).max(50),
+  }).optional(),
 });
 
 // ====================================================================================

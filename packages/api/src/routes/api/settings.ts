@@ -13,7 +13,13 @@ import type {
 } from '@pixflare/shared/types';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { getUserSettingsRoute, updateUserSettingsRoute } from '@/schemas/settings';
-import { getUserSettings, upsertUserSettings } from '@/services/settings';
+import {
+  getUserSettings,
+  upsertUserSettings,
+  addSavedVariant,
+  deleteSavedVariant,
+  updateSavedVariantName,
+} from '@/services/settings';
 
 export const settingsRouter = createRouter();
 
@@ -49,8 +55,28 @@ settingsRouter.openapi(updateUserSettingsRoute, async (c) => {
     embed_url_format: UrlFormat;
     embed_use_custom_domain: boolean;
     embed_enabled_formats: string[];
+    saved_custom_variant?: { name: string; params: Record<string, string | number | Record<string, number>> };
+    delete_variant_id?: string;
+    update_variant?: { id: string; name: string };
   }>;
 
+  // Handle saved variant operations
+  if (body.saved_custom_variant) {
+    const settings = await addSavedVariant(db, auth.owner, body.saved_custom_variant);
+    return c.json(settings);
+  }
+
+  if (body.delete_variant_id) {
+    const settings = await deleteSavedVariant(db, auth.owner, body.delete_variant_id);
+    return c.json(settings);
+  }
+
+  if (body.update_variant) {
+    const settings = await updateSavedVariantName(db, auth.owner, body.update_variant.id, body.update_variant.name);
+    return c.json(settings);
+  }
+
+  // Regular settings update
   const settings = await upsertUserSettings(db, auth.owner, body);
 
   return c.json(settings);

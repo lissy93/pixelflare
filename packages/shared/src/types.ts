@@ -343,6 +343,14 @@ export interface UserSettings {
   updated_at: string;
 }
 
+export interface SavedCustomVariant {
+  id: string;
+  name: string;
+  params: Record<string, string | number | Record<string, number>>;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface UserSettingsResponse {
   theme: ThemeSetting;
   language: LanguageSetting;
@@ -352,6 +360,19 @@ export interface UserSettingsResponse {
   embed_url_format: UrlFormat;
   embed_use_custom_domain: boolean;
   embed_enabled_formats: string[];
+  saved_custom_variants: SavedCustomVariant[];
+}
+
+export interface UpdateUserSettingsRequest extends Partial<UserSettingsResponse> {
+  saved_custom_variant?: {
+    name: string;
+    params: Record<string, string | number | Record<string, number>>;
+  };
+  delete_variant_id?: string;
+  update_variant?: {
+    id: string;
+    name: string;
+  };
 }
 
 // Paginated list responses

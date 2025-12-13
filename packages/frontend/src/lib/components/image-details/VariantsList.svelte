@@ -120,7 +120,7 @@
             <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
               Custom Variants ({customVariants.length}/100)
             </h3>
-            <div class="space-y-2">
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
               {#each customVariants as customVariant}
                 <button
                   class="w-full text-left p-3 rounded-lg bg-base-100 hover:bg-base-300 transition-colors"
