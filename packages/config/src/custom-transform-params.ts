@@ -17,8 +17,15 @@ import {
 export const CUSTOM_TRANSFORM_RATE_LIMIT = 10;
 export const CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS = 60000;
 
+export const MAX_CUSTOM_VARIANTS_PER_IMAGE = 100;
+
 export const MAX_DIMENSION = 9999;
 export const MIN_DIMENSION = 1;
+
+export const COLOR_FACTOR_MIN = 0.5;
+export const COLOR_FACTOR_MAX = 2.0;
+export const SATURATION_MIN = 0;
+export const SATURATION_MAX = 2.0;
 
 export const CUSTOM_PARAM_KEYS = [
 	'w',
@@ -69,12 +76,18 @@ function isValidHexColor(value: string): boolean {
 function parseTrimValue(value: string): { top?: number; bottom?: number; left?: number; right?: number } | null {
 	const parts = value.split(',');
 	const trim: { top?: number; bottom?: number; left?: number; right?: number } = {};
+	const VALID_SIDES = ['top', 'bottom', 'left', 'right'] as const;
+	const MAX_TRIM_PIXELS = 1000;
 
 	for (const part of parts) {
 		const [side, pixels] = part.split(':');
-		const num = parseInt(pixels, 10);
 
-		if (!['top', 'bottom', 'left', 'right'].includes(side) || isNaN(num) || num < 0 || num > 1000) {
+		if (!VALID_SIDES.includes(side as any)) {
+			return null;
+		}
+
+		const num = parseInt(pixels, 10);
+		if (isNaN(num) || num < 0 || num > MAX_TRIM_PIXELS) {
 			return null;
 		}
 
@@ -98,6 +111,22 @@ function clampSharpen(value: number): number {
 
 function clampColorFactor(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(max, value));
+}
+
+function clampBrightness(value: number): number {
+	return clampColorFactor(value, COLOR_FACTOR_MIN, COLOR_FACTOR_MAX);
+}
+
+function clampContrast(value: number): number {
+	return clampColorFactor(value, COLOR_FACTOR_MIN, COLOR_FACTOR_MAX);
+}
+
+function clampSaturation(value: number): number {
+	return clampColorFactor(value, SATURATION_MIN, SATURATION_MAX);
+}
+
+function clampGamma(value: number): number {
+	return clampColorFactor(value, COLOR_FACTOR_MIN, COLOR_FACTOR_MAX);
 }
 
 export function parseCustomTransformParams(searchParams: Record<string, string | undefined>): CustomTransformParams | null {
@@ -177,7 +206,7 @@ export function parseCustomTransformParams(searchParams: Record<string, string |
 	if (br) {
 		const brightness = parseFloat(br);
 		if (isNaN(brightness)) return null;
-		params.br = clampColorFactor(brightness, 0.5, 2.0);
+		params.br = clampBrightness(brightness);
 		hasParams = true;
 	}
 
@@ -185,7 +214,7 @@ export function parseCustomTransformParams(searchParams: Record<string, string |
 	if (co) {
 		const contrast = parseFloat(co);
 		if (isNaN(contrast)) return null;
-		params.co = clampColorFactor(contrast, 0.5, 2.0);
+		params.co = clampContrast(contrast);
 		hasParams = true;
 	}
 
@@ -193,7 +222,7 @@ export function parseCustomTransformParams(searchParams: Record<string, string |
 	if (sat) {
 		const saturation = parseFloat(sat);
 		if (isNaN(saturation)) return null;
-		params.sat = clampColorFactor(saturation, 0, 2.0);
+		params.sat = clampSaturation(saturation);
 		hasParams = true;
 	}
 
@@ -201,7 +230,7 @@ export function parseCustomTransformParams(searchParams: Record<string, string |
 	if (gam) {
 		const gamma = parseFloat(gam);
 		if (isNaN(gamma)) return null;
-		params.gam = clampColorFactor(gamma, 0.5, 2.0);
+		params.gam = clampGamma(gamma);
 		hasParams = true;
 	}
 
@@ -286,7 +315,7 @@ export function customParamsToImageTransformOptions(params: CustomTransformParam
 	if (params.gam !== undefined) options.gamma = params.gam;
 	if (params.r !== undefined) options.rotate = params.r as any;
 	if (params.flip) options.flip = params.flip as any;
-	if (params.bg) options.background = params.bg;
+	if (params.bg) options.background = `#${params.bg}`;
 	if (params.meta) options.metadata = params.meta as any;
 
 	return options;

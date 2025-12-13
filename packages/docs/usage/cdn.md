@@ -65,7 +65,7 @@ Beyond preset variants, you can apply custom transformations using URL query par
 **Transformations:**
 - `r` - Rotation: `0`, `90`, `180`, `270`
 - `flip` - Flip: `h` (horizontal), `v` (vertical), `hv` (both)
-- `bg` - Background color (hex without #, e.g., `ffffff`)
+- `bg` - Background color (6-digit hex without #, e.g., `ffffff` for white, `ff0000` for red)
 
 ### Examples
 

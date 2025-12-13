@@ -83,6 +83,10 @@
       itemStyle: { color: variantColors[v] },
     }));
 
+    const topVariants = [...variants]
+      .sort((a, b) => requestsByVariant[b] - requestsByVariant[a])
+      .slice(0, 8);
+
     return {
       ...baseOptions,
       tooltip: {
@@ -97,6 +101,7 @@
         bottom: isMobile ? 0 : undefined,
         top: isMobile ? undefined : 'center',
         textStyle: { color: theme.baseContent },
+        data: topVariants,
         formatter: (name: string) => {
           const req = requestsByVariant[name];
           const bw = bandwidthByVariant[name];

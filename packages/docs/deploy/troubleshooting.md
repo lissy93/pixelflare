@@ -29,6 +29,27 @@ Common issues and their solutions when deploying Pixelflare.
 terraform import <resource_type>.<name> <id>
 ```
 
+### Reading worker script from API for resource
+
+**Error**:
+
+```
+Plan: x to add, x to change, x to destroy.
+╷
+│ Error: Error reading worker script from API for resource &{ZoneID: ScriptName:pixflare-production-api}: could not read multipart response body: unexpected EOF
+│
+│   with module.workers.cloudflare_workers_script.api,
+│   on modules/workers/main.tf line 10, in resource "cloudflare_workers_script" "api":
+│   10: resource "cloudflare_workers_script" "api" {
+│
+╵
+✗ FAILED  Apply Terraform changes
+```
+
+**Solution**:
+Retry the `terraform apply` command
+
+
 ## Worker Deployment
 
 ### Wrangler Command Not Found

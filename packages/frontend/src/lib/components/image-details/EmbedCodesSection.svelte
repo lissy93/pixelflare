@@ -34,7 +34,7 @@
   let enabledFormats = $state<Set<string>>(new Set());
   let customParams = $state<CustomTransformParams>({});
 
-  const CUSTOM_SIZE_VALUE = 'custom';
+  const CUSTOM_SIZE_VALUE = '';
 
   const sizeOptionsWithCustom = $derived<VariantSizeOption[]>([
     ...SIZE_OPTIONS,

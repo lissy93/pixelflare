@@ -8,7 +8,7 @@
  * - /{shortId} → 301 redirect to canonical URL
  */
 
-import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import type { RequestInitCfProperties, R2Bucket } from '@cloudflare/workers-types';
 import { images } from '@database';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { eq, and } from 'drizzle-orm';
@@ -29,6 +29,7 @@ import {
   buildCustomVariantKey,
   CUSTOM_TRANSFORM_RATE_LIMIT,
   CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS,
+  MAX_CUSTOM_VARIANTS_PER_IMAGE,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
@@ -136,6 +137,20 @@ async function getAuthenticatedOwner(
   }
 
   return null;
+}
+
+/**
+ * Count existing custom variants for an image
+ */
+async function countCustomVariants(
+  bucket: R2Bucket,
+  owner: string,
+  album: string,
+  filename: string
+): Promise<number> {
+  const prefix = `${owner}/${album}/${filename}-custom-`;
+  const listed = await bucket.list({ prefix });
+  return listed.objects.length;
 }
 
 /**
@@ -701,11 +716,30 @@ async function serveImageWithCustomTransform(
   }
 
   const variantKey = buildCustomVariantKey(customParams);
+
+  if (variantKey.length > 500) {
+    return c.json(
+      { code: 'INVALID_PARAMS', message: 'Custom parameters too complex' },
+      400
+    );
+  }
+
   const customVariantR2Key = `${owner}/${album}/${filename}-custom-${variantKey}`;
 
   const cachedVariant = await getObject(bucket, customVariantR2Key);
 
   if (!cachedVariant) {
+    const customVariantCount = await countCustomVariants(bucket, owner, album, filename);
+    if (customVariantCount >= MAX_CUSTOM_VARIANTS_PER_IMAGE) {
+      return c.json(
+        {
+          code: 'VARIANT_LIMIT_EXCEEDED',
+          message: `Maximum ${MAX_CUSTOM_VARIANTS_PER_IMAGE} custom variants per image. Please use existing variants or delete old ones.`,
+        },
+        400
+      );
+    }
+
     const clientIp = c.req.header('CF-Connecting-IP') || '0.0.0.0';
     const rateLimit = await checkCustomTransformRateLimit(
       c.env.KV_CACHE,
@@ -718,7 +752,7 @@ async function serveImageWithCustomTransform(
       return c.json(
         {
           code: 'RATE_LIMITED',
-          message: 'Too many custom transformation requests. Maximum 10 new variants per minute.',
+          message: `Too many custom transformation requests. Maximum ${CUSTOM_TRANSFORM_RATE_LIMIT} new variants per ${CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS / 60000} minute(s).`,
         },
         429
       );
@@ -802,8 +836,15 @@ async function serveImageWithCustomTransform(
             },
           });
         }
-      } catch {
-        // Fall through
+      } catch (error) {
+        const logger = getLogger(c);
+        logger.warn('Custom transform failed, falling back to original', {
+          owner,
+          album,
+          filename,
+          variantKey,
+          error,
+        });
       }
     }
 
