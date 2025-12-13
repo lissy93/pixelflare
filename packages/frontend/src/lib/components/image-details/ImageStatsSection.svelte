@@ -168,7 +168,7 @@
         {/if}
 
         {#snippet requestsOverTimeContent()}
-          <SparkBar data={requestsOverTime} unit="requests" />
+          <SparkBar data={requestsOverTime} unit="requests" days={selectedPeriod} />
         {/snippet}
 
         <!-- Top Countries -->

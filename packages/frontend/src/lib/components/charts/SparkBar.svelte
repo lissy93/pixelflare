@@ -8,6 +8,7 @@
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsTheme } from '$lib/utils/echarts-theme';
   import { formatChartDate } from '$lib/utils/chart-formatters';
+  import { fillMissingDates } from '$lib/utils/chart-date-helpers';
   import type { EChartsOption } from 'echarts';
 
   const {
@@ -16,13 +17,19 @@
     height = '60px',
     formatter,
     unit = '',
+    days,
   }: {
     data: Array<{ date: string; value: number }>;
     loading?: boolean;
     height?: string;
     formatter?: (value: number) => string;
     unit?: string;
+    days?: number;
   } = $props();
+
+  // Fill missing dates with zero values
+  // If days is undefined, auto-infers range from data
+  const filledData = $derived(fillMissingDates(data, days, { value: 0 }));
 
   const chartOption = $derived.by((): EChartsOption => {
     const theme = getEChartsTheme();
@@ -57,7 +64,7 @@
       },
       xAxis: {
         type: 'category',
-        data: data.map((item) => item.date),
+        data: filledData.map((item) => item.date),
         show: false,
       },
       yAxis: {
@@ -67,7 +74,7 @@
       series: [
         {
           type: 'bar',
-          data: data.map((item) => item.value),
+          data: filledData.map((item) => item.value),
           itemStyle: {
             borderRadius: [2, 2, 0, 0],
             color: theme.primary,
@@ -87,10 +94,6 @@
 {#if loading}
   <div class="flex items-center justify-center rounded bg-base-200" style="height: {height}">
     <span class="loading loading-spinner loading-sm text-primary"></span>
-  </div>
-{:else if data.length === 0}
-  <div class="flex items-center justify-center rounded bg-base-200" style="height: {height}">
-    <p class="text-xs text-base-content/60">No data</p>
   </div>
 {:else}
   <div class="rounded" style="height: {height}" use:echartsAction={{ option: chartOption }}></div>

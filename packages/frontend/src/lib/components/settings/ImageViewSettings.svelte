@@ -29,9 +29,7 @@
 <div>
   <div class="flex items-center gap-2 mb-1">
     <div
-      class="transition-all duration-300 {viewMode === 'expanded'
-        ? 'scale-110 text-primary'
-        : ''}"
+      class="transition-all duration-300 {viewMode === 'expanded' ? 'scale-110 text-primary' : ''}"
     >
       <Maximize2 class="w-4 h-4" />
     </div>

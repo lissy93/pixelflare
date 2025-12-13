@@ -404,7 +404,7 @@
                 loading={row.statsLoading}
               />
 
-              <TrendCell requestsByDay={row.requestsByDay} loading={row.statsLoading} />
+              <TrendCell requestsByDay={row.requestsByDay} loading={row.statsLoading} {days} />
 
               <VariantsCountriesCell
                 variantBreakdown={row.variantBreakdown}

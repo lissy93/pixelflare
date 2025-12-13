@@ -15,9 +15,11 @@
   const {
     stats,
     loading = false,
+    days,
   }: {
     stats: UsageStatsResource | null;
     loading?: boolean;
+    days?: number;
   } = $props();
 
   // Transform data for dual-axis chart
@@ -56,6 +58,7 @@
       leftFormatter={formatCompactNumber}
       rightFormatter={formatBytes}
       variantData={stats?.bandwidth.by_variant_by_day}
+      {days}
     />
   </div>
 </div>

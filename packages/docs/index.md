@@ -98,9 +98,9 @@ Our goal was to build a high-performance, free/cost-effective, self-hosted image
     <span>Existing image hosting solutions have some issues</span>
     <ul>
       <li>😔 Free services compress and delete images</li>
-      <li>😔 Commercial CDNs are expensive and inflexible</li>
       <li>😔 S3-style storage lacks transformations and UX</li>
       <li>😔 File storage options are slow to load images</li>
+      <li>😔 Commercial CDNs are expensive and inflexible</li>
       <li>😔 Self-hosted options require complex infrastructure</li>
     </ul>
   </div>
@@ -108,10 +108,10 @@ Our goal was to build a high-performance, free/cost-effective, self-hosted image
     <span>Pixelflare was built to fix these</span>
     <ul>
       <li>☺️ Permanent image hosting</li>
-      <li>☺️ Super-fast global CDN delivery</li>
-      <li>☺️ Automatic transformations</li>
-      <li>☺️ Nice clean web UI</li>
+      <li>☺️ Automatic resizing and transforms</li>
+      <li>☺️ Ultra-fast global CDN delivery</li>
       <li>☺️ Super cheap to run</li>
+      <li>☺️ Nice clean web UI</li>
     </ul>
   </div>
 </div>

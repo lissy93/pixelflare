@@ -305,7 +305,11 @@
                 <td>
                   {#if album.requestsByDay.length > 0}
                     <div class="w-28">
-                      <SparkBar data={album.requestsByDay} height="24px" />
+                      <SparkBar
+                        data={album.requestsByDay}
+                        height="24px"
+                        days={localSelectedPeriod}
+                      />
                     </div>
                   {:else}
                     <span class="text-xs text-base-content/40">-</span>
@@ -362,7 +366,7 @@
               {#if album.requestsByDay.length > 0}
                 <div>
                   <div class="text-xs text-base-content/60 mb-1">{trendLabel}</div>
-                  <SparkBar data={album.requestsByDay} height="32px" />
+                  <SparkBar data={album.requestsByDay} height="32px" days={localSelectedPeriod} />
                 </div>
               {/if}
             </div>

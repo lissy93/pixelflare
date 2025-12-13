@@ -13,6 +13,7 @@
     getChartColorPalette,
   } from '$lib/utils/echarts-theme';
   import { formatChartDate } from '$lib/utils/chart-helpers';
+  import { fillMissingDates } from '$lib/utils/chart-date-helpers';
   import type { EChartsOption } from 'echarts';
 
   const {
@@ -22,6 +23,7 @@
     leftFormatter,
     rightFormatter,
     variantData,
+    days,
   }: {
     data: Array<{ date: string; requests: number; bandwidth: number }>;
     loading?: boolean;
@@ -29,7 +31,12 @@
     leftFormatter?: (value: number) => string;
     rightFormatter?: (value: number) => string;
     variantData?: Array<{ date: string; variant: string; bytes: number }>;
+    days?: number;
   } = $props();
+
+  // Fill missing dates with zero values
+  // If days is undefined, auto-infers range from data
+  const filledData = $derived(fillMissingDates(data, days, { requests: 0, bandwidth: 0 }));
 
   const chartOption = $derived.by((): EChartsOption => {
     const baseOptions = getEChartsBaseOptions();
@@ -50,7 +57,7 @@
       }
     }
 
-    const dates = data.map((item) => formatChartDate(item.date));
+    const dates = filledData.map((item) => formatChartDate(item.date));
     const variants = Array.from(variantMap.keys()).sort();
 
     // Build series array
@@ -61,7 +68,7 @@
         name: 'Requests',
         type: 'line',
         yAxisIndex: 0,
-        data: data.map((item) => item.requests),
+        data: filledData.map((item) => item.requests),
         smooth: true,
         lineStyle: {
           width: 2,
@@ -95,7 +102,7 @@
           type: 'bar',
           stack: 'bandwidth',
           yAxisIndex: 1,
-          data: data.map((item) => variantMap.get(variant)?.get(item.date) || 0),
+          data: filledData.map((item) => variantMap.get(variant)?.get(item.date) || 0),
           itemStyle: {
             color: colorPalette[index % colorPalette.length],
           },
@@ -227,10 +234,6 @@
 {#if loading}
   <div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
     <span class="loading loading-spinner loading-lg text-primary"></span>
-  </div>
-{:else if data.length === 0}
-  <div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
-    <p class="text-base-content/60">No data available</p>
   </div>
 {:else}
   <div
