@@ -8,12 +8,19 @@
 
   let dropdownOpen = $state(false);
   let dropdownRef: HTMLDetailsElement | undefined = $state();
+  let hasBeenOpened = $state(false);
 
   const tooltipText = $derived(
     `Toggle ${themeStore.effective === 'light' ? 'dark' : 'light'} mode. Right-click for themes.`
   );
 
   const firstEightThemes = THEME_CONFIGS.filter((t) => t.value !== 'auto').slice(0, 8);
+
+  $effect(() => {
+    if (dropdownOpen && !hasBeenOpened) {
+      hasBeenOpened = true;
+    }
+  });
 
   function handleToggle(e: MouseEvent) {
     e.preventDefault();
@@ -55,7 +62,7 @@
 </script>
 
 <details bind:this={dropdownRef} bind:open={dropdownOpen} class="dropdown dropdown-end">
-  <summary class="list-none">
+  <summary class="list-none opacity-75 hover:opacity-100 transition-opacity">
     <button
       class="btn btn-ghost btn-circle btn-sm"
       onclick={handleToggle}
@@ -71,37 +78,44 @@
     </button>
   </summary>
 
-  <div
-    class="dropdown-content menu bg-base-100 rounded-box z-50 w-48 p-2 shadow-lg mt-2 border border-base-300"
-  >
-    {#each firstEightThemes as theme (theme.value)}
-      {@const Icon = getIcon(theme.value)}
+  {#if hasBeenOpened}
+    <div
+      class="dropdown-content menu bg-base-100 rounded-box z-50 w-48 p-2 shadow-lg mt-1 border border-base-300"
+    >
+      {#each firstEightThemes as theme (theme.value)}
+        {@const Icon = getIcon(theme.value)}
+        {@const isActive = themeStore.current === theme.value}
+        <button
+          type="button"
+          onclick={() => handleThemeSelect(theme.value)}
+          class="flex items-center gap-2 px-2 py-1 rounded-lg transition-colors cursor-pointer {isActive
+            ? 'bg-primary/10 hover:bg-primary/20'
+            : 'hover:bg-base-200'}"
+        >
+          <Icon class="w-4 h-4 flex-shrink-0 {isActive ? 'opacity-100' : 'opacity-70'}" />
+          <div data-theme={theme.value} class="flex items-center gap-0.5 flex-shrink-0 rounded-sm">
+            <div class="w-2.5 h-2.5 rounded-sm bg-primary"></div>
+            <div class="w-2.5 h-2.5 rounded-sm bg-secondary"></div>
+            <div class="w-2.5 h-2.5 rounded-sm bg-accent"></div>
+          </div>
+          <span class="text-sm truncate flex-1 text-left {isActive ? 'font-medium' : ''}"
+            >{theme.label}</span
+          >
+        </button>
+      {/each}
+
+      <div class="divider my-1"></div>
+
       <button
         type="button"
-        onclick={() => handleThemeSelect(theme.value)}
-        class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-base-200 transition-colors cursor-pointer"
+        onclick={() => {
+          dropdownOpen = false;
+          goto('/app/settings/appearance');
+        }}
+        class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-base-200 transition-colors text-sm opacity-70 cursor-pointer"
       >
-        <Icon class="w-4 h-4 flex-shrink-0 opacity-70" />
-        <div data-theme={theme.value} class="flex items-center gap-0.5 flex-shrink-0 rounded-sm">
-          <div class="w-2.5 h-2.5 rounded-sm bg-primary"></div>
-          <div class="w-2.5 h-2.5 rounded-sm bg-secondary"></div>
-          <div class="w-2.5 h-2.5 rounded-sm bg-accent"></div>
-        </div>
-        <span class="text-sm truncate flex-1 text-left">{theme.label}</span>
+        More themes...
       </button>
-    {/each}
-
-    <div class="divider my-1"></div>
-
-    <button
-      type="button"
-      onclick={() => {
-        dropdownOpen = false;
-        goto('/app/settings/appearance');
-      }}
-      class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-base-200 transition-colors text-sm opacity-70 cursor-pointer"
-    >
-      More themes...
-    </button>
-  </div>
+    </div>
+  {/if}
 </details>

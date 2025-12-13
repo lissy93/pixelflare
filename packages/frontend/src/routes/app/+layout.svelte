@@ -3,6 +3,7 @@
   import SidebarNav from '$lib/components/layout/SidebarNav.svelte';
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import ThemeSwitcher from '$lib/components/layout/ThemeSwitcher.svelte';
+  import LanguageSwitcher from '$lib/components/layout/LanguageSwitcher.svelte';
   import { Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { sidebarStore } from '$lib/stores/sidebar.svelte';
@@ -83,6 +84,7 @@
           {:else}
             <a href="/" class="text-xl font-semibold">Pixelflare</a>
             <div class="flex gap-1">
+              <LanguageSwitcher />
               <ThemeSwitcher />
               <button
                 class="btn btn-ghost btn-circle btn-sm"
@@ -125,7 +127,8 @@
         <div class="flex-1">
           <a href="/" class="text-xl font-semibold px-2">Pixelflare</a>
         </div>
-        <div class="flex-none">
+        <div class="flex-none flex gap-1">
+          <LanguageSwitcher />
           <ThemeSwitcher />
         </div>
       </div>
