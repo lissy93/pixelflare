@@ -44,6 +44,27 @@ body {
 .tooltip:before,
 .tooltip:after {
   z-index: var(--tooltip-z-index, 9999);
+  max-width: var(--tooltip-max-width, 200px);
+}
+
+.tooltip:before {
+  font-size: var(--tooltip-font-size, 0.875rem);
+  padding: var(--tooltip-padding, 0.25rem 0.5rem);
+  background: color-mix(in srgb, #000, transparent 40%) !important;
+  backdrop-filter: blur(5px);
+}
+
+/* Disable default DaisyUI hover behavior - only show on tooltip-open */
+.tooltip:hover:before,
+.tooltip:hover:after {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.tooltip.tooltip-open:before,
+.tooltip.tooltip-open:after {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 /* Custom animations for form inputs */

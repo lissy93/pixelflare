@@ -2,8 +2,8 @@
   import AppSidebar from '$lib/components/layout/AppSidebar.svelte';
   import SidebarNav from '$lib/components/layout/SidebarNav.svelte';
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
-  import { Moon, Sun, Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
-  import { themeStore } from '$lib/stores/theme.svelte';
+  import ThemeSwitcher from '$lib/components/layout/ThemeSwitcher.svelte';
+  import { Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { sidebarStore } from '$lib/stores/sidebar.svelte';
   import { browser } from '$app/environment';
@@ -83,17 +83,7 @@
           {:else}
             <a href="/" class="text-xl font-semibold">Pixelflare</a>
             <div class="flex gap-1">
-              <button
-                class="btn btn-ghost btn-circle btn-sm"
-                onclick={() => themeStore.toggle()}
-                aria-label="Toggle theme"
-              >
-                {#if themeStore.effective === 'light'}
-                  <Moon class="w-4 h-4" />
-                {:else}
-                  <Sun class="w-4 h-4" />
-                {/if}
-              </button>
+              <ThemeSwitcher />
               <button
                 class="btn btn-ghost btn-circle btn-sm"
                 onclick={() => sidebarStore.toggle()}
@@ -136,17 +126,7 @@
           <a href="/" class="text-xl font-semibold px-2">Pixelflare</a>
         </div>
         <div class="flex-none">
-          <button
-            class="btn btn-ghost btn-circle btn-sm"
-            onclick={() => themeStore.toggle()}
-            aria-label="Toggle theme"
-          >
-            {#if themeStore.effective === 'light'}
-              <Moon class="w-4 h-4" />
-            {:else}
-              <Sun class="w-4 h-4" />
-            {/if}
-          </button>
+          <ThemeSwitcher />
         </div>
       </div>
 
