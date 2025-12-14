@@ -24,7 +24,7 @@
     AIAnalysisResource,
     SavedCustomVariant,
   } from '$shared/types';
-  import { Settings2, Lock, Info, GlobeLock } from 'lucide-svelte';
+  import { Settings2, GlobeLock } from 'lucide-svelte';
   import { handleError } from '$lib/utils/errors';
 
   interface Props {

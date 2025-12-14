@@ -1,20 +1,12 @@
 <script lang="ts">
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
-  import {
-    Lock,
-    Key,
-    Download,
-    Image as ImageIcon,
-    Shield,
-    BookOpen,
-    Lightbulb,
-  } from 'lucide-svelte';
+  import { Lock, Key, Download, Image as ImageIcon, Shield, Lightbulb } from 'lucide-svelte';
 
   interface Props {
     encryptionStatus: EncryptionStatusResponse | null;
   }
 
-  const { encryptionStatus }: Props = $props();
+  const { encryptionStatus: _encryptionStatus }: Props = $props();
 </script>
 
 <div class="card bg-base-200">

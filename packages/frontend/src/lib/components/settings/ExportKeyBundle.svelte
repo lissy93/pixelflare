@@ -9,7 +9,7 @@
     status: EncryptionStatusResponse | null;
   }
 
-  const { status }: Props = $props();
+  const { status: _status }: Props = $props();
 
   let exporting = $state(false);
   let passphrase = $state('');

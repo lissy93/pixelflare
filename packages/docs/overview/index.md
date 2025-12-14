@@ -24,17 +24,17 @@ Pixelflare provides a complete solution for hosting, managing, and delivering im
 
 - **Self-hosted** - You own your data and control your infrastructure
 - **Cloudflare-native** - Built specifically for Cloudflare's edge platform
-- **Cost-effective** - Leverage Cloudflare's generous free tier
+- **Cost-effective** - Average cost is usually around $10/month for 100k images
 - **Performance** - Global edge delivery for fast image loading
 - **Modern stack** - SvelteKit, TypeScript, and modern web standards
 
 ## Use Cases
 
-- Personal image hosting
-- Blog/website image CDN
-- Team collaboration and asset management
-- Screenshot and file sharing
-- Portfolio and gallery hosting
+- Websites, blogs and apps
+- Emails and newsletters
+- Documentation, wikis and README files
+- Social media and forum posts/comments
+
 
 ## Learn More
 
