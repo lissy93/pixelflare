@@ -27,6 +27,8 @@ declare -A OPTIONAL_SECRETS=(
   ["GITHUB_OAUTH_CLIENT_SECRET"]="GitHub OAuth application client secret"
   ["GOOGLE_OAUTH_CLIENT_SECRET"]="Google OAuth application client secret"
   ["AUTH_SECRET"]="Better Auth secret key"
+  ["BACKUP_ENCRYPTION_KEY"]="AES-256 encryption key for S3 backup credentials"
+  ["ENCRYPTION_ROOT_KEY"]="Root encryption key for wrapping TMKs"
 )
 
 if ! command -v wrangler &> /dev/null; then
@@ -64,6 +66,8 @@ read_from_terraform() {
       TURNSTILE_SECRET_KEY) value=$(terraform output -raw turnstile_secret_key 2>/dev/null || echo "") ;;
       GITHUB_OAUTH_CLIENT_SECRET) value=$(terraform output -raw github_oauth_client_secret 2>/dev/null || echo "") ;;
       GOOGLE_OAUTH_CLIENT_SECRET) value=$(terraform output -raw google_oauth_client_secret 2>/dev/null || echo "") ;;
+      BACKUP_ENCRYPTION_KEY) value=$(terraform output -raw backup_encryption_key 2>/dev/null || echo "") ;;
+      ENCRYPTION_ROOT_KEY) value=$(terraform output -raw encryption_root_key 2>/dev/null || echo "") ;;
       AUTH_SECRET) value="" ;; # Not in terraform, must be in .env
     esac
     cd - > /dev/null
@@ -85,7 +89,7 @@ set_secret() {
   [[ -z "$secret_value" ]] && { echo -e "${YELLOW}⊘ SKIP${NC}  $secret_name (no value provided)"; return 0; }
 
   case "$secret_name" in
-    API_HASH_SECRET)
+    API_HASH_SECRET|ENCRYPTION_ROOT_KEY)
       if [[ ${#secret_value} -lt 32 ]]; then
         echo -e "${RED}✗ FAIL${NC}  $secret_name (must be at least 32 characters)"
         return 1

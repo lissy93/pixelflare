@@ -121,6 +121,7 @@ function pluralize(word: string, count: number): string {
     backup_config: 'backup configs',
     favourite: 'favourites',
     user: 'users',
+    encryption: 'encryption operations',
   };
 
   // eslint-disable-next-line security/detect-object-injection

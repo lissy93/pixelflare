@@ -291,6 +291,16 @@
       "learn": false
     },
     {
+      "title": "Encryption",
+      "description": "End-to-end encryption for images at rest with HMAC-signed access tokens",
+      "url": "/develop/encryption",
+      "section": "Develop",
+      "subsection": "Encryption",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Error Handling",
       "description": "Using error utilities in Pixelflare",
       "url": "/develop/error-handling",
@@ -589,5 +599,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2025-12-13T21:16:54.148Z"
+  "generatedAt": "2025-12-14T15:41:57.932Z"
 }

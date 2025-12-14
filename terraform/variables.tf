@@ -198,6 +198,13 @@ variable "backup_encryption_key" {
   sensitive   = true
 }
 
+variable "encryption_root_key" {
+  description = "Root encryption key for wrapping TMKs (auto-generated if not provided)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 # ============================================================================
 # Turnstile Configuration
 # ============================================================================

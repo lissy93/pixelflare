@@ -167,6 +167,9 @@ export const DEFAULT_STRIP_METADATA = true;
 /** Whether to preserve file extensions in filenames by default */
 export const DEFAULT_PRESERVE_EXTENSION = true;
 
+/** Whether to encrypt images at rest by default */
+export const DEFAULT_ENCRYPT = false;
+
 /**
  * Upload option defaults
  */

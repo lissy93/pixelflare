@@ -62,6 +62,13 @@ resource "random_password" "backup_encryption_key" {
   special = false
 }
 
+# Generate encryption root key if not provided
+resource "random_password" "encryption_root_key" {
+  count   = var.encryption_root_key == "" ? 1 : 0
+  length  = 64
+  special = false
+}
+
 # ============================================================================
 # Storage Module
 # ============================================================================
@@ -196,6 +203,7 @@ module "workers" {
   api_hash_secret       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
   upload_token_secret   = var.upload_token_secret != "" ? var.upload_token_secret : random_password.upload_token_secret[0].result
   backup_encryption_key = var.backup_encryption_key != "" ? var.backup_encryption_key : random_password.backup_encryption_key[0].result
+  encryption_root_key   = var.encryption_root_key != "" ? var.encryption_root_key : random_password.encryption_root_key[0].result
 
   # Turnstile
   turnstile_site_key   = var.turnstile_site_key

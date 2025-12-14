@@ -25,7 +25,16 @@
   let exifData = $state<ExifData | null>(null);
   let error = $state<string | null>(null);
 
+  const isEncrypted = $derived(
+    image.status && 'is_encrypted' in image.status && image.status.is_encrypted
+  );
+
   onMount(async () => {
+    if (isEncrypted) {
+      loading = false;
+      return;
+    }
+
     try {
       // Extract all available EXIF data
       const tags = await ExifReader.load(image.urls.default);

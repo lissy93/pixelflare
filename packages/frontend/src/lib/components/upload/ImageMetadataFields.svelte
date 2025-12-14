@@ -111,6 +111,25 @@
         </span>
       </label>
     </div>
+
+    <!-- Encrypt at Rest -->
+    <div class="form-control">
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          bind:checked={file.encrypt}
+          onchange={() => (file.encryptManuallyModified = true)}
+          disabled={uploading}
+          class="checkbox checkbox-sm"
+        />
+        <span
+          class="label-text font-medium tooltip tooltip-right"
+          data-tip="Encrypt image at rest with AES-256-GCM (requires encryption enabled in settings)"
+        >
+          Encrypt at Rest
+        </span>
+      </label>
+    </div>
   </div>
 
   <!-- License -->

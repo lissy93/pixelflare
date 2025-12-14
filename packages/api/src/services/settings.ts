@@ -4,16 +4,16 @@
  */
 
 import type { D1Database } from '@cloudflare/workers-types';
+import { MAX_SAVED_VARIANTS } from '@pixflare/config';
 import type {
   UserSettingsResponse,
   AccessibilitySettings,
   UploadDefaults,
   SavedCustomVariant,
 } from '@pixflare/shared/types';
-import { MAX_SAVED_VARIANTS } from '@pixflare/config';
+import { generateRandomId } from '@/lib/crypto';
 import { ValidationError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
-import { generateRandomId } from '@/lib/crypto';
 
 // Default settings for new users
 const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {

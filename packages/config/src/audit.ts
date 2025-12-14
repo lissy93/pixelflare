@@ -44,7 +44,8 @@ export type AuditResourceType =
   | 'api_key'
   | 'backup_config'
   | 'favourite'
-  | 'user';
+  | 'user'
+  | 'encryption';
 
 /**
  * Audit log entry status

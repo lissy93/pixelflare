@@ -15,6 +15,7 @@ import {
   FileClock,
   Activity,
   Code2,
+  Shield,
   type Icon,
 } from 'lucide-svelte';
 import { m } from '$lib/utils/language';
@@ -57,6 +58,12 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     titleKey: m.settings_s3_backup_title,
     descriptionKey: m.settings_s3_backup_description,
     icon: Database,
+  },
+  {
+    href: '/app/settings/encryption',
+    titleKey: m.settings_encryption_title,
+    descriptionKey: m.settings_encryption_description,
+    icon: Shield,
   },
   {
     href: '/app/settings/api-keys',

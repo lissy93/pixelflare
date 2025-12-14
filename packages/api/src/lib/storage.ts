@@ -172,7 +172,7 @@ export async function getObject(bucket: R2Bucket, key: string): Promise<R2Object
 export async function putObject(
   bucket: R2Bucket,
   key: string,
-  data: ArrayBuffer | ReadableStream,
+  data: ArrayBuffer | Uint8Array | ReadableStream,
   options?: {
     contentType?: string;
     customMetadata?: Record<string, string>;
@@ -239,4 +239,51 @@ export function extractImageDimensions(
   // using libraries like image-size or by reading image headers
   // For now, return null to indicate dimensions not available
   return null;
+}
+
+// ============================================================================
+// Encryption Metadata Helpers
+// ============================================================================
+
+/**
+ * Store encrypted image with metadata in R2
+ * Metadata is stored in customMetadata as JSON
+ */
+export async function putEncryptedObject(
+  bucket: R2Bucket,
+  key: string,
+  ciphertext: ArrayBuffer,
+  metadataJson: string,
+  contentType: string
+): Promise<void> {
+  await putObject(bucket, key, ciphertext, {
+    contentType,
+    customMetadata: {
+      encryption: metadataJson,
+    },
+  });
+}
+
+/**
+ * Get encrypted object with metadata from R2
+ * Returns { body, metadata } or null if not found
+ */
+export async function getEncryptedObject(
+  bucket: R2Bucket,
+  key: string
+): Promise<{ body: ArrayBuffer; metadata: string } | null> {
+  const object = await bucket.get(key);
+
+  if (!object) {
+    return null;
+  }
+
+  const metadata = object.customMetadata?.encryption;
+  if (!metadata) {
+    throw new Error('Missing encryption metadata');
+  }
+
+  const body = await object.arrayBuffer();
+
+  return { body, metadata };
 }

@@ -26,6 +26,7 @@ import {
   completeUploadRoute,
   getImageAIRoute,
   analyzeImageRoute,
+  generateImageTokenRoute,
 } from '@/schemas/images';
 import { ensureDefaultAlbum } from '@/services/albums';
 import {
@@ -149,7 +150,8 @@ imagesRouter.openapi(createImageRoute, async (c) => {
     body,
     c.env.CDN_PUBLIC_HOST,
     c.env.API_HOST,
-    c.env.UPLOAD_TOKEN_SECRET
+    c.env.UPLOAD_TOKEN_SECRET,
+    c.env
   );
 
   // Invalidate usage cache after successful upload
@@ -515,4 +517,66 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
   });
 
   return c.json(formatAIAnalysisResponse(imageId, result), 200);
+});
+
+/**
+ * POST /images/:id/token - Generate access token for encrypted image
+ */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
+imagesRouter.openapi(generateImageTokenRoute, async (c) => {
+  const { id: imageId } = c.req.valid('param');
+  const auth = c.get('auth');
+  const db = getDb(c.env.DB);
+
+  const body = (c.req.valid('json') || {}) as { variant?: string; expires_in?: number };
+
+  const imageRecord = await db.select().from(images).where(eq(images.id, imageId)).get();
+
+  if (!imageRecord) {
+    throw new NotFoundError('Image not found');
+  }
+
+  if (imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  if (imageRecord.deleted_at) {
+    throw new NotFoundError('Image has been deleted');
+  }
+
+  if (imageRecord.is_encrypted !== 1) {
+    return c.json({ error: 'Image is not encrypted' }, 400);
+  }
+
+  if (!imageRecord.key_version) {
+    return c.json({ error: 'Invalid encryption metadata' }, 500);
+  }
+
+  const variant = body.variant || 'original';
+  const expiresIn = body.expires_in || 3600;
+  const expiresAt = Math.floor(Date.now() / 1000) + expiresIn;
+
+  const { generateAccessToken } = await import('@/lib/encryption');
+  const token = await generateAccessToken(
+    imageId,
+    variant === 'original' ? null : variant,
+    expiresAt,
+    imageRecord.key_version,
+    c.env.UPLOAD_TOKEN_SECRET
+  );
+
+  const protocol =
+    c.env.CDN_PUBLIC_HOST.includes('localhost') || c.env.CDN_PUBLIC_HOST.startsWith('127.0.0.1')
+      ? 'http://'
+      : 'https://';
+  const url = variant === 'original'
+    ? `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}?t=${token}`
+    : `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}/${variant}?t=${token}`;
+
+  return c.json({
+    token,
+    url,
+    expires_at: new Date(expiresAt * 1000).toISOString(),
+    variant,
+  });
 });

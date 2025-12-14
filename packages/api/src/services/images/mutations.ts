@@ -20,6 +20,7 @@ import type {
   ImageResource,
   CreateImageRequest,
   UpdateImageRequest,
+  Env,
 } from '@pixflare/shared/types';
 import { generateUniqueFilename, normalizeSlug } from '@pixflare/shared/urls';
 import { generateShortId, now } from '@pixflare/shared/utils';
@@ -28,6 +29,7 @@ import { imageToResource } from './utils';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
 import { generateSignedUploadUrl } from '@/lib/storage';
+import { enableEncryption } from '@/services/encryption';
 
 /**
  * Create a new image record
@@ -38,7 +40,8 @@ export async function createImage(
   request: CreateImageRequest,
   cdnHost: string,
   apiHost: string,
-  uploadSecret: string
+  uploadSecret: string,
+  env: Env
 ): Promise<{ image: ImageResource; uploadUrl: string; expiresAt: string }> {
   const timestamp = now();
   const albumSlug = request.album ? normalizeSlug(request.album) : DEFAULT_ALBUM;
@@ -64,6 +67,16 @@ export async function createImage(
   const expirationDate = expirationOption?.duration
     ? new Date(Date.now() + expirationOption.duration).toISOString()
     : null;
+
+  // Handle encryption
+  let isEncrypted = 0;
+  let keyVersion: number | null = null;
+
+  if (request.encrypt && env.ENCRYPTION_ROOT_KEY) {
+    const encryptionResult = await enableEncryption(owner, env);
+    isEncrypted = 1;
+    keyVersion = encryptionResult.version;
+  }
 
   // Create image record with client-provided metadata
   const imageRecord: Image = {
@@ -92,6 +105,8 @@ export async function createImage(
     backup_synced_at: null,
     backup_s3_key: null,
     backup_error: null,
+    is_encrypted: isEncrypted,
+    key_version: keyVersion,
   };
 
   await db.insert(images).values(imageRecord);

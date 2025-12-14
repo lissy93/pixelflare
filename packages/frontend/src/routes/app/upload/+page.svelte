@@ -373,6 +373,7 @@
             bind:expiration={bulkSettings.bulkExpiration}
             bind:stripMetadata={bulkSettings.bulkStripMetadata}
             bind:preserveExtension={bulkSettings.bulkPreserveExtension}
+            bind:encrypt={bulkSettings.bulkEncrypt}
             uploading={uploadStore.uploading}
           />
 

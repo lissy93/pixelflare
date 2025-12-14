@@ -14,6 +14,7 @@ import { analyticsRouter } from './analytics';
 import { auditLogsRouter } from './audit-logs';
 import { backupRouter } from './backup';
 import { customDomainRouter } from './custom-domain';
+import { encryptionRouter } from './encryption';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
@@ -86,7 +87,7 @@ apiRouter.put('/upload/:id', async (c) => {
     }
 
     // Get the file from the request body
-    let fileData = await c.req.arrayBuffer();
+    let fileData: ArrayBuffer | Uint8Array = await c.req.arrayBuffer();
 
     if (!fileData || fileData.byteLength === 0) {
       throw new ValidationError('No file data provided', {
@@ -128,6 +129,62 @@ apiRouter.put('/upload/:id', async (c) => {
       }
     }
 
+    // Encrypt image if requested
+    let encryptionMetadataJson: string | null = null;
+    if (imageRecord.is_encrypted === 1 && imageRecord.key_version && c.env.ENCRYPTION_ROOT_KEY) {
+      try {
+        const {
+          getTMK,
+          generateCEK,
+          wrapCEK,
+          encryptImageBytes,
+          buildEncryptionMetadata,
+        } = await import('@/lib/encryption');
+
+        const tmk = await getTMK(
+          imageRecord.owner,
+          imageRecord.key_version,
+          c.env.KV_CACHE as any,
+          c.env.ENCRYPTION_ROOT_KEY
+        );
+
+        if (!tmk) {
+          throw new ValidationError('Encryption key not found', {
+            reason: `TMK v${imageRecord.key_version} not found for owner ${imageRecord.owner}`,
+            imageId,
+          });
+        }
+
+        const cek = generateCEK();
+        const aad = { owner: imageRecord.owner, id: imageRecord.id, variant: null };
+        const wrappedCEK = await wrapCEK(cek, tmk, aad);
+        const { ciphertext, iv } = await encryptImageBytes(new Uint8Array(fileData), cek, aad);
+
+        const metadata = buildEncryptionMetadata(
+          iv,
+          wrappedCEK,
+          imageRecord.key_version,
+          aad,
+          imageRecord.content_type || 'application/octet-stream'
+        );
+        encryptionMetadataJson = JSON.stringify(metadata);
+
+        fileData = ciphertext;
+
+        logger.debug('Encrypted image bytes', {
+          imageId,
+          kver: imageRecord.key_version,
+          originalSize: fileData.byteLength,
+        });
+      } catch (err) {
+        logger.error('Failed to encrypt image', err, { imageId });
+        throw new ValidationError('Encryption failed', {
+          reason: err instanceof Error ? err.message : 'Unknown encryption error',
+          imageId,
+        });
+      }
+    }
+
     // Build the R2 key
     const { buildR2Key } = await import('@pixflare/shared/urls');
     const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
@@ -152,15 +209,21 @@ apiRouter.put('/upload/:id', async (c) => {
     // Upload to R2
     const { putObject } = await import('@/lib/storage');
     try {
+      const customMetadata: Record<string, string> = {
+        imageId: imageRecord.id,
+        owner: imageRecord.owner,
+      };
+
+      if (encryptionMetadataJson) {
+        customMetadata.encryption = encryptionMetadataJson;
+      }
+
       await putObject(c.env.R2_BUCKET, r2Key, fileData, {
         contentType: imageRecord.content_type || 'application/octet-stream',
-        customMetadata: {
-          imageId: imageRecord.id,
-          owner: imageRecord.owner,
-        },
+        customMetadata,
       });
 
-      logger.info('Successfully uploaded to R2', { imageId, r2Key, size: fileData.byteLength });
+      logger.info('Successfully uploaded to R2', { imageId, r2Key, size: fileData.byteLength, encrypted: !!encryptionMetadataJson });
     } catch (r2Error) {
       logger.error('R2 upload failed', r2Error, {
         imageId,
@@ -401,6 +464,7 @@ apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
 apiRouter.route('/settings', settingsRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
+apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)

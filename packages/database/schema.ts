@@ -28,6 +28,8 @@ export const users = sqliteTable(
     display_name: text('display_name'),
     email: text('email'),
     plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
+    tmk_version: integer('tmk_version').notNull().default(1), // Tenant Master Key version for encryption
+    tmk_kv_key: text('tmk_kv_key'), // KV key where wrapped TMK is stored (e.g., "tmk:alice:v1")
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },
@@ -145,6 +147,8 @@ export const images = sqliteTable(
     backup_synced_at: text('backup_synced_at'),
     backup_s3_key: text('backup_s3_key'),
     backup_error: text('backup_error'),
+    is_encrypted: integer('is_encrypted').notNull().default(0), // Whether image is encrypted at rest
+    key_version: integer('key_version'), // TMK version used to wrap the CEK
   },
   (table) => ({
     ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(
@@ -384,6 +388,29 @@ export const customDomains = sqliteTable('custom_domains', {
 });
 
 // ============================================================================
+// CRYPTO EVENTS
+// ============================================================================
+
+export const cryptoEvents = sqliteTable(
+  'crypto_events',
+  {
+    id: text('id').primaryKey().notNull(),
+    owner: text('owner')
+      .notNull()
+      .references(() => users.owner, { onDelete: 'cascade' }),
+    image_id: text('image_id').references(() => images.id, { onDelete: 'cascade' }), // Nullable for owner-level ops
+    type: text('type').notNull(), // 'tmk_create', 'tmk_rotate', 'img_encrypt', 'bundle_export'
+    detail: text('detail'), // JSON blob with operation-specific metadata
+    created_at: text('created_at').notNull(),
+  },
+  (table) => ({
+    ownerCreatedIdx: index('idx_crypto_events_owner_created').on(table.owner, table.created_at),
+    typeIdx: index('idx_crypto_events_type').on(table.owner, table.type),
+    imageIdx: index('idx_crypto_events_image').on(table.image_id),
+  })
+);
+
+// ============================================================================
 // TYPE INFERENCE EXPORTS
 // ============================================================================
 
@@ -445,6 +472,10 @@ export type NewUserSetting = InferInsertModel<typeof userSettings>;
 export type CustomDomain = InferSelectModel<typeof customDomains>;
 export type NewCustomDomain = InferInsertModel<typeof customDomains>;
 
+// Crypto Events
+export type CryptoEvent = InferSelectModel<typeof cryptoEvents>;
+export type NewCryptoEvent = InferInsertModel<typeof cryptoEvents>;
+
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES
 // ============================================================================
@@ -463,5 +494,5 @@ type ConvertIntToBool<T, K extends keyof T> = Omit<T, K> & {
  */
 export type ImageWithBooleans = ConvertIntToBool<
   Image,
-  'is_private' | 'strip_metadata' | 'nsfw' | 'uploaded'
+  'is_private' | 'strip_metadata' | 'nsfw' | 'uploaded' | 'is_encrypted'
 >;

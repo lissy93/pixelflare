@@ -175,6 +175,12 @@ output "backup_encryption_key" {
   sensitive   = true
 }
 
+output "encryption_root_key" {
+  description = "Root encryption key for wrapping TMKs (for secure storage)"
+  value       = var.encryption_root_key != "" ? var.encryption_root_key : random_password.encryption_root_key[0].result
+  sensitive   = true
+}
+
 output "turnstile_secret_key" {
   description = "Cloudflare Turnstile secret key (for secure storage)"
   value       = var.turnstile_secret_key

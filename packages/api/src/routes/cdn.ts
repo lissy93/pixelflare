@@ -394,6 +394,109 @@ cdnRouter.openapi(serveImageVariantByIdRoute, async (c) => {
 });
 
 /**
+ * Decrypt and serve an encrypted image
+ */
+async function serveEncryptedImage(
+  c: {
+    req: { header: (name: string) => string | undefined; url: string };
+    env: Env;
+    json: (data: unknown, status: number) => Response;
+    executionCtx: ExecutionContext;
+  },
+  image: { id: string; owner: string; key_version: number | null; content_type: string | null },
+  r2Key: string,
+  variant: VariantPreset,
+  accessToken: string
+): Promise<Response> {
+  const logger = getLogger(c);
+
+  if (!c.env.ENCRYPTION_ROOT_KEY) {
+    logger.error('Encryption not configured but encrypted image requested', undefined, { imageId: image.id });
+    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
+  }
+
+  if (!image.key_version) {
+    logger.error('Encrypted image missing key version', undefined, { imageId: image.id });
+    return c.json({ code: 'INTERNAL_ERROR', message: 'Invalid encryption metadata' }, 500);
+  }
+
+  // Verify access token
+  const { verifyAccessToken } = await import('@/lib/encryption');
+  const tokenVerification = await verifyAccessToken(accessToken, c.env.UPLOAD_TOKEN_SECRET);
+
+  if (!tokenVerification || !tokenVerification.valid) {
+    return c.json({ code: 'UNAUTHORIZED', message: 'Invalid or expired access token' }, 401);
+  }
+
+  // Verify token matches this image
+  if (tokenVerification.imageId !== image.id) {
+    return c.json({ code: 'FORBIDDEN', message: 'Token does not match image' }, 403);
+  }
+
+  // Verify token variant matches (null means original)
+  const tokenVariant = tokenVerification.variant || 'original';
+  if (tokenVariant !== variant) {
+    return c.json({ code: 'FORBIDDEN', message: 'Token does not match variant' }, 403);
+  }
+
+  try {
+    // Fetch encrypted object with metadata
+    const { getEncryptedObject } = await import('@/lib/storage');
+    const encryptedData = await getEncryptedObject(c.env.R2_BUCKET, r2Key);
+
+    if (!encryptedData) {
+      return c.json({ code: 'NOT_FOUND', message: 'Encrypted image not found' }, 404);
+    }
+
+    // Parse encryption metadata
+    const { parseEncryptionMetadata, getTMK, unwrapCEK, decryptImageBytes } = await import('@/lib/encryption');
+    const metadata = parseEncryptionMetadata(encryptedData.metadata);
+
+    // Get TMK for the version specified in metadata
+    const tmk = await getTMK(image.owner, metadata.kver, c.env.KV_CACHE as any, c.env.ENCRYPTION_ROOT_KEY);
+
+    if (!tmk) {
+      logger.error('TMK not found for encrypted image', undefined, {
+        imageId: image.id,
+        kver: metadata.kver,
+      });
+      return c.json({ code: 'INTERNAL_ERROR', message: 'Decryption key not found' }, 500);
+    }
+
+    // Unwrap CEK
+    const cek = await unwrapCEK(metadata.wrapped_cek, tmk, metadata.aad);
+
+    // Decrypt image bytes
+    const ivBytes = Uint8Array.from(atob(metadata.iv.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const plainBytes = await decryptImageBytes(new Uint8Array(encryptedData.body), cek, ivBytes, metadata.aad);
+
+    // Track analytics
+    trackImageServe(c.executionCtx, c.env, {
+      owner: image.owner,
+      imageId: image.id,
+      variant,
+      statusCode: 200,
+      bytesTransferred: plainBytes.byteLength,
+      cfIpCountry: c.req.header('CF-IPCountry') || null,
+    });
+
+    // Serve decrypted image with short cache (private)
+    return new Response(plainBytes as BodyInit, {
+      headers: {
+        'Content-Type': metadata.contentType,
+        'Cache-Control': 'private, max-age=300', // 5 minutes
+        'X-Variant-Status': variant,
+        'X-Encrypted': '1',
+        ...CORS_HEADERS_CDN,
+      },
+    });
+  } catch (error) {
+    logger.error('Failed to decrypt image', error, { imageId: image.id });
+    return c.json({ code: 'INTERNAL_ERROR', message: 'Decryption failed' }, 500);
+  }
+}
+
+/**
  * Serve an image (original or variant)
  */
 async function serveImage(
@@ -444,6 +547,22 @@ async function serveImage(
   // Check if uploaded
   if (!image.uploaded) {
     return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+  }
+
+  // Handle encrypted images
+  if (image.is_encrypted === 1) {
+    const url = new URL(c.req.url);
+    const accessToken = url.searchParams.get('t');
+
+    if (!accessToken) {
+      return c.json({ code: 'UNAUTHORIZED', message: 'Access token required for encrypted image' }, 401);
+    }
+
+    const r2Key = variant === 'original'
+      ? getOriginalKey(owner, album, filename)
+      : getVariantKey(owner, album, filename, variant);
+
+    return await serveEncryptedImage(c, image, r2Key, variant, accessToken);
   }
 
   // If requesting original variant, serve it directly

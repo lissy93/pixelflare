@@ -170,6 +170,13 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: '/og-default.png',
   },
+  'settings-encryption': {
+    titleKey: 'meta_title_settings_encryption',
+    descriptionKey: 'meta_desc_settings_encryption',
+    ogType: 'website',
+    noindex: true,
+    ogImage: '/og-default.png',
+  },
   'settings-api-keys': {
     titleKey: 'meta_title_settings_api_keys',
     descriptionKey: 'meta_desc_settings_api_keys',

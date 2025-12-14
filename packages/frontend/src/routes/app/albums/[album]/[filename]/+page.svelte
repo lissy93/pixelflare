@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { fade, fly, crossfade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
-  import { Album, Cat, ChevronLeft, ChevronRight, Link } from 'lucide-svelte';
+  import { Album, Cat, ChevronLeft, ChevronRight, Link, Lock } from 'lucide-svelte';
 
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -19,8 +19,16 @@
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
   import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
   import VariantsList from '$lib/components/image-details/VariantsList.svelte';
+  import EncryptionSection from '$lib/components/image-details/EncryptionSection.svelte';
 
-  import { listImages, deleteImage, updateImage, listTags, getCustomDomain } from '$lib/api/client';
+  import {
+    listImages,
+    deleteImage,
+    updateImage,
+    listTags,
+    getCustomDomain,
+    generateImageToken,
+  } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { downloadImage as downloadImageUtil } from '$lib/utils/download';
   import { getImageViewMode, setImageViewMode } from '$lib/utils/preferences';
@@ -51,6 +59,9 @@
   let customDomain = $state<CustomDomainResource | null>(null);
   let selectedVariant = $state<string | undefined>(undefined);
   let selectedCustomParams = $state<Record<string, string | number>>({});
+  let encryptedTokenUrl = $state<string | null>(null);
+  let manualTokenUrl = $state<string | null>(null);
+  let tokenGenerationError = $state(false);
 
   // Responsive detection
   const isDesktop = useIsDesktop();
@@ -61,10 +72,18 @@
   const previousImage = $derived(hasPrevious ? albumImages[currentImageIndex - 1] : null);
   const nextImage = $derived(hasNext ? albumImages[currentImageIndex + 1] : null);
   const shortUrlDisplay = $derived.by(() => {
-    if (!image) return '';
+    if (!image?.urls?.default) return '';
     const host =
       customDomain?.status === 'active' ? customDomain.hostname : new URL(image.urls.default).host;
     return `${host}/${image.id}`;
+  });
+
+  const displayUrl = $derived.by(() => {
+    if (!image) return '';
+    if (image.status?.is_encrypted) {
+      return manualTokenUrl || encryptedTokenUrl || '';
+    }
+    return image.urls?.default || '';
   });
 
   // Tags map for O(1) lookups
@@ -88,6 +107,9 @@
     try {
       loading = true;
       notFound = false;
+      encryptedTokenUrl = null;
+      manualTokenUrl = null;
+      tokenGenerationError = false;
 
       const [imagesRes, tagsRes] = await Promise.all([
         listImages({ album, limit: 200 }),
@@ -111,8 +133,25 @@
       currentImageIndex = foundIndex;
       tags = tagsRes.data;
       lastLoadedFilename = filename;
+
+      // Auto-generate token for encrypted images (5 min preview token)
+      if (image.status.is_encrypted) {
+        try {
+          const tokenData = await generateImageToken(image.id, {
+            variant: 'original',
+            expires_in: 300,
+          });
+          encryptedTokenUrl = tokenData.url;
+          tokenGenerationError = false;
+        } catch (err) {
+          handleError(err, {
+            operation: 'Generate preview token',
+            component: 'GalleryImagePage',
+          });
+          tokenGenerationError = true;
+        }
+      }
     } catch (err) {
-      console.error('Gallery page error:', err);
       handleError(err, {
         operation: 'Load image details',
         component: 'GalleryImagePage',
@@ -137,20 +176,43 @@
     goto(`/app/albums/${album}/${nextImage.filename}`);
   }
 
+  async function retryTokenGeneration() {
+    if (!image) return;
+    tokenGenerationError = false;
+    try {
+      const tokenData = await generateImageToken(image.id, {
+        variant: 'original',
+        expires_in: 300,
+      });
+      encryptedTokenUrl = tokenData.url;
+      toast.success('Access token generated');
+    } catch (err) {
+      handleError(err, {
+        operation: 'Retry token generation',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
+      tokenGenerationError = true;
+    }
+  }
+
   // Actions
   async function copyUrl() {
     if (!image) return;
     try {
-      await navigator.clipboard.writeText(image.urls.default);
+      await navigator.clipboard.writeText(displayUrl);
       toast.success('URL copied to clipboard');
     } catch (err) {
-      console.error('Failed to copy URL:', err);
-      toast.error('Failed to copy URL');
+      handleError(err, {
+        operation: 'Copy URL',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
     }
   }
 
   async function copyShortUrl() {
-    if (!image) return;
+    if (!image?.urls?.default) return;
     const url = new URL(image.urls.default);
     const host = customDomain?.status === 'active' ? customDomain.hostname : url.host;
     const protocol = host.includes('localhost') ? 'http://' : 'https://';
@@ -160,19 +222,25 @@
       await navigator.clipboard.writeText(shortUrl);
       toast.success('Short URL copied to clipboard');
     } catch (err) {
-      console.error('Failed to copy short URL:', err);
-      toast.error('Failed to copy short URL');
+      handleError(err, {
+        operation: 'Copy short URL',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
     }
   }
 
   async function downloadImage() {
     if (!image) return;
     try {
-      await downloadImageUtil(image.urls.default, image.filename);
+      await downloadImageUtil(displayUrl, image.filename);
       toast.success('Download started');
     } catch (err) {
-      console.error('Failed to download image:', err);
-      toast.error('Failed to download image');
+      handleError(err, {
+        operation: 'Download image',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
     }
   }
 
@@ -338,6 +406,12 @@
           {#each image.tags as tag (tag)}
             <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}
+          {#if image.status.is_encrypted}
+            <span class="badge badge-warning badge-sm gap-1">
+              <Lock class="w-3 h-3" />
+              Encrypted
+            </span>
+          {/if}
           <button
             type="button"
             class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
@@ -354,6 +428,8 @@
         onDownload={downloadImage}
         onEdit={() => (showEditModal = true)}
         onDelete={() => (showDeleteDialog = true)}
+        isEncrypted={image.status.is_encrypted}
+        hasTokenUrl={!!manualTokenUrl}
       />
     </div>
 
@@ -369,6 +445,9 @@
             onToggleExpand={() => (isExpanded = false)}
             onPrevious={navigateToPrevious}
             onNext={navigateToNext}
+            {encryptedTokenUrl}
+            {tokenGenerationError}
+            onRetryToken={retryTokenGeneration}
           />
         {/key}
 
@@ -381,13 +460,25 @@
               {image}
               externalSelectedSize={selectedVariant}
               externalCustomParams={selectedCustomParams}
+              encryptedTokenUrl={manualTokenUrl}
             />
           </div>
-          <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+          <EncryptionSection
+            {image}
+            onTokenGenerated={(url) => {
+              encryptedTokenUrl = url;
+              manualTokenUrl = url;
+            }}
+          />
+          {#if !image.status.is_encrypted}
+            <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+          {/if}
           <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
           <ImageStatsSection {image} />
           <ImageDetailsSection {image} />
-          <AIAnalysisSection {image} />
+          {#if !image.status.is_encrypted}
+            <AIAnalysisSection {image} />
+          {/if}
           <ExifViewer {image} />
         </div>
       </div>
@@ -406,6 +497,9 @@
                   onToggleExpand={() => (isExpanded = true)}
                   onPrevious={navigateToPrevious}
                   onNext={navigateToNext}
+                  {encryptedTokenUrl}
+                  {tokenGenerationError}
+                  onRetryToken={retryTokenGeneration}
                 />
               </div>
             {/key}
@@ -436,21 +530,33 @@
           </div>
 
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
+            <EncryptionSection
+              {image}
+              onTokenGenerated={(url) => {
+                encryptedTokenUrl = url;
+                manualTokenUrl = url;
+              }}
+            />
             <EmbedCodesSection
               {image}
               externalSelectedSize={selectedVariant}
               externalCustomParams={selectedCustomParams}
+              encryptedTokenUrl={manualTokenUrl}
             />
           </div>
         </div>
       </div>
       <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
         <ImageDetailsSection {image} />
-        <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+        {#if !image.status.is_encrypted}
+          <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+        {/if}
         <ImageStatsSection {image} />
         <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
         <ExifViewer {image} />
-        <AIAnalysisSection {image} />
+        {#if !image.status.is_encrypted}
+          <AIAnalysisSection {image} />
+        {/if}
       </div>
     {/if}
   </div>

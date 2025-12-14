@@ -34,6 +34,8 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
 
+    outline: [2, 4],
+
     nav: [
       { text: 'Overview', link: '/overview/', activeMatch: '/overview/' },
       { text: 'Deploy', link: '/deploy/', activeMatch: '/deploy/' },
@@ -110,6 +112,7 @@ export default defineConfig({
             { text: 'Local Setup', link: '/develop/local-setup' },
             { text: 'Architecture', link: '/develop/architecture' },
             { text: 'Image Transforms', link: '/develop/image-transforms' },
+            { text: 'Encryption', link: '/develop/encryption' },
             { text: 'Testing', link: '/develop/testing' },
             { text: 'Contributing', link: '/develop/contributing' },
           ],

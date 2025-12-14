@@ -135,7 +135,7 @@
   {/snippet}
 
   {#snippet actions()}
-    <div class="flex w-full justify-between gap02">
+    <div class="flex w-full justify-between gap-2">
       <button type="button" class="btn" onclick={handleCancel} disabled={loading}>
         <X class="w-4 h-4" />
         Cancel

@@ -119,6 +119,7 @@ export function imageToResource(
       uploaded: Boolean(image.uploaded),
       deleted_at: image.deleted_at,
       variants_ready: variantsReady,
+      is_encrypted: Boolean(image.is_encrypted),
     },
     alt: image.alt,
     nsfw: Boolean(image.nsfw),

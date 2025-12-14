@@ -21,6 +21,7 @@
     Check,
     Album,
     Bomb,
+    Lock,
   } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
@@ -371,23 +372,34 @@
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
-      <!-- Skeleton loader -->
-      {#if imageLoading && !imageLoadError}
-        <div class="skeleton w-full h-full absolute inset-0"></div>
-      {/if}
+      {#if image.status.is_encrypted}
+        <!-- Encrypted image placeholder - styled like skeleton -->
+        <div class="w-full h-full bg-base-200 flex items-center justify-center relative">
+          <div class="absolute inset-0 bg-gradient-to-br from-base-200 to-base-300"></div>
+          <div class="relative z-10 flex flex-col items-center justify-center gap-2 opacity-40">
+            <Lock class="w-10 h-10" />
+            <span class="text-xs font-medium">Encrypted</span>
+          </div>
+        </div>
+      {:else}
+        <!-- Skeleton loader -->
+        {#if imageLoading && !imageLoadError}
+          <div class="skeleton w-full h-full absolute inset-0"></div>
+        {/if}
 
-      <!-- Actual image -->
-      <img
-        src={getImageUrl(image, 'w256')}
-        alt={image.alt || image.filename}
-        class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
-          ? 'opacity-100'
-          : 'opacity-0'}"
-        loading="lazy"
-        decoding="async"
-        onload={handleImageLoad}
-        onerror={handleImageError}
-      />
+        <!-- Actual image -->
+        <img
+          src={getImageUrl(image, 'w256')}
+          alt={image.alt || image.filename}
+          class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
+            ? 'opacity-100'
+            : 'opacity-0'}"
+          loading="lazy"
+          decoding="async"
+          onload={handleImageLoad}
+          onerror={handleImageError}
+        />
+      {/if}
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
         <span class="text-sm">Processing...</span>
@@ -451,8 +463,15 @@
     </div>
 
     <!-- Status Badges -->
-    {#if isPendingRestore || isPendingDelete || image.status.deleted_at || image.expiration_date || !image.status.uploaded || imageLoadError || (image.license && image.license !== 'none')}
+    {#if image.status.is_encrypted || isPendingRestore || isPendingDelete || image.status.deleted_at || image.expiration_date || !image.status.uploaded || imageLoadError || (image.license && image.license !== 'none')}
       <div class="flex flex-wrap gap-1 mt-2">
+        {#if image.status.is_encrypted}
+          <span class="badge badge-warning badge-sm gap-1">
+            <Lock class="w-3 h-3" />
+            Encrypted
+          </span>
+        {/if}
+
         {#if isPendingRestore}
           <span class="badge badge-info badge-sm gap-1">
             <Loader class="w-3 h-3 animate-spin" />

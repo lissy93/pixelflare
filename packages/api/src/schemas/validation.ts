@@ -225,6 +225,10 @@ export const schemas = {
         example: '30d',
         description: 'When should this expire? Try "7d", "30d", or "never"',
       }),
+      encrypt: z.boolean().optional().openapi({
+        example: false,
+        description: 'Encrypt image at rest with AES-256-GCM',
+      }),
       turnstile_token: z.string().optional().openapi({
         example: 'eyJ...',
         description: 'Cloudflare Turnstile token for bot protection',

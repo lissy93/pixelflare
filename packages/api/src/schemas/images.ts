@@ -536,3 +536,70 @@ export const analyzeImageRoute = createRoute({
     500: ErrorResponses[500],
   },
 });
+
+// ====================================================================================
+// POST /v1/images/:id/token - Generate access token for encrypted image
+// ====================================================================================
+
+export const generateImageTokenRoute = createRoute({
+  method: 'post',
+  path: '/{id}/token',
+  tags: ['Images'],
+  summary: 'Generate access token',
+  description: 'Generate a time-limited access token for an encrypted image. Returns 400 if image is not encrypted.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    params: z.object({
+      id: z.string().min(1).openapi({
+        example: 'abc123',
+        description: 'Image ID',
+      }),
+    }),
+    body: {
+      required: false,
+      content: {
+        'application/json': {
+          schema: z.object({
+            variant: z.string().optional().default('original').openapi({
+              example: 'thumbnail',
+              description: 'Variant to generate token for (default: original)',
+            }),
+            expires_in: z.number().int().min(300).max(604800).optional().default(3600).openapi({
+              example: 3600,
+              description: 'Token lifetime in seconds (min: 5min, max: 7 days, default: 1 hour)',
+            }),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            token: z.string(),
+            url: z.string(),
+            expires_at: z.string(),
+            variant: z.string(),
+          }),
+        },
+      },
+      description: 'Access token generated successfully',
+    },
+    400: {
+      description: 'Image not encrypted or invalid parameters',
+      content: {
+        'application/json': {
+          schema: z.object({
+            error: z.string(),
+          }),
+        },
+      },
+    },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    500: ErrorResponses[500],
+  },
+});

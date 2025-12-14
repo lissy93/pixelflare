@@ -86,3 +86,12 @@ export {
   verifyCustomDomain,
   deleteCustomDomain,
 } from './operations/custom-domain';
+
+// Re-export encryption endpoints
+export {
+  getEncryptionStatus,
+  enableEncryption,
+  rotateEncryptionKey,
+  exportKeyBundle,
+  generateImageToken,
+} from './operations/encryption';

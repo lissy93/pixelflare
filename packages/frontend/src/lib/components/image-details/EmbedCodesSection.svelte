@@ -24,16 +24,17 @@
     AIAnalysisResource,
     SavedCustomVariant,
   } from '$shared/types';
-  import { Settings2 } from 'lucide-svelte';
+  import { Settings2, Lock, Info, GlobeLock } from 'lucide-svelte';
   import { handleError } from '$lib/utils/errors';
 
   interface Props {
     image: ImageResource;
     externalSelectedSize?: string;
     externalCustomParams?: CustomTransformParams;
+    encryptedTokenUrl?: string | null;
   }
 
-  const { image, externalSelectedSize, externalCustomParams }: Props = $props();
+  const { image, externalSelectedSize, externalCustomParams, encryptedTokenUrl }: Props = $props();
 
   const CUSTOM_SIZE_VALUE = 'custom';
 
@@ -95,6 +96,18 @@
   });
 
   const embedCode = $derived.by(() => {
+    if (image.status.is_encrypted && encryptedTokenUrl) {
+      const alt = image.alt || image.filename;
+      return formatEmbedCode({
+        url: encryptedTokenUrl,
+        format: embedFormat,
+        alt,
+        width: image.info.width || 1024,
+        height: image.info.height || 640,
+        urlBuilder: () => encryptedTokenUrl,
+      });
+    }
+
     if (!baseHost) return '';
 
     const alt =
@@ -250,74 +263,106 @@
   <div class="card-body">
     <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
       <h2 class="card-title">Embed Codes</h2>
-      <div class="flex gap-2 items-center flex-wrap">
-        <SegmentedControl
-          bind:value={urlFormat}
-          options={[
-            { value: 'full', label: 'Full Path' },
-            { value: 'short', label: 'Short ID' },
-          ]}
-          onchange={(format) => setEmbedPreferences({ urlFormat: format })}
-        />
-
-        {#if customDomain}
+      {#if !image.status.is_encrypted}
+        <div class="flex gap-2 items-center flex-wrap">
           <SegmentedControl
-            bind:value={hostSelection}
+            bind:value={urlFormat}
             options={[
-              { value: 'default', label: baseHost },
-              { value: 'custom', label: customDomain.hostname },
+              { value: 'full', label: 'Full Path' },
+              { value: 'short', label: 'Short ID' },
             ]}
-            onchange={(selection) =>
-              setEmbedPreferences({ useCustomDomain: selection === 'custom' })}
+            onchange={(format) => setEmbedPreferences({ urlFormat: format })}
           />
-        {/if}
-      </div>
+
+          {#if customDomain}
+            <SegmentedControl
+              bind:value={hostSelection}
+              options={[
+                { value: 'default', label: baseHost },
+                { value: 'custom', label: customDomain.hostname },
+              ]}
+              onchange={(selection) =>
+                setEmbedPreferences({ useCustomDomain: selection === 'custom' })}
+            />
+          {/if}
+        </div>
+      {/if}
     </div>
 
-    <Select
-      value={selectedSize}
-      onchange={handleSizeChange}
-      options={sizeOptionsWithCustom}
-      label="Image Size"
-      id="size-select"
-    />
+    {#if image.status.is_encrypted}
+      {#if encryptedTokenUrl}
+        <Select
+          bind:value={embedFormat}
+          options={availableFormats}
+          label="Embed Format"
+          id="embed-format-select"
+        />
 
-    {#if showCustomBuilder}
-      <div class="mt-4">
-        <CustomVariantBuilder
-          params={customParams}
-          onUpdate={handleCustomParamsUpdate}
-          onClear={handleCustomParamsClear}
-          onTest={handleTest}
-          testUrl={imageUrl}
-          onSave={handleOpenSaveModal}
+        <div>
+          <CopyInput
+            value={embedCode}
+            label={currentFormat?.label || 'Embed Code'}
+            multiline={currentFormat?.multiline || false}
+          />
+        </div>
+      {:else}
+        <div class="alert alert-warning gap-1 flex flex-col items-start">
+          <h3 class="font-semibold flex gap-1 items-center">
+            <GlobeLock class="size-4" />
+            Encrypted Image
+          </h3>
+          <p class="text-sm">
+            Direct URLs won't work on encrypted images, until you generate and append a limited-time
+            access token
+          </p>
+        </div>
+      {/if}
+    {:else}
+      <Select
+        value={selectedSize}
+        onchange={handleSizeChange}
+        options={sizeOptionsWithCustom}
+        label="Image Size"
+        id="size-select"
+      />
+
+      {#if showCustomBuilder}
+        <div class="mt-4">
+          <CustomVariantBuilder
+            params={customParams}
+            onUpdate={handleCustomParamsUpdate}
+            onClear={handleCustomParamsClear}
+            onTest={handleTest}
+            testUrl={imageUrl}
+            onSave={handleOpenSaveModal}
+          />
+        </div>
+      {/if}
+
+      <Select
+        bind:value={embedFormat}
+        options={availableFormats}
+        label="Embed Format"
+        id="embed-format-select"
+      />
+
+      {#if !showCustomBuilder}
+        <div class="flex w-full justify-end">
+          <button class="btn btn-soft btn-xs" onclick={() => handleSizeChange(CUSTOM_SIZE_VALUE)}>
+            <Settings2 class="w-3 h-3" />
+            Advanced Options
+          </button>
+        </div>
+      {/if}
+
+      <div>
+        <CopyInput
+          value={embedCode}
+          label={currentFormat?.label || 'Embed Code'}
+          multiline={currentFormat?.multiline || false}
         />
       </div>
     {/if}
-
-    <Select
-      bind:value={embedFormat}
-      options={availableFormats}
-      label="Embed Format"
-      id="embed-format-select"
-    />
-
-    {#if !showCustomBuilder}
-      <div class="flex w-full justify-end">
-        <button class="btn btn-soft btn-xs" onclick={() => handleSizeChange(CUSTOM_SIZE_VALUE)}>
-          <Settings2 class="w-3 h-3" />
-          Advanced Options
-        </button>
-      </div>
-    {/if}
-
-    <div>
-      <CopyInput
-        value={embedCode}
-        label={currentFormat?.label || 'Embed Code'}
-        multiline={currentFormat?.multiline || false}
-      />
-    </div>
   </div>
 </div>
 

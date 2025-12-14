@@ -77,6 +77,16 @@
           {/if}
         </dd>
       </div>
+      <div class="flex justify-between">
+        <dt class="opacity-70">Encryption</dt>
+        <dd>{image.status.is_encrypted ? 'Yes' : 'No'}</dd>
+      </div>
+      {#if image.status.is_encrypted}
+        <div class="flex justify-between">
+          <dt class="opacity-70">Algorithm</dt>
+          <dd>AES-256-GCM</dd>
+        </div>
+      {/if}
       {#if image.alt}
         <div class="flex justify-between gap-2">
           <dt class="opacity-70">Alt Text</dt>

@@ -84,6 +84,7 @@ export interface ImageResource {
     uploaded: boolean;
     deleted_at: string | null;
     variants_ready: VariantPreset[];
+    is_encrypted: boolean;
   };
   alt: string | null;
   nsfw: boolean;
@@ -392,6 +393,7 @@ export interface CreateImageRequest {
   license?: string;
   visibility?: string;
   expiration?: string; // Expiration key from config (will be converted to expiration_date)
+  encrypt?: boolean; // Whether to encrypt this image at rest
   turnstile_token?: string;
   // Client-provided metadata (extracted in browser)
   width?: number;
@@ -672,6 +674,7 @@ export interface Env {
   API_HASH_SECRET: string;
   UPLOAD_TOKEN_SECRET: string; // Secret for HMAC signing of upload tokens
   BACKUP_ENCRYPTION_KEY?: string; // AES-256 key for encrypting S3 credentials in KV
+  ENCRYPTION_ROOT_KEY?: string; // AES-256 key for wrapping TMKs (tenant master keys)
 
   // Config (optional overrides)
   ALLOWED_VARIANTS?: string; // JSON array
@@ -865,6 +868,79 @@ export interface UsageLimitInfo {
   percentage: number; // Usage percentage
   plan: string; // Plan tier
   grace_percentage: number; // Grace buffer percentage
+}
+
+// ============================================================================
+// Encryption API Types
+// ============================================================================
+
+/**
+ * Encryption status response
+ */
+export interface EncryptionStatusResponse {
+  enabled: boolean;
+  tmk_version: number | null;
+  encrypted_count: number;
+}
+
+/**
+ * Enable encryption response
+ */
+export interface EnableEncryptionResponse {
+  enabled: boolean;
+  tmk_version: number;
+}
+
+/**
+ * Rotate encryption key response
+ */
+export interface RotateKeyResponse {
+  tmk_version: number;
+  rotated_at: string;
+}
+
+/**
+ * Key bundle for offline decryption
+ */
+export interface KeyBundle {
+  v: number;
+  owner: string;
+  kver: number;
+  kdf: {
+    name: string;
+    iterations: number;
+    hash: string;
+    salt: string;
+  };
+  alg: string;
+  iv: string;
+  wrapped_tmk: string;
+}
+
+/**
+ * Export key bundle request
+ */
+export interface ExportKeyBundleRequest {
+  kver?: number;
+  passphrase: string;
+}
+
+/**
+ * Generate image access token request
+ */
+export interface GenerateImageTokenRequest {
+  variant?: string;
+  expires_in?: number;
+}
+
+/**
+ * Image access token response
+ */
+export interface ImageAccessTokenResponse {
+  token: string;
+  url: string;
+  expires_at: string;
+  variant: string;
 }
 
 // ============================================================================

@@ -26,6 +26,7 @@
     expiration: ExpirationKey;
     stripMetadata: boolean;
     preserveExtension: boolean;
+    encrypt: boolean;
     uploading: boolean;
     onAlbumsChange?: (albums: string[]) => void;
   }
@@ -41,6 +42,7 @@
     expiration = $bindable(),
     stripMetadata = $bindable(),
     preserveExtension = $bindable(),
+    encrypt = $bindable(),
     uploading,
     onAlbumsChange,
   }: Props = $props();
@@ -151,6 +153,23 @@
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Keep the file extension in the filename (applied to all files)"
               >Preserve Extension</span
+            >
+          </label>
+        </div>
+
+        <!-- Encrypt at Rest -->
+        <div class="form-control">
+          <label class="label cursor-pointer justify-start gap-3">
+            <input
+              type="checkbox"
+              bind:checked={encrypt}
+              disabled={uploading}
+              class="checkbox checkbox-sm"
+            />
+            <span
+              class="label-text font-medium tooltip tooltip-right"
+              data-tip="Encrypt images at rest with AES-256-GCM (requires encryption to be enabled in settings)"
+              >Encrypt at Rest</span
             >
           </label>
         </div>

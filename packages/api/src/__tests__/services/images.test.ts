@@ -49,6 +49,8 @@ describe('images service', () => {
         backup_synced_at: null,
         backup_s3_key: null,
         backup_error: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       const result = imageToResource(image, ['nature', 'travel'], 'cdn.example.com', false);
@@ -85,6 +87,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       } as Image;
 
       const result = imageToResource(image, [], 'cdn.example.com');
@@ -115,6 +119,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       } as Image;
 
       const result = imageToResource(image, [], 'cdn.example.com', true);
@@ -147,6 +153,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       // Mock select for existing images check
@@ -188,7 +196,8 @@ describe('images service', () => {
         },
         'cdn.example.com',
         'api.example.com',
-        'test-upload-secret'
+        'test-upload-secret',
+        {} as any
       );
 
       expect(result).toBeDefined();
@@ -218,6 +227,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       // Mock select for existing images
@@ -260,7 +271,8 @@ describe('images service', () => {
         },
         'cdn.example.com',
         'api.example.com',
-        'test-upload-secret'
+        'test-upload-secret',
+        {} as any
       );
 
       expect(mockDb.insert).toHaveBeenCalled();
@@ -291,6 +303,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       // Mock first select for image
@@ -365,6 +379,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       // Mock getImage call (3 selects)
@@ -455,6 +471,8 @@ describe('images service', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_accessed_at: null,
+        is_encrypted: 0,
+        key_version: null,
       };
 
       // Mock the update chain

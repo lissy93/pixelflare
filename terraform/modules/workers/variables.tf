@@ -137,6 +137,13 @@ variable "backup_encryption_key" {
   default     = ""
 }
 
+variable "encryption_root_key" {
+  description = "Root encryption key for wrapping TMKs"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "turnstile_site_key" {
   description = "Turnstile site key"
   type        = string
