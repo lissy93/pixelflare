@@ -268,7 +268,7 @@ const generateStyles = () => {
 
 const generateMarkdown = () => {
   const header = `---
-title: Environment Variables Reference
+title: Environment Variables
 description: Complete reference for all environment variables used in Pixelflare
 priority: 61
 ---

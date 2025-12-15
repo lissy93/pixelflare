@@ -8,25 +8,29 @@
     ArrowLeftRight,
     Lock,
     Code2,
+    Settings,
+    Server,
+    ShieldCheck,
+    FolderSync,
   } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const features = [
     {
+      icon: FolderSync,
+      title: t(m.home_data_ownership_automated_backups_title),
+      description: t(m.home_data_ownership_automated_backups_description),
+    },
+    {
       icon: Globe2,
       title: t(m.home_data_ownership_custom_domains_title),
       description: t(m.home_data_ownership_custom_domains_description),
     },
     {
-      icon: Download,
-      title: t(m.home_data_ownership_automated_backups_title),
-      description: t(m.home_data_ownership_automated_backups_description),
-    },
-    {
-      icon: FileSearch,
-      title: t(m.home_data_ownership_audit_logs_title),
-      description: t(m.home_data_ownership_audit_logs_description),
+      icon: Settings,
+      title: t(m.home_data_ownership_complete_control_title),
+      description: t(m.home_data_ownership_complete_control_description),
     },
     {
       icon: ArrowLeftRight,
@@ -34,17 +38,12 @@
       description: t(m.home_data_ownership_zero_lock_in_description),
     },
     {
-      icon: Code2,
-      title: t(m.home_data_ownership_open_standards_title),
-      description: t(m.home_data_ownership_open_standards_description),
+      icon: Server,
+      title: t(m.home_data_ownership_self_hostable_title),
+      description: t(m.home_data_ownership_self_hostable_description),
     },
     {
-      icon: Lock,
-      title: t(m.home_data_ownership_full_control_title),
-      description: t(m.home_data_ownership_full_control_description),
-    },
-    {
-      icon: Lock,
+      icon: Download,
       title: t(m.home_data_ownership_easy_export_title),
       description: t(m.home_data_ownership_easy_export_description),
     },
@@ -54,9 +53,19 @@
       description: t(m.home_data_ownership_encryption_options_description),
     },
     {
-      icon: Lock,
+      icon: FileSearch,
+      title: t(m.home_data_ownership_full_audit_logs_title),
+      description: t(m.home_data_ownership_full_audit_logs_description),
+    },
+    {
+      icon: ShieldCheck,
       title: t(m.home_data_ownership_privacy_first_title),
       description: t(m.home_data_ownership_privacy_first_description),
+    },
+    {
+      icon: Code2,
+      title: t(m.home_data_ownership_open_source_title),
+      description: t(m.home_data_ownership_open_source_description),
     },
   ];
 </script>

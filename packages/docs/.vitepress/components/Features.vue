@@ -45,7 +45,7 @@ const categorizedFeatures = [
     category: 'No Vendor Lock-in',
     features: [
       { icon: 'lucide:cloud-upload', title: 'Scheduled backups', desc: 'Off-site backups to sync your images to your own S3-compatible storage', highlight: true },
-      { icon: 'lucide:globe', title: 'Custom domain', desc: 'Bring your own domain name, for professional embed links and easy migration', highlight: true },
+      { icon: 'lucide:globe', title: 'Custom domain', desc: 'Bring your own domain name, for professional embed links and easy migration' },
       { icon: 'lucide:book-open-check', title: 'Open standards', desc: 'Folows industry standards, with full compatibility for major protocols' },
       { icon: 'lucide:link-2', title: 'Predictable URLs', desc: 'Embed URLs can reflect the S3 location, for easy to/from migration' },
     ],
@@ -125,6 +125,10 @@ const justGoodStuff = allFeatures.filter(f => f.highlight);
       <Icon :icon="feature.icon" class="feature-icon" />
       <span class="feature-title">{{ feature.title }}</span>
     </div>
+    <a class="feature" href="/overview/features" title="See all features">
+      <Icon icon="lucide:circle-ellipsis" class="feature-icon" />
+      <span class="feature-title">+ Loads more!</span>
+    </a>
   </div>
 
   <!-- Long Categorized View -->

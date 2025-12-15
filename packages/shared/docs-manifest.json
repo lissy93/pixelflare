@@ -371,6 +371,16 @@
       "learn": false
     },
     {
+      "title": "Translations",
+      "description": "Internationalization and localization in Pixelflare",
+      "url": "/develop/translations",
+      "section": "Develop",
+      "subsection": "Translations",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Validation",
       "description": "Input validation with Zod",
       "url": "/develop/validation",
@@ -607,7 +617,17 @@
       "priority": 50,
       "featured": false,
       "learn": false
+    },
+    {
+      "title": "Environment Variables",
+      "description": "Complete reference for all environment variables used in Pixelflare",
+      "url": "/deploy/reference/environment-variables",
+      "section": "Deploy",
+      "subsection": "Reference",
+      "priority": 61,
+      "featured": false,
+      "learn": false
     }
   ],
-  "generatedAt": "2025-12-14T20:20:57.803Z"
+  "generatedAt": "2025-12-15T20:48:19.909Z"
 }

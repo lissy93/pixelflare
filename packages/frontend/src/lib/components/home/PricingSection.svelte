@@ -294,7 +294,7 @@
 
 <section
   id="pricing"
-  class="min-h-[calc(100vh-3rem)] py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-100 to-base-200"
+  class="min-h-[calc(100vh-3rem)] py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-200 to-base-100"
 >
   <div class="container mx-auto px-4">
     <div class="max-w-7xl mx-auto">

@@ -1,14 +1,12 @@
 
 <h1 align="center">Pixelflare</h1>
 <p align="center">
-  <i>Edge-powered image CDN - fast, free, and fully under your control</i><br>
+  <i>The edge-powered image CDN<br>Fast, free, and fully under your control</i><br>
   🌐 <b><a href="https://pixelflare.cc">pixelflare.cc</a></b>
 </p>
-<a href="https://pixelflare.cc">
 <p align="center">
-  <img width="128" src="https://pixelflare.cc/alicia/images/cloud.png" />
-  </p>
-</a>
+  <a href="https://pixelflare.cc"><img width="128" src="https://pixelflare.cc/alicia/images/cloud.png" /></a>
+</p>
 
 
 ## Features
@@ -39,25 +37,60 @@ Optimized for performance, cost-efficiency and user control.
 
 ## Motivation
 
-It's surprisingly hard to find an actually good image hosting service, which:
-- Doesn't delete or compress your images
-- Is performant and reliable
-- Has a good free tier (or is cheap)
-- Includes a fast, intuitive web UI, as well as a decent API
-- Gives you control over your data (import/export/backup/sync)
+<details>
 
-Goal: I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes. I need images to be served from the edge, fast, reliably, and cheaply. I want my images to be neatly organised, categorized, and searchable. I don't want any vendor lock-in, so predictable URLs, with easy automated import/export is a must.
+<summary>Why did I build this? Surely we don't need <i>another</i> CDN?</summary>
 
-Over the years, I've tried countless other options, but each had issues:
-- Free image hosts (e.g. Imgur, ImgBB) - Compresses images, and deletes inactive images and has clunky ad-filled UI
-- Premium image hosts (e.g. Cloudinary, Imgix) - Get's very expensive even at low usage levels
-- DAM solutions (e.g. Bynder, Brandfolder, Canto, Canto) - Very expensive, steep learning curve
-- Self-hosted solutions (e.g. Chevereto) - require maintenance and doesn't serve at the edge
-- Consumer cloud storage (e.g. Google Drive, Dropbox, iCloud) - URLs are not predictable and can change or expire
-- Git-based (e.g. GitHub) - makes your repo large, rate-limits kick in when you try and scale
-- Generic object storage (e.g. S3, R2) - no UI or CDN out of the box
-- Decentralized (e.g. IPFS) - not yet performant or reliable enough for production use
-- Static hosting/CDN platforms (e.g. Netlify, Vercel) - No organisational features, bandwidth limits
+> I'm very glad you asked! (warning, mild rant ahead)
+>
+> I hate hate hate it when I embed an image somewhere (blog post, docs, forum,
+> chat, web app), and come back a few months later to find it disappeared.
+> I also don't much like paying a lot of money, or settling the the alternatives
+> of having my pics taking multiple seconds to load, being compressed to oblivion,
+> or blocked in certain regions (I'm looking at you, Imgur - u y no work in UK?).
+> 
+> It's surprisingly hard to find an actually good image hosting service, which:
+> - Doesn't delete or compress your images
+> - Is performant and reliable
+> - Has a good free tier (or is at least cheap)
+> - Gives you full control over your own data
+> - And bonus, has a decent web ui or an API
+> 
+> And yes, I've tried a LOT of options, including:
+> - Free image hosts _(e.g. Imgur, ImgBB)_
+>   - Awesome, but they compress, and often delete older images. Plus, I hate ads.
+> - Premium image hosts _(e.g. Cloudinary, Imgix)_
+>   - Great performance, but get's super expensive even at low usage levels
+> - Self-hosted solutions _(e.g. Chevereto)_
+>   - Really neat, but no edge capabilities. And semi-hard to setup and maintain
+> - Consumer cloud storage _(e.g. Google Drive, Dropbox, iCloud)_
+>   - Just wasn't built to be a CDN, URLs kept changing/breaking
+> - Git-based _(e.g. GitHub)_
+>   - Made my repo really large, and there's some hefty rate limits when you try and scale
+> - Generic object storage _(e.g. S3, R2)_
+>   - Very cheap and reliable, but you need to BYO UI  (and again, no CDN out the box)
+> - Decentralized _(e.g. IPFS)_
+>   - Might be good one day, but not yet performant or reliable enough for production use
+> - Static hosting/CDN platforms _(e.g. Netlify, Vercel)_
+>   - Got slapped with a massive bill, [fr](https://x.com/Lissy_Sykes/status/1770421491730976884). Never again.
+> - DAM solutions _(e.g. Bynder, Brandfolder, Canto, Canto)_
+>   - I used these at work, nearly pulled my eyes out with the pain
+> 
+> So, here was my goal for Pixelflare:
+> - I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes.
+> - I need images to be served from the edge, fast, reliably, and cheaply.
+> - I want my images to be neatly organised, categorized, and searchable.
+> - I don't want any vendor lock-in, so predictable URLs, custom domain support and an easy automated import/export is a must.
+> - I also value security and privacy features, so optional at-rest encryption, EXIF-stripping, and per-image access controls are a plus.
+> - Oh, and of course - a full REST API and S3-like SDK is a must
+> 
+> Pixelflare is my attempt at solving the "there's no good CDNs" problem, once and for all.<br>
+> ...and, I think I've succeeded!
+
+</details>
+
+
+---
 
 Pages:
 

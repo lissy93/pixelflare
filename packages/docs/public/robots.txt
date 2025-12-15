@@ -1,0 +1,26 @@
+# Pixelflare Documentation - robots.txt
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://pixelflare.cc/docs/sitemap.xml
+
+# Crawl-delay (be nice to the server)
+Crawl-delay: 1
+
+# Block specific bots that don't respect standards
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /

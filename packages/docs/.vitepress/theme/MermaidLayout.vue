@@ -2,9 +2,11 @@
 import { useData } from 'vitepress';
 import { onMounted, watch } from 'vue';
 import DefaultTheme from 'vitepress/theme';
+import Breadcrumbs from '../components/Breadcrumbs.vue';
+import MobileToc from '../components/MobileToc.vue';
 
 const { Layout } = DefaultTheme;
-const { page, isDark } = useData();
+const { page, isDark, frontmatter } = useData();
 
 const initMermaid = async () => {
   if (!page.value?.frontmatter?.mermaid) return;
@@ -58,7 +60,17 @@ watch([() => page.value.relativePath, isDark], () => {
 </script>
 
 <template>
-  <Layout />
+  <Layout>
+    <!-- Add breadcrumbs before content (unless disabled in frontmatter) -->
+    <template #doc-before>
+      <Breadcrumbs v-if="frontmatter.breadcrumbs !== false" />
+    </template>
+
+    <!-- Mobile table of contents -->
+    <template #layout-bottom>
+      <MobileToc />
+    </template>
+  </Layout>
 </template>
 
 <style>

@@ -127,7 +127,7 @@ But we went further, to make it the most complete self-hosted image CDN solution
 ## Quick Start
 
 > [!TIP] Tip: Own the code. Fork the repo.
-> I recommend you first fork the repo, so that you have your own personal copy (to keep forever 💚).
+> Fork the repo, so that you have your own personal copy (to keep forever 💚).
 > It'll make it easier for you to keep track of your changes 🙂<br>
 > Just update the username in the instructions below (from `lissy93` to your GitHub username)
 
@@ -144,9 +144,11 @@ pnpm dev
 
 ### Prod Deploy
 
-Fill in the required values in your environment file, then run:
 
 ```bash
+# Step 1: Add your environment variables
+vi .env
+# Step 2: Deploy everything to Cloudflare
 make deploy
 ```
 

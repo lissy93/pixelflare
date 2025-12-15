@@ -49,61 +49,96 @@ const tree = ref(buildTree());
 </script>
 
 <template>
-  <div class="page-tree">
-    <div v-for="[key, node] in tree.children" :key="key" class="tree-section">
-      <div class="section-title" @click.prevent="node.isExpanded = !node.isExpanded">
-        <span class="toggle" :class="{ rotated: node.isExpanded }">▶</span>
-        {{ node.title }}
-      </div>
+  <nav class="page-tree" aria-label="Documentation pages">
+    <ul class="tree-list">
+      <li v-for="[key, node] in tree.children" :key="key" class="tree-section">
+        <button
+          class="section-title"
+          :aria-expanded="node.isExpanded"
+          @click.prevent="node.isExpanded = !node.isExpanded"
+        >
+          <span class="toggle" :class="{ rotated: node.isExpanded }">▶</span>
+          {{ node.title }}
+        </button>
 
-      <Transition name="expand">
-        <div v-show="node.isExpanded" class="section-content">
-          <template v-for="[childKey, child] in node.children" :key="childKey">
-            <!-- Leaf node (actual page) -->
-            <div v-if="child.url" class="page-item">
-              <a :href="child.url" class="page-link">
-                {{ child.title }}
-              </a>
-              <p v-if="child.description" class="page-description">
-                {{ child.description }}
-              </p>
-            </div>
+        <Transition name="expand">
+          <ul v-show="node.isExpanded" class="section-content">
+            <template v-for="[childKey, child] in node.children" :key="childKey">
+              <!-- Leaf node (actual page) -->
+              <li v-if="child.url" class="page-item">
+                <a :href="child.url" class="page-link">
+                  {{ child.title }}
+                </a>
+                <p v-if="child.description" class="page-description" :title="child.description || 'Mystery page'">
+                  {{ child.description }}
+                </p>
+              </li>
 
-            <!-- Branch node (folder with children) -->
-            <div v-else class="subsection">
-              <div class="subsection-title" @click.prevent="child.isExpanded = !child.isExpanded">
-                <span class="toggle" :class="{ rotated: child.isExpanded }">▶</span>
-                {{ child.title }}
-              </div>
+              <!-- Branch node (folder with children) -->
+              <li v-else class="subsection">
+                <button
+                  class="subsection-title"
+                  :aria-expanded="child.isExpanded"
+                  @click.prevent="child.isExpanded = !child.isExpanded"
+                >
+                  <span class="toggle" :class="{ rotated: child.isExpanded }">▶</span>
+                  {{ child.title }}
+                </button>
 
-              <Transition name="expand">
-                <div v-show="child.isExpanded" class="subsection-content">
-                  <div
-                    v-for="[grandchildKey, grandchild] in child.children"
-                    :key="grandchildKey"
-                    class="page-item"
-                  >
-                    <a :href="grandchild.url" class="page-link">
-                      {{ grandchild.title }}
-                    </a>
-                    <p v-if="grandchild.description" class="page-description">
-                      {{ grandchild.description }}
-                    </p>
-                  </div>
-                </div>
-              </Transition>
-            </div>
-          </template>
-        </div>
-      </Transition>
-    </div>
-  </div>
+                <Transition name="expand">
+                  <ul v-show="child.isExpanded" class="subsection-content">
+                    <li
+                      v-for="[grandchildKey, grandchild] in child.children"
+                      :key="grandchildKey"
+                      class="page-item"
+                    >
+                      <a :href="grandchild.url" class="page-link">
+                        {{ grandchild.title }}
+                      </a>
+                      <p v-if="grandchild.description" class="page-description" :title="grandchild.description || 'Mystery page'">
+                        {{ grandchild.description }}
+                      </p>
+                    </li>
+                  </ul>
+                </Transition>
+              </li>
+            </template>
+          </ul>
+        </Transition>
+      </li>
+    </ul>
+  </nav>
 </template>
 
 <style scoped>
 .page-tree {
   font-family: var(--vp-font-family-base);
   padding-bottom: 2rem;
+}
+
+/* Reset list styles for containers */
+.tree-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.section-content,
+.subsection-content {
+  list-style: revert-layer;
+  padding: 0;
+  padding-left: 1.5rem;
+  margin: 0;
+}
+
+.subsection {
+  list-style: none;
+}
+
+/* Show bullets for actual page links */
+.page-item {
+  list-style: revert-layer;
+  margin-left: 1.25rem;
 }
 
 .tree-section {
@@ -114,12 +149,22 @@ const tree = ref(buildTree());
   margin-bottom: 0;
 }
 
+.section-title,
+.subsection-title {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+}
+
 .section-title {
   font-size: 1.12rem;
   font-weight: 700;
   color: var(--vp-c-text-1);
-  cursor: pointer;
-  user-select: none;
   margin-bottom: 0.5rem;
 }
 
@@ -140,9 +185,6 @@ const tree = ref(buildTree());
   transform: rotate(90deg);
 }
 
-.section-content {
-  padding-left: 1.5rem;
-}
 
 /* Vue transition classes */
 .expand-enter-active,
@@ -161,10 +203,6 @@ const tree = ref(buildTree());
 .expand-leave-from {
   opacity: 1;
   max-height: 5000px;
-}
-
-.page-item {
-  margin: 0.25rem 0;
 }
 
 .page-link {
@@ -188,6 +226,11 @@ const tree = ref(buildTree());
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--vp-c-text-2);
+  max-width: 50vw;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .page-description::before {
@@ -197,14 +240,15 @@ const tree = ref(buildTree());
 
 .subsection {
   margin: 0.75rem 0;
-  .page-link { min-width: 10.5rem; }
+}
+
+.subsection .page-link {
+  min-width: 10.5rem;
 }
 
 .subsection-title {
   font-weight: 600;
   color: var(--vp-c-text-1);
-  cursor: pointer;
-  user-select: none;
   padding: 0.25rem 0;
 }
 
@@ -213,18 +257,12 @@ const tree = ref(buildTree());
 }
 
 .subsection-content {
-  padding-left: 1.5rem;
   margin-top: 0.5rem;
 }
 
 @media (max-width: 768px) {
   .page-tree {
     padding: 1.5rem;
-  }
-
-  .section-content,
-  .subsection-content {
-    padding-left: 1.5rem;
   }
 
   .page-link {

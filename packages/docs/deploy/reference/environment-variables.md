@@ -1,5 +1,5 @@
 ---
-title: Environment Variables Reference
+title: Environment Variables
 description: Complete reference for all environment variables used in Pixelflare
 priority: 61
 ---
@@ -1381,7 +1381,7 @@ KV_CACHE=
 - Worker bindings are configured automatically by Terraform
 - Deprecated variables are kept for backward compatibility but should be replaced
 - For deployment guides, see [Terraform Setup](/deploy/terraform)
-- For more details on specific features, see the [Configuration](/deploy/config) guides
+- For more details on specific features, see the [Configuration](/deploy/config/index) guides
 
 <style>
 .required-badge {

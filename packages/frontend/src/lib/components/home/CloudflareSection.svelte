@@ -254,7 +254,7 @@
 								flex flex-col gap-1
 								h-full p-3 md:p-4
 								backdrop-blur-sm
-								border border-base-300/50 hover:border-[#f6821f]/30
+								border border-base-300/50 hover:border-[#f6821f]/10
 								transition-all duration-300"
             >
               <div class="card-head flex gap-2 items-start">
