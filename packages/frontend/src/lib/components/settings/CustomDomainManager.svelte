@@ -5,6 +5,7 @@
   import { getUserMessage } from '$lib/utils/errors';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { ShieldAlert } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     domain: CustomDomainResource | null;
@@ -36,7 +37,7 @@
 
   async function handleSubmit() {
     if (!hostname.trim()) {
-      error = 'Please enter a hostname';
+      error = t(m.settings_custom_domain_error_empty);
       return;
     }
 
@@ -78,7 +79,7 @@
   }
 
   async function handleDelete() {
-    if (!confirm('Are you sure you want to remove this custom domain? This cannot be undone.')) {
+    if (!confirm(t(m.settings_custom_domain_confirm_delete))) {
       return;
     }
 
@@ -150,11 +151,11 @@
             {#if isVerifying}
               <span class="loading loading-spinner loading-sm"></span>
             {/if}
-            Check Status
+            {t(m.settings_custom_domain_check_status)}
           </button>
         {/if}
         <button class="btn btn-sm btn-outline btn-info" onclick={() => (showForm = true)}>
-          Change Domain
+          {t(m.settings_custom_domain_change)}
         </button>
         <button
           class="btn btn-sm btn-error btn-outline"
@@ -164,7 +165,7 @@
           {#if isDeleting}
             <span class="loading loading-spinner loading-sm"></span>
           {/if}
-          Remove
+          {t(m.common_remove)}
         </button>
       </div>
     </div>
@@ -174,11 +175,11 @@
         <div class="flex-1">
           <h3 class="font-bold flex items-center gap-1">
             <ShieldAlert class="w-6 h-6" />
-            DNS Configuration Required
+            {t(m.settings_custom_domain_dns_required)}
           </h3>
           <div class="text-sm mt-2 space-y-2">
             <div>
-              <p class="font-medium">1. CNAME record</p>
+              <p class="font-medium">{t(m.settings_custom_domain_dns_cname)}</p>
               {#if domain.cname_target}
                 <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
                   <pre class="whitespace-pre"><code>{domain.hostname} → {domain.cname_target}</code
@@ -189,7 +190,7 @@
 
             {#if domain.txt_name && domain.txt_value}
               <div>
-                <p class="font-medium">2. TXT record</p>
+                <p class="font-medium">{t(m.settings_custom_domain_dns_txt)}</p>
                 <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
                   <pre class="whitespace-pre"><code>{domain.txt_name} → {domain.txt_value}</code
                     ></pre>
@@ -198,9 +199,7 @@
             {/if}
 
             <p class="mt-3 text-xs opacity-70">
-              Both CNAME and TXT records are required to verify and activate your custom domain.
-              After adding both DNS records, click "Check Status" or wait for automatic verification
-              (usually takes 5-10 minutes after DNS propagation).
+              {t(m.settings_custom_domain_dns_instructions)}
             </p>
           </div>
         </div>
@@ -222,7 +221,7 @@
             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <span>Your custom domain is active! Images can now be served from {domain.hostname}</span>
+        <span>{t(m.settings_custom_domain_active_message)} {domain.hostname}</span>
       </div>
     {/if}
 
@@ -257,20 +256,20 @@
   >
     <div class="form-control">
       <label class="label" for="hostname">
-        <span class="label-text">Subdomain</span>
+        <span class="label-text">{t(m.settings_custom_domain_subdomain)}</span>
       </label>
       <input
         type="text"
         id="hostname"
         bind:value={hostname}
-        placeholder="cdn.yourdomain.com"
+        placeholder={t(m.settings_custom_domain_domain_placeholder)}
         class="input input-bordered"
         disabled={isSubmitting}
         required
       />
       <div class="label">
         <span class="label-text-alt">
-          Enter a subdomain only (e.g., cdn.example.com). Root domains are not supported.
+          {t(m.settings_custom_domain_subdomain_hint)}
         </span>
       </div>
     </div>
@@ -280,7 +279,7 @@
         {#if isSubmitting}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {domain ? 'Update Domain' : 'Add Domain'}
+        {domain ? t(m.settings_custom_domain_update) : t(m.settings_custom_domain_add)}
       </button>
       {#if domain}
         <button
@@ -291,7 +290,7 @@
             hostname = domain?.hostname || '';
           }}
         >
-          Cancel
+          {t(m.common_cancel)}
         </button>
       {/if}
     </div>

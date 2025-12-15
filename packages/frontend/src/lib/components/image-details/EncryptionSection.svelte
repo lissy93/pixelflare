@@ -5,6 +5,7 @@
   import type { ImageResource } from '@pixflare/shared/types';
   import { Lock, Key, Copy, Check, Clock } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -91,17 +92,16 @@
 {#if isEncrypted}
   <div class="card bg-base-200 shadow-lg">
     <div class="card-body">
-      <h2 class="card-title">Encrypted Image</h2>
+      <h2 class="card-title">{t(m.image_encryption)}</h2>
 
       <div class="space-y-4">
         <div class="alert alert-info gap-1 flex flex-col items-start">
           <h3 class="font-semibold flex gap-1 items-center">
             <Lock class="size-4" />
-            Image is encrypted at rest with AES-256-GCM.
+            {t(m.image_encryption_enabled)}
           </h3>
           <p class="text-sm">
-            Generating a time-limited access token will allow you to view, download, share and embed
-            this image.
+            {t(m.image_encryption_access_required)}
           </p>
         </div>
 
@@ -114,7 +114,7 @@
         <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div class="form-control flex-1">
             <label class="label" for="expires-in">
-              <span class="label-text font-medium">Token Expiration</span>
+              <span class="label-text font-medium">{t(m.image_encryption_token_lifetime)}</span>
             </label>
             <select
               id="expires-in"
@@ -138,7 +138,7 @@
             {:else}
               <Key class="size-4" />
             {/if}
-            {tokenUrl ? 'Generate New Token' : 'Generate Access Token'}
+            {tokenUrl ? t(m.image_encryption_generate) : t(m.image_encryption_generate_token)}
           </button>
         </div>
 
@@ -156,7 +156,7 @@
           <div class="space-y-3">
             <div class="form-control">
               <label class="label" for="token-url">
-                <span class="label-text font-medium">Token URL</span>
+                <span class="label-text font-medium">{t(m.image_encryption_active_token)}</span>
               </label>
               <div class="join w-full">
                 <input
@@ -169,7 +169,7 @@
                 <button
                   class="btn btn-square join-item"
                   onclick={copyTokenUrl}
-                  aria-label="Copy token URL"
+                  aria-label={t(m.image_encryption_copy_url)}
                 >
                   {#if copied}
                     <Check class="size-4" />

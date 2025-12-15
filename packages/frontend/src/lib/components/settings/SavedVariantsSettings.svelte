@@ -5,6 +5,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { SavedCustomVariant } from '$shared/types';
   import { Trash2, Edit2, X, Check, Sparkles } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   let variants = $state<SavedCustomVariant[]>([]);
   let loading = $state(true);
@@ -35,7 +36,7 @@
     try {
       await updateUserSettings({ delete_variant_id: variantId });
       variants = variants.filter((v) => v.id !== variantId);
-      toast.success('Variant deleted successfully');
+      toast.success(t(m.settings_saved_variants_delete_success));
     } catch (err) {
       handleError(err, {
         operation: 'Delete variant',
@@ -57,7 +58,7 @@
 
   async function saveEdit(variantId: string) {
     if (!editName.trim()) {
-      toast.error('Variant name cannot be empty');
+      toast.error(t(m.settings_saved_variants_name_required));
       return;
     }
 
@@ -71,7 +72,7 @@
 
       variants = variants.map((v) => (v.id === variantId ? { ...v, name: editName.trim() } : v));
 
-      toast.success('Variant updated successfully');
+      toast.success(t(m.settings_saved_variants_update_success));
       cancelEdit();
     } catch (err) {
       handleError(err, {
@@ -86,7 +87,7 @@
     const entries = Object.entries(params).filter(
       ([_, value]) => value !== undefined && value !== ''
     );
-    if (entries.length === 0) return 'No parameters';
+    if (entries.length === 0) return t(m.settings_saved_variants_no_params);
 
     return entries
       .map(([key, value]) => {
@@ -109,10 +110,9 @@
   {:else if variants.length === 0}
     <div class="text-center py-8 text-base-content/60">
       <Sparkles class="w-12 h-12 mx-auto mb-2 opacity-40" />
-      <p>No saved custom variants</p>
+      <p>{t(m.settings_saved_variants_no_variants)}</p>
       <p class="text-sm mt-2">
-        Custom variants you save will appear here. You can save variants from the image embed
-        section.
+        {t(m.settings_saved_variants_create_first)}
       </p>
     </div>
   {:else}
@@ -150,7 +150,8 @@
                   {formatParams(variant.params)}
                 </p>
                 <p class="text-xs text-base-content/50 mt-2">
-                  Created {new Date(variant.created_at).toLocaleDateString()}
+                  {t(m.settings_saved_variants_created)}
+                  {new Date(variant.created_at).toLocaleDateString()}
                 </p>
               </div>
               {#if editingId !== variant.id}
@@ -159,7 +160,7 @@
                     type="button"
                     class="btn btn-sm btn-ghost btn-square"
                     onclick={() => startEdit(variant)}
-                    title="Edit name"
+                    title={t(m.settings_saved_variants_edit)}
                   >
                     <Edit2 class="w-4 h-4" />
                   </button>
@@ -167,7 +168,7 @@
                     type="button"
                     class="btn btn-sm btn-error btn-soft btn-square"
                     onclick={() => handleDelete(variant.id)}
-                    title="Delete variant"
+                    title={t(m.settings_saved_variants_delete)}
                   >
                     <Trash2 class="w-4 h-4" />
                   </button>
@@ -179,7 +180,7 @@
       {/each}
     </div>
     <p class="text-sm text-base-content/60">
-      {variants.length} of 20 saved variants
+      {t(m.settings_saved_variants_count, { count: variants.length, max: 20 })}
     </p>
   {/if}
 </div>

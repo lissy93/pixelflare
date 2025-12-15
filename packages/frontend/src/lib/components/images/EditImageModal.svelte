@@ -3,6 +3,7 @@
   import { X } from 'lucide-svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import type { ImageResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -111,7 +112,7 @@
       <!-- Header -->
       <div class="flex items-start justify-between mb-6">
         <div class="flex-1 min-w-0">
-          <h3 id="edit-dialog-title" class="text-lg font-bold mb-1">Edit Image</h3>
+          <h3 id="edit-dialog-title" class="text-lg font-bold mb-1">{t(m.images_edit_title)}</h3>
           <p class="text-sm opacity-70 truncate">{image.filename}</p>
         </div>
         <button
@@ -151,7 +152,7 @@
 
           <div class="form-control">
             <label for="edit-filename" class="label">
-              <span class="label-text font-medium">Filename</span>
+              <span class="label-text font-medium">{t(m.images_edit_filename)}</span>
             </label>
             <input
               id="edit-filename"
@@ -209,8 +210,10 @@
           <button type="submit" disabled={saving} class="btn btn-primary min-w-24">
             {#if saving}
               <span class="loading loading-spinner loading-sm"></span>
+              {t(m.images_edit_saving)}
+            {:else}
+              {t(m.images_edit_save)}
             {/if}
-            Save Changes
           </button>
         </div>
       </form>

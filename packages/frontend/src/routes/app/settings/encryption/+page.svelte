@@ -9,6 +9,7 @@
   import { handleError } from '$lib/utils/errors';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
   import { TriangleAlert } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   let encryptionStatus = $state<EncryptionStatusResponse | null>(null);
   let loading = $state(true);
@@ -34,7 +35,7 @@
           component: 'EncryptionSettingsPage',
         });
       }
-      error = 'Failed to load encryption status';
+      error = t(m.common_error);
     } finally {
       loading = false;
     }
@@ -63,7 +64,7 @@
   {:else if !featureEnabled}
     <div class="alert alert-warning gap-2">
       <TriangleAlert />
-      <span>Encryption feature is not enabled on this instance</span>
+      <span>{t(m.settings_encryption_title)}</span>
     </div>
   {:else if error}
     <div class="alert alert-error gap-2">

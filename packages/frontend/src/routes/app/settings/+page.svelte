@@ -11,7 +11,7 @@
 <div class="space-y-6">
   <div>
     <h1 class="text-3xl font-bold">{title}</h1>
-    <p class="text-base-content/70 mt-2">Manage your account settings and preferences</p>
+    <p class="text-base-content/70 mt-2">{t(m.settings_home_subtitle)}</p>
   </div>
 
   <div class="grid gap-4 sm:grid-cols-2">

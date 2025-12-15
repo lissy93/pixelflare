@@ -13,7 +13,7 @@ const categorizedFeatures = [
   {
     category: 'Core Features',
     features: [
-      { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)' },
+      { icon: 'lucide:wand-2', title: 'Built-in editor', desc: 'Edit images during upload (filters, crop, text, and more)', highlight: true },
       { icon: 'lucide:scaling', title: 'Image Resizing', desc: 'Request images in specific sized, to save on bandwidth and speed up your app' },
       { icon: 'lucide:image', title: 'Multi-format', desc: 'Supports almost ever image format, plus live conversions' },
       { icon: 'lucide:image-up', title: 'Seamless Upload', desc: 'Simply paste, images, files, URLs or folders to begin resumable imports' },
@@ -23,29 +23,29 @@ const categorizedFeatures = [
     category: 'Performance & Delivery',
     features: [
       { icon: 'lucide:zap', title: 'Lightening fast', desc: 'Served at the edge, with images cached in 300+ locations, for speedy delivery' },
-      { icon: 'lucide:database', title: 'Smart caching', desc: 'Intelligent geo-based global caching for speed and reliability' },
-      { icon: 'lucide:globe', title: 'Custom domains', desc: 'Link your domains, for custom image links' },
-      { icon: 'lucide:share-2', title: 'Embed anywhere', desc: 'Get instant embed codes for any platform or format' },
-      { icon: 'lucide:link', title: 'Short URLs', desc: 'Generate short embed URLs for any image' },
-      { icon: 'lucide:code-2', title: 'Public API', desc: 'Integrate into your existing apps and workflows with free REST API' },
+      { icon: 'lucide:database', title: 'Smart caching', desc: 'Intelligent geo-based global caching for speed and reliability', highlight: true },
+      { icon: 'lucide:globe', title: 'Custom domains', desc: 'Link your domains, for custom image links', highlight: true },
+      { icon: 'lucide:share-2', title: 'Embed anywhere', desc: 'Get instant embed codes for any platform or format', highlight: true },
+      { icon: 'lucide:link', title: 'Short URLs', desc: 'Generate short embed URLs for any image', highlight: true },
+      { icon: 'lucide:code-2', title: 'Public API', desc: 'Integrate into your existing apps and workflows with free REST API', highlight: true },
     ],
   },
   {
     category: 'Organization & Management',
     features: [
-      { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites' },
+      { icon: 'lucide:folder-tree', title: 'Powerful organization', desc: 'Keep your library tidy, with albums, tags and favourites', highlight: true },
       { icon: 'lucide:tags', title: 'Image meta', desc: 'Add additional attributes to your images, for improved organisation' },
-      { icon: 'lucide:brain', title: 'Image classification', desc: 'AI-powered deep search that recognizes objects, scenes, and more.' },
+      { icon: 'lucide:brain', title: 'Image classification', desc: 'AI-powered deep search that recognizes objects, scenes, and more.', highlight: true },
       { icon: 'lucide:text-cursor', title: 'Auto-alt text', desc: 'Automatically generated perfect image descriptions for accessibility' },
-      { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads' },
+      { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads', highlight: true },
       { icon: 'lucide:trash-2', title: 'Recycle bin', desc: 'Easily restore any accidentally deleted images for upto 30 days' },
     ],
   },
   {
     category: 'No Vendor Lock-in',
     features: [
-      { icon: 'lucide:cloud-upload', title: 'Scheduled backups', desc: 'Off-site backups to sync your images to your own S3-compatible storage' },
-      { icon: 'lucide:globe', title: 'Custom domain', desc: 'Bring your own domain name, for professional embed links and easy migration' },
+      { icon: 'lucide:cloud-upload', title: 'Scheduled backups', desc: 'Off-site backups to sync your images to your own S3-compatible storage', highlight: true },
+      { icon: 'lucide:globe', title: 'Custom domain', desc: 'Bring your own domain name, for professional embed links and easy migration', highlight: true },
       { icon: 'lucide:book-open-check', title: 'Open standards', desc: 'Folows industry standards, with full compatibility for major protocols' },
       { icon: 'lucide:link-2', title: 'Predictable URLs', desc: 'Embed URLs can reflect the S3 location, for easy to/from migration' },
     ],
@@ -53,19 +53,19 @@ const categorizedFeatures = [
   {
     category: 'Analytics & Monitoring',
     features: [
-      { icon: 'lucide:bar-chart-3', title: 'Real-time stats', desc: 'Get detailed analytics for each image\'s views, bandwidth and countries' },
-      { icon: 'lucide:gauge', title: 'Usage controls', desc: 'Set limits, and monitor bandwidth, storage and compute usage' },
+      { icon: 'lucide:bar-chart-3', title: 'Real-time stats', desc: 'Get detailed analytics for each image\'s views, bandwidth and countries', highlight: true },
+      { icon: 'lucide:gauge', title: 'Usage controls', desc: 'Set limits, and monitor bandwidth, storage and compute usage', highlight: true },
       { icon: 'lucide:activity', title: 'Status monitor', desc: 'Built-in status checks, uptime and performance stats' },
-      { icon: 'lucide:scroll-text', title: 'Audit log', desc: 'Keep track of all changes ever made, for compliance purposes' },
+      { icon: 'lucide:scroll-text', title: 'Audit log', desc: 'Keep track of all changes ever made, for compliance purposes', highlight: true },
     ],
   },
   {
     category: 'Privacy',
     features: [
-      { icon: 'lucide:lock', title: 'Encrypted pictures', desc: 'Enable encryption, to keep personal images secure and private' },
+      { icon: 'lucide:lock', title: 'Encrypted pictures', desc: 'Enable encryption, to keep personal images secure and private', highlight: true },
       { icon: 'lucide:clock-fading', title: 'Short-lived images', desc: 'Optionally enable image expiration, to auto-delete images' },
       { icon: 'lucide:image-off', title: 'Strip metadata', desc: 'View and remove any associated EXIF and metadata' },
-      { icon: 'lucide:eye-off', title: 'Visibility controls', desc: 'Specify image visibility, private, public or unlisted' },
+      { icon: 'lucide:eye-off', title: 'Visibility controls', desc: 'Specify image visibility, private, public or unlisted', highlight: true },
       { icon: 'lucide:shredder', title: 'Data removal tools', desc: 'Fully eradicate any or all images and invalidate the cache' },
       { icon: 'lucide:cookie', title: 'Privacy-respecting', desc: 'No invasive tracking or unnecessary data collection' },
     ],
@@ -76,7 +76,7 @@ const categorizedFeatures = [
       { icon: 'lucide:bot-off', title: 'Bot protection', desc: 'Configure safeguards to prevent abuse from automated bots' },
       { icon: 'lucide:shield-check', title: 'Auto SSL', desc: 'Issues TLS signed certificates upon deploy' },
       { icon: 'lucide:cloud-rain-wind', title: 'Custom limits', desc: 'Configurable per-asset rate-limiting' },
-      { icon: 'lucide:key-round', title: 'SSO login', desc: 'Authenticate with an OAuth provider of your choice' },
+      { icon: 'lucide:key-round', title: 'SSO login', desc: 'Authenticate with an OAuth provider of your choice', highlight: true },
     ],
   },
   {
@@ -84,15 +84,15 @@ const categorizedFeatures = [
     features: [
       { icon: 'lucide:book-open', title: 'Documented', desc: 'Full docs, interactive spec, and schemas' },
       { icon: 'lucide:check-circle', title: 'Tested', desc: 'Automated unit, e2e, contract and integration tests for peace of mind' },
-      { icon: 'lucide:workflow', title: 'Fully automated', desc: 'Easy Terraform deployments via GitHub Actions' },
+      { icon: 'lucide:workflow', title: 'Fully automated', desc: 'Easy Terraform deployments via GitHub Actions', highlight: true },
       { icon: 'lucide:sparkles', title: 'Neat code', desc: 'Artisan code, hand-crafted by a real human, no AI slop here!' },
     ],
   },
   {
     category: 'User Experience',
     features: [
-      { icon: 'lucide:moon', title: 'Dark mode', desc: 'Configure your UI a choice of 12 built-in themes, or build your own' },
-      { icon: 'lucide:languages', title: 'Multi-language', desc: 'Fully internationalized, with 12+ built-in locales' },
+      { icon: 'lucide:moon', title: 'Dark mode', desc: 'Configure your UI a choice of 12 built-in themes, or build your own', highlight: true },
+      { icon: 'lucide:languages', title: 'Multi-language', desc: 'Fully internationalized, with 12+ built-in locales', highlight: true },
       { icon: 'lucide:accessibility', title: 'Accessible', desc: 'Accessible web UI, with custom options for specific needs' },
       { icon: 'lucide:smartphone', title: 'Mobile-first', desc: 'Fully responsive, performant web UI optimized for mobile' },
     ],
@@ -102,7 +102,7 @@ const categorizedFeatures = [
     features: [
       { icon: 'lucide:git-branch', title: 'Open source', desc: 'All code is 100% free and open source under the MIT license' },
       { icon: 'lucide:coins', title: 'Free / cheap', desc: 'Zero cost required to get started, and very cheap to scale' },
-      { icon: 'lucide:repeat', title: 'Easy migration', desc: 'Quick deployment, no vendor lock-in, easily switch to/from other services' },
+      { icon: 'lucide:repeat', title: 'Easy migration', desc: 'Quick deployment, no vendor lock-in, easily switch to/from other services', highlight: true },
       { icon: 'lucide:server', title: 'Self-hostable', desc: 'Deploy your own instance, to take complete control over your images and data' },
     ],
   },
@@ -110,13 +110,14 @@ const categorizedFeatures = [
 
 // Flatten for compact view
 const allFeatures = categorizedFeatures.flatMap(cat => cat.features);
+const justGoodStuff = allFeatures.filter(f => f.highlight);
 </script>
 
 <template>
   <!-- Compact Grid View (default) -->
   <div v-if="!long" class="features-grid">
     <div
-      v-for="(feature, index) in allFeatures"
+      v-for="(feature, index) in justGoodStuff"
       :key="index"
       class="feature"
       :title="feature.desc"

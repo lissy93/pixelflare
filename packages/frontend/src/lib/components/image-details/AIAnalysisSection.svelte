@@ -14,6 +14,7 @@
   import toast from '$lib/components/ui/Toast';
   import { tooltip } from '$lib/actions/tooltip';
   import { slide } from 'svelte/transition';
+  import { t, m } from '$lib/utils/language';
 
   const { image }: { image: ImageResource } = $props();
 
@@ -96,7 +97,7 @@
   <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
       <div class="flex items-center justify-between">
-        <h2 class="card-title">Image Attributes</h2>
+        <h2 class="card-title">{t(m.image_attributes)}</h2>
         {#if error && !analyzing}
           <button
             use:tooltip={{ text: 'Analyze image with AI', position: 'left' }}
@@ -142,7 +143,7 @@
               <div>
                 <p class="text-sm font-medium opacity-60 mb-1 flex items-center gap-2">
                   <ImageIcon class="w-4 h-4 opacity-60" />
-                  Description (auto-alt text)
+                  {t(m.image_ai_analysis)}
                 </p>
                 <p class="text-base">{aiAnalysis.caption}</p>
               </div>
@@ -155,7 +156,7 @@
                   <div>
                     <div class="flex items-center gap-2 mb-2">
                       <Tag class="w-4 h-4 opacity-60" />
-                      <p class="text-sm font-medium opacity-60">Classification Labels</p>
+                      <p class="text-sm font-medium opacity-60">{t(m.image_objects_detected)}</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                       {#each aiAnalysis.labels as label, i}
@@ -177,7 +178,7 @@
                   <div>
                     <div class="flex items-center gap-2 mb-2">
                       <Palette class="w-4 h-4 opacity-60" />
-                      <p class="text-sm font-medium opacity-60">Dominant Colors</p>
+                      <p class="text-sm font-medium opacity-60">{t(m.image_colors)}</p>
                     </div>
                     <div class="flex rounded-lg h-4 border border-base-300">
                       {#each aiAnalysis.colors as color}

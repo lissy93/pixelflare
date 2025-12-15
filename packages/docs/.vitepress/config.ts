@@ -103,6 +103,13 @@ export default defineConfig({
             { text: 'Custom Domains', link: '/deploy/config/custom-domains' },
           ],
         },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Terraform Variables', link: '/deploy/reference/terraform' },
+            { text: 'Environment Variables', link: '/deploy/reference/environment-variables' },
+          ],
+        },
       ],
       '/develop/': [
         {
@@ -113,6 +120,7 @@ export default defineConfig({
             { text: 'Architecture', link: '/develop/architecture' },
             { text: 'Image Transforms', link: '/develop/image-transforms' },
             { text: 'Encryption', link: '/develop/encryption' },
+            { text: 'Translations', link: '/develop/translations' },
             { text: 'Testing', link: '/develop/testing' },
             { text: 'Contributing', link: '/develop/contributing' },
           ],

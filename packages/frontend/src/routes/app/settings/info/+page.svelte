@@ -24,12 +24,13 @@
     GITHUB_ISSUES,
   } from '@pixflare/config';
   import { getSystemStatus } from '$lib/api/client';
+  import { t, m } from '$lib/utils/language';
 
   let version = $state<string>('');
 
   const links = [
-    { label: 'Docs', href: LINKS.docs, icon: Book, class: 'btn-primary' },
-    { label: 'GitHub', href: LINKS.github, icon: Github, class: 'btn-secondary' },
+    { label: t(m.settings_info_docs), href: LINKS.docs, icon: Book, class: 'btn-primary' },
+    { label: t(m.settings_info_github), href: LINKS.github, icon: Github, class: 'btn-secondary' },
   ];
 
   onMount(async () => {
@@ -170,7 +171,7 @@
               class="link link-primary"
               >{SITE.title}
             </a>
-            is licensed under
+            {t(m.settings_info_licensed_under)}
             <a
               href={LICENSE.url}
               target="_blank"
@@ -195,15 +196,15 @@
   <!-- Support Card -->
   <div use:fadeIn={{ delay: 800, duration: 600 }}>
     <SettingsCard
-      title="Support"
-      description="Support is offered to paying customers and GitHub Sponsors."
+      title={t(m.settings_info_support)}
+      description={t(m.settings_info_support_description)}
       icon={HeadphonesIcon}
     >
       <div class="space-y-4">
         {@render ctaBlock(
-          'Get in Touch',
-          'For support inquiries, feature requests, or general questions, reach out via email.',
-          'Send Email',
+          t(m.settings_info_get_in_touch),
+          t(m.settings_info_get_in_touch_description),
+          t(m.settings_info_send_email),
           `mailto:${SUPPORT.email}`,
           Mail,
           'blue'
@@ -212,16 +213,15 @@
         <hr class="my-4 border-base-content opacity-20" />
 
         <p class="text-base-content/70">
-          For self-hosted users, we have comprehensive docs. Found a bug? Please open an issue on
-          GitHub.
+          {t(m.settings_info_self_hosted_help)}
         </p>
 
         {@render multiButtonCta(
-          'Community Support',
-          'Access documentation and report issues',
+          t(m.settings_info_community_support),
+          t(m.settings_info_community_support_description),
           [
-            { label: 'Docs', href: LINKS.docs, icon: Book },
-            { label: 'Report Bug', href: GITHUB_ISSUES.url, icon: Bug },
+            { label: t(m.settings_info_docs), href: LINKS.docs, icon: Book },
+            { label: t(m.settings_info_report_bug), href: GITHUB_ISSUES.url, icon: Bug },
           ],
           'amber'
         )}
@@ -232,8 +232,8 @@
   <!-- Sponsor Card -->
   <div use:fadeIn={{ delay: 900, duration: 600 }}>
     <SettingsCard
-      title="Sponsor"
-      description="Pixelflare was made possible by the kind support of our sponsors. If you're finding Pixelflare useful, consider sponsoring us on GitHub to help fund ongoing development and maintenance costs"
+      title={t(m.settings_info_sponsor)}
+      description={t(m.settings_info_sponsor_description)}
       icon={Heart}
     >
       <div class="space-y-4">
@@ -255,18 +255,18 @@
         </a>
 
         {@render ctaBlock(
-          'Every contribution makes a difference',
-          'From just $2/month, your support helps us continue to run and maintain Pixelflare for everyone.',
-          'Become a Sponsor',
+          t(m.settings_info_every_contribution),
+          t(m.settings_info_contribution_description),
+          t(m.settings_info_become_sponsor),
           PROFILE.sponsorUrl,
           Heart,
           'pink'
         )}
 
         {@render ctaBlock(
-          "There's more!",
-          "Pixelflare isn't the only app I maintain! If you like this kind of stuff, check out my other open source apps!",
-          'lissy93.github.io',
+          t(m.settings_info_theres_more),
+          t(m.settings_info_more_apps_description),
+          t(m.settings_info_other_apps_link),
           OTHER_APPS.url,
           Laugh,
           'teal',

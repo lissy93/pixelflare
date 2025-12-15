@@ -9,6 +9,7 @@
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import BulkTagsModal from '$lib/components/images/BulkTagsModal.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
+  import { t, m } from '$lib/utils/language';
 
   onMount(() => tagsStore.fetch());
 
@@ -236,7 +237,7 @@
           disabled={isDeleting}
         >
           <Trash2 class="w-4 h-4" />
-          Delete
+          {t(m.images_bulk_delete)}
         </button>
       {/if}
 
@@ -263,9 +264,9 @@
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
   title="Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
-  message="Are you sure you want to delete {selectedImages.length} image{selectedImages.length > 1
-    ? 's'
-    : ''}? This action cannot be undone."
+  message={t(m.images_bulk_confirm, {
+    imageText: `${selectedImages.length} selected ${selectedImages.length === 1 ? 'image' : 'images'}`,
+  })}
   confirmLabel="Delete"
   cancelLabel="Cancel"
   variant="danger"

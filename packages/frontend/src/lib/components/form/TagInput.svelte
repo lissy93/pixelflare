@@ -1,5 +1,6 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     label: string;
@@ -102,7 +103,7 @@
           onclick={() => removeTag(tag)}
           {disabled}
           class="btn btn-ghost btn-xs btn-circle"
-          aria-label="Remove {tag}"
+          aria-label={t(m.form_remove_tag, { tag })}
         >
           <X class="w-3 h-3" />
         </button>

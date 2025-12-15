@@ -23,6 +23,7 @@
   import SettingsCard from '../SettingsCard.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { fadeIn } from '$lib/actions/fadeIn';
+  import { t, m } from '$lib/utils/language';
 
   interface CloudflareStatus {
     page: {
@@ -208,8 +209,8 @@
 </script>
 
 <SettingsCard
-  title="Cloudflare Status"
-  description="Pixelflare runs on Cloudflare's infrastructure, and is dependant on it's services being operational. Below is the current status of Cloudflare's components."
+  title={t(m.settings_status_cloudflare_title)}
+  description={t(m.settings_status_cloudflare_description)}
 >
   {#if loading && !status}
     <div class="flex items-center justify-center py-8">

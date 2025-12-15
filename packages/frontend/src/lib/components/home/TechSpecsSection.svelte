@@ -2,63 +2,61 @@
   import { Zap, FileImage, Upload, Shield, Globe2, Workflow } from 'lucide-svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { parallax } from '$lib/actions/parallax';
+  import { t, m } from '$lib/utils/language';
   import { onMount } from 'svelte';
 
   interface Spec {
     icon: typeof Zap;
-    label: string;
-    value: string;
-    suffix?: string;
+    labelKey: string;
+    valueKey: string;
+    suffixKey?: string;
     animate?: boolean;
   }
 
   interface Integration {
     icon: typeof Workflow;
-    name: string;
-    description: string;
+    nameKey: string;
+    descriptionKey: string;
   }
 
   const specs: Spec[] = [
     {
       icon: Zap,
-      label: 'Edge locations',
-      value: '275+',
-      suffix: '',
+      labelKey: 'home_tech_specs_edge_locations_label',
+      valueKey: 'home_tech_specs_edge_locations_value',
       animate: false,
     },
     {
       icon: Globe2,
-      label: 'Global reach',
-      value: '100%',
-      suffix: '',
+      labelKey: 'home_tech_specs_global_reach_label',
+      valueKey: 'home_tech_specs_global_reach_value',
       animate: false,
     },
     {
       icon: FileImage,
-      label: 'Image formats',
-      value: 'WebP, AVIF, PNG, JPEG, GIF',
-      suffix: '',
+      labelKey: 'home_tech_specs_formats_label',
+      valueKey: 'home_tech_specs_formats_value',
       animate: false,
     },
     {
       icon: Upload,
-      label: 'Max file size',
-      value: '100',
-      suffix: 'MB',
+      labelKey: 'home_tech_specs_file_size_label',
+      valueKey: 'home_tech_specs_file_size_value',
+      suffixKey: 'home_tech_specs_file_size_suffix',
       animate: false,
     },
     {
       icon: Shield,
-      label: 'Uptime SLA',
-      value: '99.9',
-      suffix: '%',
+      labelKey: 'home_tech_specs_uptime_label',
+      valueKey: 'home_tech_specs_uptime_value',
+      suffixKey: 'home_tech_specs_uptime_suffix',
       animate: true,
     },
     {
       icon: Workflow,
-      label: 'API rate limit',
-      value: '10,000',
-      suffix: '/hour',
+      labelKey: 'home_tech_specs_rate_limit_label',
+      valueKey: 'home_tech_specs_rate_limit_value',
+      suffixKey: 'home_tech_specs_rate_limit_suffix',
       animate: false,
     },
   ];
@@ -66,18 +64,18 @@
   const integrations: Integration[] = [
     {
       icon: Workflow,
-      name: 'REST API',
-      description: 'Full-featured API with authentication, CRUD operations, and webhooks',
+      nameKey: 'home_tech_specs_integration_rest_api_name',
+      descriptionKey: 'home_tech_specs_integration_rest_api_description',
     },
     {
       icon: Upload,
-      name: 'Web Upload',
-      description: 'Drag-and-drop interface with batch uploads and progress tracking',
+      nameKey: 'home_tech_specs_integration_web_upload_name',
+      descriptionKey: 'home_tech_specs_integration_web_upload_description',
     },
     {
       icon: Shield,
-      name: 'S3 Backup',
-      description: 'Automated backups to AWS S3, Cloudflare R2, or compatible storage',
+      nameKey: 'home_tech_specs_integration_s3_backup_name',
+      descriptionKey: 'home_tech_specs_integration_s3_backup_description',
     },
   ];
 
@@ -143,11 +141,13 @@
     <!-- Section header -->
     <div class="text-center mb-16 max-w-3xl mx-auto" use:scrollReveal={{ duration: 600 }}>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-        Built for <span class="text-primary">performance</span> and
-        <span class="text-accent">scale</span>
+        {t(m.home_tech_specs_title, {
+          performance: `<span class="text-primary">${t(m.home_tech_specs_title_performance)}</span>`,
+          scale: `<span class="text-accent">${t(m.home_tech_specs_title_scale)}</span>`,
+        })}
       </h2>
       <p class="text-lg md:text-xl text-base-content/70">
-        Enterprise-grade infrastructure with the flexibility of open source
+        {t(m.home_tech_specs_subtitle)}
       </p>
     </div>
 
@@ -172,14 +172,18 @@
             <!-- Value -->
             <div class="text-3xl md:text-4xl font-bold text-primary mb-2">
               {#if spec.animate}
-                {animatedValue.toFixed(1)}{spec.suffix}
+                {animatedValue.toFixed(
+                  1
+                )}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: any, options?: any) => string) : ''}
               {:else}
-                {spec.value}{spec.suffix}
+                {t(m[spec.valueKey as keyof typeof m] as (inputs?: any, options?: any) => string)}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: any, options?: any) => string) : ''}
               {/if}
             </div>
 
             <!-- Label -->
-            <p class="text-base-content/70">{spec.label}</p>
+            <p class="text-base-content/70">
+              {t(m[spec.labelKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+            </p>
           </div>
         </div>
       {/each}
@@ -187,7 +191,9 @@
 
     <!-- Integrations -->
     <div class="max-w-4xl mx-auto" use:scrollReveal={{ duration: 600, translateY: 40 }}>
-      <h3 class="text-2xl md:text-3xl font-bold text-center mb-8">Seamless integration</h3>
+      <h3 class="text-2xl md:text-3xl font-bold text-center mb-8">
+        {t(m.home_tech_specs_integration_heading)}
+      </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {#each integrations as integration}
@@ -202,9 +208,13 @@
                 >
                   <Icon size={20} />
                 </div>
-                <h4 class="card-title text-lg">{integration.name}</h4>
+                <h4 class="card-title text-lg">
+                  {t(m[integration.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                </h4>
               </div>
-              <p class="text-sm text-base-content/70">{integration.description}</p>
+              <p class="text-sm text-base-content/70">
+                {t(m[integration.descriptionKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+              </p>
             </div>
           </div>
         {/each}
@@ -213,12 +223,12 @@
 
     <!-- Format support badges -->
     <div class="mt-16 text-center" use:scrollReveal={{ duration: 600, delay: 200 }}>
-      <p class="text-sm text-base-content/60 mb-4">Supported formats</p>
+      <p class="text-sm text-base-content/60 mb-4">{t(m.home_tech_specs_formats_heading)}</p>
       <div class="flex flex-wrap justify-center gap-3">
-        {#each ['WebP', 'AVIF', 'PNG', 'JPEG', 'GIF', 'SVG'] as format}
+        {#each ['home_tech_specs_format_webp', 'home_tech_specs_format_avif', 'home_tech_specs_format_png', 'home_tech_specs_format_jpeg', 'home_tech_specs_format_gif', 'home_tech_specs_format_svg'] as formatKey}
           <div class="badge badge-lg badge-outline gap-2">
             <FileImage size={14} />
-            {format}
+            {t(m[formatKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
           </div>
         {/each}
       </div>

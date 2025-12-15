@@ -8,6 +8,7 @@
   } from '$lib/stores/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
   import { logger } from '$lib/utils/logger';
+  import { t, m } from '$lib/utils/language';
 
   let enabledFormats = $state<Set<string>>(new Set(getEnabledEmbedFormats()));
 
@@ -35,10 +36,10 @@
 <div>
   <div class="flex items-center gap-2 mb-1">
     <Code class="w-4 h-4" />
-    <h3 class="font-medium">Enabled Embed Formats</h3>
+    <h3 class="font-medium">{t(m.settings_embed_formats_title)}</h3>
   </div>
   <p class="text-xs opacity-60 mb-4">
-    Choose which format(s) you will show for generating image embed codes
+    {t(m.settings_embed_formats_description)}
   </p>
   <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
     {#each EMBED_FORMATS as format}
@@ -73,9 +74,9 @@
             {#if isDisabled}
               <span
                 class="badge badge-xs badge-ghost opacity-60 transition-opacity duration-200"
-                title="This format is always enabled"
+                title={t(m.settings_embed_formats_required)}
               >
-                Required
+                {t(m.settings_embed_formats_required)}
               </span>
             {/if}
           </div>

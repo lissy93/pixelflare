@@ -2,6 +2,7 @@
   import type { ComponentType, Snippet } from 'svelte';
   import { scale, fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     label?: string;
@@ -56,7 +57,7 @@
       in:fly={{ x: 10, duration: 300, easing: cubicOut }}
       out:scale={{ duration: 200, easing: cubicOut }}
     >
-      Active
+      {t(m.settings_option_button_active)}
     </div>
   {/if}
 </button>

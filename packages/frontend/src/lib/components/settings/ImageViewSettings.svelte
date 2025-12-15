@@ -9,6 +9,7 @@
     type ViewMode,
   } from '$lib/utils/userSettings';
   import { logger } from '$lib/utils/logger';
+  import { t, m } from '$lib/utils/language';
 
   let viewMode = $state<ViewMode>(getImageViewMode() || 'regular');
 
@@ -33,20 +34,20 @@
     >
       <Maximize2 class="w-4 h-4" />
     </div>
-    <h3 class="font-medium">Image View Mode</h3>
+    <h3 class="font-medium">{t(m.settings_image_view_mode_title)}</h3>
   </div>
-  <p class="text-xs opacity-60 mb-4">Default layout when viewing images in detail</p>
+  <p class="text-xs opacity-60 mb-4">{t(m.settings_image_view_mode_description)}</p>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <OptionButton
-      label="Regular"
-      description="Side-by-side layout"
+      label={t(m.settings_image_view_regular)}
+      description={t(m.settings_image_view_regular_description)}
       icon={Grid}
       isActive={viewMode === 'regular'}
       onClick={() => handleViewModeChange('regular')}
     />
     <OptionButton
-      label="Expanded"
-      description="Full-width image display"
+      label={t(m.settings_image_view_expanded)}
+      description={t(m.settings_image_view_expanded_description)}
       icon={Maximize2}
       isActive={viewMode === 'expanded'}
       onClick={() => handleViewModeChange('expanded')}

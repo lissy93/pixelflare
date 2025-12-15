@@ -4,6 +4,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
   import { Download, Key, TriangleAlert } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: EncryptionStatusResponse | null;
@@ -18,7 +19,9 @@
 
   async function handleExportBundle() {
     if (!passphrase || passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      toast.error(`Passphrase must be at least ${MIN_PASSPHRASE_LENGTH} characters`);
+      toast.error(
+        t(m.settings_encryption_export_password_length_error, { length: MIN_PASSPHRASE_LENGTH })
+      );
       return;
     }
 
@@ -38,7 +41,7 @@
       URL.revokeObjectURL(url);
 
       passphrase = '';
-      toast.success('Key bundle exported successfully');
+      toast.success(t(m.settings_encryption_export_success));
     } catch (err) {
       handleError(err, {
         operation: 'Export key bundle',
@@ -55,31 +58,30 @@
   <div class="card-body">
     <h2 class="card-title">
       <Download class="size-5" />
-      Export Key Bundle
+      {t(m.settings_encryption_export_keys)}
     </h2>
     <p class="text-sm opacity-80">
-      Export an encrypted key bundle for offline decryption of backed-up images. The bundle is
-      wrapped with your passphrase using PBKDF2 key derivation.
+      {t(m.settings_encryption_export_description)}
     </p>
 
     <div class="alert alert-warning gap-2 text-sm mt-4">
       <TriangleAlert class="size-4" />
-      <span
-        >Keep your key bundle and passphrase secure! If lost, encrypted backups cannot be recovered.</span
-      >
+      <span>{t(m.settings_encryption_export_warning)}</span>
     </div>
 
     <div class="form-control mt-4">
       <label class="label" for="passphrase">
         <span class="label-text font-medium"
-          >Passphrase (min {MIN_PASSPHRASE_LENGTH} characters)</span
+          >{t(m.settings_encryption_export_password_label)} ({t(m.form_validation_minLength, {
+            min: MIN_PASSPHRASE_LENGTH,
+          })})</span
         >
       </label>
       <div class="flex gap-2">
         <input
           id="passphrase"
           type="password"
-          placeholder="Enter a strong passphrase"
+          placeholder={t(m.settings_encryption_export_password_placeholder)}
           class="input input-bordered flex-1"
           bind:value={passphrase}
           minlength={MIN_PASSPHRASE_LENGTH}
@@ -99,7 +101,7 @@
           {:else}
             <Key class="size-4" />
           {/if}
-          Export
+          {t(m.common_download)}
         </button>
       </div>
     </div>

@@ -5,10 +5,22 @@
   import { tooltip } from '$lib/actions/tooltip';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { t, m } from '$lib/utils/language';
 
   // Rotating words for dynamic text
-  const speedWords = ['fast', 'free', 'easy', 'open', 'safe'];
-  const targetWords = ['websites', 'README files', 'blog posts', 'emails'];
+  const speedWords = [
+    t(m.home_hero_dynamic_word_fast),
+    t(m.home_hero_dynamic_word_free),
+    t(m.home_hero_dynamic_word_easy),
+    t(m.home_hero_dynamic_word_open),
+    t(m.home_hero_dynamic_word_safe),
+  ];
+  const targetWords = [
+    t(m.home_hero_target_word_websites),
+    t(m.home_hero_target_word_readme_files),
+    t(m.home_hero_target_word_blog_posts),
+    t(m.home_hero_target_word_emails),
+  ];
 
   let currentSpeedIndex = $state(0);
   let currentTargetIndex = $state(0);
@@ -64,9 +76,9 @@
     <a
       href="/docs"
       class="btn btn-circle btn-ghost hover:bg-base-200"
-      aria-label="View documentation"
+      aria-label={t(m.home_hero_docs_aria)}
       use:tooltip={{
-        text: 'Documentation for deploying, developing and using Pixelflare',
+        text: t(m.home_hero_docs_tooltip),
         delay: 300,
         position: 'left',
       }}
@@ -78,8 +90,8 @@
       target="_blank"
       rel="noopener noreferrer"
       class="btn btn-circle btn-ghost hover:bg-base-200"
-      aria-label="View source code on GitHub"
-      use:tooltip={{ text: 'Pixelflare source code on GitHub', delay: 300, position: 'left' }}
+      aria-label={t(m.home_hero_github_aria)}
+      use:tooltip={{ text: t(m.home_hero_github_tooltip), delay: 300, position: 'left' }}
     >
       <Github size={20} />
     </a>
@@ -89,11 +101,11 @@
   <div class="container mx-auto px-4 py-20 text-center max-w-5xl relative z-10">
     <!-- Main headline with animated words -->
     <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-      The
+      {t(m.home_hero_title_prefix)}
       {#if isMounted && shouldAnimate}
         <span class="relative inline-block align-baseline">
           <!-- Invisible placeholder to reserve space -->
-          <span class="invisible">open</span>
+          <span class="invisible">{speedWords[0]}</span>
           <!-- Animated words positioned absolutely on top -->
           {#each speedWords as word, i}
             {#if i === currentSpeedIndex}
@@ -109,11 +121,11 @@
       {:else}
         <span class="text-primary">{speedWords[0]}</span>
       {/if}
-      image CDN for embedding images into your
+      {t(m.home_hero_title_middle)}
       {#if isMounted && shouldAnimate}
         <span class="relative inline-block align-baseline">
           <!-- Invisible placeholder to reserve space -->
-          <span class="invisible">website</span>
+          <span class="invisible">{targetWords[0]}</span>
           <!-- Animated words positioned absolutely on top -->
           {#each targetWords as word, i}
             {#if i === currentTargetIndex}
@@ -133,9 +145,8 @@
 
     <!-- Subtext -->
     <p class="text-lg sm:text-xl md:text-2xl text-base-content/70 mb-12 max-w-3xl mx-auto">
-      The never-expiring, high-res image hosting solution.<br />
-      On-the-fly resizing, custom domains, real-time stats, AI search, automated S3-sync, API-enabled,
-      and so much more.
+      {t(m.home_hero_subtitle_line1)}<br />
+      {t(m.home_hero_subtitle_line2)}
     </p>
 
     <!-- CTA -->
@@ -145,7 +156,9 @@
         class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
         <span class="relative z-10"
-          >{authStore.isAuthenticated ? 'My Dashboard' : 'Get Started'}</span
+          >{authStore.isAuthenticated
+            ? t(m.home_hero_cta_authenticated)
+            : t(m.home_hero_cta_default)}</span
         >
         <ArrowRight
           class="ml-2 group-hover:translate-x-1 transition-transform relative z-10"
@@ -158,15 +171,15 @@
     <div class="mt-12 flex flex-wrap justify-center gap-6 text-sm text-base-content/60">
       <div class="flex items-center gap-2">
         <div class="w-2 h-2 rounded-full bg-success"></div>
-        <span>Free tier forever</span>
+        <span>{t(m.home_hero_badge_free_forever)}</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="w-2 h-2 rounded-full bg-success"></div>
-        <span>No credit card required</span>
+        <span>{t(m.home_hero_badge_no_credit_card)}</span>
       </div>
       <div class="flex items-center gap-2">
         <div class="w-2 h-2 rounded-full bg-success"></div>
-        <span>Open source</span>
+        <span>{t(m.home_hero_badge_open_source)}</span>
       </div>
     </div>
   </div>

@@ -17,6 +17,7 @@
     FileType,
   } from 'lucide-svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
+  import { t, m } from '$lib/utils/language';
 
   type FeatureSize = 'mini' | 'small' | 'medium' | 'large';
 
@@ -39,99 +40,92 @@
   const features: Feature[] = [
     {
       icon: Clock,
-      title: 'Never expires',
-      description:
-        'Your images stay online forever, unless you say otherwise. No expiration dates or surprise deletions. Upload once, use everywhere, always.',
+      title: t(m.home_features_never_expires_title),
+      description: t(m.home_features_never_expires_description),
       size: 'medium',
     },
     {
       icon: Sparkles,
-      title: 'On-the-fly transformations',
-      description:
-        'Speed up your site, by requesting the exact size you need. Resize, crop, format, and optimize images on demand.',
+      title: t(m.home_features_transformations_title),
+      description: t(m.home_features_transformations_description),
       size: 'large',
       highlight: true,
     },
     {
       icon: Globe,
-      title: 'Custom domains',
-      description:
-        'Use your own domain, for short, neat, professional image URLs. Reduces vendor lock-in too!',
+      title: t(m.home_features_custom_domains_title),
+      description: t(m.home_features_custom_domains_description),
       size: 'small',
     },
     {
       icon: Zap,
-      title: 'Lightning fast',
-      description: 'Global CDN delivery',
+      title: t(m.home_features_lightning_fast_title),
+      description: t(m.home_features_lightning_fast_description),
       size: 'mini',
       desktopOnly: true,
     },
     {
       icon: Brain,
-      title: 'AI-classification and deep search',
-      description:
-        "Always find the image you're looking for, with AI-powered deep search that recognizes objects, scenes, and more.",
+      title: t(m.home_features_ai_classification_title),
+      description: t(m.home_features_ai_classification_description),
       size: 'large',
       highlight: true,
     },
     {
       icon: BarChart,
-      title: 'Real-time stats',
-      description: 'Track per-image views, bandwidth, and geographic data with detailed analytics.',
+      title: t(m.home_features_real_time_stats_title),
+      description: t(m.home_features_real_time_stats_description),
       size: 'small',
     },
     {
       icon: Shield,
-      title: 'Secure & private',
-      description: 'Your data, your control',
+      title: t(m.home_features_secure_private_title),
+      description: t(m.home_features_secure_private_description),
       size: 'mini',
       desktopOnly: true,
     },
     {
       icon: Database,
-      title: 'Automated S3 backups',
-      description:
-        'Never lose your images. Automatic backups to your own remote S3-compatible storage.',
+      title: t(m.home_features_automated_backups_title),
+      description: t(m.home_features_automated_backups_description),
       size: 'medium',
     },
     {
       icon: Code,
-      title: 'Public API',
-      description:
-        'Full REST API, to make integrating into your own workflows and apps seamlessly.',
+      title: t(m.home_features_public_api_title),
+      description: t(m.home_features_public_api_description),
       size: 'small',
     },
     {
       icon: Palette,
-      title: 'Themeable',
-      description: 'Make it your own, with light, dark and 10+ more themes',
+      title: t(m.home_features_themeable_title),
+      description: t(m.home_features_themeable_description),
       size: 'mini',
       desktopOnly: true,
     },
     {
       icon: FolderTree,
-      title: 'Powerful organizational features',
-      description: 'Albums, tags, favorites, and smart search. Organize thousands of images.',
+      title: t(m.home_features_organizational_title),
+      description: t(m.home_features_organizational_description),
       size: 'medium',
     },
     {
       icon: FileType,
-      title: 'Format support',
-      description: 'WebP, AVIF, PNG, JPEG',
+      title: t(m.home_features_format_support_title),
+      description: t(m.home_features_format_support_description),
       size: 'mini',
       desktopOnly: true,
     },
     {
       icon: Settings,
-      title: 'Highly customizable',
-      description: 'Configure everything! Set image defaults for view and upload preferences',
+      title: t(m.home_features_customizable_title),
+      description: t(m.home_features_customizable_description),
       size: 'small',
     },
     {
       icon: Heart,
-      title: 'Free and open source',
-      description:
-        'MIT licensed and community-driven. Easily deploy your own, self-host or use our free tier.',
+      title: t(m.home_features_open_source_title),
+      description: t(m.home_features_open_source_description),
       size: 'medium',
       highlight: true,
     },
@@ -148,10 +142,13 @@
   <div class="container mx-auto px-4">
     <div class="text-center mb-16 max-w-3xl mx-auto" use:scrollReveal={{ duration: 600 }}>
       <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-        Everything you need in an <span class="text-primary">image CDN</span>
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html t(m.home_features_title, {
+          imageCdn: `<span class="text-primary">${t(m.home_features_title_image_cdn)}</span>`,
+        })}
       </h2>
       <p class="text-lg md:text-xl text-base-content/70">
-        Production-ready features that scale from personal projects to enterprise deployments
+        {t(m.home_features_subtitle)}
       </p>
     </div>
 
@@ -199,7 +196,7 @@
                     <div class="mt-4 pt-4 border-t border-base-300/50">
                       <div class="badge badge-primary badge-sm gap-1">
                         <Sparkles size={12} />
-                        Popular
+                        {t(m.home_features_badge_popular)}
                       </div>
                     </div>
                   {/if}

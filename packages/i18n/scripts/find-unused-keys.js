@@ -44,14 +44,25 @@ function findOrphanedKeys() {
 export function findUnusedKeys() {
   const unusedKeys = [];
 
+  // Debug: Check if FRONTEND_DIR exists
+  if (!fs.existsSync(FRONTEND_DIR)) {
+    console.error(`ERROR: FRONTEND_DIR does not exist: ${FRONTEND_DIR}`);
+  }
+
   // Check each key for usage in frontend
-  allKeys.forEach(key => {
+  // Keys are typically used as m.key_name, so we search for the key name with word boundary at the end only
+  allKeys.forEach((key, index) => {
     try {
-      const cmd = `grep -r "\\b${key}\\b" "${FRONTEND_DIR}" --include="*.svelte" --include="*.ts" --include="*.js" 2>/dev/null`;
+      const cmd = `grep -r "${key}\\b" "${FRONTEND_DIR}" --include="*.svelte" --include="*.ts" --include="*.js" 2>/dev/null`;
       execSync(cmd, { stdio: 'pipe' });
+      // Key found - not unused
     } catch (err) {
       if (err.status === 1) {
+        // grep found no matches
         unusedKeys.push(key);
+      } else {
+        // Some other error occurred
+        console.error(`Error checking key "${key}":`, err.message);
       }
     }
   });

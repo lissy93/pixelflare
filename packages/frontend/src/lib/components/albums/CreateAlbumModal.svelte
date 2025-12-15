@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
   import { X } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -113,12 +114,12 @@
       <div class="card-body">
         <!-- Header -->
         <div class="flex items-center justify-between mb-4">
-          <h2 id="create-album-title" class="card-title">Create New Album</h2>
+          <h2 id="create-album-title" class="card-title">{t(m.albums_create_title)}</h2>
           <button
             class="btn btn-sm btn-circle btn-ghost"
             onclick={handleCancel}
             disabled={saving}
-            aria-label="Close"
+            aria-label={t(m.common_cancel)}
           >
             <X class="w-4 h-4" />
           </button>
@@ -129,13 +130,13 @@
           <!-- Album Name (slug) -->
           <div class="form-control">
             <label for="album-name" class="label">
-              <span class="label-text font-medium">Album Slug</span>
+              <span class="label-text font-medium">{t(m.albums_slug_label)}</span>
             </label>
             <input
               id="album-name"
               type="text"
               bind:value={albumName}
-              placeholder="my-album"
+              placeholder={t(m.albums_slug_placeholder)}
               class="input input-bordered w-full
                      focus:input-primary focus:outline-none transition-colors duration-200"
               disabled={saving}
@@ -143,7 +144,7 @@
             />
             <p class="label">
               <span class="label-text-alt">
-                Lowercase letters, numbers, hyphens, and underscores only
+                {t(m.albums_slug_hint)}
               </span>
             </p>
           </div>
@@ -151,13 +152,13 @@
           <!-- Title -->
           <div class="form-control">
             <label for="album-title" class="label">
-              <span class="label-text font-medium">Title</span>
+              <span class="label-text font-medium">{t(m.albums_title_label)}</span>
             </label>
             <input
               id="album-title"
               type="text"
               bind:value={title}
-              placeholder="My Album"
+              placeholder={t(m.albums_title_placeholder)}
               class="input input-bordered w-full
                      focus:input-primary focus:outline-none transition-colors duration-200"
               disabled={saving}
@@ -168,12 +169,12 @@
           <!-- Description -->
           <div class="form-control">
             <label for="album-description" class="label">
-              <span class="label-text font-medium">Description (optional)</span>
+              <span class="label-text font-medium">{t(m.albums_description_label)}</span>
             </label>
             <textarea
               id="album-description"
               bind:value={description}
-              placeholder="A collection of photos from my vacation"
+              placeholder={t(m.albums_description_placeholder)}
               class="textarea textarea-bordered w-full resize-none
                      focus:textarea-primary focus:outline-none transition-colors duration-200"
               rows="3"
@@ -191,7 +192,9 @@
 
         <!-- Actions -->
         <div class="card-actions justify-end mt-6">
-          <button class="btn btn-ghost" onclick={handleCancel} disabled={saving}> Cancel </button>
+          <button class="btn btn-ghost" onclick={handleCancel} disabled={saving}>
+            {t(m.common_cancel)}
+          </button>
           <button
             class="btn btn-primary"
             onclick={handleSave}
@@ -199,9 +202,9 @@
           >
             {#if saving}
               <span class="loading loading-spinner loading-sm"></span>
-              Creating...
+              {t(m.albums_creating)}
             {:else}
-              Create Album
+              {t(m.albums_create_button)}
             {/if}
           </button>
         </div>

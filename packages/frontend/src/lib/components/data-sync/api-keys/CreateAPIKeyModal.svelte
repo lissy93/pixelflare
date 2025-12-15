@@ -1,6 +1,7 @@
 <script lang="ts">
   import { CircleCheck, ShieldEllipsis, Copy, Check } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
   import type { ApiKeyScope } from '$shared/types';
 
   interface Props {
@@ -66,26 +67,26 @@
 
 <dialog class="modal" class:modal-open={open}>
   <div class="modal-box max-w-2xl">
-    <h3 class="font-bold text-lg mb-4">Create API Key</h3>
+    <h3 class="font-bold text-lg mb-4">{t(m.api_keys_create_modal_title)}</h3>
 
     {#if generatedKey}
       <div class="alert alert-soft alert-success mb-4">
         <CircleCheck class="w-5 h-5" />
         <div class="w-full">
-          <p class="font-semibold">API Key Created</p>
+          <p class="font-semibold">{t(m.api_keys_created_title)}</p>
           <p class="text-sm">
-            Your new key is activated and ready to use with
-            {#if scopes.read}read{/if}
-            {#if scopes.write}, write{/if}
-            {#if scopes.delete}, delete{/if}
-            scopes
+            {t(m.api_keys_created_message, {
+              scopes: [scopes.read && 'read', scopes.write && 'write', scopes.delete && 'delete']
+                .filter(Boolean)
+                .join(', '),
+            })}
           </p>
         </div>
       </div>
 
       <div class="mb-4">
         <div class="flex items-center justify-between mb-2">
-          <p class="text-sm font-medium">Copy this key now - you won't see it again</p>
+          <p class="text-sm font-medium">{t(m.api_keys_copy_warning)}</p>
           <button
             type="button"
             class="btn btn-sm btn-primary gap-2"
@@ -94,10 +95,10 @@
           >
             {#if copied}
               <Check class="w-4 h-4" />
-              Copied!
+              {t(m.api_keys_copied)}
             {:else}
               <Copy class="w-4 h-4" />
-              Copy
+              {t(m.api_keys_copy)}
             {/if}
           </button>
         </div>
@@ -111,15 +112,16 @@
       <div class="alert alert-soft alert-warning">
         <ShieldEllipsis class="w-5 h-5" />
         <div class="w-full">
-          <p class="font-semibold">Security Notice</p>
+          <p class="font-semibold">{t(m.api_keys_security_notice)}</p>
           <p class="text-sm">
-            Treat this API key like a password. Do not share it or expose it publicly. If
-            compromised, revoke it immediately.
+            {t(m.api_keys_security_message)}
           </p>
         </div>
       </div>
       <div class="modal-action">
-        <button type="button" class="btn btn-primary w-full" onclick={handleClose}>Done</button>
+        <button type="button" class="btn btn-primary w-full" onclick={handleClose}
+          >{t(m.api_keys_done)}</button
+        >
       </div>
     {:else}
       <form
@@ -131,24 +133,22 @@
       >
         <div class="form-control">
           <label for="keyName" class="label">
-            <span class="label-text font-medium">Key Name (Optional)</span>
+            <span class="label-text font-medium">{t(m.api_keys_name_label)}</span>
           </label>
           <input
             id="keyName"
             type="text"
             class="input input-bordered w-full"
-            placeholder="My Application Key"
+            placeholder={t(m.api_keys_name_placeholder)}
             bind:value={keyName}
             disabled={creating}
           />
-          <span class="label-text-alt opacity-70 mt-1"
-            >Choose a descriptive name for your reference</span
-          >
+          <span class="label-text-alt opacity-70 mt-1">{t(m.api_keys_name_hint)}</span>
         </div>
 
         <div class="form-control">
           <div class="label">
-            <span class="label-text font-medium">Scopes</span>
+            <span class="label-text font-medium">{t(m.api_keys_scopes_label)}</span>
           </div>
           <div class="space-y-2 flex flex-col">
             <label class="label cursor-pointer justify-start gap-3">
@@ -158,7 +158,7 @@
                 class="checkbox"
                 disabled={creating}
               />
-              <span class="label-text">Read (view images and albums)</span>
+              <span class="label-text">{t(m.api_keys_scope_read)}</span>
             </label>
             <label class="label cursor-pointer justify-start gap-3">
               <input
@@ -167,7 +167,7 @@
                 class="checkbox"
                 disabled={creating}
               />
-              <span class="label-text">Write (upload and edit)</span>
+              <span class="label-text">{t(m.api_keys_scope_write)}</span>
             </label>
             <label class="label cursor-pointer justify-start gap-3">
               <input
@@ -176,14 +176,14 @@
                 class="checkbox"
                 disabled={creating}
               />
-              <span class="label-text">Delete (remove images)</span>
+              <span class="label-text">{t(m.api_keys_scope_delete)}</span>
             </label>
           </div>
         </div>
 
         <div class="form-control">
           <label for="expiresIn" class="label">
-            <span class="label-text font-medium">Expiration (Optional)</span>
+            <span class="label-text font-medium">{t(m.api_keys_expiration_label)}</span>
           </label>
           <select
             id="expiresIn"
@@ -191,40 +191,36 @@
             bind:value={expiresIn}
             disabled={creating}
           >
-            <option value={undefined}>Never expires</option>
-            <option value={7}>7 days</option>
-            <option value={30}>30 days</option>
-            <option value={90}>90 days</option>
-            <option value={365}>365 days</option>
+            <option value={undefined}>{t(m.api_keys_never_expires)}</option>
+            <option value={7}>{t(m.api_keys_7_days)}</option>
+            <option value={30}>{t(m.api_keys_30_days)}</option>
+            <option value={90}>{t(m.api_keys_90_days)}</option>
+            <option value={365}>{t(m.api_keys_365_days)}</option>
           </select>
-          <span class="label-text-alt opacity-70 mt-1"
-            >Key will automatically expire after this time</span
-          >
+          <span class="label-text-alt opacity-70 mt-1">{t(m.api_keys_expiration_hint)}</span>
         </div>
 
         <div class="form-control">
           <label for="allowedIps" class="label">
-            <span class="label-text font-medium">Allowed IP Addresses (Optional)</span>
+            <span class="label-text font-medium">{t(m.api_keys_allowed_ips_label)}</span>
           </label>
           <textarea
             id="allowedIps"
             class="textarea textarea-bordered w-full"
-            placeholder="192.168.1.1, 10.0.0.0/24"
+            placeholder={t(m.api_keys_allowed_ips_placeholder)}
             rows="2"
             bind:value={allowedIpsText}
             disabled={creating}
           ></textarea>
-          <span class="label-text-alt opacity-70 mt-1"
-            >Comma-separated IPs or CIDR ranges. Leave empty to allow all IPs</span
-          >
+          <span class="label-text-alt opacity-70 mt-1">{t(m.api_keys_allowed_ips_hint)}</span>
         </div>
 
         <div class="modal-action">
           <button type="button" class="btn" onclick={handleClose} disabled={creating}>
-            Cancel
+            {t(m.common_cancel)}
           </button>
           <button type="submit" class="btn btn-primary" disabled={creating}>
-            {creating ? 'Creating...' : 'Create Key'}
+            {creating ? t(m.api_keys_creating) : t(m.api_keys_create_key_button)}
           </button>
         </div>
       </form>

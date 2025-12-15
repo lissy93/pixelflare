@@ -12,6 +12,7 @@
     PackageCheck,
   } from 'lucide-svelte';
   import type { CustomDomainResource } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     customDomain: CustomDomainResource | null;
@@ -23,73 +24,73 @@
 
   const urlFormats = $derived([
     {
-      title: 'Full Path Format',
+      title: t(m.settings_custom_domain_guide_full_path),
       examples: [
         `https://${hostname}/album-name/image.jpg`,
         `https://${hostname}/album-name/image.jpg/w1024`,
       ],
-      description: 'Access images by album and filename, optionally with variant',
+      description: t(m.settings_custom_domain_guide_full_path_desc),
     },
     {
-      title: 'Short ID Format',
+      title: t(m.settings_custom_domain_guide_short_id),
       examples: [`https://${hostname}/abc123xyz`, `https://${hostname}/abc123xyz/w512`],
-      description: 'Shorter URLs using image ID, ideal for sharing and embedding',
+      description: t(m.settings_custom_domain_guide_short_id_desc),
     },
   ]);
 
   const benefits = [
     {
       icon: Shield,
-      title: 'Brand Consistency',
-      description: 'Professional embed codes, making it appear as your own CDN, increasing trust',
+      title: t(m.settings_custom_domain_guide_benefit_brand),
+      description: t(m.settings_custom_domain_guide_benefit_brand_desc),
     },
     {
       icon: Link2,
-      title: 'Short, neat URLs',
-      description: 'Cleaner image URLs that match your domain name',
+      title: t(m.settings_custom_domain_guide_benefit_urls),
+      description: t(m.settings_custom_domain_guide_benefit_urls_desc),
     },
     {
       icon: TrendingUp,
-      title: 'SEO Benefits',
-      description: "Images served from your domain contribute to your site's authority",
+      title: t(m.settings_custom_domain_guide_benefit_seo),
+      description: t(m.settings_custom_domain_guide_benefit_seo_desc),
     },
     {
       icon: Zap,
-      title: 'Same Performance',
-      description: "Full CDN acceleration with Cloudflare's global network",
+      title: t(m.settings_custom_domain_guide_benefit_performance),
+      description: t(m.settings_custom_domain_guide_benefit_performance_desc),
     },
     {
       icon: GlobeLock,
-      title: 'Single origin',
-      description: 'Improved session handling, as images can access same-domain cookies',
+      title: t(m.settings_custom_domain_guide_benefit_origin),
+      description: t(m.settings_custom_domain_guide_benefit_origin_desc),
     },
     {
       icon: PackageCheck,
-      title: 'Easy migration',
-      description: 'Reduce friction when moving to or from another image hosting provider',
+      title: t(m.settings_custom_domain_guide_benefit_migration),
+      description: t(m.settings_custom_domain_guide_benefit_migration_desc),
     },
   ];
 
   const steps = [
     {
       icon: Wifi,
-      title: 'Add Your Domain',
-      description: 'Add your subdomain above',
+      title: t(m.settings_custom_domain_guide_step_add),
+      description: t(m.settings_custom_domain_guide_step_add_desc),
     },
     {
       icon: Check,
-      title: 'DNS Verification',
-      description: 'Add DNS records (CNAME and TXT) to verify ownership and point to our CDN',
+      title: t(m.settings_custom_domain_guide_step_dns),
+      description: t(m.settings_custom_domain_guide_step_dns_desc),
     },
     {
       icon: Lock,
-      title: 'SSL Certificate',
-      description: 'We automatically provisions a SSL certificate for HTTPS',
+      title: t(m.settings_custom_domain_guide_step_ssl),
+      description: t(m.settings_custom_domain_guide_step_ssl_desc),
     },
     {
       icon: Zap,
-      title: 'Start Using',
-      description: 'Once verified and active, access your images via the custom domain',
+      title: t(m.settings_custom_domain_guide_step_start),
+      description: t(m.settings_custom_domain_guide_step_start_desc),
     },
   ];
 </script>
@@ -99,7 +100,7 @@
   <div>
     <h3 class="font-semibold text-sm mb-3 flex items-center gap-2">
       <Link2 class="w-4 h-4" />
-      URL Formats
+      {t(m.settings_custom_domain_guide_url_formats)}
     </h3>
     <div class="space-y-4">
       {#each urlFormats as format}
@@ -127,7 +128,7 @@
   <div>
     <h3 class="font-semibold text-sm mb-3 flex items-center gap-2">
       <Zap class="w-4 h-4" />
-      Benefits
+      {t(m.settings_custom_domain_guide_benefits)}
     </h3>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       {#each benefits as benefit}
@@ -146,7 +147,7 @@
 
   <!-- How It Works -->
   <div>
-    <h3 class="font-semibold text-sm mb-3">How It Works</h3>
+    <h3 class="font-semibold text-sm mb-3">{t(m.settings_custom_domain_guide_how_it_works)}</h3>
     <div class="space-y-3 text-sm">
       {#each steps as step, i}
         <div class="flex gap-3">
@@ -166,8 +167,10 @@
     <div class="alert alert-info text-sm">
       <Info class="w-5 h-5 shrink-0" />
       <span>
-        You can configure embed codes to use your custom domain in
-        <a href="/app/settings/embed-settings" class="link link-primary"> Embed Settings </a>
+        {t(m.settings_custom_domain_guide_embed_settings)}
+        <a href="/app/settings/embed-settings" class="link link-primary">
+          {t(m.settings_custom_domain_guide_embed_settings_link)}
+        </a>
       </span>
     </div>
   {/if}

@@ -4,6 +4,7 @@
   import { formatBytes, formatDate } from '$lib/utils/format';
   import { VARIANT_CONFIG, type VariantPreset } from '@pixflare/config';
   import { Image, Rocket } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     imageId: string;
@@ -62,7 +63,7 @@
 
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
-    <h2 class="card-title">Cached Variants</h2>
+    <h2 class="card-title">{t(m.image_variants)}</h2>
 
     {#if loading}
       <div class="flex justify-center py-8">

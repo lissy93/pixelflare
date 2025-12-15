@@ -23,6 +23,7 @@
   import Pagination from '$lib/components/images/Pagination.svelte';
   import toast from '$lib/components/ui/Toast';
   import { handleError } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let auditEnabled = $state(true);
@@ -137,12 +138,12 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      toast.success('Audit log exported successfully');
+      toast.success(t(m.settings_audit_log_export_success));
     } catch (err) {
       // Check if audit logging was disabled (503 status)
       if (err instanceof Error && 'status' in err && (err as { status: number }).status === 503) {
         auditEnabled = false;
-        toast.error('Audit logging is not enabled on this instance');
+        toast.error(t(m.settings_audit_log_disabled_title));
         return;
       }
       handleError(err, { operation: 'Export audit log', component: 'AuditLogPage' });
@@ -202,7 +203,7 @@
         {:else}
           <Download class="w-4 h-4" />
         {/if}
-        Export CSV
+        {t(m.settings_audit_log_export)}
       </button>
     {/if}
   </div>
@@ -212,10 +213,9 @@
     <div class="alert alert-warning">
       <AlertCircle class="w-5 h-5" />
       <div>
-        <p class="font-semibold">Audit logging is not enabled</p>
+        <p class="font-semibold">{t(m.settings_audit_log_disabled_title)}</p>
         <p class="text-sm opacity-90">
-          Audit logging has been disabled on this instance. Contact your administrator to enable
-          this feature.
+          {t(m.settings_audit_log_disabled_description)}
         </p>
       </div>
     </div>
@@ -226,29 +226,29 @@
     {#if stats}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div class="stat bg-base-200 rounded-lg">
-          <div class="stat-title">Total Entries</div>
+          <div class="stat-title">{t(m.settings_audit_log_total_entries)}</div>
           <div class="stat-value text-2xl">{stats.total_entries}</div>
-          <div class="stat-desc">Last 30 days</div>
+          <div class="stat-desc">{t(m.settings_audit_log_last_30_days)}</div>
         </div>
         <div class="stat bg-base-200 rounded-lg">
-          <div class="stat-title">Additions</div>
+          <div class="stat-title">{t(m.settings_audit_log_additions)}</div>
           <div class="stat-value text-2xl text-success">{stats.additions}</div>
-          <div class="stat-desc">Created</div>
+          <div class="stat-desc">{t(m.settings_audit_log_created)}</div>
         </div>
         <div class="stat bg-base-200 rounded-lg">
-          <div class="stat-title">Updates</div>
+          <div class="stat-title">{t(m.settings_audit_log_updates)}</div>
           <div class="stat-value text-2xl text-info">{stats.updates}</div>
-          <div class="stat-desc">Modified</div>
+          <div class="stat-desc">{t(m.settings_audit_log_modified)}</div>
         </div>
         <div class="stat bg-base-200 rounded-lg">
-          <div class="stat-title">Deletions</div>
+          <div class="stat-title">{t(m.settings_audit_log_deletions)}</div>
           <div class="stat-value text-2xl text-error">{stats.deletions}</div>
-          <div class="stat-desc">Removed</div>
+          <div class="stat-desc">{t(m.settings_audit_log_removed)}</div>
         </div>
         <div class="stat bg-base-200 rounded-lg">
-          <div class="stat-title">Failed Ops</div>
+          <div class="stat-title">{t(m.settings_audit_log_failed_ops)}</div>
           <div class="stat-value text-2xl text-warning">{stats.failed_operations}</div>
-          <div class="stat-desc">Errors</div>
+          <div class="stat-desc">{t(m.settings_audit_log_errors)}</div>
         </div>
       </div>
     {/if}
@@ -257,7 +257,7 @@
     <div class="flex items-center justify-end">
       <button class="btn btn-sm w-fit" onclick={() => (showFilters = !showFilters)}>
         <Filter class="w-4 h-4" />
-        {showFilters ? 'Hide' : 'Show'} Filters
+        {showFilters ? t(m.settings_audit_log_hide_filters) : t(m.settings_audit_log_show_filters)}
       </button>
     </div>
     {#if showFilters}
@@ -266,7 +266,7 @@
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
             <div class="form-control">
               <label class="label" for="filter-action">
-                <span class="label-text">Action</span>
+                <span class="label-text">{t(m.settings_audit_log_filter_action)}</span>
               </label>
               <select
                 id="filter-action"
@@ -274,17 +274,17 @@
                 bind:value={filterAction}
                 onchange={handleFilterChange}
               >
-                <option value="">All actions</option>
-                <option value="create">Create</option>
-                <option value="update">Update</option>
-                <option value="delete">Delete</option>
-                <option value="restore">Restore</option>
+                <option value="">{t(m.settings_audit_log_filter_all_actions)}</option>
+                <option value="create">{t(m.settings_audit_log_filter_create)}</option>
+                <option value="update">{t(m.settings_audit_log_filter_update)}</option>
+                <option value="delete">{t(m.settings_audit_log_filter_delete)}</option>
+                <option value="restore">{t(m.settings_audit_log_filter_restore)}</option>
               </select>
             </div>
 
             <div class="form-control">
               <label class="label" for="filter-resource">
-                <span class="label-text">Resource Type</span>
+                <span class="label-text">{t(m.settings_audit_log_filter_resource_type)}</span>
               </label>
               <select
                 id="filter-resource"
@@ -292,19 +292,21 @@
                 bind:value={filterResourceType}
                 onchange={handleFilterChange}
               >
-                <option value="">All types</option>
-                <option value="image">Image</option>
-                <option value="album">Album</option>
-                <option value="tag">Tag</option>
-                <option value="api_key">API Key</option>
-                <option value="backup_config">Backup Config</option>
-                <option value="favourite">Favourite</option>
+                <option value="">{t(m.settings_audit_log_filter_all_types)}</option>
+                <option value="image">{t(m.settings_audit_log_resource_image)}</option>
+                <option value="album">{t(m.settings_audit_log_resource_album)}</option>
+                <option value="tag">{t(m.settings_audit_log_resource_tag)}</option>
+                <option value="api_key">{t(m.settings_audit_log_resource_api_key)}</option>
+                <option value="backup_config"
+                  >{t(m.settings_audit_log_resource_backup_config)}</option
+                >
+                <option value="favourite">{t(m.settings_audit_log_resource_favourite)}</option>
               </select>
             </div>
 
             <div class="form-control">
               <label class="label" for="filter-status">
-                <span class="label-text">Status</span>
+                <span class="label-text">{t(m.settings_audit_log_filter_status_label)}</span>
               </label>
               <select
                 id="filter-status"
@@ -312,15 +314,15 @@
                 bind:value={filterStatus}
                 onchange={handleFilterChange}
               >
-                <option value="">All statuses</option>
-                <option value="success">Success</option>
-                <option value="failed">Failed</option>
+                <option value="">{t(m.settings_audit_log_filter_all_statuses)}</option>
+                <option value="success">{t(m.settings_audit_log_filter_success)}</option>
+                <option value="failed">{t(m.settings_audit_log_filter_failed)}</option>
               </select>
             </div>
 
             <div class="form-control">
               <label class="label" for="filter-date-from">
-                <span class="label-text">From Date</span>
+                <span class="label-text">{t(m.settings_audit_log_filter_from_date)}</span>
               </label>
               <input
                 id="filter-date-from"
@@ -333,7 +335,7 @@
 
             <div class="form-control">
               <label class="label" for="filter-date-to">
-                <span class="label-text">To Date</span>
+                <span class="label-text">{t(m.settings_audit_log_filter_to_date)}</span>
               </label>
               <input
                 id="filter-date-to"
@@ -345,7 +347,9 @@
             </div>
 
             <div class="form-control pt-8">
-              <button class="btn btn-sm btn-ghost" onclick={clearFilters}> Clear Filters </button>
+              <button class="btn btn-sm btn-ghost" onclick={clearFilters}
+                >{t(m.settings_audit_log_clear_filters)}</button
+              >
             </div>
           </div>
         </div>
@@ -356,8 +360,8 @@
       <div class="card bg-base-200">
         <div class="card-body text-center py-12">
           <FileClock class="w-16 h-16 mx-auto opacity-30 mb-4" />
-          <p class="text-lg opacity-70">No audit log entries found</p>
-          <p class="text-sm opacity-50">Changes will appear here as you make them</p>
+          <p class="text-lg opacity-70">{t(m.settings_audit_log_empty_no_entries)}</p>
+          <p class="text-sm opacity-50">{t(m.settings_audit_log_empty_changes_appear)}</p>
         </div>
       </div>
     {:else}
@@ -366,11 +370,11 @@
           <table class="table">
             <thead>
               <tr>
-                <th>Time</th>
-                <th>Action</th>
-                <th>Resource</th>
-                <th>Status</th>
-                <th>Description</th>
+                <th>{t(m.settings_audit_log_table_time)}</th>
+                <th>{t(m.settings_audit_log_table_action)}</th>
+                <th>{t(m.settings_audit_log_table_resource)}</th>
+                <th>{t(m.settings_audit_log_table_status)}</th>
+                <th>{t(m.settings_audit_log_table_description)}</th>
               </tr>
             </thead>
             <tbody>

@@ -23,6 +23,7 @@
     getLegalPages,
     isActiveRoute,
   } from '$lib/utils/docs-nav';
+  import { t, m } from '$lib/utils/language';
 
   const { transparent = false, hideOnTop = false } = $props();
 
@@ -141,7 +142,7 @@
     <button
       class="btn btn-ghost lg:hidden"
       onclick={() => (mobileMenuOpen = !mobileMenuOpen)}
-      aria-label="Toggle menu"
+      aria-label={t(mobileMenuOpen ? m.navbar_close_menu : m.navbar_menu)}
       aria-expanded={mobileMenuOpen}
     >
       {#if mobileMenuOpen}
@@ -161,7 +162,7 @@
         <details bind:open={aboutDropdownOpen}>
           <summary class="hover:bg-base-200 transition-colors duration-200 gap-2">
             <Telescope class="w-4 h-4" />
-            About
+            {t(m.navbar_about)}
           </summary>
           <ul
             class="dropdown-content menu bg-base-100 rounded-box z-50 w-64 p-2 shadow-lg border border-base-300 max-h-[70vh] overflow-y-auto"
@@ -187,7 +188,7 @@
         <details bind:open={docsDropdownOpen}>
           <summary class="hover:bg-base-200 transition-colors duration-200 gap-2">
             <FileText class="w-4 h-4" />
-            Docs
+            {t(m.navbar_docs)}
           </summary>
           <ul
             class="dropdown-content menu bg-base-100 rounded-box z-50 p-4 shadow-lg border border-base-300 w-[90vw] md:w-[700px] max-w-[700px] max-h-[70vh] overflow-y-auto"
@@ -235,7 +236,7 @@
                       {#if subsection.pages.length > 6}
                         <li>
                           <a href="/docs/sitemap" class="text-xs opacity-60 italic">
-                            +{subsection.pages.length - 6} more...
+                            {t(m.navbar_more, { count: subsection.pages.length - 6 })}
                           </a>
                         </li>
                       {/if}
@@ -253,7 +254,7 @@
         <details bind:open={legalDropdownOpen}>
           <summary class="hover:bg-base-200 transition-colors duration-200 gap-2">
             <Scale class="w-4 h-4" />
-            Legal
+            {t(m.navbar_legal)}
           </summary>
           <ul
             class="dropdown-content menu bg-base-100 rounded-box z-50 w-64 p-2 shadow-lg border border-base-300 max-h-[70vh] overflow-y-auto"
@@ -281,7 +282,7 @@
           class="hover:bg-base-200 transition-colors duration-200 gap-2"
         >
           <Code2 class="w-4 h-4" />
-          API
+          {t(m.navbar_api)}
         </a>
       </li>
 
@@ -294,7 +295,7 @@
           class="hover:bg-base-200 transition-colors duration-200 gap-2"
         >
           <GithubIcon class="w-4 h-4" />
-          GitHub
+          {t(m.navbar_github)}
         </a>
       </li>
     </ul>
@@ -305,7 +306,7 @@
     <button
       class="btn btn-ghost btn-circle"
       onclick={() => themeStore.toggle()}
-      aria-label="Toggle theme"
+      aria-label={t(m.navbar_toggle_theme)}
     >
       {#if themeStore.effective === 'light'}
         <Moon class="w-5 h-5" />
@@ -315,9 +316,9 @@
     </button>
 
     {#if authStore.isAuthenticated}
-      <a href="/app" class="btn btn-primary btn-sm hidden lg:flex">Dashboard</a>
+      <a href="/app" class="btn btn-primary btn-sm hidden lg:flex">{t(m.navbar_dashboard)}</a>
     {:else}
-      <a href="/app" class="btn btn-primary btn-sm hidden lg:flex">Get Started</a>
+      <a href="/app" class="btn btn-primary btn-sm hidden lg:flex">{t(m.navbar_get_started)}</a>
     {/if}
   </div>
 </nav>
@@ -331,7 +332,7 @@
       onclick={() => (mobileMenuOpen = false)}
       role="button"
       tabindex="-1"
-      aria-label="Close menu"
+      aria-label={t(m.navbar_close_menu)}
     ></div>
 
     <!-- Drawer Content -->
@@ -341,11 +342,11 @@
       <div
         class="p-4 border-b border-base-300 flex items-center justify-between sticky top-0 bg-base-100 z-10"
       >
-        <span class="text-lg font-bold">Menu</span>
+        <span class="text-lg font-bold">{t(m.navbar_menu)}</span>
         <button
           class="btn btn-ghost btn-sm btn-circle"
           onclick={() => (mobileMenuOpen = false)}
-          aria-label="Close menu"
+          aria-label={t(m.navbar_close_menu)}
         >
           <X class="w-5 h-5" />
         </button>
@@ -354,14 +355,14 @@
       <div class="p-4 space-y-2">
         <!-- Get Started (Mobile) -->
         {#if authStore.isAuthenticated}
-          <a href="/app" class="btn btn-primary w-full">Dashboard</a>
+          <a href="/app" class="btn btn-primary w-full">{t(m.navbar_dashboard)}</a>
         {:else}
-          <a href="/app" class="btn btn-primary w-full">Get Started</a>
+          <a href="/app" class="btn btn-primary w-full">{t(m.navbar_get_started)}</a>
         {/if}
 
         <!-- About Section -->
         <details class="collapse collapse-arrow bg-base-200 rounded-box">
-          <summary class="collapse-title font-semibold">About</summary>
+          <summary class="collapse-title font-semibold">{t(m.navbar_about)}</summary>
           <div class="collapse-content space-y-1 pl-4">
             {#each overviewPages as page}
               <a
@@ -424,7 +425,7 @@
 
         <!-- Legal Section (Mobile) -->
         <details class="collapse collapse-arrow bg-base-200 rounded-box">
-          <summary class="collapse-title font-semibold">Legal</summary>
+          <summary class="collapse-title font-semibold">{t(m.navbar_legal)}</summary>
           <div class="collapse-content space-y-1 pl-4">
             {#each legalPages as page}
               <a
@@ -449,7 +450,7 @@
           rel="noopener noreferrer"
           class="btn btn-outline w-full"
         >
-          API Reference
+          {t(m.navbar_api_reference)}
         </a>
 
         <!-- GitHub Link (Mobile) -->
@@ -459,7 +460,7 @@
           rel="noopener noreferrer"
           class="btn btn-outline w-full"
         >
-          GitHub
+          {t(m.navbar_github)}
         </a>
       </div>
     </div>

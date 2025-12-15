@@ -1,6 +1,7 @@
 <script lang="ts">
   import { CheckCircle2, XCircle, Clock, HardDrive, RefreshCw, TriangleAlert } from 'lucide-svelte';
   import type { BackupStatsResource, BackupConfigResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     config: BackupConfigResource;
@@ -16,7 +17,7 @@
   );
 
   function formatRelativeTime(dateString: string | null): string {
-    if (!dateString) return 'Never';
+    if (!dateString) return t(m.s3_backup_never);
     try {
       const date = new Date(dateString);
       const now = new Date();
@@ -25,13 +26,22 @@
       const diffHours = Math.floor(diffMs / 3600000);
       const diffDays = Math.floor(diffMs / 86400000);
 
-      if (diffMins < 1) return 'just now';
-      if (diffMins < 60) return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`;
-      if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
-      if (diffDays < 30) return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`;
+      if (diffMins < 1) return t(m.s3_backup_just_now);
+      if (diffMins < 60)
+        return t(m.s3_backup_minutes_ago, {
+          timeText: `${diffMins} ${diffMins === 1 ? 'minute' : 'minutes'}`,
+        });
+      if (diffHours < 24)
+        return t(m.s3_backup_hours_ago, {
+          timeText: `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'}`,
+        });
+      if (diffDays < 30)
+        return t(m.s3_backup_days_ago, {
+          timeText: `${diffDays} ${diffDays === 1 ? 'day' : 'days'}`,
+        });
       return date.toLocaleDateString();
     } catch {
-      return 'Unknown';
+      return t(m.s3_backup_unknown);
     }
   }
 
@@ -40,10 +50,10 @@
 
 <div class="space-y-4">
   <div class="flex items-center justify-between">
-    <h3 class="font-semibold">Backup Status</h3>
+    <h3 class="font-semibold">{t(m.s3_backup_status_title)}</h3>
     <button type="button" class="btn btn-sm btn-primary gap-2" onclick={onSync} disabled={syncing}>
       <RefreshCw class={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-      {syncing ? 'Syncing...' : 'Sync Now'}
+      {syncing ? t(m.s3_backup_syncing) : t(m.s3_backup_sync_now)}
     </button>
   </div>
 
@@ -51,7 +61,7 @@
     <div class="card bg-base-200 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <div class="text-sm opacity-70">Total Images</div>
+          <div class="text-sm opacity-70">{t(m.s3_backup_total_images)}</div>
           <div class="text-2xl font-bold">{stats.total_images.toLocaleString()}</div>
         </div>
         <HardDrive class="w-8 h-8 opacity-50" />
@@ -61,7 +71,7 @@
     <div class="card bg-base-200 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <div class="text-sm opacity-70">Synced</div>
+          <div class="text-sm opacity-70">{t(m.s3_backup_synced)}</div>
           <div class="text-2xl font-bold text-success">{stats.synced.toLocaleString()}</div>
         </div>
         <CheckCircle2 class="w-8 h-8 text-success" />
@@ -71,7 +81,7 @@
     <div class="card bg-base-200 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <div class="text-sm opacity-70">Pending</div>
+          <div class="text-sm opacity-70">{t(m.s3_backup_pending)}</div>
           <div class="text-2xl font-bold text-warning">{stats.pending.toLocaleString()}</div>
         </div>
         <Clock class="w-8 h-8 text-warning" />
@@ -100,12 +110,12 @@
       </div>
 
       <div class="flex items-center justify-between text-sm">
-        <span class="opacity-70">Last Sync</span>
+        <span class="opacity-70">{t(m.s3_backup_last_sync)}</span>
         <span class="font-medium">{lastSyncedText}</span>
       </div>
 
       <div class="flex items-center justify-between text-sm">
-        <span class="opacity-70">Configuration</span>
+        <span class="opacity-70">{t(m.s3_backup_config_title)}</span>
         <span class="font-medium font-mono text-xs truncate max-w-[200px]" title={config.s3_bucket}>
           {config.s3_bucket}
         </span>
@@ -126,7 +136,7 @@
       {:else if config.test_status === 'success'}
         <div class="alert alert-soft alert-success">
           <CheckCircle2 class="w-4 h-4" />
-          <span class="text-sm">Connection test passed</span>
+          <span class="text-sm">{t(m.s3_backup_test_connection)} passed</span>
         </div>
       {/if}
     </div>

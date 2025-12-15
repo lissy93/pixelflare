@@ -15,6 +15,7 @@
   } from 'lucide-svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import type { StatusResponse } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: StatusResponse | null;
@@ -79,7 +80,10 @@
   };
 </script>
 
-<SettingsCard title="Enabled Features" description="Available capabilities and feature flags">
+<SettingsCard
+  title={t(m.settings_status_features_title)}
+  description={t(m.settings_status_features_description)}
+>
   {#if loading}
     <div class="flex items-center justify-center py-8">
       <span class="loading loading-spinner loading-lg"></span>
@@ -87,7 +91,7 @@
   {:else if error}
     <div class="alert alert-error">
       <XCircle class="w-5 h-5" />
-      <span>Failed to load features: {error}</span>
+      <span>{t(m.settings_status_features_error_loading)}: {error}</span>
     </div>
   {:else if status?.features}
     <div class="grid gap-3 grid-cols:1">
@@ -108,10 +112,14 @@
               <div class="flex items-center gap-2">
                 {#if enabled}
                   <CheckCircle2 class="w-5 h-5 text-success" />
-                  <span class="badge badge-success badge-sm">Enabled</span>
+                  <span class="badge badge-success badge-sm"
+                    >{t(m.settings_status_features_enabled)}</span
+                  >
                 {:else}
                   <Circle class="w-5 h-5 text-base-content/30" />
-                  <span class="badge badge-ghost badge-sm">Disabled</span>
+                  <span class="badge badge-ghost badge-sm"
+                    >{t(m.settings_status_features_disabled)}</span
+                  >
                 {/if}
               </div>
             </div>
@@ -122,7 +130,7 @@
     </div>
   {:else}
     <div class="alert alert-info">
-      <span>No feature information available</span>
+      <span>{t(m.settings_status_features_no_data)}</span>
     </div>
   {/if}
 </SettingsCard>

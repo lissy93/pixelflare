@@ -5,6 +5,7 @@
   import { tooltip } from '$lib/actions/tooltip';
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
+  import { t, m } from '$lib/utils/language';
 
   let dropdownOpen = $state(false);
   let dropdownRef: HTMLDetailsElement | undefined = $state();
@@ -114,7 +115,7 @@
         }}
         class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-base-200 transition-colors text-sm opacity-70 cursor-pointer"
       >
-        More themes...
+        {t(m.theme_switcher_more_themes)}
       </button>
     </div>
   {/if}

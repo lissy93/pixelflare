@@ -9,44 +9,44 @@
     ShieldCheck,
     Monitor,
   } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const features = [
     {
       icon: Upload,
-      title: 'Seamless uploads',
-      description:
-        'Drag & drop, paste, or import URLs. Bulk upload and resumable transfers supported',
+      title: t(m.home_web_ui_seamless_uploads_title),
+      description: t(m.home_web_ui_seamless_uploads_description),
       screenshot: 'upload-placeholder.png',
     },
     {
       icon: FolderTree,
-      title: 'Powerful organization',
-      description: 'Keep your library tidy with albums, tags, favourites, and smart collections',
+      title: t(m.home_web_ui_powerful_organization_title),
+      description: t(m.home_web_ui_powerful_organization_description),
       screenshot: 'organize-placeholder.png',
     },
     {
       icon: Search,
-      title: 'AI-powered search',
-      description: 'Find anything instantly with deep search across images, tags, and metadata',
+      title: t(m.home_web_ui_ai_powered_search_title),
+      description: t(m.home_web_ui_ai_powered_search_description),
       screenshot: 'search-placeholder.png',
     },
     {
       icon: Image,
-      title: 'Beautiful image viewer',
-      description: 'Full-screen viewer with detailed EXIF data, transformations, and sharing',
+      title: t(m.home_web_ui_beautiful_viewer_title),
+      description: t(m.home_web_ui_beautiful_viewer_description),
       screenshot: 'viewer-placeholder.png',
     },
     {
       icon: BarChart2,
-      title: 'Real-time analytics',
-      description: 'Track bandwidth, requests, storage, and transformation usage live',
+      title: t(m.home_web_ui_real_time_analytics_title),
+      description: t(m.home_web_ui_real_time_analytics_description),
       screenshot: 'analytics-placeholder.png',
     },
     {
       icon: ShieldCheck,
-      title: 'Secure sharing',
-      description: 'Private assets, signed URLs, expiring links, and granular permissions',
+      title: t(m.home_web_ui_secure_sharing_title),
+      description: t(m.home_web_ui_secure_sharing_description),
       screenshot: 'sharing-placeholder.png',
     },
   ];
@@ -91,13 +91,16 @@
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-500/10 rounded-full mb-3">
           <Monitor size={14} class="text-indigo-500" />
-          <span class="text-xs font-medium text-indigo-500 uppercase tracking-wider">Web UI</span>
+          <span class="text-xs font-medium text-indigo-500 uppercase tracking-wider"
+            >{t(m.home_web_ui_badge)}</span
+          >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Intuitive <span class="text-indigo-500">dashboard</span>
+          {t(m.home_web_ui_title_prefix)}
+          <span class="text-indigo-500">{t(m.home_web_ui_title_highlight)}</span>
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          Powerful features wrapped in the best UI you've ever used
+          {t(m.home_web_ui_subtitle)}
         </p>
       </div>
 
@@ -109,7 +112,9 @@
         <!-- Left Card: Features -->
         <div class="ui-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">Key Features</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_web_ui_key_features)}
+            </h3>
             <div class="flex flex-col gap-1 relative">
               <!-- Floating hover background -->
               <div
@@ -151,7 +156,9 @@
         <!-- Right Card: Screenshot Preview -->
         <div class="ui-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">Preview</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_web_ui_preview)}
+            </h3>
             <div
               class="screenshot-container rounded-lg overflow-hidden bg-base-200 border border-base-300/50 relative"
             >
@@ -170,7 +177,9 @@
                     <p class="text-sm font-medium text-base-content/70">
                       {currentFeature.title}
                     </p>
-                    <p class="text-xs text-base-content/50 mt-1">Screenshot placeholder</p>
+                    <p class="text-xs text-base-content/50 mt-1">
+                      {t(m.home_web_ui_screenshot_placeholder)}
+                    </p>
                   </div>
                 </div>
               {/key}

@@ -14,7 +14,7 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import StatCard from '$lib/components/analytics/StatCard.svelte';
   import UsageChart from '$lib/components/analytics/UsageChart.svelte';
-  import * as m from '@pixflare/i18n/messages';
+  import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let stats = $state<UsageStatsResource | null>(null);
@@ -60,10 +60,10 @@
 <div class="space-y-6">
   <!-- Header with link to detailed analytics -->
   <div class="flex justify-between items-center mb-3">
-    <p class="text-sm text-base-content/60">Showing usage statistics for the last 30 days</p>
+    <p class="text-sm text-base-content/60">{t(m.settings_usage_stats_description)}</p>
     <a href="/app/stats" class="btn btn-sm btn-ghost gap-2">
       <TrendingUp class="w-4 h-4" />
-      View Detailed Analytics
+      {t(m.settings_usage_view_analytics)}
     </a>
   </div>
 
@@ -82,7 +82,10 @@
 
   <!-- Quota Overview (if limits enabled) -->
   {#if limitInfo?.enabled}
-    <SettingsCard title="Upload Quota" description="Your current upload limit and usage">
+    <SettingsCard
+      title={t(m.settings_usage_upload_quota)}
+      description={t(m.settings_usage_upload_quota_description)}
+    >
       <div class="mt-4 space-y-4">
         {#if loading}
           <div class="flex items-center justify-center py-8">
@@ -92,8 +95,14 @@
           <!-- Progress bar -->
           <div>
             <div class="flex justify-between text-sm mb-2">
-              <span>{limitInfo.percentage.toFixed(1)}% used</span>
-              <span class="badge badge-sm capitalize">{limitInfo.plan} plan</span>
+              <span
+                >{t(m.settings_usage_percentage_used, {
+                  percentage: limitInfo.percentage.toFixed(1),
+                })}</span
+              >
+              <span class="badge badge-sm capitalize"
+                >{t(m.settings_usage_plan_badge, { plan: limitInfo.plan })}</span
+              >
             </div>
             <progress
               class="progress {limitInfo.percentage >= 95
@@ -111,28 +120,31 @@
             <div class="alert alert-warning">
               <TriangleAlert class="w-5 h-5" />
               <span>
-                You're approaching your upload limit. You have {limitInfo.limit &&
-                limitInfo.limit - limitInfo.current > 0
-                  ? formatNumber(limitInfo.limit - limitInfo.current)
-                  : 0} images remaining.
+                {t(m.settings_usage_approaching_limit, {
+                  remaining:
+                    limitInfo.limit && limitInfo.limit - limitInfo.current > 0
+                      ? formatNumber(limitInfo.limit - limitInfo.current)
+                      : 0,
+                })}
               </span>
             </div>
           {:else if limitInfo.percentage >= 100}
             <div class="alert alert-error">
               <TriangleAlert class="w-5 h-5" />
               <span>
-                You've reached your upload limit. Delete some images or upgrade your plan to upload
-                more.
+                {t(m.settings_usage_limit_reached)}
               </span>
             </div>
           {:else}
             <div class="alert alert-success alert-soft">
               <CheckCircle class="w-5 h-5" />
               <span>
-                You are within limits, with space for {limitInfo.limit &&
-                limitInfo.limit - limitInfo.current > 0
-                  ? formatNumber(limitInfo.limit - limitInfo.current)
-                  : '∞'} images remaining.
+                {t(m.settings_usage_within_limits, {
+                  remaining:
+                    limitInfo.limit && limitInfo.limit - limitInfo.current > 0
+                      ? formatNumber(limitInfo.limit - limitInfo.current)
+                      : '∞',
+                })}
               </span>
             </div>
           {/if}
@@ -140,8 +152,8 @@
           <!-- Upgrade button (disabled for now) -->
           <div class="flex justify-center pt-2">
             <button class="btn btn-primary btn-sm" disabled>
-              Upgrade Plan
-              <span class="badge badge-sm">Coming Soon</span>
+              {t(m.settings_usage_upgrade_plan)}
+              <span class="badge badge-sm">{t(m.common_comingSoon)}</span>
             </button>
           </div>
         {/if}

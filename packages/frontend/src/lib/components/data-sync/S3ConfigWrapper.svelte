@@ -3,6 +3,7 @@
   import { Edit, Trash2, TestTube2, CircleCheck, CircleX } from 'lucide-svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import { t, m } from '$lib/utils/language';
   import {
     getBackupConfig,
     createBackupConfig,
@@ -179,11 +180,11 @@
         disabled={testing}
       >
         <TestTube2 class="w-4 h-4" />
-        {testing ? 'Testing...' : 'Test Connection'}
+        {testing ? t(m.s3_backup_testing) : t(m.s3_backup_test_connection)}
       </button>
       <button type="button" class="btn btn-sm btn-secondary gap-2" onclick={handleEditClick}>
         <Edit class="w-4 h-4" />
-        Edit
+        {t(m.s3_backup_edit)}
       </button>
       <button
         type="button"
@@ -191,7 +192,7 @@
         onclick={handleDeleteClick}
       >
         <Trash2 class="w-4 h-4" />
-        Delete
+        {t(m.s3_backup_delete)}
       </button>
     </div>
   {/if}
@@ -204,10 +205,9 @@
     <div class="card-body">
       {#if !config}
         <div class="mb-4">
-          <h3 class="font-semibold mb-2">Automatic Backup to S3</h3>
+          <h3 class="font-semibold mb-2">{t(m.s3_backup_title)}</h3>
           <p class="text-sm opacity-70">
-            Configure automatic backup of your images to any S3-compatible storage service (AWS S3,
-            Cloudflare R2, MinIO, etc.). Images will be synced in the background after upload.
+            {t(m.s3_backup_description)}
           </p>
         </div>
       {/if}
@@ -224,8 +224,7 @@
     {#if !config.enabled}
       <div class="alert alert-soft alert-warning">
         <span class="text-sm">
-          S3 backup is configured but currently disabled. Enable it in the configuration to start
-          syncing.
+          {t(m.s3_backup_disabled_warning)}
         </span>
       </div>
     {/if}
@@ -236,35 +235,35 @@
 
     <div class="card bg-base-200">
       <div class="card-body p-4 space-y-2">
-        <h3 class="font-semibold text-sm">Configuration</h3>
+        <h3 class="font-semibold text-sm">{t(m.s3_backup_config_title)}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div>
-            <span class="opacity-70">Endpoint:</span>
+            <span class="opacity-70">{t(m.s3_backup_endpoint)}</span>
             <span class="font-medium ml-2">{config.s3_endpoint}</span>
           </div>
           <div>
-            <span class="opacity-70">Region:</span>
+            <span class="opacity-70">{t(m.s3_backup_region)}</span>
             <span class="font-medium ml-2">{config.s3_region}</span>
           </div>
           <div>
-            <span class="opacity-70">Bucket:</span>
+            <span class="opacity-70">{t(m.s3_backup_bucket)}</span>
             <span class="font-medium ml-2 font-mono">{config.s3_bucket}</span>
           </div>
           {#if config.s3_path_prefix}
             <div>
-              <span class="opacity-70">Path Prefix:</span>
+              <span class="opacity-70">{t(m.s3_backup_path_prefix)}</span>
               <span class="font-medium ml-2 font-mono">{config.s3_path_prefix}</span>
             </div>
           {/if}
           <div class="md:col-span-2">
-            <span class="opacity-70">Status:</span>
+            <span class="opacity-70">{t(m.s3_backup_status)}</span>
             <span class="ml-2 inline-flex items-center gap-1">
               {#if config.enabled}
                 <CircleCheck class="w-4 h-4 text-success" />
-                <span class="font-medium text-success">Enabled</span>
+                <span class="font-medium text-success">{t(m.s3_backup_enabled)}</span>
               {:else}
                 <CircleX class="w-4 h-4 text-warning" />
-                <span class="font-medium text-warning">Disabled</span>
+                <span class="font-medium text-warning">{t(m.s3_backup_disabled)}</span>
               {/if}
             </span>
           </div>
@@ -276,10 +275,10 @@
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete S3 Backup Configuration?"
-  message="This will remove your S3 backup configuration. Previously synced files in S3 will not be deleted, but future uploads will not be backed up. This action cannot be undone."
-  confirmLabel="Delete Configuration"
-  cancelLabel="Cancel"
+  title={t(m.s3_backup_delete_title)}
+  message={t(m.s3_backup_delete_message)}
+  confirmLabel={t(m.s3_backup_delete_config)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmDelete}
   onCancel={cancelDelete}

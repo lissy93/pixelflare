@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ExternalLink } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     baseUrl: string;
@@ -14,12 +15,11 @@
 
 <div class="card bg-base-200 space-y-3" class:p-4={!standalone}>
   <p>
-    Pixelflare ships with an API, enabling you to upload and manage your images and data
-    programmatically, from within your own apps and scripts
+    {t(m.api_keys_description)}
   </p>
 
   <div class="bg-base-300 p-3 rounded-lg flex gap-2">
-    <p class="text-sm font-medium mb-1">Base URL for this instance:</p>
+    <p class="text-sm font-medium mb-1">{t(m.api_keys_base_url)}</p>
     <a href={baseUrl} class="text-primary font-mono text-sm"><code>{baseUrl}</code></a>
   </div>
 

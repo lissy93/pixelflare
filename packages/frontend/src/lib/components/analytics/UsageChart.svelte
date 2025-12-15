@@ -3,6 +3,7 @@
   import * as echarts from 'echarts/core';
   import type { ComposeOption } from 'echarts/core';
   import { LineChart } from 'echarts/charts';
+  import { t, m } from '$lib/utils/language';
   import type { LineSeriesOption } from 'echarts/charts';
   import {
     TitleComponent,
@@ -214,7 +215,7 @@
   </div>
 {:else if data.length === 0}
   <div class="flex items-center justify-center h-64 text-base-content/50">
-    <span>No data available</span>
+    <span>{t(m.charts_no_data)}</span>
   </div>
 {:else}
   <div bind:this={chartContainer} class="w-full h-64"></div>

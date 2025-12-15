@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Database, HardDrive, KeyRound, Globe, FolderTree, ShieldCheck } from 'lucide-svelte';
   import type { BackupConfigResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     config?: BackupConfigResource;
@@ -51,7 +52,7 @@
 >
   <h3 class="font-semibold flex items-center gap-2">
     <ShieldCheck class="w-4 h-4" />
-    Status
+    {t(m.s3_backup_status_label)}
   </h3>
   <div class="form-control">
     <label class="label cursor-pointer justify-start gap-3">
@@ -61,10 +62,10 @@
         class="toggle toggle-primary"
         disabled={saving}
       />
-      <span class="label-text font-medium">Enable S3 Backup</span>
+      <span class="label-text font-medium">{t(m.s3_backup_enable_label)}</span>
     </label>
     <span class="label-text-alt opacity-70 mt-1">
-      Automatically sync uploaded images to your S3-compatible storage
+      {t(m.s3_backup_enable_hint)}
     </span>
   </div>
 
@@ -73,33 +74,33 @@
   <div class="space-y-4">
     <h3 class="font-semibold flex items-center gap-2">
       <Database class="w-4 h-4" />
-      S3 Configuration
+      {t(m.s3_backup_s3_config)}
     </h3>
 
     <div class="form-control">
       <label for="endpoint" class="label">
         <span class="label-text font-medium flex items-center gap-2">
           <Globe class="w-4 h-4" />
-          S3 Endpoint
+          {t(m.s3_backup_endpoint_label)}
         </span>
       </label>
       <input
         id="endpoint"
         type="url"
         class="input input-bordered w-full"
-        placeholder="https://s3.amazonaws.com"
+        placeholder={t(m.s3_backup_endpoint_placeholder)}
         bind:value={endpoint}
         disabled={saving}
         required
       />
       <span class="label-text-alt opacity-70 mt-1">
-        Full S3 endpoint URL (e.g., https://s3.us-east-1.amazonaws.com)
+        {t(m.s3_backup_endpoint_hint)}
       </span>
     </div>
 
     <div class="form-control">
       <label for="region" class="label">
-        <span class="label-text font-medium">Region</span>
+        <span class="label-text font-medium">{t(m.s3_backup_region)}</span>
       </label>
       <input
         id="region"
@@ -117,7 +118,7 @@
       <label for="bucket" class="label">
         <span class="label-text font-medium flex items-center gap-2">
           <HardDrive class="w-4 h-4" />
-          Bucket Name
+          {t(m.s3_backup_bucket)}
         </span>
       </label>
       <input
@@ -205,7 +206,9 @@
 
   <div class="flex gap-2 justify-end">
     {#if onCancel}
-      <button type="button" class="btn" onclick={onCancel} disabled={saving}>Cancel</button>
+      <button type="button" class="btn" onclick={onCancel} disabled={saving}
+        >{t(m.common_cancel)}</button
+      >
     {/if}
     <button type="submit" class="btn btn-primary" disabled={saving}>
       {saving ? 'Saving...' : isEditing ? 'Update Configuration' : 'Save Configuration'}

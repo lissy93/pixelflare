@@ -12,6 +12,7 @@
   } from 'lucide-svelte';
   import type { ImageResource } from '$shared/types';
   import type { Snippet } from 'svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -105,11 +106,13 @@
         >
           <AlertCircle class="w-16 h-16 text-error opacity-70" />
           <div class="text-center">
-            <p class="text-sm font-medium">Failed to load encrypted image</p>
+            <p class="text-sm font-medium">{t(m.image_container_failed)}</p>
             <p class="text-xs opacity-60 mt-1">Unable to generate access token</p>
           </div>
           {#if onRetryToken}
-            <button class="btn btn-error btn-sm" onclick={onRetryToken}> Retry </button>
+            <button class="btn btn-error btn-sm" onclick={onRetryToken}>
+              {t(m.image_container_retry)}
+            </button>
           {/if}
         </div>
       {:else if !displayUrl}
@@ -120,8 +123,8 @@
         >
           <Lock class="w-16 h-16 opacity-30" />
           <div class="text-center">
-            <p class="text-sm opacity-60">This image is encrypted</p>
-            <p class="text-xs opacity-40 mt-1">Loading...</p>
+            <p class="text-sm opacity-60">{t(m.image_encryption_enabled)}</p>
+            <p class="text-xs opacity-40 mt-1">{t(m.image_container_loading)}</p>
           </div>
         </div>
       {:else if isDecrypting}
@@ -192,7 +195,7 @@
       class="absolute top-6 right-6 btn btn-circle btn-sm {imageContainerHovered
         ? 'opacity-100'
         : 'opacity-0'} transition-opacity duration-200 bg-base-100/80 hover:bg-base-100 backdrop-blur-sm hidden lg:flex z-10"
-      aria-label={isExpanded ? 'Minimize view' : 'Expand view'}
+      aria-label={isExpanded ? t(m.image_container_collapse) : t(m.image_container_expand)}
     >
       {#if isExpanded}
         <Minimize2 class="w-4 h-4" />
@@ -209,7 +212,7 @@
         type="button"
         onclick={onPrevious}
         class="absolute left-0 top-0 bottom-0 w-24 md:w-32 flex items-center justify-start pl-4 group hover:bg-gradient-to-r hover:from-base-300/20 hover:to-transparent transition-all"
-        aria-label="Previous image (Left arrow key)"
+        aria-label="Previous image"
       >
         <div
           class="btn btn-circle btn-lg bg-base-100/80 group-hover:bg-base-100 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
@@ -224,7 +227,7 @@
         type="button"
         onclick={onNext}
         class="absolute right-0 top-0 bottom-0 w-24 md:w-32 flex items-center justify-end pr-4 group hover:bg-gradient-to-l hover:from-base-300/20 hover:to-transparent transition-all"
-        aria-label="Next image (Right arrow key)"
+        aria-label="Next image"
       >
         <div
           class="btn btn-circle btn-lg bg-base-100/80 group-hover:bg-base-100 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"

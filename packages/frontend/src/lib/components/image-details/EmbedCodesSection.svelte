@@ -26,6 +26,7 @@
   } from '$shared/types';
   import { Settings2, GlobeLock } from 'lucide-svelte';
   import { handleError } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -262,7 +263,7 @@
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
     <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
-      <h2 class="card-title">Embed Codes</h2>
+      <h2 class="card-title">{t(m.image_embed_codes)}</h2>
       {#if !image.status.is_encrypted}
         <div class="flex gap-2 items-center flex-wrap">
           <SegmentedControl

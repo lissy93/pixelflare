@@ -1,52 +1,49 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { Quote, Star } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   interface Testimonial {
-    name: string;
-    role: string;
-    company: string;
+    nameKey: string;
+    roleKey: string;
+    companyKey: string;
     avatar: string;
-    content: string;
+    quoteKey: string;
     rating: number;
   }
 
   const testimonials: Testimonial[] = [
     {
-      name: 'Sarah Chen',
-      role: 'Lead Developer',
-      company: 'TechStartup Inc',
+      nameKey: 'home_testimonials_customer1_name',
+      roleKey: 'home_testimonials_customer1_role',
+      companyKey: 'home_testimonials_customer1_company',
       avatar: 'https://i.pravatar.cc/150?img=1',
-      content:
-        'Pixelflare has completely transformed how we handle images. The on-the-fly resizing and CDN performance are game-changers. Our page load times improved by 60%!',
+      quoteKey: 'home_testimonials_customer1_quote',
       rating: 5,
     },
     {
-      name: 'Marcus Rodriguez',
-      role: 'CTO',
-      company: 'E-Commerce Co',
+      nameKey: 'home_testimonials_customer2_name',
+      roleKey: 'home_testimonials_customer2_role',
+      companyKey: 'home_testimonials_customer2_company',
       avatar: 'https://i.pravatar.cc/150?img=12',
-      content:
-        "We've tried every image CDN out there. Pixelflare is the only one that's truly free, fast, and fully self-hostable. The API is incredibly well-designed.",
+      quoteKey: 'home_testimonials_customer2_quote',
       rating: 5,
     },
     {
-      name: 'Emily Watson',
-      role: 'Product Manager',
-      company: 'MediaApp',
+      nameKey: 'home_testimonials_customer3_name',
+      roleKey: 'home_testimonials_customer3_role',
+      companyKey: 'home_testimonials_customer3_company',
       avatar: 'https://i.pravatar.cc/150?img=5',
-      content:
-        'The AI-powered search and automatic tagging saved us countless hours. Plus, the custom domain support makes it feel like our own infrastructure.',
+      quoteKey: 'home_testimonials_customer3_quote',
       rating: 5,
     },
     {
-      name: 'David Kim',
-      role: 'DevOps Engineer',
-      company: 'CloudNative Solutions',
+      nameKey: 'home_testimonials_customer4_name',
+      roleKey: 'home_testimonials_customer4_role',
+      companyKey: 'home_testimonials_customer4_company',
       avatar: 'https://i.pravatar.cc/150?img=14',
-      content:
-        'Deployment was surprisingly simple. The Terraform integration and GitHub Actions workflow had us up and running in under 10 minutes. Impressive!',
+      quoteKey: 'home_testimonials_customer4_quote',
       rating: 5,
     },
   ];
@@ -63,14 +60,16 @@
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-success/10 rounded-full mb-3">
           <Quote size={14} class="text-success" />
           <span class="text-xs font-medium text-success uppercase tracking-wider"
-            >Customer Stories</span
+            >{t(m.home_testimonials_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Loved by <span class="text-success">developers</span> worldwide
+          {t(m.home_testimonials_title, {
+            developers: `<span class="text-success">${t(m.home_testimonials_title_developers)}</span>`,
+          })}
         </h2>
         <p class="text-base text-base-content/70 max-w-2xl mx-auto">
-          Join thousands of teams who trust Pixelflare for their image hosting needs
+          {t(m.home_testimonials_subtitle)}
         </p>
       </div>
 
@@ -99,21 +98,24 @@
 
               <!-- Content -->
               <p class="text-base-content/80 mb-6 leading-relaxed italic">
-                "{testimonial.content}"
+                "{t(m[testimonial.quoteKey as keyof typeof m] as (inputs?: any, options?: any) => string)}"
               </p>
 
               <!-- Author -->
               <div class="flex items-center gap-4 mt-auto">
                 <img
                   src={testimonial.avatar}
-                  alt={testimonial.name}
+                  alt={t(m[testimonial.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
                   class="w-12 h-12 rounded-full"
                   loading="lazy"
                 />
                 <div>
-                  <div class="font-semibold text-base-content">{testimonial.name}</div>
+                  <div class="font-semibold text-base-content">
+                    {t(m[testimonial.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                  </div>
                   <div class="text-sm text-base-content/60">
-                    {testimonial.role} at {testimonial.company}
+                    {t(m[testimonial.roleKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                    at {t(m[testimonial.companyKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
                   </div>
                 </div>
               </div>
@@ -128,20 +130,22 @@
         use:scrollReveal={{ duration: 600, delay: 400 }}
       >
         <div>
-          <div class="text-3xl font-bold text-success">4.9/5</div>
-          <div class="text-sm text-base-content/60">Average Rating</div>
+          <div class="text-3xl font-bold text-success">{t(m.home_testimonials_stat_rating)}</div>
+          <div class="text-sm text-base-content/60">{t(m.home_testimonials_stat_rating_label)}</div>
         </div>
         <div>
-          <div class="text-3xl font-bold text-success">10,000+</div>
-          <div class="text-sm text-base-content/60">Active Users</div>
+          <div class="text-3xl font-bold text-success">{t(m.home_testimonials_stat_users)}</div>
+          <div class="text-sm text-base-content/60">{t(m.home_testimonials_stat_users_label)}</div>
         </div>
         <div>
-          <div class="text-3xl font-bold text-success">99.9%</div>
-          <div class="text-sm text-base-content/60">Uptime</div>
+          <div class="text-3xl font-bold text-success">{t(m.home_testimonials_stat_uptime)}</div>
+          <div class="text-sm text-base-content/60">{t(m.home_testimonials_stat_uptime_label)}</div>
         </div>
         <div>
-          <div class="text-3xl font-bold text-success">24/7</div>
-          <div class="text-sm text-base-content/60">Support</div>
+          <div class="text-3xl font-bold text-success">{t(m.home_testimonials_stat_support)}</div>
+          <div class="text-sm text-base-content/60">
+            {t(m.home_testimonials_stat_support_label)}
+          </div>
         </div>
       </div>
     </div>

@@ -20,6 +20,7 @@
   import type { StatusResponse } from '@pixflare/shared/types';
   import type { ComponentType } from 'svelte';
   import type { Icon } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: StatusResponse | null;
@@ -51,13 +52,16 @@
 
   // Get status text
   function getStatusText(overallStatus: string | undefined) {
-    if (overallStatus === 'ok') return 'All Systems Operational';
-    if (overallStatus === 'degraded') return 'Degraded Performance';
-    return 'System Issues Detected';
+    if (overallStatus === 'ok') return t(m.settings_status_app_status_all_operational);
+    if (overallStatus === 'degraded') return t(m.settings_status_app_status_degraded_performance);
+    return t(m.settings_status_app_status_issues_detected);
   }
 </script>
 
-<SettingsCard title="System Status" description="Health status of all system dependencies">
+<SettingsCard
+  title={t(m.settings_status_app_status_title)}
+  description={t(m.settings_status_app_status_description)}
+>
   {#if loading}
     <div class="flex items-center justify-center py-8">
       <span class="loading loading-spinner loading-lg"></span>
@@ -65,7 +69,7 @@
   {:else if error}
     <div class="alert alert-error">
       <XCircle class="w-5 h-5" />
-      <span>Failed to load system status: {error}</span>
+      <span>{t(m.settings_status_app_status_error_loading)}: {error}</span>
     </div>
   {:else if status}
     <!-- Overall Status Badge -->
@@ -84,7 +88,9 @@
         <div>
           <p class="text-lg font-semibold">{getStatusText(status.status)}</p>
           <p class="text-sm text-base-content/60">
-            Last checked: {new Date(status.timestamp).toLocaleString()}
+            {t(m.settings_status_app_status_last_checked)}: {new Date(
+              status.timestamp
+            ).toLocaleString()}
           </p>
         </div>
       </div>
@@ -117,7 +123,9 @@
                   <p class="text-xs text-base-content/60 max-w-full">{service.description}</p>
                   <div class="mt-1 flex flex-wrap gap-1 items-center mt-1">
                     {#if !isConfigured}
-                      <div class="badge badge-xs badge-ghost">Disabled</div>
+                      <div class="badge badge-xs badge-ghost">
+                        {t(m.settings_status_features_disabled)}
+                      </div>
                     {/if}
                     {#if isConfigured && dep && dep.latency_ms !== undefined && dep.latency_ms > 0}
                       <div class="badge badge-xs badge-ghost">
@@ -147,7 +155,7 @@
     </div>
   {:else}
     <div class="alert alert-info">
-      <span>No status information available</span>
+      <span>{t(m.settings_status_app_status_no_data)}</span>
     </div>
   {/if}
 </SettingsCard>

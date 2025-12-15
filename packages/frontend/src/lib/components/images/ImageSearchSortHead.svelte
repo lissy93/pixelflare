@@ -12,6 +12,7 @@
   import type { TagResource } from '$shared/types';
 
   import type { AlbumResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   /* eslint-disable prefer-const */
   let {
@@ -93,7 +94,7 @@
     <div class="relative flex-1 min-w-48">
       <input
         type="text"
-        placeholder="Search images..."
+        placeholder={t(m.images_search_placeholder)}
         class="input input-sm input-bordered w-full pr-10"
         bind:value={searchQuery}
         onkeydown={handleKeydown}
@@ -107,6 +108,7 @@
           class="btn btn-ghost btn-sm btn-circle absolute right-1 top-1/2 -translate-y-1/2"
           onclick={onSearch}
           disabled={!searchQuery.trim()}
+          aria-label={t(m.images_search)}
         >
           <Search class="w-4 h-4" />
         </button>
@@ -153,7 +155,7 @@
           <div
             class="sticky top-0 bg-base-200 pb-2 mb-2 border-b border-base-300 flex justify-between items-center"
           >
-            <span class="text-xs font-semibold opacity-60">Filter by tags</span>
+            <span class="text-xs font-semibold opacity-60">{t(m.images_filter)}</span>
             {#if selectedTags.length > 0}
               <button class="btn btn-ghost btn-xs" onclick={clearAllTags}> Clear all </button>
             {/if}
@@ -202,8 +204,10 @@
         <button
           class="btn btn-sm btn-soft join-item {sortMode === 'recent' ? 'btn-primary' : ''}"
           onclick={() => (sortMode = 'recent')}
+          aria-label={t(m.images_sort_newest)}
         >
-          Recent <CalendarArrowUp class="w-4 h-4" />
+          {t(m.images_sort_newest)}
+          <CalendarArrowUp class="w-4 h-4" />
         </button>
         <button
           class="btn btn-sm btn-soft join-item {sortMode === 'top' ? 'btn-primary' : ''}"

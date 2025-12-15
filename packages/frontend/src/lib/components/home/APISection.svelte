@@ -1,13 +1,14 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { Code, Upload, FolderOpen, Search, Settings, BarChart3, FileCode } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const features = [
     {
       icon: Upload,
-      title: 'Upload images',
-      description: 'Upload assets to your library from anywhere',
+      titleKey: 'home_api_feature_upload_title',
+      descriptionKey: 'home_api_feature_upload_description',
       request: `curl -X POST https://pixelflare.cc/api/v1/images \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -F "file=@photo.jpg" \\
@@ -23,8 +24,8 @@
     },
     {
       icon: FolderOpen,
-      title: 'Manage your library',
-      description: 'Organise images with tags, albums, favourites and more',
+      titleKey: 'home_api_feature_manage_title',
+      descriptionKey: 'home_api_feature_manage_description',
       request: `curl -X PATCH https://pixelflare.cc/api/v1/images/abc123 \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -37,8 +38,8 @@
     },
     {
       icon: Search,
-      title: 'Easily find images',
-      description: 'With auto classification and AI-powered deep search',
+      titleKey: 'home_api_feature_search_title',
+      descriptionKey: 'home_api_feature_search_description',
       request: `curl https://pixelflare.cc/api/v1/images/search \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -G -d "q=beach sunset" \\
@@ -53,8 +54,8 @@
     },
     {
       icon: Settings,
-      title: 'Configure your settings',
-      description: 'Setup custom domains, schedule automated backups and manage usage',
+      titleKey: 'home_api_feature_settings_title',
+      descriptionKey: 'home_api_feature_settings_description',
       request: `curl -X PUT https://pixelflare.cc/api/v1/settings \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -67,8 +68,8 @@
     },
     {
       icon: BarChart3,
-      title: 'Get insightful data',
-      description: 'View per-image usage, regional request data, bandwidth and more',
+      titleKey: 'home_api_feature_analytics_title',
+      descriptionKey: 'home_api_feature_analytics_description',
       request: `curl https://pixelflare.cc/api/v1/analytics \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -G -d "period=7d" \\
@@ -98,14 +99,17 @@
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-500/10 rounded-full mb-3">
           <Code size={14} class="text-cyan-500" />
           <span class="text-xs font-medium text-cyan-500 uppercase tracking-wider"
-            >Developer API</span
+            >{t(m.home_api_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Full <span class="text-cyan-500">REST API</span>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          {@html t(m.home_api_title, {
+            restApi: `<span class="text-cyan-500">${t(m.home_api_title_rest_api)}</span>`,
+          })}
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          Integrate Pixelflare into your workflows with our comprehensive API
+          {t(m.home_api_subtitle)}
         </p>
       </div>
 
@@ -117,7 +121,9 @@
         <!-- Left Card: Features -->
         <div class="api-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">API Features</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_api_features_heading)}
+            </h3>
             <div class="flex flex-col gap-1 relative">
               <!-- Floating hover background -->
               <div
@@ -144,8 +150,12 @@
                     <Icon size={18} />
                   </div>
                   <div class="flex-1 text-left">
-                    <div class="font-semibold text-sm mb-0.5">{feature.title}</div>
-                    <p class="text-xs text-base-content/60">{feature.description}</p>
+                    <div class="font-semibold text-sm mb-0.5">
+                      {t(m[feature.titleKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                    </div>
+                    <p class="text-xs text-base-content/60">
+                      {t(m[feature.descriptionKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                    </p>
                   </div>
                 </button>
               {/each}
@@ -156,11 +166,15 @@
         <!-- Right Card: Code Example -->
         <div class="api-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">Example Request</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_api_example_request_heading)}
+            </h3>
             <div class="flex flex-col gap-3">
               {#key selectedIndex}
                 <div class="animate-slide-in">
-                  <div class="text-xs font-semibold text-base-content/60 mb-1.5">Request</div>
+                  <div class="text-xs font-semibold text-base-content/60 mb-1.5">
+                    {t(m.home_api_request_label)}
+                  </div>
                   <div class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto">
                     <pre class="text-xs leading-relaxed text-base-content/80 font-mono"><code
                         >{currentFeature.request}</code
@@ -170,7 +184,9 @@
 
                 {#if currentFeature.response}
                   <div class="animate-slide-in" style="animation-delay: 50ms">
-                    <div class="text-xs font-semibold text-base-content/60 mb-1.5">Response</div>
+                    <div class="text-xs font-semibold text-base-content/60 mb-1.5">
+                      {t(m.home_api_response_label)}
+                    </div>
                     <div
                       class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto"
                     >
@@ -193,8 +209,8 @@
       >
         <div class="card-body p-6 flex flex-row items-center justify-between gap-4 flex-wrap">
           <div>
-            <h3 class="font-bold text-lg mb-1">Ready to integrate?</h3>
-            <p class="text-sm text-base-content/60">Generate your API key and start building</p>
+            <h3 class="font-bold text-lg mb-1">{t(m.home_api_cta_title)}</h3>
+            <p class="text-sm text-base-content/60">{t(m.home_api_cta_description)}</p>
           </div>
           <a
             href="https://pixelflare.cc/api/v1/docs"
@@ -203,7 +219,7 @@
             class="btn gap-2 bg-cyan-500 hover:bg-cyan-600 text-white border-0"
           >
             <FileCode size={18} />
-            View API Docs
+            {t(m.home_api_cta_button)}
           </a>
         </div>
       </div>

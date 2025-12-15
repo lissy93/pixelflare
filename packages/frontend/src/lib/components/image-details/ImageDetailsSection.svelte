@@ -3,6 +3,7 @@
   import { LICENSES, EXPIRATION_OPTIONS } from '@pixflare/config';
   import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';
   import type { ImageResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -27,10 +28,10 @@
 
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
-    <h2 class="card-title">Details</h2>
+    <h2 class="card-title">{t(m.image_details)}</h2>
     <dl class="space-y-2 text-sm">
       <div class="flex justify-between">
-        <dt class="opacity-70">Image ID</dt>
+        <dt class="opacity-70">{t(m.image_details_id)}</dt>
         <dd class="font-mono">{image.id}</dd>
       </div>
       <div class="flex justify-between">
@@ -39,7 +40,7 @@
       </div>
       {#if image.info.size_bytes}
         <div class="flex justify-between">
-          <dt class="opacity-70">Size</dt>
+          <dt class="opacity-70">{t(m.image_details_size)}</dt>
           <dd>{formatBytes(image.info.size_bytes)}</dd>
         </div>
       {/if}
@@ -51,7 +52,7 @@
       {/if}
       {#if image.info.content_type}
         <div class="flex justify-between">
-          <dt class="opacity-70">Content Type</dt>
+          <dt class="opacity-70">{t(m.image_details_format)}</dt>
           <dd>{image.info.content_type}</dd>
         </div>
       {/if}

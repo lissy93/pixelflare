@@ -18,6 +18,7 @@
     Shield,
     Bot,
   } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface CloudflareService {
     icon: ComponentType;
@@ -36,82 +37,87 @@
   const services: CloudflareService[] = [
     {
       icon: Server,
-      name: 'Workers',
-      description: 'Serverless compute platform',
-      usage: 'Runs our API and all CDN logic at the edge',
+      name: t(m.home_cloudflare_service_workers),
+      description: t(m.home_cloudflare_service_workers_description),
+      usage: t(m.home_cloudflare_service_workers_usage),
     },
     {
       icon: HardDrive,
-      name: 'R2',
-      description: 'Object storage',
-      usage: 'Stores all original images and any edits or variants',
+      name: t(m.home_cloudflare_service_r2),
+      description: t(m.home_cloudflare_service_r2_description),
+      usage: t(m.home_cloudflare_service_r2_usage),
     },
     {
       icon: Database,
-      name: 'D1',
-      description: 'SQL database',
-      usage: 'Manages user accounts, albums, and image metadata',
+      name: t(m.home_cloudflare_service_d1),
+      description: t(m.home_cloudflare_service_d1_description),
+      usage: t(m.home_cloudflare_service_d1_usage),
     },
     {
       icon: Sparkles,
-      name: 'Workers AI',
-      description: 'Machine learning',
-      usage: 'Automatically tags and captions uploaded images',
+      name: t(m.home_cloudflare_service_workers_ai),
+      description: t(m.home_cloudflare_service_workers_ai_description),
+      usage: t(m.home_cloudflare_service_workers_ai_usage),
     },
     {
       icon: ImageIcon,
-      name: 'Image Resizing',
-      description: 'On-the-fly transforms',
-      usage: 'Resizes and optimizes images on demand via URLs',
+      name: t(m.home_cloudflare_service_image_resizing),
+      description: t(m.home_cloudflare_service_image_resizing_description),
+      usage: t(m.home_cloudflare_service_image_resizing_usage),
     },
     {
       icon: FileCode,
-      name: 'Pages',
-      description: 'Static hosting',
-      usage: 'Serves our frontend web application from the edge',
+      name: t(m.home_cloudflare_service_pages),
+      description: t(m.home_cloudflare_service_pages_description),
+      usage: t(m.home_cloudflare_service_pages_usage),
     },
     {
       icon: Workflow,
-      name: 'Queues',
-      description: 'Job processing',
-      usage: 'Runs our scheduled background tasks + workflows',
+      name: t(m.home_cloudflare_service_queues),
+      description: t(m.home_cloudflare_service_queues_description),
+      usage: t(m.home_cloudflare_service_queues_usage),
     },
     {
       icon: BarChart3,
-      name: 'Analytic Engine',
-      description: 'Real-time metrics',
-      usage: 'Tracks image views, bandwidth, and performance',
+      name: t(m.home_cloudflare_service_analytic_engine),
+      description: t(m.home_cloudflare_service_analytic_engine_description),
+      usage: t(m.home_cloudflare_service_analytic_engine_usage),
     },
     {
       icon: Zap,
-      name: 'KV',
-      description: 'Key-value cache',
-      usage: 'Caches API responses for faster load times',
+      name: t(m.home_cloudflare_service_kv),
+      description: t(m.home_cloudflare_service_kv_description),
+      usage: t(m.home_cloudflare_service_kv_usage),
     },
     {
       icon: Globe,
-      name: 'Domains',
-      description: 'SaaS hostnames',
-      usage: 'Lets users serve images from their own domains',
+      name: t(m.home_cloudflare_service_domains),
+      description: t(m.home_cloudflare_service_domains_description),
+      usage: t(m.home_cloudflare_service_domains_usage),
     },
     {
       icon: Shield,
-      name: 'Zero Trust',
-      description: 'Authentication',
-      usage: 'Handles secure OAuth login with GitHub and Google',
+      name: t(m.home_cloudflare_service_zero_trust),
+      description: t(m.home_cloudflare_service_zero_trust_description),
+      usage: t(m.home_cloudflare_service_zero_trust_usage),
     },
     {
       icon: Bot,
-      name: 'Turnstile',
-      description: 'Bot protection',
-      usage: 'Prevents automated abuse and spam uploads',
+      name: t(m.home_cloudflare_service_turnstile),
+      description: t(m.home_cloudflare_service_turnstile_description),
+      usage: t(m.home_cloudflare_service_turnstile_usage),
     },
   ];
 
   const metrics: Metric[] = [
-    { value: '330', label: 'Edge locations', suffix: '+', animate: false },
-    { value: '99.9', label: 'Uptime SLA', suffix: '%', animate: true },
-    { value: '~50', label: 'Speed', suffix: 'ms', animate: false },
+    {
+      value: '330',
+      label: t(m.home_cloudflare_metric_edge_locations),
+      suffix: '+',
+      animate: false,
+    },
+    { value: '99.9', label: t(m.home_cloudflare_metric_uptime_sla), suffix: '%', animate: true },
+    { value: '~50', label: t(m.home_cloudflare_metric_speed), suffix: 'ms', animate: false },
   ];
 
   let animatedValue = $state(67);
@@ -204,13 +210,14 @@
           </g>
         </svg>
         <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold">
-          Powered by <span style="color: #f6821f;">Cloudflare</span>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          {@html t(m.home_cloudflare_title, {
+            cloudflare: `<span style="color: #f6821f;">${t(m.home_cloudflare_title_cloudflare)}</span>`,
+          })}
         </h2>
       </div>
       <p class="text-lg md:text-xl text-base-content/70 leading-relaxed">
-        Built on the world's fastest, most reliable network. Cloudflare enables us to deliver
-        unmatched performance, enterprise-grade security, and cost-effective scalability for every
-        image served
+        {t(m.home_cloudflare_subtitle)}
       </p>
     </div>
 

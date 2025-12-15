@@ -6,6 +6,7 @@
   import toast from '$lib/components/ui/Toast';
   import Select from '$lib/components/form/Select.svelte';
   import type { ImageResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -141,7 +142,7 @@
         {/if}
 
         <details>
-          <summary class="cursor-pointer hover:underline">What is this?</summary>
+          <summary class="cursor-pointer hover:underline">{t(m.image_expiration)}</summary>
           <p class="text-sm opacity-70">
             When this image was uploaded, an expiration date was set, to auto-delete it on {new Date(
               image.expiration_date

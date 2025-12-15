@@ -16,7 +16,6 @@
 
   let mobileNavExpanded = $state(false);
 
-  const settingsTitle = $derived.by(() => t(m.settings_title));
   const isSettingsHome = $derived(page.url.pathname === '/app/settings');
   const currentPageMeta = $derived(SETTINGS_ROUTE_MAP[page.url.pathname]);
 
@@ -30,7 +29,7 @@
 </script>
 
 <svelte:head>
-  <title>{settingsTitle} - Pixelflare CDN</title>
+  <title>{t(m.settings_title)} - Pixelflare CDN</title>
 </svelte:head>
 
 <div class="flex">
@@ -44,7 +43,7 @@
       <div class="flex flex-col h-full">
         <div class="p-4 border-b border-base-300 bg-base-200">
           <a href="/app/settings">
-            <h2 class="text-lg font-semibold">{settingsTitle}</h2>
+            <h2 class="text-lg font-semibold">{t(m.settings_title)}</h2>
           </a>
         </div>
         <div class="flex-1 overflow-y-auto">
@@ -73,7 +72,7 @@
             aria-expanded={mobileNavExpanded}
             aria-controls="settings-nav-menu"
           >
-            <span class="font-medium">Settings Pages</span>
+            <span class="font-medium">{t(m.settings_pages)}</span>
             <ChevronDown
               class="w-5 h-5 transition-transform {mobileNavExpanded ? 'rotate-180' : ''}"
             />
@@ -83,7 +82,7 @@
               id="settings-nav-menu"
               class="border-t border-base-300 bg-base-200"
               transition:slide={{ duration: 200 }}
-              aria-label="Settings navigation"
+              aria-label={t(m.settings_navigation)}
             >
               <SettingsSidebar onNavigate={closeMobileNav} />
             </nav>

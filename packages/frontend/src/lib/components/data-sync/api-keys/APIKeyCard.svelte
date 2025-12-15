@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Trash2, Clock, Globe } from 'lucide-svelte';
   import { formatDateTime } from '$lib/utils/format';
+  import { t, m } from '$lib/utils/language';
   import type { ApiKeyResource } from '$shared/types';
 
   interface Props {
@@ -31,7 +32,7 @@
           {#if apiKey.name}
             <p class="font-semibold text-sm truncate">{apiKey.name}</p>
           {:else}
-            <p class="font-semibold text-sm opacity-60">Unnamed Key</p>
+            <p class="font-semibold text-sm opacity-60">{t(m.api_keys_unnamed)}</p>
           {/if}
           {#if isExpired()}
             <span class="badge badge-error badge-sm">Expired</span>
@@ -61,7 +62,7 @@
           {:else}
             <div class="flex items-center gap-1 text-xs opacity-70">
               <Globe class="w-3 h-3" />
-              All IPs
+              {t(m.api_keys_all_ips)}
             </div>
           {/if}
         </div>
@@ -69,12 +70,12 @@
       <button
         type="button"
         class="btn btn-sm btn-error btn-soft tooltip tooltip-left"
-        data-tip="Delete key and reject all future requests it makes"
+        data-tip={t(m.api_keys_delete_tooltip)}
         onclick={() => onRevoke(apiKey.key_id)}
-        aria-label="Revoke API key"
+        aria-label={t(m.api_keys_revoke)}
       >
         <Trash2 class="w-4 h-4" />
-        Revoke
+        {t(m.api_keys_revoke)}
       </button>
     </div>
   </div>

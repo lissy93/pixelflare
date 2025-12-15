@@ -9,6 +9,7 @@
   import { getUserMessage } from '$lib/utils/errors';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { TriangleAlert } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   let customDomain = $state<CustomDomainResource | null>(null);
   let loading = $state(true);
@@ -58,8 +59,8 @@
 
 <div class="space-y-6">
   <SettingsCard
-    title="Custom Domain"
-    description="Serve your images from your own subdomain (e.g., cdn.yourdomain.com)"
+    title={t(m.settings_custom_domain_title)}
+    description={t(m.settings_custom_domain_description)}
   >
     <div class="mt-4">
       {#if loading}
@@ -69,7 +70,7 @@
       {:else if !featureEnabled}
         <div class="alert alert-warning gap-2">
           <TriangleAlert />
-          <span>{error || 'Custom domains feature is not enabled'}</span>
+          <span>{error || t(m.settings_custom_domain_title)}</span>
         </div>
       {:else}
         <CustomDomainManager
@@ -83,8 +84,8 @@
 
   {#if featureEnabled && !loading}
     <SettingsCard
-      title="How Custom Domains Work"
-      description="How and when to use custom domains to access/embed images"
+      title={t(m.settings_custom_domain_guide_title)}
+      description={t(m.settings_custom_domain_description)}
     >
       <div class="mt-4">
         <CustomDomainGuide {customDomain} />

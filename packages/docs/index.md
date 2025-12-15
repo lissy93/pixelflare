@@ -126,26 +126,28 @@ But we went further, to make it the most complete self-hosted image CDN solution
 
 ## Quick Start
 
+> [!TIP] Tip: Own the code. Fork the repo.
+> I recommend you first fork the repo, so that you have your own personal copy (to keep forever 💚).
+> It'll make it easier for you to keep track of your changes 🙂<br>
+> Just update the username in the instructions below (from `lissy93` to your GitHub username)
+
+
+### Dev Setup
+
 ```bash
-# Fork and clone
 git clone https://github.com/lissy93/pixelflare.git
 cd pixelflare
-
-# Install dependencies
 pnpm install
-
-# Setup environment
-pnpm setup
-# Then, edit .env with your CF credentials and config
-
-# Start dev server
+pnpm setup:local
 pnpm dev
+```
 
-# Run tests
-pnpm test
+### Prod Deploy
 
-# Deploy 
-pnpm deploy
+Fill in the required values in your environment file, then run:
+
+```bash
+make deploy
 ```
 
 [Full deployment guide →](/deploy/quick-start)

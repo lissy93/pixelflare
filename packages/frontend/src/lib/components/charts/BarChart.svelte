@@ -8,6 +8,7 @@
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsBaseOptions, getEChartsTheme } from '$lib/utils/echarts-theme';
   import { getTopN } from '$lib/utils/chart-helpers';
+  import { t, m } from '$lib/utils/language';
   import type { EChartsOption } from 'echarts';
 
   const {
@@ -110,7 +111,7 @@
   </div>
 {:else if data.length === 0}
   <div class="flex items-center justify-center rounded-lg bg-base-200" style="height: {height}">
-    <p class="text-base-content/60">No data available</p>
+    <p class="text-base-content/60">{t(m.charts_no_data)}</p>
   </div>
 {:else}
   <div

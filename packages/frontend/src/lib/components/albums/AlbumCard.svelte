@@ -7,6 +7,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { formatDateTime } from '$lib/utils/format';
+  import { t, m } from '$lib/utils/language';
   import type { AlbumResource } from '$shared/types';
 
   interface Props {
@@ -146,7 +147,7 @@
 <!-- Edit Modal -->
 <dialog class="modal" class:modal-open={showEditModal}>
   <div class="modal-box">
-    <h3 class="font-bold text-lg mb-4">Edit Album</h3>
+    <h3 class="font-bold text-lg mb-4">{t(m.albums_edit)}</h3>
 
     <form
       onsubmit={(e) => {
@@ -157,13 +158,13 @@
     >
       <div class="form-control w-full">
         <label for="title" class="label">
-          <span class="label-text font-medium">Title</span>
+          <span class="label-text font-medium">{t(m.albums_title_label)}</span>
         </label>
         <input
           id="title"
           type="text"
           bind:value={editingAlbum.title}
-          placeholder="My Album"
+          placeholder={t(m.albums_title_placeholder)}
           disabled={updating}
           class="input input-bordered w-full focus:input-primary focus:outline-none transition-colors duration-200"
           required
@@ -172,7 +173,7 @@
 
       <div class="form-control w-full">
         <label for="description" class="label">
-          <span class="label-text font-medium">Description (optional)</span>
+          <span class="label-text font-medium">{t(m.albums_description_label)}</span>
         </label>
         <textarea
           id="description"
@@ -209,13 +210,13 @@
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete Album"
-  message="Are you sure you want to delete '{album.title}'?"
-  confirmLabel="Delete"
+  title={t(m.albums_delete_title)}
+  message={t(m.albums_delete_message, { title: album.title })}
+  confirmLabel={t(m.common_delete)}
   variant="danger"
-  warningMessage="{album.count} {album.count === 1
-    ? 'image'
-    : 'images'} will be marked for deletion. This operation cannot be undone."
+  warningMessage={t(m.albums_delete_warning, {
+    imageText: `${album.count} ${album.count === 1 ? 'image' : 'images'}`,
+  })}
   onConfirm={confirmDelete}
   onCancel={closeDeleteDialog}
 />

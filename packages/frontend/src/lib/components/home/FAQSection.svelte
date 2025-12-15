@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { HelpCircle, ChevronDown } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface FAQ {
     question: string;
@@ -9,44 +10,36 @@
 
   const faqs: FAQ[] = [
     {
-      question: 'Is Pixelflare really free?',
-      answer:
-        'Yes! Pixelflare has a generous free tier that includes unlimited image uploads, 100GB bandwidth per month, and all core features. For higher usage, we offer affordable paid plans.',
+      question: t(m.home_faq_q1),
+      answer: t(m.home_faq_a1),
     },
     {
-      question: 'How does the on-the-fly image resizing work?',
-      answer:
-        'Simply add URL parameters like /w300 or /h200 to any image URL. Pixelflare automatically generates and caches the resized version at the edge for lightning-fast delivery.',
+      question: t(m.home_faq_q2),
+      answer: t(m.home_faq_a2),
     },
     {
-      question: 'Can I use my own domain?',
-      answer:
-        'Absolutely! Custom domains are fully supported. You can serve images from cdn.yourdomain.com with just a few DNS records. SSL certificates are automatically provisioned.',
+      question: t(m.home_faq_q3),
+      answer: t(m.home_faq_a3),
     },
     {
-      question: 'What happens to my images if I stop using Pixelflare?',
-      answer:
-        'Your images are yours forever. Download them all via our API or bulk export tool. We also support automated S3 sync, so you always have a backup of your entire library.',
+      question: t(m.home_faq_q4),
+      answer: t(m.home_faq_a4),
     },
     {
-      question: 'Is Pixelflare self-hostable?',
-      answer:
-        'Yes! Pixelflare is fully open source and can be self-hosted on Cloudflare Workers. Deploy your own instance in minutes using our automated GitHub Actions workflow.',
+      question: t(m.home_faq_q5),
+      answer: t(m.home_faq_a5),
     },
     {
-      question: 'How does AI-powered search work?',
-      answer:
-        'We use Cloudflare Workers AI to automatically tag and caption your images. Search works across image content, EXIF data, custom tags, and AI-generated descriptions.',
+      question: t(m.home_faq_q6),
+      answer: t(m.home_faq_a6),
     },
     {
-      question: 'What are the API rate limits?',
-      answer:
-        'Free tier: 100 requests/second. Paid plans offer higher limits. Rate limits are per-account and reset every second. Generous enough for most applications.',
+      question: t(m.home_faq_q7),
+      answer: t(m.home_faq_a7),
     },
     {
-      question: 'Do you offer enterprise support?',
-      answer:
-        'Yes! Enterprise customers get dedicated support, SLA guarantees, custom deployment assistance, and priority feature requests. Contact us for a custom plan.',
+      question: t(m.home_faq_q8),
+      answer: t(m.home_faq_a8),
     },
   ];
 
@@ -68,14 +61,17 @@
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-info/10 rounded-full mb-3">
           <HelpCircle size={14} class="text-info" />
           <span class="text-xs font-medium text-info uppercase tracking-wider"
-            >Frequently Asked Questions</span
+            >{t(m.home_faq_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Got <span class="text-info">questions</span>?
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          {@html t(m.home_faq_title, {
+            questions: `<span class="text-info">${t(m.home_faq_title_questions)}</span>`,
+          })}
         </h2>
         <p class="text-base text-base-content/70 max-w-2xl mx-auto">
-          Find answers to common questions about Pixelflare
+          {t(m.home_faq_subtitle)}
         </p>
       </div>
 
@@ -113,9 +109,9 @@
 
       <!-- CTA -->
       <div class="text-center mt-12" use:scrollReveal={{ duration: 600, delay: 600 }}>
-        <p class="text-base-content/70 mb-4">Still have questions?</p>
+        <p class="text-base-content/70 mb-4">{t(m.home_faq_still_have_questions)}</p>
         <a href="/docs/overview/faq" class="btn btn-outline btn-info">
-          View Full FAQ Documentation
+          {t(m.home_faq_view_full_docs)}
         </a>
       </div>
     </div>

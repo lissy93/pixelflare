@@ -1,5 +1,6 @@
 <script lang="ts">
   import { TriangleAlert } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     current: number;
@@ -22,13 +23,18 @@
 <div class="alert alert-warning shadow-lg">
   <TriangleAlert class="w-6 h-6" />
   <div>
-    <h3 class="font-bold">Approaching Upload Limit</h3>
+    <h3 class="font-bold">{t(m.usage_limit_alert_title)}</h3>
     <div class="text-sm">
-      You've used {percentage.toFixed(1)}% of your upload quota ({formatNumber(current)}/{limit
-        ? formatNumber(limit)
-        : '∞'}
-      images). You have {formatNumber(remaining)} images remaining on the {plan} plan.
+      {t(m.usage_limit_alert_message, {
+        percentage: percentage.toFixed(1),
+        current: formatNumber(current),
+        limit: limit ? formatNumber(limit) : '∞',
+        remaining: formatNumber(remaining),
+        plan,
+      })}
     </div>
   </div>
-  <a href="/app/settings/usage" class="btn btn-sm btn-ghost">View Usage Details</a>
+  <a href="/app/settings/usage" class="btn btn-sm btn-ghost"
+    >{t(m.usage_limit_alert_view_details)}</a
+  >
 </div>

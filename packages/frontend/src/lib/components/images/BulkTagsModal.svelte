@@ -3,6 +3,7 @@
   import { X } from 'lucide-svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import type { TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -95,7 +96,7 @@
       <div class="card-body">
         <!-- Header -->
         <div class="flex items-center justify-between mb-4">
-          <h2 id="bulk-tags-title" class="card-title">Apply Tags</h2>
+          <h2 id="bulk-tags-title" class="card-title">{t(m.images_bulk_add_tags)}</h2>
           <button
             class="btn btn-sm btn-circle btn-ghost"
             onclick={handleCancel}
@@ -138,9 +139,9 @@
           >
             {#if applying}
               <span class="loading loading-spinner loading-sm"></span>
-              Applying...
+              {t(m.images_bulk_applying)}
             {:else}
-              Apply Tags
+              {t(m.images_bulk_apply)}
             {/if}
           </button>
         </div>

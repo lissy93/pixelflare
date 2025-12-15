@@ -23,6 +23,7 @@
   import { PAGINATION } from '@pixflare/config';
   import { getImageStatsBatch, getImagesBatch, listImages } from '$lib/api/client';
   import { requestManager } from '$lib/utils/request-utils';
+  import { t, m } from '$lib/utils/language';
   import ImageInfoCell from './table-cells/ImageInfoCell.svelte';
   import StatsCell from './table-cells/StatsCell.svelte';
   import TrendCell from './table-cells/TrendCell.svelte';
@@ -286,7 +287,7 @@
   </div>
 {:else if currentDataSource.length === 0 && !searchMode}
   <div class="flex items-center justify-center py-12">
-    <p class="text-base-content/60">No image data available</p>
+    <p class="text-base-content/60">{t(m.charts_no_image_data)}</p>
   </div>
 {:else}
   <!-- Header with search -->
@@ -303,7 +304,7 @@
           <div class="flex-1 md:flex-initial md:w-80">
             <input
               type="text"
-              placeholder="Search images (press Enter)..."
+              placeholder={t(m.charts_search_placeholder)}
               class="input input-bordered w-full"
               bind:value={searchQuery}
               onkeydown={(e) => e.key === 'Enter' && handleSearch()}
@@ -326,16 +327,18 @@
       <div class="mb-4 p-4 bg-base-200 rounded-full">
         <Compass class="w-12 h-12 text-base-content/40" />
       </div>
-      <h3 class="text-lg font-semibold mb-2">No Results Found</h3>
+      <h3 class="text-lg font-semibold mb-2">{t(m.charts_no_results_title)}</h3>
       <p class="text-base-content/60 text-center max-w-md mb-4">
         {#if searchMode}
-          No images found for "{searchQuery}". Try adjusting your search terms.
+          {t(m.charts_no_results_message_search, { query: searchQuery })}
         {:else}
-          No image data available for the selected period.
+          {t(m.charts_no_results_message)}
         {/if}
       </p>
       {#if searchMode}
-        <button class="btn btn-primary btn-sm" onclick={clearSearch}> Clear Search </button>
+        <button class="btn btn-primary btn-sm" onclick={clearSearch}>
+          {t(m.charts_clear_search)}
+        </button>
       {/if}
     </div>
   {:else}
@@ -347,7 +350,7 @@
             <th class="w-48">Image</th>
             <th class="w-24">
               {#if disableInternalSorting}
-                Requests
+                {t(m.charts_requests)}
               {:else}
                 <button
                   class="btn btn-ghost btn-xs gap-1"
@@ -355,16 +358,17 @@
                 >
                   {#if sortKey === 'totalRequests'}
                     {@const Icon = getSortIcon('totalRequests')}
-                    Requests <Icon class="w-3 h-3" />
+                    {t(m.charts_requests)}
+                    <Icon class="w-3 h-3" />
                   {:else}
-                    Requests <ArrowUpDown class="w-3 h-3" />
+                    {t(m.charts_requests)} <ArrowUpDown class="w-3 h-3" />
                   {/if}
                 </button>
               {/if}
             </th>
             <th class="w-28">
               {#if disableInternalSorting}
-                Bandwidth
+                {t(m.charts_bandwidth)}
               {:else}
                 <button
                   class="btn btn-ghost btn-xs gap-1"
@@ -372,16 +376,17 @@
                 >
                   {#if sortKey === 'totalBandwidth'}
                     {@const Icon = getSortIcon('totalBandwidth')}
-                    Bandwidth <Icon class="w-3 h-3" />
+                    {t(m.charts_bandwidth)}
+                    <Icon class="w-3 h-3" />
                   {:else}
-                    Bandwidth <ArrowUpDown class="w-3 h-3" />
+                    {t(m.charts_bandwidth)} <ArrowUpDown class="w-3 h-3" />
                   {/if}
                 </button>
               {/if}
             </th>
-            <th class="w-24">Trend</th>
-            <th class="w-16">Variants</th>
-            <th class="w-32">Top Countries</th>
+            <th class="w-24">{t(m.charts_trend)}</th>
+            <th class="w-16">{t(m.charts_variants)}</th>
+            <th class="w-32">{t(m.charts_top_countries)}</th>
           </tr>
         </thead>
         <tbody>

@@ -5,6 +5,7 @@
   import toast from '$lib/components/ui/Toast';
   import { Save, X } from 'lucide-svelte';
   import type { CustomTransformParams } from '$lib/utils/embedCodes';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -27,7 +28,7 @@
     error = null;
 
     if (!name.trim()) {
-      error = 'Variant name is required';
+      error = t(m.image_variant_name_required);
       return;
     }
 
@@ -84,7 +85,7 @@
   }
 </script>
 
-<Modal {isOpen} onClose={handleCancel} title="Save Custom Variant" maxWidth="md">
+<Modal {isOpen} onClose={handleCancel} title={t(m.image_variant_save)} maxWidth="md">
   {#snippet children()}
     <div class="space-y-4">
       <p class="text-sm text-base-content/70">
@@ -95,7 +96,7 @@
 
       <div class="form-control">
         <label for="variant-name" class="label">
-          <span class="label-text">Variant Name</span>
+          <span class="label-text">{t(m.image_variant_name)}</span>
         </label>
         <input
           id="variant-name"
@@ -103,7 +104,7 @@
           class="input input-bordered w-full"
           class:input-error={error}
           bind:value={name}
-          placeholder="e.g. Blog Thumbnail"
+          placeholder={t(m.image_variant_name_placeholder)}
           maxlength="50"
           disabled={loading}
         />
@@ -138,15 +139,16 @@
     <div class="flex w-full justify-between gap-2">
       <button type="button" class="btn" onclick={handleCancel} disabled={loading}>
         <X class="w-4 h-4" />
-        Cancel
+        {t(m.common_cancel)}
       </button>
       <button type="button" class="btn btn-primary" onclick={handleSave} disabled={loading}>
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
+          {t(m.image_variant_saving)}
         {:else}
           <Save class="w-4 h-4" />
+          {t(m.image_variant_save_button)}
         {/if}
-        Save Variant
       </button>
     </div>
   {/snippet}

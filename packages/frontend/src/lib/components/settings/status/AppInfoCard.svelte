@@ -2,6 +2,7 @@
   import { Package, Server, Clock, XCircle, Database, MapPin, FileKey } from 'lucide-svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: DetailedStatusResponse | null;
@@ -19,7 +20,10 @@
   }
 </script>
 
-<SettingsCard title="Application Information" description="Version and deployment details">
+<SettingsCard
+  title={t(m.settings_status_app_info_title)}
+  description={t(m.settings_status_app_info_description)}
+>
   {#if loading}
     <div class="flex items-center justify-center py-8">
       <span class="loading loading-spinner loading-lg"></span>
@@ -27,7 +31,7 @@
   {:else if error}
     <div class="alert alert-error">
       <XCircle class="w-5 h-5" />
-      <span>Failed to load app information: {error}</span>
+      <span>{t(m.common_error)}: {error}</span>
     </div>
   {:else if status?.app}
     <div class="space-y-4">
@@ -40,7 +44,7 @@
             <Package class="w-5 h-5" />
           </div>
           <div>
-            <p class="text-sm text-base-content/60">Application</p>
+            <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_application)}</p>
             <p class="font-semibold">{status.app.name}</p>
           </div>
         </div>
@@ -55,7 +59,7 @@
             <Package class="w-5 h-5" />
           </div>
           <div>
-            <p class="text-sm text-base-content/60">Version</p>
+            <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_version)}</p>
             <p class="font-semibold font-mono">{status.app.version}</p>
           </div>
         </div>
@@ -70,7 +74,7 @@
             <Server class="w-5 h-5" />
           </div>
           <div>
-            <p class="text-sm text-base-content/60">Environment</p>
+            <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_environment)}</p>
             <span class="badge {getEnvironmentColor(status.app.environment)} capitalize">
               {status.app.environment}
             </span>
@@ -87,7 +91,7 @@
             <Clock class="w-5 h-5" />
           </div>
           <div>
-            <p class="text-sm text-base-content/60">Last Updated</p>
+            <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_last_updated)}</p>
             <p class="font-semibold text-sm">
               {new Date(status.timestamp).toLocaleString()}
             </p>
@@ -105,7 +109,9 @@
               <Database class="w-5 h-5" />
             </div>
             <div>
-              <p class="text-sm text-base-content/60">Database Schema</p>
+              <p class="text-sm text-base-content/60">
+                {t(m.settings_status_app_info_database_schema)}
+              </p>
               <p class="font-semibold font-mono text-sm">{status.system.migration_version}</p>
             </div>
           </div>
@@ -122,7 +128,7 @@
               <MapPin class="w-5 h-5" />
             </div>
             <div>
-              <p class="text-sm text-base-content/60">Datacenter</p>
+              <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_datacenter)}</p>
               <p class="font-semibold">
                 {status.request.colo}
                 {#if status.request.country && status.request.country !== 'unknown'}
@@ -144,7 +150,7 @@
               <FileKey class="w-5 h-5" />
             </div>
             <div>
-              <p class="text-sm text-base-content/60">Request ID</p>
+              <p class="text-sm text-base-content/60">{t(m.settings_status_app_info_request_id)}</p>
               <p class="font-semibold font-mono text-xs">{status.request.request_id}</p>
             </div>
           </div>
@@ -153,7 +159,7 @@
     </div>
   {:else}
     <div class="alert alert-info">
-      <span>No application information available</span>
+      <span>{t(m.settings_status_app_info_no_data)}</span>
     </div>
   {/if}
 </SettingsCard>

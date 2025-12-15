@@ -12,6 +12,7 @@
     ScanEye,
   } from 'lucide-svelte';
   import type { ImageResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -340,7 +341,7 @@
   <!-- Show full metadata details -->
   <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
-      <h2 class="card-title">Image Metadata</h2>
+      <h2 class="card-title">{t(m.image_exif)}</h2>
       <div class="alert alert-warning alert-soft shadow-lg">
         <ShieldAlert />
         <div>
@@ -374,7 +375,7 @@
 {:else if loading}
   <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
-      <h2 class="card-title">Image Metadata</h2>
+      <h2 class="card-title">{t(m.image_exif)}</h2>
       <div class="flex items-center justify-center py-8">
         <span class="loading loading-spinner loading-md"></span>
       </div>

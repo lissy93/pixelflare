@@ -8,6 +8,7 @@
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/embedPreferences';
   import { logger } from '$lib/utils/logger';
+  import { t, m } from '$lib/utils/language';
 
   let embedPrefs = $state(getEmbedPreferences());
 
@@ -42,20 +43,20 @@
       >
         <Link2 class="w-4 h-4" />
       </div>
-      <h3 class="text-sm font-medium">Embed URL Format</h3>
+      <h3 class="text-sm font-medium">{t(m.settings_embed_url_format_title)}</h3>
     </div>
-    <p class="text-xs opacity-60 mb-4">Preferred URL structure for generated embed codes</p>
+    <p class="text-xs opacity-60 mb-4">{t(m.settings_embed_url_format_description)}</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <OptionButton
-        label="Full Path"
-        description="/owner/album/filename"
+        label={t(m.settings_embed_url_full_path)}
+        description={t(m.settings_embed_url_full_path_description)}
         icon={Link2}
         isActive={embedPrefs.urlFormat === 'full'}
         onClick={() => handleUrlFormatChange('full')}
       />
       <OptionButton
-        label="Short ID"
-        description="/i/image-id"
+        label={t(m.settings_embed_url_short_id)}
+        description={t(m.settings_embed_url_short_id_description)}
         icon={Link2}
         isActive={embedPrefs.urlFormat === 'short'}
         onClick={() => handleUrlFormatChange('short')}
@@ -73,9 +74,9 @@
       >
         <Globe class="w-4 h-4" />
       </div>
-      <h3 class="font-medium">Custom Domain Preference</h3>
+      <h3 class="font-medium">{t(m.settings_embed_custom_domain_title)}</h3>
     </div>
-    <p class="text-xs opacity-60 mb-4">Use your custom domain in embed codes when available</p>
+    <p class="text-xs opacity-60 mb-4">{t(m.settings_embed_custom_domain_description)}</p>
     <label
       class="group flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer
              transition-all duration-300
@@ -91,20 +92,20 @@
                group-hover:scale-105"
         checked={embedPrefs.useCustomDomain}
         onchange={handleCustomDomainToggle}
-        aria-label="Use custom domain in embed codes when available"
+        aria-label={t(m.settings_embed_custom_domain_description)}
       />
       <div class="flex-1 min-w-0">
         <div
           class="text-sm font-semibold mb-1 transition-all duration-300
                  {embedPrefs.useCustomDomain ? 'text-primary scale-[1.02]' : 'text-base-content'}"
         >
-          Use Custom Domain
+          {t(m.settings_embed_use_custom_domain)}
         </div>
         <div
           class="text-xs leading-relaxed transition-colors duration-200
                  {embedPrefs.useCustomDomain ? 'text-base-content/70' : 'text-base-content/60'}"
         >
-          Prefer custom domain in embed codes when available
+          {t(m.settings_embed_prefer_custom_domain)}
         </div>
       </div>
     </label>

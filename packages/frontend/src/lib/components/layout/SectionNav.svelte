@@ -1,82 +1,76 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { tooltip } from '$lib/actions/tooltip';
+  import { t, m } from '$lib/utils/language';
 
   interface Section {
     id: string;
-    name: string;
+    nameKey: string;
     color: string;
     fillColor: string;
     ringColor: string;
   }
 
   const sections: Section[] = [
-    // {
-    //   id: 'hero',
-    //   name: 'Home',
-    //   color: 'border-primary',
-    //   fillColor: 'bg-primary',
-    //   ringColor: 'focus-visible:ring-primary',
-    // },
     {
       id: 'core-features',
-      name: 'Core Features',
+      nameKey: 'section_nav_core_features',
       color: 'border-emerald-500',
       fillColor: 'bg-emerald-500',
       ringColor: 'focus-visible:ring-emerald-800',
     },
     {
       id: 'web-ui',
-      name: 'Web UI',
+      nameKey: 'section_nav_web_ui',
       color: 'border-indigo-500',
       fillColor: 'bg-indigo-500',
       ringColor: 'focus-visible:ring-indigo-800',
     },
     {
       id: 'stats',
-      name: 'Analytics',
+      nameKey: 'section_nav_analytics',
       color: 'border-yellow-500',
       fillColor: 'bg-yellow-500',
       ringColor: 'focus-visible:ring-yellow-800',
     },
     {
       id: 'data-ownership',
-      name: 'Data Ownership',
+      nameKey: 'section_nav_data_ownership',
       color: 'border-purple-500',
       fillColor: 'bg-purple-500',
       ringColor: 'focus-visible:ring-purple-800',
     },
     {
       id: 'api',
-      name: 'API',
+      nameKey: 'section_nav_api',
       color: 'border-cyan-500',
       fillColor: 'bg-cyan-500',
       ringColor: 'focus-visible:ring-cyan-800',
     },
     {
       id: 'deployment',
-      name: 'Deployment',
+      nameKey: 'section_nav_deployment',
       color: 'border-pink-400',
       fillColor: 'bg-pink-400',
       ringColor: 'focus-visible:ring-pink-800',
     },
     {
       id: 'cloudflare-section',
-      name: 'Cloudflare',
+      nameKey: 'section_nav_cloudflare',
       color: 'border-[#f6821f]',
       fillColor: 'bg-[#f6821f]',
       ringColor: 'focus-visible:ring-[#c5550a]',
     },
     {
       id: 'pricing',
-      name: 'Pricing',
+      nameKey: 'section_nav_pricing',
       color: 'border-sky-500',
       fillColor: 'bg-sky-500',
       ringColor: 'focus-visible:ring-sky-500',
     },
     {
       id: 'cta',
-      name: 'Get Started',
+      nameKey: 'section_nav_get_started',
       color: 'border-red-400',
       fillColor: 'bg-red-400',
       ringColor: 'focus-visible:ring-red-400',
@@ -209,12 +203,12 @@
     {#key `${section.id}-${activeSection}`}
       <button
         onclick={() => scrollToSection(section.id)}
-        use:tooltip={{ text: section.name, position: 'left', delay: 200 }}
+        use:tooltip={{ text: t(m[section.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string), position: 'left', delay: 200 }}
         class="w-3 h-3 rounded-full border-2 transition-all duration-300 hover:scale-150 focus-visible:scale-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 {section.color} {section.ringColor} {activeSection ===
         section.id
           ? section.fillColor
           : 'bg-transparent'}"
-        aria-label={`Navigate to ${section.name}`}
+        aria-label={t(m.section_nav_navigate_to, { section: t(m[section.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string) })}
         aria-current={activeSection === section.id ? 'true' : 'false'}
       ></button>
     {/key}

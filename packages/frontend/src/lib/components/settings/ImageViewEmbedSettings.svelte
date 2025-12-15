@@ -17,6 +17,7 @@
   } from '$lib/stores/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
   import { logger } from '$lib/utils/logger';
+  import { t, m } from '$lib/utils/language';
 
   let viewMode = $state<ViewMode>(getImageViewMode() || 'regular');
   let embedPrefs = $state(getEmbedPreferences());
@@ -72,20 +73,20 @@
       >
         <Maximize2 class="w-4 h-4" />
       </div>
-      <h3 class="font-medium">Image View Mode</h3>
+      <h3 class="font-medium">{t(m.settings_image_view_mode_title)}</h3>
     </div>
-    <p class="text-xs opacity-60 mb-4">Default layout when viewing images in detail</p>
+    <p class="text-xs opacity-60 mb-4">{t(m.settings_image_view_mode_description)}</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <OptionButton
-        label="Regular"
-        description="Side-by-side layout"
+        label={t(m.settings_image_view_regular)}
+        description={t(m.settings_image_view_regular_description)}
         icon={Grid}
         isActive={viewMode === 'regular'}
         onClick={() => handleViewModeChange('regular')}
       />
       <OptionButton
-        label="Expanded"
-        description="Full-width image display"
+        label={t(m.settings_image_view_expanded)}
+        description={t(m.settings_image_view_expanded_description)}
         icon={Maximize2}
         isActive={viewMode === 'expanded'}
         onClick={() => handleViewModeChange('expanded')}
@@ -103,20 +104,20 @@
       >
         <Link2 class="w-4 h-4" />
       </div>
-      <h3 class="text-sm font-medium">Embed URL Format</h3>
+      <h3 class="text-sm font-medium">{t(m.settings_embed_url_format_title)}</h3>
     </div>
-    <p class="text-xs opacity-60 mb-4">Preferred URL structure for generated embed codes</p>
+    <p class="text-xs opacity-60 mb-4">{t(m.settings_embed_url_format_description)}</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <OptionButton
-        label="Full Path"
-        description="/owner/album/filename"
+        label={t(m.settings_embed_url_full_path)}
+        description={t(m.settings_embed_url_full_path_description)}
         icon={Link2}
         isActive={embedPrefs.urlFormat === 'full'}
         onClick={() => handleUrlFormatChange('full')}
       />
       <OptionButton
-        label="Short ID"
-        description="/i/image-id"
+        label={t(m.settings_embed_url_short_id)}
+        description={t(m.settings_embed_url_short_id_description)}
         icon={Link2}
         isActive={embedPrefs.urlFormat === 'short'}
         onClick={() => handleUrlFormatChange('short')}
@@ -134,9 +135,9 @@
       >
         <Globe class="w-4 h-4" />
       </div>
-      <h3 class="font-medium">Custom Domain Preference</h3>
+      <h3 class="font-medium">{t(m.settings_embed_custom_domain_title)}</h3>
     </div>
-    <p class="text-xs opacity-60 mb-4">Use your custom domain in embed codes when available</p>
+    <p class="text-xs opacity-60 mb-4">{t(m.settings_embed_custom_domain_description)}</p>
     <label
       class="group flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer
              transition-all duration-300
@@ -152,20 +153,20 @@
                group-hover:scale-105"
         checked={embedPrefs.useCustomDomain}
         onchange={handleCustomDomainToggle}
-        aria-label="Use custom domain in embed codes when available"
+        aria-label={t(m.settings_embed_custom_domain_description)}
       />
       <div class="flex-1 min-w-0">
         <div
           class="text-sm font-semibold mb-1 transition-all duration-300
                  {embedPrefs.useCustomDomain ? 'text-primary scale-[1.02]' : 'text-base-content'}"
         >
-          Use Custom Domain
+          {t(m.settings_embed_use_custom_domain)}
         </div>
         <div
           class="text-xs leading-relaxed transition-colors duration-200
                  {embedPrefs.useCustomDomain ? 'text-base-content/70' : 'text-base-content/60'}"
         >
-          Prefer custom domain in embed codes when available
+          {t(m.settings_embed_prefer_custom_domain)}
         </div>
       </div>
     </label>
@@ -175,10 +176,10 @@
   <div>
     <div class="flex items-center gap-2 mb-1">
       <Code class="w-4 h-4" />
-      <h3 class="font-medium">Enabled Embed Formats</h3>
+      <h3 class="font-medium">{t(m.settings_embed_formats_title)}</h3>
     </div>
     <p class="text-xs opacity-60 mb-4">
-      Choose which format(s) you will show for generating image embed codes
+      {t(m.settings_embed_formats_description)}
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
       {#each EMBED_FORMATS as format}
@@ -213,9 +214,9 @@
               {#if isDisabled}
                 <span
                   class="badge badge-xs badge-ghost opacity-60 transition-opacity duration-200"
-                  title="This format is always enabled"
+                  title={t(m.settings_embed_formats_required)}
                 >
-                  Required
+                  {t(m.settings_embed_formats_required)}
                 </span>
               {/if}
             </div>

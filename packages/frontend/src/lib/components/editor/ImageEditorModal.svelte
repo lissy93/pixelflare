@@ -38,6 +38,7 @@
   import QuickActionsPanel from './QuickActionsPanel.svelte';
   import CropOverlay from './CropOverlay.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     open: boolean;
@@ -688,17 +689,19 @@
             <div class="pt-2 flex gap-2">
               {#if adjustmentsBaseImage}
                 <button type="button" class="btn btn-sm flex-1" onclick={cancelAdjustmentsPreview}>
-                  Cancel
+                  {t(m.editor_cancel)}
                 </button>
                 <button
                   type="button"
                   class="btn btn-sm btn-primary flex-1"
                   onclick={applyAdjustmentsAndCommit}
                 >
-                  Apply
+                  {t(m.editor_apply)}
                 </button>
               {:else}
-                <span class="text-xs opacity-70 text-center w-full">Adjust sliders to preview</span>
+                <span class="text-xs opacity-70 text-center w-full"
+                  >{t(m.editor_adjust_preview)}</span
+                >
               {/if}
             </div>
           </div>
@@ -967,7 +970,7 @@
                       Apply
                     </button>
                   {:else}
-                    <span class="text-sm opacity-70">Adjust sliders to preview</span>
+                    <span class="text-sm opacity-70">{t(m.editor_adjust_preview)}</span>
                   {/if}
                 </div>
               {:else if activeTool === 'compress'}
@@ -1019,8 +1022,8 @@
   <!-- Unsaved Changes Confirmation Dialog -->
   <ConfirmDialog
     bind:isOpen={showUnsavedChangesDialog}
-    title="Unsaved Changes"
-    message="You have unsaved changes. Are you sure you want to close the editor without saving?"
+    title={t(m.editor_unsaved_title)}
+    message={t(m.editor_unsaved_message)}
     confirmLabel="Discard Changes"
     cancelLabel="Keep Editing"
     variant="danger"

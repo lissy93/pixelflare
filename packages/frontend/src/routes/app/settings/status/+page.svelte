@@ -9,6 +9,7 @@
   import ScheduledTasksCard from '$lib/components/settings/status/ScheduledTasksCard.svelte';
   import CloudflareStatusCard from '$lib/components/settings/status/CloudflareStatusCard.svelte';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   let status = $state<DetailedStatusResponse | null>(null);
   let loading = $state(true);
@@ -46,7 +47,7 @@
   <div class="flex items-center justify-end mt-0 xl:mt-[-2rem] mb-2">
     <button class="btn btn-sm gap-2" onclick={handleRefresh} disabled={refreshing || loading}>
       <RefreshCw class={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-      Refresh
+      {t(m.common_refresh)}
     </button>
   </div>
 

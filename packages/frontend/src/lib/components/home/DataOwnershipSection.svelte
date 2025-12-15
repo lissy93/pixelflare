@@ -9,38 +9,54 @@
     Lock,
     Code2,
   } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const features = [
     {
       icon: Globe2,
-      title: 'Custom Domains',
-      description: 'Brand consistency and seamless migration with your own domain',
+      title: t(m.home_data_ownership_custom_domains_title),
+      description: t(m.home_data_ownership_custom_domains_description),
     },
     {
       icon: Download,
-      title: 'Automated Backups',
-      description: 'Sync to any S3-compatible storage provider automatically',
+      title: t(m.home_data_ownership_automated_backups_title),
+      description: t(m.home_data_ownership_automated_backups_description),
     },
     {
       icon: FileSearch,
-      title: 'Complete Audit Logs',
-      description: 'Track every action for compliance and security purposes',
+      title: t(m.home_data_ownership_audit_logs_title),
+      description: t(m.home_data_ownership_audit_logs_description),
     },
     {
       icon: ArrowLeftRight,
-      title: 'Zero Lock-in',
-      description: 'Standard formats and APIs for easy transfer to/from providers',
+      title: t(m.home_data_ownership_zero_lock_in_title),
+      description: t(m.home_data_ownership_zero_lock_in_description),
     },
     {
       icon: Code2,
-      title: 'Open Standards',
-      description: 'Built on S3 API, REST, and OAuth for maximum compatibility',
+      title: t(m.home_data_ownership_open_standards_title),
+      description: t(m.home_data_ownership_open_standards_description),
     },
     {
       icon: Lock,
-      title: 'Full Control',
-      description: 'You own the infrastructure, keys, and access policies',
+      title: t(m.home_data_ownership_full_control_title),
+      description: t(m.home_data_ownership_full_control_description),
+    },
+    {
+      icon: Lock,
+      title: t(m.home_data_ownership_easy_export_title),
+      description: t(m.home_data_ownership_easy_export_description),
+    },
+    {
+      icon: Lock,
+      title: t(m.home_data_ownership_encryption_options_title),
+      description: t(m.home_data_ownership_encryption_options_description),
+    },
+    {
+      icon: Lock,
+      title: t(m.home_data_ownership_privacy_first_title),
+      description: t(m.home_data_ownership_privacy_first_description),
     },
   ];
 </script>
@@ -56,14 +72,15 @@
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 rounded-full mb-3">
           <Database size={14} class="text-purple-500" />
           <span class="text-xs font-medium text-purple-500 uppercase tracking-wider"
-            >Data Sovereignty</span
+            >{t(m.home_data_ownership_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Own your <span class="text-purple-500">data</span>
+          {t(m.home_data_ownership_title_prefix)}
+          <span class="text-purple-500">{t(m.home_data_ownership_title_highlight)}</span>
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          Full control over your assets, infrastructure, and access policies
+          {t(m.home_data_ownership_subtitle)}
         </p>
       </div>
 

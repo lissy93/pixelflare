@@ -40,6 +40,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { fade, fly } from 'svelte/transition';
+  import { t, m } from '$lib/utils/language';
 
   onMount(() => tagsStore.fetch());
 
@@ -271,7 +272,7 @@
               ]
             : []),
           {
-            label: 'View',
+            label: t(m.images_view),
             icon: Eye,
             action: handleView,
           },
@@ -281,14 +282,14 @@
             action: handleOpenInNewTab,
           },
           {
-            label: 'Copy direct link',
+            label: t(m.images_copy_url),
             icon: Link,
             action: handleCopyDirectLink,
           },
         ]
       : [
           {
-            label: 'View',
+            label: t(m.images_view),
             icon: Eye,
             action: handleView,
           },
@@ -298,7 +299,7 @@
             action: handleOpenInNewTab,
           },
           {
-            label: 'Copy direct link',
+            label: t(m.images_copy_url),
             icon: Link,
             action: handleCopyDirectLink,
           },
@@ -402,7 +403,7 @@
       {/if}
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
-        <span class="text-sm">Processing...</span>
+        <span class="text-sm">{t(m.common_loading)}</span>
       </div>
     {/if}
 
@@ -582,8 +583,8 @@
   bind:isOpen={showDeleteDialog}
   title="Delete Image?"
   message="Are you sure you want to delete '{image.filename}'? This action cannot be undone."
-  confirmLabel="Delete"
-  cancelLabel="Cancel"
+  confirmLabel={t(m.common_delete)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmDelete}
   onCancel={cancelDelete}

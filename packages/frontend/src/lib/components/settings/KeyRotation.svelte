@@ -5,6 +5,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
   import { RotateCw } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: EncryptionStatusResponse | null;
@@ -17,7 +18,7 @@
   let rotating = $state(false);
 
   async function handleRotateKey() {
-    if (!confirm('Rotate encryption key? This will create a new key version for future images.')) {
+    if (!confirm(t(m.settings_encryption_rotate_confirm))) {
       return;
     }
 
@@ -35,7 +36,7 @@
         dispatch('updated', status);
       }
 
-      toast.success(`Key rotated to version ${result.tmk_version}`);
+      toast.success(t(m.settings_encryption_key_rotated, { version: result.tmk_version }));
     } catch (err) {
       handleError(err, {
         operation: 'Rotate encryption key',
@@ -52,16 +53,15 @@
   <div class="card-body">
     <h2 class="card-title">
       <RotateCw class="size-5" />
-      Key Rotation
+      {t(m.settings_encryption_key_rotation_title)}
     </h2>
     <p class="text-sm opacity-80">
-      Create a new TMK version for future encrypted images. Existing images continue using their
-      original key version, ensuring backward compatibility.
+      {t(m.settings_encryption_key_rotation_description)}
     </p>
 
     <div class="flex items-center justify-between mt-4">
       <div class="text-sm">
-        <span class="opacity-70">Current version:</span>
+        <span class="opacity-70">{t(m.settings_encryption_current_version)}</span>
         <span class="font-mono font-semibold ml-2">v{status?.tmk_version}</span>
       </div>
       <button class="btn btn-primary gap-2" onclick={handleRotateKey} disabled={rotating}>
@@ -70,7 +70,7 @@
         {:else}
           <RotateCw class="size-4" />
         {/if}
-        Rotate Key
+        {t(m.settings_encryption_rotate_key)}
       </button>
     </div>
   </div>

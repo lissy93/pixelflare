@@ -7,6 +7,7 @@
   import { getUserInfo, type UserInfo } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';
   import { tooltip } from '$lib/actions/tooltip';
+  import { t, m } from '$lib/utils/language';
 
   let userInfo: UserInfo | null = $state(null);
   let loading = $state(true);
@@ -97,11 +98,14 @@
 
 <div class="space-y-6">
   <!-- Authentication Method -->
-  <SettingsCard title="Authentication Method" description="How you sign in to Pixelflare">
+  <SettingsCard
+    title={t(m.settings_account_authMethod)}
+    description={t(m.settings_account_authMethod_description)}
+  >
     {#if loading}
       <div class="mt-4 flex items-center gap-3 p-4 bg-base-300 rounded-lg">
         <span class="loading loading-spinner"></span>
-        <span>Loading authentication information...</span>
+        <span>{t(m.common_loading)}</span>
       </div>
     {:else if userInfo}
       <div class="mt-4">
@@ -135,7 +139,7 @@
             class:badge-success={isAuthConfigured}
             class:badge-warning={userInfo.authMode === 'no-auth' || userInfo.authMode === 'mock'}
           >
-            {isAuthConfigured ? 'Secured' : 'Unsecured'}
+            {isAuthConfigured ? t(m.settings_account_secured) : t(m.settings_account_unsecured)}
           </div>
         </div>
       </div>
@@ -146,7 +150,7 @@
           {#if userInfo.email}
             <div>
               <label for="user-email" class="label">
-                <span class="label-text font-medium">Email</span>
+                <span class="label-text font-medium">{t(m.settings_account_email)}</span>
               </label>
               <input
                 id="user-email"
@@ -160,7 +164,7 @@
 
           <div>
             <label for="user-owner-id" class="label">
-              <span class="label-text font-medium">Owner ID</span>
+              <span class="label-text font-medium">{t(m.settings_account_ownerId)}</span>
             </label>
             <input
               id="user-owner-id"
@@ -171,7 +175,7 @@
             />
             <div class="label max-w-full">
               <span class="truncate label-text-alt opacity-70">
-                Your unique identifier for CDN URLs
+                {t(m.settings_account_ownerId_description)}
               </span>
             </div>
           </div>
@@ -184,31 +188,30 @@
           class="btn btn-soft btn-primary btn-sm flex mx-auto"
           onclick={handleLogout}
           disabled={loggingOut}
-          use:tooltip={'Sign out of your account and return to the login page'}
+          use:tooltip={t(m.nav_signOut)}
         >
           {#if loggingOut}
             <span class="loading loading-spinner loading-xs"></span>
           {:else}
             <LogOut class="w-4 h-4" />
           {/if}
-          Log Out
+          {t(m.nav_signOut)}
         </button>
       </div>
 
       {#if !isAuthConfigured}
         <div class="mt-4 alert alert-info flex flex-col gap-1">
-          <p class="font-bold">⚠️ Authentication is currently disabled</p>
+          <p class="font-bold">{t(m.settings_account_auth_disabled_warning)}</p>
           <p class="text-sm opacity-90">
-            To secure your deployment, set <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded"
-              >AUTH_MODE</code
-            >
-            to your desired auth method, then configure the required environmental variables. See the
+            {t(m.settings_account_auth_disabled_instructions)}
+            <code class="text-xs bg-base-300/10 px-1 py-0.5 rounded">AUTH_MODE</code>
             <a
               href="https://pixelflare.cc/docs/deploy/config/authentication"
               target="_blank"
               class="underline font-medium"
-              rel="noopener noreferrer">Authentication Documentation</a
-            > for setup guide.
+              rel="noopener noreferrer">{t(m.settings_account_auth_docs_link)}</a
+            >
+            {t(m.settings_account_auth_docs_suffix)}
           </p>
         </div>
       {/if}
@@ -220,27 +223,24 @@
     <div class="card-body">
       <h3 class="card-title text-lg text-error">
         <TriangleAlert class="w-5 h-5" />
-        Danger Zone
+        {t(m.settings_account_dangerZone)}
       </h3>
-      <p class="text-sm text-base-content/70">Irreversible and destructive actions</p>
+      <p class="text-sm text-base-content/70">{t(m.settings_account_dangerZone_description)}</p>
 
       <div class="divider"></div>
 
       <div>
-        <h4 class="font-medium mb-2">Delete Account</h4>
+        <h4 class="font-medium mb-2">{t(m.settings_account_deleteAccount)}</h4>
         <p class="text-sm opacity-70 mb-4">
-          Permanently delete your account and all associated data. This action cannot be undone.
+          {t(m.settings_account_deleteAccount_description)}
         </p>
 
         <button class="btn btn-error btn-outline" disabled>
           <Trash2 class="w-4 h-4" />
-          Delete Account
+          {t(m.settings_account_deleteAccount)}
         </button>
 
-        <ComingSoonAlert
-          type="warning"
-          message="Account deletion must be performed by your administrator. Contact them for assistance."
-        />
+        <ComingSoonAlert type="warning" message={t(m.settings_account_delete_admin)} />
       </div>
     </div>
   </div>

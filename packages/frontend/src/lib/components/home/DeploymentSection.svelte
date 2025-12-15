@@ -2,23 +2,24 @@
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { tooltip } from '$lib/actions/tooltip';
   import { GitFork, Key, Rocket, Github, GitBranch, Layers, Package, Zap } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const steps = [
     {
       icon: GitFork,
-      title: 'Fork',
-      description: 'Clone our GitHub repo',
+      titleKey: 'home_deployment_step1_title',
+      descriptionKey: 'home_deployment_step1_description',
     },
     {
       icon: Key,
-      title: 'Configure',
-      description: 'Add environment vars',
+      titleKey: 'home_deployment_step2_title',
+      descriptionKey: 'home_deployment_step2_description',
     },
     {
       icon: Rocket,
-      title: 'Deploy',
-      description: 'Run GitHub Action',
+      titleKey: 'home_deployment_step3_title',
+      descriptionKey: 'home_deployment_step3_description',
     },
   ];
 </script>
@@ -33,14 +34,18 @@
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-400/10 rounded-full mb-3">
           <Github size={14} class="text-pink-400" />
-          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider">Open Source</span
+          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider"
+            >{t(m.home_deployment_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Deploy in <span class="text-pink-400">minutes</span>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          {@html t(m.home_deployment_title, {
+            minutes: `<span class="text-pink-400">${t(m.home_deployment_title_minutes)}</span>`,
+          })}
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          Self-host Pixelflare with our easy automated workflow
+          {t(m.home_deployment_subtitle)}
         </p>
       </div>
 
@@ -52,7 +57,9 @@
         <!-- Left Card: Steps -->
         <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">3-Step Deploy</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_deployment_steps_heading)}
+            </h3>
             <div class="flex flex-col gap-4">
               {#each steps as step, i}
                 {@const Icon = step.icon}
@@ -75,9 +82,23 @@
                   <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
                       <Icon size={16} class="text-pink-400" />
-                      <span class="font-semibold text-sm">{step.title}</span>
+                      <span class="font-semibold text-sm"
+                        >{t(
+                          m[step.titleKey as keyof typeof m] as (
+                            inputs?: Record<string, unknown>,
+                            options?: Record<string, unknown>,
+                          ) => string,
+                        )}</span
+                      >
                     </div>
-                    <p class="text-xs text-base-content/60">{step.description}</p>
+                    <p class="text-xs text-base-content/60">
+                      {t(
+                        m[step.descriptionKey as keyof typeof m] as (
+                          inputs?: Record<string, unknown>,
+                          options?: Record<string, unknown>,
+                        ) => string,
+                      )}
+                    </p>
                   </div>
                 </div>
               {/each}
@@ -88,62 +109,62 @@
         <!-- Right Card: Workflow Diagram -->
         <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">How it works</h3>
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+              {t(m.home_deployment_workflow_heading)}
+            </h3>
             <div class="workflow-diagram flex items-center justify-center gap-2 flex-wrap">
               <!-- GitHub -->
               <div
                 class="workflow-node"
-                use:tooltip={{ text: 'Your source code repository', delay: 300 }}
+                use:tooltip={{ text: t(m.home_deployment_workflow_github_tooltip), delay: 300 }}
               >
                 <Github size={24} />
-                <span>GitHub</span>
+                <span>{t(m.home_deployment_workflow_github_label)}</span>
               </div>
               <div class="workflow-arrow-h">→</div>
 
               <!-- Actions -->
               <div
                 class="workflow-node"
-                use:tooltip={{ text: 'Automated deployment workflow', delay: 300 }}
+                use:tooltip={{ text: t(m.home_deployment_workflow_actions_tooltip), delay: 300 }}
               >
                 <GitBranch size={24} />
-                <span>Actions</span>
+                <span>{t(m.home_deployment_workflow_actions_label)}</span>
               </div>
               <div class="workflow-arrow-h">→</div>
 
               <!-- Terraform -->
               <div
                 class="workflow-node workflow-node-sm"
-                use:tooltip={{ text: 'Provisions cloud infrastructure', delay: 300 }}
+                use:tooltip={{ text: t(m.home_deployment_workflow_terraform_tooltip), delay: 300 }}
               >
                 <Layers size={22} />
-                <span>Terraform</span>
+                <span>{t(m.home_deployment_workflow_terraform_label)}</span>
               </div>
               <span class="text-base-content/40 text-sm">+</span>
 
               <!-- Wrangler -->
               <div
                 class="workflow-node workflow-node-sm"
-                use:tooltip={{ text: 'Deploys to Cloudflare Workers', delay: 300 }}
+                use:tooltip={{ text: t(m.home_deployment_workflow_wrangler_tooltip), delay: 300 }}
               >
                 <Package size={22} />
-                <span>Wrangler</span>
+                <span>{t(m.home_deployment_workflow_wrangler_label)}</span>
               </div>
               <div class="workflow-arrow-h">→</div>
 
               <!-- Live -->
               <div
                 class="workflow-node workflow-node-live"
-                use:tooltip={{ text: 'Your instance is running!', delay: 300 }}
+                use:tooltip={{ text: t(m.home_deployment_workflow_live_tooltip), delay: 300 }}
               >
                 <Zap size={24} />
-                <span class="font-semibold">Live!</span>
+                <span class="font-semibold">{t(m.home_deployment_workflow_live_label)}</span>
               </div>
             </div>
             <div>
               <p>
-                Our code is hosted on GitHub, and GitHub Actions orchestrates the deployment
-                workflow, using Terraform to provision infrastructure and Wrangler to package and
-                publish the application.
+                {t(m.home_deployment_workflow_description)}
               </p>
             </div>
           </div>
@@ -157,9 +178,9 @@
       >
         <div class="card-body p-6 flex flex-row items-center justify-between">
           <div>
-            <h3 class="font-bold text-lg mb-1">Ready to deploy?</h3>
+            <h3 class="font-bold text-lg mb-1">{t(m.home_deployment_cta_title)}</h3>
             <p class="text-sm text-base-content/60">
-              Fork our repository and get started in minutes
+              {t(m.home_deployment_cta_description)}
             </p>
           </div>
           <a
@@ -169,7 +190,7 @@
             class="btn btn-pink-400 gap-2"
           >
             <Github size={18} />
-            View on GitHub
+            {t(m.home_deployment_cta_button)}
           </a>
         </div>
       </div>

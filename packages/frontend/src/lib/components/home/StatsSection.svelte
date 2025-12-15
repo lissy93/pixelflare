@@ -1,28 +1,29 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { BarChart3, Users, Zap, Image, Sparkles, TrendingUp } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
   const features = [
     {
       icon: Users,
-      text: 'Understand your audience with per-user unique hit counts, geographic breakdown and speeds',
+      text: t(m.home_stats_audience_insight_text),
     },
     {
       icon: BarChart3,
-      text: 'Monitor bandwidth, storage and requests',
+      text: t(m.home_stats_monitor_bandwidth_text),
     },
     {
       icon: Zap,
-      text: 'Get insights to help speed up your pages',
+      text: t(m.home_stats_speed_insights_text),
     },
     {
       icon: Image,
-      text: 'Discover top images and resources',
+      text: t(m.home_stats_top_images_text),
     },
     {
       icon: Sparkles,
-      text: 'AI-powered optimization tips based on real data',
+      text: t(m.home_stats_ai_optimization_text),
     },
   ];
 </script>
@@ -37,14 +38,16 @@
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-500/10 rounded-full mb-3">
           <TrendingUp size={14} class="text-yellow-500" />
-          <span class="text-xs font-medium text-yellow-500 uppercase tracking-wider">Analytics</span
+          <span class="text-xs font-medium text-yellow-500 uppercase tracking-wider"
+            >{t(m.home_stats_badge)}</span
           >
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          Real-time image <span class="text-yellow-500">insights</span>
+          {t(m.home_stats_title_prefix)}
+          <span class="text-yellow-500">{t(m.home_stats_title_highlight)}</span>
         </h2>
         <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          Understand your usage without compromising user privacy
+          {t(m.home_stats_subtitle)}
         </p>
       </div>
 
@@ -56,7 +59,7 @@
         <!-- Left Card: Features List -->
         <div class="stats-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4">Key Insights</h3>
+            <h3 class="font-bold text-lg mb-4">{t(m.home_stats_key_insights)}</h3>
             <div class="flex flex-col gap-4">
               {#each features as feature}
                 {@const Icon = feature.icon}
@@ -74,11 +77,11 @@
         <!-- Right Card: Screenshot -->
         <div class="stats-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
           <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4">Live Dashboard</h3>
+            <h3 class="font-bold text-lg mb-4">{t(m.home_stats_live_dashboard)}</h3>
             <div class="rounded-lg overflow-hidden border border-base-300/50 bg-base-200">
               <img
                 src="https://pixelflare.cc/alicia/pixelflare/stats-page.png"
-                alt="Screenshot of Stats Page showing analytics dashboard"
+                alt={t(m.home_stats_screenshot_alt)}
                 class="w-full h-auto"
                 loading="lazy"
               />

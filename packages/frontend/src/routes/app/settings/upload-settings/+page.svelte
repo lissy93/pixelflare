@@ -20,6 +20,7 @@
   } from '$lib/utils/userSettings';
   import { settingsStore } from '$lib/stores/settings.svelte';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
 
   let licenseValue = $state<LicenseKey>('none');
   let albumValue = $state('images');
@@ -95,7 +96,7 @@
     preserveExtension = true;
     visibilityValue = 'public';
     expirationValue = 'forever';
-    toast.success('Upload defaults reset to defaults');
+    toast.success(t(m.common_reset));
   }
 </script>
 
@@ -106,13 +107,13 @@
     <div class="badge badge-sm {saveStatus === 'saved' ? 'badge-success' : 'badge-ghost'} gap-2">
       {#if saveStatus === 'saving'}
         <span class="loading loading-spinner loading-xs"></span>
-        Saving...
+        {t(m.common_loading)}
       {:else if saveStatus === 'idle'}
         <UserCheck class="w-3 h-3" />
         Up to date
       {:else}
         <CircleCheckBig class="w-3 h-3" />
-        Saved
+        {t(m.common_success)}
       {/if}
     </div>
   </div>
@@ -120,18 +121,18 @@
   <div class="space-y-6">
     <!-- License -->
     <SettingsSelect
-      title="Default License"
-      description="The license that will be applied to newly uploaded images"
+      title={t(m.settings_uploadDefaults_license)}
+      description={t(m.settings_uploadDefaults_license_description)}
       id="default-license"
-      label="License"
+      label={t(m.settings_uploadDefaults_license)}
       bind:value={licenseValue}
       options={LICENSES}
     />
 
     <!-- Default Album -->
     <SettingsCard
-      title="Default Album"
-      description="Images will be uploaded to this album by default"
+      title={t(m.settings_uploadDefaults_album)}
+      description={t(m.settings_uploadDefaults_album_description)}
     >
       <div class="mt-4">
         <AlbumDropdown bind:albums bind:selectedAlbum={albumValue} />
@@ -140,8 +141,8 @@
 
     <!-- Strip Metadata -->
     <SettingsCard
-      title="Strip Metadata"
-      description="Remove EXIF data and other metadata from uploaded images for privacy"
+      title={t(m.settings_uploadDefaults_stripMetadata)}
+      description={t(m.settings_uploadDefaults_stripMetadata_description)}
     >
       <div class="mt-4">
         <label class="cursor-pointer">
@@ -149,7 +150,7 @@
             type="checkbox"
             bind:checked={stripMetadata}
             class="toggle toggle-primary"
-            aria-label="Strip Metadata"
+            aria-label={t(m.settings_uploadDefaults_stripMetadata)}
           />
         </label>
       </div>
@@ -157,8 +158,8 @@
 
     <!-- Preserve Extension -->
     <SettingsCard
-      title="Preserve Extension"
-      description="Keep the original file extension when generating filenames"
+      title={t(m.settings_uploadDefaults_preserveExtension)}
+      description={t(m.settings_uploadDefaults_preserveExtension_description)}
     >
       <div class="mt-4">
         <label class="cursor-pointer">
@@ -166,7 +167,7 @@
             type="checkbox"
             bind:checked={preserveExtension}
             class="toggle toggle-primary"
-            aria-label="Preserve Extension"
+            aria-label={t(m.settings_uploadDefaults_preserveExtension)}
           />
         </label>
       </div>
@@ -174,20 +175,20 @@
 
     <!-- Visibility -->
     <SettingsSelect
-      title="Default Visibility"
-      description="Who can see newly uploaded images"
+      title={t(m.settings_uploadDefaults_visibility)}
+      description={t(m.settings_uploadDefaults_visibility_description)}
       id="default-visibility"
-      label="Visibility"
+      label={t(m.settings_uploadDefaults_visibility)}
       bind:value={visibilityValue}
       options={VISIBILITY_OPTIONS}
     />
 
     <!-- Expiration -->
     <SettingsSelect
-      title="Default Expiration"
-      description="Automatically delete images after a certain period"
+      title={t(m.settings_uploadDefaults_expiration)}
+      description={t(m.settings_uploadDefaults_expiration_description)}
       id="default-expiration"
-      label="Expiration"
+      label={t(m.settings_uploadDefaults_expiration)}
       bind:value={expirationValue}
       options={EXPIRATION_OPTIONS}
     />
@@ -196,7 +197,7 @@
     <div class="flex gap-3 justify-end">
       <button type="button" onclick={handleReset} class="btn btn-ghost gap-2">
         <RotateCcw class="w-4 h-4" />
-        Reset to Defaults
+        {t(m.common_reset)}
       </button>
     </div>
   </div>

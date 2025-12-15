@@ -5,6 +5,7 @@
   import toast from '$lib/components/ui/Toast';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
   import { Lock, Shield, CheckCircle, Info } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: EncryptionStatusResponse | null;
@@ -29,7 +30,7 @@
       };
 
       dispatch('updated', status);
-      toast.success('Encryption enabled successfully');
+      toast.success(t(m.settings_encryption_enable));
     } catch (err) {
       handleError(err, {
         operation: 'Enable encryption',
@@ -50,19 +51,18 @@
   <div class="card-body">
     <h2 class="card-title">
       <Lock class="size-5" />
-      Encryption Status
+      {t(m.settings_encryption_status_title)}
     </h2>
     <p class="text-sm opacity-80">
-      AES-256-GCM encryption at rest using a two-tier key hierarchy (TMK/DEK). Encrypted images
-      require time-limited HMAC-signed access tokens for viewing.
+      {t(m.settings_encryption_guide_description)}
     </p>
 
     {#if !status || !status.enabled}
       <div class="alert alert-info gap-2 mt-2">
         <Info class="size-5" />
         <div class="flex-1">
-          <h3 class="font-semibold">Encryption is not enabled</h3>
-          <p class="text-sm opacity-90">Enable encryption to protect your images at rest</p>
+          <h3 class="font-semibold">{t(m.settings_encryption_status_disabled)}</h3>
+          <p class="text-sm opacity-90">{t(m.settings_encryption_enable)}</p>
         </div>
       </div>
 
@@ -73,28 +73,30 @@
           {:else}
             <Shield class="size-4" />
           {/if}
-          Enable Encryption
+          {t(m.settings_encryption_enable)}
         </button>
       </div>
     {:else}
       <div class="alert alert-success gap-2 mt-2">
         <CheckCircle class="size-5" />
-        <span class="font-semibold">Encryption is enabled</span>
+        <span class="font-semibold">{t(m.settings_encryption_status_enabled)}</span>
       </div>
 
       <div class="overflow-x-auto mt-4">
         <table class="table table-sm bg-base-100">
           <tbody>
             <tr>
-              <td class="font-medium opacity-70">Status</td>
-              <td>Enabled</td>
+              <td class="font-medium opacity-70">{t(m.settings_custom_domain_status)}</td>
+              <td>{t(m.settings_status_features_enabled)}</td>
             </tr>
             <tr>
               <td class="font-medium opacity-70">TMK Version</td>
               <td>v{status.tmk_version}</td>
             </tr>
             <tr>
-              <td class="font-medium opacity-70">Encrypted Images</td>
+              <td class="font-medium opacity-70"
+                >{t(m.settings_encryption_status_images_encrypted)}</td
+              >
               <td>{formatNumber(status.encrypted_count)}</td>
             </tr>
             <tr>

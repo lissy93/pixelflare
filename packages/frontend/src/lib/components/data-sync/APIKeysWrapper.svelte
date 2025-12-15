@@ -8,6 +8,7 @@
   import { API_BASE_URL } from '$lib/api/config';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
   import type { ApiKeyResource, ApiKeyScope } from '$shared/types';
   import APIKeyCard from './api-keys/APIKeyCard.svelte';
   import APIKeysIntro from './api-keys/APIKeysIntro.svelte';
@@ -126,33 +127,33 @@
         rel="noopener noreferrer"
       >
         <BookText class="w-4 h-4" />
-        API Docs
+        {t(m.api_keys_docs)}
       </a>
       <button type="button" class="btn btn-primary" onclick={() => (showCreateModal = true)}>
         <KeyRound class="w-4 h-4" />
-        New Key
+        {t(m.api_keys_new_key)}
       </button>
     </div>
   </div>
 
   <!-- Intro Section -->
   <section aria-labelledby="intro-heading">
-    <h2 id="intro-heading" class="text-xl font-semibold mb-2">Introduction</h2>
+    <h2 id="intro-heading" class="text-xl font-semibold mb-2">{t(m.api_keys_intro_title)}</h2>
     <APIKeysIntro baseUrl={fullApiBaseUrl} />
   </section>
 
   <!-- Keys Section -->
   <section aria-labelledby="keys-heading">
-    <h2 id="keys-heading" class="text-xl font-semibold mb-2">Your API Keys</h2>
+    <h2 id="keys-heading" class="text-xl font-semibold mb-2">{t(m.api_keys_your_keys)}</h2>
     {#if loading}
       <LoadingSpinner />
     {:else if keys.length === 0}
       <EmptyState
         icon={Key}
-        title="No API keys"
+        title={t(m.api_keys_no_keys)}
         fullWidth={true}
-        description="Create an API key for programmatic access"
-        actionText="Create a key"
+        description={t(m.api_keys_description)}
+        actionText={t(m.api_keys_create_key)}
         actionIcon={Plus}
         actionOnClick={() => (showCreateModal = true)}
       />
@@ -180,10 +181,10 @@
 <!-- Confirm Delete Dialog -->
 <ConfirmDialog
   bind:isOpen={showConfirmDialog}
-  title="Revoke API Key?"
-  message="This will permanently revoke the API key and reject all future requests made with it. This action cannot be undone."
-  confirmLabel="Revoke Key"
-  cancelLabel="Cancel"
+  title={t(m.api_keys_revoke_title)}
+  message={t(m.api_keys_revoke_message)}
+  confirmLabel={t(m.api_keys_revoke_button)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmRevoke}
   onCancel={cancelRevoke}

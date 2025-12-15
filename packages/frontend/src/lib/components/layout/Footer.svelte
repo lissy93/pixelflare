@@ -2,6 +2,7 @@
   import type { DocManifest } from '@pixflare/shared';
   import docsManifestRaw from '@pixflare/shared/docs-manifest.json';
   import { HandMetal, Heart } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   const docsManifest = docsManifestRaw as DocManifest;
 
@@ -20,55 +21,55 @@
 <footer class="footer footer-center bg-base-200 text-base-content flex flex-col gap-0">
   <div class="w-full px-8 pt-6 pb-4">
     <div class="grid w-full grid-cols-1 sm:grid-cols-2 gap-8 md:grid-cols-4">
-      <!-- Product Section (Hardcoded) -->
+      <!-- Product Section -->
       <nav class="flex flex-col gap-1 items-start">
-        <h6 class="footer-title">Product</h6>
-        <a href="/docs/overview" class="link link-hover">What is Pixelflare?</a>
-        <a href="/docs/overview/features" class="link link-hover">Features</a>
-        <a href="/docs/overview/comparison" class="link link-hover">Comparison</a>
-        <a href="/docs/overview/faq" class="link link-hover">FAQ</a>
-        <a href="/about" class="link link-hover">About</a>
+        <h6 class="footer-title">{t(m.footer_product)}</h6>
+        <a href="/docs/overview" class="link link-hover">{t(m.footer_what_is_pixelflare)}</a>
+        <a href="/docs/overview/features" class="link link-hover">{t(m.footer_features)}</a>
+        <a href="/docs/overview/comparison" class="link link-hover">{t(m.footer_comparison)}</a>
+        <a href="/docs/overview/faq" class="link link-hover">{t(m.footer_faq)}</a>
+        <a href="/about" class="link link-hover">{t(m.footer_about)}</a>
       </nav>
 
       <!-- Deploy Section (Dynamic - Featured Deploy Docs) -->
       {#if deployDocs.length > 0}
         <nav class="flex flex-col gap-1 items-start">
-          <h6 class="footer-title">Deploy</h6>
+          <h6 class="footer-title">{t(m.footer_deploy)}</h6>
           {#each deployDocs as doc}
             <a href="/docs{doc.url}" class="link link-hover">{doc.title}</a>
           {/each}
         </nav>
       {/if}
 
-      <!-- Links Section (Hardcoded) -->
+      <!-- Links Section -->
       <nav class="flex flex-col gap-1 items-start">
-        <h6 class="footer-title">Links</h6>
-        <a href="/app" class="link link-hover">Login / App</a>
+        <h6 class="footer-title">{t(m.footer_links)}</h6>
+        <a href="/app" class="link link-hover">{t(m.footer_login_app)}</a>
         <a
           href="https://github.com/lissy93/pixelflare"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">GitHub</a
+          rel="noopener noreferrer">{t(m.footer_github)}</a
         >
-        <a href="/docs" class="link link-hover">Documentation</a>
+        <a href="/docs" class="link link-hover">{t(m.footer_documentation)}</a>
         <a
           href="https://pixelflare.cc/api/v1/docs"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">API Spec</a
+          rel="noopener noreferrer">{t(m.footer_api_spec)}</a
         >
         <a
           href="https://apps.aliciasykes.com"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">More Apps</a
+          rel="noopener noreferrer">{t(m.footer_more_apps)}</a
         >
       </nav>
 
       <!-- Legal Section (Fully Dynamic - All Legal Docs) -->
       {#if legalDocs.length > 0}
         <nav class="flex flex-col gap-1 items-start">
-          <h6 class="footer-title">Legal</h6>
+          <h6 class="footer-title">{t(m.footer_legal)}</h6>
           {#each legalDocs as doc}
             <a href="/docs{doc.url}" class="link link-hover">{doc.title}</a>
           {/each}
@@ -88,9 +89,9 @@
         alt="logo-small-transparent"
       />
       <div class="flex flex-col text-left opacity-50">
-        <p>© 2025 Pixelflare. All rights reserved.</p>
-        <p>Pixelflare and the Pixelflare logo are trademarks of Pixelflare</p>
-        <p>Open source components are licensed under MIT, © Alicia Sykes 2025</p>
+        <p>{t(m.footer_copyright)}</p>
+        <p>{t(m.footer_trademark)}</p>
+        <p>{t(m.footer_open_source)}</p>
       </div>
     </div>
     <div
@@ -107,14 +108,14 @@
       </a>
       <div class="">
         <p>
-          Built with 🩷 and 🍵 by <a
+          {t(m.footer_built_with, { author: '' })}<a
             href="https://github.com/lissy93"
             target="_blank"
             rel="noopener noreferrer"
             class="underline">Alicia Sykes</a
           >
         </p>
-        <p>Made possible by my kind sponsors.</p>
+        <p>{t(m.footer_made_possible)}</p>
         <div class="flex gap-2 mt-2">
           <a
             class="btn btn-xs text-black bg-pink-400 hover:bg-pink-300 transition-colors duration-200 ease-in-out"
@@ -123,7 +124,7 @@
             href="https://github.com/sponsors/lissy93"
           >
             <Heart class="w-3 h-3" />
-            Sponsor
+            {t(m.footer_sponsor)}
           </a>
           <a
             class="btn btn-xs text-black bg-cyan-400 hover:bg-cyan-300 transition-colors duration-200 ease-in-out"
@@ -132,7 +133,7 @@
             href="https://apps.aliciasykes.com"
           >
             <HandMetal class="w-3 h-3" />
-            More Apps
+            {t(m.footer_more_apps)}
           </a>
         </div>
       </div>

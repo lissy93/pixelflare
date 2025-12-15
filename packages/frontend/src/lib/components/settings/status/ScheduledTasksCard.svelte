@@ -12,6 +12,7 @@
   import SettingsCard from '../SettingsCard.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: DetailedStatusResponse | null;
@@ -75,7 +76,10 @@
   }
 </script>
 
-<SettingsCard title="Scheduled Tasks" description="Automated maintenance and processing jobs">
+<SettingsCard
+  title={t(m.settings_status_scheduled_title)}
+  description={t(m.settings_status_scheduled_description)}
+>
   {#if loading}
     <div class="flex items-center justify-center py-8">
       <span class="loading loading-spinner loading-lg"></span>
@@ -83,14 +87,14 @@
   {:else if error}
     <div class="alert alert-error">
       <XCircle class="w-5 h-5" />
-      <span>Failed to load scheduled tasks: {error}</span>
+      <span>{t(m.settings_status_scheduled_error_loading)}: {error}</span>
     </div>
   {:else if status?.system?.scheduled_jobs}
     {@const jobs = status.system.scheduled_jobs}
     {#if jobs.length === 0}
       <div class="text-center py-8 text-base-content/60">
         <Calendar class="w-12 h-12 mx-auto mb-3 opacity-50" />
-        <p>No scheduled tasks configured</p>
+        <p>{t(m.settings_status_scheduled_no_tasks)}</p>
       </div>
     {:else}
       <div class="space-y-3">
@@ -116,12 +120,12 @@
                     {#if job.enabled}
                       <span class="badge badge-success badge-sm gap-1">
                         <CheckCircle class="w-3 h-3" />
-                        Enabled
+                        {t(m.settings_status_features_enabled)}
                       </span>
                     {:else}
                       <span class="badge badge-error badge-sm gap-1">
                         <XCircle class="w-3 h-3" />
-                        Disabled
+                        {t(m.settings_status_features_disabled)}
                       </span>
                     {/if}
                   </div>
@@ -145,7 +149,7 @@
     {/if}
   {:else}
     <div class="alert alert-info">
-      <span>No scheduled task information available</span>
+      <span>{t(m.settings_status_scheduled_no_data)}</span>
     </div>
   {/if}
 </SettingsCard>
