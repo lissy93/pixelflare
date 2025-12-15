@@ -503,10 +503,15 @@ const ENV_SCHEMA = {
       category: 'feature-flags',
       required: false,
       default: true,
-      description: '[DEPRECATED] Use AUTH_MODE=cloudflare instead. Enable Cloudflare Access authentication',
+      deprecated: {
+        since: '2024',
+        replacement: 'AUTH_MODE',
+        reason: 'Use AUTH_MODE=cloudflare instead for better authentication flexibility',
+      },
+      description: 'Enable Cloudflare Access authentication',
       usedIn: ['terraform'],
       terraformVar: 'enable_access',
-      notes: 'DEPRECATED: Use AUTH_MODE variable instead. This is kept for backward compatibility.',
+      notes: 'This is kept for backward compatibility.',
     },
     {
       name: 'ENABLE_QUEUES',
@@ -914,6 +919,11 @@ type EnvVarCommon = {
   usedIn: EnvUsedIn[];
   sensitive?: boolean;
   autoGenerate?: boolean;
+  deprecated?: {
+    since?: string;
+    replacement?: string;
+    reason: string;
+  };
   example?: string;
   validation?: string;
   notes?: string;
