@@ -24,7 +24,11 @@
   let tags = $state<TagResource[]>([]);
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
-  let editingAlbum = $state({ title: '', description: '' });
+  let editingAlbum = $state({
+    title: '',
+    description: '',
+    permission: 'private' as 'public' | 'private',
+  });
   let updating = $state(false);
   let deleting = $state(false);
   let prefetchTriggered = $state(false);
@@ -134,6 +138,7 @@
     editingAlbum = {
       title: album.title,
       description: album.description || '',
+      permission: album.permission,
     };
     showEditModal = true;
   }
@@ -151,6 +156,7 @@
       const updatedAlbum = await updateAlbum(album.album, {
         title: editingAlbum.title,
         description: editingAlbum.description || undefined,
+        permission: editingAlbum.permission,
       });
 
       // Update local state immediately
@@ -202,9 +208,18 @@
   <!-- Header -->
   <div class="flex items-start justify-between gap-4">
     <div class="flex-1 min-w-0">
-      <h1 class="text-3xl font-bold truncate">
-        {album.title}
-      </h1>
+      <div class="flex items-center gap-3">
+        <h1 class="text-3xl font-bold truncate">
+          {album.title}
+        </h1>
+        <span
+          class="badge badge-sm"
+          class:badge-success={album.permission === 'public'}
+          class:badge-ghost={album.permission === 'private'}
+        >
+          {album.permission === 'public' ? 'Public' : 'Private'}
+        </span>
+      </div>
       {#if album.description}
         <p class="text-base-content/70 mt-2">{album.description}</p>
       {/if}
@@ -312,6 +327,26 @@
           class="textarea textarea-bordered w-full resize-none
                  focus:textarea-primary focus:outline-none transition-colors duration-200"
         ></textarea>
+      </div>
+
+      <div class="form-control w-full">
+        <label for="permission" class="label">
+          <span class="label-text font-medium">Public Profile Permission</span>
+        </label>
+        <select
+          id="permission"
+          bind:value={editingAlbum.permission}
+          class="select select-bordered w-full focus:select-primary focus:outline-none"
+          disabled={updating}
+        >
+          <option value="private">Private - Not listed on public profile</option>
+          <option value="public">Public - Listed on public profile</option>
+        </select>
+        <div class="label">
+          <span class="label-text-alt opacity-70">
+            Controls whether this album appears on your public profile page
+          </span>
+        </div>
       </div>
 
       <div class="modal-action">

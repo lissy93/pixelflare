@@ -18,6 +18,8 @@ import { encryptionRouter } from './encryption';
 import { favouritesRouter } from './favourites';
 import { imagesRouter } from './images';
 import { keysRouter } from './keys';
+import { profileRouter } from './profile';
+import { publicRouter } from './public';
 import { settingsRouter } from './settings';
 import { statusRouter } from './status';
 import { tagsRouter } from './tags';
@@ -463,9 +465,13 @@ apiRouter.route('/analytics', analyticsRouter);
 apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
 apiRouter.route('/settings', settingsRouter);
+apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
+
+// Mount public router (no authentication required)
+apiRouter.route('/public/users', publicRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);

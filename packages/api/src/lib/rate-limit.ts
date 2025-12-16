@@ -114,3 +114,17 @@ export async function checkCustomTransformRateLimit(
   const key = `ratelimit:custom:${ip}`;
   return checkRateLimit(kv, key, limit, windowMs);
 }
+
+/**
+ * Rate limit for public profile endpoints (per IP)
+ * Prevents enumeration attacks and excessive scraping
+ */
+export async function checkPublicEndpointRateLimit(
+  kv: KVNamespace,
+  ip: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const key = `ratelimit:public:${ip}`;
+  return checkRateLimit(kv, key, limit, windowMs);
+}

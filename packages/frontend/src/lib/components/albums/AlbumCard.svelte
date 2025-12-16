@@ -22,7 +22,11 @@
   let contextMenuPosition = $state({ x: 0, y: 0 });
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
-  let editingAlbum = $state({ title: '', description: '' });
+  let editingAlbum = $state({
+    title: '',
+    description: '',
+    permission: 'private' as 'public' | 'private',
+  });
   let updating = $state(false);
 
   const DEFAULT_ALBUM = 'images';
@@ -52,6 +56,7 @@
     editingAlbum = {
       title: album.title,
       description: album.description || '',
+      permission: album.permission,
     };
     showEditModal = true;
   }
@@ -72,6 +77,7 @@
       const updatedAlbum = await updateAlbum(album.album, {
         title: editingAlbum.title,
         description: editingAlbum.description || undefined,
+        permission: editingAlbum.permission,
       });
 
       toast.success('Album updated successfully');
@@ -182,6 +188,26 @@
           disabled={updating}
           class="textarea textarea-bordered w-full resize-none focus:textarea-primary focus:outline-none transition-colors duration-200"
         ></textarea>
+      </div>
+
+      <div class="form-control w-full">
+        <label for="permission" class="label">
+          <span class="label-text font-medium">Public Profile Permission</span>
+        </label>
+        <select
+          id="permission"
+          bind:value={editingAlbum.permission}
+          class="select select-bordered w-full focus:select-primary focus:outline-none"
+          disabled={updating}
+        >
+          <option value="private">Private - Not listed on public profile</option>
+          <option value="public">Public - Listed on public profile</option>
+        </select>
+        <div class="label">
+          <span class="label-text-alt opacity-70">
+            Controls whether this album appears on your public profile page
+          </span>
+        </div>
       </div>
 
       <div class="modal-action">

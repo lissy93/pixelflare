@@ -19,6 +19,12 @@ export const RATE_LIMIT_UPLOAD_DAILY = 1000;
 // Maximum variant misses per minute per IP (CDN)
 export const RATE_LIMIT_CDN_VARIANT_MISS = 100;
 
+// Maximum public endpoint requests per minute per IP
+export const RATE_LIMIT_PUBLIC_ENDPOINT = 60;
+
+// Public endpoint rate limit window in milliseconds
+export const RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS = 60_000; // 1 minute
+
 // Minimum TTL for rate limit buckets in seconds
 export const RATE_LIMIT_MIN_TTL_SECONDS = 60;
 

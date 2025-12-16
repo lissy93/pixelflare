@@ -238,6 +238,10 @@ export const openApiConfig = {
       description: 'Check API health, service status, and system information.',
     },
     {
+      name: 'Public Profiles',
+      description: 'Public (unauthenticated) endpoints for viewing user profiles, albums, and images. No authentication required.',
+    },
+    {
       name: 'Image Serving',
       description: 'Public CDN routes for accessing and serving images. These endpoints deliver your images globally via Cloudflare\'s edge network with automatic caching and image transformations.',
       externalDocs: {
@@ -262,6 +266,10 @@ export const openApiConfig = {
     {
       name: 'CDN',
       tags: ['Image Serving'],
+    },
+    {
+      name: 'Public',
+      tags: ['Public Profiles'],
     },
     {
       name: 'Misc',

@@ -8,7 +8,11 @@
   interface Props {
     isOpen: boolean;
     image: ImageResource | null;
-    onSave: (data: { tags: string[]; alt: string }) => Promise<void>;
+    onSave: (data: {
+      tags: string[];
+      alt: string;
+      permission: 'public' | 'private' | 'inherit';
+    }) => Promise<void>;
     onCancel: () => void;
     suggestedTags?: string[];
   }
@@ -24,12 +28,14 @@
   // Local state for form
   let editTags = $state<string[]>([]);
   let editAlt = $state('');
+  let editPermission = $state<'public' | 'private' | 'inherit'>('inherit');
 
   // Initialize form when image changes
   $effect(() => {
     if (image && isOpen) {
       editTags = [...image.tags];
       editAlt = image.alt || '';
+      editPermission = image.permission;
     }
   });
 
@@ -38,7 +44,7 @@
 
     saving = true;
     try {
-      await onSave({ tags: editTags, alt: editAlt });
+      await onSave({ tags: editTags, alt: editAlt, permission: editPermission });
       isOpen = false;
     } finally {
       saving = false;
@@ -196,6 +202,28 @@
           {suggestedTags}
           disabled={saving}
         />
+
+        <!-- Permission -->
+        <div class="form-control w-full">
+          <label for="edit-permission" class="label">
+            <span class="label-text font-medium">Public Profile Permission</span>
+          </label>
+          <select
+            id="edit-permission"
+            bind:value={editPermission}
+            disabled={saving}
+            class="select select-bordered w-full focus:select-primary focus:outline-none"
+          >
+            <option value="inherit">Inherit from Album</option>
+            <option value="public">Public - Always show on profile</option>
+            <option value="private">Private - Never show on profile</option>
+          </select>
+          <label for="edit-permission" class="label">
+            <span class="label-text-alt opacity-70">
+              Control whether this image appears on your public profile page
+            </span>
+          </label>
+        </div>
 
         <!-- Actions -->
         <div class="modal-action mt-8">

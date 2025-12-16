@@ -51,6 +51,7 @@ describe('images service', () => {
         backup_error: null,
         is_encrypted: 0,
         key_version: null,
+        permission: 'inherit',
       };
 
       const result = imageToResource(image, ['nature', 'travel'], 'cdn.example.com', false);

@@ -22,6 +22,7 @@ const RESERVED_PATHS = new Set([
   'docs',
   'api',
   'i',
+  'u',
   'auth',
   'health',
   '_app',

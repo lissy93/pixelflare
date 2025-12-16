@@ -244,14 +244,19 @@
     }
   }
 
-  async function handleEditSave(data: { tags: string[]; alt: string }) {
+  async function handleEditSave(data: {
+    tags: string[];
+    alt: string;
+    permission: 'public' | 'private' | 'inherit';
+  }) {
     if (!image) return;
     try {
       await updateImage(image.id, {
         tags: data.tags,
         alt: data.alt,
+        permission: data.permission,
       });
-      image = { ...image, tags: data.tags, alt: data.alt };
+      image = { ...image, tags: data.tags, alt: data.alt, permission: data.permission };
       toast.success('Image updated successfully');
     } catch (err) {
       handleError(err, {
@@ -406,6 +411,13 @@
           {#each image.tags as tag (tag)}
             <TagChip {tag} color={tagsMap.get(tag)?.color} />
           {/each}
+          {#if image.visibility === 'private'}
+            <span class="badge badge-ghost badge-sm">Private</span>
+          {:else if image.visibility === 'unlisted'}
+            <span class="badge badge-info badge-sm">Unlisted</span>
+          {:else}
+            <span class="badge badge-success badge-sm">Public</span>
+          {/if}
           {#if image.status.is_encrypted}
             <span class="badge badge-warning badge-sm gap-1">
               <Lock class="w-3 h-3" />

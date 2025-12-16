@@ -33,9 +33,16 @@
     externalSelectedSize?: string;
     externalCustomParams?: CustomTransformParams;
     encryptedTokenUrl?: string | null;
+    simpleView?: boolean;
   }
 
-  const { image, externalSelectedSize, externalCustomParams, encryptedTokenUrl }: Props = $props();
+  const {
+    image,
+    externalSelectedSize,
+    externalCustomParams,
+    encryptedTokenUrl,
+    simpleView = false,
+  }: Props = $props();
 
   const CUSTOM_SIZE_VALUE = 'custom';
 
@@ -59,6 +66,7 @@
     ...SIZE_OPTIONS,
   ]);
 
+  const isLoading = $derived(!baseHost);
   const useCustomDomain = $derived(hostSelection === 'custom');
   const availableFormats = $derived(EMBED_FORMATS.filter((f) => enabledFormats.has(f.value)));
   const currentFormat = $derived(availableFormats.find((f) => f.value === embedFormat));
@@ -139,6 +147,13 @@
   });
 
   onMount(async () => {
+    if (simpleView) {
+      // Simple view for public pages - use basic formats only
+      enabledFormats = new Set(['url', 'html', 'markdown']);
+      baseHost = window.location.host;
+      return;
+    }
+
     const prefs = await loadEmbedPreferencesFromApi();
     urlFormat = prefs.urlFormat;
     hostSelection = prefs.useCustomDomain ? 'custom' : 'default';
@@ -262,33 +277,37 @@
 
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
-    <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
-      <h2 class="card-title">{t(m.image_embed_codes)}</h2>
-      {#if !image.status.is_encrypted}
-        <div class="flex gap-2 items-center flex-wrap">
-          <SegmentedControl
-            bind:value={urlFormat}
-            options={[
-              { value: 'full', label: 'Full Path' },
-              { value: 'short', label: 'Short ID' },
-            ]}
-            onchange={(format) => setEmbedPreferences({ urlFormat: format })}
-          />
-
-          {#if customDomain}
+    {#if !simpleView}
+      <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
+        <h2 class="card-title">{t(m.image_embed_codes)}</h2>
+        {#if !image.status.is_encrypted}
+          <div class="flex gap-2 items-center flex-wrap">
             <SegmentedControl
-              bind:value={hostSelection}
+              bind:value={urlFormat}
               options={[
-                { value: 'default', label: baseHost },
-                { value: 'custom', label: customDomain.hostname },
+                { value: 'full', label: 'Full Path' },
+                { value: 'short', label: 'Short ID' },
               ]}
-              onchange={(selection) =>
-                setEmbedPreferences({ useCustomDomain: selection === 'custom' })}
+              onchange={(format) => setEmbedPreferences({ urlFormat: format })}
             />
-          {/if}
-        </div>
-      {/if}
-    </div>
+
+            {#if customDomain}
+              <SegmentedControl
+                bind:value={hostSelection}
+                options={[
+                  { value: 'default', label: baseHost },
+                  { value: 'custom', label: customDomain.hostname },
+                ]}
+                onchange={(selection) =>
+                  setEmbedPreferences({ useCustomDomain: selection === 'custom' })}
+              />
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {:else}
+      <h3 class="font-semibold mb-3">Embed Code</h3>
+    {/if}
 
     {#if image.status.is_encrypted}
       {#if encryptedTokenUrl}
@@ -318,26 +337,56 @@
           </p>
         </div>
       {/if}
-    {:else}
-      <Select
-        value={selectedSize}
-        onchange={handleSizeChange}
-        options={sizeOptionsWithCustom}
-        label="Image Size"
-        id="size-select"
-      />
-
-      {#if showCustomBuilder}
-        <div class="mt-4">
-          <CustomVariantBuilder
-            params={customParams}
-            onUpdate={handleCustomParamsUpdate}
-            onClear={handleCustomParamsClear}
-            onTest={handleTest}
-            testUrl={imageUrl}
-            onSave={handleOpenSaveModal}
-          />
+    {:else if isLoading}
+      {#if !simpleView}
+        <div class="space-y-4">
+          <div>
+            <div class="text-sm font-medium mb-2 opacity-70">Image Size</div>
+            <div class="skeleton h-10 w-full rounded-lg"></div>
+          </div>
+          <div>
+            <div class="text-sm font-medium mb-2 opacity-70">Embed Format</div>
+            <div class="skeleton h-10 w-full rounded-lg"></div>
+          </div>
+          <div>
+            <div class="text-sm font-medium mb-2 opacity-70">Embed Code</div>
+            <div class="skeleton h-20 w-full rounded-lg"></div>
+          </div>
         </div>
+      {:else}
+        <div class="space-y-4">
+          <div>
+            <div class="text-sm font-medium mb-2 opacity-70">Embed Format</div>
+            <div class="skeleton h-10 w-full rounded-lg"></div>
+          </div>
+          <div>
+            <div class="text-sm font-medium mb-2 opacity-70">Embed Code</div>
+            <div class="skeleton h-20 w-full rounded-lg"></div>
+          </div>
+        </div>
+      {/if}
+    {:else}
+      {#if !simpleView}
+        <Select
+          value={selectedSize}
+          onchange={handleSizeChange}
+          options={sizeOptionsWithCustom}
+          label="Image Size"
+          id="size-select"
+        />
+
+        {#if showCustomBuilder}
+          <div class="mt-4">
+            <CustomVariantBuilder
+              params={customParams}
+              onUpdate={handleCustomParamsUpdate}
+              onClear={handleCustomParamsClear}
+              onTest={handleTest}
+              testUrl={imageUrl}
+              onSave={handleOpenSaveModal}
+            />
+          </div>
+        {/if}
       {/if}
 
       <Select
@@ -347,7 +396,7 @@
         id="embed-format-select"
       />
 
-      {#if !showCustomBuilder}
+      {#if !showCustomBuilder && !simpleView}
         <div class="flex w-full justify-end">
           <button class="btn btn-soft btn-xs" onclick={() => handleSizeChange(CUSTOM_SIZE_VALUE)}>
             <Settings2 class="w-3 h-3" />

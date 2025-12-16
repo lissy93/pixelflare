@@ -170,6 +170,9 @@ export const DEFAULT_PRESERVE_EXTENSION = true;
 /** Whether to encrypt images at rest by default */
 export const DEFAULT_ENCRYPT = false;
 
+/** Default permission for images (inherit from album by default) */
+export const DEFAULT_PERMISSION = 'inherit' as const;
+
 /**
  * Upload option defaults
  */
@@ -183,11 +186,5 @@ export const LOCKED_EXPIRATION: ExpirationKey = 'forever';
 /** Message for locked expiration */
 export const LOCKED_EXPIRATION_MESSAGE =
   'Expiration time is currently set to Forever for all uploads on this instance.';
-
-
-
-
-/** Whether private images are allowed on this instance */
-export const ALLOW_PRIVATE_IMAGES = true;
 
 

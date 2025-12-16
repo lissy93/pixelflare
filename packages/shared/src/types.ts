@@ -89,7 +89,8 @@ export interface ImageResource {
   alt: string | null;
   nsfw: boolean;
   license: string;
-  visibility: string;
+  visibility: 'public' | 'private' | 'unlisted';
+  permission: 'public' | 'private' | 'inherit';
   expiration_date: string | null;
   is_private: boolean;
   is_favourited: boolean;
@@ -101,6 +102,7 @@ export interface AlbumResource {
   album: string;
   title: string;
   description: string | null;
+  permission: 'public' | 'private';
   count: number;
   created_at: string;
   updated_at: string;
@@ -114,6 +116,28 @@ export interface TagResource {
   count: number;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface ProfileResource {
+  owner: string;
+  name: string | null;
+  profile_picture: string | null;
+  bio: string | null;
+  website: string | null;
+  github: string | null;
+}
+
+export interface UpdateProfileRequest {
+  name?: string | null;
+  profile_picture?: string | null;
+  bio?: string | null;
+  website?: string | null;
+  github?: string | null;
+}
+
+export interface PublicProfileResource extends ProfileResource {
+  public_albums_count: number;
+  public_images_count: number;
 }
 
 export interface ApiKeyResource {
@@ -391,7 +415,8 @@ export interface CreateImageRequest {
   alt?: string;
   nsfw?: boolean;
   license?: string;
-  visibility?: string;
+  visibility?: 'public' | 'private' | 'unlisted';
+  permission?: 'public' | 'private' | 'inherit';
   expiration?: string; // Expiration key from config (will be converted to expiration_date)
   encrypt?: boolean; // Whether to encrypt this image at rest
   turnstile_token?: string;
@@ -410,7 +435,8 @@ export interface UpdateImageRequest {
   alt?: string;
   nsfw?: boolean;
   license?: string;
-  visibility?: string;
+  visibility?: 'public' | 'private' | 'unlisted';
+  permission?: 'public' | 'private' | 'inherit';
   expiration?: string; // Expiration key from config
   is_private?: boolean;
 }
@@ -425,12 +451,14 @@ export interface CreateAlbumRequest {
   album: string;
   title: string;
   description?: string;
+  permission?: 'public' | 'private';
 }
 
 // Album update request
 export interface UpdateAlbumRequest {
   title?: string;
   description?: string;
+  permission?: 'public' | 'private';
 }
 
 // Tag creation/update requests

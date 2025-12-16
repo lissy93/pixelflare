@@ -95,3 +95,15 @@ export {
   exportKeyBundle,
   generateImageToken,
 } from './operations/encryption';
+
+// Re-export profile endpoints
+export { getProfile, updateProfile } from './operations/profile';
+
+// Re-export public profile endpoints
+export {
+  getPublicProfile,
+  listPublicAlbums,
+  getPublicAlbum,
+  listPublicImages,
+  getPublicImage,
+} from './operations/public-profile';

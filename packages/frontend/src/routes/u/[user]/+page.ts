@@ -1,0 +1,30 @@
+/**
+ * Public profile page - Load function
+ * Fetches public profile, albums, and images for unauthenticated viewing
+ */
+
+import { error } from '@sveltejs/kit';
+import { getPublicProfile, listPublicAlbums, listPublicImages } from '$lib/api/client';
+import { PAGINATION } from '@pixflare/config';
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ params, fetch }) => {
+  const owner = params.user;
+
+  try {
+    const [profile, albumsResponse, imagesResponse] = await Promise.all([
+      getPublicProfile(owner, fetch),
+      listPublicAlbums(owner, { limit: PAGINATION.DEFAULT_LIMIT }, fetch),
+      listPublicImages(owner, { limit: PAGINATION.DEFAULT_LIMIT }, fetch),
+    ]);
+
+    return {
+      profile,
+      albums: albumsResponse.data,
+      images: imagesResponse.data,
+    };
+  } catch (err) {
+    console.error('Failed to load public profile:', err);
+    throw error(404, 'User not found');
+  }
+};

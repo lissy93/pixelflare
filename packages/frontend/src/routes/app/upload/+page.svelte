@@ -113,6 +113,7 @@
         license: bulkSettings.bulkLicense,
         visibility: bulkSettings.bulkVisibility,
         expiration: bulkSettings.bulkExpiration,
+        permission: bulkSettings.bulkPermission,
         stripMetadata: bulkSettings.bulkStripMetadata,
         preserveExtension: bulkSettings.bulkPreserveExtension,
       }));
@@ -371,6 +372,7 @@
             bind:license={bulkSettings.bulkLicense}
             bind:visibility={bulkSettings.bulkVisibility}
             bind:expiration={bulkSettings.bulkExpiration}
+            bind:permission={bulkSettings.bulkPermission}
             bind:stripMetadata={bulkSettings.bulkStripMetadata}
             bind:preserveExtension={bulkSettings.bulkPreserveExtension}
             bind:encrypt={bulkSettings.bulkEncrypt}

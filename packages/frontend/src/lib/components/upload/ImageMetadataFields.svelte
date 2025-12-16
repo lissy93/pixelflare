@@ -152,7 +152,6 @@
     label="Visibility"
     bind:value={file.visibility}
     onchange={() => (file.visibilityManuallyModified = true)}
-    disabled={true}
     tooltip={LOCKED_VISIBILITY_MESSAGE}
   >
     {#each VISIBILITY_OPTIONS as visibility}

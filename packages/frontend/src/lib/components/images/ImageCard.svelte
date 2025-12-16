@@ -132,11 +132,16 @@
     showDeleteDialog = true;
   }
 
-  async function handleEditSave(data: { tags: string[]; alt: string }) {
+  async function handleEditSave(data: {
+    tags: string[];
+    alt: string;
+    permission: 'public' | 'private' | 'inherit';
+  }) {
     try {
       await updateImage(image.id, {
         tags: data.tags,
         alt: data.alt,
+        permission: data.permission,
       });
 
       toast.success('Image updated successfully');

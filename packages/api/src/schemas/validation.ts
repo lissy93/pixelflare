@@ -134,6 +134,20 @@ export const schemas = {
       .regex(/^[a-z0-9-]+$/, 'Must be lowercase letters, numbers, and hyphens'),
   }),
 
+  // Owner parameter (for public profiles and other owner-based routes)
+  ownerParam: z
+    .string()
+    .min(1, 'Owner cannot be empty')
+    .max(255, 'Owner exceeds maximum length')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Owner must contain only alphanumeric characters, hyphens, and underscores'),
+
+  // Album slug parameter (similar to owner, but for album slugs)
+  albumSlugParam: z
+    .string()
+    .min(1, 'Album slug cannot be empty')
+    .max(MAX_ALBUM_SLUG_LENGTH, 'Album slug exceeds maximum length')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Album slug must contain only alphanumeric characters, hyphens, and underscores'),
+
   // Image creation
   createImage: z
     .object({
@@ -217,9 +231,13 @@ export const schemas = {
           example: 'cc-by',
           description: 'License for your image',
         }),
-      visibility: z.enum(['public', 'private']).optional().openapi({
+      visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
-        description: 'Who can see this? Defaults to public',
+        description: 'Who can see this? public (listed), unlisted (link-only), or private (owner only). Defaults to public',
+      }),
+      permission: z.enum(['public', 'private', 'inherit']).optional().openapi({
+        example: 'inherit',
+        description: 'Public profile permission - inherit from album, make explicitly public, or private. Defaults to inherit',
       }),
       expiration: z.string().optional().openapi({
         example: '30d',
@@ -287,9 +305,13 @@ export const schemas = {
           example: 'cc-by-sa',
           description: 'Change the license',
         }),
-      visibility: z.enum(['public', 'private']).optional().openapi({
+      visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'private',
-        description: 'Make it public or private',
+        description: 'Change visibility - public (listed), unlisted (link-only), or private (owner only)',
+      }),
+      permission: z.enum(['public', 'private', 'inherit']).optional().openapi({
+        example: 'public',
+        description: 'Change public profile permission',
       }),
       expiration: z.string().optional().openapi({
         example: 'never',
@@ -333,6 +355,10 @@ export const schemas = {
           example: 'Photos from our summer vacation to Hawaii',
           description: 'What this album is about',
         }),
+      permission: z.enum(['public', 'private']).optional().openapi({
+        example: 'private',
+        description: 'Public profile permission - public or private. Defaults to private',
+      }),
     })
     .openapi('CreateAlbumRequest'),
 
@@ -358,6 +384,10 @@ export const schemas = {
           example: 'Updated description',
           description: 'New description',
         }),
+      permission: z.enum(['public', 'private']).optional().openapi({
+        example: 'public',
+        description: 'Change public profile permission',
+      }),
     })
     .openapi('UpdateAlbumRequest'),
 

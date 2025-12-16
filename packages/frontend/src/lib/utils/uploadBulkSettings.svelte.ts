@@ -15,6 +15,7 @@ import {
   DEFAULT_STRIP_METADATA,
   DEFAULT_PRESERVE_EXTENSION,
   DEFAULT_ENCRYPT,
+  DEFAULT_PERMISSION,
 } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 
@@ -26,6 +27,7 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
     bulkLicense: DEFAULT_LICENSE as LicenseKey,
     bulkVisibility: DEFAULT_VISIBILITY as VisibilityKey,
     bulkExpiration: DEFAULT_EXPIRATION as ExpirationKey,
+    bulkPermission: DEFAULT_PERMISSION as 'public' | 'private' | 'inherit',
     bulkStripMetadata: DEFAULT_STRIP_METADATA,
     bulkPreserveExtension: DEFAULT_PRESERVE_EXTENSION,
     bulkEncrypt: DEFAULT_ENCRYPT,
@@ -41,6 +43,7 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
       license: state.bulkLicense,
       visibility: state.bulkVisibility,
       expiration: state.bulkExpiration,
+      permission: state.bulkPermission,
       stripMetadata: state.bulkStripMetadata,
       preserveExtension: state.bulkPreserveExtension,
       encrypt: state.bulkEncrypt,
@@ -66,9 +69,10 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
               updates.license = bulkSettings.license;
             }
 
-            // Visibility and expiration only apply if not manually modified
+            // Visibility, expiration, and permission only apply if not manually modified
             if (!file.visibilityManuallyModified) updates.visibility = bulkSettings.visibility;
             if (!file.expirationManuallyModified) updates.expiration = bulkSettings.expiration;
+            if (!file.permissionManuallyModified) updates.permission = bulkSettings.permission;
 
             return { ...file, ...updates };
           }

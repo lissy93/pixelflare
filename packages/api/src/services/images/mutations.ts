@@ -94,6 +94,7 @@ export async function createImage(
     nsfw: request.nsfw ? 1 : 0,
     license: request.license || DEFAULT_LICENSE,
     visibility: request.visibility || DEFAULT_VISIBILITY,
+    permission: request.permission || 'inherit',
     expiration_date: expirationDate,
     uploaded: 0,
     variants_ready: '[]',
@@ -239,6 +240,11 @@ export async function updateImage(
   // Handle visibility
   if (request.visibility !== undefined) {
     updates.visibility = request.visibility;
+  }
+
+  // Handle permission
+  if (request.permission !== undefined) {
+    updates.permission = request.permission;
   }
 
   // Handle expiration

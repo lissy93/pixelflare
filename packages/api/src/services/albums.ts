@@ -39,6 +39,7 @@ export async function listAlbums(db: Database, owner: string): Promise<AlbumReso
     album: album.album_slug,
     title: album.title,
     description: album.description,
+    permission: (album.permission || 'private') as 'public' | 'private',
     count: countsByAlbum.get(album.album_slug) || 0,
     created_at: album.created_at,
     updated_at: album.updated_at,
@@ -79,6 +80,7 @@ export async function getAlbum(
     album: album.album_slug,
     title: album.title,
     description: album.description,
+    permission: (album.permission || 'private') as 'public' | 'private',
     count,
     created_at: album.created_at,
     updated_at: album.updated_at,
@@ -107,6 +109,7 @@ export async function createAlbum(
     album_slug: slug,
     title: request.title,
     description: request.description || null,
+    permission: request.permission || 'private',
     created_at: timestamp,
     updated_at: timestamp,
   });
@@ -115,6 +118,7 @@ export async function createAlbum(
     album: slug,
     title: request.title,
     description: request.description || null,
+    permission: (request.permission || 'private') as 'public' | 'private',
     count: 0,
     created_at: timestamp,
     updated_at: timestamp,
@@ -144,6 +148,10 @@ export async function updateAlbum(
 
   if (request.description !== undefined) {
     updates.description = request.description;
+  }
+
+  if (request.permission !== undefined) {
+    updates.permission = request.permission;
   }
 
   const result = await db

@@ -5,7 +5,12 @@
 
   interface Props {
     isOpen: boolean;
-    onSave: (albumName: string, title: string, description: string) => Promise<void>;
+    onSave: (
+      albumName: string,
+      title: string,
+      description: string,
+      permission: 'public' | 'private'
+    ) => Promise<void>;
   }
 
   // eslint-disable-next-line prefer-const
@@ -17,6 +22,7 @@
   let albumName = $state('');
   let title = $state('');
   let description = $state('');
+  let permission = $state<'public' | 'private'>('private');
   let error = $state('');
 
   async function handleSave() {
@@ -35,7 +41,7 @@
     saving = true;
     error = '';
     try {
-      await onSave(albumName.trim(), title.trim(), description.trim());
+      await onSave(albumName.trim(), title.trim(), description.trim(), permission);
       isOpen = false;
       resetForm();
     } catch (err) {
@@ -55,6 +61,7 @@
     albumName = '';
     title = '';
     description = '';
+    permission = 'private';
     error = '';
   }
 
@@ -180,6 +187,27 @@
               rows="3"
               disabled={saving}
             ></textarea>
+          </div>
+
+          <!-- Permission -->
+          <div class="form-control">
+            <label for="album-permission" class="label">
+              <span class="label-text font-medium">Public Profile Permission</span>
+            </label>
+            <select
+              id="album-permission"
+              bind:value={permission}
+              class="select select-bordered w-full focus:select-primary focus:outline-none"
+              disabled={saving}
+            >
+              <option value="private">Private - Not listed on public profile</option>
+              <option value="public">Public - Listed on public profile</option>
+            </select>
+            <p class="label">
+              <span class="label-text-alt">
+                Controls whether this album appears on your public profile page
+              </span>
+            </p>
           </div>
 
           <!-- Error Message -->

@@ -47,12 +47,18 @@
     albums = data.albums;
   });
 
-  async function handleSaveAlbum(albumName: string, title: string, description: string) {
+  async function handleSaveAlbum(
+    albumName: string,
+    title: string,
+    description: string,
+    permission: 'public' | 'private'
+  ) {
     try {
       const createdAlbum = await createAlbum({
         album: albumName,
         title: title,
         description: description || undefined,
+        permission,
       });
 
       // Add the new album to the list immediately

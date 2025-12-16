@@ -242,6 +242,26 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: 'dynamic', // Use actual image
   },
+
+  // ==================== PUBLIC PROFILE PAGES ====================
+  'public-profile': {
+    titleKey: 'meta_title_public_profile', // Template: "{displayName} (@{username})"
+    descriptionKey: 'meta_desc_public_profile', // Template: "{displayName}'s public profile with {albumCount} albums and {imageCount} images"
+    ogType: 'profile',
+    ogImage: 'dynamic', // Use profile picture
+  },
+  'public-album': {
+    titleKey: 'meta_title_public_album', // Template: "{albumTitle} by {displayName}"
+    descriptionKey: 'meta_desc_public_album', // Template: "View {imageCount} images in {albumTitle} by {displayName}"
+    ogType: 'article',
+    ogImage: 'dynamic', // Use first image from album
+  },
+  'public-image': {
+    titleKey: 'meta_title_public_image', // Template: "{filename} - {albumTitle} by {displayName}"
+    descriptionKey: 'meta_desc_public_image', // Template: "{filename} from {albumTitle} by {displayName}"
+    ogType: 'article',
+    ogImage: 'dynamic', // Use actual image
+  },
 };
 
 /** Default values for missing metadata */

@@ -30,6 +30,11 @@ export const users = sqliteTable(
     plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
     tmk_version: integer('tmk_version').notNull().default(1), // Tenant Master Key version for encryption
     tmk_kv_key: text('tmk_kv_key'), // KV key where wrapped TMK is stored (e.g., "tmk:alice:v1")
+    name: text('name'), // Public profile name
+    profile_picture: text('profile_picture'), // Public profile picture URL
+    bio: text('bio'), // Public profile bio (256 chars max)
+    website: text('website'), // Public profile website URL
+    github: text('github'), // Public profile GitHub username/URL
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },
@@ -105,11 +110,13 @@ export const albums = sqliteTable(
     album_slug: text('album_slug').notNull(),
     title: text('title').notNull(),
     description: text('description'),
+    permission: text('permission').notNull().default('private'), // 'public' or 'private'
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },
   (table) => ({
     pk: primaryKey({ columns: [table.owner, table.album_slug] }),
+    permissionIdx: index('idx_albums_permission').on(table.owner, table.permission),
   })
 );
 
@@ -136,6 +143,7 @@ export const images = sqliteTable(
     nsfw: integer('nsfw').notNull().default(0),
     license: text('license').notNull().default('none'),
     visibility: text('visibility').notNull().default('public'),
+    permission: text('permission').notNull().default('inherit'), // 'public', 'private', or 'inherit'
     expiration_date: text('expiration_date'),
     uploaded: integer('uploaded').notNull().default(0),
     variants_ready: text('variants_ready').notNull().default('[]'),
@@ -155,6 +163,7 @@ export const images = sqliteTable(
       table.owner,
       table.filename
     ),
+    permissionIdx: index('idx_images_permission').on(table.owner, table.permission),
   })
 );
 
