@@ -29,7 +29,7 @@ import { createRouter } from '@/lib/router';
 import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { authMiddleware } from '@/middleware/auth';
 import { getLogger } from '@/middleware/logging';
-import { getImageById, markImageAsUploaded } from '@/services/images';
+import { getImageById } from '@/services/images';
 import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
 
 // Cloudflare Access Identity structure
@@ -58,212 +58,82 @@ const docsHandler = apiReference(scalarConfig as ScalarConfig);
 apiRouter.get('/docs', docsHandler);
 apiRouter.get('/docs/', docsHandler);
 
-/**
- * PUT /upload/:id - Upload file to R2 (with token authentication)
- * This endpoint uses token auth instead of the standard auth middleware
- */
 apiRouter.put('/upload/:id', async (c) => {
   const logger = getLogger(c);
   const imageId = c.req.param('id');
 
   try {
     const token = c.req.query('token');
-
     if (!token) {
       throw new UnauthorizedError('Missing upload token');
     }
 
-    // Verify the upload token with HMAC signature
     const { verifyUploadToken } = await import('@/lib/storage');
     const isValid = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
     if (!isValid) {
       throw new UnauthorizedError('Invalid or expired upload token');
     }
 
-    // Get the image record to determine the R2 key
     const db = getDb(c.env.DB);
     const imageRecord = await getImageById(db, imageId);
-
     if (!imageRecord) {
       throw new NotFoundError('Image not found quite yet');
     }
 
-    // Get the file from the request body
-    let fileData: ArrayBuffer | Uint8Array = await c.req.arrayBuffer();
-
+    const fileData = await c.req.arrayBuffer();
     if (!fileData || fileData.byteLength === 0) {
-      throw new ValidationError('No file data provided', {
-        imageId,
-        receivedBytes: fileData?.byteLength || 0,
-      });
+      throw new ValidationError('No file data provided', { imageId, receivedBytes: fileData?.byteLength || 0 });
     }
 
-    // Validate file size
-    const contentLength = c.req.header('content-length');
-    if (contentLength) {
-      const size = parseInt(contentLength, 10);
-      if (size > 100 * 1024 * 1024) {
-        // 100MB limit
-        throw new ValidationError('File too large', {
-          maxSize: '100MB',
-          receivedSize: `${Math.round(size / 1024 / 1024)}MB`,
-        });
-      }
+    const {
+      validateFileSize,
+      processImageData,
+      uploadToR2,
+      markImageAsUploaded: markUploaded,
+    } = await import('@/services/upload');
+
+    await validateFileSize(c.req.header('content-length'), imageId);
+
+    const metadata = {
+      imageId: imageRecord.id,
+      owner: imageRecord.owner,
+      albumSlug: imageRecord.album_slug,
+      filename: imageRecord.filename,
+      contentType: imageRecord.content_type,
+      stripMetadata: imageRecord.strip_metadata,
+      isEncrypted: imageRecord.is_encrypted,
+      keyVersion: imageRecord.key_version,
+    };
+
+    const { data: processedData, encryptionMetadata } = await processImageData(fileData, metadata, c.env);
+
+    if (!c.env.R2_BUCKET) {
+      throw new ValidationError('Storage not configured', { reason: 'R2_BUCKET binding missing' });
     }
 
-    // Strip EXIF metadata if requested
-    if (imageRecord.strip_metadata && imageRecord.content_type === 'image/jpeg') {
-      try {
-        const { stripJpegMetadata } = await import('@/lib/image-processing');
-        const originalSize = fileData.byteLength;
-        fileData = stripJpegMetadata(fileData);
-        logger.debug('Stripped EXIF metadata from JPEG', {
-          imageId,
-          originalSize,
-          processedSize: fileData.byteLength,
-        });
-      } catch (err) {
-        // If metadata stripping fails, log but continue with original
-        logger.warn('Failed to strip EXIF metadata, uploading original', {
-          imageId,
-          error: err instanceof Error ? err.message : 'Unknown error',
-        });
-      }
-    }
-
-    // Encrypt image if requested
-    let encryptionMetadataJson: string | null = null;
-    if (imageRecord.is_encrypted === 1 && imageRecord.key_version && c.env.ENCRYPTION_ROOT_KEY) {
-      try {
-        const {
-          getTMK,
-          generateCEK,
-          wrapCEK,
-          encryptImageBytes,
-          buildEncryptionMetadata,
-        } = await import('@/lib/encryption');
-
-        const tmk = await getTMK(
-          imageRecord.owner,
-          imageRecord.key_version,
-          c.env.KV_CACHE as any,
-          c.env.ENCRYPTION_ROOT_KEY
-        );
-
-        if (!tmk) {
-          throw new ValidationError('Encryption key not found', {
-            reason: `TMK v${imageRecord.key_version} not found for owner ${imageRecord.owner}`,
-            imageId,
-          });
-        }
-
-        const cek = generateCEK();
-        const aad = { owner: imageRecord.owner, id: imageRecord.id, variant: null };
-        const wrappedCEK = await wrapCEK(cek, tmk, aad);
-        const { ciphertext, iv } = await encryptImageBytes(new Uint8Array(fileData), cek, aad);
-
-        const metadata = buildEncryptionMetadata(
-          iv,
-          wrappedCEK,
-          imageRecord.key_version,
-          aad,
-          imageRecord.content_type || 'application/octet-stream'
-        );
-        encryptionMetadataJson = JSON.stringify(metadata);
-
-        fileData = ciphertext;
-
-        logger.debug('Encrypted image bytes', {
-          imageId,
-          kver: imageRecord.key_version,
-          originalSize: fileData.byteLength,
-        });
-      } catch (err) {
-        logger.error('Failed to encrypt image', err, { imageId });
-        throw new ValidationError('Encryption failed', {
-          reason: err instanceof Error ? err.message : 'Unknown encryption error',
-          imageId,
-        });
-      }
-    }
-
-    // Build the R2 key
     const { buildR2Key } = await import('@pixflare/shared/urls');
     const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
 
     logger.debug('Uploading to R2', {
       imageId,
       r2Key,
-      size: fileData.byteLength,
-      contentType: imageRecord.content_type,
-      metadataStripped: imageRecord.strip_metadata,
+      size: processedData.byteLength,
+      encrypted: !!encryptionMetadata,
     });
 
-    // Check if R2_BUCKET is available
-    if (!c.env.R2_BUCKET) {
-      logger.error('R2_BUCKET binding not available', undefined, { imageId });
-      throw new ValidationError('Storage not configured', {
-        reason: 'R2_BUCKET binding missing',
-        hint: 'Check wrangler configuration and Terraform bindings',
-      });
-    }
+    await uploadToR2(c.env.R2_BUCKET, r2Key, processedData, metadata, encryptionMetadata);
+    logger.info('Successfully uploaded to R2', { imageId, r2Key, size: processedData.byteLength });
 
-    // Upload to R2
-    const { putObject } = await import('@/lib/storage');
-    try {
-      const customMetadata: Record<string, string> = {
-        imageId: imageRecord.id,
-        owner: imageRecord.owner,
-      };
-
-      if (encryptionMetadataJson) {
-        customMetadata.encryption = encryptionMetadataJson;
-      }
-
-      await putObject(c.env.R2_BUCKET, r2Key, fileData, {
-        contentType: imageRecord.content_type || 'application/octet-stream',
-        customMetadata,
-      });
-
-      logger.info('Successfully uploaded to R2', { imageId, r2Key, size: fileData.byteLength, encrypted: !!encryptionMetadataJson });
-    } catch (r2Error) {
-      logger.error('R2 upload failed', r2Error, {
-        imageId,
-        r2Key,
-        size: fileData.byteLength,
-      });
-
-      throw new ValidationError('Failed to upload to storage', {
-        reason: r2Error instanceof Error ? r2Error.message : 'Unknown R2 error',
-        hint: 'Check R2 bucket permissions and configuration',
-        imageId,
-      });
-    }
-
-    // Mark image as uploaded in database
-    try {
-      await markImageAsUploaded(db, imageId);
-    } catch (dbError) {
-      logger.error('Failed to mark image as uploaded in database', dbError, { imageId });
-      throw new ValidationError('Upload succeeded but database update failed', {
-        reason: dbError instanceof Error ? dbError.message : 'Unknown database error',
-        imageId,
-      });
-    }
+    await markUploaded(db, imageId);
 
     return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
   } catch (error) {
-    // Re-throw ApiErrors as-is
     if (error instanceof UnauthorizedError || error instanceof NotFoundError || error instanceof ValidationError) {
       throw error;
     }
 
-    // Log and wrap unexpected errors
     logger.error('Unexpected upload error', error, { imageId });
-    throw new ValidationError('Upload failed', {
-      reason: error instanceof Error ? error.message : 'Unknown error',
-      imageId,
-    });
+    throw new ValidationError('Upload failed', { reason: error instanceof Error ? error.message : 'Unknown error', imageId });
   }
 });
 

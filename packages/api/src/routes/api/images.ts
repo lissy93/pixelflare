@@ -545,11 +545,11 @@ imagesRouter.openapi(generateImageTokenRoute, async (c) => {
   }
 
   if (imageRecord.is_encrypted !== 1) {
-    return c.json({ error: 'Image is not encrypted' }, 400);
+    return c.json({ code: 'VALIDATION_ERROR', message: 'Image is not encrypted' }, 400);
   }
 
   if (!imageRecord.key_version) {
-    return c.json({ error: 'Invalid encryption metadata' }, 500);
+    return c.json({ code: 'INTERNAL_ERROR', message: 'Invalid encryption metadata' }, 500);
   }
 
   const variant = body.variant || 'original';

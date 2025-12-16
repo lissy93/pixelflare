@@ -118,7 +118,7 @@ export async function createAlbum(
     album: slug,
     title: request.title,
     description: request.description || null,
-    permission: (request.permission || 'private') as 'public' | 'private',
+    permission: (request.permission || 'private'),
     count: 0,
     created_at: timestamp,
     updated_at: timestamp,

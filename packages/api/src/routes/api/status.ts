@@ -57,12 +57,10 @@ statusRouter.openapi(getStatusRoute, async (c) => {
  * GET /v1/status/detailed - Detailed system status
  * Requires authentication
  */
-// @ts-expect-error - Handler returns success, errors thrown by middleware
 statusRouter.openapi(getDetailedStatusRoute, async (c) => {
-  // Auth middleware is applied via route definition security field
   const auth = c.get('auth');
   if (!auth?.owner) {
-    return c.json({ error: 'Unauthorized' }, 401);
+    return c.json({ code: 'UNAUTHORIZED', message: 'Not authenticated' }, 401);
   }
 
   const env = c.env;

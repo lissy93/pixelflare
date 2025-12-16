@@ -1,0 +1,257 @@
+/**
+ * CDN Custom Transform Serving
+ * Handles serving images with custom transformation parameters
+ */
+
+import type { RequestInitCfProperties } from '@cloudflare/workers-types';
+import { images } from '@database';
+import { eq } from 'drizzle-orm';
+import {
+  CACHE_CONTROL_IMMUTABLE,
+  CORS_HEADERS_CDN,
+  DEFAULT_IMAGE_MIME_TYPE,
+  X_VARIANT_STATUS,
+  X_IMAGE_ID,
+  CONTENT_DISPOSITION_INLINE,
+  CUSTOM_TRANSFORM_RATE_LIMIT,
+  CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS,
+  MAX_CUSTOM_VARIANTS_PER_IMAGE,
+  type CustomTransformParams,
+  buildCustomVariantKey,
+} from '@pixflare/config';
+import type { Env } from '@pixflare/shared/types';
+import { now } from '@pixflare/shared/utils';
+import { getAuthenticatedOwner, trackImageServe, countCustomVariants } from './helpers';
+import { lookupImageByPath } from './image-lookup';
+import { getDb } from '@/lib/db';
+import { checkCustomTransformRateLimit } from '@/lib/rate-limit';
+import { getObject, getOriginalKey } from '@/lib/storage';
+import { buildCustomCfImageOptions } from '@/lib/variants';
+import { getLogger } from '@/middleware/logging';
+
+interface CustomTransformContext {
+  req: { header: (name: string) => string | undefined; url: string };
+  env: Env;
+  json: (data: unknown, status: number) => Response;
+  executionCtx: ExecutionContext;
+}
+
+export async function serveImageWithCustomTransform(
+  c: CustomTransformContext,
+  owner: string,
+  album: string,
+  filename: string,
+  customParams: CustomTransformParams
+): Promise<Response> {
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+
+  const authenticatedOwner = await getAuthenticatedOwner(c);
+
+  const lookup = await lookupImageByPath(db, owner, album, filename);
+
+  if (!lookup.found) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
+  }
+
+  if (lookup.deleted) {
+    return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
+  }
+
+  const image = lookup.image!;
+
+  if (image.is_private) {
+    if (!authenticatedOwner || authenticatedOwner !== image.owner) {
+      return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
+    }
+  }
+
+  if (!image.uploaded) {
+    return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+  }
+
+  const variantKey = buildCustomVariantKey(customParams);
+
+  if (variantKey.length > 500) {
+    return c.json(
+      { code: 'INVALID_PARAMS', message: 'Custom parameters too complex' },
+      400
+    );
+  }
+
+  const customVariantR2Key = `${owner}/${album}/${filename}-custom-${variantKey}`;
+
+  const cachedVariant = await getObject(bucket, customVariantR2Key);
+
+  if (!cachedVariant) {
+    const customVariantCount = await countCustomVariants(bucket, owner, album, filename);
+    if (customVariantCount >= MAX_CUSTOM_VARIANTS_PER_IMAGE) {
+      return c.json(
+        {
+          code: 'VARIANT_LIMIT_EXCEEDED',
+          message: `Maximum ${MAX_CUSTOM_VARIANTS_PER_IMAGE} custom variants per image. Please use existing variants or delete old ones.`,
+        },
+        400
+      );
+    }
+
+    const clientIp = c.req.header('CF-Connecting-IP') || '0.0.0.0';
+    const rateLimit = await checkCustomTransformRateLimit(
+      c.env.KV_CACHE,
+      clientIp,
+      CUSTOM_TRANSFORM_RATE_LIMIT,
+      CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS
+    );
+
+    if (!rateLimit.allowed) {
+      return c.json(
+        {
+          code: 'RATE_LIMITED',
+          message: `Too many custom transformation requests. Maximum ${CUSTOM_TRANSFORM_RATE_LIMIT} new variants per ${CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS / 60000} minute(s).`,
+        },
+        429
+      );
+    }
+
+    const originalKey = getOriginalKey(owner, album, filename);
+    const originalObject = await getObject(bucket, originalKey);
+
+    if (!originalObject) {
+      return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
+    }
+
+    const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
+    if (contentType === 'image/svg+xml') {
+      const bytesTransferred = Number(originalObject.size || 0);
+      trackImageServe(c.executionCtx, c.env, {
+        owner,
+        imageId: image.id,
+        variant: `custom-${variantKey}`,
+        statusCode: 200,
+        bytesTransferred,
+        cfIpCountry: c.req.header('CF-IPCountry') || null,
+      });
+
+      return new Response(originalObject.body, {
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+          ETag: originalObject.etag || '',
+          [X_VARIANT_STATUS]: 'passthrough',
+          ...CORS_HEADERS_CDN,
+        },
+      });
+    }
+
+    const r2CustomDomain = c.env.R2_CUSTOM_DOMAIN;
+
+    if (r2CustomDomain) {
+      const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
+      const cfOptions = buildCustomCfImageOptions(customParams);
+
+      try {
+        const transformedResponse = await fetch(r2ImageUrl, {
+          cf: cfOptions as RequestInitCfProperties,
+        });
+
+        if (transformedResponse.ok) {
+          const cfResized = transformedResponse.headers.get('cf-resized');
+          const wasTransformed = cfResized !== null;
+          const transformedBody = await transformedResponse.arrayBuffer();
+
+          if (wasTransformed) {
+            c.executionCtx.waitUntil(
+              bucket.put(customVariantR2Key, transformedBody, {
+                httpMetadata: {
+                  contentType: transformedResponse.headers.get('Content-Type') || contentType,
+                },
+              })
+            );
+          }
+
+          const contentLength = transformedResponse.headers.get('Content-Length');
+          const bytesTransferred = contentLength ? parseInt(contentLength, 10) : transformedBody.byteLength;
+          trackImageServe(c.executionCtx, c.env, {
+            owner,
+            imageId: image.id,
+            variant: `custom-${variantKey}`,
+            statusCode: 200,
+            bytesTransferred,
+            cfIpCountry: c.req.header('CF-IPCountry') || null,
+          });
+
+          return new Response(transformedBody, {
+            headers: {
+              'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
+              'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+              ETag: transformedResponse.headers.get('ETag') || '',
+              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'passthrough',
+              ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
+              ...CORS_HEADERS_CDN,
+            },
+          });
+        }
+      } catch (error) {
+        const logger = getLogger(c);
+        logger.warn('Custom transform failed, falling back to original', {
+          owner,
+          album,
+          filename,
+          variantKey,
+          error,
+        });
+      }
+    }
+
+    const bytesTransferred = Number(originalObject.size || 0);
+    trackImageServe(c.executionCtx, c.env, {
+      owner,
+      imageId: image.id,
+      variant: `custom-${variantKey}`,
+      statusCode: 200,
+      bytesTransferred,
+      cfIpCountry: c.req.header('CF-IPCountry') || null,
+    });
+
+    return new Response(originalObject.body, {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+        ETag: originalObject.etag || '',
+        [X_VARIANT_STATUS]: 'original',
+        ...CORS_HEADERS_CDN,
+      },
+    });
+  }
+
+  const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
+  const logger = getLogger(c);
+  db.update(images)
+    .set({ last_accessed_at: now() })
+    .where(eq(images.id, image.id))
+    .run()
+    .catch((error) => {
+      logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
+    });
+
+  const bytesTransferred = Number(cachedVariant.size || 0);
+  trackImageServe(c.executionCtx, c.env, {
+    owner,
+    imageId: image.id,
+    variant: `custom-${variantKey}`,
+    statusCode: 200,
+    bytesTransferred,
+    cfIpCountry: c.req.header('CF-IPCountry') || null,
+  });
+
+  return new Response(cachedVariant.body, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+      ETag: cachedVariant.etag || '',
+      'Content-Disposition': CONTENT_DISPOSITION_INLINE,
+      [X_IMAGE_ID]: image.id,
+      ...CORS_HEADERS_CDN,
+    },
+  });
+}

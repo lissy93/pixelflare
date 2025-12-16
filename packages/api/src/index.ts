@@ -12,9 +12,9 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMessage } from '@pixflare/shared/types';
 import { createAuthConfig } from './lib/authjs';
 import { createLogger, type Logger } from '@/lib/logger';
+import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
-import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { handleBackupQueue } from '@/queue/backup-consumer';
 import { handleCustomDomainQueue } from '@/queue/custom-domain-consumer';
 import { handleVariantQueue } from '@/queue/variant-consumer';
@@ -55,16 +55,13 @@ app.use('/_auth-check', corsAuthCheck);
 // CORS for Auth.js routes
 app.use('/auth/*', corsAuthJS);
 
-// Initialize Auth.js config - pass directly as middleware
-app.use(
-  '*',
-  initAuthConfig((c) => {
-    if (c.env.AUTH_MODE !== 'authjs') {
-      return { secret: '', providers: [] };
-    }
-    return createAuthConfig(c.env);
-  })
-);
+// Initialize Auth.js config only if AUTH_MODE is 'authjs'
+app.use('*', async (c, next) => {
+  if (c.env.AUTH_MODE === 'authjs') {
+    return initAuthConfig(() => createAuthConfig(c.env))(c, next);
+  }
+  await next();
+});
 
 // Health check endpoint (public, for monitoring)
 app.get('/health', (c) => {
@@ -181,8 +178,13 @@ app.get('/_auth-check', async (c) => {
 });
 
 // Auth.js routes (signin, callback, signout, session, etc.)
-// Mount without wildcard - let authHandler handle all /auth/* routes internally
-app.on(['GET', 'POST'], '/auth/*', authHandler());
+// Only mount if AUTH_MODE is 'authjs'
+app.on(['GET', 'POST'], '/auth/*', async (c, next) => {
+  if (c.env.AUTH_MODE === 'authjs') {
+    return authHandler()(c, next);
+  }
+  return c.json({ code: 'NOT_FOUND', message: 'Auth.js not configured' }, 404);
+});
 
 // Mount routers
 app.route('/v1', apiRouter); // Private API routes

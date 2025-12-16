@@ -33,7 +33,7 @@ encryptionRouter.openapi(getEncryptionStatusRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ error: 'Encryption not configured', code: 'feature_disabled' }, 503);
+    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
   }
 
   const status = await getEncryptionStatus(auth.owner, c.env);
@@ -49,7 +49,7 @@ encryptionRouter.openapi(enableEncryptionRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ error: 'Encryption not configured', code: 'feature_disabled' }, 503);
+    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
   }
 
   const result = await enableEncryption(auth.owner, c.env);
@@ -70,7 +70,7 @@ encryptionRouter.openapi(rotateEncryptionKeyRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ error: 'Encryption not configured', code: 'feature_disabled' }, 503);
+    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
   }
 
   const result = await rotateTMK(auth.owner, c.env);
@@ -92,13 +92,13 @@ encryptionRouter.openapi(exportKeyBundleRoute, async (c) => {
   const body = c.req.valid('json') as { kver?: number; passphrase: string };
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ error: 'Encryption not configured', code: 'feature_disabled' }, 503);
+    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
   }
 
   const kver = body.kver || (await getCurrentTMKVersion(auth.owner, c.env));
 
   if (!kver) {
-    return c.json({ error: 'Encryption not enabled' }, 400);
+    return c.json({ code: 'VALIDATION_ERROR', message: 'Encryption not enabled' }, 400);
   }
 
   const bundle = await exportKeyBundle(auth.owner, kver, body.passphrase, c.env);

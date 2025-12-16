@@ -1,12 +1,12 @@
 /**
  * CORS Middleware
- *
- * Provides reusable CORS configuration for different route types
+ * Reusable CORS configuration for different route types
  */
 
 import type { MiddlewareHandler } from 'hono';
 import { cors } from 'hono/cors';
 import { CORS_API_METHODS, CORS_ALLOWED_HEADERS, CORS_MAX_AGE } from '@pixflare/config';
+import { isOriginAllowedByPatterns } from '@/lib/origin-utils';
 
 /**
  * CORS middleware for public API routes
@@ -23,12 +23,9 @@ export const corsPublicAPI: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
     const domain = c.env.DOMAIN || appHost;
-    const allowedOrigins = [appHost, domain, '.pages.dev'];
+    const allowedPatterns = [appHost, domain, '.pages.dev'];
 
-    if (allowedOrigins.some((allowed) => origin.includes(allowed))) {
-      return origin;
-    }
-    return null;
+    return isOriginAllowedByPatterns(origin, allowedPatterns) ? origin : null;
   },
   credentials: false,
   allowMethods: ['GET', 'OPTIONS'],
@@ -43,10 +40,14 @@ export const corsPublicAPI: MiddlewareHandler = cors({
 export const corsAuthenticatedAPI: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
-    if (origin.includes(appHost)) {
+    const allowedPatterns = [appHost];
+
+    // Allow localhost in development
+    if (origin.startsWith('http://localhost:')) {
       return origin;
     }
-    return null;
+
+    return isOriginAllowedByPatterns(origin, allowedPatterns) ? origin : null;
   },
   credentials: true,
   allowMethods: CORS_API_METHODS.split(', '),
@@ -61,10 +62,12 @@ export const corsAuthenticatedAPI: MiddlewareHandler = cors({
 export const corsAuthJS: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
-    if (origin.includes(appHost)) {
+
+    if (origin.startsWith('http://localhost:')) {
       return origin;
     }
-    return null;
+
+    return isOriginAllowedByPatterns(origin, [appHost]) ? origin : null;
   },
   credentials: true,
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -79,10 +82,12 @@ export const corsAuthJS: MiddlewareHandler = cors({
 export const corsAuthCheck: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
-    if (origin.includes(appHost)) {
+
+    if (origin.startsWith('http://localhost:')) {
       return origin;
     }
-    return null;
+
+    return isOriginAllowedByPatterns(origin, [appHost]) ? origin : null;
   },
   credentials: true,
   allowMethods: ['GET', 'OPTIONS'],
