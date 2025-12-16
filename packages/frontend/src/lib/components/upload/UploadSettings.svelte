@@ -24,7 +24,6 @@
     license: LicenseKey;
     visibility: VisibilityKey;
     expiration: ExpirationKey;
-    permission: 'public' | 'private' | 'inherit';
     stripMetadata: boolean;
     preserveExtension: boolean;
     encrypt: boolean;
@@ -41,7 +40,6 @@
     license = $bindable(),
     visibility = $bindable(),
     expiration = $bindable(),
-    permission = $bindable(),
     stripMetadata = $bindable(),
     preserveExtension = $bindable(),
     encrypt = $bindable(),
@@ -104,19 +102,6 @@
             >{expirationOption.name}</option
           >
         {/each}
-      </Select>
-
-      <!-- Permission -->
-      <Select
-        id="bulk-permission"
-        label="Public Profile Permission"
-        bind:value={permission}
-        disabled={uploading}
-        tooltip="Control whether images appear on your public profile page"
-      >
-        <option value="inherit">Inherit from Album (default)</option>
-        <option value="public">Public - Always show on profile</option>
-        <option value="private">Private - Never show on profile</option>
       </Select>
 
       <!-- Checkboxes -->

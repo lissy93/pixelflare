@@ -19,14 +19,13 @@
   let { isOpen = $bindable(), mode, existingTag, onClose, onSubmit }: Props = $props();
   /* eslint-enable prefer-const */
 
-  let tagName = $state(existingTag?.tag || '');
-  let description = $state(existingTag?.description || '');
-  let color = $state<string | null>(existingTag?.color || null);
+  let tagName = $state('');
+  let description = $state('');
+  let color = $state<string | null>(null);
   let submitting = $state(false);
   let errors = $state<{ [key: string]: string }>({});
   let serverError = $state<string | null>(null);
 
-  // Reset form when tag changes or modal opens
   $effect(() => {
     if (isOpen) {
       if (mode === 'edit' && existingTag) {

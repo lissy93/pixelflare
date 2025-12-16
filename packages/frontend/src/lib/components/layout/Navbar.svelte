@@ -34,11 +34,15 @@
 
   const currentPath = $derived($page.url.pathname);
 
-  let isVisible = $state(!hideOnTop);
+  let isVisible = $state(false);
   let mobileMenuOpen = $state(false);
   let aboutDropdownOpen = $state(false);
   let docsDropdownOpen = $state(false);
   let legalDropdownOpen = $state(false);
+
+  $effect(() => {
+    isVisible = !hideOnTop;
+  });
 
   let aboutHoverTimeout: ReturnType<typeof setTimeout> | null = null;
   let docsHoverTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -330,6 +334,7 @@
     <div
       class="absolute inset-0 bg-black/50 backdrop-blur-sm"
       onclick={() => (mobileMenuOpen = false)}
+      onkeydown={(e) => e.key === 'Enter' && (mobileMenuOpen = false)}
       role="button"
       tabindex="-1"
       aria-label={t(m.navbar_close_menu)}

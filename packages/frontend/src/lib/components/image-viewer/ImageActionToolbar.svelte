@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, Pencil, ClipboardCopy, ImageDown } from 'lucide-svelte';
+  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2 } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
@@ -7,8 +7,10 @@
     onDownload: () => void;
     onEdit: () => void;
     onDelete: () => void;
+    onShare?: () => void;
     isEncrypted?: boolean;
     hasTokenUrl?: boolean;
+    visibility?: 'public' | 'private' | 'unlisted';
   }
 
   const {
@@ -16,14 +18,22 @@
     onDownload,
     onEdit,
     onDelete,
+    onShare,
     isEncrypted = false,
     hasTokenUrl = false,
+    visibility,
   }: Props = $props();
 
   const isDisabled = $derived(isEncrypted && !hasTokenUrl);
+  const showShare = $derived(visibility === 'public' && onShare);
 </script>
 
 <div class="flex flex-wrap gap-2">
+  {#if showShare}
+    <button class="btn btn-secondary btn-soft btn-xs sm:btn-sm md:btn-md" onclick={onShare}>
+      <Share2 class="w-5 h-5" />
+    </button>
+  {/if}
   <button
     class="btn btn-primary btn-xs sm:btn-sm md:btn-md {isDisabled
       ? 'bg-primary/70 grayscale-75 cursor-not-allowed'

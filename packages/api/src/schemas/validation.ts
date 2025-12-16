@@ -233,11 +233,7 @@ export const schemas = {
         }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
-        description: 'Who can see this? public (listed), unlisted (link-only), or private (owner only). Defaults to public',
-      }),
-      permission: z.enum(['public', 'private', 'inherit']).optional().openapi({
-        example: 'inherit',
-        description: 'Public profile permission - inherit from album, make explicitly public, or private. Defaults to inherit',
+        description: 'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public',
       }),
       expiration: z.string().optional().openapi({
         example: '30d',
@@ -307,11 +303,7 @@ export const schemas = {
         }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'private',
-        description: 'Change visibility - public (listed), unlisted (link-only), or private (owner only)',
-      }),
-      permission: z.enum(['public', 'private', 'inherit']).optional().openapi({
-        example: 'public',
-        description: 'Change public profile permission',
+        description: 'Change visibility - public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only)',
       }),
       expiration: z.string().optional().openapi({
         example: 'never',

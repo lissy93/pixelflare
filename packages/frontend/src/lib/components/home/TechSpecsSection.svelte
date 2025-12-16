@@ -174,15 +174,15 @@
               {#if spec.animate}
                 {animatedValue.toFixed(
                   1
-                )}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: any, options?: any) => string) : ''}
+                )}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: never, options?: never) => string) : ''}
               {:else}
-                {t(m[spec.valueKey as keyof typeof m] as (inputs?: any, options?: any) => string)}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: any, options?: any) => string) : ''}
+                {t(m[spec.valueKey as keyof typeof m] as (inputs?: never, options?: never) => string)}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: never, options?: never) => string) : ''}
               {/if}
             </div>
 
             <!-- Label -->
             <p class="text-base-content/70">
-              {t(m[spec.labelKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+              {t(m[spec.labelKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
             </p>
           </div>
         </div>
@@ -209,11 +209,11 @@
                   <Icon size={20} />
                 </div>
                 <h4 class="card-title text-lg">
-                  {t(m[integration.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                  {t(m[integration.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
                 </h4>
               </div>
               <p class="text-sm text-base-content/70">
-                {t(m[integration.descriptionKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                {t(m[integration.descriptionKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
               </p>
             </div>
           </div>
@@ -228,7 +228,7 @@
         {#each ['home_tech_specs_format_webp', 'home_tech_specs_format_avif', 'home_tech_specs_format_png', 'home_tech_specs_format_jpeg', 'home_tech_specs_format_gif', 'home_tech_specs_format_svg'] as formatKey}
           <div class="badge badge-lg badge-outline gap-2">
             <FileImage size={14} />
-            {t(m[formatKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+            {t(m[formatKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
           </div>
         {/each}
       </div>

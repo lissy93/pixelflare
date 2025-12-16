@@ -13,12 +13,16 @@
   import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
-  let tags = $state<TagResource[]>(data.tags);
+  let tags = $state<TagResource[]>([]);
   let showCreateModal = $state(false);
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
   let tagToEdit = $state<TagResource | null>(null);
   let tagToDelete = $state<TagResource | null>(null);
+
+  $effect(() => {
+    tags = data.tags;
+  });
 
   const pageTitle = $derived.by(() => t(m.tags_title));
   const subtitle = $derived.by(() => t(m.tags_subtitle));
@@ -28,10 +32,6 @@
   const deleteTitle = $derived.by(() => t(m.tags_delete_title));
   const deleteBtn = $derived.by(() => t(m.common_delete));
   const cancelBtn = $derived.by(() => t(m.common_cancel));
-
-  $effect(() => {
-    tags = data.tags;
-  });
 
   function handleDeleteClick(tag: TagResource) {
     tagToDelete = tag;

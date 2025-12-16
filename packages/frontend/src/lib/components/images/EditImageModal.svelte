@@ -4,6 +4,7 @@
   import TagInput from '$lib/components/form/TagInput.svelte';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
 
   interface Props {
     isOpen: boolean;
@@ -11,7 +12,7 @@
     onSave: (data: {
       tags: string[];
       alt: string;
-      permission: 'public' | 'private' | 'inherit';
+      visibility: 'public' | 'private' | 'unlisted';
     }) => Promise<void>;
     onCancel: () => void;
     suggestedTags?: string[];
@@ -28,14 +29,14 @@
   // Local state for form
   let editTags = $state<string[]>([]);
   let editAlt = $state('');
-  let editPermission = $state<'public' | 'private' | 'inherit'>('inherit');
+  let editVisibility = $state<VisibilityKey>('public');
 
   // Initialize form when image changes
   $effect(() => {
     if (image && isOpen) {
       editTags = [...image.tags];
       editAlt = image.alt || '';
-      editPermission = image.permission;
+      editVisibility = image.visibility as VisibilityKey;
     }
   });
 
@@ -44,7 +45,7 @@
 
     saving = true;
     try {
-      await onSave({ tags: editTags, alt: editAlt, permission: editPermission });
+      await onSave({ tags: editTags, alt: editAlt, visibility: editVisibility });
       isOpen = false;
     } finally {
       saving = false;
@@ -203,24 +204,25 @@
           disabled={saving}
         />
 
-        <!-- Permission -->
+        <!-- Visibility -->
         <div class="form-control w-full">
-          <label for="edit-permission" class="label">
-            <span class="label-text font-medium">Public Profile Permission</span>
+          <label for="edit-visibility" class="label">
+            <span class="label-text font-medium">Visibility</span>
           </label>
           <select
-            id="edit-permission"
-            bind:value={editPermission}
+            id="edit-visibility"
+            bind:value={editVisibility}
             disabled={saving}
             class="select select-bordered w-full focus:select-primary focus:outline-none"
           >
-            <option value="inherit">Inherit from Album</option>
-            <option value="public">Public - Always show on profile</option>
-            <option value="private">Private - Never show on profile</option>
+            {#each VISIBILITY_OPTIONS as visibilityOption}
+              <option value={visibilityOption.key}>{visibilityOption.name}</option>
+            {/each}
           </select>
-          <label for="edit-permission" class="label">
+          <label for="edit-visibility" class="label">
             <span class="label-text-alt opacity-70">
-              Control whether this image appears on your public profile page
+              Public (show in "all images"), Unlisted (in album if album is public), or Private
+              (never on profile)
             </span>
           </label>
         </div>

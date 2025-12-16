@@ -211,6 +211,39 @@
     }
   }
 
+  async function sharePublicUrl() {
+    if (!image) return;
+    const publicUrl = `${window.location.origin}/u/${image.owner}/${image.album}/${image.filename}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: image.filename,
+          text: `Check out this image: ${image.filename}`,
+          url: publicUrl,
+        });
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          handleError(err, {
+            operation: 'Share URL',
+            component: 'GalleryImagePage',
+          });
+        }
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(publicUrl);
+        toast.success('Public URL copied to clipboard');
+      } catch (err) {
+        handleError(err, {
+          operation: 'Copy public URL',
+          component: 'GalleryImagePage',
+        });
+        toast.fromError(err);
+      }
+    }
+  }
+
   async function copyShortUrl() {
     if (!image?.urls?.default) return;
     const url = new URL(image.urls.default);
@@ -247,16 +280,16 @@
   async function handleEditSave(data: {
     tags: string[];
     alt: string;
-    permission: 'public' | 'private' | 'inherit';
+    visibility: 'public' | 'private' | 'unlisted';
   }) {
     if (!image) return;
     try {
       await updateImage(image.id, {
         tags: data.tags,
         alt: data.alt,
-        permission: data.permission,
+        visibility: data.visibility,
       });
-      image = { ...image, tags: data.tags, alt: data.alt, permission: data.permission };
+      image = { ...image, tags: data.tags, alt: data.alt, visibility: data.visibility };
       toast.success('Image updated successfully');
     } catch (err) {
       handleError(err, {
@@ -440,8 +473,10 @@
         onDownload={downloadImage}
         onEdit={() => (showEditModal = true)}
         onDelete={() => (showDeleteDialog = true)}
+        onShare={sharePublicUrl}
         isEncrypted={image.status.is_encrypted}
         hasTokenUrl={!!manualTokenUrl}
+        visibility={image.visibility}
       />
     </div>
 

@@ -294,7 +294,6 @@
     width: 3rem;
     height: 3rem;
     border-radius: 0.75rem;
-    corner-shape: round;
     background: linear-gradient(135deg, #f6821f 0%, #fbad41 100%);
     box-shadow:
       0 8px 16px -4px rgb(246 130 31 / 0.3),

@@ -263,7 +263,6 @@
     position: relative;
     overflow: hidden;
     border-radius: 1rem;
-    corner-shape: round;
   }
 
   .card::before {
@@ -288,7 +287,6 @@
     align-items: center;
     justify-content: center;
     border-radius: 0.75rem;
-    corner-shape: round;
     transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     color: white;
     flex-shrink: 0;

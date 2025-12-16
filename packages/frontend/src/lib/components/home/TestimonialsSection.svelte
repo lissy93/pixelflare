@@ -98,24 +98,24 @@
 
               <!-- Content -->
               <p class="text-base-content/80 mb-6 leading-relaxed italic">
-                "{t(m[testimonial.quoteKey as keyof typeof m] as (inputs?: any, options?: any) => string)}"
+                "{t(m[testimonial.quoteKey as keyof typeof m] as (inputs?: never, options?: never) => string)}"
               </p>
 
               <!-- Author -->
               <div class="flex items-center gap-4 mt-auto">
                 <img
                   src={testimonial.avatar}
-                  alt={t(m[testimonial.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                  alt={t(m[testimonial.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
                   class="w-12 h-12 rounded-full"
                   loading="lazy"
                 />
                 <div>
                   <div class="font-semibold text-base-content">
-                    {t(m[testimonial.nameKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                    {t(m[testimonial.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
                   </div>
                   <div class="text-sm text-base-content/60">
-                    {t(m[testimonial.roleKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
-                    at {t(m[testimonial.companyKey as keyof typeof m] as (inputs?: any, options?: any) => string)}
+                    {t(m[testimonial.roleKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
+                    at {t(m[testimonial.companyKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
                   </div>
                 </div>
               </div>

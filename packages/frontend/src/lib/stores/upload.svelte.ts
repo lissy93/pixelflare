@@ -17,7 +17,6 @@ import {
   DEFAULT_EXPIRATION,
   DEFAULT_STRIP_METADATA,
   DEFAULT_PRESERVE_EXTENSION,
-  DEFAULT_PERMISSION,
 } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 
@@ -36,8 +35,6 @@ export interface FileMetadata {
   visibilityManuallyModified?: boolean;
   expiration: ExpirationKey;
   expirationManuallyModified?: boolean;
-  permission: 'public' | 'private' | 'inherit';
-  permissionManuallyModified?: boolean;
   stripMetadata: boolean;
   stripMetadataManuallyModified?: boolean;
   preserveExtension: boolean;
@@ -70,7 +67,6 @@ export class UploadStore {
       license: LicenseKey;
       visibility: VisibilityKey;
       expiration: ExpirationKey;
-      permission: 'public' | 'private' | 'inherit';
       stripMetadata: boolean;
       preserveExtension: boolean;
     }
@@ -89,7 +85,6 @@ export class UploadStore {
           license: bulkSettings?.license ?? DEFAULT_LICENSE,
           visibility: bulkSettings?.visibility ?? DEFAULT_VISIBILITY,
           expiration: bulkSettings?.expiration ?? DEFAULT_EXPIRATION,
-          permission: bulkSettings?.permission ?? DEFAULT_PERMISSION,
           stripMetadata: bulkSettings?.stripMetadata ?? DEFAULT_STRIP_METADATA,
           preserveExtension: bulkSettings?.preserveExtension ?? DEFAULT_PRESERVE_EXTENSION,
           encrypt: false,
@@ -216,7 +211,6 @@ export class UploadStore {
           license: fileMetadata.license,
           visibility: fileMetadata.visibility,
           expiration: fileMetadata.expiration,
-          permission: fileMetadata.permission,
           strip_metadata: fileMetadata.stripMetadata,
           encrypt: fileMetadata.encrypt,
           width: metadata.width,

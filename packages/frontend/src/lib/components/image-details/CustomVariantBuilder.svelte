@@ -19,7 +19,7 @@
     if (value === '' || value === undefined) {
       delete newParams[key as keyof CustomTransformParams];
     } else {
-      (newParams as any)[key] = value;
+      newParams[key as keyof CustomTransformParams] = value as never;
     }
     onUpdate(newParams);
   }

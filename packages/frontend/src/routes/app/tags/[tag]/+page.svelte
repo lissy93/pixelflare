@@ -14,15 +14,12 @@
   import type { ImageResource, TagResource } from '$shared/types';
 
   const { data } = $props();
-  let tag = $state(data.tag);
-  let images = $state<ImageResource[]>(data.images);
-  let nextCursor = $state<string | null>(data.nextCursor);
+  let tag = $state('');
+  let images = $state<ImageResource[]>([]);
+  let nextCursor = $state<string | null>(null);
   let loadingMore = $state(false);
   let showEditModal = $state(false);
   let tagDetails = $state<TagResource | null>(null);
-
-  // Create tagsMap from tagDetails
-  const tagsMap = $derived(tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map());
 
   $effect(() => {
     tag = data.tag;
@@ -30,6 +27,8 @@
     nextCursor = data.nextCursor;
     loadTagDetails();
   });
+
+  const tagsMap = $derived(tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map());
 
   async function loadTagDetails() {
     try {

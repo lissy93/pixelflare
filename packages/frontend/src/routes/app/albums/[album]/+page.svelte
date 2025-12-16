@@ -11,14 +11,14 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import type { AlbumResource, TagResource } from '$shared/types';
+  import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
 
   const DEFAULT_ALBUM = 'images';
 
   const { data } = $props();
 
-  let album = $state<AlbumResource>(data.album);
-  let images = $state(data.images);
+  let album = $state<AlbumResource>({} as AlbumResource);
+  let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
   let loadingMore = $state(false);
   let tags = $state<TagResource[]>([]);
@@ -34,13 +34,13 @@
   let prefetchTriggered = $state(false);
   let searchMode = $state(false);
 
-  const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
-
   $effect(() => {
     album = data.album;
     images = data.images;
     nextCursor = data.nextCursor;
   });
+
+  const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
   onMount(() => {
     (async () => {

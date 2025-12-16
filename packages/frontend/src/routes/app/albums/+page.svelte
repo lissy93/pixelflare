@@ -14,11 +14,14 @@
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
 
-  // Get data from load function
   const { data } = $props();
 
-  let albums = $state<AlbumResource[]>(data.albums);
+  let albums = $state<AlbumResource[]>([]);
   let showModal = $state(false);
+
+  $effect(() => {
+    albums = data.albums;
+  });
   let viewMode = $state<'tiles' | 'table'>('tiles');
   let usageStats = $state<UsageStatsResource | null>(null);
   let flowsData = $state<ImageFlowData[] | null>(null);

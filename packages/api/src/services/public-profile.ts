@@ -56,7 +56,7 @@ export async function getPublicProfile(
      FROM images
      WHERE owner = ?
        AND deleted_at IS NULL
-       AND permission = 'public'`
+       AND visibility = 'public'`
   );
   const imageCount = await imageCountStmt.bind(owner).first<{ count: number }>();
 
@@ -95,7 +95,7 @@ export async function listPublicAlbums(
     FROM albums a
     LEFT JOIN images i ON a.owner = i.owner AND a.album_slug = i.album_slug
       AND i.deleted_at IS NULL
-      AND i.permission != 'private'
+      AND i.visibility != 'private'
     WHERE a.owner = ? AND a.permission = 'public'
   `;
 
@@ -161,7 +161,7 @@ export async function getPublicAlbum(
      FROM albums a
      LEFT JOIN images i ON a.owner = i.owner AND a.album_slug = i.album_slug
        AND i.deleted_at IS NULL
-       AND i.permission != 'private'
+       AND i.visibility != 'private'
      WHERE a.owner = ? AND a.album_slug = ?
      GROUP BY a.owner, a.album_slug`
   );
@@ -200,7 +200,7 @@ export async function getPublicAlbum(
     SELECT * FROM images
     WHERE owner = ? AND album_slug = ?
       AND deleted_at IS NULL
-      AND permission != 'private'
+      AND visibility != 'private'
   `;
 
   const imageParams: string[] = [owner, albumSlug];
@@ -269,12 +269,12 @@ export async function listPublicImages(
     throw new NotFoundError('User not found');
   }
 
-  // Get images: explicit public permission only (not inherit, as per requirements)
+  // Get images: only public visibility (unlisted images don't show in all images view)
   let query = `
     SELECT * FROM images
     WHERE owner = ?
       AND deleted_at IS NULL
-      AND permission = 'public'
+      AND visibility = 'public'
   `;
 
   const params: string[] = [owner];
@@ -372,8 +372,8 @@ export async function getPublicImage(
       AND filename = ?
       AND deleted_at IS NULL
       AND (
-        permission = 'public'
-        OR (permission = 'inherit' AND ? = 'public')
+        visibility = 'public'
+        OR (visibility = 'unlisted' AND ? = 'public')
       )
   `;
 
@@ -415,8 +415,8 @@ export async function getPublicImage(
       AND album_slug = ?
       AND deleted_at IS NULL
       AND (
-        permission = 'public'
-        OR (permission = 'inherit' AND ? = 'public')
+        visibility = 'public'
+        OR (visibility = 'unlisted' AND ? = 'public')
       )
     ORDER BY id ASC
   `;

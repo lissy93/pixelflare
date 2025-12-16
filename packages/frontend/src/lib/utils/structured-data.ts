@@ -163,7 +163,7 @@ export function createBreadcrumbSchema(
   };
 }
 
-export function injectStructuredData(schema: Record<string, any>): void {
+export function injectStructuredData(schema: object): void {
   if (typeof document === 'undefined') return;
 
   const script = document.createElement('script');

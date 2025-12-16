@@ -116,9 +116,9 @@
       </div>
 
       <div class="form-control">
-        <label class="label">
+        <div class="label">
           <span class="label-text">Transform Parameters</span>
-        </label>
+        </div>
         <div class="bg-base-200 rounded-lg p-3 space-y-1">
           {#if paramEntries.length === 0}
             <p class="text-sm text-base-content/60">No parameters set</p>

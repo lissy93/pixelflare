@@ -9,13 +9,11 @@ import {
   DEFAULT_LANGUAGE,
   type Locale,
   languageStore,
-  t,
-  m,
 } from '$lib/stores/language.svelte';
 import { logger } from './logger';
 
 // Re-export translation utilities from the store (must be in .svelte.ts for reactivity)
-export { t, m };
+export { t, m } from '$lib/stores/language.svelte';
 
 const STORAGE_KEY = 'pixflare:language';
 

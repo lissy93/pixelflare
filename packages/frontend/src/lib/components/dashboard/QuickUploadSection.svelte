@@ -42,7 +42,6 @@
         license: 'none',
         visibility: 'public',
         expiration: 'forever',
-        permission: 'inherit',
         stripMetadata: false,
         preserveExtension: false,
       }));

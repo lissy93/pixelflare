@@ -146,9 +146,9 @@
       <h3 class="font-bold text-lg mb-4">Embed Code</h3>
 
       <div class="form-control">
-        <label class="label">
+        <div class="label">
           <span class="label-text">Copy this code to embed the image:</span>
-        </label>
+        </div>
         <div class="relative">
           <textarea
             class="textarea textarea-bordered w-full font-mono text-sm"
@@ -173,6 +173,13 @@
         </button>
       </div>
     </div>
-    <div class="modal-backdrop" onclick={closeEmbedModal}></div>
+    <div
+      class="modal-backdrop"
+      onclick={closeEmbedModal}
+      onkeydown={(e) => e.key === 'Enter' && closeEmbedModal()}
+      role="button"
+      tabindex="-1"
+      aria-label="Close embed modal"
+    ></div>
   </div>
 {/if}

@@ -147,24 +147,26 @@
           },
         },
         formatter: (params: unknown) => {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const p = params as any;
+          interface TooltipParam {
+            axisValue?: string;
+            seriesName?: string;
+            marker?: string;
+            value: number;
+          }
+          const p = params as TooltipParam[];
           if (!Array.isArray(p) || p.length === 0) return '';
           const date = p[0]?.axisValue || '';
           let content = `<strong>${date}</strong><br/>`;
 
-          // Separate requests from variants
-          const requestsParam = p.find((param: any) => param.seriesName === 'Requests');
-          const variantParams = p.filter((param: any) => param.seriesName !== 'Requests');
+          const requestsParam = p.find((param) => param.seriesName === 'Requests');
+          const variantParams = p.filter((param) => param.seriesName !== 'Requests');
 
-          // Show requests
           if (requestsParam) {
             const value = leftFormatter ? leftFormatter(requestsParam.value) : requestsParam.value;
             content += `${requestsParam.marker} ${requestsParam.seriesName}: <strong>${value}</strong><br/>`;
           }
 
-          // Sort variants by value and take top 6
-          const topVariants = variantParams.sort((a: any, b: any) => b.value - a.value).slice(0, 6);
+          const topVariants = variantParams.sort((a, b) => b.value - a.value).slice(0, 6);
 
           let bandwidthTotal = 0;
           for (const param of topVariants) {
@@ -173,11 +175,10 @@
             content += `${param.marker} ${param.seriesName}: ${value}<br/>`;
           }
 
-          // Add "others" if there are more than 6 variants
           if (variantParams.length > 6) {
             const othersTotal = variantParams
               .slice(6)
-              .reduce((sum: number, param: any) => sum + param.value, 0);
+              .reduce((sum: number, param) => sum + param.value, 0);
             bandwidthTotal += othersTotal;
             if (othersTotal > 0) {
               const othersFormatted = rightFormatter ? rightFormatter(othersTotal) : othersTotal;
@@ -185,7 +186,6 @@
             }
           }
 
-          // Add total bandwidth
           if (bandwidthTotal > 0) {
             const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
             content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;

@@ -6,6 +6,12 @@
 import { error } from '@sveltejs/kit';
 import { getPublicImage, getPublicProfile } from '$lib/api/client';
 import type { PageLoad } from './$types';
+import type { ImageResource } from '@pixflare/shared';
+
+interface ImageWithNav extends ImageResource {
+  prev_image?: Pick<ImageResource, 'filename' | 'urls'>;
+  next_image?: Pick<ImageResource, 'filename' | 'urls'>;
+}
 
 export const load: PageLoad = async ({ params, fetch }) => {
   const owner = params.user;
@@ -19,7 +25,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
     ]);
 
     const { image, album } = result;
-    const imageWithNav = image as any;
+    const imageWithNav = image as ImageWithNav;
 
     return {
       image,

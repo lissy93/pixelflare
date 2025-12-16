@@ -77,13 +77,17 @@
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
   let isHovered = $state(false);
-  let isFavourited = $state(image.is_favourited);
+  let isFavourited = $state(false);
   let favouriteLoading = $state(false);
   let imageLoadError = $state(false);
   let isPendingDelete = $state(false);
   let isPendingRestore = $state(false);
   let imageLoading = $state(true);
   let imageLoaded = $state(false);
+
+  $effect(() => {
+    isFavourited = image.is_favourited;
+  });
 
   const isDeletedOrExpired = $derived(
     image.status.deleted_at !== null ||
@@ -135,13 +139,13 @@
   async function handleEditSave(data: {
     tags: string[];
     alt: string;
-    permission: 'public' | 'private' | 'inherit';
+    visibility: 'public' | 'private' | 'unlisted';
   }) {
     try {
       await updateImage(image.id, {
         tags: data.tags,
         alt: data.alt,
-        permission: data.permission,
+        visibility: data.visibility,
       });
 
       toast.success('Image updated successfully');

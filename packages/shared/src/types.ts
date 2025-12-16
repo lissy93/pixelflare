@@ -416,7 +416,6 @@ export interface CreateImageRequest {
   nsfw?: boolean;
   license?: string;
   visibility?: 'public' | 'private' | 'unlisted';
-  permission?: 'public' | 'private' | 'inherit';
   expiration?: string; // Expiration key from config (will be converted to expiration_date)
   encrypt?: boolean; // Whether to encrypt this image at rest
   turnstile_token?: string;
@@ -436,7 +435,6 @@ export interface UpdateImageRequest {
   nsfw?: boolean;
   license?: string;
   visibility?: 'public' | 'private' | 'unlisted';
-  permission?: 'public' | 'private' | 'inherit';
   expiration?: string; // Expiration key from config
   is_private?: boolean;
 }

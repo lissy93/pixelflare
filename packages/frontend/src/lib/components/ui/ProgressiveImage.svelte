@@ -30,9 +30,13 @@
   let loaded = $state(false);
   let error = $state(false);
   let imgElement: HTMLImageElement;
-  let currentSrc = $state(src);
+  let currentSrc = $state('');
   let showThumbnail = $state(true);
   let fullResLoaded = $state(false);
+
+  $effect(() => {
+    currentSrc = src;
+  });
 
   onMount(() => {
     if (imgElement?.complete) {

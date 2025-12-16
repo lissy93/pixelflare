@@ -80,10 +80,10 @@
   });
 
   // OG Type
-  const ogType = metadata.ogType || 'website';
+  const ogType = $derived(metadata.ogType || 'website');
 
   // Robots meta
-  const robotsMeta = metadata.noindex ? 'noindex, nofollow' : 'index, follow';
+  const robotsMeta = $derived(metadata.noindex ? 'noindex, nofollow' : 'index, follow');
 </script>
 
 <svelte:head>
@@ -124,7 +124,7 @@
         offers: {
           '@type': 'Offer',
           price: '0',
-          priceCurrency': 'USD',
+          priceCurrency: 'USD',
         },
         aggregateRating: {
           '@type': 'AggregateRating',

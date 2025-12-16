@@ -20,15 +20,23 @@
 
   const { config, saving, onSave, onCancel }: Props = $props();
 
-  let enabled = $state(config?.enabled ?? false);
-  let endpoint = $state(config?.s3_endpoint ?? '');
-  let region = $state(config?.s3_region ?? 'us-east-1');
-  let bucket = $state(config?.s3_bucket ?? '');
-  let pathPrefix = $state(config?.s3_path_prefix ?? '');
+  let enabled = $state(false);
+  let endpoint = $state('');
+  let region = $state('us-east-1');
+  let bucket = $state('');
+  let pathPrefix = $state('');
   let accessKeyId = $state('');
   let secretAccessKey = $state('');
 
-  const isEditing = !!config;
+  $effect(() => {
+    enabled = config?.enabled ?? false;
+    endpoint = config?.s3_endpoint ?? '';
+    region = config?.s3_region ?? 'us-east-1';
+    bucket = config?.s3_bucket ?? '';
+    pathPrefix = config?.s3_path_prefix ?? '';
+  });
+
+  const isEditing = $derived(!!config);
 
   async function handleSubmit() {
     await onSave({

@@ -20,10 +20,9 @@
     onClear,
   }: Props = $props();
 
-  let inputValue = $state(value);
+  let inputValue = $state('');
   let inputElement: HTMLInputElement;
 
-  // Sync with external value changes
   $effect(() => {
     inputValue = value;
   });

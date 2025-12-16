@@ -125,7 +125,7 @@ export function imageToResource(
     nsfw: Boolean(image.nsfw),
     license: image.license,
     visibility: (image.visibility || 'public') as 'public' | 'private' | 'unlisted',
-    permission: (image.permission || 'inherit') as 'public' | 'private' | 'inherit',
+    permission: (image.permission || 'inherit') as 'public' | 'private' | 'inherit', // Deprecated: Use visibility instead
     expiration_date: image.expiration_date,
     is_private: Boolean(image.is_private),
     is_favourited,

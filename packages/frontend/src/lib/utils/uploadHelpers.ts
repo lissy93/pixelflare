@@ -61,7 +61,6 @@ export function createUppy(
     license: LicenseKey;
     visibility: VisibilityKey;
     expiration: ExpirationKey;
-    permission: 'public' | 'private' | 'inherit';
     stripMetadata: boolean;
     preserveExtension: boolean;
   }

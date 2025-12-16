@@ -3,7 +3,7 @@
  * Shared for all client requests/operations
  */
 
-import { logger } from "$lib/utils/logger";
+import { logger } from '$lib/utils/logger';
 
 /**
  * Get Base URL for API requests
@@ -32,9 +32,7 @@ function resolveApiBaseUrl(): string {
     if (VITE_DOMAIN) {
       return `https://${VITE_DOMAIN}/api`;
     } else {
-      logger.error(
-        'VITE_DOMAIN is not set. Defaulting to pixelflare.cc for API URL during SSR.'
-      );
+      logger.error('VITE_DOMAIN is not set. Defaulting to pixelflare.cc for API URL during SSR.');
       return `https://pixelflare.cc/api`;
     }
   }

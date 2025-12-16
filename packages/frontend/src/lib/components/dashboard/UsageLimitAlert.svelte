@@ -16,8 +16,7 @@
     return num.toLocaleString();
   }
 
-  // Calculate remaining images
-  const remaining = limit ? Math.max(0, limit - current) : 0;
+  const remaining = $derived(limit ? Math.max(0, limit - current) : 0);
 </script>
 
 <div class="alert alert-warning shadow-lg">
