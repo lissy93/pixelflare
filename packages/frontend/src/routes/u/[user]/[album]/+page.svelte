@@ -3,8 +3,8 @@
   import { Folder, Image, User, Home } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
-  import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+  import PublicImageCard from '$lib/components/public-profile/PublicImageCard.svelte';
   import {
     createImageGallerySchema,
     createBreadcrumbSchema,
@@ -107,26 +107,7 @@
       <h2 id="images-heading" class="sr-only">Album images</h2>
       <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each images as image (image.id)}
-          <a
-            href="/u/{owner}/{album.album}/{image.filename}"
-            class="card bg-base-200 shadow-lg hover:shadow-xl transition-all overflow-hidden group"
-          >
-            <ProgressiveImage
-              src={image.urls.variants.w512 || image.urls.default}
-              alt={image.alt || image.filename}
-              thumbnailSrc={image.urls.variants.w256}
-              width={image.info.width || undefined}
-              height={image.info.height || undefined}
-              class="transition-transform duration-300 group-hover:scale-105"
-              aspectRatio="16/9"
-            />
-            <div class="card-body p-3">
-              <p class="text-sm font-medium truncate">{image.filename}</p>
-              {#if image.alt}
-                <p class="text-xs opacity-70 line-clamp-2">{image.alt}</p>
-              {/if}
-            </div>
-          </a>
+          <PublicImageCard {image} {owner} album={album.album} />
         {/each}
       </div>
     </section>

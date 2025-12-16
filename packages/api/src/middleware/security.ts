@@ -16,9 +16,9 @@ import {
   NO_CACHE_HEADERS,
   CACHE_CONTROL_IMMUTABLE,
   CACHE_CONTROL_NOT_FOUND,
-  CORS_API_METHODS,
-  CORS_ALLOWED_HEADERS,
-  CORS_MAX_AGE,
+  // CORS_API_METHODS,
+  // CORS_ALLOWED_HEADERS,
+  // CORS_MAX_AGE,
 } from '@pixflare/config';
 
 /**
@@ -84,28 +84,28 @@ export async function securityHeadersCDN(c: Context, next: Next) {
   }
 }
 
-/**
- * Add CORS headers with security in mind
- * Only allows specific origins, not wildcard
- */
-export function secureCORS(allowedOrigin: string) {
-  return async (c: Context, next: Next) => {
-    const origin = c.req.header('Origin');
+// /**
+//  * Add CORS headers with security in mind
+//  * Only allows specific origins, not wildcard
+//  */
+// export function secureCORS(allowedOrigin: string) {
+//   return async (c: Context, next: Next) => {
+//     const origin = c.req.header('Origin');
 
-    // Only set CORS headers if origin matches allowed pattern
-    if (origin && origin.includes(allowedOrigin)) {
-      c.res.headers.set('Access-Control-Allow-Origin', origin);
-      c.res.headers.set('Access-Control-Allow-Credentials', 'true');
-      c.res.headers.set('Access-Control-Allow-Methods', CORS_API_METHODS);
-      c.res.headers.set('Access-Control-Allow-Headers', CORS_ALLOWED_HEADERS);
-      c.res.headers.set('Access-Control-Max-Age', CORS_MAX_AGE);
-    }
+//     // Only set CORS headers if origin matches allowed pattern
+//     if (origin && origin.includes(allowedOrigin)) {
+//       c.res.headers.set('Access-Control-Allow-Origin', origin);
+//       c.res.headers.set('Access-Control-Allow-Credentials', 'true');
+//       c.res.headers.set('Access-Control-Allow-Methods', CORS_API_METHODS);
+//       c.res.headers.set('Access-Control-Allow-Headers', CORS_ALLOWED_HEADERS);
+//       c.res.headers.set('Access-Control-Max-Age', CORS_MAX_AGE);
+//     }
 
-    // Handle preflight requests
-    if (c.req.method === 'OPTIONS') {
-      return new Response('', { status: 204 });
-    }
+//     // Handle preflight requests
+//     if (c.req.method === 'OPTIONS') {
+//       return new Response('', { status: 204 });
+//     }
 
-    return await next();
-  };
-}
+//     return await next();
+//   };
+// }

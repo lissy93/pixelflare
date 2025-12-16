@@ -3,13 +3,46 @@
  * Shared for all client requests/operations
  */
 
+import { logger } from "$lib/utils/logger";
+
 /**
- * Base URL for API requests
- * - Production: '/api' (same-origin via gateway)
+ * Get Base URL for API requests
+ * - Production SSR: Uses VITE_API_URL (must be set as absolute URL)
+ * - Production client: Uses relative '/api' after hydration
  * - Development: 'http://localhost:8787'
+ *
+ * During SSR on Cloudflare Pages, relative URLs don't work because there's no browser context.
+ * Therefore, VITE_API_URL MUST be set during build to the absolute API URL.
+ *
+ * For local development without VITE_API_URL, it defaults to localhost.
  */
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8787' : '/api');
+const { VITE_API_URL, VITE_DOMAIN, DEV } = import.meta.env;
+
+function resolveApiBaseUrl(): string {
+  if (VITE_API_URL) {
+    return VITE_API_URL;
+  }
+
+  if (DEV) {
+    return 'http://localhost:8787';
+  }
+
+  // SSR
+  if (typeof window === 'undefined') {
+    if (VITE_DOMAIN) {
+      return `https://${VITE_DOMAIN}/api`;
+    } else {
+      logger.error(
+        'VITE_DOMAIN is not set. Defaulting to pixelflare.cc for API URL during SSR.'
+      );
+      return `https://pixelflare.cc/api`;
+    }
+  }
+  // Browser (production)
+  return '/api';
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 /** Default timeout for API requests (12 seconds) */
 export const DEFAULT_TIMEOUT = 12000;

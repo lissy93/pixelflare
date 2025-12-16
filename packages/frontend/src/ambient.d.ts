@@ -8,6 +8,7 @@ declare module '$env/dynamic/private' {
 // Vite environment variables
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
+  readonly VITE_DOMAIN?: string;
   readonly VITE_MOCK_AUTH?: string; // Format: "owner" or "owner:email"
 }
 

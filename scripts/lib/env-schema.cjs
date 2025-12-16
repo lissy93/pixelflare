@@ -813,6 +813,16 @@ const ENV_SCHEMA = {
       notes: 'Defaults to http://localhost:8787 (dev) or /api (prod)',
     },
     {
+      name: 'VITE_DOMAIN',
+      type: 'string',
+      category: 'development',
+      required: false,
+      description: 'Frontend URL override (optional - will use window host if not set)',
+      usedIn: ['frontend'],
+      example: 'pixelflare.cc',
+      notes: '',
+    },
+    {
       name: 'VITE_MOCK_AUTH',
       type: 'boolean',
       category: 'development',

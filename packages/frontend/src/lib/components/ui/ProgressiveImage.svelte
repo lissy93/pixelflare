@@ -32,6 +32,7 @@
   let imgElement: HTMLImageElement;
   let currentSrc = $state(src);
   let showThumbnail = $state(true);
+  let fullResLoaded = $state(false);
 
   onMount(() => {
     if (imgElement?.complete) {
@@ -58,7 +59,8 @@
       const fullResImage = new Image();
       fullResImage.src = fullResSrc;
       fullResImage.onload = () => {
-        currentSrc = fullResSrc;
+        // Mark as loaded so we can show the full-res layer
+        fullResLoaded = true;
       };
     }
   }
@@ -96,12 +98,31 @@
     {loading}
     onload={handleLoad}
     onerror={handleError}
-    class="transition-opacity duration-200 {loaded ? 'opacity-100' : 'opacity-0'}"
+    class="transition-opacity duration-200 {loaded ? 'opacity-100' : 'opacity-0'} {fullResLoaded
+      ? 'opacity-0'
+      : ''}"
     decoding="async"
     style={className.includes('object-contain')
       ? ''
       : 'width: 100%; height: 100%; object-fit: cover;'}
   />
+
+  {#if fullResSrc}
+    <img
+      src={fullResSrc}
+      {alt}
+      {width}
+      {height}
+      class="absolute inset-0 transition-opacity duration-500 {fullResLoaded
+        ? 'opacity-100'
+        : 'opacity-0'}"
+      decoding="async"
+      style={className.includes('object-contain')
+        ? ''
+        : 'width: 100%; height: 100%; object-fit: cover;'}
+      aria-hidden="true"
+    />
+  {/if}
 
   {#if !loaded && !error && !thumbnailSrc}
     <div class="absolute inset-0 skeleton"></div>

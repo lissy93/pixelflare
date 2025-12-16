@@ -267,7 +267,10 @@ apiRouter.put('/upload/:id', async (c) => {
   }
 });
 
-// Apply auth middleware to all API routes (except upload which has its own token auth)
+// Mount public router BEFORE auth middleware (no authentication required)
+apiRouter.route('/public/users', publicRouter);
+
+// Apply auth middleware to all API routes (except upload and public routes)
 // Auth middleware handles all modes: no-auth, mock auth, and real auth
 apiRouter.use('*', authMiddleware);
 
@@ -469,9 +472,6 @@ apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
-
-// Mount public router (no authentication required)
-apiRouter.route('/public/users', publicRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);

@@ -37,7 +37,7 @@
   });
 
   const thumbnailUrl = $derived.by(() => {
-    return image.urls.variants.w512 || image.urls.default;
+    return image.urls.variants.w256 || image.urls.default;
   });
 
   const currentUrl = $derived.by(() => {
@@ -105,7 +105,7 @@
       filename: image.filename,
       pageUrl: currentUrl,
       imageUrl: imageUrl,
-      thumbnailUrl: image.urls.variants.w512 || image.urls.default,
+      thumbnailUrl: image.urls.variants.w256 || image.urls.default,
       alt: image.alt || undefined,
       width: image.info.width || undefined,
       height: image.info.height || undefined,

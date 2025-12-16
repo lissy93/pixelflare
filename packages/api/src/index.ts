@@ -9,12 +9,12 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { initAuthConfig, authHandler } from '@hono/auth-js';
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { cors } from 'hono/cors';
 import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMessage } from '@pixflare/shared/types';
 import { createAuthConfig } from './lib/authjs';
 import { createLogger, type Logger } from '@/lib/logger';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
+import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { handleBackupQueue } from '@/queue/backup-consumer';
 import { handleCustomDomainQueue } from '@/queue/custom-domain-consumer';
 import { handleVariantQueue } from '@/queue/variant-consumer';
@@ -43,58 +43,17 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-// CORS for API endpoints and auth check
-app.use(
-  '/v1/*',
-  cors({
-    origin: (origin, c) => {
-      const appHost = c.env.APP_HOST;
-      if (origin.includes(appHost)) {
-        return origin;
-      }
-      return null;
-    },
-    credentials: true,
-    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
-    maxAge: 86400,
-  })
-);
+// CORS for public API endpoints
+app.use('/v1/public/*', corsPublicAPI);
 
-app.use(
-  '/_auth-check',
-  cors({
-    origin: (origin, c) => {
-      const appHost = c.env.APP_HOST;
-      if (origin.includes(appHost)) {
-        return origin;
-      }
-      return null;
-    },
-    credentials: true,
-    allowMethods: ['GET', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
-    maxAge: 86400,
-  })
-);
+// CORS for authenticated API endpoints
+app.use('/v1/*', corsAuthenticatedAPI);
+
+// CORS for auth check endpoint
+app.use('/_auth-check', corsAuthCheck);
 
 // CORS for Auth.js routes
-app.use(
-  '/auth/*',
-  cors({
-    origin: (origin, c) => {
-      const appHost = c.env.APP_HOST;
-      if (origin.includes(appHost)) {
-        return origin;
-      }
-      return null;
-    },
-    credentials: true,
-    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
-    maxAge: 86400,
-  })
-);
+app.use('/auth/*', corsAuthJS);
 
 // Initialize Auth.js config - pass directly as middleware
 app.use(
