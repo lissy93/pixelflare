@@ -512,6 +512,7 @@
           </div>
           <EncryptionSection
             {image}
+            isPublic={image.visibility === 'public'}
             onTokenGenerated={(url) => {
               encryptedTokenUrl = url;
               manualTokenUrl = url;
@@ -579,6 +580,7 @@
           <div class="space-y-4" in:fly={{ x: 20, duration: 400, easing: cubicOut }}>
             <EncryptionSection
               {image}
+              isPublic={image.visibility === 'public'}
               onTokenGenerated={(url) => {
                 encryptedTokenUrl = url;
                 manualTokenUrl = url;

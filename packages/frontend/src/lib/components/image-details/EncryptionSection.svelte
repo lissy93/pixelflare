@@ -3,16 +3,19 @@
   import { logger } from '$lib/utils/logger';
   import { getUserMessage } from '$lib/utils/errors';
   import type { ImageResource } from '@pixflare/shared/types';
-  import { Lock, Key, Copy, Check, Clock } from 'lucide-svelte';
+  import { Lock, Key, Copy, Check, Clock, Share2, ExternalLink, ChevronDown } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
+  import { encodeTokenToBase64url } from '$lib/utils/access-code';
+  import { slide } from 'svelte/transition';
 
   interface Props {
     image: ImageResource;
     onTokenGenerated?: (url: string | null) => void;
+    isPublic?: boolean;
   }
 
-  const { image, onTokenGenerated }: Props = $props();
+  const { image, onTokenGenerated, isPublic = false }: Props = $props();
 
   let generating = $state(false);
   let error = $state<string | null>(null);
@@ -87,6 +90,51 @@
   const isEncrypted = $derived(
     image.status && 'is_encrypted' in image.status && image.status.is_encrypted
   );
+
+  const shouldShowPublicSharing = $derived(isEncrypted && isPublic && tokenUrl);
+
+  const publicPageUrl = $derived.by(() => {
+    if (!image.owner || !image.album || !image.filename) return null;
+    const baseUrl =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : import.meta.env.VITE_DOMAIN
+          ? `https://${import.meta.env.VITE_DOMAIN}`
+          : 'https://pixflare.cc';
+    return `${baseUrl}/u/${image.owner}/${image.album}/${image.filename}`;
+  });
+
+  const accessCode = $derived.by(() => {
+    if (!tokenUrl) return null;
+    try {
+      const url = new URL(tokenUrl);
+      const token = url.searchParams.get('t');
+      if (!token) return null;
+      return encodeTokenToBase64url(token);
+    } catch {
+      return null;
+    }
+  });
+
+  let copiedAccessCode = $state(false);
+  let isPublicSharingExpanded = $state(false);
+
+  async function copyAccessCode() {
+    if (!accessCode) return;
+
+    try {
+      await navigator.clipboard.writeText(accessCode);
+      copiedAccessCode = true;
+      toast.success('Access code copied');
+
+      setTimeout(() => {
+        copiedAccessCode = false;
+      }, 2000);
+    } catch (err) {
+      logger.error('Failed to copy access code', err);
+      toast.error('Failed to copy');
+    }
+  }
 </script>
 
 {#if isEncrypted}
@@ -184,6 +232,91 @@
               <div class="flex items-center gap-2 text-sm opacity-70">
                 <Clock class="size-4" />
                 <span>Expires: {new Date(expiresAt).toLocaleString()}</span>
+              </div>
+            {/if}
+          </div>
+        {/if}
+
+        {#if shouldShowPublicSharing && publicPageUrl && accessCode}
+          <div class="divider my-2"></div>
+
+          <div class="border border-base-300 rounded-lg overflow-hidden">
+            <button
+              class="w-full flex items-center justify-between p-4 bg-base-200 hover:bg-base-300 transition-colors"
+              onclick={() => (isPublicSharingExpanded = !isPublicSharingExpanded)}
+            >
+              <div class="flex items-center gap-2">
+                <Share2 class="size-4" />
+                <span class="font-semibold">Share image</span>
+              </div>
+              <ChevronDown
+                class="size-4 transition-transform"
+                style="transform: rotate({isPublicSharingExpanded ? 180 : 0}deg)"
+              />
+            </button>
+
+            {#if isPublicSharingExpanded}
+              <div class="p-4 space-y-3" transition:slide={{ duration: 200 }}>
+                <div class="alert alert-success gap-1 flex flex-col items-start py-2">
+                  <p class="text-sm">
+                    Share the access code with viewers to allow them to decrypt the image
+                  </p>
+                </div>
+
+                <div class="form-control">
+                  <label class="label" for="public-page-link">
+                    <span class="label-text font-medium">Public Page</span>
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="public-page-link"
+                      type="text"
+                      value={publicPageUrl}
+                      readonly
+                      class="input input-bordered input-sm flex-1 text-sm"
+                    />
+                    <a
+                      href={publicPageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-sm btn-square"
+                      aria-label="Open public page"
+                    >
+                      <ExternalLink class="size-4" />
+                    </a>
+                  </div>
+                </div>
+
+                <div class="form-control">
+                  <label class="label" for="access-code">
+                    <span class="label-text font-medium">Access Code</span>
+                  </label>
+                  <div class="join w-full">
+                    <input
+                      id="access-code"
+                      type="text"
+                      value={accessCode}
+                      readonly
+                      class="input input-bordered join-item flex-1 text-sm font-mono"
+                    />
+                    <button
+                      class="btn btn-square join-item"
+                      onclick={copyAccessCode}
+                      aria-label="Copy access code"
+                    >
+                      {#if copiedAccessCode}
+                        <Check class="size-4" />
+                      {:else}
+                        <Copy class="size-4" />
+                      {/if}
+                    </button>
+                  </div>
+                  <label class="label" for="access-code">
+                    <span class="label-text-alt text-xs opacity-70">
+                      Share this code with people who should be able to view the image
+                    </span>
+                  </label>
+                </div>
               </div>
             {/if}
           </div>

@@ -28,7 +28,7 @@
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
-  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
+  import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import {

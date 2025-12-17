@@ -1,10 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { ChevronLeft, ChevronRight, Folder } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight, Folder, Key } from 'lucide-svelte';
+  import { slide } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';
-  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
+  import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
+  import EncryptedImageAccessForm from '$lib/components/public-profile/EncryptedImageAccessForm.svelte';
+  import DecryptionAnimation from '$lib/components/image-viewer/DecryptionAnimation.svelte';
   import KeyboardShortcutsLegend from '$lib/components/ui/KeyboardShortcutsLegend.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import ImageActionBar from '$lib/components/public-profile/ImageActionBar.svelte';
@@ -48,6 +51,34 @@
     }
     return `https://pixflare.cc/u/${owner}/${album.album}/${image.filename}`;
   });
+
+  let accessCodeToken = $state<string | null>(null);
+  let isDecrypting = $state(false);
+  let showAccessForm = $state(false);
+  let decryptionFailed = $state(false);
+
+  const DECRYPTION_ANIMATION_DURATION_MS = 2000;
+
+  const encryptedImageUrl = $derived.by(() => {
+    if (!image.status.is_encrypted || !accessCodeToken) return null;
+    const url = new URL(displayImageUrl);
+    url.searchParams.set('t', accessCodeToken);
+    return url.toString();
+  });
+
+  async function handleAccessGranted(token: string) {
+    decryptionFailed = false;
+    isDecrypting = true;
+    await new Promise((resolve) => setTimeout(resolve, DECRYPTION_ANIMATION_DURATION_MS));
+    accessCodeToken = token;
+    isDecrypting = false;
+  }
+
+  function handleDecryptionFailed() {
+    decryptionFailed = true;
+    accessCodeToken = null;
+    showAccessForm = true;
+  }
 
   function scrollToEmbed() {
     setTimeout(() => {
@@ -212,7 +243,7 @@
 
   <!-- Image Viewer with Navigation -->
   <div class="relative bg-base-200 rounded-xl overflow-hidden shadow-xl">
-    <div class="flex items-center justify-center relative p-4" style="height: 85vh;">
+    <div class="flex items-center justify-center relative p-4 max-h-[84vh] h-auto lg:h-[84vh]">
       <!-- Previous Button -->
       {#if prevImage}
         <button
@@ -226,12 +257,47 @@
 
       <!-- Image with Action Bar Overlay -->
       <div
-        class="relative flex items-center justify-center"
+        class="relative flex items-center justify-center w-full"
         style="max-width: calc(100% - 2rem); max-height: calc(100% - 2rem);"
       >
         {#if image.status.is_encrypted}
-          <div class="rounded-lg" style="width: 100%; max-width: 800px; aspect-ratio: 16/9;">
-            <EncryptedImagePlaceholder size="lg" />
+          <div class="flex flex-col items-center justify-center gap-6 w-full max-w-2xl">
+            {#if isDecrypting}
+              <DecryptionAnimation />
+            {:else if encryptedImageUrl && accessCodeToken}
+              <img
+                src={encryptedImageUrl}
+                alt={image.alt || image.filename}
+                class="object-contain rounded-lg"
+                style="max-width: 100%; max-height: 70vh; width: auto; height: auto;"
+                onerror={handleDecryptionFailed}
+              />
+            {:else}
+              <EncryptedImagePlaceholder imageView={true} size="lg" />
+            {/if}
+
+            {#if !accessCodeToken && !isDecrypting}
+              {#if !showAccessForm}
+                <button class="btn btn-primary gap-2" onclick={() => (showAccessForm = true)}>
+                  <Key class="w-4 h-4" />
+                  Decrypt
+                </button>
+              {:else}
+                <div transition:slide={{ duration: 300 }} class="max-w-md">
+                  <EncryptedImageAccessForm onAccessGranted={handleAccessGranted} />
+                  {#if decryptionFailed}
+                    <div
+                      class="alert alert-error mt-4 w-full max-w-md"
+                      transition:slide={{ duration: 300 }}
+                    >
+                      <span class="text-sm"
+                        >Decryption failed. The access code may be invalid or expired.</span
+                      >
+                    </div>
+                  {/if}
+                </div>
+              {/if}
+            {/if}
           </div>
         {:else}
           <ProgressiveImage
@@ -247,7 +313,9 @@
           />
         {/if}
 
-        <ImageActionBar {imageUrl} filename={image.filename} onEmbedClick={scrollToEmbed} />
+        {#if !image.status.is_encrypted || (encryptedImageUrl && accessCodeToken)}
+          <ImageActionBar {imageUrl} filename={image.filename} onEmbedClick={scrollToEmbed} />
+        {/if}
       </div>
 
       <!-- Next Button -->

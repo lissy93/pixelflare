@@ -50,7 +50,7 @@
 <div class="flex flex-col min-h-screen">
   <Navbar />
 
-  <div class="flex-1 flex items-center justify-center bg-base-100 px-4 mt-16">
+  <div class="flex-1 flex items-center justify-center bg-base-100 px-4 mx-auto mt-20 mb-10">
     <div class="max-w-2xl w-full text-center space-y-8">
       <div class="space-y-4">
         <div class="flex justify-center">
@@ -75,11 +75,11 @@
       {#if errorDetails.suggestions.length > 0}
         <div class="card bg-base-200">
           <div class="card-body">
-            <h3 class="font-semibold text-left mb-2">What you can try:</h3>
-            <ul class="text-left space-y-2 opacity-80">
+            <h3 class="font-semibold text-left mb-0">What you can try:</h3>
+            <ul class="text-left space-y-1 opacity-80">
               {#each errorDetails.suggestions as suggestion}
                 <li class="flex items-start gap-2">
-                  <span class="text-primary mt-1">•</span>
+                  <span class="text-primary">•</span>
                   <span>{suggestion}</span>
                 </li>
               {/each}

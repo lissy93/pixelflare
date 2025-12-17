@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ImageResource } from '@pixflare/shared/types';
   import { formatRelativeTime } from '$lib/utils/format';
-  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
+  import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
 
   interface Props {
     image: ImageResource;
@@ -58,7 +58,9 @@
       />
 
       {#if imageLoadError}
-        <div class="absolute inset-0 flex items-center justify-center bg-base-300 text-sm opacity-50">
+        <div
+          class="absolute inset-0 flex items-center justify-center bg-base-300 text-sm opacity-50"
+        >
           Failed to load
         </div>
       {/if}
