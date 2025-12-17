@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ImageResource } from '@pixflare/shared/types';
   import { formatRelativeTime } from '$lib/utils/format';
+  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
 
   interface Props {
     image: ImageResource;
@@ -37,26 +38,30 @@
 >
   <!-- Image Preview -->
   <figure class="aspect-video bg-base-300 relative overflow-hidden">
-    {#if imageLoading && !imageLoadError}
-      <div class="skeleton w-full h-full absolute inset-0"></div>
-    {/if}
+    {#if image.status.is_encrypted}
+      <EncryptedImagePlaceholder />
+    {:else}
+      {#if imageLoading && !imageLoadError}
+        <div class="skeleton w-full h-full absolute inset-0"></div>
+      {/if}
 
-    <img
-      src={thumbnailUrl}
-      alt={image.alt || image.filename}
-      class="w-full h-full object-cover transition-all duration-300 ease-out group-hover:scale-105 {imageLoaded
-        ? 'opacity-100'
-        : 'opacity-0'}"
-      loading="lazy"
-      decoding="async"
-      onload={handleImageLoad}
-      onerror={handleImageError}
-    />
+      <img
+        src={thumbnailUrl}
+        alt={image.alt || image.filename}
+        class="w-full h-full object-cover transition-all duration-300 ease-out group-hover:scale-105 {imageLoaded
+          ? 'opacity-100'
+          : 'opacity-0'}"
+        loading="lazy"
+        decoding="async"
+        onload={handleImageLoad}
+        onerror={handleImageError}
+      />
 
-    {#if imageLoadError}
-      <div class="absolute inset-0 flex items-center justify-center bg-base-300 text-sm opacity-50">
-        Failed to load
-      </div>
+      {#if imageLoadError}
+        <div class="absolute inset-0 flex items-center justify-center bg-base-300 text-sm opacity-50">
+          Failed to load
+        </div>
+      {/if}
     {/if}
   </figure>
 

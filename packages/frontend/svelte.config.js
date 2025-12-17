@@ -12,6 +12,10 @@ const config = {
         exclude: ['<build>', '<files>', '<prerendered>'],
       },
     }),
+    paths: {
+      assets: '',
+      relative: false,
+    },
     alias: {
       $lib: './src/lib',
       '$lib/*': './src/lib/*',

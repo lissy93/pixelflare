@@ -264,12 +264,12 @@ export const openApiConfig = {
       tags: ['Analytics', 'Audit Logs'],
     },
     {
-      name: 'CDN',
-      tags: ['Image Serving'],
-    },
-    {
       name: 'Public',
       tags: ['Public Profiles'],
+    },
+    {
+      name: 'CDN',
+      tags: ['Image Serving'],
     },
     {
       name: 'Misc',

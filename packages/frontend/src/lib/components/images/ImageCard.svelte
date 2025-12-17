@@ -28,6 +28,7 @@
   import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
+  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import {
@@ -383,14 +384,7 @@
   <figure class="aspect-video bg-base-300 relative group">
     {#if image.status.uploaded}
       {#if image.status.is_encrypted}
-        <!-- Encrypted image placeholder - styled like skeleton -->
-        <div class="w-full h-full bg-base-200 flex items-center justify-center relative">
-          <div class="absolute inset-0 bg-gradient-to-br from-base-200 to-base-300"></div>
-          <div class="relative z-10 flex flex-col items-center justify-center gap-2 opacity-40">
-            <Lock class="w-10 h-10" />
-            <span class="text-xs font-medium">Encrypted</span>
-          </div>
-        </div>
+        <EncryptedImagePlaceholder />
       {:else}
         <!-- Skeleton loader -->
         {#if imageLoading && !imageLoadError}

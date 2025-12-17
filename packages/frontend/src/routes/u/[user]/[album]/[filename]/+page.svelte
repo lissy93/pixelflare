@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { ChevronLeft, ChevronRight, Folder } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';
+  import EncryptedImagePlaceholder from '$lib/components/ui/EncryptedImagePlaceholder.svelte';
   import KeyboardShortcutsLegend from '$lib/components/ui/KeyboardShortcutsLegend.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import ImageActionBar from '$lib/components/public-profile/ImageActionBar.svelte';
@@ -57,13 +59,13 @@
 
   function goToPrev() {
     if (prevImage) {
-      window.location.href = `/u/${owner}/${album.album}/${prevImage.filename}`;
+      goto(`/u/${owner}/${album.album}/${prevImage.filename}`);
     }
   }
 
   function goToNext() {
     if (nextImage) {
-      window.location.href = `/u/${owner}/${album.album}/${nextImage.filename}`;
+      goto(`/u/${owner}/${album.album}/${nextImage.filename}`);
     }
   }
 
@@ -227,17 +229,23 @@
         class="relative flex items-center justify-center"
         style="max-width: calc(100% - 2rem); max-height: calc(100% - 2rem);"
       >
-        <ProgressiveImage
-          src={displayImageUrl}
-          fullResSrc={imageUrl}
-          alt={image.alt || image.filename}
-          thumbnailSrc={thumbnailUrl}
-          width={image.info.width || undefined}
-          height={image.info.height || undefined}
-          loading="eager"
-          class="object-contain rounded-lg"
-          style="max-width: 100%; max-height: 100%; width: auto; height: auto;"
-        />
+        {#if image.status.is_encrypted}
+          <div class="rounded-lg" style="width: 100%; max-width: 800px; aspect-ratio: 16/9;">
+            <EncryptedImagePlaceholder size="lg" />
+          </div>
+        {:else}
+          <ProgressiveImage
+            src={displayImageUrl}
+            fullResSrc={imageUrl}
+            alt={image.alt || image.filename}
+            thumbnailSrc={thumbnailUrl}
+            width={image.info.width || undefined}
+            height={image.info.height || undefined}
+            loading="eager"
+            class="object-contain rounded-lg"
+            style="max-width: 100%; max-height: 100%; width: auto; height: auto;"
+          />
+        {/if}
 
         <ImageActionBar {imageUrl} filename={image.filename} onEmbedClick={scrollToEmbed} />
       </div>

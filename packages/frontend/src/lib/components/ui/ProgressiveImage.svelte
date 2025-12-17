@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { logger } from '$lib/utils/logger';
 
   interface Props {
     src: string;
@@ -27,141 +28,130 @@
     fullResSrc,
   }: Props = $props();
 
-  let loaded = $state(false);
-  let error = $state(false);
-  let imgElement: HTMLImageElement;
-  let currentSrc = $state('');
-  let showThumbnail = $state(true);
-  let fullResLoaded = $state(false);
+  let baseLoaded = $state(false);
+  let fullLoaded = $state(false);
+  let fullError = $state(false);
 
   $effect(() => {
-    currentSrc = src;
+    baseLoaded = false;
+    fullLoaded = false;
+    fullError = false;
   });
+
+  function preloadFull() {
+    if (!fullResSrc || fullResSrc === src || fullError) return;
+    const img = new Image();
+    img.src = fullResSrc;
+    img.onload = () => (fullLoaded = true);
+    img.onerror = () => {
+      fullError = true;
+      logger.warn('Failed to load full-res image', { fullResSrc, fallback: src });
+    };
+  }
 
   onMount(() => {
-    if (imgElement?.complete) {
-      loaded = true;
-      showThumbnail = false;
-    }
-
-    // Preload full resolution image in background if provided
-    if (fullResSrc && fullResSrc !== src && loaded) {
-      const fullResImage = new Image();
-      fullResImage.src = fullResSrc;
-      fullResImage.onload = () => {
-        currentSrc = fullResSrc;
-      };
-    }
+    if (baseLoaded) preloadFull();
   });
 
-  function handleLoad() {
-    loaded = true;
-    showThumbnail = false;
-
-    // After initial image loads, start loading full res if available
-    if (fullResSrc && fullResSrc !== currentSrc) {
-      const fullResImage = new Image();
-      fullResImage.src = fullResSrc;
-      fullResImage.onload = () => {
-        // Mark as loaded so we can show the full-res layer
-        fullResLoaded = true;
-      };
-    }
-  }
-
-  function handleError() {
-    error = true;
-  }
-
-  const containerStyle = $derived.by(() => {
-    let styles = style;
-    if (aspectRatio) {
-      styles += `aspect-ratio: ${aspectRatio};`;
-    }
-    return styles;
-  });
+  const containerStyle = $derived(aspectRatio ? `${style}aspect-ratio:${aspectRatio};` : style);
 </script>
 
-<div class="relative bg-base-300 {className}" style={containerStyle} role="img" aria-label={alt}>
-  {#if thumbnailSrc && showThumbnail && !error}
-    <img
-      src={thumbnailSrc}
-      alt=""
-      class="absolute inset-0 w-full h-full object-contain thumbnail-blur"
-      aria-hidden="true"
-      decoding="async"
-    />
+<div class="container {className}" style={containerStyle}>
+  {#if thumbnailSrc && !baseLoaded}
+    <img src={thumbnailSrc} alt="" class="layer thumb" aria-hidden="true" />
   {/if}
 
   <img
-    bind:this={imgElement}
-    src={currentSrc}
+    {src}
     {alt}
     {width}
     {height}
     {loading}
-    onload={handleLoad}
-    onerror={handleError}
-    class="transition-opacity duration-200 {loaded ? 'opacity-100' : 'opacity-0'} {fullResLoaded
-      ? 'opacity-0'
-      : ''}"
-    decoding="async"
-    style={className.includes('object-contain')
-      ? ''
-      : 'width: 100%; height: 100%; object-fit: cover;'}
+    class="base-img"
+    style="object-fit:contain;"
+    onload={() => {
+      baseLoaded = true;
+      preloadFull();
+    }}
   />
 
-  {#if fullResSrc}
+  {#if fullResSrc && !fullError && fullLoaded}
     <img
       src={fullResSrc}
-      {alt}
+      alt=""
       {width}
       {height}
-      class="absolute inset-0 transition-opacity duration-500 {fullResLoaded
-        ? 'opacity-100'
-        : 'opacity-0'}"
-      decoding="async"
-      style={className.includes('object-contain')
-        ? ''
-        : 'width: 100%; height: 100%; object-fit: cover;'}
+      class="layer full"
+      style="object-fit:contain;"
       aria-hidden="true"
     />
   {/if}
 
-  {#if !loaded && !error && !thumbnailSrc}
-    <div class="absolute inset-0 skeleton"></div>
-  {/if}
-
-  {#if error}
-    <div class="absolute inset-0 flex items-center justify-center bg-base-300">
-      <span class="text-sm opacity-50">Failed to load image</span>
-    </div>
+  {#if !baseLoaded && !thumbnailSrc}
+    <div class="layer skeleton"></div>
   {/if}
 </div>
 
 <style>
-  .thumbnail-blur {
-    filter: blur(4px);
-    animation: unblur 1s ease-out forwards;
+  .container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: hsl(var(--b3));
+    width: 100%;
+    height: 100%;
   }
 
-  @keyframes unblur {
+  .base-img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .thumb {
+    object-fit: contain;
+    filter: blur(8px);
+    animation: fade-out 300ms ease forwards;
+  }
+
+  .full {
+    object-fit: contain;
+    animation: fade-in 400ms ease forwards;
+  }
+
+  @keyframes fade-in {
     from {
-      filter: blur(4px);
+      opacity: 0;
     }
     to {
-      filter: blur(0px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    img {
-      transition: none;
-    }
-
-    .thumbnail-blur {
+    .thumb,
+    .full {
       animation: none;
-      filter: blur(2px);
+    }
+    .thumb {
+      filter: blur(4px);
     }
   }
 </style>
