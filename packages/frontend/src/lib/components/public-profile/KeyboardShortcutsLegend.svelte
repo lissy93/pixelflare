@@ -12,7 +12,7 @@
 
   const { shortcuts }: Props = $props();
 
-  let expanded = $state(false);
+  let expanded = $state(true);
 
   function toggleExpanded() {
     expanded = !expanded;

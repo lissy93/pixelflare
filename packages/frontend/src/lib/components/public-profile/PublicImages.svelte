@@ -12,8 +12,8 @@
 </script>
 
 {#if images.length > 0}
-  <section aria-labelledby="images-heading" class="space-y-4">
-    <h2 id="images-heading" class="text-2xl font-bold flex items-center gap-2">
+  <section aria-labelledby="images" class="space-y-4">
+    <h2 id="images" class="text-2xl font-bold flex items-center gap-2">
       <Image class="w-6 h-6" />
       Images
     </h2>

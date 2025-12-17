@@ -75,14 +75,14 @@
 
         <!-- Stats -->
         <div class="flex flex-wrap flex-col gap-2 text-sm opacity-70">
-          <div class="flex items-center gap-2">
+          <a href="#albums" class="flex items-center gap-2">
             <Folder class="w-4 h-4 opacity-70" />
             <span><strong>{profile.public_albums_count}</strong> public albums</span>
-          </div>
-          <div class="flex items-center gap-2">
+          </a>
+          <a href="#images" class="flex items-center gap-2">
             <Image class="w-4 h-4 opacity-70" />
             <span><strong>{profile.public_images_count}</strong> public images</span>
-          </div>
+          </a>
         </div>
       </div>
     </div>

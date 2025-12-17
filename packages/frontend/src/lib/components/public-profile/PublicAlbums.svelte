@@ -11,8 +11,8 @@
 </script>
 
 {#if albums.length > 0}
-  <section aria-labelledby="albums-heading" class="space-y-4">
-    <h2 id="albums-heading" class="text-2xl font-bold flex items-center gap-2">
+  <section aria-labelledby="albums" class="space-y-4">
+    <h2 id="albums" class="text-2xl font-bold flex items-center gap-2">
       <Folder class="w-6 h-6" />
       Albums
     </h2>

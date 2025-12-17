@@ -4,12 +4,11 @@
   import { goto } from '$app/navigation';
   import { fade, fly, crossfade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
-  import { Album, Cat, ChevronLeft, ChevronRight, Link, Lock } from 'lucide-svelte';
+  import { Album, Cat, ChevronLeft, ChevronRight } from 'lucide-svelte';
 
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
-  import TagChip from '$lib/components/images/TagChip.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
   import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
   import ImageStatsSection from '$lib/components/image-details/ImageStatsSection.svelte';
@@ -20,6 +19,7 @@
   import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
   import VariantsList from '$lib/components/image-details/VariantsList.svelte';
   import EncryptionSection from '$lib/components/image-details/EncryptionSection.svelte';
+  import ImageStatusBadges from '$lib/components/image-details/ImageStatusBadges.svelte';
 
   import {
     listImages,
@@ -433,39 +433,8 @@
     >
       <div class="min-w-0 flex-1">
         <h1 class="text-2xl font-bold mb-1 truncate max-w-[86vw]">{image.filename}</h1>
-        <div class="hidden md:flex items-center gap-2 flex-wrap">
-          <a
-            href="/app/albums/{image.album}"
-            class="badge badge-sm badge-primary gap-1 hover:badge-primary hover:brightness-110 transition-all"
-          >
-            <Album class="w-3 h-3" />
-            {image.album}
-          </a>
-          {#each image.tags as tag (tag)}
-            <TagChip {tag} color={tagsMap.get(tag)?.color} />
-          {/each}
-          {#if image.visibility === 'private'}
-            <span class="badge badge-ghost badge-sm">Private</span>
-          {:else if image.visibility === 'unlisted'}
-            <span class="badge badge-info badge-sm">Unlisted</span>
-          {:else}
-            <span class="badge badge-success badge-sm">Public</span>
-          {/if}
-          {#if image.status.is_encrypted}
-            <span class="badge badge-warning badge-sm gap-1">
-              <Lock class="w-3 h-3" />
-              Encrypted
-            </span>
-          {/if}
-          <button
-            type="button"
-            class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
-            title="Click to copy short URL"
-            onclick={copyShortUrl}
-          >
-            <Link class="w-3 h-3" />
-            {shortUrlDisplay}
-          </button>
+        <div class="hidden md:flex">
+          <ImageStatusBadges {image} {tagsMap} {shortUrlDisplay} onCopyShortUrl={copyShortUrl} />
         </div>
       </div>
       <ImageActionToolbar

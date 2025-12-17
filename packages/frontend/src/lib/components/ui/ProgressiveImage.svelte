@@ -67,7 +67,7 @@
     {width}
     {height}
     {loading}
-    class="base-img"
+    class="base-img {fullLoaded ? 'full-loaded' : ''}"
     style="object-fit:contain;"
     onload={() => {
       baseLoaded = true;
@@ -81,7 +81,7 @@
       alt=""
       {width}
       {height}
-      class="layer full"
+      class="layer full {fullLoaded ? 'loaded' : ''}"
       style="object-fit:contain;"
       aria-hidden="true"
     />
@@ -110,6 +110,10 @@
     width: auto;
     height: auto;
     object-fit: contain;
+    &.full-loaded {
+      filter: blur(16px);
+      opacity: 0.1;
+    }
   }
 
   .layer {

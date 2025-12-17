@@ -1,24 +1,28 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { ChevronLeft, ChevronRight, Folder, Key } from 'lucide-svelte';
-  import { slide } from 'svelte/transition';
+  import { ChevronLeft, ChevronRight, Key, Telescope } from 'lucide-svelte';
+  import { slide, fade } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';
   import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
   import EncryptedImageAccessForm from '$lib/components/public-profile/EncryptedImageAccessForm.svelte';
   import DecryptionAnimation from '$lib/components/image-viewer/DecryptionAnimation.svelte';
-  import KeyboardShortcutsLegend from '$lib/components/ui/KeyboardShortcutsLegend.svelte';
+  import KeyboardShortcutsLegend from '$lib/components/public-profile/KeyboardShortcutsLegend.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import ImageActionBar from '$lib/components/public-profile/ImageActionBar.svelte';
   import ImageDetailsPanel from '$lib/components/public-profile/ImageDetailsPanel.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
+  import ShareSection from '$lib/components/public-profile/ShareSection.svelte';
+  import MoreByAuthor from '$lib/components/public-profile/MoreByAuthor.svelte';
+  import AboutPixelflareSection from '$lib/components/public-profile/AboutPixelflareSection.svelte';
   import {
     createImageObjectSchema,
     createBreadcrumbSchema,
     injectStructuredData,
   } from '$lib/utils/structured-data';
   import { handleError } from '$lib/utils/errors';
+  import { authStore } from '$lib/stores/auth.svelte';
 
   const { data } = $props();
 
@@ -56,8 +60,11 @@
   let isDecrypting = $state(false);
   let showAccessForm = $state(false);
   let decryptionFailed = $state(false);
+  let showManageButton = $state(false);
 
   const DECRYPTION_ANIMATION_DURATION_MS = 2000;
+
+  const manageImageUrl = $derived(`/app/albums/${album.album}/${image.filename}`);
 
   const encryptedImageUrl = $derived.by(() => {
     if (!image.status.is_encrypted || !accessCodeToken) return null;
@@ -215,6 +222,21 @@
     };
 
     window.addEventListener('keydown', handleKeyDown);
+
+    // Check ownership after page loads (non-blocking)
+    requestAnimationFrame(async () => {
+      try {
+        if (!authStore.isAuthenticated) {
+          await authStore.check();
+        }
+        if (authStore.isAuthenticated && authStore.userInfo?.owner === owner) {
+          showManageButton = true;
+        }
+      } catch (err) {
+        handleError(err, { operation: 'check image ownership', component: 'PublicImageView' });
+      }
+    });
+
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 </script>
@@ -233,17 +255,36 @@
 
 <div class="space-y-6">
   <!-- Breadcrumb Navigation -->
-  <Breadcrumb
-    items={[
-      { label: displayName, href: `/u/${owner}` },
-      { label: album.title, href: `/u/${owner}/${album.album}` },
-      { label: image.filename },
-    ]}
-  />
+  <div class="flex items-center justify-between mt-4 gap-4 min-h-6">
+    <Breadcrumb
+      items={[
+        { label: displayName, href: `/u/${owner}` },
+        {
+          label: album.title,
+          ...(album.permission !== 'private' && { href: `/u/${owner}/${album.album}` }),
+        },
+        { label: image.filename },
+      ]}
+    />
+
+    {#if showManageButton}
+      <a
+        href={manageImageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-xs btn-soft gap-2"
+        transition:fade={{ duration: 200 }}
+        title="Manage this image in your dashboard"
+      >
+        <Telescope class="w-4 h-4" />
+        Manage image
+      </a>
+    {/if}
+  </div>
 
   <!-- Image Viewer with Navigation -->
   <div class="relative bg-base-200 rounded-xl overflow-hidden shadow-xl">
-    <div class="flex items-center justify-center relative p-4 max-h-[84vh] h-auto lg:h-[84vh]">
+    <div class="flex items-center justify-center relative p-4 max-h-[80vh] h-auto lg:h-[80vh]">
       <!-- Previous Button -->
       {#if prevImage}
         <button
@@ -257,7 +298,7 @@
 
       <!-- Image with Action Bar Overlay -->
       <div
-        class="relative flex items-center justify-center w-full"
+        class="relative flex items-center justify-center w-full h-full"
         style="max-width: calc(100% - 2rem); max-height: calc(100% - 2rem);"
       >
         {#if image.status.is_encrypted}
@@ -342,35 +383,35 @@
     <ImageDetailsPanel {image} />
   </div>
 
-  <!-- Back to Album -->
-  <div class="flex justify-center">
-    {#if album.permission === 'private'}
-      <a href="/u/{owner}" class="btn btn-ghost gap-2">
-        <Folder class="w-4 h-4" />
-        Back to Profile
-      </a>
-    {:else if album.count && album.count > 1}
-      <a href="/u/{owner}/{album.album}" class="btn btn-ghost gap-2">
-        <Folder class="w-4 h-4" />
-        View full album ({album.count})
-      </a>
-    {:else}
-      <a href="/u/{owner}/{album.album}" class="btn btn-ghost gap-2">
-        <Folder class="w-4 h-4" />
-        Back to Album
-      </a>
-    {/if}
-  </div>
+  <!-- Bottom Grid: Keyboard Shortcuts & Share/About -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Keyboard Shortcuts -->
+    <div>
+      <KeyboardShortcutsLegend
+        shortcuts={[
+          { keys: ['←', 'h'], description: 'Previous image' },
+          { keys: ['→', 'l'], description: 'Next image' },
+          { keys: ['d'], description: 'Download image' },
+          { keys: ['e'], description: 'View embed code' },
+          { keys: ['c'], description: 'Copy image' },
+          { keys: ['u'], description: 'Copy direct URL' },
+        ]}
+      />
+    </div>
 
-  <!-- Keyboard Shortcuts -->
-  <KeyboardShortcutsLegend
-    shortcuts={[
-      { keys: ['←', 'h'], description: 'Previous image' },
-      { keys: ['→', 'l'], description: 'Next image' },
-      { keys: ['d'], description: 'Download image' },
-      { keys: ['e'], description: 'View embed code' },
-      { keys: ['c'], description: 'Copy image' },
-      { keys: ['u'], description: 'Copy direct URL' },
-    ]}
-  />
+    <!-- Right Column: Share & About -->
+    <div class="space-y-4">
+      <MoreByAuthor
+        {owner}
+        {displayName}
+        albumSlug={album.album}
+        albumPermission={album.permission}
+        albumCount={album.count}
+      />
+      <ShareSection {imageUrl} imageFilename={image.filename} />
+    </div>
+    <div class="col-span-1 lg:col-span-2">
+      <AboutPixelflareSection />
+    </div>
+  </div>
 </div>

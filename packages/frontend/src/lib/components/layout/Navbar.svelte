@@ -10,35 +10,28 @@
     X,
     Telescope,
     FileText,
-    Scale,
     Code2,
     Github as GithubIcon,
   } from 'lucide-svelte';
   import { onMount } from 'svelte';
   import type { DocManifest } from '@pixflare/shared';
   import docsManifestRaw from '@pixflare/shared/docs-manifest.json';
-  import {
-    groupDocsBySection,
-    getOverviewPages,
-    getLegalPages,
-    isActiveRoute,
-  } from '$lib/utils/docs-nav';
+  import { groupDocsBySection, getOverviewPages, isActiveRoute } from '$lib/utils/docs-nav';
   import { t, m } from '$lib/utils/language';
 
-  const { transparent = false, hideOnTop = false } = $props();
+  const { transparent = false, hideOnTop = false, relative = false } = $props();
 
   const docsManifest = docsManifestRaw as DocManifest;
   const overviewPages = getOverviewPages(docsManifest);
-  const legalPages = getLegalPages(docsManifest);
   const docsSections = groupDocsBySection(docsManifest, ['Deploy', 'Develop', 'Usage']);
 
   const currentPath = $derived($page.url.pathname);
 
-  let isVisible = $state(false);
+  // svelte-ignore state_referenced_locally
+  let isVisible = $state(!hideOnTop);
   let mobileMenuOpen = $state(false);
   let aboutDropdownOpen = $state(false);
   let docsDropdownOpen = $state(false);
-  let legalDropdownOpen = $state(false);
 
   $effect(() => {
     isVisible = !hideOnTop;
@@ -46,7 +39,6 @@
 
   let aboutHoverTimeout: ReturnType<typeof setTimeout> | null = null;
   let docsHoverTimeout: ReturnType<typeof setTimeout> | null = null;
-  let legalHoverTimeout: ReturnType<typeof setTimeout> | null = null;
 
   const navBackground = $derived(
     hideOnTop
@@ -61,7 +53,6 @@
   function closeAllDropdowns() {
     aboutDropdownOpen = false;
     docsDropdownOpen = false;
-    legalDropdownOpen = false;
     mobileMenuOpen = false;
   }
 
@@ -73,7 +64,6 @@
 
     if (isEntering) {
       docsDropdownOpen = false;
-      legalDropdownOpen = false;
       aboutDropdownOpen = true;
     } else {
       aboutHoverTimeout = setTimeout(() => {
@@ -90,28 +80,10 @@
 
     if (isEntering) {
       aboutDropdownOpen = false;
-      legalDropdownOpen = false;
       docsDropdownOpen = true;
     } else {
       docsHoverTimeout = setTimeout(() => {
         docsDropdownOpen = false;
-      }, 1000);
-    }
-  }
-
-  function handleLegalHover(isEntering: boolean) {
-    if (legalHoverTimeout) {
-      clearTimeout(legalHoverTimeout);
-      legalHoverTimeout = null;
-    }
-
-    if (isEntering) {
-      aboutDropdownOpen = false;
-      docsDropdownOpen = false;
-      legalDropdownOpen = true;
-    } else {
-      legalHoverTimeout = setTimeout(() => {
-        legalDropdownOpen = false;
       }, 1000);
     }
   }
@@ -140,6 +112,7 @@
 <nav
   class="navbar {navBackground} shadow-sm transition-all duration-300"
   class:navbar-hidden={!isVisible}
+  class:navbar-relative={relative}
 >
   <!-- Mobile Menu Button & Logo -->
   <div class="navbar-start">
@@ -155,7 +128,10 @@
         <Menu class="w-5 h-5" />
       {/if}
     </button>
-    <a href="/" class="btn btn-ghost text-xl font-semibold">Pixelflare</a>
+    <a href="/" class="btn btn-ghost text-xl font-semibold gap-2">
+      <img src="/icon-192.png" alt="Pixelflare" class="w-8 h-8 rounded-lg" />
+      Pixelflare
+    </a>
   </div>
 
   <!-- Desktop Navigation -->
@@ -183,6 +159,16 @@
                 </a>
               </li>
             {/each}
+            <li>
+              <a href="https://pixelflare.cc/about/pricing" class="flex items-center gap-2">
+                <span class="flex-1">Pricing</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://pixelflare.cc/docs/legal" class="flex items-center gap-2">
+                <span class="flex-1">Legal</span>
+              </a>
+            </li>
           </ul>
         </details>
       </li>
@@ -249,30 +235,6 @@
                 </div>
               {/each}
             </div>
-          </ul>
-        </details>
-      </li>
-
-      <!-- Legal Dropdown -->
-      <li onmouseenter={() => handleLegalHover(true)} onmouseleave={() => handleLegalHover(false)}>
-        <details bind:open={legalDropdownOpen}>
-          <summary class="hover:bg-base-200 transition-colors duration-200 gap-2">
-            <Scale class="w-4 h-4" />
-            {t(m.navbar_legal)}
-          </summary>
-          <ul
-            class="dropdown-content menu bg-base-100 rounded-box z-50 w-64 p-2 shadow-lg border border-base-300 max-h-[70vh] overflow-y-auto"
-          >
-            {#each legalPages as page}
-              <li>
-                <a
-                  href="/docs{page.url}"
-                  class="text-sm {isActiveRoute(page.url, currentPath) ? 'active bg-base-300' : ''}"
-                >
-                  {page.title}
-                </a>
-              </li>
-            {/each}
           </ul>
         </details>
       </li>
@@ -382,6 +344,18 @@
                 <span>{page.title}</span>
               </a>
             {/each}
+            <a
+              href="https://pixelflare.cc/about/pricing"
+              class="flex items-center gap-2 p-2 hover:bg-base-300 rounded transition-colors duration-200"
+            >
+              <span>Pricing</span>
+            </a>
+            <a
+              href="https://pixelflare.cc/docs/legal"
+              class="flex items-center gap-2 p-2 hover:bg-base-300 rounded transition-colors duration-200"
+            >
+              <span>Legal</span>
+            </a>
           </div>
         </details>
 
@@ -428,26 +402,6 @@
           </details>
         {/each}
 
-        <!-- Legal Section (Mobile) -->
-        <details class="collapse collapse-arrow bg-base-200 rounded-box">
-          <summary class="collapse-title font-semibold">{t(m.navbar_legal)}</summary>
-          <div class="collapse-content space-y-1 pl-4">
-            {#each legalPages as page}
-              <a
-                href="/docs{page.url}"
-                class="block p-2 text-sm hover:bg-base-200 rounded transition-colors duration-200 {isActiveRoute(
-                  page.url,
-                  currentPath
-                )
-                  ? 'bg-base-200 font-semibold'
-                  : ''}"
-              >
-                {page.title}
-              </a>
-            {/each}
-          </div>
-        </details>
-
         <!-- API Link (Mobile) -->
         <a
           href="https://pixelflare.cc/api/v1/docs"
@@ -479,6 +433,10 @@
     left: 0;
     right: 0;
     z-index: 50;
+  }
+
+  .navbar-relative {
+    position: relative;
   }
 
   .navbar-hidden {

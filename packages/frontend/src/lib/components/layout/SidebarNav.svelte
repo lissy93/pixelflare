@@ -11,6 +11,8 @@
     Search,
     ChartNoAxesCombined,
     HardDrive,
+    UserRound,
+    ExternalLink,
   } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
   import { t, m } from '$lib/utils/language';
@@ -18,6 +20,7 @@
   import { listAlbums, listFavourites, listTags } from '$lib/api/client';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import { fade } from 'svelte/transition';
+  import { authStore } from '$lib/stores/auth.svelte';
 
   interface Props {
     onNavigate?: () => void;
@@ -38,6 +41,7 @@
 
   let hasNonDefaultAlbums = $state(false);
   let counts = $state<Record<string, number>>({});
+  let profileUrl = $state<string | null>(null);
 
   onMount(async () => {
     try {
@@ -61,6 +65,10 @@
         };
       } catch {
         // Silently fail if counts can't be loaded
+      }
+
+      if (authStore.userInfo?.owner) {
+        profileUrl = `/u/${authStore.userInfo.owner}`;
       }
     }, 100);
   });
@@ -126,31 +134,60 @@
     </li>
   {/each}
 
-  {#if bottomLinks.length > 0}
-    {#each bottomLinks as link (link.href)}
-      <li class="mt-auto">
+  <div class="mt-auto">
+    {#if profileUrl}
+      <li transition:fade={{ duration: 200 }}>
         {#if collapsed}
           <a
-            href={link.href}
-            class:active={isActive(link.href)}
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             class="tooltip tooltip-right flex items-center justify-center p-2 min-h-0"
-            data-tip={t(link.labelKey)}
-            onclick={() => onNavigate?.()}
+            data-tip="View Profile"
           >
-            <link.icon class="w-5 h-5" />
+            <UserRound class="w-5 h-5" />
           </a>
         {:else}
           <a
-            href={link.href}
-            class:active={isActive(link.href)}
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             class="flex items-center gap-3"
-            onclick={() => onNavigate?.()}
           >
-            <link.icon class="w-5 h-5" />
-            <span>{t(link.labelKey)}</span>
+            <UserRound class="w-5 h-5" />
+            <span class="flex-1">View Profile</span>
+            <ExternalLink class="w-3 h-3 opacity-60" />
           </a>
         {/if}
       </li>
-    {/each}
-  {/if}
+    {/if}
+
+    {#if bottomLinks.length > 0}
+      {#each bottomLinks as link (link.href)}
+        <li>
+          {#if collapsed}
+            <a
+              href={link.href}
+              class:active={isActive(link.href)}
+              class="tooltip tooltip-right flex items-center justify-center p-2 min-h-0"
+              data-tip={t(link.labelKey)}
+              onclick={() => onNavigate?.()}
+            >
+              <link.icon class="w-5 h-5" />
+            </a>
+          {:else}
+            <a
+              href={link.href}
+              class:active={isActive(link.href)}
+              class="flex items-center gap-3"
+              onclick={() => onNavigate?.()}
+            >
+              <link.icon class="w-5 h-5" />
+              <span>{t(link.labelKey)}</span>
+            </a>
+          {/if}
+        </li>
+      {/each}
+    {/if}
+  </div>
 </ul>

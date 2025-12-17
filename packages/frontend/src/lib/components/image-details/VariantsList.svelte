@@ -74,10 +74,14 @@
         <span>{error}</span>
       </div>
     {:else if !hasVariants}
-      <div class="text-center py-8 text-base-content/60">
-        <Image class="w-12 h-12 mx-auto mb-2 opacity-40" />
-        <p>No variants cached yet</p>
-        <p class="text-sm">Variants will appear here after first request</p>
+      <div
+        class="text-center py-8 text-base-content/60 h-full flex flex-col items-center justify-between gap-4"
+      >
+        <div>
+          <Image class="w-12 h-12 mx-auto mb-2 opacity-40" />
+          <p>No variants cached yet</p>
+          <p class="text-sm">Variants will appear here after first request</p>
+        </div>
         <div class="alert alert-info alert-soft gap-2 items-center my-2">
           <Rocket class="w-4 h-4" />
           <div>

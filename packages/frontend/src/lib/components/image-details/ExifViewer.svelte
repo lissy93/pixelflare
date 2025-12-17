@@ -326,50 +326,60 @@
   };
 </script>
 
-{#if !loading && isMetadataStripped}
-  <!-- Show success message when metadata is stripped -->
-  <div class="alert alert-success alert-soft shadow-md h-fit w-full">
-    <ShieldCheck />
-    <div>
-      <h3 class="font-bold">Privacy Protected</h3>
-      <div class="text-sm">
-        No sensitive metadata detected. Location, camera info, and dates have been removed.
-      </div>
-    </div>
-  </div>
-{:else if !loading && categories}
+{#if !loading && categories}
   <!-- Show full metadata details -->
   <div class="card bg-base-200 shadow-lg w-full">
     <div class="card-body">
       <h2 class="card-title">{t(m.image_exif)}</h2>
-      <div class="alert alert-warning alert-soft shadow-lg">
-        <ShieldAlert />
-        <div>
-          <h3 class="font-bold">This image contains some EXIF data</h3>
-          <div class="text-sm">
-            To protect your privacy, consider stripping metadata before sharing images online.
+
+      {#if isMetadataStripped}
+        <!-- Show success message when metadata is stripped -->
+        <div class="alert alert-success alert-soft shadow-md h-fit w-full">
+          <ShieldCheck />
+          <div>
+            <h3 class="font-bold">Privacy Protected</h3>
+            <div class="text-sm">
+              No sensitive metadata detected. Location, camera info, and dates have been removed.
+            </div>
           </div>
         </div>
-      </div>
-      <div class="space-y-4">
-        {#each Object.entries(categories) as [category, fields] (category)}
-          {@const Icon = categoryIcons[category] || Info}
-          <div class="border-t border-base-300 pt-3 first:border-t-0 first:pt-0">
-            <div class="flex items-center gap-2 mb-2">
-              <Icon class="w-4 h-4 opacity-70" />
-              <h3 class="font-semibold text-sm">{category}</h3>
+      {:else if categories}
+        <!-- Show extracted EXIF data -->
+        <div class="alert alert-warning alert-soft shadow-lg">
+          <ShieldAlert />
+          <div>
+            <h3 class="font-bold">This image contains some EXIF data</h3>
+            <div class="text-sm">
+              To protect your privacy, consider stripping metadata before sharing images online.
             </div>
-            <dl class="space-y-1.5 text-sm ml-6">
-              {#each Object.entries(fields) as [key, value] (key)}
-                <div class="flex justify-between gap-4">
-                  <dt class="opacity-70">{key}</dt>
-                  <dd class="text-right font-medium">{value}</dd>
-                </div>
-              {/each}
-            </dl>
           </div>
-        {/each}
-      </div>
+        </div>
+        <div class="space-y-4">
+          {#each Object.entries(categories) as [category, fields] (category)}
+            {@const Icon = categoryIcons[category] || Info}
+            <div class="border-t border-base-300 pt-3 first:border-t-0 first:pt-0">
+              <div class="flex items-center gap-2 mb-2">
+                <Icon class="w-4 h-4 opacity-70" />
+                <h3 class="font-semibold text-sm">{category}</h3>
+              </div>
+              <dl class="space-y-1.5 text-sm ml-6">
+                {#each Object.entries(fields) as [key, value] (key)}
+                  <div class="flex justify-between gap-4">
+                    <dt class="opacity-70">{key}</dt>
+                    <dd class="text-right font-medium">{value}</dd>
+                  </div>
+                {/each}
+              </dl>
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <div class="text-center py-8 text-base-content/60">
+          <div>
+            <p>No EXIF metadata found</p>
+          </div>
+        </div>
+      {/if}
     </div>
   </div>
 {:else if loading}
