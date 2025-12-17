@@ -76,7 +76,7 @@
   }}
 />
 
-<div class="space-y-6">
+<div class="space-y-6 mt-2">
   <Breadcrumb items={[{ label: displayName }]} />
 
   <ProfileHeader {profile} {displayName} {profileImage} {githubUrl} />

@@ -14,7 +14,7 @@
   <section aria-labelledby="albums-heading" class="space-y-4">
     <h2 id="albums-heading" class="text-2xl font-bold flex items-center gap-2">
       <Folder class="w-6 h-6" />
-      Public Albums
+      Albums
     </h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each albums as album (album.album)}

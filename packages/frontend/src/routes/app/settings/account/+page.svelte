@@ -248,7 +248,7 @@
       </div>
 
       {#if !isAuthConfigured}
-        <div class="mt-4 alert alert-info flex flex-col gap-1">
+        <div class="mt-4 alert alert-info flex flex-col gap-1 items-start">
           <p class="font-bold">{t(m.settings_account_auth_disabled_warning)}</p>
           <p class="text-sm opacity-90">
             {t(m.settings_account_auth_disabled_instructions)}
