@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS auth_session;
 DROP TABLE IF EXISTS auth_user;
 
 -- Rename ba_user_id to authjs_user_id in users table
-ALTER TABLE users RENAME COLUMN ba_user_id TO authjs_user_id;
+-- ALTER TABLE users RENAME COLUMN ba_user_id TO authjs_user_id;
 
 -- Create Auth.js tables
 CREATE TABLE `authjs_users` (

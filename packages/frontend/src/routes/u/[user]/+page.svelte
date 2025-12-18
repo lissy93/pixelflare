@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { User, Globe } from 'lucide-svelte';
+  import { User, House, UserRoundSearch } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
@@ -88,10 +88,12 @@
   {#if albums.length === 0 && images.length === 0}
     <EmptyState
       icon={User}
+      fullWidth
       title="No public content yet"
       description="{displayName} hasn't shared any public albums or images yet. Check back later or explore other creators."
       actions={[
-        { text: 'Explore Public Content', href: '/explore', icon: Globe, variant: 'btn-primary' },
+        { text: 'Back Home', href: '/', icon: House, variant: 'btn-primary' },
+        { text: 'Find user', href: '/u', icon: UserRoundSearch, variant: 'btn-soft' },
       ]}
     />
   {/if}

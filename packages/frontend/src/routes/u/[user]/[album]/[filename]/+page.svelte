@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { ChevronLeft, ChevronRight, Key, Telescope } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight, ChevronDown, Key, Telescope } from 'lucide-svelte';
   import { slide, fade } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';
@@ -61,6 +61,7 @@
   let showAccessForm = $state(false);
   let decryptionFailed = $state(false);
   let showManageButton = $state(false);
+  let showMoreExpanded = $state(false);
 
   const DECRYPTION_ANIMATION_DURATION_MS = 2000;
 
@@ -383,35 +384,52 @@
     <ImageDetailsPanel {image} />
   </div>
 
-  <!-- Bottom Grid: Keyboard Shortcuts & Share/About -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <!-- Keyboard Shortcuts -->
-    <div>
-      <KeyboardShortcutsLegend
-        shortcuts={[
-          { keys: ['←', 'h'], description: 'Previous image' },
-          { keys: ['→', 'l'], description: 'Next image' },
-          { keys: ['d'], description: 'Download image' },
-          { keys: ['e'], description: 'View embed code' },
-          { keys: ['c'], description: 'Copy image' },
-          { keys: ['u'], description: 'Copy direct URL' },
-        ]}
+  <!-- Show More Toggle -->
+  <div class="flex justify-center">
+    <button
+      onclick={() => (showMoreExpanded = !showMoreExpanded)}
+      class="btn btn-ghost btn-sm gap-2 text-base-content/70 hover:text-base-content"
+    >
+      <span>{showMoreExpanded ? 'Show less' : 'Show more'}</span>
+      <ChevronDown
+        class="w-4 h-4 transition-transform duration-300"
+        style="transform: rotate({showMoreExpanded ? 180 : 0}deg)"
       />
-    </div>
+    </button>
+  </div>
 
-    <!-- Right Column: Share & About -->
-    <div class="space-y-4">
-      <MoreByAuthor
-        {owner}
-        {displayName}
-        albumSlug={album.album}
-        albumPermission={album.permission}
-        albumCount={album.count}
-      />
-      <ShareSection {imageUrl} imageFilename={image.filename} />
-    </div>
-    <div class="col-span-1 lg:col-span-2">
+  <!-- Collapsible: Keyboard Shortcuts, Share & About -->
+  {#if showMoreExpanded}
+    <div transition:slide={{ duration: 300 }} class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Keyboard Shortcuts -->
+        <div>
+          <KeyboardShortcutsLegend
+            shortcuts={[
+              { keys: ['←', 'h'], description: 'Previous image' },
+              { keys: ['→', 'l'], description: 'Next image' },
+              { keys: ['d'], description: 'Download image' },
+              { keys: ['e'], description: 'View embed code' },
+              { keys: ['c'], description: 'Copy image' },
+              { keys: ['u'], description: 'Copy direct URL' },
+            ]}
+          />
+        </div>
+
+        <!-- Right Column: Share & About -->
+        <div class="space-y-4">
+          <MoreByAuthor
+            {owner}
+            {displayName}
+            albumSlug={album.album}
+            albumPermission={album.permission}
+            albumCount={album.count}
+          />
+          <ShareSection {imageUrl} imageFilename={image.filename} />
+        </div>
+      </div>
+
       <AboutPixelflareSection />
     </div>
-  </div>
+  {/if}
 </div>

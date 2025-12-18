@@ -9,11 +9,11 @@
 
   // Rotating words for dynamic text
   const speedWords = [
+    t(m.home_hero_dynamic_word_open),
     t(m.home_hero_dynamic_word_fast),
     t(m.home_hero_dynamic_word_free),
-    t(m.home_hero_dynamic_word_easy),
-    t(m.home_hero_dynamic_word_open),
     t(m.home_hero_dynamic_word_safe),
+    t(m.home_hero_dynamic_word_easy),
   ];
   const targetWords = [
     t(m.home_hero_target_word_websites),

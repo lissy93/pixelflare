@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { User, Home, Search } from 'lucide-svelte';
+  import { User, House, Search } from 'lucide-svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
 
   const status = $page.status;
@@ -17,7 +17,7 @@
     message={`The user "@${username}" could not be found or doesn't have any public content.`}
     icon={User}
     actions={[
-      { label: 'Go Home', href: '/', variant: 'primary', icon: Home },
+      { label: 'Go Home', href: '/', variant: 'primary', icon: House },
       { label: 'Explore Public Content', href: '/explore', icon: Search },
     ]}
   />
