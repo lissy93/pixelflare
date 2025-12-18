@@ -18,7 +18,7 @@
     "deploy:docs": "pnpm --filter @pixflare/docs run deploy",
     "migrate:d1": "wrangler d1 migrations apply DB --remote --config packages/api/wrangler.production.toml",
     "migrate:d1:local": "wrangler d1 migrations apply pixflare-db-local --local --config packages/api/wrangler.dev.toml",
-    "setup:local": "node scripts/setup-local.js"
+    "setup:local": "./scripts/setup-local.sh"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",

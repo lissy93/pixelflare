@@ -47,6 +47,9 @@ setup: ## First-time setup (install deps, configure env)
 # Development
 # ==============================================================================
 
+setup-local: ## Setup local development environment
+	@./scripts/setup-local.sh
+
 dev: ## Start local development servers (API + Frontend)
 	@pnpm dev
 
