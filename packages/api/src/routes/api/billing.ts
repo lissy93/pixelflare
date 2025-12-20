@@ -89,10 +89,19 @@ billingRouter.get('/subscription', async (c) => {
         const billingCycle = user.billing_cycle as 'monthly' | 'annual';
         const priceUsd = billingCycle === 'annual' ? planConfig.price_annual_usd : planConfig.price_monthly_usd;
 
-        response.current_period_start = new Date((subscription as any).current_period_start * 1000).toISOString();
-        response.current_period_end = new Date((subscription as any).current_period_end * 1000).toISOString();
+        // Get timestamps from subscription items (API version 2025-12-15.clover structure)
+        const subscriptionItem = subscription.items?.data?.[0];
+        if (subscriptionItem?.current_period_start && typeof subscriptionItem.current_period_start === 'number') {
+          response.current_period_start = new Date(subscriptionItem.current_period_start * 1000).toISOString();
+        }
+        if (subscriptionItem?.current_period_end && typeof subscriptionItem.current_period_end === 'number') {
+          response.current_period_end = new Date(subscriptionItem.current_period_end * 1000).toISOString();
+        }
+
         response.cancel_at_period_end = subscription.cancel_at_period_end || false;
-        response.canceled_at = subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null;
+        response.canceled_at = subscription.canceled_at && typeof subscription.canceled_at === 'number'
+          ? new Date(subscription.canceled_at * 1000).toISOString()
+          : null;
         response.billing_cycle = billingCycle;
         response.price_usd = priceUsd;
 
@@ -133,7 +142,8 @@ billingRouter.get('/subscription', async (c) => {
           }
         }
       } catch (stripeError) {
-        logger.warn('Failed to fetch Stripe data, using database values', { error: stripeError });
+        const errorMsg = stripeError instanceof Error ? stripeError.message : String(stripeError);
+        logger.warn(`Failed to fetch Stripe data: ${errorMsg} (subId: ${user.stripe_subscription_id})`);
       }
     }
 

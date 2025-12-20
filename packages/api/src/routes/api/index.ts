@@ -217,7 +217,7 @@ apiRouter.post('/billing/webhook', async (c) => {
         }
 
         // Normalize billing cycle
-        const normalizedCycle = billingCycle === 'year' ? 'annual' : billingCycle;
+        const normalizedCycle = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
 
         const cancelAtPeriodEnd = subscription.cancel_at_period_end || false;
 

@@ -6,10 +6,11 @@
   interface Props {
     plan: BillingPlanInfo;
     creatingCheckout: boolean;
+    displayCycle: 'monthly' | 'annual';
     onUpgrade: (plan: BillingPlanInfo, cycle: 'monthly' | 'annual') => void;
   }
 
-  const { plan, creatingCheckout, onUpgrade }: Props = $props();
+  const { plan, creatingCheckout, displayCycle, onUpgrade }: Props = $props();
 
   const annualDiscount = $derived(() => {
     if (plan.price_annual_usd === 0 || plan.price_monthly_usd === 0) return 0;
@@ -29,17 +30,17 @@
     </h3>
     <div class="mb-4">
       <div class="text-3xl font-bold">
-        ${plan.price_monthly_usd}
-        <span class="text-sm font-normal text-base-content/60">{t(m.billing_per_month)}</span>
+        {#if displayCycle === 'monthly'}
+          ${plan.price_monthly_usd}
+          <span class="text-sm font-normal text-base-content/60">{t(m.billing_per_month)}</span>
+        {:else}
+          ${plan.price_annual_usd}
+          <span class="text-sm font-normal text-base-content/60">{t(m.billing_per_year)}</span>
+        {/if}
       </div>
-      {#if plan.price_annual_usd > 0}
-        <div class="text-sm text-base-content/60">
-          ${plan.price_annual_usd}{t(m.billing_per_year)}
-          {#if annualDiscount() > 0}
-            <span class="badge badge-sm ml-1">
-              {t(m.billing_save_discount, { discount: annualDiscount() })}
-            </span>
-          {/if}
+      {#if displayCycle === 'annual' && annualDiscount() > 0}
+        <div class="text-sm text-success mt-1">
+          {t(m.billing_save_discount, { discount: annualDiscount() })}
         </div>
       {/if}
     </div>
@@ -52,26 +53,13 @@
       {/each}
     </ul>
     {#if !plan.is_current && plan.tier !== 'free'}
-      <div class="space-y-2">
-        <button
-          class="btn btn-primary btn-sm w-full"
-          onclick={() => onUpgrade(plan, 'monthly')}
-          disabled={creatingCheckout}
-        >
-          {creatingCheckout ? t(m.billing_creating_session) : t(m.billing_upgrade)}
-        </button>
-        {#if plan.price_annual_usd > 0}
-          <button
-            class="btn btn-outline btn-sm w-full"
-            onclick={() => onUpgrade(plan, 'annual')}
-            disabled={creatingCheckout}
-          >
-            {creatingCheckout
-              ? t(m.billing_creating_session)
-              : `${t(m.billing_upgrade)} (${t(m.billing_billed_annually)})`}
-          </button>
-        {/if}
-      </div>
+      <button
+        class="btn btn-primary btn-sm w-full"
+        onclick={() => onUpgrade(plan, displayCycle)}
+        disabled={creatingCheckout}
+      >
+        {creatingCheckout ? t(m.billing_creating_session) : t(m.billing_upgrade)}
+      </button>
     {/if}
   </div>
 </div>

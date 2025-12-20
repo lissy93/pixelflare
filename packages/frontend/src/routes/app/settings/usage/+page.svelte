@@ -5,7 +5,7 @@
   import StatCard from '$lib/components/analytics/StatCard.svelte';
   import UsageChart from '$lib/components/analytics/UsageChart.svelte';
   import CheckoutAlert from '$lib/components/settings/billing/CheckoutAlert.svelte';
-  import CurrentPlanCard from '$lib/components/settings/billing/CurrentPlanCard.svelte';
+  import SubscriptionDetailsCard from '$lib/components/settings/billing/SubscriptionDetailsCard.svelte';
   import PlanCard from '$lib/components/settings/billing/PlanCard.svelte';
   import QuotaCard from '$lib/components/settings/billing/QuotaCard.svelte';
   import { BarChart3, HardDrive, Image, TrendingUp } from 'lucide-svelte';
@@ -37,6 +37,7 @@
   let creatingCheckout = $state(false);
   let checkoutSuccess = $state(false);
   let checkoutCanceled = $state(false);
+  let selectedCycle = $state<'monthly' | 'annual'>('monthly');
 
   async function loadStats() {
     loading = true;
@@ -139,39 +140,6 @@
 
   <CheckoutAlert success={checkoutSuccess} canceled={checkoutCanceled} />
 
-  {#if billingPlans.length > 0}
-    <SettingsCard
-      title={t(m.billing_current_plan)}
-      description={t(m.billing_current_plan_description)}
-    >
-      <div class="mt-4 space-y-6">
-        {#if billingLoading}
-          <div class="flex items-center justify-center py-8">
-            <span class="loading loading-spinner loading-lg"></span>
-          </div>
-        {:else if subscription}
-          <CurrentPlanCard {subscription} onManageBilling={handleManageBilling} />
-
-          <div>
-            <h4 class="font-semibold mb-3">{t(m.billing_choose_plan)}</h4>
-            <div class="grid gap-4 md:grid-cols-3">
-              {#each billingPlans as plan}
-                <PlanCard {plan} {creatingCheckout} onUpgrade={handleUpgrade} />
-              {/each}
-            </div>
-          </div>
-        {/if}
-      </div>
-    </SettingsCard>
-  {/if}
-
-  {#if !stats?.enabled && !loading}
-    <div class="alert alert-info">
-      <BarChart3 class="w-5 h-5" />
-      <span>{m.settings_usage_analyticsDisabled()}</span>
-    </div>
-  {/if}
-
   {#if limitInfo?.enabled}
     <SettingsCard
       title={t(m.settings_usage_upload_quota)}
@@ -181,6 +149,69 @@
         <QuotaCard {limitInfo} {loading} />
       </div>
     </SettingsCard>
+  {/if}
+
+  {#if billingLoading}
+    <SettingsCard
+      title={t(m.billing_current_plan)}
+      description={t(m.billing_current_plan_description)}
+    >
+      <div class="flex items-center justify-center py-8">
+        <span class="loading loading-spinner loading-lg"></span>
+      </div>
+    </SettingsCard>
+  {:else}
+    {#if subscription && subscription.plan_tier !== 'free'}
+      <SettingsCard
+        title={t(m.billing_current_subscription)}
+        description={t(m.billing_current_subscription_description)}
+      >
+        <div class="mt-4">
+          <SubscriptionDetailsCard {subscription} onManageBilling={handleManageBilling} />
+        </div>
+      </SettingsCard>
+    {/if}
+
+    {#if billingPlans.length > 0}
+      <SettingsCard
+        title={t(m.billing_available_plans)}
+        description={t(m.billing_available_plans_description)}
+      >
+        <div class="mt-4 space-y-4">
+          <div class="flex items-center gap-2 justify-center">
+            <button
+              class="btn btn-sm {selectedCycle === 'monthly' ? 'btn-primary' : 'btn-ghost'}"
+              onclick={() => (selectedCycle = 'monthly')}
+            >
+              {t(m.billing_cycle_monthly)}
+            </button>
+            <button
+              class="btn btn-sm {selectedCycle === 'annual' ? 'btn-primary' : 'btn-ghost'}"
+              onclick={() => (selectedCycle = 'annual')}
+            >
+              {t(m.billing_cycle_annual)}
+            </button>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            {#each billingPlans as plan}
+              <PlanCard
+                {plan}
+                {creatingCheckout}
+                displayCycle={selectedCycle}
+                onUpgrade={handleUpgrade}
+              />
+            {/each}
+          </div>
+        </div>
+      </SettingsCard>
+    {/if}
+  {/if}
+
+  {#if !stats?.enabled && !loading}
+    <div class="alert alert-info">
+      <BarChart3 class="w-5 h-5" />
+      <span>{m.settings_usage_analyticsDisabled()}</span>
+    </div>
   {/if}
 
   <SettingsCard
