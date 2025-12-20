@@ -26,6 +26,19 @@ export function formatDate(date: string | Date): string {
 }
 
 /**
+ * Format a billing date (long format)
+ */
+export function formatBillingDate(date: string | Date | null): string {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return new Intl.DateTimeFormat('en-GB', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(d);
+}
+
+/**
  * Format a date with time
  */
 export function formatDateTime(date: string | Date): string {

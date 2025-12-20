@@ -13,6 +13,7 @@ import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
 import { auditLogsRouter } from './audit-logs';
 import { backupRouter } from './backup';
+import { billingRouter } from './billing';
 import { customDomainRouter } from './custom-domain';
 import { encryptionRouter } from './encryption';
 import { favouritesRouter } from './favourites';
@@ -140,7 +141,156 @@ apiRouter.put('/upload/:id', async (c) => {
 // Mount public router BEFORE auth middleware (no authentication required)
 apiRouter.route('/public/users', publicRouter);
 
-// Apply auth middleware to all API routes (except upload and public routes)
+// Mount Stripe webhook BEFORE auth middleware (Stripe webhooks don't have auth headers)
+// This needs to be unauthenticated as Stripe sends webhooks without Bearer tokens
+apiRouter.post('/billing/webhook', async (c) => {
+  const { createLogger } = await import('@/lib/logger');
+  const { getDb } = await import('@/lib/db');
+  const { users } = await import('@database');
+  const { eq } = await import('drizzle-orm');
+  const { BILLING } = await import('@pixflare/config');
+  type PlanTier = import('@pixflare/config').PlanTier;
+
+  const logger = createLogger({ operation: 'stripe-webhook' });
+
+  if (c.env.STRIPE_ENABLED !== 'true') {
+    return c.json({ received: false, error: 'Billing not enabled' }, 400);
+  }
+
+  if (!c.env.STRIPE_SECRET_KEY || !c.env.STRIPE_WEBHOOK_SECRET) {
+    return c.json({ received: false, error: 'Stripe not configured' }, 500);
+  }
+
+  try {
+    const Stripe = (await import('stripe')).default;
+    const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-12-15.clover',
+    });
+
+    const signature = c.req.header('stripe-signature');
+    if (!signature) {
+      logger.warn('Missing Stripe signature');
+      return c.json({ received: false, error: 'Missing signature' }, 400);
+    }
+
+    const body = await c.req.text();
+    const event = await stripe.webhooks.constructEventAsync(body, signature, c.env.STRIPE_WEBHOOK_SECRET);
+    logger.info('Processing webhook event', { type: event.type, id: event.id });
+
+    const db = getDb(c.env.DB);
+
+    switch (event.type) {
+      case BILLING.WEBHOOK_EVENTS.SUBSCRIPTION_CREATED:
+      case BILLING.WEBHOOK_EVENTS.SUBSCRIPTION_UPDATED: {
+        const subscription = event.data.object as any;
+        const customerId = subscription.customer;
+        const subscriptionId = subscription.id;
+        const status = subscription.status;
+
+        // Safely handle current_period_end
+        let currentPeriodEnd: string | null = null;
+        if (subscription.current_period_end) {
+          try {
+            currentPeriodEnd = new Date(subscription.current_period_end * 1000).toISOString();
+          } catch {
+            logger.warn('Invalid current_period_end', { value: subscription.current_period_end });
+          }
+        }
+
+        // CRITICAL: Determine plan from price ID (source of truth)
+        const priceId = subscription.items?.data[0]?.price?.id;
+        const { getPlanTierFromPriceId } = await import('@pixflare/config');
+        const planInfo = priceId ? getPlanTierFromPriceId(priceId) : null;
+
+        // Use price ID lookup as source of truth, metadata as fallback, default to free
+        const planTier = planInfo?.tier || subscription.metadata?.plan_tier || 'free';
+        const billingCycle = planInfo?.cycle || subscription.metadata?.billing_cycle || subscription.items?.data[0]?.plan?.interval;
+
+        // CRITICAL: If we couldn't determine plan tier from price or metadata, log error for manual review
+        if (planTier === 'free' && status === 'active' && !planInfo && !subscription.metadata?.plan_tier) {
+          logger.error('Cannot determine plan tier for active subscription - defaulting to free', {
+            subscriptionId,
+            priceId,
+            metadata: subscription.metadata,
+            status,
+          });
+        }
+
+        // Normalize billing cycle
+        const normalizedCycle = billingCycle === 'year' ? 'annual' : billingCycle;
+
+        const cancelAtPeriodEnd = subscription.cancel_at_period_end || false;
+
+        const userResult = await db.select().from(users).where(eq(users.stripe_customer_id, customerId)).limit(1);
+        if (userResult.length > 0) {
+          // Always update all subscription fields including plan_tier
+          await db.update(users).set({
+            stripe_subscription_id: subscriptionId,
+            subscription_status: status,
+            subscription_current_period_end: currentPeriodEnd,
+            plan_tier: planTier as PlanTier,
+            billing_cycle: normalizedCycle,
+            cancel_at_period_end: cancelAtPeriodEnd,
+            updated_at: new Date().toISOString(),
+          }).where(eq(users.stripe_customer_id, customerId));
+
+          logger.info('Updated subscription', { customerId, subscriptionId, status, planTier, billingCycle: normalizedCycle, cancelAtPeriodEnd });
+        } else {
+          logger.warn('User not found for customer', { customerId });
+        }
+        break;
+      }
+      case BILLING.WEBHOOK_EVENTS.SUBSCRIPTION_DELETED: {
+        const subscription = event.data.object as any;
+        await db.update(users).set({
+          stripe_subscription_id: null,
+          subscription_status: 'canceled',
+          plan_tier: 'free',
+          billing_cycle: null,
+          cancel_at_period_end: false,
+          updated_at: new Date().toISOString(),
+        }).where(eq(users.stripe_customer_id, subscription.customer));
+        logger.info('Subscription canceled', { customerId: subscription.customer });
+        break;
+      }
+      case BILLING.WEBHOOK_EVENTS.PAYMENT_FAILED: {
+        const invoice = event.data.object as any;
+        await db.update(users).set({
+          subscription_status: 'past_due',
+          updated_at: new Date().toISOString(),
+        }).where(eq(users.stripe_customer_id, invoice.customer));
+        logger.warn('Payment failed', { customerId: invoice.customer });
+        break;
+      }
+      case BILLING.WEBHOOK_EVENTS.PAYMENT_SUCCEEDED: {
+        const invoice = event.data.object as any;
+        await db.update(users).set({
+          subscription_status: 'active',
+          updated_at: new Date().toISOString(),
+        }).where(eq(users.stripe_customer_id, invoice.customer));
+        logger.info('Payment succeeded', { customerId: invoice.customer });
+        break;
+      }
+    }
+
+    return c.json({ received: true });
+  } catch (error) {
+    // Log error for manual review
+    logger.error('Webhook processing failed', error);
+
+    // Return 400 only for signature verification failures
+    if (error instanceof Error && error.message.includes('signature')) {
+      return c.json({ received: false, error: 'Invalid signature' }, 400);
+    }
+
+    // Return 200 for processing errors to acknowledge receipt
+    // This prevents Stripe from retrying non-transient errors
+    // Errors are logged and should be monitored/alerted
+    return c.json({ received: true, error: 'Processing failed - logged for review' });
+  }
+});
+
+// Apply auth middleware to all API routes (except upload, public routes, and webhook)
 // Auth middleware handles all modes: no-auth, mock auth, and real auth
 apiRouter.use('*', authMiddleware);
 
@@ -337,6 +487,7 @@ apiRouter.route('/keys', keysRouter);
 apiRouter.route('/analytics', analyticsRouter);
 apiRouter.route('/audit-logs', auditLogsRouter);
 apiRouter.route('/backup', backupRouter);
+apiRouter.route('/billing', billingRouter);
 apiRouter.route('/settings', settingsRouter);
 apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);

@@ -1,64 +1,134 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import {
-    BarChart3,
-    HardDrive,
-    Image,
-    TrendingUp,
-    TriangleAlert,
-    CheckCircle,
-  } from 'lucide-svelte';
-  import type { UsageStatsResource, UsageLimitInfo } from '@pixflare/shared/types';
-  import { getUserUsageStats, getUsageLimits } from '$lib/api/client';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import StatCard from '$lib/components/analytics/StatCard.svelte';
   import UsageChart from '$lib/components/analytics/UsageChart.svelte';
+  import CheckoutAlert from '$lib/components/settings/billing/CheckoutAlert.svelte';
+  import CurrentPlanCard from '$lib/components/settings/billing/CurrentPlanCard.svelte';
+  import PlanCard from '$lib/components/settings/billing/PlanCard.svelte';
+  import QuotaCard from '$lib/components/settings/billing/QuotaCard.svelte';
+  import { BarChart3, HardDrive, Image, TrendingUp } from 'lucide-svelte';
+  import type {
+    UsageStatsResource,
+    UsageLimitInfo,
+    SubscriptionInfo,
+    BillingPlanInfo,
+  } from '@pixflare/shared/types';
+  import {
+    getUserUsageStats,
+    getUsageLimits,
+    getSubscription,
+    getBillingPlans,
+    createCheckoutSession,
+    createPortalSession,
+  } from '$lib/api/client';
+  import { formatBytes, formatNumber } from '$lib/utils/format';
+  import { handleError } from '$lib/utils/errors';
+  import toast from '$lib/components/ui/Toast/toast.svelte';
   import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let stats = $state<UsageStatsResource | null>(null);
   let limitInfo = $state<UsageLimitInfo | null>(null);
-  let error = $state<string | null>(null);
-
-  // Format bytes to human-readable
-  function formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`;
-  }
-
-  // Format number with commas
-  function formatNumber(num: number): string {
-    return num.toLocaleString();
-  }
+  let subscription = $state<SubscriptionInfo | null>(null);
+  let billingPlans = $state<BillingPlanInfo[]>([]);
+  let billingLoading = $state(true);
+  let creatingCheckout = $state(false);
+  let checkoutSuccess = $state(false);
+  let checkoutCanceled = $state(false);
 
   async function loadStats() {
     loading = true;
-    error = null;
     try {
       const [statsData, limitsData] = await Promise.all([getUserUsageStats(30), getUsageLimits()]);
       stats = statsData;
       limitInfo = limitsData;
     } catch (err) {
-      error = err instanceof Error ? err.message : m.settings_usage_errorLoading();
-      console.error('Failed to load usage stats:', err);
+      handleError(err, { operation: 'Load usage statistics', component: 'UsagePage' });
+      toast.fromError(err);
     } finally {
       loading = false;
     }
   }
 
+  async function loadBilling() {
+    billingLoading = true;
+    try {
+      const [subData, plansData] = await Promise.all([getSubscription(), getBillingPlans()]);
+      subscription = subData;
+      billingPlans = plansData;
+    } catch (err) {
+      handleError(err, { operation: 'Load billing information', component: 'UsagePage' });
+      toast.fromError(err);
+    } finally {
+      billingLoading = false;
+    }
+  }
+
+  async function handleUpgrade(plan: BillingPlanInfo, billingCycle: 'monthly' | 'annual') {
+    if (creatingCheckout) return;
+
+    creatingCheckout = true;
+    try {
+      const priceId =
+        billingCycle === 'monthly' ? plan.stripe_price_monthly : plan.stripe_price_annual;
+
+      if (!priceId) {
+        throw new Error('Price ID not available for this plan');
+      }
+
+      const result = await createCheckoutSession({
+        price_id: priceId,
+        plan_tier: plan.tier as 'starter' | 'pro',
+        billing_cycle: billingCycle,
+      });
+
+      window.location.href = result.url;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Create checkout session',
+        component: 'UsagePage',
+        plan: plan.tier,
+        billingCycle,
+      });
+      toast.fromError(err);
+    } finally {
+      creatingCheckout = false;
+    }
+  }
+
+  async function handleManageBilling() {
+    try {
+      const result = await createPortalSession();
+      window.location.href = result.url;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Open billing portal',
+        component: 'UsagePage',
+      });
+      toast.fromError(err);
+    }
+  }
+
   onMount(() => {
     loadStats();
+    loadBilling();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('success') === 'true') {
+      checkoutSuccess = true;
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (params.get('canceled') === 'true') {
+      checkoutCanceled = true;
+      window.history.replaceState({}, '', window.location.pathname);
+    }
   });
 </script>
 
 <PageMeta route="settings-usage" />
 
 <div class="space-y-6">
-  <!-- Header with link to detailed analytics -->
   <div class="flex justify-between items-center mb-3">
     <p class="text-sm text-base-content/60">{t(m.settings_usage_stats_description)}</p>
     <a href="/app/stats" class="btn btn-sm btn-ghost gap-2">
@@ -67,10 +137,32 @@
     </a>
   </div>
 
-  {#if error}
-    <div class="alert alert-error">
-      <span>{error}</span>
-    </div>
+  <CheckoutAlert success={checkoutSuccess} canceled={checkoutCanceled} />
+
+  {#if billingPlans.length > 0}
+    <SettingsCard
+      title={t(m.billing_current_plan)}
+      description={t(m.billing_current_plan_description)}
+    >
+      <div class="mt-4 space-y-6">
+        {#if billingLoading}
+          <div class="flex items-center justify-center py-8">
+            <span class="loading loading-spinner loading-lg"></span>
+          </div>
+        {:else if subscription}
+          <CurrentPlanCard {subscription} onManageBilling={handleManageBilling} />
+
+          <div>
+            <h4 class="font-semibold mb-3">{t(m.billing_choose_plan)}</h4>
+            <div class="grid gap-4 md:grid-cols-3">
+              {#each billingPlans as plan}
+                <PlanCard {plan} {creatingCheckout} onUpgrade={handleUpgrade} />
+              {/each}
+            </div>
+          </div>
+        {/if}
+      </div>
+    </SettingsCard>
   {/if}
 
   {#if !stats?.enabled && !loading}
@@ -80,88 +172,17 @@
     </div>
   {/if}
 
-  <!-- Quota Overview (if limits enabled) -->
   {#if limitInfo?.enabled}
     <SettingsCard
       title={t(m.settings_usage_upload_quota)}
       description={t(m.settings_usage_upload_quota_description)}
     >
-      <div class="mt-4 space-y-4">
-        {#if loading}
-          <div class="flex items-center justify-center py-8">
-            <span class="loading loading-spinner loading-lg"></span>
-          </div>
-        {:else if limitInfo}
-          <!-- Progress bar -->
-          <div>
-            <div class="flex justify-between text-sm mb-2">
-              <span
-                >{t(m.settings_usage_percentage_used, {
-                  percentage: limitInfo.percentage.toFixed(1),
-                })}</span
-              >
-              <span class="badge badge-sm capitalize"
-                >{t(m.settings_usage_plan_badge, { plan: limitInfo.plan })}</span
-              >
-            </div>
-            <progress
-              class="progress {limitInfo.percentage >= 95
-                ? 'progress-error'
-                : limitInfo.percentage >= 80
-                  ? 'progress-warning'
-                  : 'progress-primary'} w-full"
-              value={limitInfo.current}
-              max={limitInfo.limit || 100}
-            ></progress>
-          </div>
-
-          <!-- Warning if approaching limit -->
-          {#if limitInfo.percentage >= 80 && limitInfo.percentage < 100}
-            <div class="alert alert-warning">
-              <TriangleAlert class="w-5 h-5" />
-              <span>
-                {t(m.settings_usage_approaching_limit, {
-                  remaining:
-                    limitInfo.limit && limitInfo.limit - limitInfo.current > 0
-                      ? formatNumber(limitInfo.limit - limitInfo.current)
-                      : 0,
-                })}
-              </span>
-            </div>
-          {:else if limitInfo.percentage >= 100}
-            <div class="alert alert-error">
-              <TriangleAlert class="w-5 h-5" />
-              <span>
-                {t(m.settings_usage_limit_reached)}
-              </span>
-            </div>
-          {:else}
-            <div class="alert alert-success alert-soft">
-              <CheckCircle class="w-5 h-5" />
-              <span>
-                {t(m.settings_usage_within_limits, {
-                  remaining:
-                    limitInfo.limit && limitInfo.limit - limitInfo.current > 0
-                      ? formatNumber(limitInfo.limit - limitInfo.current)
-                      : '∞',
-                })}
-              </span>
-            </div>
-          {/if}
-
-          <!-- Upgrade button (disabled for now) -->
-          <div class="flex justify-center pt-2">
-            <button class="btn btn-primary btn-sm" disabled>
-              {t(m.settings_usage_upgrade_plan)}
-              <span class="badge badge-sm">{t(m.common_comingSoon)}</span>
-            </button>
-          </div>
-        {/if}
+      <div class="mt-4">
+        <QuotaCard {limitInfo} {loading} />
       </div>
     </SettingsCard>
   {/if}
 
-  <!-- Storage Usage -->
   <SettingsCard
     title={m.settings_usage_storageTitle()}
     description={m.settings_usage_storageDescription()}
@@ -189,7 +210,6 @@
     </div>
   </SettingsCard>
 
-  <!-- Bandwidth Usage -->
   <SettingsCard
     title={m.settings_usage_bandwidthTitle()}
     description={m.settings_usage_bandwidthDescription()}
@@ -219,10 +239,7 @@
         <div>
           <h4 class="font-semibold mb-3">{m.settings_usage_bandwidthTitle()}</h4>
           <UsageChart
-            data={stats.bandwidth.by_day.map((d) => ({
-              date: d.date,
-              value: d.bytes,
-            }))}
+            data={stats.bandwidth.by_day.map((d) => ({ date: d.date, value: d.bytes }))}
             metric="bandwidth"
             {loading}
           />
@@ -231,10 +248,7 @@
         <div>
           <h4 class="font-semibold mb-3">{m.settings_usage_requests()}</h4>
           <UsageChart
-            data={stats.requests.by_day.map((d) => ({
-              date: d.date,
-              value: d.count,
-            }))}
+            data={stats.requests.by_day.map((d) => ({ date: d.date, value: d.count }))}
             metric="requests"
             {loading}
           />

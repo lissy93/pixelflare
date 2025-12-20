@@ -6,7 +6,7 @@
 import type { KVNamespace } from '@cloudflare/workers-types';
 import { users, images } from '@database';
 import { and, eq, isNull } from 'drizzle-orm';
-import { USAGE_LIMITS, type PlanTier } from '@pixflare/config';
+import { USAGE_LIMITS, type PlanTier, isBillingEnabled, isInGracePeriod, isSubscriptionActive } from '@pixflare/config';
 import type { Env, UsageLimitCheck } from '@pixflare/shared/types';
 import type { Database } from './db';
 import { createLogger } from './logger';
@@ -40,7 +40,41 @@ export async function checkUsageLimits(
     // Get user's plan tier from database
     const userRecord = await db.select().from(users).where(eq(users.owner, owner)).limit(1);
 
-    const planTier = (userRecord[0]?.plan_tier || 'free') as PlanTier;
+    if (userRecord.length === 0) {
+      logger.warn('User not found, allowing upload');
+      return {
+        allowed: true,
+        current: 0,
+        limit: null,
+        percentage: 0,
+        plan: 'unknown',
+      };
+    }
+
+    const user = userRecord[0];
+    let planTier = (user.plan_tier || 'free') as PlanTier;
+
+    // Check if billing is enabled and handle grace periods
+    if (isBillingEnabled(env)) {
+      // If user has a paid plan but subscription is not active
+      if (planTier !== 'free' && !isSubscriptionActive(user.subscription_status as any)) {
+        // Check if they're in grace period
+        if (isInGracePeriod(user.subscription_current_period_end)) {
+          logger.debug('User in grace period, maintaining current plan', {
+            plan: planTier,
+            periodEnd: user.subscription_current_period_end
+          });
+          // Keep current plan during grace period
+        } else {
+          // Grace period expired, downgrade to free
+          logger.info('Grace period expired, enforcing free plan', {
+            originalPlan: planTier,
+            periodEnd: user.subscription_current_period_end
+          });
+          planTier = 'free';
+        }
+      }
+    }
 
     // Get plan limits
     // eslint-disable-next-line security/detect-object-injection

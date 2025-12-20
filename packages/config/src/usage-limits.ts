@@ -20,11 +20,11 @@ export const USAGE_LIMITS = {
       label: 'Free',
     },
     starter: {
-      MAX_IMAGES: 10000,
+      MAX_IMAGES: 1000,
       label: 'Starter',
     },
     pro: {
-      MAX_IMAGES: 100000,
+      MAX_IMAGES: 25000,
       label: 'Pro',
     },
   },

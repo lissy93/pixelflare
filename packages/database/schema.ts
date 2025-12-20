@@ -28,6 +28,12 @@ export const users = sqliteTable(
     display_name: text('display_name'),
     email: text('email'),
     plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
+    stripe_customer_id: text('stripe_customer_id'), // Stripe customer ID
+    stripe_subscription_id: text('stripe_subscription_id'), // Stripe subscription ID
+    subscription_status: text('subscription_status'), // Stripe subscription status (active, canceled, past_due, etc)
+    subscription_current_period_end: text('subscription_current_period_end'), // ISO 8601 date when current period ends
+    billing_cycle: text('billing_cycle'), // Billing cycle: monthly or annual
+    cancel_at_period_end: integer('cancel_at_period_end', { mode: 'boolean' }), // Whether subscription will cancel at period end
     tmk_version: integer('tmk_version').notNull().default(1), // Tenant Master Key version for encryption
     tmk_kv_key: text('tmk_kv_key'), // KV key where wrapped TMK is stored (e.g., "tmk:alice:v1")
     name: text('name'), // Public profile name
@@ -40,6 +46,8 @@ export const users = sqliteTable(
   },
   (table) => ({
     planTierIdx: index('idx_users_plan_tier').on(table.plan_tier),
+    stripeCustomerIdx: index('idx_users_stripe_customer').on(table.stripe_customer_id),
+    stripeSubscriptionIdx: index('idx_users_stripe_subscription').on(table.stripe_subscription_id),
   })
 );
 

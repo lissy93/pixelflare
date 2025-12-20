@@ -99,6 +99,14 @@ export {
 // Re-export profile endpoints
 export { getProfile, updateProfile } from './operations/profile';
 
+// Re-export billing endpoints
+export {
+  getSubscription,
+  getBillingPlans,
+  createCheckoutSession,
+  createPortalSession,
+} from './operations/billing';
+
 // Re-export public profile endpoints
 export {
   getPublicProfile,

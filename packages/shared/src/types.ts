@@ -747,6 +747,12 @@ export interface Env {
 
   // Usage Limits Configuration
   USAGE_LIMITS_ENABLED?: string; // 'true' or 'false' (default: 'false')
+
+  // Stripe Billing Configuration
+  STRIPE_ENABLED?: string; // 'true' or 'false' (default: 'false')
+  STRIPE_SECRET_KEY?: string; // Stripe secret API key (sk_test_... or sk_live_...)
+  STRIPE_PUBLISHABLE_KEY?: string; // Stripe publishable key (pk_test_... or pk_live_...)
+  STRIPE_WEBHOOK_SECRET?: string; // Stripe webhook signing secret (whsec_...)
 }
 
 // ============================================================================
@@ -894,6 +900,88 @@ export interface UsageLimitInfo {
   percentage: number; // Usage percentage
   plan: string; // Plan tier
   grace_percentage: number; // Grace buffer percentage
+}
+
+// ============================================================================
+// Billing & Subscription Types
+// ============================================================================
+
+/**
+ * Invoice information from Stripe
+ */
+export interface InvoiceInfo {
+  id: string;
+  amount_paid: number;
+  amount_due: number;
+  status: string;
+  created: string;
+  invoice_pdf: string | null;
+  hosted_invoice_url: string | null;
+}
+
+/**
+ * Payment method information
+ */
+export interface PaymentMethodInfo {
+  type: string;
+  last4: string;
+  brand: string;
+  exp_month?: number;
+  exp_year?: number;
+}
+
+/**
+ * Comprehensive subscription information returned to client
+ */
+export interface SubscriptionInfo {
+  plan_tier: string;
+  status: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  canceled_at: string | null;
+  billing_cycle: 'monthly' | 'annual' | null;
+  price_usd: number;
+  invoices: InvoiceInfo[];
+  payment_method: PaymentMethodInfo | null;
+}
+
+/**
+ * Billing plan information for display
+ */
+export interface BillingPlanInfo {
+  tier: string;
+  name: string;
+  price_monthly_usd: number;
+  price_annual_usd: number;
+  stripe_price_monthly?: string;
+  stripe_price_annual?: string;
+  max_images: number;
+  features: string[];
+  is_current: boolean;
+}
+
+/**
+ * Stripe checkout session response
+ */
+export interface CheckoutSessionResponse {
+  url: string;
+}
+
+/**
+ * Stripe portal session response
+ */
+export interface PortalSessionResponse {
+  url: string;
+}
+
+/**
+ * Request to create checkout session
+ */
+export interface CreateCheckoutRequest {
+  price_id: string;
+  plan_tier: 'starter' | 'pro';
+  billing_cycle: 'monthly' | 'annual';
 }
 
 // ============================================================================
