@@ -173,3 +173,64 @@ export function createMockLogger() {
   };
   return logger;
 }
+
+/**
+ * Create mock subscription data
+ */
+export function createMockSubscription(overrides: Partial<any> = {}) {
+  return {
+    id: 'sub_test123',
+    status: 'active',
+    customer: 'cus_test123',
+    cancel_at_period_end: false,
+    canceled_at: null,
+    items: {
+      data: [
+        {
+          current_period_start: 1700000000,
+          current_period_end: 1702592000,
+          price: {
+            id: 'price_starter_monthly',
+          },
+          plan: {
+            interval: 'month',
+          },
+        },
+      ],
+    },
+    metadata: {},
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock invoice data
+ */
+export function createMockInvoice(overrides: Partial<any> = {}) {
+  return {
+    id: 'in_test123',
+    amount_paid: 500,
+    amount_due: 500,
+    status: 'paid',
+    created: 1700000000,
+    invoice_pdf: 'https://pdf.url',
+    hosted_invoice_url: 'https://invoice.url',
+    ...overrides,
+  };
+}
+
+/**
+ * Create mock payment method data
+ */
+export function createMockPaymentMethod(overrides: Partial<any> = {}) {
+  return {
+    type: 'card',
+    card: {
+      last4: '4242',
+      brand: 'visa',
+      exp_month: 12,
+      exp_year: 2025,
+    },
+    ...overrides,
+  };
+}

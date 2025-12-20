@@ -3,20 +3,23 @@
   import { ChevronDown, ChevronUp } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
   import { formatBillingDate } from '$lib/utils/format';
-  import { getPlanConfig, type PlanTier } from '@pixflare/config';
+  import { slide } from 'svelte/transition';
   import PlanStatusBadge from './PlanStatusBadge.svelte';
-  import PaymentMethodDisplay from './PaymentMethodDisplay.svelte';
   import PastDueAlert from './PastDueAlert.svelte';
   import InvoiceTable from './InvoiceTable.svelte';
 
   interface Props {
     subscription: SubscriptionInfo;
     onManageBilling: () => void;
+    loading?: boolean;
   }
 
-  const { subscription, onManageBilling }: Props = $props();
+  const { subscription, onManageBilling, loading = false }: Props = $props();
 
-  let showInvoices = $state(false);
+  let showDetailsTable = $state(false);
+  let showAllInvoices = $state(false);
+
+  const INITIAL_INVOICE_COUNT = 6;
 
   // Calculate days until renewal
   const daysUntilRenewal = $derived(() => {
@@ -28,103 +31,186 @@
     return days;
   });
 
-  // Calculate annual savings
-  const annualSavings = $derived(() => {
-    if (subscription.billing_cycle !== 'annual') return null;
-    const planConfig = getPlanConfig(subscription.plan_tier as PlanTier);
-    if (!planConfig) return null;
-    const monthlyYearlyCost = planConfig.price_monthly_usd * 12;
-    const savings = monthlyYearlyCost - planConfig.price_annual_usd;
-    return savings > 0 ? savings : null;
+  // Format payment method for sentence
+  const paymentMethodText = $derived(() => {
+    const pm = subscription.payment_method;
+    if (!pm) return null;
+    return `${pm.brand} ${t(m.billing_card_ending)} ${pm.last4}`;
+  });
+
+  // Build readable subscription summary
+  const subscriptionSummary = $derived(() => {
+    const parts = [];
+
+    // Status and plan
+    const statusText = subscription.cancel_at_period_end ? 'canceling' : subscription.status || 'active';
+    parts.push(`${statusText} subscription on the`);
+    parts.push(`<strong>${subscription.plan_tier}</strong> plan`);
+
+    // Billing cycle
+    if (subscription.billing_cycle) {
+      parts.push(`paying <strong>${subscription.billing_cycle}</strong>.`);
+    }
+
+    // Renewal info
+    if (subscription.cancel_at_period_end && subscription.current_period_end) {
+      parts.push(`Your subscription will end on <strong>${formatBillingDate(subscription.current_period_end)}</strong>.`);
+    } else if (subscription.current_period_end && subscription.status === 'active' && daysUntilRenewal()) {
+      const days = daysUntilRenewal()!;
+      const renewText = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+      parts.push(`Your plan will renew <strong>${renewText}</strong> (${formatBillingDate(subscription.current_period_end)})`);
+
+      // Payment info
+      if (subscription.price_usd && paymentMethodText()) {
+        parts.push(`, and payment of <strong>$${subscription.price_usd}</strong> will be taken from your ${paymentMethodText()}.`);
+      } else {
+        parts.push('.');
+      }
+    }
+
+    return parts.join(' ');
+  });
+
+  const visibleInvoices = $derived(() => {
+    if (!subscription.invoices) return [];
+    return showAllInvoices
+      ? subscription.invoices
+      : subscription.invoices.slice(0, INITIAL_INVOICE_COUNT);
+  });
+
+  const hasMoreInvoices = $derived(() => {
+    return subscription.invoices && subscription.invoices.length > INITIAL_INVOICE_COUNT;
   });
 </script>
 
-<div class="space-y-4">
-  <!-- Main plan info -->
-  <div class="flex items-start justify-between bg-base-300/80 p-4 rounded-lg">
-    <div class="flex-1">
-      <div class="flex items-center gap-3">
-        <h3 class="text-lg font-semibold capitalize">{subscription.plan_tier} Plan</h3>
-        <PlanStatusBadge status={subscription.status} />
+{#if loading}
+  <div class="space-y-6">
+    <div class="skeleton h-24 w-full"></div>
+    <div class="skeleton h-32 w-full"></div>
+    <div class="skeleton h-48 w-full"></div>
+  </div>
+{:else}
+  <div class="space-y-6">
+    {#if subscription.status === 'past_due'}
+      <PastDueAlert onUpdatePayment={onManageBilling} />
+    {/if}
+
+    <!-- 1. Manage Plan -->
+    <div class="space-y-3">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h4 class="font-semibold text-base">{t(m.billing_manage_plan)}</h4>
+          <p class="text-sm text-base-content/60 mt-0.5">
+            {t(m.billing_manage_plan_description)}
+          </p>
+        </div>
+        {#if subscription.status && subscription.status !== 'canceled'}
+          <button
+            class="btn btn-primary btn-sm shrink-0 transition-transform hover:scale-105"
+            onclick={onManageBilling}
+          >
+            {t(m.billing_manage_billing)}
+          </button>
+        {/if}
+      </div>
+    </div>
+
+    <div class="divider my-0"></div>
+
+    <!-- 2. Subscription Details -->
+    <div class="space-y-3">
+      <div>
+        <h4 class="font-semibold text-base">{t(m.billing_subscription_details)}</h4>
+        <p class="text-sm text-base-content/80 mt-2 leading-relaxed">
+          {t(m.billing_you_have)} {@html subscriptionSummary()}
+        </p>
       </div>
 
-      {#if subscription.billing_cycle}
-        <p class="text-sm text-base-content/60 mt-1">
-          ${subscription.price_usd}
-          {subscription.billing_cycle === 'monthly'
-            ? t(m.billing_per_month)
-            : t(m.billing_per_year)}
-        </p>
-      {/if}
+      <!-- Collapsible details table -->
+      <button
+        class="btn btn-ghost btn-xs gap-2 transition-all"
+        onclick={() => (showDetailsTable = !showDetailsTable)}
+      >
+        <span>{showDetailsTable ? t(m.billing_hide_details) : t(m.billing_show_details)}</span>
+        <ChevronDown class="w-3.5 h-3.5 transition-transform duration-200 {showDetailsTable ? 'rotate-180' : ''}" />
+      </button>
 
-      <!-- Renewal info with countdown -->
-      {#if subscription.cancel_at_period_end && subscription.current_period_end}
-        <p class="text-xs text-warning mt-1">
-          {t(m.billing_grace_period, { date: formatBillingDate(subscription.current_period_end) })}
-        </p>
-      {:else if subscription.current_period_end && subscription.status === 'active'}
-        <p class="text-xs text-base-content/50 mt-1">
-          {#if daysUntilRenewal() !== null}
-            {#if daysUntilRenewal() === 0}
-              {t(m.billing_renews_today)}
-            {:else if daysUntilRenewal() === 1}
-              {t(m.billing_renews_in_day)} ({formatBillingDate(subscription.current_period_end)})
-            {:else if daysUntilRenewal() && daysUntilRenewal()! > 0}
-              {t(m.billing_renews_in_days, { days: daysUntilRenewal() })} ({formatBillingDate(
-                subscription.current_period_end
-              )})
-            {:else}
-              {t(m.billing_renews_on, { date: formatBillingDate(subscription.current_period_end) })}
-            {/if}
-          {:else}
-            {t(m.billing_renews_on, { date: formatBillingDate(subscription.current_period_end) })}
-          {/if}
-        </p>
-      {/if}
-
-      <!-- Annual savings -->
-      {#if annualSavings()}
-        <p class="text-xs text-success mt-1">
-          {t(m.billing_annual_savings, { amount: `$${annualSavings()}` })}
-        </p>
+      {#if showDetailsTable}
+        <div transition:slide={{ duration: 200 }} class="overflow-hidden">
+          <div class="bg-base-200/50 rounded-lg p-4">
+            <table class="table table-sm">
+              <tbody>
+                <tr>
+                  <td class="font-medium">{t(m.billing_plan)}</td>
+                  <td class="flex items-center gap-2 capitalize">
+                    {subscription.plan_tier}
+                    <PlanStatusBadge status={subscription.status} />
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-medium">{t(m.billing_billing_cycle)}</td>
+                  <td class="capitalize">{subscription.billing_cycle || '—'}</td>
+                </tr>
+                <tr>
+                  <td class="font-medium">{t(m.billing_price)}</td>
+                  <td>
+                    ${subscription.price_usd}
+                    {subscription.billing_cycle === 'monthly' ? t(m.billing_per_month) : t(m.billing_per_year)}
+                  </td>
+                </tr>
+                {#if subscription.current_period_end}
+                  <tr>
+                    <td class="font-medium">
+                      {subscription.cancel_at_period_end ? t(m.billing_ends_on) : t(m.billing_renews_on_short)}
+                    </td>
+                    <td>{formatBillingDate(subscription.current_period_end)}</td>
+                  </tr>
+                {/if}
+                {#if subscription.payment_method}
+                  <tr>
+                    <td class="font-medium">{t(m.billing_payment_method)}</td>
+                    <td class="capitalize">
+                      {subscription.payment_method.brand} •••• {subscription.payment_method.last4}
+                      {#if subscription.payment_method.exp_month && subscription.payment_method.exp_year}
+                        <span class="text-base-content/50 text-xs">
+                          ({subscription.payment_method.exp_month}/{subscription.payment_method.exp_year})
+                        </span>
+                      {/if}
+                    </td>
+                  </tr>
+                {/if}
+              </tbody>
+            </table>
+          </div>
+        </div>
       {/if}
     </div>
 
-    {#if subscription.status && subscription.status !== 'canceled'}
-      <button class="btn btn-sm btn-primary" onclick={onManageBilling}>
-        {t(m.billing_manage_billing)}
-      </button>
+    <!-- 3. Invoices -->
+    {#if subscription.invoices && subscription.invoices.length > 0}
+      <div class="divider my-0"></div>
+
+      <div class="space-y-3">
+        <h4 class="font-semibold text-base">{t(m.billing_invoices)}</h4>
+
+        <div class="max-h-[400px] overflow-y-auto rounded-lg border border-base-300">
+          <InvoiceTable invoices={visibleInvoices()} limit={999} />
+        </div>
+
+        {#if hasMoreInvoices()}
+          <button
+            class="btn btn-ghost btn-sm w-full gap-2 transition-all hover:bg-base-200"
+            onclick={() => (showAllInvoices = !showAllInvoices)}
+          >
+            <span>
+              {showAllInvoices
+                ? t(m.billing_show_less)
+                : t(m.billing_show_more, { count: subscription.invoices.length - INITIAL_INVOICE_COUNT })}
+            </span>
+            <ChevronDown class="w-4 h-4 transition-transform duration-200 {showAllInvoices ? 'rotate-180' : ''}" />
+          </button>
+        {/if}
+      </div>
     {/if}
   </div>
-
-  <PaymentMethodDisplay paymentMethod={subscription.payment_method} />
-
-  {#if subscription.status === 'past_due'}
-    <PastDueAlert onUpdatePayment={onManageBilling} />
-  {/if}
-
-  <!-- Collapsible invoices -->
-  {#if subscription.invoices && subscription.invoices.length > 0}
-    <div class="space-y-2">
-      <button
-        class="btn btn-sm btn-ghost w-full justify-between"
-        onclick={() => (showInvoices = !showInvoices)}
-      >
-        <span>
-          {showInvoices
-            ? t(m.billing_hide_invoices)
-            : t(m.billing_view_invoices, { count: subscription.invoices.length })}
-        </span>
-        {#if showInvoices}
-          <ChevronUp class="w-4 h-4" />
-        {:else}
-          <ChevronDown class="w-4 h-4" />
-        {/if}
-      </button>
-
-      {#if showInvoices}
-        <InvoiceTable invoices={subscription.invoices} limit={12} />
-      {/if}
-    </div>
-  {/if}
-</div>
+{/if}
