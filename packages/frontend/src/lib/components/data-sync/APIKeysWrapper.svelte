@@ -137,13 +137,13 @@
   </div>
 
   <!-- Intro Section -->
-  <section aria-labelledby="intro-heading">
+  <section id="api-intro" aria-labelledby="intro-heading">
     <h2 id="intro-heading" class="text-xl font-semibold mb-2">{t(m.api_keys_intro_title)}</h2>
     <APIKeysIntro baseUrl={fullApiBaseUrl} />
   </section>
 
   <!-- Keys Section -->
-  <section aria-labelledby="keys-heading">
+  <section id="api-keys" aria-labelledby="keys-heading">
     <h2 id="keys-heading" class="text-xl font-semibold mb-2">{t(m.api_keys_your_keys)}</h2>
     {#if loading}
       <LoadingSpinner />

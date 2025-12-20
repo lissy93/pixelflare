@@ -123,6 +123,7 @@
     <SettingsSelect
       title={t(m.settings_uploadDefaults_license)}
       description={t(m.settings_uploadDefaults_license_description)}
+      cardId="upload-license"
       id="default-license"
       label={t(m.settings_uploadDefaults_license)}
       bind:value={licenseValue}
@@ -131,6 +132,7 @@
 
     <!-- Default Album -->
     <SettingsCard
+      id="upload-album"
       title={t(m.settings_uploadDefaults_album)}
       description={t(m.settings_uploadDefaults_album_description)}
     >
@@ -141,6 +143,7 @@
 
     <!-- Strip Metadata -->
     <SettingsCard
+      id="upload-metadata"
       title={t(m.settings_uploadDefaults_stripMetadata)}
       description={t(m.settings_uploadDefaults_stripMetadata_description)}
     >
@@ -158,6 +161,7 @@
 
     <!-- Preserve Extension -->
     <SettingsCard
+      id="upload-extension"
       title={t(m.settings_uploadDefaults_preserveExtension)}
       description={t(m.settings_uploadDefaults_preserveExtension_description)}
     >
@@ -177,6 +181,7 @@
     <SettingsSelect
       title={t(m.settings_uploadDefaults_visibility)}
       description={t(m.settings_uploadDefaults_visibility_description)}
+      cardId="upload-visibility"
       id="default-visibility"
       label={t(m.settings_uploadDefaults_visibility)}
       bind:value={visibilityValue}
@@ -187,6 +192,7 @@
     <SettingsSelect
       title={t(m.settings_uploadDefaults_expiration)}
       description={t(m.settings_uploadDefaults_expiration_description)}
+      cardId="upload-expiration"
       id="default-expiration"
       label={t(m.settings_uploadDefaults_expiration)}
       bind:value={expirationValue}

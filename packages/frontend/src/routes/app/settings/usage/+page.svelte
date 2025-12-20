@@ -144,6 +144,7 @@
 
   {#if limitInfo?.enabled}
     <SettingsCard
+      id="usage-quota"
       title={t(m.settings_usage_upload_quota)}
       description={t(m.settings_usage_upload_quota_description)}
     >
@@ -172,6 +173,7 @@
   {:else}
     {#if subscription && subscription.plan_tier !== 'free'}
       <SettingsCard
+        id="usage-subscription"
         title={t(m.billing_current_subscription)}
         description={t(m.billing_current_subscription_description)}
       >
@@ -183,6 +185,7 @@
 
     {#if billingPlans.length > 0}
       <SettingsCard
+        id="usage-plans"
         title={t(m.billing_available_plans)}
         description={t(m.billing_available_plans_description)}
       >
@@ -226,6 +229,7 @@
   {/if}
 
   <SettingsCard
+    id="usage-storage"
     title={m.settings_usage_storageTitle()}
     description={m.settings_usage_storageDescription()}
   >
@@ -253,6 +257,7 @@
   </SettingsCard>
 
   <SettingsCard
+    id="usage-bandwidth"
     title={m.settings_usage_bandwidthTitle()}
     description={m.settings_usage_bandwidthDescription()}
   >

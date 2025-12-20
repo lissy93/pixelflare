@@ -93,7 +93,7 @@
 
     <!-- Main Content -->
     <main>
-      <div class="container mx-auto p-4 max-w-4xl">
+      <div class="container mx-auto p-4 {isSettingsHome ? 'max-w-5xl' : 'max-w-4xl'}">
         <!-- Shared Page Header for sub-pages -->
         {#if currentPageMeta}
           {@const IconComponent = currentPageMeta.icon}

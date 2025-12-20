@@ -59,6 +59,7 @@
 
 <div class="space-y-6">
   <SettingsCard
+    id="domain-config"
     title={t(m.settings_custom_domain_title)}
     description={t(m.settings_custom_domain_description)}
   >
@@ -84,6 +85,7 @@
 
   {#if featureEnabled && !loading}
     <SettingsCard
+      id="domain-guide"
       title={t(m.settings_custom_domain_guide_title)}
       description={t(m.settings_custom_domain_description)}
     >

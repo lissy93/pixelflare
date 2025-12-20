@@ -193,7 +193,7 @@
 
 <PageMeta route="settings-audit-log" />
 
-<div class="space-y-6">
+<div id="audit-overview" class="space-y-6">
   <!-- Header -->
   <div class="flex items-center justify-end mt-0 xl:mt-[-2rem]">
     {#if auditEnabled && !loading}
@@ -261,7 +261,7 @@
       </button>
     </div>
     {#if showFilters}
-      <div class="card bg-base-200">
+      <div id="audit-filters" class="card bg-base-200">
         <div class="card-body">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
             <div class="form-control">

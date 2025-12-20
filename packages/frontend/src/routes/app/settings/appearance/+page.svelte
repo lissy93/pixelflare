@@ -18,19 +18,23 @@
 
 <div class="space-y-6">
   <!-- Theme -->
-  <SettingsCard title={themeTitle} description={themeDescription}>
+  <SettingsCard id="appearance-theme" title={themeTitle} description={themeDescription}>
     <ThemeSelector />
   </SettingsCard>
 
   <!-- Language -->
-  <SettingsCard title={languageTitle} description={languageDescription}>
+  <SettingsCard id="appearance-language" title={languageTitle} description={languageDescription}>
     <div class="mt-4">
       <LanguageSelector />
     </div>
   </SettingsCard>
 
   <!-- Accessibility -->
-  <SettingsCard title={accessibilityTitle} description={accessibilityDescription}>
+  <SettingsCard
+    id="appearance-accessibility"
+    title={accessibilityTitle}
+    description={accessibilityDescription}
+  >
     <div class="mt-4">
       <AccessibilitySettings />
     </div>

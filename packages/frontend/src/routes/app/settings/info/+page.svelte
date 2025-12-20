@@ -125,7 +125,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
   <!-- About Card -->
   <div use:fadeIn class="lg:col-span-2">
-    <SettingsCard>
+    <SettingsCard id="info-about">
       <div class="space-y-4">
         <div class="flex justify-center">
           <div class="rounded-lg overflow-hidden border border-base-300">
@@ -196,6 +196,7 @@
   <!-- Support Card -->
   <div use:fadeIn={{ delay: 800, duration: 600 }}>
     <SettingsCard
+      id="info-support"
       title={t(m.settings_info_support)}
       description={t(m.settings_info_support_description)}
       icon={HeadphonesIcon}
@@ -232,6 +233,7 @@
   <!-- Sponsor Card -->
   <div use:fadeIn={{ delay: 900, duration: 600 }}>
     <SettingsCard
+      id="info-sponsor"
       title={t(m.settings_info_sponsor)}
       description={t(m.settings_info_sponsor_description)}
       icon={Heart}

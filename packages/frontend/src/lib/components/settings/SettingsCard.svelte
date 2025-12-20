@@ -6,13 +6,14 @@
     title?: string;
     description?: string;
     icon?: ComponentType<Icon>;
+    id?: string;
     children: Snippet;
   }
 
-  const { title, description, icon, children }: Props = $props();
+  const { title, description, icon, id, children }: Props = $props();
 </script>
 
-<div class="card bg-base-200">
+<div class="card bg-base-200" {id}>
   <div class="card-body">
     {#if title}
       <h3 class="card-title text-lg">

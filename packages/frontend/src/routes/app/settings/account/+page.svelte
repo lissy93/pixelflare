@@ -147,6 +147,7 @@
 <div class="space-y-6">
   <!-- Authentication Method -->
   <SettingsCard
+    id="account-auth"
     title={t(m.settings_account_authMethod)}
     description={t(m.settings_account_authMethod_description)}
   >
@@ -268,6 +269,7 @@
 
   <!-- Public Profile -->
   <SettingsCard
+    id="account-profile"
     title="Public Profile"
     description="Configure your public profile that can be viewed at /u/{userInfo?.owner}. Set your display name, bio, and social links."
   >
@@ -396,7 +398,7 @@
   </SettingsCard>
 
   <!-- Danger Zone -->
-  <div class="card bg-base-200 border-2 border-error/20">
+  <div id="account-danger" class="card bg-base-200 border-2 border-error/20">
     <div class="card-body">
       <h3 class="card-title text-lg text-error">
         <TriangleAlert class="w-5 h-5" />

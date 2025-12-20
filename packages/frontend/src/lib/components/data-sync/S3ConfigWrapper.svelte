@@ -201,7 +201,7 @@
 {#if loading}
   <LoadingSpinner />
 {:else if !config || editing}
-  <div class="card bg-base-200">
+  <div id="s3-config" class="card bg-base-200">
     <div class="card-body">
       {#if !config}
         <div class="mb-4">
@@ -230,10 +230,12 @@
     {/if}
 
     {#if stats}
-      <S3SyncStatus {config} {stats} {syncing} onSync={handleSync} />
+      <div id="s3-sync">
+        <S3SyncStatus {config} {stats} {syncing} onSync={handleSync} />
+      </div>
     {/if}
 
-    <div class="card bg-base-200">
+    <div id="s3-config" class="card bg-base-200">
       <div class="card-body p-4 space-y-2">
         <h3 class="font-semibold text-sm">{t(m.s3_backup_config_title)}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">

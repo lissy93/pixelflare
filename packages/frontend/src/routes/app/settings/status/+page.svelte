@@ -52,16 +52,26 @@
   </div>
 
   <!-- Status Cards -->
-  <AppStatusCard {status} {loading} {error} />
+  <div id="status-app">
+    <AppStatusCard {status} {loading} {error} />
+  </div>
 
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="space-y-6">
-      <AppInfoCard {status} {loading} {error} />
-      <ScheduledTasksCard {status} {loading} {error} />
+      <div id="status-info">
+        <AppInfoCard {status} {loading} {error} />
+      </div>
+      <div id="status-tasks">
+        <ScheduledTasksCard {status} {loading} {error} />
+      </div>
     </div>
-    <FeaturesCard {status} {loading} {error} />
+    <div id="status-features">
+      <FeaturesCard {status} {loading} {error} />
+    </div>
   </div>
 
   <!-- Cloudflare Infrastructure Status -->
-  <CloudflareStatusCard />
+  <div id="status-cloudflare">
+    <CloudflareStatusCard />
+  </div>
 </div>

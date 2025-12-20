@@ -15,13 +15,14 @@
     label: string;
     value: string;
     options: readonly Option[];
+    cardId?: string;
   }
 
   // eslint-disable-next-line prefer-const -- Because we're binding it to the parent component
-  let { title, description, id, label, value = $bindable(''), options }: Props = $props();
+  let { title, description, id, label, value = $bindable(''), options, cardId }: Props = $props();
 </script>
 
-<SettingsCard {title} {description}>
+<SettingsCard id={cardId} {title} {description}>
   <div class="mt-4">
     <Select {id} {label} bind:value>
       {#each options as option}

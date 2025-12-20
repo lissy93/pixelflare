@@ -2,6 +2,7 @@
   import { t, m } from '$lib/utils/language';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
+  import SettingsSearch from '$lib/components/settings/SettingsSearch.svelte';
 
   const title = $derived.by(() => t(m.settings_title));
 </script>
@@ -9,12 +10,17 @@
 <PageMeta route="settings" />
 
 <div class="space-y-6">
-  <div>
-    <h1 class="text-3xl font-bold">{title}</h1>
-    <p class="text-base-content/70 mt-2">{t(m.settings_home_subtitle)}</p>
+  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">{title}</h1>
+      <p class="text-base-content/70 mt-2">{t(m.settings_home_subtitle)}</p>
+    </div>
+    <div class="sm:mt-1 w-full max-w-md">
+      <SettingsSearch />
+    </div>
   </div>
 
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
     {#each SETTINGS_ROUTES as section}
       {@const IconComponent = section.icon}
       <a

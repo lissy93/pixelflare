@@ -21,28 +21,32 @@
 
 <div class="space-y-6">
   <!-- Image View Mode -->
-  <SettingsCard title={imageViewTitle} description={imageViewDescription}>
+  <SettingsCard id="embed-image-view" title={imageViewTitle} description={imageViewDescription}>
     <div class="mt-4">
       <ImageViewSettings />
     </div>
   </SettingsCard>
 
   <!-- Embed URL Preferences -->
-  <SettingsCard title={embedUrlTitle} description={embedUrlDescription}>
+  <SettingsCard id="embed-url" title={embedUrlTitle} description={embedUrlDescription}>
     <div class="mt-4">
       <EmbedUrlSettings />
     </div>
   </SettingsCard>
 
   <!-- Enabled Embed Formats -->
-  <SettingsCard title={embedFormatsTitle} description={embedFormatsDescription}>
+  <SettingsCard id="embed-formats" title={embedFormatsTitle} description={embedFormatsDescription}>
     <div class="mt-4">
       <EmbedFormatsSettings />
     </div>
   </SettingsCard>
 
   <!-- Saved Custom Variants -->
-  <SettingsCard title={savedVariantsTitle} description={savedVariantsDescription}>
+  <SettingsCard
+    id="embed-variants"
+    title={savedVariantsTitle}
+    description={savedVariantsDescription}
+  >
     <div class="mt-4">
       <SavedVariantsSettings />
     </div>

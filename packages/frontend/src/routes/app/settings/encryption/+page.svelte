@@ -73,17 +73,25 @@
     </div>
   {:else}
     <!-- Status Card -->
-    <EncryptionStatus status={encryptionStatus} on:updated={handleStatusUpdated} />
+    <div id="encryption-status">
+      <EncryptionStatus status={encryptionStatus} on:updated={handleStatusUpdated} />
+    </div>
 
     {#if encryptionStatus?.enabled}
       <!-- Key Rotation Card -->
-      <KeyRotation status={encryptionStatus} on:updated={handleStatusUpdated} />
+      <div id="encryption-rotation">
+        <KeyRotation status={encryptionStatus} on:updated={handleStatusUpdated} />
+      </div>
 
       <!-- Export Key Bundle Card -->
-      <ExportKeyBundle status={encryptionStatus} />
+      <div id="encryption-export">
+        <ExportKeyBundle status={encryptionStatus} />
+      </div>
 
       <!-- How Encryption Works Card -->
-      <EncryptionGuide {encryptionStatus} />
+      <div id="encryption-guide">
+        <EncryptionGuide {encryptionStatus} />
+      </div>
     {/if}
   {/if}
 </div>
