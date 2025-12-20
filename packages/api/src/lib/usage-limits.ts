@@ -23,10 +23,15 @@ export async function checkUsageLimits(
 ): Promise<UsageLimitCheck> {
   const logger = createLogger({ operation: 'checkUsageLimits', owner });
 
-  // If usage limits are disabled, allow everything
+  // If usage limits are disabled or billing is not configured, allow everything
   const limitsEnabled = env.USAGE_LIMITS_ENABLED === 'true';
-  if (!limitsEnabled) {
-    logger.debug('Usage limits disabled, allowing upload');
+  const billingConfigured = isBillingEnabled(env);
+
+  if (!limitsEnabled || !billingConfigured) {
+    logger.debug('Usage limits disabled or billing not configured, allowing upload', {
+      limitsEnabled,
+      billingConfigured
+    });
     return {
       allowed: true,
       current: 0,
@@ -213,8 +218,9 @@ export async function getUsageLimitInfo(
   owner: string
 ) {
   const limitsEnabled = env.USAGE_LIMITS_ENABLED === 'true';
+  const billingConfigured = isBillingEnabled(env);
 
-  if (!limitsEnabled) {
+  if (!limitsEnabled || !billingConfigured) {
     return {
       enabled: false,
       current: 0,

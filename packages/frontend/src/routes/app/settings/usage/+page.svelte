@@ -8,7 +8,7 @@
   import SubscriptionDetailsCard from '$lib/components/settings/billing/SubscriptionDetailsCard.svelte';
   import PlanCard from '$lib/components/settings/billing/PlanCard.svelte';
   import QuotaCard from '$lib/components/settings/billing/QuotaCard.svelte';
-  import { BarChart3, HardDrive, Image, TrendingUp } from 'lucide-svelte';
+  import { BarChart3, HardDrive, Image, TrendingUp, Info } from 'lucide-svelte';
   import type {
     UsageStatsResource,
     UsageLimitInfo,
@@ -130,23 +130,32 @@
 <PageMeta route="settings-usage" />
 
 <div class="space-y-6">
-  <div class="flex justify-between items-center mb-3">
-    <p class="text-sm text-base-content/60">{t(m.settings_usage_stats_description)}</p>
-    <a href="/app/stats" class="btn btn-sm btn-ghost gap-2">
-      <TrendingUp class="w-4 h-4" />
-      {t(m.settings_usage_view_analytics)}
-    </a>
-  </div>
-
   <CheckoutAlert success={checkoutSuccess} canceled={checkoutCanceled} />
+
+  {#if !billingLoading && billingPlans.length === 0}
+    <div class="alert alert-info">
+      <Info class="w-5 h-5" />
+      <div>
+        <h3 class="font-semibold">{t(m.billing_not_enabled_title)}</h3>
+        <p class="text-sm">{t(m.billing_not_enabled_message)}</p>
+      </div>
+    </div>
+  {/if}
 
   {#if limitInfo?.enabled}
     <SettingsCard
       title={t(m.settings_usage_upload_quota)}
       description={t(m.settings_usage_upload_quota_description)}
     >
-      <div class="mt-4">
+      <div>
         <QuotaCard {limitInfo} {loading} />
+      </div>
+      <div class="flex justify-between items-center mb-3">
+        <p class="text-sm text-base-content/60">{t(m.settings_usage_stats_description)}</p>
+        <a href="/app/stats" class="btn btn-sm btn-ghost gap-2">
+          <TrendingUp class="w-4 h-4" />
+          {t(m.settings_usage_view_analytics)}
+        </a>
       </div>
     </SettingsCard>
   {/if}
@@ -178,15 +187,17 @@
         description={t(m.billing_available_plans_description)}
       >
         <div class="mt-4 space-y-4">
-          <div class="flex items-center gap-2 justify-center">
+          <div
+            class="flex items-center gap-2 justify-center bg-base-300/80 w-fit mx-auto p-2 rounded"
+          >
             <button
-              class="btn btn-sm {selectedCycle === 'monthly' ? 'btn-primary' : 'btn-ghost'}"
+              class="btn btn-sm {selectedCycle === 'monthly' ? 'btn-primary' : ''}"
               onclick={() => (selectedCycle = 'monthly')}
             >
               {t(m.billing_cycle_monthly)}
             </button>
             <button
-              class="btn btn-sm {selectedCycle === 'annual' ? 'btn-primary' : 'btn-ghost'}"
+              class="btn btn-sm {selectedCycle === 'annual' ? 'btn-primary' : ''}"
               onclick={() => (selectedCycle = 'annual')}
             >
               {t(m.billing_cycle_annual)}

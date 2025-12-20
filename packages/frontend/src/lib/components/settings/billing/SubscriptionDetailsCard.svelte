@@ -43,7 +43,9 @@
     const parts = [];
 
     // Status and plan
-    const statusText = subscription.cancel_at_period_end ? 'canceling' : subscription.status || 'active';
+    const statusText = subscription.cancel_at_period_end
+      ? 'canceling'
+      : subscription.status || 'active';
     parts.push(`${statusText} subscription on the`);
     parts.push(`<strong>${subscription.plan_tier}</strong> plan`);
 
@@ -54,15 +56,25 @@
 
     // Renewal info
     if (subscription.cancel_at_period_end && subscription.current_period_end) {
-      parts.push(`Your subscription will end on <strong>${formatBillingDate(subscription.current_period_end)}</strong>.`);
-    } else if (subscription.current_period_end && subscription.status === 'active' && daysUntilRenewal()) {
+      parts.push(
+        `Your subscription will end on <strong>${formatBillingDate(subscription.current_period_end)}</strong>.`
+      );
+    } else if (
+      subscription.current_period_end &&
+      subscription.status === 'active' &&
+      daysUntilRenewal()
+    ) {
       const days = daysUntilRenewal()!;
       const renewText = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
-      parts.push(`Your plan will renew <strong>${renewText}</strong> (${formatBillingDate(subscription.current_period_end)})`);
+      parts.push(
+        `Your plan will renew <strong>${renewText}</strong> (${formatBillingDate(subscription.current_period_end)})`
+      );
 
       // Payment info
       if (subscription.price_usd && paymentMethodText()) {
-        parts.push(`, and payment of <strong>$${subscription.price_usd}</strong> will be taken from your ${paymentMethodText()}.`);
+        parts.push(
+          `, and payment of <strong>$${subscription.price_usd}</strong> will be taken from your ${paymentMethodText()}.`
+        );
       } else {
         parts.push('.');
       }
@@ -122,7 +134,8 @@
       <div>
         <h4 class="font-semibold text-base">{t(m.billing_subscription_details)}</h4>
         <p class="text-sm text-base-content/80 mt-2 leading-relaxed">
-          {t(m.billing_you_have)} {@html subscriptionSummary()}
+          {t(m.billing_you_have)}
+          {@html subscriptionSummary()}
         </p>
       </div>
 
@@ -132,7 +145,11 @@
         onclick={() => (showDetailsTable = !showDetailsTable)}
       >
         <span>{showDetailsTable ? t(m.billing_hide_details) : t(m.billing_show_details)}</span>
-        <ChevronDown class="w-3.5 h-3.5 transition-transform duration-200 {showDetailsTable ? 'rotate-180' : ''}" />
+        <ChevronDown
+          class="w-3.5 h-3.5 transition-transform duration-200 {showDetailsTable
+            ? 'rotate-180'
+            : ''}"
+        />
       </button>
 
       {#if showDetailsTable}
@@ -155,13 +172,17 @@
                   <td class="font-medium">{t(m.billing_price)}</td>
                   <td>
                     ${subscription.price_usd}
-                    {subscription.billing_cycle === 'monthly' ? t(m.billing_per_month) : t(m.billing_per_year)}
+                    {subscription.billing_cycle === 'monthly'
+                      ? t(m.billing_per_month)
+                      : t(m.billing_per_year)}
                   </td>
                 </tr>
                 {#if subscription.current_period_end}
                   <tr>
                     <td class="font-medium">
-                      {subscription.cancel_at_period_end ? t(m.billing_ends_on) : t(m.billing_renews_on_short)}
+                      {subscription.cancel_at_period_end
+                        ? t(m.billing_ends_on)
+                        : t(m.billing_renews_on_short)}
                     </td>
                     <td>{formatBillingDate(subscription.current_period_end)}</td>
                   </tr>
@@ -173,7 +194,8 @@
                       {subscription.payment_method.brand} •••• {subscription.payment_method.last4}
                       {#if subscription.payment_method.exp_month && subscription.payment_method.exp_year}
                         <span class="text-base-content/50 text-xs">
-                          ({subscription.payment_method.exp_month}/{subscription.payment_method.exp_year})
+                          ({subscription.payment_method.exp_month}/{subscription.payment_method
+                            .exp_year})
                         </span>
                       {/if}
                     </td>
@@ -205,9 +227,15 @@
             <span>
               {showAllInvoices
                 ? t(m.billing_show_less)
-                : t(m.billing_show_more, { count: subscription.invoices.length - INITIAL_INVOICE_COUNT })}
+                : t(m.billing_show_more, {
+                    count: subscription.invoices.length - INITIAL_INVOICE_COUNT,
+                  })}
             </span>
-            <ChevronDown class="w-4 h-4 transition-transform duration-200 {showAllInvoices ? 'rotate-180' : ''}" />
+            <ChevronDown
+              class="w-4 h-4 transition-transform duration-200 {showAllInvoices
+                ? 'rotate-180'
+                : ''}"
+            />
           </button>
         {/if}
       </div>

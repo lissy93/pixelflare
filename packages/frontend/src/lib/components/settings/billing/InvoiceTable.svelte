@@ -21,7 +21,6 @@
 
 {#if invoices.length > 0}
   <div class="space-y-2">
-    <h4 class="font-semibold text-sm">{t(m.billing_recent_invoices)}</h4>
     <div class="overflow-x-auto">
       <table class="table table-sm">
         <thead>

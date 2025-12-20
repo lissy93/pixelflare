@@ -4,8 +4,31 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { isBillingEnabled } from '@pixflare/config';
 
 describe('Billing Logic', () => {
+  describe('Billing configuration', () => {
+    it('should return true when STRIPE_ENABLED is "true"', () => {
+      const env = { STRIPE_ENABLED: 'true' };
+      expect(isBillingEnabled(env)).toBe(true);
+    });
+
+    it('should return false when STRIPE_ENABLED is "false"', () => {
+      const env = { STRIPE_ENABLED: 'false' };
+      expect(isBillingEnabled(env)).toBe(false);
+    });
+
+    it('should return false when STRIPE_ENABLED is undefined', () => {
+      const env = {};
+      expect(isBillingEnabled(env)).toBe(false);
+    });
+
+    it('should return false when STRIPE_ENABLED is any other value', () => {
+      const env = { STRIPE_ENABLED: 'yes' };
+      expect(isBillingEnabled(env)).toBe(false);
+    });
+  });
+
   describe('Billing cycle normalization', () => {
     it('should normalize "month" to "monthly"', () => {
       const billingCycle: string = 'month';
