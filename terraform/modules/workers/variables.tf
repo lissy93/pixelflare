@@ -219,6 +219,36 @@ variable "usage_limits_enabled" {
   default     = false
 }
 
+# ============================================================================
+# Stripe Billing Configuration
+# ============================================================================
+
+variable "stripe_enabled" {
+  description = "Enable Stripe billing and subscriptions"
+  type        = bool
+  default     = false
+}
+
+variable "stripe_publishable_key" {
+  description = "Stripe publishable key (safe to expose publicly)"
+  type        = string
+  default     = ""
+}
+
+variable "stripe_secret_key" {
+  description = "Stripe secret API key for backend operations"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "stripe_webhook_secret" {
+  description = "Stripe webhook signing secret for verifying webhook events"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "enable_custom_domains" {
   description = "Enable Cloudflare for SaaS custom domain feature"
   type        = bool

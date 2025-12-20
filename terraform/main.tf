@@ -225,6 +225,12 @@ module "workers" {
   audit_log_enabled        = var.audit_log_enabled
   usage_limits_enabled     = var.usage_limits_enabled
 
+  # Stripe billing
+  stripe_enabled         = var.stripe_enabled
+  stripe_publishable_key = var.stripe_publishable_key
+  stripe_secret_key      = var.stripe_secret_key
+  stripe_webhook_secret  = var.stripe_webhook_secret
+
   # Worker custom domain routes
   enable_worker_routes = var.enable_worker_routes
   custom_domains       = var.enable_worker_routes ? [local.api_domain, local.cdn_domain] : []

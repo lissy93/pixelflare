@@ -78,6 +78,16 @@ function generateTerraformVars(env) {
   ['AUDIT_LOG_ENABLED', 'USAGE_LIMITS_ENABLED', 'ANALYTICS_REALTIME_ENABLED', 'ANALYTICS_BATCH_ENABLED'].forEach(addVar);
   lines.push('');
 
+  // Stripe Billing
+  if (env.STRIPE_ENABLED === 'true') {
+    lines.push('# Stripe Billing');
+    addVar('STRIPE_ENABLED');
+    if (env.STRIPE_PUBLISHABLE_KEY) addVar('STRIPE_PUBLISHABLE_KEY');
+    if (env.STRIPE_SECRET_KEY) addVar('STRIPE_SECRET_KEY');
+    if (env.STRIPE_WEBHOOK_SECRET) addVar('STRIPE_WEBHOOK_SECRET');
+    lines.push('');
+  }
+
   // Upload & retention
   lines.push('# Upload & Retention');
   ['ALLOWED_VARIANTS', 'DEFAULT_VARIANT', 'MAX_UPLOAD_BYTES',

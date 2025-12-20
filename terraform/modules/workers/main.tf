@@ -108,6 +108,20 @@ resource "cloudflare_workers_script" "api" {
     text = tostring(var.usage_limits_enabled)
   }
 
+  # Stripe billing
+  plain_text_binding {
+    name = "STRIPE_ENABLED"
+    text = tostring(var.stripe_enabled)
+  }
+
+  dynamic "plain_text_binding" {
+    for_each = var.stripe_enabled && var.stripe_publishable_key != "" ? [1] : []
+    content {
+      name = "STRIPE_PUBLISHABLE_KEY"
+      text = var.stripe_publishable_key
+    }
+  }
+
   plain_text_binding {
     name = "ENABLE_AI_CLASSIFICATION"
     text = tostring(var.enable_ai_classification)
@@ -250,6 +264,23 @@ resource "cloudflare_workers_script" "api" {
     content {
       name = "CLOUDFLARE_API_TOKEN"
       text = var.cloudflare_api_token
+    }
+  }
+
+  # Stripe secret keys
+  dynamic "secret_text_binding" {
+    for_each = var.stripe_enabled && var.stripe_secret_key != "" ? [1] : []
+    content {
+      name = "STRIPE_SECRET_KEY"
+      text = var.stripe_secret_key
+    }
+  }
+
+  dynamic "secret_text_binding" {
+    for_each = var.stripe_enabled && var.stripe_webhook_secret != "" ? [1] : []
+    content {
+      name = "STRIPE_WEBHOOK_SECRET"
+      text = var.stripe_webhook_secret
     }
   }
 

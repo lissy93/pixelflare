@@ -112,6 +112,8 @@ function generateWranglerConfig(config, environment) {
   addVar('ENABLE_AI_NSFW_DETECTION', config.enable_ai_nsfw_detection || 'false');
   addVar('AUDIT_LOG_ENABLED', config.audit_log_enabled || 'true');
   addVar('USAGE_LIMITS_ENABLED', config.usage_limits_enabled || 'false');
+  addVar('STRIPE_ENABLED', config.stripe_enabled || 'false');
+  addVar('STRIPE_PUBLISHABLE_KEY', config.stripe_publishable_key);
   addVar('ENABLE_CUSTOM_DOMAINS', config.enable_custom_domains || 'false');
   addVar('CUSTOM_DOMAIN_FALLBACK_CNAME', config.custom_domain_fallback_cname);
   addVar('CLOUDFLARE_ZONE_ID', config.cloudflare_zone_id);
