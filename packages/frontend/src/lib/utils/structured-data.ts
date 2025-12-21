@@ -61,6 +61,45 @@ export interface BreadcrumbListSchema {
   }>;
 }
 
+export interface ProfilePageSchema {
+  '@context': 'https://schema.org';
+  '@type': 'ProfilePage';
+  mainEntity: PersonSchema;
+}
+
+export interface CollectionPageSchema {
+  '@context': 'https://schema.org';
+  '@type': 'CollectionPage';
+  name: string;
+  description?: string;
+  url: string;
+  author: {
+    '@type': 'Person';
+    name: string;
+    url: string;
+  };
+  hasPart?: ItemListSchema;
+  datePublished?: string;
+  dateModified?: string;
+}
+
+export interface ItemListSchema {
+  '@context': 'https://schema.org';
+  '@type': 'ItemList';
+  numberOfItems: number;
+  itemListElement: Array<{
+    '@type': 'ListItem';
+    position: number;
+    item: {
+      '@type': 'ImageObject';
+      name: string;
+      url: string;
+      contentUrl: string;
+      thumbnailUrl: string;
+    };
+  }>;
+}
+
 export function createPersonSchema(params: {
   name: string;
   username: string;
@@ -163,6 +202,67 @@ export function createBreadcrumbSchema(
   };
 }
 
+export function createProfilePageSchema(personSchema: PersonSchema): ProfilePageSchema {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: personSchema,
+  };
+}
+
+export function createCollectionPageSchema(params: {
+  title: string;
+  description?: string;
+  url: string;
+  creatorName: string;
+  creatorUrl: string;
+  datePublished?: string;
+  dateModified?: string;
+  itemList?: ItemListSchema;
+}): CollectionPageSchema {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: params.title,
+    description: params.description,
+    url: params.url,
+    author: {
+      '@type': 'Person',
+      name: params.creatorName,
+      url: params.creatorUrl,
+    },
+    hasPart: params.itemList,
+    datePublished: params.datePublished,
+    dateModified: params.dateModified,
+  };
+}
+
+export function createItemListSchema(params: {
+  images: Array<{
+    filename: string;
+    pageUrl: string;
+    imageUrl: string;
+    thumbnailUrl: string;
+  }>;
+}): ItemListSchema {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    numberOfItems: params.images.length,
+    itemListElement: params.images.map((img, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'ImageObject',
+        name: img.filename,
+        url: img.pageUrl,
+        contentUrl: img.imageUrl,
+        thumbnailUrl: img.thumbnailUrl,
+      },
+    })),
+  };
+}
+
 export function injectStructuredData(schema: object): void {
   if (typeof document === 'undefined') return;
 
@@ -170,4 +270,18 @@ export function injectStructuredData(schema: object): void {
   script.type = 'application/ld+json';
   script.textContent = JSON.stringify(schema);
   document.head.appendChild(script);
+}
+
+/**
+ * Converts a schema object to an HTML script tag string for SSR
+ */
+export function schemaToHtml(schema: object): string {
+  return `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+}
+
+/**
+ * Combines multiple schemas into a single HTML string for SSR
+ */
+export function schemasToHtml(schemas: object[]): string {
+  return schemas.map(schemaToHtml).join('');
 }

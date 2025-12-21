@@ -64,38 +64,6 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
     ],
   },
   {
-    href: '/app/settings/embed-settings',
-    titleKey: m.settings_embed_settings_title,
-    descriptionKey: m.settings_embed_settings_description,
-    icon: Code2,
-    subsections: [
-      {
-        id: 'embed-image-view',
-        titleKey: m.settings_image_view_title,
-        descriptionKey: m.settings_image_view_description,
-        keywords: ['image', 'view', 'display', 'preview', 'mode'],
-      },
-      {
-        id: 'embed-url',
-        titleKey: m.settings_embed_url_title,
-        descriptionKey: m.settings_embed_url_description,
-        keywords: ['embed', 'url', 'link', 'preferences', 'format'],
-      },
-      {
-        id: 'embed-formats',
-        titleKey: m.settings_embed_formats_title,
-        descriptionKey: m.settings_embed_formats_description,
-        keywords: ['embed', 'formats', 'markdown', 'html', 'bbcode'],
-      },
-      {
-        id: 'embed-variants',
-        titleKey: m.settings_saved_variants_title,
-        descriptionKey: m.settings_saved_variants_description,
-        keywords: ['variants', 'custom', 'saved', 'presets', 'sizes'],
-      },
-    ],
-  },
-  {
     href: '/app/settings/account',
     titleKey: m.settings_account_title,
     descriptionKey: m.settings_account_description,
@@ -201,6 +169,38 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
         id: 'api-keys',
         titleKey: () => 'Your API Keys',
         keywords: ['keys', 'api', 'token', 'authentication', 'credentials'],
+      },
+    ],
+  },
+  {
+    href: '/app/settings/embed-settings',
+    titleKey: m.settings_embed_settings_title,
+    descriptionKey: m.settings_embed_settings_description,
+    icon: Code2,
+    subsections: [
+      {
+        id: 'embed-image-view',
+        titleKey: m.settings_image_view_title,
+        descriptionKey: m.settings_image_view_description,
+        keywords: ['image', 'view', 'display', 'preview', 'mode'],
+      },
+      {
+        id: 'embed-url',
+        titleKey: m.settings_embed_url_title,
+        descriptionKey: m.settings_embed_url_description,
+        keywords: ['embed', 'url', 'link', 'preferences', 'format'],
+      },
+      {
+        id: 'embed-formats',
+        titleKey: m.settings_embed_formats_title,
+        descriptionKey: m.settings_embed_formats_description,
+        keywords: ['embed', 'formats', 'markdown', 'html', 'bbcode'],
+      },
+      {
+        id: 'embed-variants',
+        titleKey: m.settings_saved_variants_title,
+        descriptionKey: m.settings_saved_variants_description,
+        keywords: ['variants', 'custom', 'saved', 'presets', 'sizes'],
       },
     ],
   },

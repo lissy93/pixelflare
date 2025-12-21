@@ -15,9 +15,42 @@
     dynamic?: Record<string, string | number>;
     /** Context for OG image generation (for dynamic pages) */
     ogContext?: OgImageContext;
+    /** Additional OG image properties */
+    ogImageWidth?: number;
+    ogImageHeight?: number;
+    ogImageAlt?: string;
+    ogImageType?: string;
+    /** Article metadata (for album/image pages) */
+    publishedTime?: string;
+    modifiedTime?: string;
+    /** Profile metadata (for profile pages) */
+    profileUsername?: string;
+    /** Author name for meta tag */
+    authorName?: string;
+    /** Author profile URL for article:author OG tag */
+    authorUrl?: string;
+    /** Tags for article:tag OG tags */
+    tags?: string[];
+    /** Locale for og:locale tag */
+    locale?: string;
   }
 
-  const { route, dynamic, ogContext }: Props = $props();
+  const {
+    route,
+    dynamic,
+    ogContext,
+    ogImageWidth,
+    ogImageHeight,
+    ogImageAlt,
+    ogImageType,
+    publishedTime,
+    modifiedTime,
+    profileUsername,
+    authorName,
+    authorUrl,
+    tags,
+    locale = 'en_US',
+  }: Props = $props();
 
   // Get metadata config for this route (reactive)
   const metadata = $derived(PAGE_METADATA[route] || DEFAULT_METADATA);
@@ -91,6 +124,9 @@
   <title>{fullTitle}</title>
   <meta name="title" content={fullTitle} />
   <meta name="description" content={description} />
+  {#if authorName}
+    <meta name="author" content={authorName} />
+  {/if}
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content={ogType} />
@@ -98,6 +134,37 @@
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={absoluteOgImage} />
+  <meta property="og:site_name" content="Pixelflare" />
+  <meta property="og:locale" content={locale} />
+  {#if ogImageWidth}
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+  {/if}
+  {#if ogImageHeight}
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+  {/if}
+  {#if ogImageAlt}
+    <meta property="og:image:alt" content={ogImageAlt} />
+  {/if}
+  {#if ogImageType}
+    <meta property="og:image:type" content={ogImageType} />
+  {/if}
+  {#if publishedTime}
+    <meta property="article:published_time" content={publishedTime} />
+  {/if}
+  {#if modifiedTime}
+    <meta property="article:modified_time" content={modifiedTime} />
+  {/if}
+  {#if authorUrl}
+    <meta property="article:author" content={authorUrl} />
+  {/if}
+  {#if tags && tags.length > 0}
+    {#each tags as tag}
+      <meta property="article:tag" content={tag} />
+    {/each}
+  {/if}
+  {#if profileUsername}
+    <meta property="profile:username" content={profileUsername} />
+  {/if}
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />

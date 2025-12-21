@@ -1,15 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
   import { Folder, Image, User, Home } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import PublicImageCard from '$lib/components/public-profile/PublicImageCard.svelte';
-  import {
-    createImageGallerySchema,
-    createBreadcrumbSchema,
-    injectStructuredData,
-  } from '$lib/utils/structured-data';
+  import { createCollectionPageSchema, createItemListSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
   import type { ImageResource } from '@pixflare/shared/types';
 
   const { data } = $props();
@@ -23,12 +19,7 @@
     return profile.name || profile.owner;
   });
 
-  const currentUrl = $derived.by(() => {
-    if (typeof window !== 'undefined') {
-      return window.location.href;
-    }
-    return `https://pixflare.cc/u/${owner}/${album.album}`;
-  });
+  const currentUrl = $derived($page.url.href);
 
   const firstImageUrl = $derived.by(() => {
     if (images.length > 0) {
@@ -37,27 +28,40 @@
     return undefined;
   });
 
-  onMount(() => {
-    const gallerySchema = createImageGallerySchema({
+  const structuredDataHtml = $derived.by(() => {
+    const itemList = images.length > 0 ? createItemListSchema({
+      images: images.map((img) => ({
+        filename: img.filename,
+        pageUrl: `${$page.url.origin}/u/${owner}/${album.album}/${img.filename}`,
+        imageUrl: img.urls.default,
+        thumbnailUrl: img.urls.variants.w256 || img.urls.default,
+      })),
+    }) : undefined;
+
+    const collectionSchema = createCollectionPageSchema({
       title: album.title,
       description: album.description || undefined,
       url: currentUrl,
       creatorName: displayName,
-      creatorUrl: `${window.location.origin}/u/${owner}`,
-      imageCount: images.length,
+      creatorUrl: `${$page.url.origin}/u/${owner}`,
       datePublished: album.created_at,
+      dateModified: album.updated_at,
+      itemList,
     });
 
     const breadcrumbSchema = createBreadcrumbSchema([
-      { name: 'Home', url: `${window.location.origin}/` },
-      { name: displayName, url: `${window.location.origin}/u/${owner}` },
+      { name: 'Home', url: $page.url.origin },
+      { name: displayName, url: `${$page.url.origin}/u/${owner}` },
       { name: album.title, url: currentUrl },
     ]);
 
-    injectStructuredData(gallerySchema);
-    injectStructuredData(breadcrumbSchema);
+    return schemasToHtml([collectionSchema, breadcrumbSchema]);
   });
 </script>
+
+<svelte:head>
+  {@html structuredDataHtml}
+</svelte:head>
 
 <PageMeta
   route="public-album"
@@ -65,10 +69,15 @@
     albumTitle: album.title,
     displayName,
     imageCount: images.length,
+    description: album.description || '',
   }}
   ogContext={{
     imageUrl: firstImageUrl,
   }}
+  publishedTime={album.created_at}
+  modifiedTime={album.updated_at}
+  authorName={displayName}
+  authorUrl={`${$page.url.origin}/u/${owner}`}
 />
 
 <div class="space-y-6">

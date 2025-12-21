@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
   import { User, House, UserRoundSearch } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -7,11 +7,7 @@
   import ProfileHeader from '$lib/components/public-profile/ProfileHeader.svelte';
   import PublicAlbums from '$lib/components/public-profile/PublicAlbums.svelte';
   import PublicImages from '$lib/components/public-profile/PublicImages.svelte';
-  import {
-    createPersonSchema,
-    createBreadcrumbSchema,
-    injectStructuredData,
-  } from '$lib/utils/structured-data';
+  import { createPersonSchema, createProfilePageSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
   import type { AlbumResource, ImageResource } from '@pixflare/shared/types';
 
   const { data } = $props();
@@ -35,14 +31,9 @@
     return `https://github.com/${profile.github}`;
   });
 
-  const currentUrl = $derived.by(() => {
-    if (typeof window !== 'undefined') {
-      return window.location.href;
-    }
-    return `https://pixflare.cc/u/${profile.owner}`;
-  });
+  const currentUrl = $derived($page.url.href);
 
-  onMount(() => {
+  const structuredDataHtml = $derived.by(() => {
     const personSchema = createPersonSchema({
       name: displayName,
       username: profile.owner,
@@ -53,15 +44,20 @@
       githubUrl: githubUrl || undefined,
     });
 
+    const profilePageSchema = createProfilePageSchema(personSchema);
+
     const breadcrumbSchema = createBreadcrumbSchema([
-      { name: 'Home', url: `${window.location.origin}/` },
+      { name: 'Home', url: $page.url.origin },
       { name: displayName, url: currentUrl },
     ]);
 
-    injectStructuredData(personSchema);
-    injectStructuredData(breadcrumbSchema);
+    return schemasToHtml([profilePageSchema, breadcrumbSchema]);
   });
 </script>
+
+<svelte:head>
+  {@html structuredDataHtml}
+</svelte:head>
 
 <PageMeta
   route="public-profile"
@@ -70,10 +66,13 @@
     username: profile.owner,
     albumCount: profile.public_albums_count,
     imageCount: profile.public_images_count,
+    bio: profile.bio || '',
   }}
   ogContext={{
     imageUrl: profileImage || undefined,
   }}
+  profileUsername={profile.owner}
+  authorName={displayName}
 />
 
 <div class="space-y-6 mt-2">

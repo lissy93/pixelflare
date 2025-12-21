@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
   import { ChevronLeft, ChevronRight, ChevronDown, Key, Telescope } from 'lucide-svelte';
   import { slide, fade } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
@@ -16,11 +17,7 @@
   import ShareSection from '$lib/components/public-profile/ShareSection.svelte';
   import MoreByAuthor from '$lib/components/public-profile/MoreByAuthor.svelte';
   import AboutPixelflareSection from '$lib/components/public-profile/AboutPixelflareSection.svelte';
-  import {
-    createImageObjectSchema,
-    createBreadcrumbSchema,
-    injectStructuredData,
-  } from '$lib/utils/structured-data';
+  import { createImageObjectSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
   import { handleError } from '$lib/utils/errors';
   import { authStore } from '$lib/stores/auth.svelte';
 
@@ -49,11 +46,33 @@
     return image.urls.variants.w256 || image.urls.default;
   });
 
-  const currentUrl = $derived.by(() => {
-    if (typeof window !== 'undefined') {
-      return window.location.href;
-    }
-    return `https://pixflare.cc/u/${owner}/${album.album}/${image.filename}`;
+  const currentUrl = $derived($page.url.href);
+
+  const structuredDataHtml = $derived.by(() => {
+    const imageSchema = createImageObjectSchema({
+      filename: image.filename,
+      pageUrl: currentUrl,
+      imageUrl: imageUrl,
+      thumbnailUrl: image.urls.variants.w256 || image.urls.default,
+      alt: image.alt || undefined,
+      width: image.info.width || undefined,
+      height: image.info.height || undefined,
+      contentType: image.info.content_type || undefined,
+      uploadDate: image.created_at,
+      license: image.license && image.license !== 'none' ? image.license : undefined,
+      creatorName: displayName,
+      creatorUrl: `${$page.url.origin}/u/${owner}`,
+      tags: image.tags && image.tags.length > 0 ? image.tags : undefined,
+    });
+
+    const breadcrumbSchema = createBreadcrumbSchema([
+      { name: 'Home', url: $page.url.origin },
+      { name: displayName, url: `${$page.url.origin}/u/${owner}` },
+      { name: album.title, url: `${$page.url.origin}/u/${owner}/${album.album}` },
+      { name: image.filename, url: currentUrl },
+    ]);
+
+    return schemasToHtml([imageSchema, breadcrumbSchema]);
   });
 
   let accessCodeToken = $state<string | null>(null);
@@ -142,32 +161,6 @@
   }
 
   onMount(() => {
-    const imageSchema = createImageObjectSchema({
-      filename: image.filename,
-      pageUrl: currentUrl,
-      imageUrl: imageUrl,
-      thumbnailUrl: image.urls.variants.w256 || image.urls.default,
-      alt: image.alt || undefined,
-      width: image.info.width || undefined,
-      height: image.info.height || undefined,
-      contentType: image.info.content_type || undefined,
-      uploadDate: image.created_at,
-      license: image.license && image.license !== 'none' ? image.license : undefined,
-      creatorName: displayName,
-      creatorUrl: `${window.location.origin}/u/${owner}`,
-      tags: image.tags && image.tags.length > 0 ? image.tags : undefined,
-    });
-
-    const breadcrumbSchema = createBreadcrumbSchema([
-      { name: 'Home', url: `${window.location.origin}/` },
-      { name: displayName, url: `${window.location.origin}/u/${owner}` },
-      { name: album.title, url: `${window.location.origin}/u/${owner}/${album.album}` },
-      { name: image.filename, url: currentUrl },
-    ]);
-
-    injectStructuredData(imageSchema);
-    injectStructuredData(breadcrumbSchema);
-
     // Preload next and previous images for faster navigation
     const preloadImages: string[] = [];
     if (prevImage) {
@@ -242,16 +235,32 @@
   });
 </script>
 
+<svelte:head>
+  {@html structuredDataHtml}
+</svelte:head>
+
 <PageMeta
   route="public-image"
   dynamic={{
     filename: image.filename,
     albumTitle: album.title,
     displayName,
+    alt: image.alt || '',
+    width: image.info.width || 0,
+    height: image.info.height || 0,
   }}
   ogContext={{
     imageUrl: image.urls.variants['og-image'] || image.urls.variants.w1024 || imageUrl,
   }}
+  ogImageWidth={image.info.width || undefined}
+  ogImageHeight={image.info.height || undefined}
+  ogImageAlt={image.alt || image.filename}
+  ogImageType={image.info.content_type || undefined}
+  publishedTime={image.created_at}
+  modifiedTime={image.updated_at}
+  authorName={displayName}
+  authorUrl={`${$page.url.origin}/u/${owner}`}
+  tags={image.tags && image.tags.length > 0 ? image.tags : undefined}
 />
 
 <div class="space-y-6">
