@@ -44,6 +44,7 @@
         bio: profile.bio || null,
         website: profile.website || null,
         github: profile.github || null,
+        profile_visibility: profile.profile_visibility || null,
       });
 
       profileSuccess = 'Profile updated successfully';
@@ -79,6 +80,25 @@
           <span>{profileError}</span>
         </div>
       {/if}
+
+      <div>
+        <label for="profile-visibility" class="label">
+          <span class="label-text font-medium">Profile Visibility</span>
+        </label>
+        <select
+          id="profile-visibility"
+          bind:value={profile.profile_visibility}
+          class="select select-bordered w-full"
+        >
+          <option value="public">Public - Anyone can view your profile</option>
+          <option value="private">Private - Profile is hidden from public view</option>
+        </select>
+        <div class="label">
+          <span class="label-text-alt opacity-70">
+            When set to private, your public profile page will not be accessible
+          </span>
+        </div>
+      </div>
 
       <div>
         <label for="profile-name" class="label">

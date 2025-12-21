@@ -23,7 +23,7 @@ export async function getPublicProfile(
 ): Promise<PublicProfileResource> {
   // Get user profile
   const userStmt = db.prepare(
-    `SELECT owner, name, profile_picture, bio, website, github
+    `SELECT owner, name, profile_picture, bio, website, github, profile_visibility
      FROM users
      WHERE owner = ?`
   );
@@ -35,9 +35,14 @@ export async function getPublicProfile(
     bio: string | null;
     website: string | null;
     github: string | null;
+    profile_visibility: 'public' | 'private';
   }>();
 
   if (!user) {
+    throw new NotFoundError('User not found');
+  }
+
+  if (user.profile_visibility === 'private') {
     throw new NotFoundError('User not found');
   }
 
@@ -82,9 +87,16 @@ export async function listPublicAlbums(
 ): Promise<PaginatedResponse<AlbumResource>> {
   const limit = Math.min(options.limit || PAGINATION.DEFAULT_LIMIT, PAGINATION.MAX_LIMIT);
 
-  // Verify user exists
-  const userCheck = await db.prepare('SELECT 1 FROM users WHERE owner = ?').bind(owner).first();
+  // Verify user exists and profile is public
+  const userCheck = await db
+    .prepare('SELECT profile_visibility FROM users WHERE owner = ?')
+    .bind(owner)
+    .first<{ profile_visibility: 'public' | 'private' }>();
   if (!userCheck) {
+    throw new NotFoundError('User not found');
+  }
+
+  if (userCheck.profile_visibility === 'private') {
     throw new NotFoundError('User not found');
   }
 
@@ -153,6 +165,19 @@ export async function getPublicAlbum(
   cdnHost: string
 ): Promise<{ album: AlbumResource; images: PaginatedResponse<ImageResource> }> {
   const limit = Math.min(options.limit || PAGINATION.DEFAULT_LIMIT, PAGINATION.MAX_LIMIT);
+
+  // Verify user profile is public
+  const userCheck = await db
+    .prepare('SELECT profile_visibility FROM users WHERE owner = ?')
+    .bind(owner)
+    .first<{ profile_visibility: 'public' | 'private' }>();
+  if (!userCheck) {
+    throw new NotFoundError('User not found');
+  }
+
+  if (userCheck.profile_visibility === 'private') {
+    throw new NotFoundError('User not found');
+  }
 
   // Get album and verify it's public
   const albumStmt = db.prepare(
@@ -263,9 +288,16 @@ export async function listPublicImages(
 ): Promise<PaginatedResponse<ImageResource>> {
   const limit = Math.min(options.limit || PAGINATION.DEFAULT_LIMIT, PAGINATION.MAX_LIMIT);
 
-  // Verify user exists
-  const userCheck = await db.prepare('SELECT 1 FROM users WHERE owner = ?').bind(owner).first();
+  // Verify user exists and profile is public
+  const userCheck = await db
+    .prepare('SELECT profile_visibility FROM users WHERE owner = ?')
+    .bind(owner)
+    .first<{ profile_visibility: 'public' | 'private' }>();
   if (!userCheck) {
+    throw new NotFoundError('User not found');
+  }
+
+  if (userCheck.profile_visibility === 'private') {
     throw new NotFoundError('User not found');
   }
 
@@ -334,6 +366,19 @@ export async function getPublicImage(
   filename: string,
   cdnHost: string
 ): Promise<{ image: ImageResource; album: AlbumResource }> {
+  // Verify user profile is public
+  const userCheck = await db
+    .prepare('SELECT profile_visibility FROM users WHERE owner = ?')
+    .bind(owner)
+    .first<{ profile_visibility: 'public' | 'private' }>();
+  if (!userCheck) {
+    throw new NotFoundError('User not found');
+  }
+
+  if (userCheck.profile_visibility === 'private') {
+    throw new NotFoundError('User not found');
+  }
+
   const albumQuery = `
     SELECT
       owner,

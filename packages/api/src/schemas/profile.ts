@@ -18,6 +18,7 @@ const ProfileResponseSchema = z.object({
   bio: z.string().nullable(),
   website: z.string().nullable(),
   github: z.string().nullable(),
+  profile_visibility: z.enum(['public', 'private']),
 });
 
 const UpdateProfileRequestSchema = z.object({
@@ -26,6 +27,7 @@ const UpdateProfileRequestSchema = z.object({
   bio: z.string().max(256).nullable().optional(),
   website: z.string().url().max(500).nullable().optional(),
   github: z.string().max(100).nullable().optional(),
+  profile_visibility: z.enum(['public', 'private']).nullable().optional(),
 });
 
 // ====================================================================================

@@ -16,7 +16,7 @@ export async function getProfile(
   owner: string
 ): Promise<ProfileResource> {
   const stmt = db.prepare(
-    `SELECT owner, name, profile_picture, bio, website, github
+    `SELECT owner, name, profile_picture, bio, website, github, profile_visibility
      FROM users
      WHERE owner = ?`
   );
@@ -28,6 +28,7 @@ export async function getProfile(
     bio: string | null;
     website: string | null;
     github: string | null;
+    profile_visibility: 'public' | 'private';
   }>();
 
   if (!result) {
@@ -41,6 +42,7 @@ export async function getProfile(
     bio: result.bio,
     website: result.website,
     github: result.github,
+    profile_visibility: result.profile_visibility,
   };
 }
 
@@ -86,6 +88,11 @@ export async function updateProfile(
     values.push(updates.github);
   }
 
+  if (updates.profile_visibility !== undefined) {
+    fields.push('profile_visibility = ?');
+    values.push(updates.profile_visibility);
+  }
+
   // Add updated_at
   fields.push('updated_at = ?');
   values.push(new Date().toISOString());
@@ -105,7 +112,9 @@ export async function updateProfile(
   );
 
   try {
-    await stmt.bind(...values).run();
+    logger.debug('Updating profile', { owner, fields: fields.join(', '), values });
+    const result = await stmt.bind(...values).run();
+    logger.debug('Update result', { owner, success: result.success, meta: result.meta });
   } catch (err) {
     logger.error('Failed to update profile', err, { owner });
     throw err;

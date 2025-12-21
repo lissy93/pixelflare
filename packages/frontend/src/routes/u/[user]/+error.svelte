@@ -14,11 +14,11 @@
 {#if status === 404}
   <NotFound
     title="User Not Found"
-    message={`The user "@${username}" could not be found or doesn't have any public content.`}
+    message={`@${username} either doesn't exist or is set to private`}
     icon={User}
     actions={[
       { label: 'Go Home', href: '/', variant: 'primary', icon: House },
-      { label: 'Explore Public Content', href: '/explore', icon: Search },
+      { label: 'Find User', href: '/u', icon: Search },
     ]}
   />
 {:else}

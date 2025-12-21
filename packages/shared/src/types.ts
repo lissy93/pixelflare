@@ -125,6 +125,7 @@ export interface ProfileResource {
   bio: string | null;
   website: string | null;
   github: string | null;
+  profile_visibility: 'public' | 'private';
 }
 
 export interface UpdateProfileRequest {
@@ -133,9 +134,16 @@ export interface UpdateProfileRequest {
   bio?: string | null;
   website?: string | null;
   github?: string | null;
+  profile_visibility?: 'public' | 'private' | null;
 }
 
-export interface PublicProfileResource extends ProfileResource {
+export interface PublicProfileResource {
+  owner: string;
+  name: string | null;
+  profile_picture: string | null;
+  bio: string | null;
+  website: string | null;
+  github: string | null;
   public_albums_count: number;
   public_images_count: number;
 }
