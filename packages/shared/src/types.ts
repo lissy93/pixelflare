@@ -288,6 +288,10 @@ export interface DetailedStatusResponse extends StatusResponse {
     colo: string;
     country: string;
     request_id: string;
+    asn?: string;
+    asOrganization?: string;
+    httpProtocol?: string;
+    tlsVersion?: string;
   };
 }
 

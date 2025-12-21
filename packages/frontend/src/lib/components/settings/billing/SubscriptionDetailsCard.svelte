@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SubscriptionInfo } from '@pixflare/shared/types';
-  import { ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { ChevronDown } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
   import { formatBillingDate } from '$lib/utils/format';
   import { slide } from 'svelte/transition';
@@ -135,6 +135,7 @@
         <h4 class="font-semibold text-base">{t(m.billing_subscription_details)}</h4>
         <p class="text-sm text-base-content/80 mt-2 leading-relaxed">
           {t(m.billing_you_have)}
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           {@html subscriptionSummary()}
         </p>
       </div>

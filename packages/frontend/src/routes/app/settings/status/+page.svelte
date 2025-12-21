@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { RefreshCw } from 'lucide-svelte';
+  import { RefreshCw, ChevronDown } from 'lucide-svelte';
+  import { slide } from 'svelte/transition';
   import { getDetailedSystemStatus } from '$lib/api/client';
   import AppStatusCard from '$lib/components/settings/status/AppStatusCard.svelte';
+  import UserConnectionCard from '$lib/components/settings/status/UserConnectionCard.svelte';
   import AppInfoCard from '$lib/components/settings/status/AppInfoCard.svelte';
   import FeaturesCard from '$lib/components/settings/status/FeaturesCard.svelte';
   import ScheduledTasksCard from '$lib/components/settings/status/ScheduledTasksCard.svelte';
@@ -15,6 +17,7 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
   let refreshing = $state(false);
+  let showDetails = $state(false);
 
   async function loadStatus() {
     try {
@@ -56,22 +59,41 @@
     <AppStatusCard {status} {loading} {error} />
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-2">
-    <div class="space-y-6">
-      <div id="status-info">
-        <AppInfoCard {status} {loading} {error} />
-      </div>
-      <div id="status-tasks">
-        <ScheduledTasksCard {status} {loading} {error} />
-      </div>
-    </div>
-    <div id="status-features">
-      <FeaturesCard {status} {loading} {error} />
-    </div>
+  <!-- User Connection -->
+  <UserConnectionCard {status} {loading} />
+
+  <!-- Show More Button -->
+  <div class="flex justify-center">
+    <button
+      type="button"
+      class="btn btn-sm btn-soft gap-2"
+      onclick={() => (showDetails = !showDetails)}
+    >
+      <span>{showDetails ? 'Show less' : 'Show more status data'}</span>
+      <ChevronDown class="w-4 h-4 transition-transform {showDetails ? 'rotate-180' : ''}" />
+    </button>
   </div>
 
-  <!-- Cloudflare Infrastructure Status -->
-  <div id="status-cloudflare">
-    <CloudflareStatusCard />
-  </div>
+  {#if showDetails}
+    <div transition:slide={{ duration: 300 }} class="space-y-6">
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="space-y-6">
+          <div id="status-info">
+            <AppInfoCard {status} {loading} {error} />
+          </div>
+          <div id="status-tasks">
+            <ScheduledTasksCard {status} {loading} {error} />
+          </div>
+        </div>
+        <div id="status-features">
+          <FeaturesCard {status} {loading} {error} />
+        </div>
+      </div>
+
+      <!-- Cloudflare Infrastructure Status -->
+      <div id="status-cloudflare">
+        <CloudflareStatusCard />
+      </div>
+    </div>
+  {/if}
 </div>

@@ -104,6 +104,10 @@ statusRouter.openapi(getDetailedStatusRoute, async (c) => {
       colo: (cf?.colo as string) || 'unknown',
       country: (cf?.country as string) || 'unknown',
       request_id: requestId,
+      asn: cf?.asn?.toString(),
+      asOrganization: cf?.asOrganization as string | undefined,
+      httpProtocol: cf?.httpProtocol as string | undefined,
+      tlsVersion: cf?.tlsVersion as string | undefined,
     },
   };
 
