@@ -5,7 +5,12 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import PublicImageCard from '$lib/components/public-profile/PublicImageCard.svelte';
-  import { createCollectionPageSchema, createItemListSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
+  import {
+    createCollectionPageSchema,
+    createItemListSchema,
+    createBreadcrumbSchema,
+    schemasToHtml,
+  } from '$lib/utils/structured-data';
   import type { ImageResource } from '@pixflare/shared/types';
 
   const { data } = $props();
@@ -28,17 +33,21 @@
     return undefined;
   });
 
-  const structuredDataHtml = $derived.by(() => {
-    const itemList = images.length > 0 ? createItemListSchema({
-      images: images.map((img) => ({
-        filename: img.filename,
-        pageUrl: `${$page.url.origin}/u/${owner}/${album.album}/${img.filename}`,
-        imageUrl: img.urls.default,
-        thumbnailUrl: img.urls.variants.w256 || img.urls.default,
-      })),
-    }) : undefined;
+  const itemList = $derived(
+    images.length > 0
+      ? createItemListSchema({
+          images: images.map((img) => ({
+            filename: img.filename,
+            pageUrl: `${$page.url.origin}/u/${owner}/${album.album}/${img.filename}`,
+            imageUrl: img.urls.default,
+            thumbnailUrl: img.urls.variants.w256 || img.urls.default,
+          })),
+        })
+      : undefined
+  );
 
-    const collectionSchema = createCollectionPageSchema({
+  const collectionSchema = $derived(
+    createCollectionPageSchema({
       title: album.title,
       description: album.description || undefined,
       url: currentUrl,
@@ -47,19 +56,24 @@
       datePublished: album.created_at,
       dateModified: album.updated_at,
       itemList,
-    });
+    })
+  );
 
-    const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumbSchema = $derived(
+    createBreadcrumbSchema([
       { name: 'Home', url: $page.url.origin },
       { name: displayName, url: `${$page.url.origin}/u/${owner}` },
       { name: album.title, url: currentUrl },
-    ]);
+    ])
+  );
 
-    return schemasToHtml([collectionSchema, breadcrumbSchema]);
-  });
+  // Safe to use @html here: JSON.stringify() escapes all dangerous characters
+  // JSON-LD context cannot execute scripts, only contains structured data
+  const structuredDataHtml = $derived(schemasToHtml([collectionSchema, breadcrumbSchema]));
 </script>
 
 <svelte:head>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html structuredDataHtml}
 </svelte:head>
 

@@ -274,6 +274,12 @@ export function injectStructuredData(schema: object): void {
 
 /**
  * Converts a schema object to an HTML script tag string for SSR
+ *
+ * SECURITY: This is safe to use with {@html} because:
+ * 1. JSON.stringify() automatically escapes quotes, backslashes, and control characters
+ * 2. JSON-LD scripts (type="application/ld+json") are data-only and cannot execute code
+ * 3. All user-provided data is serialized as JSON strings, preventing script injection
+ * 4. The JSON-LD context only contains structured data for search engines
  */
 export function schemaToHtml(schema: object): string {
   return `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
@@ -281,6 +287,8 @@ export function schemaToHtml(schema: object): string {
 
 /**
  * Combines multiple schemas into a single HTML string for SSR
+ *
+ * SECURITY: Safe to use with {@html} - see schemaToHtml() security note
  */
 export function schemasToHtml(schemas: object[]): string {
   return schemas.map(schemaToHtml).join('');

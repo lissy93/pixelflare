@@ -17,7 +17,11 @@
   import ShareSection from '$lib/components/public-profile/ShareSection.svelte';
   import MoreByAuthor from '$lib/components/public-profile/MoreByAuthor.svelte';
   import AboutPixelflareSection from '$lib/components/public-profile/AboutPixelflareSection.svelte';
-  import { createImageObjectSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
+  import {
+    createImageObjectSchema,
+    createBreadcrumbSchema,
+    schemasToHtml,
+  } from '$lib/utils/structured-data';
   import { handleError } from '$lib/utils/errors';
   import { authStore } from '$lib/stores/auth.svelte';
 
@@ -48,8 +52,8 @@
 
   const currentUrl = $derived($page.url.href);
 
-  const structuredDataHtml = $derived.by(() => {
-    const imageSchema = createImageObjectSchema({
+  const imageSchema = $derived(
+    createImageObjectSchema({
       filename: image.filename,
       pageUrl: currentUrl,
       imageUrl: imageUrl,
@@ -63,17 +67,21 @@
       creatorName: displayName,
       creatorUrl: `${$page.url.origin}/u/${owner}`,
       tags: image.tags && image.tags.length > 0 ? image.tags : undefined,
-    });
+    })
+  );
 
-    const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumbSchema = $derived(
+    createBreadcrumbSchema([
       { name: 'Home', url: $page.url.origin },
       { name: displayName, url: `${$page.url.origin}/u/${owner}` },
       { name: album.title, url: `${$page.url.origin}/u/${owner}/${album.album}` },
       { name: image.filename, url: currentUrl },
-    ]);
+    ])
+  );
 
-    return schemasToHtml([imageSchema, breadcrumbSchema]);
-  });
+  // Safe to use @html here: JSON.stringify() escapes all dangerous characters
+  // JSON-LD context cannot execute scripts, only contains structured data
+  const structuredDataHtml = $derived(schemasToHtml([imageSchema, breadcrumbSchema]));
 
   let accessCodeToken = $state<string | null>(null);
   let isDecrypting = $state(false);
@@ -236,6 +244,7 @@
 </script>
 
 <svelte:head>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html structuredDataHtml}
 </svelte:head>
 

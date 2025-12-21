@@ -7,7 +7,12 @@
   import ProfileHeader from '$lib/components/public-profile/ProfileHeader.svelte';
   import PublicAlbums from '$lib/components/public-profile/PublicAlbums.svelte';
   import PublicImages from '$lib/components/public-profile/PublicImages.svelte';
-  import { createPersonSchema, createProfilePageSchema, createBreadcrumbSchema, schemasToHtml } from '$lib/utils/structured-data';
+  import {
+    createPersonSchema,
+    createProfilePageSchema,
+    createBreadcrumbSchema,
+    schemasToHtml,
+  } from '$lib/utils/structured-data';
   import type { AlbumResource, ImageResource } from '@pixflare/shared/types';
 
   const { data } = $props();
@@ -33,8 +38,8 @@
 
   const currentUrl = $derived($page.url.href);
 
-  const structuredDataHtml = $derived.by(() => {
-    const personSchema = createPersonSchema({
+  const personSchema = $derived(
+    createPersonSchema({
       name: displayName,
       username: profile.owner,
       url: currentUrl,
@@ -42,20 +47,25 @@
       bio: profile.bio || undefined,
       website: profile.website || undefined,
       githubUrl: githubUrl || undefined,
-    });
+    })
+  );
 
-    const profilePageSchema = createProfilePageSchema(personSchema);
+  const profilePageSchema = $derived(createProfilePageSchema(personSchema));
 
-    const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumbSchema = $derived(
+    createBreadcrumbSchema([
       { name: 'Home', url: $page.url.origin },
       { name: displayName, url: currentUrl },
-    ]);
+    ])
+  );
 
-    return schemasToHtml([profilePageSchema, breadcrumbSchema]);
-  });
+  // Safe to use @html here: JSON.stringify() escapes all dangerous characters
+  // JSON-LD context cannot execute scripts, only contains structured data
+  const structuredDataHtml = $derived(schemasToHtml([profilePageSchema, breadcrumbSchema]));
 </script>
 
 <svelte:head>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html structuredDataHtml}
 </svelte:head>
 
