@@ -57,6 +57,7 @@ export function createMockEnv(): Env {
     CDN_PUBLIC_HOST: 'https://cdn.example.com',
     API_HOST: 'https://api.example.com',
     APP_HOST: 'https://app.example.com',
+    FRONTEND_HOST: 'frontend.pages.dev',
     CF_ACCESS_AUD: 'test-aud',
     CF_ACCESS_CERTS_URL: 'https://test.cloudflareaccess.com/cdn-cgi/access/certs',
     TURNSTILE_SITE_KEY: 'test-site-key',

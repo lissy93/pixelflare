@@ -57,22 +57,36 @@ export async function resolveCustomDomain(
 /**
  * Parse custom domain path
  * Supports:
+ * - / - Profile landing page
+ * - /u/:owner/* - Profile pages (proxied and rewritten)
  * - /:id - Image by ID
  * - /:id/:variant - Image by ID with variant
  * - /:album/:filename - Image in album
  * - /:album/:filename/:variant - Image in album with variant
  */
-export function parseCustomDomainPath(pathname: string): {
-  type: 'id' | 'album' | 'invalid';
+export function parseCustomDomainPath(
+  pathname: string,
+  owner?: string
+): {
+  type: 'id' | 'album' | 'profile' | 'profile-path' | 'invalid';
   imageId?: string;
   album?: string;
   filename?: string;
   variant?: string;
+  profilePath?: string;
 } {
-  const parts = pathname.split('/').filter(Boolean);
+  let parts = pathname.split('/').filter(Boolean);
+
+  // Check for /u/{owner}/* pattern - these are profile pages that need proxying
+  if (owner && parts.length >= 2 && parts[0] === 'u' && parts[1] === owner) {
+    return {
+      type: 'profile-path',
+      profilePath: pathname,
+    };
+  }
 
   if (parts.length === 0) {
-    return { type: 'invalid' };
+    return { type: 'profile' };
   }
 
   // Check if first part is a 6-character ID (short format)

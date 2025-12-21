@@ -17,6 +17,10 @@ import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 </script>
 
 
+
+
+Choosing a solution for hosting and delivering images is an important decision for any web project. There are many options available, each with its own strengths and weaknesses. This page provides a comparison of Pixelflare with other common image hosting and delivery solutions, to help you make an informed choice.
+
 ## How does Pixelflare to other image serving alternatives?
 
 ### Pixelflare vs S3-style Storage

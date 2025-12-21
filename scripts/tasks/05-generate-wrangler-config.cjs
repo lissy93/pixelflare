@@ -104,6 +104,7 @@ function generateWranglerConfig(config, environment) {
   addVar('GITHUB_OAUTH_CLIENT_ID', config.github_oauth_client_id);
   addVar('GOOGLE_OAUTH_CLIENT_ID', config.google_oauth_client_id);
   addVar('R2_CUSTOM_DOMAIN', config.r2_custom_domain);
+  addVar('FRONTEND_HOST', config.frontend_host);
   addVar('ANALYTICS_REALTIME_ENABLED', config.analytics_realtime_enabled || 'true');
   addVar('ANALYTICS_BATCH_ENABLED', config.analytics_batch_enabled || 'true');
   addVar('ANALYTICS_RETENTION_DAYS', config.analytics_retention_days || '90');

@@ -59,6 +59,11 @@ export async function securityHeadersAPI(c: Context, next: Next) {
 export async function securityHeadersCDN(c: Context, next: Next) {
   await next();
 
+  // Skip security headers for proxied profile pages (they need full SvelteKit functionality)
+  if (c.get('skipCDNSecurityHeaders')) {
+    return;
+  }
+
   // Add standard security headers for CDN (allows embedding)
   Object.entries(SECURITY_HEADERS_CDN).forEach(([key, value]) => {
     c.res.headers.set(key, value);

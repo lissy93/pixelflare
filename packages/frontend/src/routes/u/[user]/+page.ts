@@ -9,7 +9,10 @@ import { PAGINATION } from '@pixflare/config';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params, fetch }) => {
-  const owner = params.user;
+  // Check if we're on a custom domain with injected username
+  const customDomainUsername =
+    typeof window !== 'undefined' ? (window as any).__CUSTOM_DOMAIN_USERNAME__ : undefined;
+  const owner = customDomainUsername || params.user;
 
   try {
     const [profile, albumsResponse, imagesResponse] = await Promise.all([

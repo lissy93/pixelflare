@@ -72,6 +72,7 @@ function createTestApp(env: Partial<Env> = {}) {
     CDN_PUBLIC_HOST: 'localhost:8787',
     API_HOST: 'localhost:8787',
     APP_HOST: 'localhost:5173',
+    FRONTEND_HOST: 'localhost:5173',
     TURNSTILE_SITE_KEY: 'test',
     TURNSTILE_SECRET_KEY: 'test',
     API_HASH_SECRET: 'test-secret',

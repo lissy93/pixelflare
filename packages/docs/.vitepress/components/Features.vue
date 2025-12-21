@@ -39,6 +39,8 @@ const categorizedFeatures = [
       { icon: 'lucide:text-cursor', title: 'Auto-alt text', desc: 'Automatically generated perfect image descriptions for accessibility' },
       { icon: 'lucide:upload', title: 'Bulk upload', desc: 'Easily upload or import many images at once, with resumable uploads', highlight: true },
       { icon: 'lucide:trash-2', title: 'Recycle bin', desc: 'Easily restore any accidentally deleted images for upto 30 days' },
+      { icon: 'lucide:user', title: 'Public Profiles', desc: 'Curate your own landing page, to showcase selected albums and images' },
+      { icon: 'lucide:images', title: 'Gallery Views', desc: 'Share public albums with a beautiful photo viewer' },
     ],
   },
   {
@@ -125,7 +127,7 @@ const justGoodStuff = allFeatures.filter(f => f.highlight);
       <Icon :icon="feature.icon" class="feature-icon" />
       <span class="feature-title">{{ feature.title }}</span>
     </div>
-    <a class="feature" href="/overview/features" title="See all features">
+    <a class="feature" href="https://pixelflare.cc/docs/overview/features" title="See all features">
       <Icon icon="lucide:circle-ellipsis" class="feature-icon" />
       <span class="feature-title">+ Loads more!</span>
     </a>

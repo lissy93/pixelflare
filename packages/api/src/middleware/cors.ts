@@ -14,18 +14,47 @@ import { isOriginAllowedByPatterns } from '@/lib/origin-utils';
  * - App domain (APP_HOST)
  * - Root domain (DOMAIN)
  * - Cloudflare Pages domains (.pages.dev) for SSR
+ * - Verified custom domains (when ENABLE_CUSTOM_DOMAINS is enabled)
  *
  * During SSR on Cloudflare Pages, requests originate from *.pages.dev even though
  * users access the site via the custom domain. We need to allow Pages origins
  * for public endpoints to enable SSR, but only for GET requests without credentials.
  */
 export const corsPublicAPI: MiddlewareHandler = cors({
-  origin: (origin, c) => {
+  origin: async (origin, c) => {
     const appHost = c.env.APP_HOST;
     const domain = c.env.DOMAIN || appHost;
     const allowedPatterns = [appHost, domain, '.pages.dev'];
 
-    return isOriginAllowedByPatterns(origin, allowedPatterns) ? origin : null;
+    // Check standard patterns first
+    if (isOriginAllowedByPatterns(origin, allowedPatterns)) {
+      return origin;
+    }
+
+    // Check if it's a verified custom domain
+    if (c.env.ENABLE_CUSTOM_DOMAINS === 'true') {
+      try {
+        const originUrl = new URL(origin);
+        const { resolveCustomDomain } = await import('@/lib/custom-domain-handler');
+        const { getDefaultHosts } = await import('@/routes/cdn/custom-domains');
+
+        const customDomainResult = await resolveCustomDomain(
+          originUrl.hostname,
+          c.env.KV_CACHE,
+          c.env.DB,
+          getDefaultHosts(c.env)
+        );
+
+        if (customDomainResult.isCustomDomain && customDomainResult.isActive) {
+          return origin;
+        }
+      } catch {
+        // Invalid origin URL or custom domain check failed
+        return null;
+      }
+    }
+
+    return null;
   },
   credentials: false,
   allowMethods: ['GET', 'OPTIONS'],

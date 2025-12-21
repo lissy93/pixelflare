@@ -674,6 +674,7 @@ export interface Env {
   CDN_PUBLIC_HOST: string;
   API_HOST: string;
   APP_HOST: string;
+  FRONTEND_HOST: string;
 
   // Authentication Configuration
   // AUTH_MODE: 'none' | 'cloudflare' | 'authjs' (default: 'cloudflare')

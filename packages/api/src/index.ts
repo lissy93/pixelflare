@@ -27,6 +27,20 @@ const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 // Global middleware - structured logging
 app.use('*', loggingMiddleware);
 
+// Custom domain profile handler - must be before routers
+app.use('/', async (c, next) => {
+  if (c.req.path === '/' && c.env.ENABLE_CUSTOM_DOMAINS === 'true') {
+    const { handleCustomDomainRequest } = await import('@/routes/cdn/custom-domains');
+    const { serveImage } = await import('@/routes/cdn/core-serving');
+    const url = new URL(c.req.url);
+    const customDomainResponse = await handleCustomDomainRequest(c, url.hostname, url.pathname, serveImage);
+    if (customDomainResponse) {
+      return customDomainResponse;
+    }
+  }
+  return next();
+});
+
 // Security headers for API routes
 app.use('/v1/*', securityHeadersAPI);
 

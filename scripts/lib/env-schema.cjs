@@ -258,6 +258,17 @@ const ENV_SCHEMA = {
       validation: 'Must be a valid domain name',
     },
     {
+      name: 'FRONTEND_HOST',
+      type: 'string',
+      category: 'infrastructure',
+      required: false,
+      description: 'Frontend Pages deployment URL for direct fetching (bypasses gateway)',
+      usedIn: ['wrangler', 'worker-secret'],
+      example: 'pixflare-production-frontend.pages.dev',
+      validation: 'Must be a valid Cloudflare Pages deployment URL',
+      notes: 'Used by API worker to fetch profile HTML for custom domain serving',
+    },
+    {
       name: 'PROJECT_NAME',
       type: 'string',
       category: 'infrastructure',
