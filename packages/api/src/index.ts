@@ -13,6 +13,7 @@ import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMes
 import { createAuthConfig } from './lib/authjs';
 import { createLogger, type Logger } from '@/lib/logger';
 import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
+import { customDomainMiddleware } from '@/middleware/custom-domain';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { handleBackupQueue } from '@/queue/backup-consumer';
@@ -27,19 +28,8 @@ const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 // Global middleware - structured logging
 app.use('*', loggingMiddleware);
 
-// Custom domain profile handler - must be before routers
-app.use('/', async (c, next) => {
-  if (c.req.path === '/' && c.env.ENABLE_CUSTOM_DOMAINS === 'true') {
-    const { handleCustomDomainRequest } = await import('@/routes/cdn/custom-domains');
-    const { serveImage } = await import('@/routes/cdn/core-serving');
-    const url = new URL(c.req.url);
-    const customDomainResponse = await handleCustomDomainRequest(c, url.hostname, url.pathname, serveImage);
-    if (customDomainResponse) {
-      return customDomainResponse;
-    }
-  }
-  return next();
-});
+// Custom domain handler - must be before routers
+app.use('*', customDomainMiddleware);
 
 // Security headers for API routes
 app.use('/v1/*', securityHeadersAPI);

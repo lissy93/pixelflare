@@ -11,8 +11,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { CORS_HEADERS_CDN } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { serveImage } from './cdn/core-serving';
-import { handleCustomDomainRequest } from './cdn/custom-domains';
 import {
   handleServeImageOriginal,
   handleServeImageVariant,
@@ -45,22 +43,6 @@ cdnRouter.options('/*', () => {
     status: 204,
     headers: CORS_HEADERS_CDN,
   });
-});
-
-/**
- * Middleware: Handle custom domain requests
- */
-cdnRouter.use('/*', async (c, next) => {
-  const url = new URL(c.req.url);
-  const hostname = url.hostname;
-  const pathname = url.pathname;
-
-  const customDomainResponse = await handleCustomDomainRequest(c, hostname, pathname, serveImage);
-  if (customDomainResponse) {
-    return customDomainResponse;
-  }
-
-  return next();
 });
 
 /**

@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { VARIANT_PRESETS, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
+import { rewriteProfileHtml } from '@/lib/html-rewriter-handlers';
 
 /**
  * Extract default hostnames from environment
@@ -36,10 +37,35 @@ function validateVariant(variant: string, json: (data: unknown, status: number) 
 }
 
 /**
- * Escape regex special characters in string
+ * Validate that FRONTEND_HOST is safe to fetch from (prevent SSRF)
  */
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function validateFrontendHost(frontendHost: string): void {
+  if (!frontendHost) {
+    throw new Error('FRONTEND_HOST not configured');
+  }
+
+  // Prevent SSRF by ensuring FRONTEND_HOST doesn't point to internal/private IPs
+  // Allow only valid hostnames (no IPs, no localhost, no internal domains)
+  const hostname = frontendHost.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+
+  // Block localhost and private IP patterns
+  const dangerousPatterns = [
+    /^localhost$/i,
+    /^127\./,
+    /^10\./,
+    /^172\.(1[6-9]|2\d|3[01])\./,
+    /^192\.168\./,
+    /^169\.254\./,
+    /^\[?::1\]?$/,
+    /^\[?fe80:/i,
+    /^\[?fc00:/i,
+  ];
+
+  for (const pattern of dangerousPatterns) {
+    if (pattern.test(hostname)) {
+      throw new Error('FRONTEND_HOST points to internal/private address');
+    }
+  }
 }
 
 interface CustomDomainContext {
@@ -101,6 +127,9 @@ export async function handleCustomDomainRequest(
       // Mark this request as a proxied profile page (skip CSP in security middleware)
       (c as any).set('skipCDNSecurityHeaders', true);
 
+      // Validate FRONTEND_HOST to prevent SSRF attacks
+      validateFrontendHost(c.env.FRONTEND_HOST);
+
       const profileUrl = `https://${c.env.FRONTEND_HOST}${customPath.profilePath}`;
       try {
         const profileResponse = await fetch(profileUrl, { signal: AbortSignal.timeout(10000) });
@@ -110,34 +139,23 @@ export async function handleCustomDomainRequest(
           return c.json({ code: 'NOT_FOUND', message: 'Profile page not found' }, 404);
         }
 
-        let html = await profileResponse.text();
-
-        // Rewrite user profile links to work on custom domain (remove /u/username prefix)
-        const userPath = escapeRegex(`/u/${customDomainResult.owner}/`);
-        const userPathNoSlash = escapeRegex(`/u/${customDomainResult.owner}`);
-        html = html.replace(new RegExp(userPath, 'g'), '/');
-        html = html.replace(new RegExp(`${userPathNoSlash}(?=["'<\\s])`, 'g'), '/');
-
-        // Rewrite navbar links to point to main domain (docs, app, etc)
+        // Use HTMLRewriter for safe HTML transformation instead of regex
         const mainDomain = c.env.CDN_PUBLIC_HOST.startsWith('http')
-          ? c.env.CDN_PUBLIC_HOST
-          : `https://${c.env.CDN_PUBLIC_HOST}`;
-        const navbarPaths = ['/docs', '/app', '/api'];
-        navbarPaths.forEach((path) => {
-          const pattern = new RegExp(`href="${escapeRegex(path)}([^"]*)"`, 'g');
-          html = html.replace(pattern, `href="${mainDomain}${path}$1"`);
-        });
+          ? c.env.CDN_PUBLIC_HOST.replace(/^https?:\/\//, '')
+          : c.env.CDN_PUBLIC_HOST;
 
-        // Inject username into page so frontend knows who to load
-        const usernameScript = `<script>window.__CUSTOM_DOMAIN_USERNAME__ = ${JSON.stringify(customDomainResult.owner)};</script>`;
-        html = html.replace('</head>', `${usernameScript}</head>`);
+        const rewrittenResponse = await rewriteProfileHtml(
+          profileResponse,
+          customDomainResult.owner,
+          mainDomain
+        );
 
-        // Preserve headers from FRONTEND_HOST response
-        const headers = new Headers(profileResponse.headers);
+        // Update headers for transformed response
+        const headers = new Headers(rewrittenResponse.headers);
         headers.set('Content-Type', 'text/html; charset=utf-8');
         headers.set('Cache-Control', 'public, max-age=300');
 
-        return new Response(html, {
+        return new Response(rewrittenResponse.body, {
           status: 200,
           headers,
         });
@@ -154,6 +172,9 @@ export async function handleCustomDomainRequest(
 
   if (customPath.type === 'invalid') {
     // Try proxying as static asset from FRONTEND_HOST (/_app/*, /manifest.json, etc.)
+    // Validate FRONTEND_HOST to prevent SSRF attacks
+    validateFrontendHost(c.env.FRONTEND_HOST);
+
     const assetUrl = `https://${c.env.FRONTEND_HOST}${pathname}`;
     try {
       const assetResponse = await fetch(assetUrl, { signal: AbortSignal.timeout(10000) });
@@ -204,6 +225,9 @@ export async function handleCustomDomainRequest(
       // Mark this request as a proxied profile page (skip CSP in security middleware)
       (c as any).set('skipCDNSecurityHeaders', true);
 
+      // Validate FRONTEND_HOST to prevent SSRF attacks
+      validateFrontendHost(c.env.FRONTEND_HOST);
+
       const profileUrl = `https://${c.env.FRONTEND_HOST}/u/${customDomainResult.owner}`;
       try {
         const profileResponse = await fetch(profileUrl, { signal: AbortSignal.timeout(10000) });
@@ -212,34 +236,23 @@ export async function handleCustomDomainRequest(
           return c.json({ code: 'NOT_FOUND', message: 'Profile not found' }, 404);
         }
 
-        let html = await profileResponse.text();
-
-        // Rewrite user profile links to work on custom domain (remove /u/username prefix)
-        const userPath = escapeRegex(`/u/${customDomainResult.owner}/`);
-        const userPathNoSlash = escapeRegex(`/u/${customDomainResult.owner}`);
-        html = html.replace(new RegExp(userPath, 'g'), '/');
-        html = html.replace(new RegExp(`${userPathNoSlash}(?=["'<\\s])`, 'g'), '/');
-
-        // Rewrite navbar links to point to main domain (docs, app, etc)
+        // Use HTMLRewriter for safe HTML transformation instead of regex
         const mainDomain = c.env.CDN_PUBLIC_HOST.startsWith('http')
-          ? c.env.CDN_PUBLIC_HOST
-          : `https://${c.env.CDN_PUBLIC_HOST}`;
-        const navbarPaths = ['/docs', '/app', '/api'];
-        navbarPaths.forEach((path) => {
-          const pattern = new RegExp(`href="${escapeRegex(path)}([^"]*)"`, 'g');
-          html = html.replace(pattern, `href="${mainDomain}${path}$1"`);
-        });
+          ? c.env.CDN_PUBLIC_HOST.replace(/^https?:\/\//, '')
+          : c.env.CDN_PUBLIC_HOST;
 
-        // Inject username into page so frontend knows who to load
-        const usernameScript = `<script>window.__CUSTOM_DOMAIN_USERNAME__ = ${JSON.stringify(customDomainResult.owner)};</script>`;
-        html = html.replace('</head>', `${usernameScript}</head>`);
+        const rewrittenResponse = await rewriteProfileHtml(
+          profileResponse,
+          customDomainResult.owner,
+          mainDomain
+        );
 
-        // Preserve headers from FRONTEND_HOST response
-        const headers = new Headers(profileResponse.headers);
+        // Update headers for transformed response
+        const headers = new Headers(rewrittenResponse.headers);
         headers.set('Content-Type', 'text/html; charset=utf-8');
         headers.set('Cache-Control', 'public, max-age=300');
 
-        return new Response(html, {
+        return new Response(rewrittenResponse.body, {
           status: 200,
           headers,
         });

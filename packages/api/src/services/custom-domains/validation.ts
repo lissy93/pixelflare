@@ -21,11 +21,18 @@ interface ValidationResult {
 }
 
 /**
+ * Maximum subdomain depth to prevent DoS attacks
+ * e.g., a.b.c.example.com = 3 subdomains before TLD+domain
+ */
+const MAX_SUBDOMAIN_DEPTH = 5;
+
+/**
  * Validate hostname format and rules
  */
 export function validateHostnameFormat(hostname: string): ValidationResult {
   const normalized = hostname.toLowerCase().trim();
 
+  // Early length validation before expensive regex operations (DoS protection)
   if (normalized.length < MIN_HOSTNAME_LENGTH) {
     return { valid: false, error: ERROR_MESSAGES.TOO_SHORT };
   }
@@ -34,20 +41,30 @@ export function validateHostnameFormat(hostname: string): ValidationResult {
     return { valid: false, error: ERROR_MESSAGES.TOO_LONG };
   }
 
-  if (!SUBDOMAIN_REGEX.test(normalized)) {
-    return { valid: false, error: ERROR_MESSAGES.INVALID_FORMAT };
-  }
-
   const labels = normalized.split('.');
+
+  // Validate subdomain depth before regex (DoS protection)
+  if (labels.length > MAX_SUBDOMAIN_DEPTH) {
+    return { valid: false, error: 'Hostname has too many subdomain levels (maximum 5)' };
+  }
 
   if (labels.length < 2) {
     return { valid: false, error: ERROR_MESSAGES.APEX_NOT_SUPPORTED };
   }
 
+  // Validate each label length before expensive regex (DoS protection)
   for (const label of labels) {
+    if (label.length === 0) {
+      return { valid: false, error: ERROR_MESSAGES.INVALID_FORMAT };
+    }
     if (label.length > MAX_LABEL_LENGTH) {
       return { valid: false, error: ERROR_MESSAGES.TOO_LONG };
     }
+  }
+
+  // Now safe to run regex with validated input bounds
+  if (!SUBDOMAIN_REGEX.test(normalized)) {
+    return { valid: false, error: ERROR_MESSAGES.INVALID_FORMAT };
   }
 
   const firstLabel = labels[0];

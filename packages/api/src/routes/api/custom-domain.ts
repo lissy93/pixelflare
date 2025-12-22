@@ -5,7 +5,7 @@
  */
 
 import type { CreateCustomDomainRequest } from '@pixflare/shared/types';
-import { NotFoundError, ServiceUnavailableError, ValidationError } from '@/lib/errors';
+import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '@/lib/errors';
 import { createLogger } from '@/lib/logger';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
@@ -60,6 +60,16 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
 
   if (c.env.ENABLE_CUSTOM_DOMAINS !== 'true') {
     throw new ServiceUnavailableError('Custom domains feature is not enabled');
+  }
+
+  // Enforce plan tier - custom domains only available on paid plans
+  const userStmt = db.prepare('SELECT plan_tier FROM users WHERE owner = ?');
+  const user = await userStmt.bind(auth.owner).first<{ plan_tier: string }>();
+
+  if (!user || user.plan_tier === 'free') {
+    throw new ForbiddenError(
+      'Custom domains require a paid plan. Upgrade to Starter or Pro to use this feature.'
+    );
   }
 
   // Check if credentials are actually configured (not just placeholder values)
