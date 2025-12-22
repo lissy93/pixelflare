@@ -127,6 +127,7 @@ output "wrangler_config" {
     cdn_public_host             = var.enable_gateway ? var.domain : local.cdn_domain
     api_host                    = var.enable_gateway ? "${var.domain}/api" : local.api_domain
     app_host                    = local.app_domain
+    frontend_host               = var.frontend_pages_host != "" ? var.frontend_pages_host : "${local.name_prefix}-frontend.pages.dev"
     r2_custom_domain            = local.r2_custom_domain
     enable_analytics            = var.enable_analytics
     analytics_dataset_name      = var.analytics_dataset_name

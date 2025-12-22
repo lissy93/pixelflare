@@ -88,6 +88,11 @@ resource "cloudflare_workers_script" "api" {
   }
 
   plain_text_binding {
+    name = "FRONTEND_HOST"
+    text = var.frontend_host
+  }
+
+  plain_text_binding {
     name = "ENVIRONMENT"
     text = var.environment
   }

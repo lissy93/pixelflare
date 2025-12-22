@@ -67,6 +67,11 @@ variable "app_host" {
   type        = string
 }
 
+variable "frontend_host" {
+  description = "Frontend hostname (Pages deployment)"
+  type        = string
+}
+
 variable "auth_mode" {
   description = "Authentication mode: 'cloudflare' (Cloudflare Access), 'authjs' (Auth.js), or 'none'"
   type        = string

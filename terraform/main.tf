@@ -186,6 +186,7 @@ module "workers" {
   # API_HOST includes /api path when gateway is enabled (for upload URLs)
   api_host = var.enable_gateway ? "${var.domain}/api" : local.api_domain
   app_host = var.enable_gateway ? var.domain : local.app_domain
+  frontend_host = var.frontend_pages_host != "" ? var.frontend_pages_host : "${local.name_prefix}-frontend.pages.dev"
 
   # Auth configuration
   auth_mode = var.auth_mode
