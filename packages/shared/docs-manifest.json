@@ -291,6 +291,16 @@
       "learn": false
     },
     {
+      "title": "Custom Domains",
+      "description": "Serve images and public profiles from your own subdomain using Cloudflare for SaaS",
+      "url": "/develop/custom-domains",
+      "section": "Develop",
+      "subsection": "Custom-domains",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Deployment Workflow",
       "description": "How deployment works",
       "url": "/develop/workflow",
@@ -629,5 +639,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2025-12-23T04:07:12.430Z"
+  "generatedAt": "2025-12-23T04:19:24.697Z"
 }
