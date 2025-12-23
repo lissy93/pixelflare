@@ -46,16 +46,9 @@ cdnRouter.options('/*', () => {
 });
 
 /**
- * GET /{owner}/{album}/{filename}
- * Serve image (original size or custom transform via query params)
+ * IMPORTANT: Register /i/ routes FIRST before generic routes
+ * to prevent /{owner}/{album}/{filename} from matching /i/abc123/variant
  */
-cdnRouter.openapi(serveImageOriginalRoute, handleServeImageOriginal);
-
-/**
- * GET /{owner}/{album}/{filename}/{variant}
- * Serve image variant (with optional custom transform params)
- */
-cdnRouter.openapi(serveImageVariantRoute, handleServeImageVariant);
 
 /**
  * GET /i/{id}
@@ -68,4 +61,16 @@ cdnRouter.openapi(serveImageByIdRoute, handleServeImageById);
  * Serve image variant by short ID (with optional custom transform params)
  */
 cdnRouter.openapi(serveImageVariantByIdRoute, handleServeImageVariantById);
+
+/**
+ * GET /{owner}/{album}/{filename}
+ * Serve image (original size or custom transform via query params)
+ */
+cdnRouter.openapi(serveImageOriginalRoute, handleServeImageOriginal);
+
+/**
+ * GET /{owner}/{album}/{filename}/{variant}
+ * Serve image variant (with optional custom transform params)
+ */
+cdnRouter.openapi(serveImageVariantRoute, handleServeImageVariant);
 

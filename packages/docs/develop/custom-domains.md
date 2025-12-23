@@ -402,44 +402,64 @@ Custom domains support these URL formats:
 | `/:album/:filename` | `cdn.example.com/vacation/sunset.jpg` | Image by album/filename |
 | `/:album/:filename/:variant` | `cdn.example.com/vacation/sunset.jpg/thumb` | Image with variant |
 
-**Path parsing** ([`packages/api/src/lib/custom-domain-handler.ts:67-113`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/lib/custom-domain-handler.ts#L67-L113)):
+**Path parsing** ([`packages/api/src/lib/custom-domain-handler.ts:67-131`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/lib/custom-domain-handler.ts#L67-L131)):
 
 ```typescript
 export function parseCustomDomainPath(pathname, owner) {
-  // Profile landing page
-  if (pathname === '/' || pathname === '') {
-    return { type: 'profile', owner };
-  }
+  let parts = pathname.split('/').filter(Boolean);
 
-  // Profile sub-pages
-  if (pathname.startsWith(`/u/${owner}`)) {
+  // Check for /u/{owner}/* pattern - profile pages
+  if (owner && parts.length >= 2 && parts[0] === 'u' && parts[1] === owner) {
     return { type: 'profile-path', profilePath: pathname };
   }
 
-  // Short ID (exactly 6 chars, alphanumeric)
-  const shortIdMatch = pathname.match(/^\/([a-zA-Z0-9]{6})(\/([a-z0-9]+))?$/);
-  if (shortIdMatch) {
-    return {
-      type: 'id',
-      imageId: shortIdMatch[1],
-      variant: shortIdMatch[3]
-    };
+  // Profile landing page
+  if (parts.length === 0) {
+    return { type: 'profile' };
+  }
+
+  // Check for /i/ prefix (short ID format) - strip it first
+  if (parts[0] === 'i') {
+    parts = parts.slice(1); // Remove 'i' prefix
+
+    // /i/:id
+    if (parts.length === 1 && parts[0].length === 6) {
+      return { type: 'id', imageId: parts[0] };
+    }
+
+    // /i/:id/:variant
+    if (parts.length === 2 && parts[0].length === 6) {
+      return { type: 'id', imageId: parts[0], variant: parts[1] };
+    }
+
+    return { type: 'invalid' };
+  }
+
+  // Short ID without /i/ prefix (for custom domains: /:id)
+  if (parts.length === 1 && parts[0].length === 6) {
+    return { type: 'id', imageId: parts[0] };
+  }
+
+  // Short ID with variant (for custom domains: /:id/:variant)
+  if (parts.length === 2 && parts[0].length === 6) {
+    return { type: 'id', imageId: parts[0], variant: parts[1] };
   }
 
   // Album + filename
-  const albumMatch = pathname.match(/^\/([^/]+)\/([^/]+?)(\/([a-z0-9]+))?$/);
-  if (albumMatch) {
-    return {
-      type: 'album',
-      album: albumMatch[1],
-      filename: albumMatch[2],
-      variant: albumMatch[4]
-    };
+  if (parts.length === 2) {
+    return { type: 'album', album: parts[0], filename: parts[1] };
+  }
+
+  // Album + filename + variant
+  if (parts.length === 3) {
+    return { type: 'album', album: parts[0], filename: parts[1], variant: parts[2] };
   }
 
   return { type: 'invalid' };
 }
 ```
+
+**Note:** Custom domains don't use the `/i/` prefix. On custom domains, short IDs are accessed directly as `/abc123` or `/abc123/w256`.
 
 ### Owner Resolution
 
