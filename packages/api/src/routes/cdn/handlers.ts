@@ -59,7 +59,13 @@ export async function handleServeImageById(c: any) {
   const customParams = parseCustomTransformParams(searchParamsObj);
 
   if (customParams) {
-    return await serveImageWithCustomTransform(c, image.owner, image.album_slug, image.filename, customParams);
+    return await serveImageWithCustomTransform(
+      c,
+      image.owner,
+      image.album_slug,
+      image.filename,
+      customParams
+    );
   }
 
   return await serveImage(c, image.owner, image.album_slug, image.filename, DEFAULT_VARIANT);
@@ -86,8 +92,20 @@ export async function handleServeImageVariantById(c: any) {
   const customParams = parseCustomTransformParams(searchParamsObj);
 
   if (customParams) {
-    return await serveImageWithCustomTransform(c, image.owner, image.album_slug, image.filename, customParams);
+    return await serveImageWithCustomTransform(
+      c,
+      image.owner,
+      image.album_slug,
+      image.filename,
+      customParams
+    );
   }
 
-  return await serveImage(c, image.owner, image.album_slug, image.filename, variant as VariantPreset);
+  return await serveImage(
+    c,
+    image.owner,
+    image.album_slug,
+    image.filename,
+    variant as VariantPreset
+  );
 }

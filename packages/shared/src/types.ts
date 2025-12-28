@@ -4,29 +4,23 @@
  * Type definitions used across API and frontend packages.
  */
 import type {
-	R2Bucket,
-	D1Database,
-	KVNamespace,
-	Queue,
-	Ai,
-	VectorizeIndex,
+  R2Bucket,
+  D1Database,
+  KVNamespace,
+  Queue,
+  Ai,
+  VectorizeIndex,
 } from '@cloudflare/workers-types';
 import type {
-	VariantPreset,
-	AcceptedImageType,
-	ExpirationKey,
-	LicenseKey,
-	VisibilityKey,
-} from '@pixflare/config';
-
-// Re-export config types for convenience
-export type {
+  VariantPreset,
+  AcceptedImageType,
   ExpirationKey,
   LicenseKey,
   VisibilityKey,
-  VariantPreset,
-  AcceptedImageType,
-};
+} from '@pixflare/config';
+
+// Re-export config types for convenience
+export type { ExpirationKey, LicenseKey, VisibilityKey, VariantPreset, AcceptedImageType };
 
 // ============================================================================
 // Database Models (from Drizzle schema)
@@ -338,7 +332,19 @@ export type ThemeSetting =
   | 'emerald';
 
 // Valid language codes (must match API schema)
-export type LanguageSetting = 'en' | 'es' | 'fr' | 'zh' | 'hi' | 'ar' | 'pt' | 'de' | 'id' | 'ru' | 'ko' | 'it';
+export type LanguageSetting =
+  | 'en'
+  | 'es'
+  | 'fr'
+  | 'zh'
+  | 'hi'
+  | 'ar'
+  | 'pt'
+  | 'de'
+  | 'id'
+  | 'ru'
+  | 'ko'
+  | 'it';
 
 // Image view mode (for image detail page)
 export type ViewMode = 'regular' | 'expanded';
@@ -649,11 +655,7 @@ export interface AccessJwtClaims {
 // ============================================================================
 
 export interface AnalyticsEngineDataset {
-  writeDataPoint(data: {
-    blobs?: string[];
-    doubles?: number[];
-    indexes?: string[];
-  }): void;
+  writeDataPoint(data: { blobs?: string[]; doubles?: number[]; indexes?: string[] }): void;
 }
 
 export interface Env {

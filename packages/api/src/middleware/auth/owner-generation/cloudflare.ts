@@ -21,7 +21,11 @@ async function findExistingUser(db: Database, claims: AccessJwtClaims): Promise<
     const byEmail = await db.select().from(users).where(eq(users.email, claims.email)).limit(1);
     if (byEmail.length) {
       try {
-        await db.update(users).set({ cf_sub: claims.sub }).where(eq(users.owner, byEmail[0].owner)).run();
+        await db
+          .update(users)
+          .set({ cf_sub: claims.sub })
+          .where(eq(users.owner, byEmail[0].owner))
+          .run();
       } catch {
         // cf_sub column might not exist yet
       }
@@ -61,7 +65,10 @@ async function generateUniqueOwner(db: Database, claims: AccessJwtClaims): Promi
   return `${usernameSlug.slice(0, OWNER_USERNAME_PREFIX_LENGTH)}-${hash}`;
 }
 
-export async function extractOwnerFromClaims(claims: AccessJwtClaims, db: Database): Promise<string> {
+export async function extractOwnerFromClaims(
+  claims: AccessJwtClaims,
+  db: Database
+): Promise<string> {
   const existing = await findExistingUser(db, claims);
   if (existing) return existing;
 

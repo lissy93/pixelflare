@@ -29,7 +29,8 @@ export async function tryAuthenticate(c: {
   const authHeader = c.req.header('Authorization');
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.substring(7);
-    const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+    const clientIp =
+      c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
     const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
     if (apiKeyResult) {
       return createAuthContext(apiKeyResult.owner, '', true, apiKeyResult.scopes);
@@ -63,7 +64,7 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
       const logger = createLogger({ operation: 'authMiddleware' });
       const displayName = authContext.email?.split('@')[0] || authContext.owner;
 
-      ensureUserExists(db, authContext.owner, authContext.email || '', displayName).catch(error =>
+      ensureUserExists(db, authContext.owner, authContext.email || '', displayName).catch((error) =>
         logger.warn('Failed to ensure user exists', { owner: authContext.owner, error })
       );
     }
@@ -80,7 +81,7 @@ export function requireScopes(...requiredScopes: string[]) {
 
     if (!auth.isApiKey) return next();
 
-    const hasAllScopes = requiredScopes.every(scope => auth.scopes?.includes(scope));
+    const hasAllScopes = requiredScopes.every((scope) => auth.scopes?.includes(scope));
 
     if (!hasAllScopes) {
       return c.json(

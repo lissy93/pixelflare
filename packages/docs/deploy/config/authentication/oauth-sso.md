@@ -21,6 +21,7 @@ openssl rand -base64 32
 ## 3. Set Environment Variables
 
 **Development** (`.env`):
+
 ```bash
 # Required
 AUTH_MODE=authjs
@@ -44,6 +45,7 @@ GITHUB_OAUTH_CLIENT_SECRET=your-development-github-client-secret
   - Production: `__Secure-authjs.session-token` (requires HTTPS)
 
 ### JWT Verification
+
 - JWT in `authjs.session-token` cookie (`__Secure-authjs.session-token` in production)
 - Decrypts using `AUTH_SECRET` and cookie name as salt
 - Validates expiration (7-day default)
@@ -51,7 +53,7 @@ GITHUB_OAUTH_CLIENT_SECRET=your-development-github-client-secret
 - No external cert fetching (symmetric encryption)
 
 ### Flow
-  
+
 ```mermaid
 sequenceDiagram
     participant Browser
@@ -80,22 +82,24 @@ sequenceDiagram
     App Server->>Browser: You're now logged in!
 ```
 
-
 ### Cookie Security
 
 **Development**:
+
 ```
 authjs.session-token: HttpOnly, SameSite=Lax, Path=/
 authjs.csrf-token: SameSite=Lax, Path=/ (readable by JavaScript)
 ```
 
 **Production**:
+
 ```
 __Secure-authjs.session-token: HttpOnly, Secure, SameSite=Lax, Path=/
 __Host-authjs.csrf-token: Secure, SameSite=Lax, Path=/ (readable by JavaScript)
 ```
 
 **Cookie Prefixes**:
+
 - `__Secure-`: Requires `Secure` flag (HTTPS only)
 - `__Host-`: Requires `Secure` flag + `Path=/` + no `Domain` attribute (prevents subdomain attacks)
 
@@ -110,6 +114,7 @@ Auth.js requires CSRF tokens for all state-changing operations:
 5. Prevents cross-site request forgery attacks
 
 **Login Flow**:
+
 ```
 1. User visits /login
 2. Page fetches /auth/csrf, stores token in cookie
@@ -120,6 +125,7 @@ Auth.js requires CSRF tokens for all state-changing operations:
 ```
 
 **Logout Flow**:
+
 ```
 1. User clicks logout
 2. Frontend fetches fresh /auth/csrf token
@@ -127,4 +133,3 @@ Auth.js requires CSRF tokens for all state-changing operations:
 4. Backend validates CSRF, clears session cookie
 5. Frontend clears local state and redirects to homepage
 ```
-

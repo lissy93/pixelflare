@@ -109,10 +109,7 @@ export async function writeDataPoint(
  * Query Analytics Engine using SQL
  * Returns empty array if analytics disabled
  */
-export function queryAnalytics<T = unknown>(
-  env: Env,
-  _sql: string
-): Promise<T[]> {
+export function queryAnalytics<T = unknown>(env: Env, _sql: string): Promise<T[]> {
   if (!isAnalyticsEnabled(env)) {
     return Promise.resolve([]);
   }

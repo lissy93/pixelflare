@@ -17,17 +17,17 @@ Both are cached in R2 after generation, so subsequent requests are fast.
 
 Defined in [`packages/config/src/image-variants.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts):
 
-| Variant | Dimensions | Fit Mode | Description |
-|---------|------------|----------|-------------|
-| `original` | - | - | No transformation |
-| `w128` | 128px width | scale-down | Tiny |
-| `w256` | 256px width | scale-down | Small |
-| `w512` | 512px width | scale-down | Medium |
-| `w1024` | 1024px width | scale-down | Large |
-| `w1536` | 1536px width | scale-down | X-Large |
-| `w2048` | 2048px width | scale-down | XX-Large |
-| `thumb` | 128x128 | cover | Square thumbnail |
-| `og-image` | 1200x630 | cover | Social media card |
+| Variant    | Dimensions   | Fit Mode   | Description       |
+| ---------- | ------------ | ---------- | ----------------- |
+| `original` | -            | -          | No transformation |
+| `w128`     | 128px width  | scale-down | Tiny              |
+| `w256`     | 256px width  | scale-down | Small             |
+| `w512`     | 512px width  | scale-down | Medium            |
+| `w1024`    | 1024px width | scale-down | Large             |
+| `w1536`    | 1536px width | scale-down | X-Large           |
+| `w2048`    | 2048px width | scale-down | XX-Large          |
+| `thumb`    | 128x128      | cover      | Square thumbnail  |
+| `og-image` | 1200x630     | cover      | Social media card |
 
 All preset variants use quality 85 and strip metadata by default.
 
@@ -39,6 +39,7 @@ GET /i/{shortId}/{variant}
 ```
 
 Examples:
+
 ```
 https://cdn.example.com/alice/photos/sunset.jpg/w1024
 https://cdn.example.com/i/abc123/thumb
@@ -57,27 +58,28 @@ GET /i/{shortId}?w=400&blur=10
 
 All parameters are optional. Parameter validation and parsing happens in [`packages/config/src/custom-transform-params.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/custom-transform-params.ts).
 
-| Param | Type | Range | Description |
-|-------|------|-------|-------------|
-| `w` | number | 1-9999 | Width in pixels |
-| `h` | number | 1-9999 | Height in pixels |
-| `fit` | string | see below | Resize mode |
-| `q` | number | 1-100 | Quality (default 85) |
-| `f` | string | avif, webp, jpeg, png, auto | Output format |
-| `g` | string | auto, center, face, top, bottom, left, right | Gravity/focus point |
-| `blur` | number | 1-250 | Blur radius |
-| `sharpen` | number | 1-10 | Sharpen amount |
-| `br` | number | 0.5-2.0 | Brightness |
-| `co` | number | 0.5-2.0 | Contrast |
-| `sat` | number | 0-2.0 | Saturation |
-| `gam` | number | 0.5-2.0 | Gamma |
-| `r` | number | 0, 90, 180, 270 | Rotation degrees |
-| `flip` | string | h, v, hv | Flip direction |
-| `bg` | string | 6-digit hex | Background color (no #) |
-| `trim` | string | top:N,left:N,... | Crop margins (max 1000px per side) |
-| `meta` | string | keep, copyright, none | Metadata handling |
+| Param     | Type   | Range                                        | Description                        |
+| --------- | ------ | -------------------------------------------- | ---------------------------------- |
+| `w`       | number | 1-9999                                       | Width in pixels                    |
+| `h`       | number | 1-9999                                       | Height in pixels                   |
+| `fit`     | string | see below                                    | Resize mode                        |
+| `q`       | number | 1-100                                        | Quality (default 85)               |
+| `f`       | string | avif, webp, jpeg, png, auto                  | Output format                      |
+| `g`       | string | auto, center, face, top, bottom, left, right | Gravity/focus point                |
+| `blur`    | number | 1-250                                        | Blur radius                        |
+| `sharpen` | number | 1-10                                         | Sharpen amount                     |
+| `br`      | number | 0.5-2.0                                      | Brightness                         |
+| `co`      | number | 0.5-2.0                                      | Contrast                           |
+| `sat`     | number | 0-2.0                                        | Saturation                         |
+| `gam`     | number | 0.5-2.0                                      | Gamma                              |
+| `r`       | number | 0, 90, 180, 270                              | Rotation degrees                   |
+| `flip`    | string | h, v, hv                                     | Flip direction                     |
+| `bg`      | string | 6-digit hex                                  | Background color (no #)            |
+| `trim`    | string | top:N,left:N,...                             | Crop margins (max 1000px per side) |
+| `meta`    | string | keep, copyright, none                        | Metadata handling                  |
 
 **Fit modes:**
+
 - `scale-down` - shrink to fit, never enlarge (default)
 - `contain` - fit within dimensions, may letterbox
 - `cover` - fill dimensions, may crop
@@ -145,6 +147,7 @@ The variant key for custom transforms is built from all parameters in a consiste
 Transformations use Cloudflare's Image Resizing API via the `cf.image` fetch option. The relevant code is in [`packages/api/src/lib/variants.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/variants.ts).
 
 For this to work, images must be accessible via URL (not raw bytes). The API needs either:
+
 - An R2 custom domain configured (`R2_CUSTOM_DOMAIN` env var), or
 - The original image accessible via the CDN
 
@@ -155,6 +158,7 @@ When a transform succeeds, Cloudflare adds a `cf-resized` header to the response
 The custom variant builder UI is in [`packages/frontend/src/lib/components/image-details/CustomVariantBuilder.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/CustomVariantBuilder.svelte). It renders form fields based on the field definitions in [`packages/config/src/custom-transform-fields.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/custom-transform-fields.ts).
 
 Features:
+
 - Auto-generated form fields from config
 - Input validation with min/max clamping
 - Color picker for background
@@ -166,6 +170,7 @@ Features:
 Users can save their favourite parameter combinations for reuse. Saved variants are stored in the `user_settings` table and appear in the variant dropdown with a star prefix.
 
 **Limits:**
+
 - Max 20 saved variants per user
 - Names must be 1-50 characters
 - Names can only contain letters, numbers, spaces, hyphens, underscores
@@ -173,6 +178,7 @@ Users can save their favourite parameter combinations for reuse. Saved variants 
 The management UI is at `/app/settings/embed-settings`, implemented in [`SavedVariantsSettings.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/SavedVariantsSettings.svelte).
 
 **API:**
+
 ```http
 # Save a variant
 PATCH /v1/settings
@@ -234,12 +240,12 @@ export const CUSTOM_TRANSFORM_FIELDS: CustomTransformField[] = [
   {
     key: 'yourparam',
     label: 'Your Param',
-    type: 'number',  // or 'select' or 'color'
+    type: 'number', // or 'select' or 'color'
     placeholder: '50',
     min: 1,
     max: 100,
     step: 1,
-    grid: 'half',  // or 'full'
+    grid: 'half', // or 'full'
   },
 ];
 ```
@@ -250,13 +256,13 @@ If you want the parameter documented in the API spec, update [`packages/api/src/
 
 ## Error Responses
 
-| Code | Error | Cause |
-|------|-------|-------|
-| 400 | `INVALID_PARAMS` | Invalid parameter value |
-| 400 | `VARIANT_LIMIT_EXCEEDED` | Image has 100+ custom variants |
-| 429 | `RATE_LIMITED` | Too many new variants (>10/min) |
-| 404 | `NOT_FOUND` | Image doesn't exist |
-| 403 | `FORBIDDEN` | Private image, not authenticated |
+| Code | Error                    | Cause                            |
+| ---- | ------------------------ | -------------------------------- |
+| 400  | `INVALID_PARAMS`         | Invalid parameter value          |
+| 400  | `VARIANT_LIMIT_EXCEEDED` | Image has 100+ custom variants   |
+| 429  | `RATE_LIMITED`           | Too many new variants (>10/min)  |
+| 404  | `NOT_FOUND`              | Image doesn't exist              |
+| 403  | `FORBIDDEN`              | Private image, not authenticated |
 
 ## Response Headers
 

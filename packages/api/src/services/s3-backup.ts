@@ -161,7 +161,11 @@ export async function upsertBackupConfig(
   const now = new Date().toISOString();
 
   // Store credentials in KV if provided
-  if ('s3_secret_access_key' in request && request.s3_secret_access_key && request.s3_access_key_id) {
+  if (
+    's3_secret_access_key' in request &&
+    request.s3_secret_access_key &&
+    request.s3_access_key_id
+  ) {
     await storeCredentials(
       owner,
       request.s3_access_key_id,
@@ -185,7 +189,8 @@ export async function upsertBackupConfig(
         s3_endpoint: request.s3_endpoint || existing.s3_endpoint,
         s3_region: request.s3_region || existing.s3_region,
         s3_bucket: request.s3_bucket || existing.s3_bucket,
-        s3_path_prefix: request.s3_path_prefix !== undefined ? request.s3_path_prefix : existing.s3_path_prefix,
+        s3_path_prefix:
+          request.s3_path_prefix !== undefined ? request.s3_path_prefix : existing.s3_path_prefix,
         s3_access_key_id_hash: request.s3_access_key_id || existing.s3_access_key_id_hash,
         updated_at: now,
       })
@@ -239,9 +244,7 @@ export async function deleteBackupConfig(
 ): Promise<boolean> {
   await deleteCredentials(owner, kv);
 
-  const result = await db
-    .delete(userBackupConfigs)
-    .where(eq(userBackupConfigs.owner, owner));
+  const result = await db.delete(userBackupConfigs).where(eq(userBackupConfigs.owner, owner));
 
   return result.meta.changes > 0;
 }
@@ -249,10 +252,7 @@ export async function deleteBackupConfig(
 /**
  * Get backup statistics for user
  */
-export async function getBackupStats(
-  db: Database,
-  owner: string
-): Promise<BackupStatsResource> {
+export async function getBackupStats(db: Database, owner: string): Promise<BackupStatsResource> {
   const stats = await db
     .select({
       total: sql<number>`count(*)`,
@@ -262,13 +262,7 @@ export async function getBackupStats(
       failed: sql<number>`sum(case when backup_status = 'failed' then 1 else 0 end)`,
     })
     .from(images)
-    .where(
-      and(
-        eq(images.owner, owner),
-        eq(images.uploaded, 1),
-        sql`${images.deleted_at} IS NULL`
-      )
-    )
+    .where(and(eq(images.owner, owner), eq(images.uploaded, 1), sql`${images.deleted_at} IS NULL`))
     .get();
 
   const config = await db
@@ -306,11 +300,7 @@ export async function syncImageToS3(
     throw new Error('Backup not configured or disabled');
   }
 
-  const image = await db
-    .select()
-    .from(images)
-    .where(eq(images.id, imageId))
-    .get();
+  const image = await db.select().from(images).where(eq(images.id, imageId)).get();
 
   if (!image) {
     throw new Error('Image not found');
@@ -320,16 +310,17 @@ export async function syncImageToS3(
     throw new Error('BACKUP_ENCRYPTION_KEY not configured');
   }
 
-  const credentials = await retrieveCredentials(owner, env.KV_CACHE as KVNamespace, env.BACKUP_ENCRYPTION_KEY);
+  const credentials = await retrieveCredentials(
+    owner,
+    env.KV_CACHE as KVNamespace,
+    env.BACKUP_ENCRYPTION_KEY
+  );
   if (!credentials) {
     throw new Error('Credentials not found');
   }
 
   try {
-    await db
-      .update(images)
-      .set({ backup_status: 'syncing' })
-      .where(eq(images.id, imageId));
+    await db.update(images).set({ backup_status: 'syncing' }).where(eq(images.id, imageId));
 
     const r2Key = `${owner}/${image.album_slug}/${image.filename}`;
     const imageData = await env.R2_BUCKET.get(r2Key);
@@ -339,9 +330,7 @@ export async function syncImageToS3(
     }
 
     const s3Client = createS3Client(config, credentials);
-    const s3Key = config.s3_path_prefix
-      ? `${config.s3_path_prefix}/${r2Key}`
-      : r2Key;
+    const s3Key = config.s3_path_prefix ? `${config.s3_path_prefix}/${r2Key}` : r2Key;
 
     await s3Client.send(
       new PutObjectCommand({

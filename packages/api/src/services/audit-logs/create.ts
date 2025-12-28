@@ -4,11 +4,7 @@
  */
 
 import { auditLogs } from '@database';
-import type {
-  AuditAction,
-  AuditResourceType,
-  AuditStatus,
-} from '@pixflare/config';
+import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import type { AuditLogMetadata } from '@pixflare/shared/types';
 import { truncateMetadata } from './utils';
 import type { Database } from '@/lib/db';
@@ -40,10 +36,7 @@ interface LogAuditEntryParams {
  * }).catch(error => logger.warn('Failed to log audit', { error }));
  * ```
  */
-export async function logAuditEntry(
-  db: Database,
-  params: LogAuditEntryParams
-): Promise<void> {
+export async function logAuditEntry(db: Database, params: LogAuditEntryParams): Promise<void> {
   const logger = createLogger({ operation: 'logAuditEntry', owner: params.owner });
 
   try {

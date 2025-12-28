@@ -6,9 +6,19 @@
 
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
-import { RATE_LIMIT_UPLOAD_BURST, RATE_LIMIT_UPLOAD_WINDOW_MS, VARIANT_PRESETS } from '@pixflare/config';
+import {
+  RATE_LIMIT_UPLOAD_BURST,
+  RATE_LIMIT_UPLOAD_WINDOW_MS,
+  VARIANT_PRESETS,
+} from '@pixflare/config';
 import { getDb } from '@/lib/db';
-import { NotFoundError, ValidationError, RateLimitError, QuotaExceededError, ServiceUnavailableError } from '@/lib/errors';
+import {
+  NotFoundError,
+  ValidationError,
+  RateLimitError,
+  QuotaExceededError,
+  ServiceUnavailableError,
+} from '@/lib/errors';
 import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { verifyTurnstileToken } from '@/lib/turnstile';
@@ -173,7 +183,10 @@ imagesRouter.openapi(getImageRoute, async (c) => {
 
   // Check if comma-separated IDs (batch request)
   if (imageIds.includes(',')) {
-    const ids = imageIds.split(',').map((id) => id.trim()).filter((id) => id.length > 0);
+    const ids = imageIds
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0);
     const images = await getImagesBatch(db, auth.owner, ids, c.env.CDN_PUBLIC_HOST);
     return c.json(images);
   }
@@ -464,7 +477,8 @@ imagesRouter.openapi(getImageAIRoute, async (c) => {
   }
 
   // Check if AI is enabled BEFORE checking for analysis
-  const { isAIEnabled, getImageAnalysis, formatAIAnalysisResponse } = await import('@/services/ai-classification');
+  const { isAIEnabled, getImageAnalysis, formatAIAnalysisResponse } =
+    await import('@/services/ai-classification');
   if (!isAIEnabled(c.env)) {
     throw new ServiceUnavailableError('AI analysis is not enabled for this instance');
   }
@@ -495,7 +509,8 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
     throw new NotFoundError('Image not found');
   }
 
-  const { checkReanalysisAllowed, analyzeAndStoreImage, formatAIAnalysisResponse } = await import('@/services/ai-classification');
+  const { checkReanalysisAllowed, analyzeAndStoreImage, formatAIAnalysisResponse } =
+    await import('@/services/ai-classification');
   const reanalysisCheck = await checkReanalysisAllowed(db, auth.owner, imageId);
 
   if (!reanalysisCheck.allowed) {
@@ -506,7 +521,12 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
   }
 
   const { getImageData } = await import('@/lib/storage');
-  const imageData = await getImageData(c.env.R2_BUCKET, imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
+  const imageData = await getImageData(
+    c.env.R2_BUCKET,
+    imageRecord.owner,
+    imageRecord.album_slug,
+    imageRecord.filename
+  );
 
   if (!imageData) {
     throw new NotFoundError('Original image not found in storage');
@@ -569,9 +589,10 @@ imagesRouter.openapi(generateImageTokenRoute, async (c) => {
     c.env.CDN_PUBLIC_HOST.includes('localhost') || c.env.CDN_PUBLIC_HOST.startsWith('127.0.0.1')
       ? 'http://'
       : 'https://';
-  const url = variant === 'original'
-    ? `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}?t=${token}`
-    : `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}/${variant}?t=${token}`;
+  const url =
+    variant === 'original'
+      ? `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}?t=${token}`
+      : `${protocol}${c.env.CDN_PUBLIC_HOST}/i/${imageId}/${variant}?t=${token}`;
 
   return c.json({
     token,

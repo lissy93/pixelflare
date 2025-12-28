@@ -19,11 +19,25 @@ export const EXPIRATION_OPTIONS: readonly Expiration[] = [
   { key: 'forever', name: 'Forever', description: 'Never expires', duration: null },
   { key: '1hour', name: '1 Hour', description: 'Expires in 1 hour', duration: 1 * 60 * 60 * 1000 },
   { key: '1day', name: '1 Day', description: 'Expires in 1 day', duration: 24 * 60 * 60 * 1000 },
-  { key: '1week', name: '1 Week', description: 'Expires in 1 week', duration: 7 * 24 * 60 * 60 * 1000 },
-  { key: '1month', name: '1 Month', description: 'Expires in 30 days', duration: 30 * 24 * 60 * 60 * 1000 },
-  { key: '1year', name: '1 Year', description: 'Expires in 365 days', duration: 365 * 24 * 60 * 60 * 1000 },
+  {
+    key: '1week',
+    name: '1 Week',
+    description: 'Expires in 1 week',
+    duration: 7 * 24 * 60 * 60 * 1000,
+  },
+  {
+    key: '1month',
+    name: '1 Month',
+    description: 'Expires in 30 days',
+    duration: 30 * 24 * 60 * 60 * 1000,
+  },
+  {
+    key: '1year',
+    name: '1 Year',
+    description: 'Expires in 365 days',
+    duration: 365 * 24 * 60 * 60 * 1000,
+  },
 ] as const;
-
 
 // License options
 export type LicenseKey =
@@ -43,7 +57,6 @@ export type LicenseKey =
 
 export const DEFAULT_LICENSE: LicenseKey = 'none';
 
-
 /**
  * Visibility options
  */
@@ -53,8 +66,6 @@ export type VisibilityKey = 'public' | 'private' | 'unlisted';
 export const DEFAULT_VISIBILITY: VisibilityKey = 'public';
 
 export const LOCKED_VISIBILITY: VisibilityKey = 'public';
-
-
 
 /**
  * NSFW configuration
@@ -66,12 +77,9 @@ export const NSFW_ALLOWED = false; // Configure if NSFW allowed
 
 export const DEFAULT_NSFW = false; // Default NSFW checkbox value
 
-
-
 /**
  * File size and upload limits
  */
-
 
 export const MAX_FILE_SIZE = 100 * 1024 * 1024; // Max file size in bytes
 
@@ -186,5 +194,3 @@ export const LOCKED_EXPIRATION: ExpirationKey = 'forever';
 /** Message for locked expiration */
 export const LOCKED_EXPIRATION_MESSAGE =
   'Expiration time is currently set to Forever for all uploads on this instance.';
-
-

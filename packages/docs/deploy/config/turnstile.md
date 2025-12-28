@@ -50,6 +50,7 @@ pnpm deploy
 ## Verification
 
 Turnstile will now appear on:
+
 - Login page
 - Upload forms
 - API key generation

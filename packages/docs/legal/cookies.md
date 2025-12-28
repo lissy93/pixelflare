@@ -21,6 +21,7 @@ Pixelflare uses minimal cookies strictly necessary for service functionality.
 These cookies are essential for the service to function:
 
 #### Authentication Cookies
+
 - **Purpose:** Maintain your login session
 - **Provider:** Cloudflare Access
 - **Duration:** Session-based (deleted when you close your browser)
@@ -28,6 +29,7 @@ These cookies are essential for the service to function:
 - **Can Be Disabled:** No (required for authentication)
 
 #### Security Cookies
+
 - **Purpose:** Protect against CSRF attacks and bot activity
 - **Provider:** Cloudflare
 - **Duration:** Session-based to persistent (varies by security feature)
@@ -37,6 +39,7 @@ These cookies are essential for the service to function:
 ## Cookies We Do NOT Use
 
 Pixelflare does not use:
+
 - Advertising cookies
 - Marketing cookies
 - Social media tracking cookies
@@ -47,6 +50,7 @@ Pixelflare does not use:
 ## Cloudflare Cookies
 
 As Pixelflare is hosted on Cloudflare infrastructure, Cloudflare may set cookies for:
+
 - DDoS protection
 - Bot management
 - Performance optimization
@@ -59,6 +63,7 @@ These cookies are necessary for service delivery. Learn more at [Cloudflare's Co
 ### Cookie Control
 
 Since we only use strictly necessary cookies:
+
 - **You cannot disable them** without breaking the service
 - **They are not optional** - required for authentication and security
 - **They do not track you** across other websites
@@ -66,6 +71,7 @@ Since we only use strictly necessary cookies:
 ### Browser Settings
 
 You can configure your browser to:
+
 - Reject all cookies (this will prevent you from using Pixelflare)
 - Delete cookies after each session
 - Manage cookie preferences per-site
@@ -77,6 +83,7 @@ However, blocking necessary cookies will make the service unusable.
 Under GDPR and UK GDPR, websites only need consent banners for non-essential cookies.
 
 Since Pixelflare only uses strictly necessary cookies for:
+
 - Authentication
 - Security
 
@@ -95,6 +102,7 @@ Cloudflare provides our infrastructure and may set cookies for security and perf
 ## Data Storage
 
 Cookie data is:
+
 - Stored locally on your device
 - Transmitted over encrypted HTTPS connections only
 - Not shared with third parties (except Cloudflare for infrastructure)
@@ -107,6 +115,7 @@ We do not knowingly collect cookies from children under 13. If you are under 13,
 ## Self-Hosted Instances
 
 If you deploy your own Pixelflare instance:
+
 - You are responsible for cookie compliance in your jurisdiction
 - This policy serves as a template only
 - You may need to create your own cookie policy
@@ -115,6 +124,7 @@ If you deploy your own Pixelflare instance:
 ## Changes to This Policy
 
 We may update this cookie policy if:
+
 - We introduce new features that require cookies
 - Laws or regulations change
 - We change infrastructure providers
@@ -124,6 +134,7 @@ Significant changes will be announced with an updated "Last Updated" date.
 ## More Information
 
 For more details about how we handle your data:
+
 - [Privacy Policy](/legal/privacy) - General data handling
 - [Terms of Service](/legal/terms) - Service usage terms
 - [Security Policy](/legal/security) - Security practices
@@ -131,6 +142,7 @@ For more details about how we handle your data:
 ## Contact Us
 
 For questions about cookies:
+
 - [GitHub Issues](https://github.com/lissy93/pixelflare/issues)
 - Use contact information in the repository
 
@@ -139,6 +151,7 @@ For questions about cookies:
 ### GDPR Compliance
 
 Under GDPR Article 6(1)(f), strictly necessary cookies for:
+
 - Authentication
 - Security
 - Service functionality
@@ -148,6 +161,7 @@ Do not require explicit consent as they serve legitimate interests.
 ### UK GDPR / PECR Compliance
 
 Under UK Privacy and Electronic Communications Regulations (PECR), cookies that are strictly necessary for:
+
 - Communication transmission
 - Service provision explicitly requested by the user
 
@@ -155,17 +169,18 @@ Are exempt from consent requirements.
 
 ## Cookie List
 
-| Cookie Name | Purpose | Duration | Type |
-|-------------|---------|----------|------|
-| `CF_Authorization` | Cloudflare Access authentication | Session | Strictly Necessary |
-| `__cf_bm` | Cloudflare Bot Management | 30 minutes | Strictly Necessary |
-| `cf_clearance` | Cloudflare security challenge | 30 minutes | Strictly Necessary |
+| Cookie Name        | Purpose                          | Duration   | Type               |
+| ------------------ | -------------------------------- | ---------- | ------------------ |
+| `CF_Authorization` | Cloudflare Access authentication | Session    | Strictly Necessary |
+| `__cf_bm`          | Cloudflare Bot Management        | 30 minutes | Strictly Necessary |
+| `cf_clearance`     | Cloudflare security challenge    | 30 minutes | Strictly Necessary |
 
 Note: Actual cookie names may vary based on Cloudflare configuration.
 
 ## No Tracking
 
 We want to emphasize:
+
 - We do not track your browsing behavior
 - We do not build advertising profiles
 - We do not sell cookie data to third parties

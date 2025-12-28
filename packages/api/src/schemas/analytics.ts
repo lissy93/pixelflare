@@ -6,7 +6,12 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
-import { UsageStatsResourceSchema, ImageStatsResourceSchema, UsageLimitInfoSchema, ErrorResponses } from './resources';
+import {
+  UsageStatsResourceSchema,
+  ImageStatsResourceSchema,
+  UsageLimitInfoSchema,
+  ErrorResponses,
+} from './resources';
 
 // ====================================================================================
 // GET /v1/analytics/usage - Get user usage statistics
@@ -29,13 +34,11 @@ export const getUserUsageRoute = createRoute({
           example: String(ANALYTICS_DEFAULT_DAYS),
           description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
-      offset: z
-        .string()
-        .optional()
-        .openapi({
-          example: '0',
-          description: 'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
-        }),
+      offset: z.string().optional().openapi({
+        example: '0',
+        description:
+          'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
+      }),
     }),
   },
   responses: {
@@ -80,13 +83,10 @@ export const getImageStatsRoute = createRoute({
           example: String(ANALYTICS_DEFAULT_DAYS),
           description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
-      offset: z
-        .string()
-        .optional()
-        .openapi({
-          example: '0',
-          description: 'Number of days to offset the period (default: 0)',
-        }),
+      offset: z.string().optional().openapi({
+        example: '0',
+        description: 'Number of days to offset the period (default: 0)',
+      }),
     }),
   },
   responses: {
@@ -127,13 +127,10 @@ export const getImageFlowsRoute = createRoute({
           example: String(ANALYTICS_DEFAULT_DAYS),
           description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
         }),
-      offset: z
-        .string()
-        .optional()
-        .openapi({
-          example: '0',
-          description: 'Number of days to offset the period (default: 0)',
-        }),
+      offset: z.string().optional().openapi({
+        example: '0',
+        description: 'Number of days to offset the period (default: 0)',
+      }),
       limit: z
         .string()
         .optional()

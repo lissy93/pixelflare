@@ -1,11 +1,13 @@
 export const SITE = {
   title: 'Pixelflare',
   icon: '/favicon.png',
-  description: 'Welcome to Pixelflare. The edge-powered image CDN - fast, free, and fully under your control 🌈',
-  descriptionLong: 'A high-performance, self-hosted image CDN built on Cloudflare\'s '
-  + 'edge infrastructure. Optimized for speed, security, and seamless content '
-  + 'delivery with automatic image transformations, intelligent caching, '
-  + 'and powerful organization features.',
+  description:
+    'Welcome to Pixelflare. The edge-powered image CDN - fast, free, and fully under your control 🌈',
+  descriptionLong:
+    "A high-performance, self-hosted image CDN built on Cloudflare's " +
+    'edge infrastructure. Optimized for speed, security, and seamless content ' +
+    'delivery with automatic image transformations, intelligent caching, ' +
+    'and powerful organization features.',
 };
 
 export const REPO = {

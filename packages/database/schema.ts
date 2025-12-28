@@ -6,13 +6,13 @@
 
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 import {
-	sqliteTable,
-	text,
-	integer,
-	real,
-	primaryKey,
-	uniqueIndex,
-	index,
+  sqliteTable,
+  text,
+  integer,
+  real,
+  primaryKey,
+  uniqueIndex,
+  index,
 } from 'drizzle-orm/sqlite-core';
 
 // ============================================================================

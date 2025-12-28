@@ -92,13 +92,13 @@
 // ============================================================================
 
 export const AI_MODELS = {
-	/** Image classification model - ResNet-50 */
-	// Other options: @cf/facebook/detr-resnet-50, @cf/microsoft/resnet-50,  @cf/meta/llama-3.2-11b-vision-instruct
-	CLASSIFIER: '@cf/facebook/detr-resnet-50' as const,
-	/** Image captioning model - UForm Gen2 Qwen */
-	CAPTIONER: '@cf/unum/uform-gen2-qwen-500m' as const,
-	/** Text embedding model - BGE Base (768 dimensions) */
-	EMBEDDER: '@cf/baai/bge-base-en-v1.5' as const,
+  /** Image classification model - ResNet-50 */
+  // Other options: @cf/facebook/detr-resnet-50, @cf/microsoft/resnet-50,  @cf/meta/llama-3.2-11b-vision-instruct
+  CLASSIFIER: '@cf/facebook/detr-resnet-50' as const,
+  /** Image captioning model - UForm Gen2 Qwen */
+  CAPTIONER: '@cf/unum/uform-gen2-qwen-500m' as const,
+  /** Text embedding model - BGE Base (768 dimensions) */
+  EMBEDDER: '@cf/baai/bge-base-en-v1.5' as const,
 } as const;
 
 // ============================================================================
@@ -106,23 +106,23 @@ export const AI_MODELS = {
 // ============================================================================
 
 export const AI_PROCESSING = {
-	/** Downscale images to this width before AI processing (cost optimization) */
-	DOWNSCALE_WIDTH: 384,
-	/** Maximum number of labels to store per image */
-	MAX_LABELS: 10,
-	/** Minimum confidence score to include a label (0.0-1.0) */
-	MIN_SCORE: 0.1,
-	/** Maximum tokens for caption generation */
-	CAPTION_MAX_TOKENS: 48,
-	/** Prompt for caption generation - instructs the AI on how to describe images */
-	CAPTION_PROMPT:
-		'Describe what you see in this image. Focus only on visible elements. Be concise. Ignore any text unless it is the primary subject.',
-	/** Timeout for AI processing in milliseconds */
-	TIMEOUT_MS: 30000,
-	/** Batch size for queue processing */
-	BATCH_SIZE: 5,
-	/** Cooldown period before allowing re-analysis (in days) */
-	REANALYSIS_COOLDOWN_DAYS: 28,
+  /** Downscale images to this width before AI processing (cost optimization) */
+  DOWNSCALE_WIDTH: 384,
+  /** Maximum number of labels to store per image */
+  MAX_LABELS: 10,
+  /** Minimum confidence score to include a label (0.0-1.0) */
+  MIN_SCORE: 0.1,
+  /** Maximum tokens for caption generation */
+  CAPTION_MAX_TOKENS: 48,
+  /** Prompt for caption generation - instructs the AI on how to describe images */
+  CAPTION_PROMPT:
+    'Describe what you see in this image. Focus only on visible elements. Be concise. Ignore any text unless it is the primary subject.',
+  /** Timeout for AI processing in milliseconds */
+  TIMEOUT_MS: 30000,
+  /** Batch size for queue processing */
+  BATCH_SIZE: 5,
+  /** Cooldown period before allowing re-analysis (in days) */
+  REANALYSIS_COOLDOWN_DAYS: 28,
 } as const;
 
 // ============================================================================
@@ -130,14 +130,14 @@ export const AI_PROCESSING = {
 // ============================================================================
 
 export const AI_SEARCH = {
-	/** Weight for vector similarity in hybrid search (0.0-1.0) */
-	VECTOR_WEIGHT: 0.6,
-	/** Weight for full-text search in hybrid search (0.0-1.0) */
-	FTS_WEIGHT: 0.4,
-	/** Number of top results to retrieve from each search method */
-	TOP_K: 50,
-	/** Embedding dimensions (must match EMBEDDER model) */
-	EMBEDDING_DIMENSIONS: 768,
+  /** Weight for vector similarity in hybrid search (0.0-1.0) */
+  VECTOR_WEIGHT: 0.6,
+  /** Weight for full-text search in hybrid search (0.0-1.0) */
+  FTS_WEIGHT: 0.4,
+  /** Number of top results to retrieve from each search method */
+  TOP_K: 50,
+  /** Embedding dimensions (must match EMBEDDER model) */
+  EMBEDDING_DIMENSIONS: 768,
 } as const;
 
 // ============================================================================
@@ -145,14 +145,14 @@ export const AI_SEARCH = {
 // ============================================================================
 
 export const AI_COLORS = {
-	/** Maximum number of dominant colors to extract */
-	MAX_COLORS: 5,
-	/** Minimum percentage of pixels required for a color to be included (0.0-1.0) */
-	COLOR_THRESHOLD: 0.05,
-	/** Downscale to this size for color extraction (NxN pixels) */
-	SAMPLE_SIZE: 50,
-	/** K-means clustering iterations */
-	KMEANS_ITERATIONS: 10,
+  /** Maximum number of dominant colors to extract */
+  MAX_COLORS: 5,
+  /** Minimum percentage of pixels required for a color to be included (0.0-1.0) */
+  COLOR_THRESHOLD: 0.05,
+  /** Downscale to this size for color extraction (NxN pixels) */
+  SAMPLE_SIZE: 50,
+  /** K-means clustering iterations */
+  KMEANS_ITERATIONS: 10,
 } as const;
 
 // ============================================================================
@@ -160,13 +160,13 @@ export const AI_COLORS = {
 // ============================================================================
 
 export const AI_ERROR_MESSAGES = {
-	VECTORIZE_LOCAL_DEV: 'run remotely',
-	AI_BINDING_MISSING: 'AI binding not available',
-	WORKERS_AI_MISSING: 'Workers AI binding not available',
-	CLASSIFICATION_FAILED: 'AI classification failed',
-	CAPTIONING_FAILED: 'AI caption generation failed',
-	EMBEDDING_FAILED: 'AI embedding generation failed',
-	COLOR_EXTRACTION_FAILED: 'Color extraction failed',
+  VECTORIZE_LOCAL_DEV: 'run remotely',
+  AI_BINDING_MISSING: 'AI binding not available',
+  WORKERS_AI_MISSING: 'Workers AI binding not available',
+  CLASSIFICATION_FAILED: 'AI classification failed',
+  CAPTIONING_FAILED: 'AI caption generation failed',
+  EMBEDDING_FAILED: 'AI embedding generation failed',
+  COLOR_EXTRACTION_FAILED: 'Color extraction failed',
 } as const;
 
 // ============================================================================
@@ -174,14 +174,14 @@ export const AI_ERROR_MESSAGES = {
 // ============================================================================
 
 export const AI_FEATURES = {
-	/** Enable AI classification (labels + captions) */
-	CLASSIFICATION: true,
-	/** Enable NSFW detection (optional, requires additional model) */
-	NSFW_DETECTION: false,
-	/** Enable semantic search via embeddings */
-	SEMANTIC_SEARCH: true,
-	/** Enable dominant color extraction (requires image decoder - currently disabled) */
-	COLOR_EXTRACTION: false,
+  /** Enable AI classification (labels + captions) */
+  CLASSIFICATION: true,
+  /** Enable NSFW detection (optional, requires additional model) */
+  NSFW_DETECTION: false,
+  /** Enable semantic search via embeddings */
+  SEMANTIC_SEARCH: true,
+  /** Enable dominant color extraction (requires image decoder - currently disabled) */
+  COLOR_EXTRACTION: false,
 } as const;
 
 // ============================================================================
@@ -194,39 +194,36 @@ export const AI_FEATURES = {
 /**
  * Combine vector and FTS scores into a single hybrid score
  */
-export function calculateHybridScore(
-	vectorScore: number,
-	ftsScore: number
-): number {
-	return vectorScore * AI_SEARCH.VECTOR_WEIGHT + ftsScore * AI_SEARCH.FTS_WEIGHT;
+export function calculateHybridScore(vectorScore: number, ftsScore: number): number {
+  return vectorScore * AI_SEARCH.VECTOR_WEIGHT + ftsScore * AI_SEARCH.FTS_WEIGHT;
 }
 
 /**
  * Filter labels by minimum confidence score
  */
 export function filterLabelsByScore(
-	labels: string[],
-	scores: number[]
+  labels: string[],
+  scores: number[]
 ): { labels: string[]; scores: number[] } {
-	const filtered = labels
-		.map((label, i) => {
-			// eslint-disable-next-line security/detect-object-injection -- Array index access is safe
-			const score = scores[i];
-			return { label, score };
-		})
-		.filter((item) => item.score >= AI_PROCESSING.MIN_SCORE)
-		.slice(0, AI_PROCESSING.MAX_LABELS);
+  const filtered = labels
+    .map((label, i) => {
+      // eslint-disable-next-line security/detect-object-injection -- Array index access is safe
+      const score = scores[i];
+      return { label, score };
+    })
+    .filter((item) => item.score >= AI_PROCESSING.MIN_SCORE)
+    .slice(0, AI_PROCESSING.MAX_LABELS);
 
-	return {
-		labels: filtered.map((item) => item.label),
-		scores: filtered.map((item) => item.score),
-	};
+  return {
+    labels: filtered.map((item) => item.label),
+    scores: filtered.map((item) => item.score),
+  };
 }
 
 /**
  * Convert RGB color to hex string
  */
 export function rgbToHex(color: { r: number; g: number; b: number }): string {
-	const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
-	return `#${toHex(color.r)}${toHex(color.g)}${toHex(color.b)}`;
+  const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+  return `#${toHex(color.r)}${toHex(color.g)}${toHex(color.b)}`;
 }

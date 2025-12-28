@@ -13,7 +13,12 @@ import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
 import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { isAIEnabled, analyzeImage, storeAnalysisResults, isImageAnalyzed } from '@/services/ai-classification';
+import {
+  isAIEnabled,
+  analyzeImage,
+  storeAnalysisResults,
+  isImageAnalyzed,
+} from '@/services/ai-classification';
 
 /**
  * Queue message handler for variant generation

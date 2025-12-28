@@ -32,7 +32,9 @@ export async function serveEncryptedImage(
   const logger = getLogger(c);
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    logger.error('Encryption not configured but encrypted image requested', undefined, { imageId: image.id });
+    logger.error('Encryption not configured but encrypted image requested', undefined, {
+      imageId: image.id,
+    });
     return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
   }
 
@@ -65,10 +67,16 @@ export async function serveEncryptedImage(
       return c.json({ code: 'NOT_FOUND', message: 'Encrypted image not found' }, 404);
     }
 
-    const { parseEncryptionMetadata, getTMK, unwrapCEK, decryptImageBytes } = await import('@/lib/encryption');
+    const { parseEncryptionMetadata, getTMK, unwrapCEK, decryptImageBytes } =
+      await import('@/lib/encryption');
     const metadata = parseEncryptionMetadata(encryptedData.metadata);
 
-    const tmk = await getTMK(image.owner, metadata.kver, c.env.KV_CACHE as any, c.env.ENCRYPTION_ROOT_KEY);
+    const tmk = await getTMK(
+      image.owner,
+      metadata.kver,
+      c.env.KV_CACHE as any,
+      c.env.ENCRYPTION_ROOT_KEY
+    );
 
     if (!tmk) {
       logger.error('TMK not found for encrypted image', undefined, {
@@ -80,8 +88,15 @@ export async function serveEncryptedImage(
 
     const cek = await unwrapCEK(metadata.wrapped_cek, tmk, metadata.aad);
 
-    const ivBytes = Uint8Array.from(atob(metadata.iv.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    const plainBytes = await decryptImageBytes(new Uint8Array(encryptedData.body), cek, ivBytes, metadata.aad);
+    const ivBytes = Uint8Array.from(atob(metadata.iv.replace(/-/g, '+').replace(/_/g, '/')), (c) =>
+      c.charCodeAt(0)
+    );
+    const plainBytes = await decryptImageBytes(
+      new Uint8Array(encryptedData.body),
+      cek,
+      ivBytes,
+      metadata.aad
+    );
 
     trackImageServe(c.executionCtx, c.env, {
       owner: image.owner,

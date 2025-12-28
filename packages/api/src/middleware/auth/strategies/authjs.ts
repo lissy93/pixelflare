@@ -9,9 +9,10 @@ import { getDb } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { ensureUserExists } from '@/services/users';
 
-export async function authenticateWithAuthJS(
-  c: { req: { header: (name: string) => string | undefined }; env: Env }
-): Promise<AuthContext | null> {
+export async function authenticateWithAuthJS(c: {
+  req: { header: (name: string) => string | undefined };
+  env: Env;
+}): Promise<AuthContext | null> {
   const logger = createLogger({ operation: 'authenticateWithAuthJS' });
 
   try {
@@ -34,9 +35,8 @@ export async function authenticateWithAuthJS(
       return null;
     }
 
-    const cookieName = c.env.ENVIRONMENT === 'production'
-      ? '__Secure-authjs.session-token'
-      : 'authjs.session-token';
+    const cookieName =
+      c.env.ENVIRONMENT === 'production' ? '__Secure-authjs.session-token' : 'authjs.session-token';
 
     const payload = await decode({
       token: sessionToken,

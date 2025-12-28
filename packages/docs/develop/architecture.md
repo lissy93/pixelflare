@@ -98,6 +98,7 @@ File uploads use [Uppy](https://uppy.io/) for chunked uploads with progress trac
 5. After completion, images are queued for variant generation
 
 The upload component supports:
+
 - Drag-and-drop and paste
 - Multiple file selection
 - Progress bars per file
@@ -154,6 +155,7 @@ graph LR
 The API exposes two main route groups:
 
 **Private API Routes** (`/v1/*`):
+
 - [`images.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/images.ts) - Image CRUD, batch operations, variant management
 - [`albums.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/albums.ts) - Album creation and management
 - [`tags.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/tags.ts) - Tag CRUD and bulk operations
@@ -165,6 +167,7 @@ The API exposes two main route groups:
 - [`audit-logs.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/audit-logs.ts) - Audit log querying and CSV export
 
 **Public CDN Routes** (`/{owner}/{album}/{filename}`):
+
 - [`cdn.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts) - Image serving with on-the-fly transformations
 
 ### Authentication System
@@ -181,6 +184,7 @@ Cloudflare Access provides OAuth authentication through GitHub. When a user logs
 4. API verifies the JWT using Cloudflare's public keys (JWKS)
 
 The auth middleware ([`src/middleware/auth.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/auth.ts)) validates JWTs:
+
 - Fetches Cloudflare's signing certificates (cached for 1 hour)
 - Verifies JWT signature using RS256 algorithm
 - Extracts user identity from `sub` claim
@@ -189,6 +193,7 @@ The auth middleware ([`src/middleware/auth.ts`](https://github.com/Lissy93/pixel
 **2. API Keys**
 
 Users can generate API keys for programmatic access. API keys support:
+
 - Scoped permissions (`read`, `write`, `admin`)
 - IP allowlisting (CIDR notation)
 - Expiration dates
@@ -228,6 +233,7 @@ The database uses Cloudflare D1 (SQLite at the edge) with [Drizzle ORM](https://
 ### Core Tables
 
 **users** - User accounts and plan information
+
 ```sql
 CREATE TABLE users (
   owner TEXT PRIMARY KEY,        -- Hashed Cloudflare sub
@@ -241,6 +247,7 @@ CREATE TABLE users (
 ```
 
 **images** - Image metadata and status
+
 ```sql
 CREATE TABLE images (
   id TEXT PRIMARY KEY,
@@ -267,6 +274,7 @@ CREATE TABLE images (
 ```
 
 **albums** - Image collections
+
 ```sql
 CREATE TABLE albums (
   owner TEXT,
@@ -280,6 +288,7 @@ CREATE TABLE albums (
 ```
 
 **tags** - User-defined labels
+
 ```sql
 CREATE TABLE tags (
   owner TEXT,
@@ -292,6 +301,7 @@ CREATE TABLE tags (
 ```
 
 **image_tags** - Many-to-many relationship
+
 ```sql
 CREATE TABLE image_tags (
   image_id TEXT REFERENCES images(id),
@@ -303,6 +313,7 @@ CREATE TABLE image_tags (
 ```
 
 **imageAi** - AI classification results
+
 ```sql
 CREATE TABLE imageAi (
   image_id TEXT PRIMARY KEY REFERENCES images(id),
@@ -319,6 +330,7 @@ CREATE TABLE imageAi (
 ```
 
 **apiKeys** - API authentication
+
 ```sql
 CREATE TABLE apiKeys (
   key_id TEXT PRIMARY KEY,
@@ -335,6 +347,7 @@ CREATE TABLE apiKeys (
 ```
 
 **auditLogs** - Activity tracking
+
 ```sql
 CREATE TABLE auditLogs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -349,6 +362,7 @@ CREATE TABLE auditLogs (
 ```
 
 **customDomains** - Custom domain mapping
+
 ```sql
 CREATE TABLE customDomains (
   id TEXT PRIMARY KEY,
@@ -376,6 +390,7 @@ CREATE INDEX idx_audit_logs_owner ON auditLogs(owner, created_at);
 ```
 
 These indexes optimize the most frequent queries:
+
 - Fetching a user's images sorted by date
 - Filtering images by album
 - Searching images by tag
@@ -431,6 +446,7 @@ sequenceDiagram
 ```
 
 **Key files:**
+
 - [`src/routes/api/images.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/images.ts) - Image creation endpoint
 - [`src/routes/api/upload.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/upload.ts) - Binary upload handler
 - [`src/lib/crypto.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/crypto.ts) - HMAC token signing
@@ -440,6 +456,7 @@ sequenceDiagram
 After upload, images are queued for variant generation. Variants are pre-sized versions optimized for different use cases (thumbnails, previews, etc.).
 
 **Variant presets** ([`packages/config/src/image-variants.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts)):
+
 - `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` - Width-constrained variants
 - `thumb` - Square thumbnail (200x200)
 - `og-image` - Open Graph preview (1200x630)
@@ -458,6 +475,7 @@ The queue consumer ([`src/queue/variant-consumer.ts`](https://github.com/Lissy93
 The CDN router ([`src/routes/cdn.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts)) handles public image requests:
 
 **Path patterns:**
+
 - `GET /{owner}/{album}/{filename}` - Original or default variant
 - `GET /{owner}/{album}/{filename}/{variant}` - Specific variant
 - `GET /i/{imageId}` - Short URL redirect (301 to full path)
@@ -490,6 +508,7 @@ graph TD
 ```
 
 **Performance optimizations:**
+
 - Browser caching (1 year cache for immutable images)
 - Cloudflare CDN caching
 - KV-based rate limiting to prevent abuse
@@ -506,6 +525,7 @@ Images are stored in R2 with the following path structure:
 ```
 
 This structure allows:
+
 - Owner-based isolation (each user's images in separate "directory")
 - Album organization
 - Variant storage alongside originals
@@ -524,6 +544,7 @@ Pixelflare uses Cloudflare Queues for asynchronous background processing. Queues
 Handles variant generation for uploaded images.
 
 **Message schema:**
+
 ```typescript
 {
   image_id: string;
@@ -537,6 +558,7 @@ Handles variant generation for uploaded images.
 **Consumer:** [`src/queue/variant-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/variant-consumer.ts)
 
 **Configuration:**
+
 - Max batch size: 5
 - Timeout: 30 seconds
 - Retries: 3 (with exponential backoff)
@@ -546,6 +568,7 @@ Handles variant generation for uploaded images.
 Syncs images to S3-compatible storage for disaster recovery.
 
 **Message schema:**
+
 ```typescript
 {
   image_id: string;
@@ -561,6 +584,7 @@ Syncs images to S3-compatible storage for disaster recovery.
 Verifies DNS records for custom domain setup.
 
 **Message schema:**
+
 ```typescript
 {
   domain_id: string;
@@ -576,6 +600,7 @@ Verifies DNS records for custom domain setup.
 Cloudflare Workers Cron Triggers run periodic maintenance tasks:
 
 **1. Image Cleanup** (Daily at 2 AM UTC)
+
 - Soft-delete expired images
 - Permanently delete soft-deleted images older than retention period
 - Remove orphaned variants from R2
@@ -583,11 +608,13 @@ Cloudflare Workers Cron Triggers run periodic maintenance tasks:
 **Handler:** [`src/scheduled/cleanup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/scheduled/cleanup.ts)
 
 **2. Analytics Aggregation** (Hourly)
+
 - Roll up raw Analytics Engine data points
 - Generate hourly/daily/monthly summaries
 - Calculate bandwidth and storage usage
 
 **3. Backup Sync** (Configurable, default: daily)
+
 - Queue pending images for S3 backup
 - Verify backup status
 - Update sync timestamps
@@ -645,6 +672,7 @@ The `sub` claim contains the user's Cloudflare UUID. To avoid leaking this inter
 API keys provide programmatic access without requiring a browser session. Users can create multiple keys with different scopes and restrictions.
 
 **Key features:**
+
 - **Scoped permissions** - Keys can have `read`, `write`, or `admin` scopes
 - **IP allowlisting** - Restrict keys to specific CIDR ranges
 - **Expiration** - Optional expiration dates
@@ -652,6 +680,7 @@ API keys provide programmatic access without requiring a browser session. Users 
 - **Last used tracking** - Monitor key usage
 
 **Security implementation:**
+
 - Keys are generated using `crypto.randomUUID()`
 - Only the HMAC-SHA256 hash is stored in the database
 - Raw keys are shown once during creation
@@ -674,6 +703,7 @@ Permissions-Policy: geolocation=(), camera=(), microphone=()
 ```
 
 **CORS configuration:**
+
 - API allows cross-origin requests from the frontend domain
 - CDN routes allow embedding from any origin (for public images)
 - Preflight caching reduces OPTIONS request overhead
@@ -703,6 +733,7 @@ graph TD
 ```
 
 **Limits by operation:**
+
 - **Uploads:** 100 per hour per user
 - **API reads:** 1000 per hour per user
 - **CDN variant generation:** 500 per hour per IP
@@ -714,6 +745,7 @@ graph TD
 Sensitive data is encrypted at rest using Web Crypto API:
 
 **S3 Backup Credentials:**
+
 1. User submits S3 access key and secret
 2. API encrypts credentials using AES-GCM with a random IV
 3. Encrypted blob and IV stored in KV
@@ -733,19 +765,23 @@ Pixelflare integrates Cloudflare Workers AI for automatic image analysis. The AI
 The system uses multiple AI models via Workers AI binding:
 
 **1. Image Classification** (ResNet-50)
+
 - Identifies objects, scenes, and concepts in images
 - Returns top-K labels with confidence scores
 - Example: `["sunset", "beach", "ocean", "sky"]`
 
 **2. Image Captioning**
+
 - Generates natural language descriptions
 - Example: "A person standing on a beach at sunset"
 
 **3. Color Extraction**
+
 - Identifies dominant colors in RGB format
 - Used for theming and search filtering
 
 **4. NSFW Detection**
+
 - Scores images for inappropriate content
 - Configurable threshold for auto-flagging
 
@@ -784,6 +820,7 @@ AI-generated labels and captions are indexed in the FTS5 full-text search table.
 ### Performance
 
 AI classification runs asynchronously to avoid blocking uploads. The system tracks:
+
 - Model version (for reproducibility)
 - Processing time (for monitoring)
 - Completion status (for retry logic)
@@ -839,8 +876,15 @@ These paths bypass CDN routing to prevent conflicts:
 
 ```typescript
 const RESERVED_PATHS = [
-  'api', 'app', 'auth', 'docs', 'admin',
-  '_auth-check', '_gateway', 'i', 'health'
+  'api',
+  'app',
+  'auth',
+  'docs',
+  'admin',
+  '_auth-check',
+  '_gateway',
+  'i',
+  'health',
 ];
 ```
 
@@ -849,6 +893,7 @@ If a username matches a reserved path, it cannot be used for CDN routing.
 **2. CDN Path Validation**
 
 CDN paths must follow the pattern `/{user}/{album}/{filename}` where:
+
 - `user` and `album` cannot contain dots (to prevent confusion with file extensions)
 - `filename` must have an extension
 - All segments must be URL-safe
@@ -903,12 +948,14 @@ graph TD
 ```
 
 **Features:**
+
 - Incremental sync (only new/changed images)
 - Deletion sync (remove deleted images from S3)
 - Error handling with retry logic
 - Status tracking per image
 
 **Key files:**
+
 - [`src/services/s3-backup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/services/s3-backup.ts) - S3 operations
 - [`src/queue/backup-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/backup-consumer.ts) - Queue handler
 
@@ -939,6 +986,7 @@ sequenceDiagram
 ```
 
 **Verification checks:**
+
 1. CNAME points to Pixelflare's CDN (`cdn.pixelflare.cc`)
 2. TXT record contains verification token
 3. DNS propagation complete (checked via Cloudflare API)
@@ -982,12 +1030,14 @@ GROUP BY owner, imageId
 **Visualization:**
 
 The frontend uses ECharts to render:
+
 - Time-series view charts
 - Bandwidth usage over time
 - Geographic heatmaps
 - Top images by views
 
 **Key files:**
+
 - [`src/lib/analytics.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/analytics.ts) - Data point writing
 - [`src/routes/api/analytics.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/analytics.ts) - Query API
 
@@ -996,6 +1046,7 @@ The frontend uses ECharts to render:
 **Soft Deletion:**
 
 Deleted images aren't immediately removed. Instead:
+
 1. `deleted_at` timestamp is set
 2. Image is excluded from normal queries
 3. Image remains accessible in the recycle bin
@@ -1023,6 +1074,7 @@ All mutations are logged to the `auditLogs` table:
 ```
 
 Audit logs support:
+
 - Filtering by date range, action, resource type
 - CSV export for compliance
 - Permanent retention (never auto-deleted)
@@ -1036,25 +1088,30 @@ Pixelflare deploys entirely to Cloudflare's edge network. No traditional servers
 ### Cloudflare Resources
 
 **Workers:**
+
 - **API Worker** - Handles REST API requests
 - **Gateway Worker** - Routes requests to appropriate services
 - **Queue Consumers** - Process background jobs
 
 **Pages:**
+
 - **Frontend** - SvelteKit application
 - **Docs** - VitePress documentation
 
 **Storage:**
+
 - **R2 Bucket** - Object storage for images and variants
 - **D1 Database** - SQLite at the edge for metadata
 - **KV Namespace** - Key-value store for caching and rate limiting
 
 **Compute:**
+
 - **Queues** - Message queues for async processing
 - **Cron Triggers** - Scheduled job execution
 - **Workers AI** - AI model inference
 
 **Networking:**
+
 - **Custom Domains** - User-configured domains
 - **Analytics Engine** - Request and bandwidth tracking
 
@@ -1083,6 +1140,7 @@ terraform output -json > wrangler.production.json
 ```
 
 Terraform provisions:
+
 - D1 database with schema
 - R2 bucket with CORS rules
 - KV namespace
@@ -1095,12 +1153,14 @@ Terraform provisions:
 Each package has two Wrangler configs:
 
 **1. Development** (`wrangler.dev.toml`)
+
 - Uses local D1 database
 - Local KV simulator
 - No authentication (mock mode)
 - Hot reload enabled
 
 **2. Production** (`wrangler.production.toml`)
+
 - Generated from Terraform outputs
 - References live Cloudflare resources
 - Full authentication enabled
@@ -1159,6 +1219,7 @@ pnpm lint
 ```
 
 **Build outputs:**
+
 - `@pixflare/api` → Worker JavaScript bundle
 - `@pixflare/frontend` → Static assets + SvelteKit server
 - `@pixflare/gateway` → Worker JavaScript bundle

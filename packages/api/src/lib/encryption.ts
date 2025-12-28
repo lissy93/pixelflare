@@ -70,8 +70,8 @@ function toBase64Url(bytes: Uint8Array): string {
  */
 function fromBase64Url(str: string): Uint8Array {
   const base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
 
 /**
@@ -343,7 +343,12 @@ export async function decryptImageBytes(
   const aadBytes = encoder.encode(JSON.stringify(aad));
 
   const decrypted = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: iv as BufferSource, additionalData: aadBytes as BufferSource, tagLength: TAG_LENGTH_BYTES * 8 },
+    {
+      name: 'AES-GCM',
+      iv: iv as BufferSource,
+      additionalData: aadBytes as BufferSource,
+      tagLength: TAG_LENGTH_BYTES * 8,
+    },
     cryptoKey,
     cipherBytes as BufferSource
   );
@@ -501,13 +506,10 @@ export async function createKeyBundle(
 
   const salt = crypto.getRandomValues(new Uint8Array(BUNDLE_SALT_LENGTH_BYTES));
 
-  const baseKey = await crypto.subtle.importKey(
-    'raw',
-    passphraseBytes,
-    'PBKDF2',
-    false,
-    ['deriveBits', 'deriveKey']
-  );
+  const baseKey = await crypto.subtle.importKey('raw', passphraseBytes, 'PBKDF2', false, [
+    'deriveBits',
+    'deriveKey',
+  ]);
 
   const derivedKey = await crypto.subtle.deriveKey(
     {
@@ -553,13 +555,10 @@ export async function unwrapKeyBundle(bundle: KeyBundle, passphrase: string): Pr
   const passphraseBytes = encoder.encode(passphrase);
   const salt = fromBase64Url(bundle.kdf.salt);
 
-  const baseKey = await crypto.subtle.importKey(
-    'raw',
-    passphraseBytes,
-    'PBKDF2',
-    false,
-    ['deriveBits', 'deriveKey']
-  );
+  const baseKey = await crypto.subtle.importKey('raw', passphraseBytes, 'PBKDF2', false, [
+    'deriveBits',
+    'deriveKey',
+  ]);
 
   const derivedKey = await crypto.subtle.deriveKey(
     {

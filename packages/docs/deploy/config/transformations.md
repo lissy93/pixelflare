@@ -34,17 +34,17 @@ Serving the right image size saves bandwidth, speeds up your site, and improves 
 
 Pixflare includes 9 built-in presets covering common use cases:
 
-| Preset | Dimensions | Fit Mode | Description |
-|--------|-----------|----------|-------------|
-| `w128` | Max width 128px | scale-down | Tiny thumbnails |
-| `w256` | Max width 256px | scale-down | Small previews |
-| `w512` | Max width 512px | scale-down | Mobile screens |
-| `w1024` | Max width 1024px | scale-down | Default, tablets and small desktops |
-| `w1536` | Max width 1536px | scale-down | Large desktops |
-| `w2048` | Max width 2048px | scale-down | Retina displays |
-| `thumb` | 128x128px square | cover | Profile pictures, grid thumbnails |
-| `og-image` | 1200x630px | cover | Social media cards (Twitter, Facebook, etc) |
-| `original` | No transformation | - | Serve the unmodified uploaded image |
+| Preset     | Dimensions        | Fit Mode   | Description                                 |
+| ---------- | ----------------- | ---------- | ------------------------------------------- |
+| `w128`     | Max width 128px   | scale-down | Tiny thumbnails                             |
+| `w256`     | Max width 256px   | scale-down | Small previews                              |
+| `w512`     | Max width 512px   | scale-down | Mobile screens                              |
+| `w1024`    | Max width 1024px  | scale-down | Default, tablets and small desktops         |
+| `w1536`    | Max width 1536px  | scale-down | Large desktops                              |
+| `w2048`    | Max width 2048px  | scale-down | Retina displays                             |
+| `thumb`    | 128x128px square  | cover      | Profile pictures, grid thumbnails           |
+| `og-image` | 1200x630px        | cover      | Social media cards (Twitter, Facebook, etc) |
+| `original` | No transformation | -          | Serve the unmodified uploaded image         |
 
 All width-based presets use `scale-down` fit mode, which means they shrink images to fit but never enlarge them. Aspect ratio is always preserved.
 
@@ -161,7 +161,7 @@ export const VARIANT_PRESETS = [
   'w128',
   'w256',
   // ... existing presets
-  'w3072',  // Your new preset
+  'w3072', // Your new preset
 ] as const;
 ```
 
@@ -265,6 +265,7 @@ The CDN request handler lives in [`packages/api/src/routes/cdn.ts`](https://gith
 **1. Security checks**
 
 Before serving any image, Pixflare validates:
+
 - Image exists in the database
 - Not marked as deleted (returns 410 Gone if deleted)
 - Privacy settings (private images require authentication)
@@ -301,13 +302,14 @@ const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
 const cfOptions = buildCfImageOptions(variant);
 
 const transformedResponse = await fetch(r2ImageUrl, {
-  cf: cfOptions as RequestInitCfProperties
+  cf: cfOptions as RequestInitCfProperties,
 });
 ```
 
 You can see the `buildCfImageOptions` function in [`packages/api/src/lib/variants.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/variants.ts).
 
 Cloudflare does the heavy lifting:
+
 - Fetches the original from R2
 - Applies the transformation (resize, format conversion, etc)
 - Returns a `cf-resized` header if successful
@@ -360,6 +362,7 @@ When you delete an image, Pixflare purges all variants from Cloudflare's edge ca
 The implementation is in [`packages/api/src/lib/cache.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/cache.ts).
 
 You need these environment variables for cache purging:
+
 - `CLOUDFLARE_ZONE_ID`: Your Cloudflare zone ID
 - `CLOUDFLARE_API_TOKEN`: API token with cache purge permissions
 
@@ -415,11 +418,13 @@ ENABLE_QUEUES = "true"
 ### Environment variables summary
 
 Required:
+
 - `R2_CUSTOM_DOMAIN`: Custom domain for your R2 bucket
 - `ALLOWED_VARIANTS`: JSON array of allowed preset names
 - `DEFAULT_VARIANT`: Preset to use when none specified
 
 Optional:
+
 - `ENABLE_QUEUES`: Enable background variant generation (requires paid plan)
 - `CLOUDFLARE_ZONE_ID`: For cache purging on delete
 - `CLOUDFLARE_API_TOKEN`: For cache purging on delete
@@ -504,6 +509,7 @@ Pixflare strips metadata by default to reduce file size and protect user privacy
 ### Size limits
 
 Cloudflare Image Resizing has these limits:
+
 - Maximum width: 4096px
 - Maximum height: 4096px
 - Maximum DPR (device pixel ratio): 3
@@ -545,6 +551,7 @@ The rate limiting logic is in [`packages/api/src/lib/rate-limit.ts`](https://git
 ### Privacy controls
 
 Private images require authentication before serving:
+
 - API keys (checked via database lookup)
 - JWT tokens (from Cloudflare Access or Auth.js)
 - Owner verification (must be authenticated as the image owner)
@@ -589,6 +596,7 @@ This prevents unnecessary preflight requests.
 ### Monitoring
 
 Pixflare tracks image serves using Cloudflare Analytics Engine. You can see:
+
 - Which variants are most popular
 - Total bandwidth saved by transformations
 - Cache hit rates

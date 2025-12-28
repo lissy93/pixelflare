@@ -73,10 +73,7 @@ export async function serveImageWithCustomTransform(
   const variantKey = buildCustomVariantKey(customParams);
 
   if (variantKey.length > 500) {
-    return c.json(
-      { code: 'INVALID_PARAMS', message: 'Custom parameters too complex' },
-      400
-    );
+    return c.json({ code: 'INVALID_PARAMS', message: 'Custom parameters too complex' }, 400);
   }
 
   const customVariantR2Key = `${owner}/${album}/${filename}-custom-${variantKey}`;
@@ -170,7 +167,9 @@ export async function serveImageWithCustomTransform(
           }
 
           const contentLength = transformedResponse.headers.get('Content-Length');
-          const bytesTransferred = contentLength ? parseInt(contentLength, 10) : transformedBody.byteLength;
+          const bytesTransferred = contentLength
+            ? parseInt(contentLength, 10)
+            : transformedBody.byteLength;
           trackImageServe(c.executionCtx, c.env, {
             owner,
             imageId: image.id,

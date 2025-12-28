@@ -6,12 +6,7 @@
 import { images, albums, users } from '@database';
 import { isNull, sql } from 'drizzle-orm';
 import { CORE_SERVICES, QUEUE_BINDINGS } from '@pixflare/config';
-import type {
-  Env,
-  DependencyStatus,
-  ScheduledJobInfo,
-  BindingInfo,
-} from '@pixflare/shared/types';
+import type { Env, DependencyStatus, ScheduledJobInfo, BindingInfo } from '@pixflare/shared/types';
 import type { Database } from './db';
 import { isProduction } from './env';
 import { createLogger } from './logger';
@@ -75,7 +70,10 @@ async function checkDatabaseHealth(db: Database, env: Env): Promise<DependencySt
   return withHealthCheck(
     'Database',
     async () => {
-      await db.select({ health: sql<number>`1` }).from(sql`(SELECT 1)`).limit(1);
+      await db
+        .select({ health: sql<number>`1` })
+        .from(sql`(SELECT 1)`)
+        .limit(1);
     },
     () => ({ database_name: env.D1_DB_NAME || 'unknown' })
   );
@@ -155,7 +153,9 @@ async function checkVectorizeHealth(env: Env): Promise<DependencyStatus> {
  * Check queues health
  */
 function checkQueuesHealth(env: Env): DependencyStatus {
-  const enabledQueues = QUEUE_BINDINGS.filter((queue) => !!env[queue.key]).map((queue) => queue.label);
+  const enabledQueues = QUEUE_BINDINGS.filter((queue) => !!env[queue.key]).map(
+    (queue) => queue.label
+  );
 
   if (enabledQueues.length === 0) {
     return { ok: false, error: 'No queue bindings found' };
@@ -388,7 +388,9 @@ export function getBindingInfo(env: Env): BindingInfo {
 /**
  * Determine overall system status based on dependencies
  */
-export function getOverallStatus(dependencies: Record<string, DependencyStatus>): 'ok' | 'degraded' | 'error' {
+export function getOverallStatus(
+  dependencies: Record<string, DependencyStatus>
+): 'ok' | 'degraded' | 'error' {
   const allOk = Object.values(dependencies).every((dep) => dep.ok);
   // eslint-disable-next-line security/detect-object-injection
   const criticalOk = CORE_SERVICES.every((key) => dependencies[key]?.ok);

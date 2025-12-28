@@ -4,11 +4,11 @@ import type { DocPage } from '@pixflare/shared';
 export default createContentLoader('**/*.md', {
   transform(rawData) {
     return rawData
-      .filter(page => {
+      .filter((page) => {
         // Exclude index page and node_modules
         return !page.url.includes('node_modules') && page.url !== '/';
       })
-      .map(page => {
+      .map((page) => {
         // Extract section and subsection from URL
         const urlParts = page.url.split('/').filter(Boolean);
         const section = urlParts[0]

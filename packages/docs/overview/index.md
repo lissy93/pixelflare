@@ -35,7 +35,6 @@ Pixelflare provides a complete solution for hosting, managing, and delivering im
 - Documentation, wikis and README files
 - Social media and forum posts/comments
 
-
 ## Learn More
 
 <script setup>

@@ -54,7 +54,13 @@ encryptionRouter.openapi(enableEncryptionRoute, async (c) => {
 
   const result = await enableEncryption(auth.owner, c.env);
 
-  await logCryptoEvent(auth.owner, CRYPTO_EVENT_TYPES.TMK_CREATE, null, { version: result.version }, c.env);
+  await logCryptoEvent(
+    auth.owner,
+    CRYPTO_EVENT_TYPES.TMK_CREATE,
+    null,
+    { version: result.version },
+    c.env
+  );
 
   return c.json({
     enabled: true,
@@ -75,7 +81,13 @@ encryptionRouter.openapi(rotateEncryptionKeyRoute, async (c) => {
 
   const result = await rotateTMK(auth.owner, c.env);
 
-  await logCryptoEvent(auth.owner, CRYPTO_EVENT_TYPES.TMK_ROTATE, null, { version: result.version }, c.env);
+  await logCryptoEvent(
+    auth.owner,
+    CRYPTO_EVENT_TYPES.TMK_ROTATE,
+    null,
+    { version: result.version },
+    c.env
+  );
 
   return c.json({
     tmk_version: result.version,

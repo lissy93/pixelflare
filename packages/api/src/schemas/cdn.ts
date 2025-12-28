@@ -49,7 +49,6 @@ const FilenameParam = z
     },
   });
 
-
 const ImageIdParam = z
   .string()
   .length(6)
@@ -65,57 +64,152 @@ const ImageIdParam = z
 
 // Custom transformation query parameters
 const CustomTransformQueryParams = z.object({
-  w: z.coerce.number().int().min(1).max(9999).optional().openapi({
-    param: { name: 'w', in: 'query', description: 'Width in pixels (1-9999)', example: 800 },
-  }),
-  h: z.coerce.number().int().min(1).max(9999).optional().openapi({
-    param: { name: 'h', in: 'query', description: 'Height in pixels (1-9999)', example: 600 },
-  }),
-  fit: z.enum(['scale-down', 'contain', 'cover', 'crop', 'pad', 'squeeze']).optional().openapi({
-    param: { name: 'fit', in: 'query', description: 'Resize fit mode', example: 'cover' },
-  }),
-  q: z.coerce.number().int().min(1).max(100).optional().openapi({
-    param: { name: 'q', in: 'query', description: 'Quality (1-100)', example: 85 },
-  }),
-  f: z.enum(['auto', 'avif', 'webp', 'jpeg', 'png']).optional().openapi({
-    param: { name: 'f', in: 'query', description: 'Output format', example: 'webp' },
-  }),
-  g: z.enum(['auto', 'center', 'left', 'right', 'top', 'bottom', 'face']).optional().openapi({
-    param: { name: 'g', in: 'query', description: 'Gravity/focus point', example: 'auto' },
-  }),
-  trim: z.string().optional().openapi({
-    param: { name: 'trim', in: 'query', description: 'Crop margins (e.g., top:10,left:20)', example: 'top:10,left:20' },
-  }),
-  blur: z.coerce.number().int().min(1).max(250).optional().openapi({
-    param: { name: 'blur', in: 'query', description: 'Blur radius (1-250)', example: 10 },
-  }),
-  sharpen: z.coerce.number().int().min(1).max(10).optional().openapi({
-    param: { name: 'sharpen', in: 'query', description: 'Sharpen amount (1-10)', example: 5 },
-  }),
-  br: z.coerce.number().min(0.5).max(2.0).optional().openapi({
-    param: { name: 'br', in: 'query', description: 'Brightness (0.5-2.0)', example: 1.2 },
-  }),
-  co: z.coerce.number().min(0.5).max(2.0).optional().openapi({
-    param: { name: 'co', in: 'query', description: 'Contrast (0.5-2.0)', example: 1.1 },
-  }),
-  sat: z.coerce.number().min(0).max(2.0).optional().openapi({
-    param: { name: 'sat', in: 'query', description: 'Saturation (0-2.0)', example: 1.0 },
-  }),
-  gam: z.coerce.number().min(0.5).max(2.0).optional().openapi({
-    param: { name: 'gam', in: 'query', description: 'Gamma (0.5-2.0)', example: 1.0 },
-  }),
-  r: z.enum(['0', '90', '180', '270']).optional().openapi({
-    param: { name: 'r', in: 'query', description: 'Rotation angle (0, 90, 180, 270)', example: '90' },
-  }),
-  flip: z.enum(['h', 'v', 'hv']).optional().openapi({
-    param: { name: 'flip', in: 'query', description: 'Flip direction (h=horizontal, v=vertical, hv=both)', example: 'h' },
-  }),
-  bg: z.string().regex(/^[0-9a-fA-F]{6}$/).optional().openapi({
-    param: { name: 'bg', in: 'query', description: 'Background color (hex without #)', example: 'ffffff' },
-  }),
-  meta: z.enum(['keep', 'copyright', 'none']).optional().openapi({
-    param: { name: 'meta', in: 'query', description: 'Metadata handling', example: 'none' },
-  }),
+  w: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(9999)
+    .optional()
+    .openapi({
+      param: { name: 'w', in: 'query', description: 'Width in pixels (1-9999)', example: 800 },
+    }),
+  h: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(9999)
+    .optional()
+    .openapi({
+      param: { name: 'h', in: 'query', description: 'Height in pixels (1-9999)', example: 600 },
+    }),
+  fit: z
+    .enum(['scale-down', 'contain', 'cover', 'crop', 'pad', 'squeeze'])
+    .optional()
+    .openapi({
+      param: { name: 'fit', in: 'query', description: 'Resize fit mode', example: 'cover' },
+    }),
+  q: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .optional()
+    .openapi({
+      param: { name: 'q', in: 'query', description: 'Quality (1-100)', example: 85 },
+    }),
+  f: z
+    .enum(['auto', 'avif', 'webp', 'jpeg', 'png'])
+    .optional()
+    .openapi({
+      param: { name: 'f', in: 'query', description: 'Output format', example: 'webp' },
+    }),
+  g: z
+    .enum(['auto', 'center', 'left', 'right', 'top', 'bottom', 'face'])
+    .optional()
+    .openapi({
+      param: { name: 'g', in: 'query', description: 'Gravity/focus point', example: 'auto' },
+    }),
+  trim: z
+    .string()
+    .optional()
+    .openapi({
+      param: {
+        name: 'trim',
+        in: 'query',
+        description: 'Crop margins (e.g., top:10,left:20)',
+        example: 'top:10,left:20',
+      },
+    }),
+  blur: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(250)
+    .optional()
+    .openapi({
+      param: { name: 'blur', in: 'query', description: 'Blur radius (1-250)', example: 10 },
+    }),
+  sharpen: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .openapi({
+      param: { name: 'sharpen', in: 'query', description: 'Sharpen amount (1-10)', example: 5 },
+    }),
+  br: z.coerce
+    .number()
+    .min(0.5)
+    .max(2.0)
+    .optional()
+    .openapi({
+      param: { name: 'br', in: 'query', description: 'Brightness (0.5-2.0)', example: 1.2 },
+    }),
+  co: z.coerce
+    .number()
+    .min(0.5)
+    .max(2.0)
+    .optional()
+    .openapi({
+      param: { name: 'co', in: 'query', description: 'Contrast (0.5-2.0)', example: 1.1 },
+    }),
+  sat: z.coerce
+    .number()
+    .min(0)
+    .max(2.0)
+    .optional()
+    .openapi({
+      param: { name: 'sat', in: 'query', description: 'Saturation (0-2.0)', example: 1.0 },
+    }),
+  gam: z.coerce
+    .number()
+    .min(0.5)
+    .max(2.0)
+    .optional()
+    .openapi({
+      param: { name: 'gam', in: 'query', description: 'Gamma (0.5-2.0)', example: 1.0 },
+    }),
+  r: z
+    .enum(['0', '90', '180', '270'])
+    .optional()
+    .openapi({
+      param: {
+        name: 'r',
+        in: 'query',
+        description: 'Rotation angle (0, 90, 180, 270)',
+        example: '90',
+      },
+    }),
+  flip: z
+    .enum(['h', 'v', 'hv'])
+    .optional()
+    .openapi({
+      param: {
+        name: 'flip',
+        in: 'query',
+        description: 'Flip direction (h=horizontal, v=vertical, hv=both)',
+        example: 'h',
+      },
+    }),
+  bg: z
+    .string()
+    .regex(/^[0-9a-fA-F]{6}$/)
+    .optional()
+    .openapi({
+      param: {
+        name: 'bg',
+        in: 'query',
+        description: 'Background color (hex without #)',
+        example: 'ffffff',
+      },
+    }),
+  meta: z
+    .enum(['keep', 'copyright', 'none'])
+    .optional()
+    .openapi({
+      param: { name: 'meta', in: 'query', description: 'Metadata handling', example: 'none' },
+    }),
 });
 
 // Response schemas
@@ -287,7 +381,8 @@ When query params are provided, they override the variant preset.`,
   },
   responses: {
     200: {
-      description: 'Image variant successfully served (or original if variant generation not supported)',
+      description:
+        'Image variant successfully served (or original if variant generation not supported)',
       content: {
         'image/jpeg': { schema: z.any() },
         'image/png': { schema: z.any() },

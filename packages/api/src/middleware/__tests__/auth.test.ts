@@ -27,7 +27,6 @@ vi.mock('@/services/users', () => ({
   ensureUserExists: vi.fn(() => Promise.resolve(undefined)),
 }));
 
-
 vi.mock('@/lib/logger', () => ({
   createLogger: vi.fn(() => ({
     info: vi.fn(),

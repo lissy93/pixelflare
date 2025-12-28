@@ -9,7 +9,9 @@ const props = defineProps<{
     <div class="under-dev-icon" aria-hidden="true">🚧</div>
     <div class="under-dev-content">
       <h3 class="under-dev-title">Under Development</h3>
-      <p class="under-dev-text">{{ message || 'This page is still being written. Check back soon!' }}</p>
+      <p class="under-dev-text">
+        {{ message || 'This page is still being written. Check back soon!' }}
+      </p>
     </div>
   </div>
 </template>

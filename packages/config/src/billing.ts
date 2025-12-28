@@ -22,12 +22,7 @@ export const BILLING = {
       MAX_IMAGES: 100,
       price_monthly_usd: 0,
       price_annual_usd: 0,
-      features: [
-        '100 images',
-        'Basic image variants',
-        'CDN delivery',
-        'Community support',
-      ],
+      features: ['100 images', 'Basic image variants', 'CDN delivery', 'Community support'],
     },
     starter: {
       name: 'Starter',
@@ -91,7 +86,8 @@ export const BILLING = {
 } as const;
 
 export type BillingCycle = 'monthly' | 'annual';
-export type SubscriptionStatus = typeof BILLING.SUBSCRIPTION_STATUS[keyof typeof BILLING.SUBSCRIPTION_STATUS];
+export type SubscriptionStatus =
+  (typeof BILLING.SUBSCRIPTION_STATUS)[keyof typeof BILLING.SUBSCRIPTION_STATUS];
 
 export interface PlanConfig {
   name: string;
@@ -123,7 +119,10 @@ export function getPlanConfig(planTier: PlanTier): PlanConfig {
 /**
  * Get Stripe price ID for a plan and billing cycle
  */
-export function getStripePriceId(planTier: PlanTier, billingCycle: BillingCycle): string | undefined {
+export function getStripePriceId(
+  planTier: PlanTier,
+  billingCycle: BillingCycle
+): string | undefined {
   const plan = getPlanConfig(planTier);
   return billingCycle === 'monthly' ? plan.stripe_price_monthly : plan.stripe_price_annual;
 }
@@ -132,7 +131,9 @@ export function getStripePriceId(planTier: PlanTier, billingCycle: BillingCycle)
  * Get plan tier from Stripe price ID (reverse lookup)
  * Returns null if price ID is not recognized
  */
-export function getPlanTierFromPriceId(priceId: string): { tier: PlanTier; cycle: BillingCycle } | null {
+export function getPlanTierFromPriceId(
+  priceId: string
+): { tier: PlanTier; cycle: BillingCycle } | null {
   // Check all plans for matching price IDs
   for (const [tier, config] of Object.entries(BILLING.PLANS)) {
     if ('stripe_price_monthly' in config && config.stripe_price_monthly === priceId) {
@@ -150,7 +151,9 @@ export function getPlanTierFromPriceId(priceId: string): { tier: PlanTier; cycle
  */
 export function isSubscriptionActive(status: SubscriptionStatus | null): boolean {
   if (!status) return false;
-  return status === BILLING.SUBSCRIPTION_STATUS.ACTIVE || status === BILLING.SUBSCRIPTION_STATUS.TRIALING;
+  return (
+    status === BILLING.SUBSCRIPTION_STATUS.ACTIVE || status === BILLING.SUBSCRIPTION_STATUS.TRIALING
+  );
 }
 
 /**

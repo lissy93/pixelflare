@@ -35,7 +35,20 @@ const VALID_THEMES = [
 ] as const;
 
 // Valid language codes
-const VALID_LANGUAGES = ['en', 'es', 'fr', 'zh', 'hi', 'ar', 'pt', 'de', 'id', 'ru', 'ko', 'it'] as const;
+const VALID_LANGUAGES = [
+  'en',
+  'es',
+  'fr',
+  'zh',
+  'hi',
+  'ar',
+  'pt',
+  'de',
+  'id',
+  'ru',
+  'ko',
+  'it',
+] as const;
 
 // Valid visibility values
 const VALID_VISIBILITY = ['public', 'private', 'unlisted'] as const;
@@ -97,10 +110,12 @@ const UpdateSettingsRequestSchema = z.object({
   embed_enabled_formats: z.array(z.string()).optional(),
   saved_custom_variant: schemas.savedCustomVariant.optional(),
   delete_variant_id: z.string().optional(),
-  update_variant: z.object({
-    id: z.string(),
-    name: z.string().min(1).max(50),
-  }).optional(),
+  update_variant: z
+    .object({
+      id: z.string(),
+      name: z.string().min(1).max(50),
+    })
+    .optional(),
 });
 
 // ====================================================================================

@@ -3,7 +3,7 @@
  *
  * Headers used by the API to control caching, CORS, security, content delivery, etc
  * Most of these values are security-critical and should't really be modified
- * 
+ *
  * Everything here is configured with pretty sensible defaults,
  * but I've documented each one in case you do need to adjust (at your own risk)
  */
@@ -11,7 +11,6 @@
 // ============================================================================
 // Cache Control Headers
 // ============================================================================
-
 
 /**
  * Tells browsers and CDN to cache response for x amount of time (1 year here),
@@ -42,7 +41,6 @@ export const CACHE_CONTROL_NOT_FOUND = 'public, max-age=300';
 // ============================================================================
 // CORS Headers
 // ============================================================================
-
 
 /**
  * This determines which origins (websites) can make requests to the CDN images.
@@ -88,7 +86,7 @@ export const X_CONTENT_TYPE_OPTIONS = 'nosniff';
 
 /**
  * Prevents API routes from being embedded in iframes/frames/objects,
- * becase that would open you up to clickjacking attacks. 
+ * becase that would open you up to clickjacking attacks.
  */
 export const X_FRAME_OPTIONS_DENY = 'DENY';
 
@@ -177,7 +175,6 @@ export const CSP_CDN = "default-src 'none'; img-src 'self'; style-src 'unsafe-in
  * you'll need to adjust the CDN domains accordingly.
  */
 
-
 /**
  * This one is just for the API docs route, as we allow Scalar assets from jsdelivr
  */
@@ -199,7 +196,6 @@ export const CSP_AUTHJS =
 // ============================================================================
 // Content Headers
 // ============================================================================
-
 
 /**
  * Tell browser to display images inline (instead of downloading as file)
@@ -225,7 +221,6 @@ export const X_REQUEST_ID = 'X-Request-ID';
  * Name of the custom header for bypassing auth, used for dev and the testing environment
  */
 export const X_MOCK_AUTH = 'X-Mock-Auth';
-
 
 /**
  * Header name for variant generation status
@@ -300,6 +295,5 @@ export const NO_CACHE_HEADERS = {
   Pragma: PRAGMA_NO_CACHE,
   Expires: EXPIRES_IMMEDIATE,
 } as const;
-
 
 export const HSTS_HEADER = STRICT_TRANSPORT_SECURITY;

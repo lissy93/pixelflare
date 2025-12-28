@@ -73,4 +73,3 @@ cdnRouter.openapi(serveImageOriginalRoute, handleServeImageOriginal);
  * Serve image variant (with optional custom transform params)
  */
 cdnRouter.openapi(serveImageVariantRoute, handleServeImageVariant);
-

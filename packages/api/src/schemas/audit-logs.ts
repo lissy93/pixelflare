@@ -42,10 +42,13 @@ const AuditLogResourceSchema = z.object({
     example: 'Mozilla/5.0...',
     description: 'User agent string',
   }),
-  metadata: z.record(z.string(), z.unknown()).nullable().openapi({
-    example: { filename: 'image.jpg', size: 1024 },
-    description: 'Additional action metadata',
-  }),
+  metadata: z
+    .record(z.string(), z.unknown())
+    .nullable()
+    .openapi({
+      example: { filename: 'image.jpg', size: 1024 },
+      description: 'Additional action metadata',
+    }),
   created_at: z.string().openapi({
     example: '2025-11-10T22:00:00.000Z',
     description: 'Timestamp of the action',
@@ -77,12 +80,16 @@ const AuditLogStatsSchema = z.object({
     example: { success: 1502, failure: 41 },
     description: 'Count of logs by status',
   }),
-  by_date: z.array(z.object({
-    date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-    count: z.number().openapi({ example: 52, description: 'Number of logs on this date' }),
-  })).openapi({
-    description: 'Daily log count breakdown',
-  }),
+  by_date: z
+    .array(
+      z.object({
+        date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+        count: z.number().openapi({ example: 52, description: 'Number of logs on this date' }),
+      })
+    )
+    .openapi({
+      description: 'Daily log count breakdown',
+    }),
 });
 
 // Audit status response
@@ -107,10 +114,17 @@ export const listAuditLogsRoute = createRoute({
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
-      limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT).openapi({
-        example: PAGINATION.DEFAULT_LIMIT,
-        description: `Number of logs to return (max ${PAGINATION.MAX_LIMIT})`,
-      }),
+      limit: z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(PAGINATION.MAX_LIMIT)
+        .optional()
+        .default(PAGINATION.DEFAULT_LIMIT)
+        .openapi({
+          example: PAGINATION.DEFAULT_LIMIT,
+          description: `Number of logs to return (max ${PAGINATION.MAX_LIMIT})`,
+        }),
       cursor: z.string().optional().openapi({
         example: 'log_xyz789',
         description: 'Pagination cursor from previous response',

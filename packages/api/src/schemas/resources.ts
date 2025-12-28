@@ -491,10 +491,13 @@ export const ApiKeyResourceSchema = z
       example: '2025-11-10T22:00:00.000Z',
       description: 'Key creation timestamp',
     }),
-    allowed_ips: z.array(z.string()).nullable().openapi({
-      example: ['192.168.1.1', '10.0.0.0/24'],
-      description: 'IP addresses or CIDR ranges allowed to use this key (null allows all)',
-    }),
+    allowed_ips: z
+      .array(z.string())
+      .nullable()
+      .openapi({
+        example: ['192.168.1.1', '10.0.0.0/24'],
+        description: 'IP addresses or CIDR ranges allowed to use this key (null allows all)',
+      }),
   })
   .openapi('ApiKeyResource');
 
@@ -566,25 +569,41 @@ export const UsageStatsResourceSchema = z
     }),
     period: z
       .object({
-        start: z.string().openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
-        end: z.string().openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
+        start: z
+          .string()
+          .openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
+        end: z
+          .string()
+          .openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
         days: z.number().int().openapi({ example: 30, description: 'Number of days in period' }),
       })
       .openapi({ description: 'Time period for the statistics' }),
     storage: z
       .object({
-        total_images: z.number().int().openapi({ example: 156, description: 'Total number of images stored' }),
-        total_bytes: z.number().int().openapi({ example: 104857600, description: 'Total storage used in bytes' }),
+        total_images: z
+          .number()
+          .int()
+          .openapi({ example: 156, description: 'Total number of images stored' }),
+        total_bytes: z
+          .number()
+          .int()
+          .openapi({ example: 104857600, description: 'Total storage used in bytes' }),
       })
       .openapi({ description: 'Storage usage statistics' }),
     bandwidth: z
       .object({
-        total_bytes: z.number().int().openapi({ example: 524288000, description: 'Total bandwidth used in bytes' }),
+        total_bytes: z
+          .number()
+          .int()
+          .openapi({ example: 524288000, description: 'Total bandwidth used in bytes' }),
         by_day: z
           .array(
             z.object({
               date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-              bytes: z.number().int().openapi({ example: 10485760, description: 'Bandwidth in bytes for this day' }),
+              bytes: z
+                .number()
+                .int()
+                .openapi({ example: 10485760, description: 'Bandwidth in bytes for this day' }),
             })
           )
           .optional()
@@ -593,12 +612,18 @@ export const UsageStatsResourceSchema = z
       .openapi({ description: 'Bandwidth usage statistics' }),
     requests: z
       .object({
-        total_count: z.number().int().openapi({ example: 1543, description: 'Total number of CDN requests' }),
+        total_count: z
+          .number()
+          .int()
+          .openapi({ example: 1543, description: 'Total number of CDN requests' }),
         by_day: z
           .array(
             z.object({
               date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-              count: z.number().int().openapi({ example: 52, description: 'Request count for this day' }),
+              count: z
+                .number()
+                .int()
+                .openapi({ example: 52, description: 'Request count for this day' }),
             })
           )
           .optional()
@@ -657,25 +682,33 @@ export const ImageStatsResourceSchema = z
     }),
     period: z
       .object({
-        start: z.string().openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
-        end: z.string().openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
+        start: z
+          .string()
+          .openapi({ example: '2025-10-23', description: 'Period start date (YYYY-MM-DD)' }),
+        end: z
+          .string()
+          .openapi({ example: '2025-11-22', description: 'Period end date (YYYY-MM-DD)' }),
         days: z.number().int().openapi({ example: 30, description: 'Number of days in period' }),
       })
       .openapi({ description: 'Time period for the statistics' }),
     bandwidth: z
       .object({
-        total_bytes: z.number().int().openapi({ example: 15728640, description: 'Total bandwidth for this image' }),
-        by_variant: z
-          .record(z.string(), z.number())
-          .openapi({
-            example: { thumb: 2097152, w1024: 10485760, original: 3145728 },
-            description: 'Bandwidth breakdown by variant',
-          }),
+        total_bytes: z
+          .number()
+          .int()
+          .openapi({ example: 15728640, description: 'Total bandwidth for this image' }),
+        by_variant: z.record(z.string(), z.number()).openapi({
+          example: { thumb: 2097152, w1024: 10485760, original: 3145728 },
+          description: 'Bandwidth breakdown by variant',
+        }),
         by_day: z
           .array(
             z.object({
               date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-              bytes: z.number().int().openapi({ example: 524288, description: 'Bandwidth for this day' }),
+              bytes: z
+                .number()
+                .int()
+                .openapi({ example: 524288, description: 'Bandwidth for this day' }),
             })
           )
           .optional()
@@ -684,13 +717,14 @@ export const ImageStatsResourceSchema = z
       .openapi({ description: 'Bandwidth statistics for this image' }),
     requests: z
       .object({
-        total_count: z.number().int().openapi({ example: 89, description: 'Total requests for this image' }),
-        by_variant: z
-          .record(z.string(), z.number())
-          .openapi({
-            example: { thumb: 45, w1024: 32, original: 12 },
-            description: 'Request count breakdown by variant',
-          }),
+        total_count: z
+          .number()
+          .int()
+          .openapi({ example: 89, description: 'Total requests for this image' }),
+        by_variant: z.record(z.string(), z.number()).openapi({
+          example: { thumb: 45, w1024: 32, original: 12 },
+          description: 'Request count breakdown by variant',
+        }),
         by_country: z
           .record(z.string(), z.number())
           .optional()
@@ -702,7 +736,10 @@ export const ImageStatsResourceSchema = z
           .array(
             z.object({
               date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-              count: z.number().int().openapi({ example: 8, description: 'Request count for this day' }),
+              count: z
+                .number()
+                .int()
+                .openapi({ example: 8, description: 'Request count for this day' }),
             })
           )
           .optional()
@@ -731,14 +768,21 @@ export const AIAnalysisResourceSchema = z
       example: 'A fluffy orange cat sitting on a windowsill',
       description: 'AI-generated caption describing the image',
     }),
-    colors: z.array(
-      z.object({
-        r: z.number().int().min(0).max(255).openapi({ example: 255, description: 'Red (0-255)' }),
-        g: z.number().int().min(0).max(255).openapi({ example: 128, description: 'Green (0-255)' }),
-        b: z.number().int().min(0).max(255).openapi({ example: 64, description: 'Blue (0-255)' }),
-        percentage: z.number().openapi({ example: 42.5, description: 'Percentage of image' }),
-      })
-    ).openapi({ description: 'Dominant colors extracted from the image' }),
+    colors: z
+      .array(
+        z.object({
+          r: z.number().int().min(0).max(255).openapi({ example: 255, description: 'Red (0-255)' }),
+          g: z
+            .number()
+            .int()
+            .min(0)
+            .max(255)
+            .openapi({ example: 128, description: 'Green (0-255)' }),
+          b: z.number().int().min(0).max(255).openapi({ example: 64, description: 'Blue (0-255)' }),
+          percentage: z.number().openapi({ example: 42.5, description: 'Percentage of image' }),
+        })
+      )
+      .openapi({ description: 'Dominant colors extracted from the image' }),
     nsfw_score: z.number().nullable().openapi({
       example: 0.02,
       description: 'NSFW content score (0-1, higher = more likely NSFW)',

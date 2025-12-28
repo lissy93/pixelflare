@@ -12,15 +12,9 @@ interface Breadcrumb {
 
 const breadcrumbs = computed<Breadcrumb[]>(() => {
   const path = route.path;
-  const parts = path
-    .replace(/^\//, '')
-    .replace(/\/$/, '')
-    .split('/')
-    .filter(Boolean);
+  const parts = path.replace(/^\//, '').replace(/\/$/, '').split('/').filter(Boolean);
 
-  const crumbs: Breadcrumb[] = [
-    { text: 'Docs', link: '/' },
-  ];
+  const crumbs: Breadcrumb[] = [{ text: 'Docs', link: '/' }];
 
   let currentPath = '';
   parts.forEach((part, index) => {
@@ -29,7 +23,7 @@ const breadcrumbs = computed<Breadcrumb[]>(() => {
     // Format the text (capitalize, replace hyphens with spaces)
     const text = part
       .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
 
     // Last item is current page, no link

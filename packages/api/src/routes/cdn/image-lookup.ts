@@ -35,7 +35,9 @@ export async function lookupImageByPath(
   const result = await db
     .select()
     .from(images)
-    .where(and(eq(images.owner, owner), eq(images.album_slug, album), eq(images.filename, filename)))
+    .where(
+      and(eq(images.owner, owner), eq(images.album_slug, album), eq(images.filename, filename))
+    )
     .limit(1);
 
   if (result.length === 0) {

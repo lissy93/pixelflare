@@ -5,11 +5,7 @@
 
 import { auditLogs, type AuditLog } from '@database';
 import { and, eq, sql } from 'drizzle-orm';
-import type {
-  AuditAction,
-  AuditResourceType,
-  AuditStatus,
-} from '@pixflare/config';
+import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import type { ListAuditLogsParams } from '@pixflare/shared/types';
 import { generateAuditDescription } from './utils';
 import type { Database } from '@/lib/db';
@@ -119,8 +115,7 @@ export async function exportAuditLogsToCsv(
   logger.info('Exporting audit logs', { count: results.length });
 
   // Build CSV
-  const header =
-    'Timestamp,Action,Resource Type,Resource ID,Status,Affected Count,Description';
+  const header = 'Timestamp,Action,Resource Type,Resource ID,Status,Affected Count,Description';
   const rows = results.map(auditLogToCsvRow);
 
   // Add UTF-8 BOM for Excel compatibility

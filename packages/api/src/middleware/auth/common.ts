@@ -6,7 +6,7 @@ export function base64UrlDecode(str: string): string {
 
 export function toHex(buffer: ArrayBuffer, length?: number): string {
   const bytes = Array.from(new Uint8Array(buffer));
-  const hex = bytes.map(b => b.toString(16).padStart(2, '0')).join('');
+  const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
   return length ? hex.slice(0, length) : hex;
 }
 
@@ -24,7 +24,12 @@ export async function hashUsername(sub: string, length: number): Promise<string>
   return toHex(hashBuffer, length);
 }
 
-export function createAuthContext(owner: string, email: string, isApiKey = false, scopes?: string[]): import('./types').AuthContext {
+export function createAuthContext(
+  owner: string,
+  email: string,
+  isApiKey = false,
+  scopes?: string[]
+): import('./types').AuthContext {
   return { owner, email, isApiKey, scopes };
 }
 
@@ -45,7 +50,15 @@ export function isIpAllowed(clientIp: string | undefined, allowedIps: string[] |
   return allowedIps.some((allowed) => {
     if (allowed.includes('/')) {
       const [network, bits] = allowed.split('/');
-      return clientIp === network || clientIp.startsWith(network.split('.').slice(0, parseInt(bits) / 8).join('.'));
+      return (
+        clientIp === network ||
+        clientIp.startsWith(
+          network
+            .split('.')
+            .slice(0, parseInt(bits) / 8)
+            .join('.')
+        )
+      );
     }
     return clientIp === allowed;
   });

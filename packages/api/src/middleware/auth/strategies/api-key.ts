@@ -44,7 +44,9 @@ export async function verifyApiKey(
       .set({ last_used_at: new Date().toISOString() })
       .where(eq(apiKeys.key_id, apiKey.key_id))
       .run()
-      .catch(error => logger.warn('Failed to update last_used_at', { keyId: apiKey.key_id, error }));
+      .catch((error) =>
+        logger.warn('Failed to update last_used_at', { keyId: apiKey.key_id, error })
+      );
 
     return { owner: apiKey.owner, scopes };
   } catch (error) {

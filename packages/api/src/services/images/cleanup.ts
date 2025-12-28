@@ -147,7 +147,16 @@ export async function cleanupOldDeletedImages(
 
   for (const image of oldDeletedImages) {
     try {
-      const success = await hardDeleteImage(db, r2Bucket, image.owner, image.id, undefined, undefined, undefined, false);
+      const success = await hardDeleteImage(
+        db,
+        r2Bucket,
+        image.owner,
+        image.id,
+        undefined,
+        undefined,
+        undefined,
+        false
+      );
       if (success) {
         deletedCount++;
         logger.info('Permanently deleted image', { imageId: image.id, filename: image.filename });

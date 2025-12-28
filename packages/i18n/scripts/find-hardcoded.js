@@ -36,7 +36,7 @@ function shouldSkip(text) {
   if (trimmed.length < 3) return true;
   if (trimmed.startsWith('$') || trimmed.startsWith('@')) return true;
   if (trimmed.includes('=') || trimmed.includes(':')) return true;
-  return SKIP_PATTERNS.some(p => p.test(trimmed));
+  return SKIP_PATTERNS.some((p) => p.test(trimmed));
 }
 
 function findInFile(filePath) {
@@ -48,15 +48,15 @@ function findInFile(filePath) {
     // Skip if line contains translation function
     if (line.includes('t(m.') || line.includes('{m.')) return;
 
-    TEXT_PATTERNS.forEach(pattern => {
+    TEXT_PATTERNS.forEach((pattern) => {
       const matches = [...line.matchAll(pattern)];
-      matches.forEach(match => {
+      matches.forEach((match) => {
         const text = match[1];
         if (!shouldSkip(text) && /[A-Z]/.test(text)) {
           found.push({
             line: idx + 1,
             text: text.trim(),
-            context: line.trim().substring(0, 80)
+            context: line.trim().substring(0, 80),
           });
         }
       });
@@ -108,7 +108,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (files.length === 0) {
     logger.success('No hard-coded text found!\n');
   } else {
-    files.forEach(file => {
+    files.forEach((file) => {
       log(`${file}`);
       results[file].forEach(({ line, text }) => {
         log(`   Line ${line}: "${text}"`);
@@ -116,6 +116,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       log('');
     });
 
-    log(`${totalStrings > 0 ? '❌' : '✅'} ${totalStrings} hard-coded string${totalStrings !== 1 ? 's' : ''} found across ${files.length} file${files.length !== 1 ? 's' : ''}\n`);
+    log(
+      `${totalStrings > 0 ? '❌' : '✅'} ${totalStrings} hard-coded string${totalStrings !== 1 ? 's' : ''} found across ${files.length} file${files.length !== 1 ? 's' : ''}\n`
+    );
   }
 }

@@ -24,17 +24,16 @@ export function generateSidebar(docsPath: string): DefaultTheme.Sidebar {
   const sidebar: DefaultTheme.Sidebar = {};
 
   // Get top-level directories
-  const topLevelDirs = readdirSync(docsPath)
-    .filter((entry) => {
-      const fullPath = join(docsPath, entry);
-      return (
-        statSync(fullPath).isDirectory() &&
-        !entry.startsWith('.') &&
-        !entry.startsWith('_') &&
-        entry !== 'node_modules' &&
-        entry !== 'public'
-      );
-    });
+  const topLevelDirs = readdirSync(docsPath).filter((entry) => {
+    const fullPath = join(docsPath, entry);
+    return (
+      statSync(fullPath).isDirectory() &&
+      !entry.startsWith('.') &&
+      !entry.startsWith('_') &&
+      entry !== 'node_modules' &&
+      entry !== 'public'
+    );
+  });
 
   for (const dir of topLevelDirs) {
     const dirPath = join(docsPath, dir);
@@ -94,9 +93,7 @@ function buildSidebarSection(dirPath: string, baseUrl: string): DefaultTheme.Sid
   // Add files
   for (const file of files) {
     const fileName = file.name.replace(/\.md$/, '');
-    const link = file.name === 'index.md'
-      ? baseUrl + '/'
-      : `${baseUrl}/${fileName}`;
+    const link = file.name === 'index.md' ? baseUrl + '/' : `${baseUrl}/${fileName}`;
 
     items.push({
       text: file.metadata.title,

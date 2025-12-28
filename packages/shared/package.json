@@ -15,8 +15,10 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore ."
+    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
     "@pixflare/config": "workspace:*",

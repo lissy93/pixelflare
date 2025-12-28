@@ -69,7 +69,11 @@ const tree = ref(buildTree());
                 <a :href="child.url" class="page-link">
                   {{ child.title }}
                 </a>
-                <p v-if="child.description" class="page-description" :title="child.description || 'Mystery page'">
+                <p
+                  v-if="child.description"
+                  class="page-description"
+                  :title="child.description || 'Mystery page'"
+                >
                   {{ child.description }}
                 </p>
               </li>
@@ -95,7 +99,11 @@ const tree = ref(buildTree());
                       <a :href="grandchild.url" class="page-link">
                         {{ grandchild.title }}
                       </a>
-                      <p v-if="grandchild.description" class="page-description" :title="grandchild.description || 'Mystery page'">
+                      <p
+                        v-if="grandchild.description"
+                        class="page-description"
+                        :title="grandchild.description || 'Mystery page'"
+                      >
                         {{ grandchild.description }}
                       </p>
                     </li>
@@ -184,7 +192,6 @@ const tree = ref(buildTree());
 .toggle.rotated {
   transform: rotate(90deg);
 }
-
 
 /* Vue transition classes */
 .expand-enter-active,

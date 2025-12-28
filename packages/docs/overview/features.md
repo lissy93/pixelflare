@@ -21,6 +21,7 @@ import Features from '../.vitepress/components/Features.vue'
 Pixelflare does literally everything you'd ever need from an image CDN, and then some!
 
 ## Top 10 Principles
+
 - Permanent: Will never compress, degrade or delete your images unless you choose to.
 - High performance: Images served from from the edge for blazing fast load times.
 - Privacy at it's core: No tracking, no ads, and full control over your data.

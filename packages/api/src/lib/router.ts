@@ -52,13 +52,22 @@ export function requireScopesByMethod(): MiddlewareHandler<RouterContext> {
     type AuthOnlyContext = { Bindings: Env; Variables: { auth: AuthContext } };
 
     if (method === 'GET') {
-      return requireScopes('read')(c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0], next);
+      return requireScopes('read')(
+        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
+        next
+      );
     }
     if (method === 'POST' || method === 'PATCH') {
-      return requireScopes('write')(c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0], next);
+      return requireScopes('write')(
+        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
+        next
+      );
     }
     if (method === 'DELETE') {
-      return requireScopes('delete')(c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0], next);
+      return requireScopes('delete')(
+        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
+        next
+      );
     }
 
     await next();

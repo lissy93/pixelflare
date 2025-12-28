@@ -25,7 +25,8 @@ export async function generateSignedUploadUrl(
   const uploadToken = await generateUploadToken(imageId, expiresAt, uploadSecret);
 
   // Ensure apiHost has a protocol (HTTPS by default, HTTP for localhost/dev)
-  const isLocal = apiHost.includes('localhost') || apiHost.includes('127.0.0.1') || apiHost.includes('0.0.0.0');
+  const isLocal =
+    apiHost.includes('localhost') || apiHost.includes('127.0.0.1') || apiHost.includes('0.0.0.0');
   const protocol = isLocal ? 'http' : 'https';
   const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `${protocol}://${apiHost}`;
 

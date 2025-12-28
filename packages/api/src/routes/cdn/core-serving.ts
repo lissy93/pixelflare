@@ -75,12 +75,16 @@ export async function serveImage(
     const accessToken = url.searchParams.get('t');
 
     if (!accessToken) {
-      return c.json({ code: 'UNAUTHORIZED', message: 'Access token required for encrypted image' }, 401);
+      return c.json(
+        { code: 'UNAUTHORIZED', message: 'Access token required for encrypted image' },
+        401
+      );
     }
 
-    const r2Key = variant === 'original'
-      ? getOriginalKey(owner, album, filename)
-      : getVariantKey(owner, album, filename, variant);
+    const r2Key =
+      variant === 'original'
+        ? getOriginalKey(owner, album, filename)
+        : getVariantKey(owner, album, filename, variant);
 
     return await serveEncryptedImage(c, image, r2Key, variant, accessToken);
   }
@@ -224,11 +228,16 @@ export async function serveImage(
 
     let variantStatus = 'original';
     if (c.env.VARIANT_QUEUE) {
-      enqueueVariantGeneration(c.env.VARIANT_QUEUE, image.id, owner, album, filename, variant).catch(
-        () => {
-          /* ignore queue errors */
-        }
-      );
+      enqueueVariantGeneration(
+        c.env.VARIANT_QUEUE,
+        image.id,
+        owner,
+        album,
+        filename,
+        variant
+      ).catch(() => {
+        /* ignore queue errors */
+      });
       variantStatus = 'generating';
     }
 

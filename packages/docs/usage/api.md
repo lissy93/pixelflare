@@ -80,6 +80,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 ## Rate Limits
 
 Default rate limits:
+
 - 100 requests per minute
 - 1000 requests per hour
 

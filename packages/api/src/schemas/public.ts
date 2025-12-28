@@ -9,7 +9,7 @@ import {
   AlbumResourceSchema,
   PaginatedImagesSchema,
   PaginatedAlbumsSchema,
-  ErrorResponses
+  ErrorResponses,
 } from './resources';
 import { schemas } from './validation';
 
@@ -47,7 +47,8 @@ export const getPublicProfileRoute = createRoute({
   path: '/:owner',
   tags: ['Public Profiles'],
   summary: 'Get public user profile',
-  description: 'Returns a user\'s public profile information and statistics. No authentication required.',
+  description:
+    "Returns a user's public profile information and statistics. No authentication required.",
   request: {
     params: z.object({
       owner: OwnerParamSchema,
@@ -108,7 +109,8 @@ export const getPublicAlbumRoute = createRoute({
   path: '/:owner/albums/:slug',
   tags: ['Public Profiles'],
   summary: 'Get public album',
-  description: 'Returns a public album with its images (filtered to public and inherit permissions). No authentication required.',
+  description:
+    'Returns a public album with its images (filtered to public and inherit permissions). No authentication required.',
   request: {
     params: z.object({
       owner: OwnerParamSchema,
@@ -143,7 +145,8 @@ export const listPublicImagesRoute = createRoute({
   path: '/:owner/images',
   tags: ['Public Profiles'],
   summary: 'List public images',
-  description: 'Returns paginated list of public images for a user (includes orphan images and images in private albums that are marked public). No authentication required.',
+  description:
+    'Returns paginated list of public images for a user (includes orphan images and images in private albums that are marked public). No authentication required.',
   request: {
     params: z.object({
       owner: OwnerParamSchema,
@@ -169,7 +172,8 @@ export const listPublicImagesRoute = createRoute({
 // GET /public/users/:owner/albums/:slug/images/:filename - Get public image
 // ====================================================================================
 
-const FilenameParamSchema = z.string()
+const FilenameParamSchema = z
+  .string()
   .min(1, 'Filename cannot be empty')
   .max(255, 'Filename exceeds maximum length')
   .openapi({
@@ -182,7 +186,8 @@ export const getPublicImageRoute = createRoute({
   path: '/:owner/albums/:slug/images/:filename',
   tags: ['Public Profiles'],
   summary: 'Get public image',
-  description: 'Returns a single public image with album context and navigation (prev/next images). Works regardless of album permission - only checks if the image itself is public. No authentication required.',
+  description:
+    'Returns a single public image with album context and navigation (prev/next images). Works regardless of album permission - only checks if the image itself is public. No authentication required.',
   request: {
     params: z.object({
       owner: OwnerParamSchema,

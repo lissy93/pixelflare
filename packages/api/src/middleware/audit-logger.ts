@@ -7,11 +7,7 @@
  */
 
 import { createMiddleware } from 'hono/factory';
-import type {
-  AuditAction,
-  AuditResourceType,
-  AuditStatus,
-} from '@pixflare/config';
+import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import type { Env, AuditLogMetadata } from '@pixflare/shared/types';
 import type { AuthContext } from './auth';
 import { getDb } from '@/lib/db';
@@ -55,7 +51,9 @@ function getResourceId(path: string, responseBody?: Record<string, unknown>): st
   // Look for UUID-like segments or specific resource identifiers
   for (const segment of segments) {
     // Skip known path prefixes
-    if (['v1', 'api', 'images', 'albums', 'tags', 'keys', 'backup', 'favourite'].includes(segment)) {
+    if (
+      ['v1', 'api', 'images', 'albums', 'tags', 'keys', 'backup', 'favourite'].includes(segment)
+    ) {
       continue;
     }
     // If it looks like an ID (not a known action word), use it
@@ -182,10 +180,10 @@ export const auditLoggerMiddleware = createMiddleware<{
       status = 'failed';
       errorMessage =
         (responseBody?.error &&
-          typeof responseBody.error === 'object' &&
-          responseBody.error !== null &&
-          'message' in responseBody.error &&
-          typeof responseBody.error.message === 'string'
+        typeof responseBody.error === 'object' &&
+        responseBody.error !== null &&
+        'message' in responseBody.error &&
+        typeof responseBody.error.message === 'string'
           ? responseBody.error.message
           : null) || `HTTP ${c.res.status}`;
     }

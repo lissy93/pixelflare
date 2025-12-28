@@ -6,7 +6,13 @@
 import type { KVNamespace } from '@cloudflare/workers-types';
 import { users, images } from '@database';
 import { and, eq, isNull } from 'drizzle-orm';
-import { USAGE_LIMITS, type PlanTier, isBillingEnabled, isInGracePeriod, isSubscriptionActive } from '@pixflare/config';
+import {
+  USAGE_LIMITS,
+  type PlanTier,
+  isBillingEnabled,
+  isInGracePeriod,
+  isSubscriptionActive,
+} from '@pixflare/config';
 import type { Env, UsageLimitCheck } from '@pixflare/shared/types';
 import type { Database } from './db';
 import { createLogger } from './logger';
@@ -30,7 +36,7 @@ export async function checkUsageLimits(
   if (!limitsEnabled || !billingConfigured) {
     logger.debug('Usage limits disabled or billing not configured, allowing upload', {
       limitsEnabled,
-      billingConfigured
+      billingConfigured,
     });
     return {
       allowed: true,
@@ -67,14 +73,14 @@ export async function checkUsageLimits(
         if (isInGracePeriod(user.subscription_current_period_end)) {
           logger.debug('User in grace period, maintaining current plan', {
             plan: planTier,
-            periodEnd: user.subscription_current_period_end
+            periodEnd: user.subscription_current_period_end,
           });
           // Keep current plan during grace period
         } else {
           // Grace period expired, downgrade to free
           logger.info('Grace period expired, enforcing free plan', {
             originalPlan: planTier,
-            periodEnd: user.subscription_current_period_end
+            periodEnd: user.subscription_current_period_end,
           });
           planTier = 'free';
         }
@@ -128,11 +134,7 @@ export async function checkUsageLimits(
 /**
  * Get usage count with KV cache fallback
  */
-async function getCachedUsageCount(
-  kv: KVNamespace,
-  db: Database,
-  owner: string
-): Promise<number> {
+async function getCachedUsageCount(kv: KVNamespace, db: Database, owner: string): Promise<number> {
   const logger = createLogger({ operation: 'getCachedUsageCount', owner });
 
   // Try cache first
@@ -178,11 +180,7 @@ async function getUsageCount(db: Database, owner: string): Promise<number> {
 /**
  * Update usage count cache in KV
  */
-async function setCachedUsageCount(
-  kv: KVNamespace,
-  owner: string,
-  count: number
-): Promise<void> {
+async function setCachedUsageCount(kv: KVNamespace, owner: string, count: number): Promise<void> {
   const cacheKey = `${USAGE_LIMITS.CACHE_KEY_PREFIX}${owner}`;
 
   await kv.put(cacheKey, count.toString(), {
@@ -211,12 +209,7 @@ export async function invalidateUsageCache(kv: KVNamespace, owner: string): Prom
  * Get usage limit info for a user (for API responses)
  * Returns current usage and limit information
  */
-export async function getUsageLimitInfo(
-  env: Env,
-  db: Database,
-  kv: KVNamespace,
-  owner: string
-) {
+export async function getUsageLimitInfo(env: Env, db: Database, kv: KVNamespace, owner: string) {
   const limitsEnabled = env.USAGE_LIMITS_ENABLED === 'true';
   const billingConfigured = isBillingEnabled(env);
 

@@ -75,7 +75,7 @@ export function parseCustomDomainPath(
   variant?: string;
   profilePath?: string;
 } {
-  let parts = pathname.split('/').filter(Boolean);
+  const parts = pathname.split('/').filter(Boolean);
 
   // Check for /u/{owner}/* pattern - these are profile pages that need proxying
   if (owner && parts.length >= 2 && parts[0] === 'u' && parts[1] === owner) {

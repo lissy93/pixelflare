@@ -530,5 +530,4 @@ describe('images service', () => {
       expect(mockDb.run).toHaveBeenCalled();
     });
   });
-
 });

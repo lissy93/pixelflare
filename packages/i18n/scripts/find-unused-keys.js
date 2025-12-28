@@ -18,20 +18,19 @@ const FRONTEND_DIR = path.join(__dirname, '../../frontend/src');
 
 // Load all keys from en.json
 const enData = JSON.parse(fs.readFileSync(EN_JSON, 'utf8'));
-const allKeys = Object.keys(enData).filter(k => k !== '$schema');
+const allKeys = Object.keys(enData).filter((k) => k !== '$schema');
 
 function findOrphanedKeys() {
-  const files = fs.readdirSync(MESSAGES_DIR)
-    .filter(f => f.endsWith('.json') && f !== 'en.json');
+  const files = fs.readdirSync(MESSAGES_DIR).filter((f) => f.endsWith('.json') && f !== 'en.json');
 
   const orphaned = {};
 
-  files.forEach(file => {
+  files.forEach((file) => {
     const lang = file.replace('.json', '');
     const data = JSON.parse(fs.readFileSync(path.join(MESSAGES_DIR, file), 'utf8'));
-    const langKeys = Object.keys(data).filter(k => k !== '$schema');
+    const langKeys = Object.keys(data).filter((k) => k !== '$schema');
 
-    const orphanedInLang = langKeys.filter(k => !allKeys.includes(k));
+    const orphanedInLang = langKeys.filter((k) => !allKeys.includes(k));
 
     if (orphanedInLang.length > 0) {
       orphaned[lang] = orphanedInLang;
@@ -83,33 +82,43 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     logger.success('All translation keys are in use!\n');
   } else {
     if (unusedKeys.length > 0) {
-      log(logger.color('Unused Keys in en.json:', logger.colors.yellow) + ` ${unusedKeys.length}\n`);
+      log(
+        logger.color('Unused Keys in en.json:', logger.colors.yellow) + ` ${unusedKeys.length}\n`
+      );
 
       const grouped = {};
-      unusedKeys.forEach(key => {
+      unusedKeys.forEach((key) => {
         const prefix = key.split('_')[0];
         if (!grouped[prefix]) grouped[prefix] = [];
         grouped[prefix].push(key);
       });
 
-      Object.keys(grouped).sort().forEach(prefix => {
-        log(`${prefix}_*`);
-        grouped[prefix].forEach(key => log(`   - ${key}`));
-        log('');
-      });
+      Object.keys(grouped)
+        .sort()
+        .forEach((prefix) => {
+          log(`${prefix}_*`);
+          grouped[prefix].forEach((key) => log(`   - ${key}`));
+          log('');
+        });
     }
 
     if (totalOrphaned > 0) {
-      log(logger.color('Orphaned Keys in Other Locales:', logger.colors.red) + ` ${totalOrphaned}\n`);
+      log(
+        logger.color('Orphaned Keys in Other Locales:', logger.colors.red) + ` ${totalOrphaned}\n`
+      );
 
-      Object.keys(orphaned).sort().forEach(lang => {
-        log(`🌐 ${lang.toUpperCase()}: ${orphaned[lang].length} orphaned key(s)`);
-        orphaned[lang].forEach(key => log(`   - ${key}`));
-        log('');
-      });
+      Object.keys(orphaned)
+        .sort()
+        .forEach((lang) => {
+          log(`🌐 ${lang.toUpperCase()}: ${orphaned[lang].length} orphaned key(s)`);
+          orphaned[lang].forEach((key) => log(`   - ${key}`));
+          log('');
+        });
     }
 
     const totalIssues = unusedKeys.length + totalOrphaned;
-    log(`${totalIssues > 0 ? '❌' : '✅'} ${unusedKeys.length} unused key${unusedKeys.length !== 1 ? 's' : ''}, ${totalOrphaned} orphaned key${totalOrphaned !== 1 ? 's' : ''}\n`);
+    log(
+      `${totalIssues > 0 ? '❌' : '✅'} ${unusedKeys.length} unused key${unusedKeys.length !== 1 ? 's' : ''}, ${totalOrphaned} orphaned key${totalOrphaned !== 1 ? 's' : ''}\n`
+    );
   }
 }

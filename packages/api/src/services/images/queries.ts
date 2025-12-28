@@ -173,9 +173,7 @@ export async function listImages(
         });
 
         // Escape LIKE wildcards to prevent unexpected pattern matching
-        const escapedSearch = params.search
-          .toLowerCase()
-          .replace(/[%_]/g, '\\$&');
+        const escapedSearch = params.search.toLowerCase().replace(/[%_]/g, '\\$&');
         const searchPattern = `%${escapedSearch}%`;
         const likeCursorClause = cursorImage
           ? sort === 'bytes'

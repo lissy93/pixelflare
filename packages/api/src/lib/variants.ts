@@ -19,7 +19,9 @@ export function buildCfImageOptions(variant: VariantPreset): { image: ImageTrans
 /**
  * Build Cloudflare fetch options for custom image transformation
  */
-export function buildCustomCfImageOptions(params: CustomTransformParams): { image: ImageTransformOptions } {
+export function buildCustomCfImageOptions(params: CustomTransformParams): {
+  image: ImageTransformOptions;
+} {
   return { image: customParamsToImageTransformOptions(params) };
 }
 

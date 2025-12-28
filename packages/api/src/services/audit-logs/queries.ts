@@ -5,11 +5,7 @@
 
 import { auditLogs, type AuditLog } from '@database';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type {
-  AuditAction,
-  AuditResourceType,
-  AuditStatus,
-} from '@pixflare/config';
+import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import { PAGINATION } from '@pixflare/config';
 import type {
   AuditLogMetadata,
@@ -162,10 +158,7 @@ export async function getAuditLogStats(
     })
     .from(auditLogs)
     .where(
-      and(
-        eq(auditLogs.owner, owner),
-        sql`SUBSTR(${auditLogs.created_at}, 1, 10) >= ${dateStr}`
-      )
+      and(eq(auditLogs.owner, owner), sql`SUBSTR(${auditLogs.created_at}, 1, 10) >= ${dateStr}`)
     );
 
   const result = stats[0];

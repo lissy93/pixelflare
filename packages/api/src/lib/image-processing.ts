@@ -60,9 +60,14 @@ export function stripJpegMetadata(imageBuffer: ArrayBuffer): ArrayBuffer {
     // Check if this is EOI (End of Image) or other standalone markers
     if (
       marker === 0xd9 || // EOI
-      marker === 0xd0 || marker === 0xd1 || marker === 0xd2 || // RSTn markers
-      marker === 0xd3 || marker === 0xd4 || marker === 0xd5 ||
-      marker === 0xd6 || marker === 0xd7 ||
+      marker === 0xd0 ||
+      marker === 0xd1 ||
+      marker === 0xd2 || // RSTn markers
+      marker === 0xd3 ||
+      marker === 0xd4 ||
+      marker === 0xd5 ||
+      marker === 0xd6 ||
+      marker === 0xd7 ||
       marker === 0x01 // TEM
     ) {
       // These markers have no data, continue to next

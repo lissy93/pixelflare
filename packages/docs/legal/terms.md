@@ -17,6 +17,7 @@ By accessing or using the service, you agree to be bound by these terms.
 ## Service Provider
 
 Pixelflare is operated by:
+
 - Alicia Sykes (Individual)
 - Jurisdiction: United Kingdom
 
@@ -35,6 +36,7 @@ You must be at least 13 years old to use this service. By using the service, you
 ## Acceptable Use
 
 You agree not to:
+
 - Upload illegal content (including but not limited to: child exploitation material, terrorist content, content that violates UK law)
 - Upload content that infringes on intellectual property rights
 - Upload malware, viruses, or malicious code
@@ -49,10 +51,13 @@ Detailed prohibited content is outlined in our [Acceptable Use Policy](/legal/ac
 ## Your Content
 
 ### Ownership
+
 You retain all ownership rights to content you upload. We do not claim ownership of your images or data.
 
 ### License to Us
+
 By uploading content, you grant us a limited, non-exclusive license to:
+
 - Store your images
 - Serve your images via CDN
 - Perform image transformations (resizing, format conversion) as requested
@@ -61,7 +66,9 @@ By uploading content, you grant us a limited, non-exclusive license to:
 This license ends when you delete your content or close your account.
 
 ### Your Responsibility
+
 You are solely responsible for:
+
 - All content you upload
 - Ensuring you have rights to upload and share the content
 - Complying with applicable laws
@@ -72,20 +79,25 @@ We are not responsible for user-generated content and do not review content prio
 ## Service Availability
 
 ### No Warranties
+
 The service is provided "as is" and "as available" without warranties of any kind, either express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement.
 
 ### Service Modifications
+
 We reserve the right to:
+
 - Modify or discontinue features at any time
 - Perform maintenance that temporarily interrupts service
 - Update these terms with reasonable notice
 
 ### No SLA
+
 We do not guarantee any specific uptime or service level. The service may be unavailable due to maintenance, technical issues, or other factors beyond our control.
 
 ## Paid Features
 
 The service is currently free to use. We may introduce paid tiers or premium features in the future. If we do:
+
 - Free tier users will be notified in advance
 - Paid features will be clearly marked
 - Payment terms will be provided before purchase
@@ -94,6 +106,7 @@ The service is currently free to use. We may introduce paid tiers or premium fea
 ## Content Removal
 
 We reserve the right to remove content that:
+
 - Violates these terms
 - Violates applicable law
 - Is reported and determined to be inappropriate
@@ -104,13 +117,17 @@ We will make reasonable efforts to notify you before removing content, except in
 ## Account Termination
 
 ### By You
+
 You may close your account at any time through the settings page. Upon closure:
+
 - Access to your account will be immediately disabled
 - Your images will enter a 30-day deletion period
 - All data will be permanently deleted after 30 days
 
 ### By Us
+
 We may suspend or terminate your account if you:
+
 - Violate these terms
 - Violate our Acceptable Use Policy
 - Engage in illegal activity
@@ -125,9 +142,11 @@ Your use of the service is also governed by our [Privacy Policy](/legal/privacy)
 ## Intellectual Property
 
 ### Pixelflare Software
+
 Pixelflare is open-source software licensed under the MIT License. See [License](/legal/license) for details.
 
 ### Trademarks
+
 "Pixelflare" and associated logos are the property of Alicia Sykes. You may not use these marks without permission.
 
 ## Limitation of Liability
@@ -144,6 +163,7 @@ This limitation applies regardless of the legal theory (contract, tort, negligen
 ## Indemnification
 
 You agree to indemnify and hold harmless Alicia Sykes from any claims, damages, liabilities, and expenses (including legal fees) arising from:
+
 - Your use of the service
 - Your uploaded content
 - Your violation of these terms
@@ -152,12 +172,15 @@ You agree to indemnify and hold harmless Alicia Sykes from any claims, damages, 
 ## Disputes and Governing Law
 
 ### Governing Law
+
 These terms are governed by the laws of England and Wales, without regard to conflict of law principles.
 
 ### Jurisdiction
+
 Any disputes shall be resolved in the courts of England and Wales.
 
 ### Informal Resolution
+
 Before filing a claim, please contact us to attempt informal resolution.
 
 ## Changes to These Terms
@@ -165,6 +188,7 @@ Before filing a claim, please contact us to attempt informal resolution.
 We may update these terms from time to time. Changes will be effective when posted with an updated "Last Updated" date.
 
 Significant changes will be communicated through:
+
 - Notice on the service
 - Email to registered users (if email is available)
 
@@ -173,6 +197,7 @@ Continued use of the service after changes constitutes acceptance of the updated
 ## Self-Hosted Instances
 
 If you deploy your own Pixelflare instance:
+
 - You are responsible for creating your own terms of service
 - These terms do not apply to your instance
 - You must comply with all applicable laws and regulations

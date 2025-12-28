@@ -141,7 +141,7 @@ export async function listPublicAlbums(
   const albums = rows.slice(0, limit);
 
   return {
-    data: albums.map(album => ({
+    data: albums.map((album) => ({
       album: album.album_slug,
       title: album.title,
       description: album.description,
@@ -271,7 +271,7 @@ export async function getPublicAlbum(
   return {
     album,
     images: {
-      data: images.map(img => imageToResource(img as any, [], cdnHost, false)),
+      data: images.map((img) => imageToResource(img as any, [], cdnHost, false)),
       next_cursor: hasMore ? images[images.length - 1].id : null,
     },
   };
@@ -350,7 +350,7 @@ export async function listPublicImages(
   const images = rows.slice(0, limit);
 
   return {
-    data: images.map(img => imageToResource(img as any, [], cdnHost, false)),
+    data: images.map((img) => imageToResource(img as any, [], cdnHost, false)),
     next_cursor: hasMore ? images[images.length - 1].id : null,
   };
 }
@@ -393,18 +393,15 @@ export async function getPublicImage(
       AND album_slug = ?
   `;
 
-  const albumData = await db
-    .prepare(albumQuery)
-    .bind(owner, albumSlug)
-    .first<{
-      owner: string;
-      album_slug: string;
-      title: string;
-      description: string | null;
-      permission: string;
-      created_at: string;
-      updated_at: string;
-    }>();
+  const albumData = await db.prepare(albumQuery).bind(owner, albumSlug).first<{
+    owner: string;
+    album_slug: string;
+    title: string;
+    description: string | null;
+    permission: string;
+    created_at: string;
+    updated_at: string;
+  }>();
 
   if (!albumData) {
     throw new NotFoundError('Album not found');
@@ -495,7 +492,7 @@ export async function getPublicImage(
     }>();
 
   const allImages = allImagesResults.results || [];
-  const currentIndex = allImages.findIndex(img => img.filename === filename);
+  const currentIndex = allImages.findIndex((img) => img.filename === filename);
 
   const prevImage = currentIndex > 0 ? allImages[currentIndex - 1] : null;
   const nextImage = currentIndex < allImages.length - 1 ? allImages[currentIndex + 1] : null;

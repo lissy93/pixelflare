@@ -17,7 +17,7 @@ const FRONTEND_DIR = path.join(__dirname, '../../frontend/src');
 
 // Load valid keys from en.json
 const enData = JSON.parse(fs.readFileSync(EN_JSON, 'utf8'));
-const validKeys = new Set(Object.keys(enData).filter(k => k !== '$schema'));
+const validKeys = new Set(Object.keys(enData).filter((k) => k !== '$schema'));
 
 // Find all m.key usages in a file
 function findKeysInFile(filePath) {
@@ -27,20 +27,20 @@ function findKeysInFile(filePath) {
 
   // Pattern to match t(m.key_name) or {m.key_name}
   const patterns = [
-    /t\(m\.([a-zA-Z0-9_]+)/g,  // t(m.key)
-    /\{m\.([a-zA-Z0-9_]+)\}/g,  // {m.key}
+    /t\(m\.([a-zA-Z0-9_]+)/g, // t(m.key)
+    /\{m\.([a-zA-Z0-9_]+)\}/g, // {m.key}
   ];
 
   lines.forEach((line, idx) => {
-    patterns.forEach(pattern => {
+    patterns.forEach((pattern) => {
       const matches = [...line.matchAll(pattern)];
-      matches.forEach(match => {
+      matches.forEach((match) => {
         const key = match[1];
         if (!validKeys.has(key)) {
           found.push({
             line: idx + 1,
             key,
-            context: line.trim().substring(0, 80)
+            context: line.trim().substring(0, 80),
           });
         }
       });
@@ -92,7 +92,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (files.length === 0) {
     logger.success('All translation keys are valid!\n');
   } else {
-    files.forEach(file => {
+    files.forEach((file) => {
       log(`${file}`);
       results[file].forEach(({ line, key }) => {
         log(`   Line ${line}: m.${key} (not in en.json)`);
@@ -100,6 +100,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       log('');
     });
 
-    log(`❌ ${totalInvalid} invalid key${totalInvalid !== 1 ? 's' : ''} found in ${files.length} file${files.length !== 1 ? 's' : ''}\n`);
+    log(
+      `❌ ${totalInvalid} invalid key${totalInvalid !== 1 ? 's' : ''} found in ${files.length} file${files.length !== 1 ? 's' : ''}\n`
+    );
   }
 }

@@ -6,7 +6,12 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { PAGINATION, VARIANT_PRESETS } from '@pixflare/config';
-import { ImageResourceSchema, PaginatedImagesSchema, AIAnalysisResourceSchema, ErrorResponses } from './resources';
+import {
+  ImageResourceSchema,
+  PaginatedImagesSchema,
+  AIAnalysisResourceSchema,
+  ErrorResponses,
+} from './resources';
 import { schemas } from './validation';
 
 // ====================================================================================
@@ -23,10 +28,17 @@ export const listImagesRoute = createRoute({
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
-      limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT).openapi({
-        example: PAGINATION.DEFAULT_LIMIT,
-        description: `Number of images to return (max ${PAGINATION.MAX_LIMIT})`,
-      }),
+      limit: z.coerce
+        .number()
+        .int()
+        .min(1)
+        .max(PAGINATION.MAX_LIMIT)
+        .optional()
+        .default(PAGINATION.DEFAULT_LIMIT)
+        .openapi({
+          example: PAGINATION.DEFAULT_LIMIT,
+          description: `Number of images to return (max ${PAGINATION.MAX_LIMIT})`,
+        }),
       cursor: z.string().optional().openapi({
         example: 'img_xyz789',
         description: 'Pagination cursor from previous response',
@@ -45,7 +57,8 @@ export const listImagesRoute = createRoute({
       }),
       sort: z.enum(['relevance', 'recent', 'bytes']).optional().default('recent').openapi({
         example: 'recent',
-        description: 'Sort order: relevance (if searching), recent (newest first), or bytes (largest first)',
+        description:
+          'Sort order: relevance (if searching), recent (newest first), or bytes (largest first)',
       }),
       include_deleted: z.coerce.boolean().optional().default(false).openapi({
         example: false,
@@ -55,14 +68,22 @@ export const listImagesRoute = createRoute({
         example: true,
         description: 'Filter by favourite status',
       }),
-      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().openapi({
-        example: '2024-01-01',
-        description: 'Filter by creation date (start, YYYY-MM-DD)',
-      }),
-      to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().openapi({
-        example: '2024-12-31',
-        description: 'Filter by creation date (end, YYYY-MM-DD)',
-      }),
+      from: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .openapi({
+          example: '2024-01-01',
+          description: 'Filter by creation date (start, YYYY-MM-DD)',
+        }),
+      to: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .openapi({
+          example: '2024-12-31',
+          description: 'Filter by creation date (end, YYYY-MM-DD)',
+        }),
     }),
   },
   responses: {
@@ -344,28 +365,30 @@ export const listVariantsRoute = createRoute({
               description: 'List of preset variants that exist in cache',
               example: ['w800', 'w1024', 'thumb'],
             }),
-            custom: z.array(
-              z.object({
-                key: z.string().openapi({
-                  description: 'Variant cache key',
-                  example: 'w400-h300-fitcover',
-                }),
-                params: z.record(z.string(), z.union([z.string(), z.number()])).openapi({
-                  description: 'Parsed transformation parameters',
-                  example: { w: 400, h: 300, fit: 'cover' },
-                }),
-                size: z.number().openapi({
-                  description: 'File size in bytes',
-                  example: 45632,
-                }),
-                uploaded: z.string().openapi({
-                  description: 'Upload timestamp (ISO 8601)',
-                  example: '2025-01-13T12:34:56.789Z',
-                }),
-              })
-            ).openapi({
-              description: 'List of custom variants that exist in cache',
-            }),
+            custom: z
+              .array(
+                z.object({
+                  key: z.string().openapi({
+                    description: 'Variant cache key',
+                    example: 'w400-h300-fitcover',
+                  }),
+                  params: z.record(z.string(), z.union([z.string(), z.number()])).openapi({
+                    description: 'Parsed transformation parameters',
+                    example: { w: 400, h: 300, fit: 'cover' },
+                  }),
+                  size: z.number().openapi({
+                    description: 'File size in bytes',
+                    example: 45632,
+                  }),
+                  uploaded: z.string().openapi({
+                    description: 'Upload timestamp (ISO 8601)',
+                    example: '2025-01-13T12:34:56.789Z',
+                  }),
+                })
+              )
+              .openapi({
+                description: 'List of custom variants that exist in cache',
+              }),
           }),
         },
       },
@@ -401,10 +424,13 @@ export const generateVariantsRoute = createRoute({
       content: {
         'application/json': {
           schema: z.object({
-            variants: z.array(z.enum([...VARIANT_PRESETS] as [string, ...string[]])).min(1).openapi({
-              example: ['thumbnail', 'preview'],
-              description: 'List of variant presets to generate',
-            }),
+            variants: z
+              .array(z.enum([...VARIANT_PRESETS] as [string, ...string[]]))
+              .min(1)
+              .openapi({
+                example: ['thumbnail', 'preview'],
+                description: 'List of variant presets to generate',
+              }),
           }),
         },
       },
@@ -510,7 +536,8 @@ export const analyzeImageRoute = createRoute({
   path: '/{id}/ai/analyze',
   tags: ['Images'],
   summary: 'Trigger AI analysis for an image',
-  description: 'Manually trigger AI classification, caption generation, and analysis for an image. Useful for testing or reprocessing.',
+  description:
+    'Manually trigger AI classification, caption generation, and analysis for an image. Useful for testing or reprocessing.',
   request: {
     params: z.object({
       id: z.string().openapi({
@@ -546,7 +573,8 @@ export const generateImageTokenRoute = createRoute({
   path: '/{id}/token',
   tags: ['Images'],
   summary: 'Generate access token',
-  description: 'Generate a time-limited access token for an encrypted image. Returns 400 if image is not encrypted.',
+  description:
+    'Generate a time-limited access token for an encrypted image. Returns 400 if image is not encrypted.',
   security: [{ Bearer: ['read'] }],
   request: {
     params: z.object({

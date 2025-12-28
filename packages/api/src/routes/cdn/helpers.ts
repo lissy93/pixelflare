@@ -38,19 +38,18 @@ export function trackImageServe(
  * Returns the authenticated owner, or null if not authenticated
  * SECURITY: This function does NOT take imageOwner as input to prevent TOCTOU race conditions
  */
-export async function getAuthenticatedOwner(
-  c: {
-    req: { header: (name: string) => string | undefined };
-    env: Env;
-  }
-): Promise<string | null> {
+export async function getAuthenticatedOwner(c: {
+  req: { header: (name: string) => string | undefined };
+  env: Env;
+}): Promise<string | null> {
   const { verifyAccessJwt, verifyApiKey } = await import('@/middleware/auth');
 
   const authHeader = c.req.header('Authorization');
   if (authHeader?.startsWith('Bearer ')) {
     const token = authHeader.substring(7);
 
-    const clientIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
+    const clientIp =
+      c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for')?.split(',')[0];
     const apiKeyResult = await verifyApiKey(token, c.env, clientIp);
     if (apiKeyResult) {
       if (!apiKeyResult.scopes.includes('read')) {

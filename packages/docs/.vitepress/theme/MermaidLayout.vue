@@ -13,7 +13,8 @@ const initMermaid = async () => {
 
   try {
     if (!window.mermaid) {
-      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.2/+esm');
+      const { default: mermaid } =
+        await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.2/+esm');
       window.mermaid = mermaid;
     }
 
@@ -36,14 +37,17 @@ const initMermaid = async () => {
       const container = document.createElement('div');
       container.className = 'mermaid-container';
 
-      window.mermaid.render(id, code).then(({ svg }) => {
-        if (svg && block.parentNode) {
-          container.innerHTML = svg;
-          block.replaceWith(container);
-        }
-      }).catch((err) => {
-        console.warn('Mermaid rendering failed:', err);
-      });
+      window.mermaid
+        .render(id, code)
+        .then(({ svg }) => {
+          if (svg && block.parentNode) {
+            container.innerHTML = svg;
+            block.replaceWith(container);
+          }
+        })
+        .catch((err) => {
+          console.warn('Mermaid rendering failed:', err);
+        });
     });
   } catch (err) {
     console.warn('Mermaid initialization failed:', err);

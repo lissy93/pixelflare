@@ -9,7 +9,12 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { initAuthConfig, authHandler } from '@hono/auth-js';
 import { OpenAPIHono } from '@hono/zod-openapi';
-import type { Env, VariantQueueMessage, BackupQueueMessage, CustomDomainQueueMessage } from '@pixflare/shared/types';
+import type {
+  Env,
+  VariantQueueMessage,
+  BackupQueueMessage,
+  CustomDomainQueueMessage,
+} from '@pixflare/shared/types';
 import { createAuthConfig } from './lib/authjs';
 import { createLogger, type Logger } from '@/lib/logger';
 import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
@@ -126,9 +131,10 @@ app.get('/_auth-check', async (c) => {
       const { decode } = await import('@auth/core/jwt');
 
       // Auth.js uses the cookie name as salt for JWT encryption
-      const cookieName = c.env.ENVIRONMENT === 'production'
-        ? '__Secure-authjs.session-token'
-        : 'authjs.session-token';
+      const cookieName =
+        c.env.ENVIRONMENT === 'production'
+          ? '__Secure-authjs.session-token'
+          : 'authjs.session-token';
 
       const payload = await decode({
         token: sessionToken,
@@ -144,7 +150,9 @@ app.get('/_auth-check', async (c) => {
       return c.body(null, 204);
     } catch (error) {
       const logger = c.get('logger');
-      logger.error('Auth.js session verification error', { error: error instanceof Error ? error.message : String(error) });
+      logger.error('Auth.js session verification error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
       return c.json({ code: 'UNAUTHORIZED', message: 'Invalid session' }, 401);
     }
   }

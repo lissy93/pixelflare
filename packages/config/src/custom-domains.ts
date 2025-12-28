@@ -6,8 +6,11 @@
 
 // Subdomain validation regex (RFC 1123 - allows alphanumeric and hyphens, no underscores)
 // Must start/end with alphanumeric, 1-253 chars total, labels max 63 chars
-// eslint-disable-next-line security/detect-unsafe-regex
-export const SUBDOMAIN_REGEX = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+// Note: Input is length-checked and depth-limited before reaching this regex (see validation.ts)
+/* eslint-disable security/detect-unsafe-regex */
+export const SUBDOMAIN_REGEX =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+/* eslint-enable security/detect-unsafe-regex */
 
 // Maximum hostname length (RFC 1035)
 export const MAX_HOSTNAME_LENGTH = 253;
@@ -73,13 +76,15 @@ export const FORBIDDEN_SUBDOMAINS: readonly string[] = [
 // Error messages
 export const ERROR_MESSAGES = {
   INVALID_FORMAT: 'Hostname must be a valid subdomain (e.g., cdn.example.com)',
-  APEX_NOT_SUPPORTED: 'Root/apex domains are not supported. Please use a subdomain (e.g., cdn.example.com)',
+  APEX_NOT_SUPPORTED:
+    'Root/apex domains are not supported. Please use a subdomain (e.g., cdn.example.com)',
   TOO_SHORT: `Hostname must be at least ${MIN_HOSTNAME_LENGTH} characters`,
   TOO_LONG: `Hostname must not exceed ${MAX_HOSTNAME_LENGTH} characters`,
   FORBIDDEN_SUBDOMAIN: 'This subdomain is reserved and cannot be used',
   ALREADY_EXISTS: 'This domain is already in use',
   VERIFICATION_FAILED: 'Domain verification failed. Please check your DNS records.',
-  VERIFICATION_TIMEOUT: 'Domain verification timed out. Please check your DNS records and try again.',
+  VERIFICATION_TIMEOUT:
+    'Domain verification timed out. Please check your DNS records and try again.',
   CF_API_ERROR: 'Failed to communicate with Cloudflare API',
   FEATURE_DISABLED: 'Custom domains feature is not enabled',
   INSTANCE_LIMIT_REACHED: `This instance has reached the maximum limit of ${MAX_CUSTOM_DOMAINS} custom domains. Please contact your administrator.`,

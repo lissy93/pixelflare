@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: "Pixelflare"
-  text: "The self-hosted CDN"
+  name: 'Pixelflare'
+  text: 'The self-hosted CDN'
   tagline: Deploy your own Imgur alternative on Cloudflare
   actions:
     - theme: brand
@@ -86,7 +86,6 @@ hero:
   import PageList from './.vitepress/components/PageList.vue'
 </script>
 
-
 <section class="card">
 
 ## Why Pixelflare?
@@ -121,7 +120,6 @@ But we went further, to make it the most complete self-hosted image CDN solution
 
 </section>
 
-
 <section class="card">
 
 ## Quick Start
@@ -130,7 +128,6 @@ But we went further, to make it the most complete self-hosted image CDN solution
 > Fork the repo, so that you have your own personal copy (to keep forever 💚).
 > It'll make it easier for you to keep track of your changes 🙂<br>
 > Just update the username in the instructions below (from `lissy93` to your GitHub username)
-
 
 ### Dev Setup
 
@@ -144,7 +141,6 @@ pnpm dev
 
 ### Prod Deploy
 
-
 ```bash
 # Step 1: Add your environment variables
 vi .env
@@ -155,7 +151,6 @@ make deploy
 [Full deployment guide →](/deploy/quick-start)
 
 </section>
-
 
 <section class="card">
 

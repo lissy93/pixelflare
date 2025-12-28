@@ -28,12 +28,12 @@ This is separate from usage limits (like max 100 images on the free plan). Rate 
 
 Pixflare applies rate limits to four main areas:
 
-| Endpoint | Limit | Window | Identified By | Purpose |
-|----------|-------|--------|---------------|---------|
-| POST /v1/images | 10 requests | 1 minute | User owner | Prevent upload spam |
-| CDN variant generation | 1000 requests | 1 minute | IP address | Prevent variant abuse |
-| GET /v1/analytics/* | 100 requests | 1 minute | User owner | Protect analytics queries |
-| POST /v1/images/:id/ai/analyze | 1 request | 28 days | Per image | Prevent redundant AI processing |
+| Endpoint                       | Limit         | Window   | Identified By | Purpose                         |
+| ------------------------------ | ------------- | -------- | ------------- | ------------------------------- |
+| POST /v1/images                | 10 requests   | 1 minute | User owner    | Prevent upload spam             |
+| CDN variant generation         | 1000 requests | 1 minute | IP address    | Prevent variant abuse           |
+| GET /v1/analytics/\*           | 100 requests  | 1 minute | User owner    | Protect analytics queries       |
+| POST /v1/images/:id/ai/analyze | 1 request     | 28 days  | Per image     | Prevent redundant AI processing |
 
 ### Client identification
 
@@ -115,9 +115,9 @@ Rate limits are hardcoded in configuration files. There are no environment varia
 Edit [`packages/config/src/api.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/api.ts):
 
 ```typescript
-export const RATE_LIMIT_UPLOAD_BURST = 10;              // Max uploads per minute
-export const RATE_LIMIT_UPLOAD_WINDOW_MS = 60_000;      // Window duration (1 minute)
-export const RATE_LIMIT_MIN_TTL_SECONDS = 60;           // Min KV TTL for cleanup
+export const RATE_LIMIT_UPLOAD_BURST = 10; // Max uploads per minute
+export const RATE_LIMIT_UPLOAD_WINDOW_MS = 60_000; // Window duration (1 minute)
+export const RATE_LIMIT_MIN_TTL_SECONDS = 60; // Min KV TTL for cleanup
 ```
 
 To allow 20 uploads per minute, change RATE_LIMIT_UPLOAD_BURST to 20.
@@ -127,8 +127,8 @@ To allow 20 uploads per minute, change RATE_LIMIT_UPLOAD_BURST to 20.
 Edit [`packages/config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts):
 
 ```typescript
-export const RATE_LIMIT_WINDOW_MS = 60 * 1000;          // 1 minute
-export const RATE_LIMIT_CDN_MAX = 1000;                 // Max variant generations per minute
+export const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+export const RATE_LIMIT_CDN_MAX = 1000; // Max variant generations per minute
 ```
 
 To increase the CDN limit to 2000 requests per minute, change RATE_LIMIT_CDN_MAX to 2000.
@@ -154,8 +154,8 @@ Analytics rate limits are hardcoded directly in the middleware at [`packages/api
 const rateLimit = await checkRateLimit(
   c.env.KV_CACHE,
   `analytics:${auth.owner}`,
-  100,    // Change this number
-  60000   // Change window duration here
+  100, // Change this number
+  60000 // Change window duration here
 );
 ```
 
@@ -278,10 +278,11 @@ async function checkRateLimit(
   key: string,
   limit: number,
   windowMs: number
-): Promise<RateLimitResult>
+): Promise<RateLimitResult>;
 ```
 
 Returns an object with:
+
 - `allowed`: boolean - Whether the request should be allowed
 - `limit`: number - The maximum requests allowed
 - `remaining`: number - How many requests are left in the window
@@ -306,6 +307,7 @@ The TTL is set to the remaining time in the window (or minimum 60 seconds). This
 Each rate-limited endpoint calls one of these wrapper functions:
 
 **Upload rate limit** ([`images.ts:115-125`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/images.ts)):
+
 ```typescript
 const rateLimit = await checkUploadRateLimit(
   c.env.KV_CACHE,
@@ -316,6 +318,7 @@ const rateLimit = await checkUploadRateLimit(
 ```
 
 **CDN rate limit** ([`cdn.ts:436-451`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts)):
+
 ```typescript
 const clientIp = c.req.header('CF-Connecting-IP') || '0.0.0.0';
 const rateLimit = await checkCdnRateLimit(
@@ -327,13 +330,9 @@ const rateLimit = await checkCdnRateLimit(
 ```
 
 **Analytics rate limit** ([`analytics.ts:30-39`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/analytics.ts)):
+
 ```typescript
-const rateLimit = await checkRateLimit(
-  c.env.KV_CACHE,
-  `analytics:${auth.owner}`,
-  100,
-  60000
-);
+const rateLimit = await checkRateLimit(c.env.KV_CACHE, `analytics:${auth.owner}`, 100, 60000);
 ```
 
 ### Not using Cloudflare's rate limiting

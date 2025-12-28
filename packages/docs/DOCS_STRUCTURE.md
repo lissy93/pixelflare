@@ -5,12 +5,14 @@ This document describes the structure and organization of the Pixelflare documen
 ## Navigation Fixed
 
 The navbar links now work correctly in both development and production:
+
 - **Development**: Uses base path `/`
 - **Production**: Uses base path `/docs/`
 
 ## Dynamic Page Tree
 
 A dynamic page tree component has been added that automatically generates an interactive, hierarchical tree view of all documentation pages. This appears:
+
 1. At the bottom of the homepage (`index.md`)
 2. On the dedicated sitemap page (`/sitemap`)
 
@@ -27,6 +29,7 @@ A dynamic page tree component has been added that automatically generates an int
 ## Documentation Sections
 
 ### Overview (`/overview/`)
+
 - What is Pixelflare?
 - Features
 - Comparison
@@ -34,6 +37,7 @@ A dynamic page tree component has been added that automatically generates an int
 - FAQ
 
 ### Deploy (`/deploy/`)
+
 - Overview
 - Quick Start
 - Terraform Setup
@@ -55,6 +59,7 @@ A dynamic page tree component has been added that automatically generates an int
   - Custom Domains
 
 ### Develop (`/develop/`)
+
 - Overview
 - Local Setup
 - Architecture
@@ -68,6 +73,7 @@ A dynamic page tree component has been added that automatically generates an int
 - Deployment Workflow
 
 ### Usage (`/usage/`)
+
 - CDN Embedding
 - API Reference
 - Data Management
@@ -81,6 +87,7 @@ A dynamic page tree component has been added that automatically generates an int
   - Settings
 
 ### Legal (`/legal/`)
+
 - License
 - Privacy
 - Security
@@ -89,6 +96,7 @@ A dynamic page tree component has been added that automatically generates an int
 ## Navigation Menu
 
 The navigation bar includes:
+
 - Overview
 - Deploy
 - Develop
@@ -128,7 +136,7 @@ Import components in markdown:
 
 ```vue
 <script setup>
-import ComponentName from './.vitepress/components/ComponentName.vue'
+import ComponentName from './.vitepress/components/ComponentName.vue';
 </script>
 
 <ComponentName />

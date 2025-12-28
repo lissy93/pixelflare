@@ -19,7 +19,7 @@ import { logger, createLogger } from '@/lib/logger';
 // Use the default logger
 logger.info('Something interesting happened');
 logger.warn('This might be a problem, just a heads up!');
-logger.error('Something went wrong, that\'s not ideal', error);
+logger.error("Something went wrong, that's not ideal", error);
 
 // Create a contextual logger
 const log = createLogger({ operation: 'uploadImage', owner: 'alicia' });
@@ -31,12 +31,12 @@ log.error('Upload failed', error);
 
 Four levels are available, in order of severity:
 
-| Level | Method | Use for |
-|-------|--------|---------|
-| `debug` | `logger.debug()` | Verbose debugging info |
-| `info` | `logger.info()` | General operational events |
-| `warn` | `logger.warn()` | Potential issues, recoverable errors |
-| `error` | `logger.error()` | Failures that need attention |
+| Level   | Method           | Use for                              |
+| ------- | ---------------- | ------------------------------------ |
+| `debug` | `logger.debug()` | Verbose debugging info               |
+| `info`  | `logger.info()`  | General operational events           |
+| `warn`  | `logger.warn()`  | Potential issues, recoverable errors |
+| `error` | `logger.error()` | Failures that need attention         |
 
 ### Adding Context
 
@@ -80,11 +80,7 @@ Use `measureTime()` to log warnings for slow operations:
 ```typescript
 import { measureTime } from '@/lib/logger';
 
-const result = await measureTime(
-  () => expensiveOperation(),
-  logger,
-  'expensiveOperation'
-);
+const result = await measureTime(() => expensiveOperation(), logger, 'expensiveOperation');
 // Logs a warning if operation takes longer than SLOW_REQUEST_THRESHOLD_MS (1000ms)
 ```
 
@@ -123,9 +119,9 @@ PUBLIC_LOG_LEVEL=info
 ```typescript
 import { logger } from '$lib/utils/logger';
 
-logger.getLevel();        // Returns current level
+logger.getLevel(); // Returns current level
 logger.setLevel('debug'); // Change level
-logger.refreshLevel();    // Reset to environment default
+logger.refreshLevel(); // Reset to environment default
 ```
 
 ## When to Log
@@ -223,6 +219,7 @@ The [`loggingMiddleware`](https://github.com/Lissy93/pixelflare/blob/main/packag
 6. Warns if the request was slow
 
 Other middleware extends this:
+
 - [`error-handler.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/error-handler.ts) - logs errors with appropriate levels
 - [`audit-logger.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/audit-logger.ts) - logs mutations for audit trail
 

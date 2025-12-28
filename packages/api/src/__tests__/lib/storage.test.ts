@@ -14,7 +14,12 @@ import {
 describe('storage utilities', () => {
   describe('generateSignedUploadUrl', () => {
     it('should generate a signed upload URL', async () => {
-      const result = await generateSignedUploadUrl('img123', 'api.example.com', 'test-secret', 3600);
+      const result = await generateSignedUploadUrl(
+        'img123',
+        'api.example.com',
+        'test-secret',
+        3600
+      );
 
       expect(result.url).toBeDefined();
       expect(result.url).toContain('img123');
@@ -29,7 +34,11 @@ describe('storage utilities', () => {
     });
 
     it('should preserve protocol if provided', async () => {
-      const result = await generateSignedUploadUrl('img123', 'https://api.example.com', 'test-secret');
+      const result = await generateSignedUploadUrl(
+        'img123',
+        'https://api.example.com',
+        'test-secret'
+      );
 
       expect(result.url).toMatch(/^https:\/\//);
     });

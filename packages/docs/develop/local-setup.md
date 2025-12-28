@@ -102,11 +102,11 @@ pnpm dev
 
 This starts three processes concurrently:
 
-| Service | URL | Description |
-|---------|-----|-------------|
-| API | [localhost:8787](http://localhost:8787) | Cloudflare Worker running the backend |
-| Frontend | [localhost:5173](http://localhost:5173) | SvelteKit app |
-| i18n | - | Watches translation files for changes |
+| Service  | URL                                     | Description                           |
+| -------- | --------------------------------------- | ------------------------------------- |
+| API      | [localhost:8787](http://localhost:8787) | Cloudflare Worker running the backend |
+| Frontend | [localhost:5173](http://localhost:5173) | SvelteKit app                         |
+| i18n     | -                                       | Watches translation files for changes |
 
 The terminal output is color-coded: blue for API, green for frontend, yellow for i18n.
 
@@ -114,17 +114,17 @@ The terminal output is color-coded: blue for API, green for frontend, yellow for
 
 The repo is a pnpm monorepo with these packages:
 
-| Package | Description |
-|---------|-------------|
-| [`packages/api`](https://github.com/Lissy93/pixelflare/tree/main/packages/api) | Hono-based API running on Cloudflare Workers |
-| [`packages/frontend`](https://github.com/Lissy93/pixelflare/tree/main/packages/frontend) | SvelteKit frontend |
-| [`packages/shared`](https://github.com/Lissy93/pixelflare/tree/main/packages/shared) | Shared types and utilities |
-| [`packages/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) | Shared configuration constants |
-| [`packages/database`](https://github.com/Lissy93/pixelflare/tree/main/packages/database) | Database migrations and schema |
-| [`packages/i18n`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n) | Internationalization strings |
-| [`packages/gateway`](https://github.com/Lissy93/pixelflare/tree/main/packages/gateway) | CDN gateway worker |
-| [`packages/docs`](https://github.com/Lissy93/pixelflare/tree/main/packages/docs) | This documentation site |
-| [`packages/tooling`](https://github.com/Lissy93/pixelflare/tree/main/packages/tooling) | Shared ESLint, Prettier, TypeScript configs |
+| Package                                                                                  | Description                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [`packages/api`](https://github.com/Lissy93/pixelflare/tree/main/packages/api)           | Hono-based API running on Cloudflare Workers |
+| [`packages/frontend`](https://github.com/Lissy93/pixelflare/tree/main/packages/frontend) | SvelteKit frontend                           |
+| [`packages/shared`](https://github.com/Lissy93/pixelflare/tree/main/packages/shared)     | Shared types and utilities                   |
+| [`packages/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config)     | Shared configuration constants               |
+| [`packages/database`](https://github.com/Lissy93/pixelflare/tree/main/packages/database) | Database migrations and schema               |
+| [`packages/i18n`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n)         | Internationalization strings                 |
+| [`packages/gateway`](https://github.com/Lissy93/pixelflare/tree/main/packages/gateway)   | CDN gateway worker                           |
+| [`packages/docs`](https://github.com/Lissy93/pixelflare/tree/main/packages/docs)         | This documentation site                      |
+| [`packages/tooling`](https://github.com/Lissy93/pixelflare/tree/main/packages/tooling)   | Shared ESLint, Prettier, TypeScript configs  |
 
 ## Authentication in Dev Mode
 

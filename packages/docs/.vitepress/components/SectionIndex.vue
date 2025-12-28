@@ -30,20 +30,13 @@ const sectionPages = pages
     </div>
 
     <nav class="page-grid" aria-label="Section pages">
-      <a
-        v-for="page in sectionPages"
-        :key="page.url"
-        :href="page.url"
-        class="page-card"
-      >
+      <a v-for="page in sectionPages" :key="page.url" :href="page.url" class="page-card">
         <h3 class="page-title">{{ page.title }}</h3>
         <p v-if="page.description" class="page-description">{{ page.description }}</p>
       </a>
     </nav>
 
-    <p v-if="!sectionPages.length" class="empty-state">
-      No pages found in this section.
-    </p>
+    <p v-if="!sectionPages.length" class="empty-state">No pages found in this section.</p>
   </div>
 </template>
 

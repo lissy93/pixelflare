@@ -112,7 +112,8 @@ export const rotateEncryptionKeyRoute = createRoute({
   method: 'post',
   path: '/rotate',
   tags: ['Encryption'],
-  description: 'Rotate TMK to a new version. Old images continue working with their original key version.',
+  description:
+    'Rotate TMK to a new version. Old images continue working with their original key version.',
   responses: {
     200: {
       description: 'TMK rotated successfully',

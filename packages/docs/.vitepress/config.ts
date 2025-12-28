@@ -8,295 +8,305 @@ import { withPwa } from '@vite-pwa/vitepress';
 
 const docsDir = resolve(__dirname, '..');
 
-export default withPwa(defineConfig({
-  title: 'Pixelflare',
-  description: 'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
-  lang: 'en-US',
+export default withPwa(
+  defineConfig({
+    title: 'Pixelflare',
+    description:
+      'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
+    lang: 'en-US',
 
-  base: process.env.NODE_ENV === 'production' ? '/docs/' : '/',
+    base: process.env.NODE_ENV === 'production' ? '/docs/' : '/',
 
-  pwa: {
-    mode: 'production',
-    base: '/docs/',
-    scope: '/docs/',
-    registerType: 'autoUpdate',
-    manifest: {
-      name: 'Pixelflare Documentation',
-      short_name: 'Pixelflare Docs',
-      description: 'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
-      theme_color: '#3be6f6ff',
-      background_color: '#ffffff',
-      display: 'standalone',
-      icons: [
-        {
-          src: '/docs/logo.svg',
-          sizes: 'any',
-          type: 'image/svg+xml',
-          purpose: 'any maskable',
-        },
-      ],
-    },
-    workbox: {
-      globPatterns: ['**/*.{css,js,html,svg,png,ico,txt,woff2,md}'],
-      runtimeCaching: [
-        {
-          urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-          handler: 'CacheFirst',
-          options: {
-            cacheName: 'google-fonts-cache',
-            expiration: {
-              maxEntries: 10,
-              maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-            },
-            cacheableResponse: {
-              statuses: [0, 200],
-            },
+    pwa: {
+      mode: 'production',
+      base: '/docs/',
+      scope: '/docs/',
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'Pixelflare Documentation',
+        short_name: 'Pixelflare Docs',
+        description:
+          'Self-hosted image CDN powered by Cloudflare - Deploy your own Imgur alternative with modern web technologies',
+        theme_color: '#3be6f6ff',
+        background_color: '#ffffff',
+        display: 'standalone',
+        icons: [
+          {
+            src: '/docs/logo.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
           },
-        },
-      ],
-    },
-  },
-
-  head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
-    ['link', { rel: 'alternate', type: 'application/rss+xml', title: 'Pixelflare Documentation RSS', href: '/docs/feed.xml' }],
-    ['meta', { name: 'theme-color', content: '#3be6f6ff' }],
-    ['meta', { name: 'og:type', content: 'website' }],
-    ['meta', { name: 'og:locale', content: 'en' }],
-    ['meta', { name: 'og:site_name', content: 'Pixelflare Documentation' }],
-    ['meta', { name: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
-    // Plausible Analytics
-    ['script', { defer: '', 'data-domain': 'pixelflare.cc', src: 'https://no-track.as93.net/js/script.js' }],
-  ],
-
-  // Clean URLs (no .html extension)
-  cleanUrls: true,
-
-  ignoreDeadLinks: [
-    /^http:\/\/localhost/,
-    /^\.\/[A-Z]+$/,
-  ],
-
-  sitemap: {
-    hostname: 'https://pixelflare.cc',
-    transformItems: (items) => {
-      return items.map((item) => ({
-        ...item,
-        lastmod: new Date().toISOString(),
-        changefreq: 'weekly',
-        priority: item.url === '/docs/' ? 1.0 : 0.8,
-      }));
-    },
-  },
-
-  // Add canonical URLs and structured data to each page
-  transformPageData(pageData) {
-    const baseUrl = 'https://pixelflare.cc/docs';
-    const canonicalUrl = `${baseUrl}${pageData.relativePath}`
-      .replace(/\/index\.md$/, '/')
-      .replace(/\.md$/, '');
-
-    pageData.frontmatter.head ??= [];
-
-    // Add canonical URL
-    pageData.frontmatter.head.push([
-      'link',
-      { rel: 'canonical', href: canonicalUrl },
-    ]);
-
-    // Add structured data (JSON-LD)
-    const structuredData = {
-      '@context': 'https://schema.org',
-      '@type': 'TechArticle',
-      headline: pageData.title,
-      description: pageData.description || pageData.frontmatter.description,
-      url: canonicalUrl,
-      datePublished: pageData.frontmatter.date || new Date().toISOString(),
-      dateModified: pageData.lastUpdated || new Date().toISOString(),
-      author: {
-        '@type': 'Person',
-        name: 'Alicia Sykes',
-        url: 'https://github.com/lissy93',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Pixelflare',
-        url: 'https://pixelflare.cc',
-        logo: {
-          '@type': 'ImageObject',
-          url: 'https://pixelflare.cc/docs/logo.svg',
-        },
-      },
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': canonicalUrl,
-      },
-    };
-
-    pageData.frontmatter.head.push([
-      'script',
-      { type: 'application/ld+json' },
-      JSON.stringify(structuredData),
-    ]);
-  },
-
-  themeConfig: {
-    logo: '/logo.svg',
-
-    outline: [2, 4],
-
-    // Show external link icons
-    externalLinkIcon: true,
-
-    // Previous/Next navigation
-    docFooter: {
-      prev: 'Previous',
-      next: 'Next',
-    },
-
-    // Return to top button
-    returnToTopLabel: 'Back to top',
-
-    // Dark mode switcher
-    darkModeSwitchLabel: 'Appearance',
-    lightModeSwitchTitle: 'Switch to light mode',
-    darkModeSwitchTitle: 'Switch to dark mode',
-
-    nav: [
-      { text: 'Overview', link: '/overview/', activeMatch: '/overview/' },
-      { text: 'Deploy', link: '/deploy/', activeMatch: '/deploy/' },
-      { text: 'Develop', link: '/develop/', activeMatch: '/develop/' },
-      { text: 'Usage', link: '/usage/cdn', activeMatch: '/usage/' },
-      {
-        text: 'More',
-        items: [
-          { text: 'Legal', link: '/legal/license' },
-          { text: 'Site Map', link: '/sitemap' },
-          { text: 'GitHub', link: 'https://github.com/lissy93/pixelflare' },
         ],
       },
-    ],
-
-    // Auto-generated sidebar from file structure
-    // Uses frontmatter (title, order, collapsed) for customization
-    sidebar: generateSidebar(docsDir),
-
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/lissy93/pixelflare' },
-    ],
-
-    search: {
-      provider: 'local',
-      options: {
-        detailedView: true,
+      workbox: {
+        globPatterns: ['**/*.{css,js,html,svg,png,ico,txt,woff2,md}'],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts-cache',
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
       },
     },
 
-    footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2025-present Alicia Sykes',
-    },
+    head: [
+      ['link', { rel: 'icon', href: '/favicon.ico' }],
+      [
+        'link',
+        {
+          rel: 'alternate',
+          type: 'application/rss+xml',
+          title: 'Pixelflare Documentation RSS',
+          href: '/docs/feed.xml',
+        },
+      ],
+      ['meta', { name: 'theme-color', content: '#3be6f6ff' }],
+      ['meta', { name: 'og:type', content: 'website' }],
+      ['meta', { name: 'og:locale', content: 'en' }],
+      ['meta', { name: 'og:site_name', content: 'Pixelflare Documentation' }],
+      ['meta', { name: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ['meta', { name: 'twitter:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
+      // Plausible Analytics
+      [
+        'script',
+        {
+          defer: '',
+          'data-domain': 'pixelflare.cc',
+          src: 'https://no-track.as93.net/js/script.js',
+        },
+      ],
+    ],
 
-    editLink: {
-      pattern: 'https://github.com/lissy93/pixelflare/edit/main/packages/docs/:path',
-      text: 'Edit this page on GitHub',
-    },
+    // Clean URLs (no .html extension)
+    cleanUrls: true,
 
-    lastUpdated: {
-      text: 'Updated at',
-      formatOptions: {
-        dateStyle: 'short',
-        timeStyle: 'short',
+    ignoreDeadLinks: [/^http:\/\/localhost/, /^\.\/[A-Z]+$/],
+
+    sitemap: {
+      hostname: 'https://pixelflare.cc',
+      transformItems: (items) => {
+        return items.map((item) => ({
+          ...item,
+          lastmod: new Date().toISOString(),
+          changefreq: 'weekly',
+          priority: item.url === '/docs/' ? 1.0 : 0.8,
+        }));
       },
     },
-  },
 
-  async buildEnd() {
-    const pages: DocPage[] = [];
+    // Add canonical URLs and structured data to each page
+    transformPageData(pageData) {
+      const baseUrl = 'https://pixelflare.cc/docs';
+      const canonicalUrl = `${baseUrl}${pageData.relativePath}`
+        .replace(/\/index\.md$/, '/')
+        .replace(/\.md$/, '');
 
-    function scanDirectory(dir: string, baseUrl = '') {
-      const entries = readdirSync(dir);
+      pageData.frontmatter.head ??= [];
 
-      for (const entry of entries) {
-        const fullPath = join(dir, entry);
-        const stat = statSync(fullPath);
+      // Add canonical URL
+      pageData.frontmatter.head.push(['link', { rel: 'canonical', href: canonicalUrl }]);
 
-        if (stat.isDirectory() && !entry.startsWith('.') && entry !== 'node_modules') {
-          scanDirectory(fullPath, `${baseUrl}/${entry}`);
-        } else if (entry.endsWith('.md') && entry !== 'index.md') {
-          const content = readFileSync(fullPath, 'utf-8');
-          const { data } = matter(content);
+      // Add structured data (JSON-LD)
+      const structuredData = {
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        headline: pageData.title,
+        description: pageData.description || pageData.frontmatter.description,
+        url: canonicalUrl,
+        datePublished: pageData.frontmatter.date || new Date().toISOString(),
+        dateModified: pageData.lastUpdated || new Date().toISOString(),
+        author: {
+          '@type': 'Person',
+          name: 'Alicia Sykes',
+          url: 'https://github.com/lissy93',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Pixelflare',
+          url: 'https://pixelflare.cc',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://pixelflare.cc/docs/logo.svg',
+          },
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonicalUrl,
+        },
+      };
 
-          const url = `${baseUrl}/${entry.replace(/\.md$/, '')}`;
-          const urlParts = url.split('/').filter(Boolean);
-          const section = urlParts[0]
-            ? urlParts[0].charAt(0).toUpperCase() + urlParts[0].slice(1)
-            : 'Other';
-          const subsection = urlParts[1]
-            ? urlParts[1].charAt(0).toUpperCase() + urlParts[1].slice(1)
-            : undefined;
+      pageData.frontmatter.head.push([
+        'script',
+        { type: 'application/ld+json' },
+        JSON.stringify(structuredData),
+      ]);
+    },
 
-          pages.push({
-            title: data.title || 'Untitled',
-            description: data.description || '',
-            url,
-            section,
-            subsection,
-            priority: data.priority || 50,
-            featured: data.featured || false,
-            learn: data.learn || false,
-          });
+    themeConfig: {
+      logo: '/logo.svg',
+
+      outline: [2, 4],
+
+      // Show external link icons
+      externalLinkIcon: true,
+
+      // Previous/Next navigation
+      docFooter: {
+        prev: 'Previous',
+        next: 'Next',
+      },
+
+      // Return to top button
+      returnToTopLabel: 'Back to top',
+
+      // Dark mode switcher
+      darkModeSwitchLabel: 'Appearance',
+      lightModeSwitchTitle: 'Switch to light mode',
+      darkModeSwitchTitle: 'Switch to dark mode',
+
+      nav: [
+        { text: 'Overview', link: '/overview/', activeMatch: '/overview/' },
+        { text: 'Deploy', link: '/deploy/', activeMatch: '/deploy/' },
+        { text: 'Develop', link: '/develop/', activeMatch: '/develop/' },
+        { text: 'Usage', link: '/usage/cdn', activeMatch: '/usage/' },
+        {
+          text: 'More',
+          items: [
+            { text: 'Legal', link: '/legal/license' },
+            { text: 'Site Map', link: '/sitemap' },
+            { text: 'GitHub', link: 'https://github.com/lissy93/pixelflare' },
+          ],
+        },
+      ],
+
+      // Auto-generated sidebar from file structure
+      // Uses frontmatter (title, order, collapsed) for customization
+      sidebar: generateSidebar(docsDir),
+
+      socialLinks: [{ icon: 'github', link: 'https://github.com/lissy93/pixelflare' }],
+
+      search: {
+        provider: 'local',
+        options: {
+          detailedView: true,
+        },
+      },
+
+      footer: {
+        message: 'Released under the MIT License.',
+        copyright: 'Copyright © 2025-present Alicia Sykes',
+      },
+
+      editLink: {
+        pattern: 'https://github.com/lissy93/pixelflare/edit/main/packages/docs/:path',
+        text: 'Edit this page on GitHub',
+      },
+
+      lastUpdated: {
+        text: 'Updated at',
+        formatOptions: {
+          dateStyle: 'short',
+          timeStyle: 'short',
+        },
+      },
+    },
+
+    async buildEnd() {
+      const pages: DocPage[] = [];
+
+      function scanDirectory(dir: string, baseUrl = '') {
+        const entries = readdirSync(dir);
+
+        for (const entry of entries) {
+          const fullPath = join(dir, entry);
+          const stat = statSync(fullPath);
+
+          if (stat.isDirectory() && !entry.startsWith('.') && entry !== 'node_modules') {
+            scanDirectory(fullPath, `${baseUrl}/${entry}`);
+          } else if (entry.endsWith('.md') && entry !== 'index.md') {
+            const content = readFileSync(fullPath, 'utf-8');
+            const { data } = matter(content);
+
+            const url = `${baseUrl}/${entry.replace(/\.md$/, '')}`;
+            const urlParts = url.split('/').filter(Boolean);
+            const section = urlParts[0]
+              ? urlParts[0].charAt(0).toUpperCase() + urlParts[0].slice(1)
+              : 'Other';
+            const subsection = urlParts[1]
+              ? urlParts[1].charAt(0).toUpperCase() + urlParts[1].slice(1)
+              : undefined;
+
+            pages.push({
+              title: data.title || 'Untitled',
+              description: data.description || '',
+              url,
+              section,
+              subsection,
+              priority: data.priority || 50,
+              featured: data.featured || false,
+              learn: data.learn || false,
+            });
+          }
         }
       }
-    }
 
-    scanDirectory(docsDir);
+      scanDirectory(docsDir);
 
-    pages.sort((a, b) => {
-      if (a.priority !== b.priority) return a.priority - b.priority;
-      if (a.section !== b.section) return a.section.localeCompare(b.section);
-      return a.title.localeCompare(b.title);
-    });
+      pages.sort((a, b) => {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        if (a.section !== b.section) return a.section.localeCompare(b.section);
+        return a.title.localeCompare(b.title);
+      });
 
-    const manifest: DocManifest = {
-      pages,
-      generatedAt: new Date().toISOString(),
-    };
+      const manifest: DocManifest = {
+        pages,
+        generatedAt: new Date().toISOString(),
+      };
 
-    const outputPath = resolve(__dirname, '../../shared/docs-manifest.json');
-    writeFileSync(outputPath, JSON.stringify(manifest, null, 2), 'utf-8');
-    console.log(`Documentation manifest generated at: ${outputPath}`);
+      const outputPath = resolve(__dirname, '../../shared/docs-manifest.json');
+      writeFileSync(outputPath, JSON.stringify(manifest, null, 2), 'utf-8');
+      console.log(`Documentation manifest generated at: ${outputPath}`);
 
-    // Generate RSS feed
-    const baseUrl = 'https://pixelflare.cc/docs';
-    const buildDate = new Date().toUTCString();
+      // Generate RSS feed
+      const baseUrl = 'https://pixelflare.cc/docs';
+      const buildDate = new Date().toUTCString();
 
-    const escapeXml = (str: string) => {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-    };
+      const escapeXml = (str: string) => {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      };
 
-    const rssItems = pages
-      .slice(0, 50)
-      .map((page) => {
-        const pageUrl = `${baseUrl}${page.url}`;
-        return `    <item>
+      const rssItems = pages
+        .slice(0, 50)
+        .map((page) => {
+          const pageUrl = `${baseUrl}${page.url}`;
+          return `    <item>
       <title>${escapeXml(page.title)}</title>
       <link>${pageUrl}</link>
       <description>${escapeXml(page.description)}</description>
       <guid isPermaLink="true">${pageUrl}</guid>
       <pubDate>${buildDate}</pubDate>
     </item>`;
-      })
-      .join('\n');
+        })
+        .join('\n');
 
-    const rssFeed = `<?xml version="1.0" encoding="UTF-8"?>
+      const rssFeed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Pixelflare Documentation</title>
@@ -309,8 +319,9 @@ ${rssItems}
   </channel>
 </rss>`;
 
-    const rssPath = resolve(__dirname, '../.vitepress/dist/feed.xml');
-    writeFileSync(rssPath, rssFeed, 'utf-8');
-    console.log(`RSS feed generated at: ${rssPath}`);
-  },
-}));
+      const rssPath = resolve(__dirname, '../.vitepress/dist/feed.xml');
+      writeFileSync(rssPath, rssFeed, 'utf-8');
+      console.log(`RSS feed generated at: ${rssPath}`);
+    },
+  })
+);

@@ -3,11 +3,21 @@
  *
  * D1 database schema definition using Drizzle ORM.
  */
-import { sqliteTable, text, integer, real, primaryKey, uniqueIndex, index, } from 'drizzle-orm/sqlite-core';
+import {
+  sqliteTable,
+  text,
+  integer,
+  real,
+  primaryKey,
+  uniqueIndex,
+  index,
+} from 'drizzle-orm/sqlite-core';
 // ============================================================================
 // USERS
 // ============================================================================
-export const users = sqliteTable('users', {
+export const users = sqliteTable(
+  'users',
+  {
     owner: text('owner').primaryKey().notNull(),
     cf_sub: text('cf_sub').unique(), // Cloudflare Access subject (UUID) - unique identifier
     display_name: text('display_name'),
@@ -15,32 +25,40 @@ export const users = sqliteTable('users', {
     plan_tier: text('plan_tier').notNull().default('free'), // Usage plan: free, starter, pro
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     planTierIdx: index('idx_users_plan_tier').on(table.plan_tier),
-}));
+  })
+);
 // ============================================================================
 // ALBUMS
 // ============================================================================
-export const albums = sqliteTable('albums', {
+export const albums = sqliteTable(
+  'albums',
+  {
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     album_slug: text('album_slug').notNull(),
     title: text('title').notNull(),
     description: text('description'),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.owner, table.album_slug] }),
-}));
+  })
+);
 // ============================================================================
 // IMAGES
 // ============================================================================
-export const images = sqliteTable('images', {
+export const images = sqliteTable(
+  'images',
+  {
     id: text('id').primaryKey().notNull(),
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     filename: text('filename').notNull(),
     album_slug: text('album_slug').notNull(),
     content_type: text('content_type'),
@@ -64,67 +82,86 @@ export const images = sqliteTable('images', {
     backup_synced_at: text('backup_synced_at'),
     backup_s3_key: text('backup_s3_key'),
     backup_error: text('backup_error'),
-}, (table) => ({
-    ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(table.owner, table.filename),
-}));
+  },
+  (table) => ({
+    ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(
+      table.owner,
+      table.filename
+    ),
+  })
+);
 // ============================================================================
 // TAGS
 // ============================================================================
-export const tags = sqliteTable('tags', {
+export const tags = sqliteTable(
+  'tags',
+  {
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     tag_slug: text('tag_slug').notNull(),
     description: text('description'),
     color: text('color'),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.owner, table.tag_slug] }),
     ownerIdx: index('tags_owner_idx').on(table.owner),
-}));
+  })
+);
 // ============================================================================
 // IMAGE_TAGS
 // ============================================================================
-export const imageTags = sqliteTable('image_tags', {
+export const imageTags = sqliteTable(
+  'image_tags',
+  {
     image_id: text('image_id')
-        .notNull()
-        .references(() => images.id),
+      .notNull()
+      .references(() => images.id),
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     tag_slug: text('tag_slug').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.image_id, table.tag_slug] }),
     ownerTagIdx: index('image_tags_owner_tag_slug_idx').on(table.owner, table.tag_slug),
-}));
+  })
+);
 // ============================================================================
 // FAVOURITES
 // ============================================================================
-export const favourites = sqliteTable('favourites', {
+export const favourites = sqliteTable(
+  'favourites',
+  {
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     image_id: text('image_id')
-        .notNull()
-        .references(() => images.id),
+      .notNull()
+      .references(() => images.id),
     created_at: text('created_at').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.owner, table.image_id] }),
     ownerIdx: index('favourites_owner_idx').on(table.owner),
     imageIdIdx: index('favourites_image_id_idx').on(table.image_id),
     createdAtIdx: index('favourites_created_at_idx').on(table.created_at),
-}));
+  })
+);
 // ============================================================================
 // IMAGE_AI (AI Classification Results)
 // ============================================================================
-export const imageAi = sqliteTable('image_ai', {
+export const imageAi = sqliteTable(
+  'image_ai',
+  {
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
+      .notNull()
+      .references(() => users.owner),
     image_id: text('image_id')
-        .notNull()
-        .references(() => images.id, { onDelete: 'cascade' }),
+      .notNull()
+      .references(() => images.id, { onDelete: 'cascade' }),
     analyzed_at: text('analyzed_at').notNull(),
     labels_json: text('labels_json'),
     label_scores_json: text('label_scores_json'),
@@ -134,71 +171,79 @@ export const imageAi = sqliteTable('image_ai', {
     nsfw_flagged: integer('nsfw_flagged').notNull().default(0),
     model_version: text('model_version'),
     processing_time_ms: integer('processing_time_ms'),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.owner, table.image_id] }),
     ownerIdx: index('image_ai_owner_idx').on(table.owner),
     nsfwIdx: index('image_ai_nsfw_idx').on(table.nsfw_flagged),
     analyzedAtIdx: index('image_ai_analyzed_at_idx').on(table.analyzed_at),
-}));
+  })
+);
 // ============================================================================
 // API_KEYS
 // ============================================================================
 export const apiKeys = sqliteTable('api_keys', {
-    key_id: text('key_id').primaryKey().notNull(),
-    owner: text('owner')
-        .notNull()
-        .references(() => users.owner),
-    key_hash: text('key_hash').notNull(),
-    name: text('name'),
-    scopes: text('scopes').notNull(),
-    created_at: text('created_at').notNull(),
-    expires_at: text('expires_at'),
-    revoked_at: text('revoked_at'),
-    last_used_at: text('last_used_at'),
-    allowed_ips: text('allowed_ips'),
+  key_id: text('key_id').primaryKey().notNull(),
+  owner: text('owner')
+    .notNull()
+    .references(() => users.owner),
+  key_hash: text('key_hash').notNull(),
+  name: text('name'),
+  scopes: text('scopes').notNull(),
+  created_at: text('created_at').notNull(),
+  expires_at: text('expires_at'),
+  revoked_at: text('revoked_at'),
+  last_used_at: text('last_used_at'),
+  allowed_ips: text('allowed_ips'),
 });
 // ============================================================================
 // USER_BACKUP_CONFIGS
 // ============================================================================
 export const userBackupConfigs = sqliteTable('user_backup_configs', {
-    owner: text('owner')
-        .primaryKey()
-        .notNull()
-        .references(() => users.owner),
-    enabled: integer('enabled').notNull().default(0),
-    s3_endpoint: text('s3_endpoint').notNull(),
-    s3_region: text('s3_region').notNull(),
-    s3_bucket: text('s3_bucket').notNull(),
-    s3_path_prefix: text('s3_path_prefix').notNull().default(''),
-    s3_access_key_id_hash: text('s3_access_key_id_hash').notNull(),
-    last_tested_at: text('last_tested_at'),
-    test_status: text('test_status'),
-    created_at: text('created_at').notNull(),
-    updated_at: text('updated_at').notNull(),
-    last_sync_at: text('last_sync_at'),
+  owner: text('owner')
+    .primaryKey()
+    .notNull()
+    .references(() => users.owner),
+  enabled: integer('enabled').notNull().default(0),
+  s3_endpoint: text('s3_endpoint').notNull(),
+  s3_region: text('s3_region').notNull(),
+  s3_bucket: text('s3_bucket').notNull(),
+  s3_path_prefix: text('s3_path_prefix').notNull().default(''),
+  s3_access_key_id_hash: text('s3_access_key_id_hash').notNull(),
+  last_tested_at: text('last_tested_at'),
+  test_status: text('test_status'),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+  last_sync_at: text('last_sync_at'),
 });
 // ============================================================================
 // IMAGE_ALIASES (optional - for backward compat when renaming/moving)
 // ============================================================================
-export const imageAliases = sqliteTable('image_aliases', {
+export const imageAliases = sqliteTable(
+  'image_aliases',
+  {
     alias_owner: text('alias_owner').notNull(),
     alias_album_slug: text('alias_album_slug').notNull(),
     alias_filename: text('alias_filename').notNull(),
     image_id: text('image_id')
-        .notNull()
-        .references(() => images.id),
+      .notNull()
+      .references(() => images.id),
     created_at: text('created_at').notNull(),
-}, (table) => ({
+  },
+  (table) => ({
     pk: primaryKey({ columns: [table.alias_owner, table.alias_album_slug, table.alias_filename] }),
-}));
+  })
+);
 // ============================================================================
 // AUDIT LOGS
 // ============================================================================
-export const auditLogs = sqliteTable('audit_logs', {
+export const auditLogs = sqliteTable(
+  'audit_logs',
+  {
     id: text('id').primaryKey().notNull(),
     owner: text('owner')
-        .notNull()
-        .references(() => users.owner, { onDelete: 'cascade' }),
+      .notNull()
+      .references(() => users.owner, { onDelete: 'cascade' }),
     created_at: text('created_at').notNull(),
     action: text('action').notNull(), // 'create', 'update', 'delete', 'restore'
     resource_type: text('resource_type').notNull(), // 'image', 'album', 'tag', etc.
@@ -206,9 +251,11 @@ export const auditLogs = sqliteTable('audit_logs', {
     status: text('status').notNull(), // 'success', 'failed'
     affected_count: integer('affected_count').notNull().default(1),
     metadata: text('metadata'), // JSON string
-}, (table) => ({
+  },
+  (table) => ({
     ownerCreatedIdx: index('idx_audit_logs_owner_created').on(table.owner, table.created_at),
     createdIdx: index('idx_audit_logs_created').on(table.created_at),
     resourceIdx: index('idx_audit_logs_resource').on(table.resource_type, table.resource_id),
     actionIdx: index('idx_audit_logs_action').on(table.owner, table.action),
-}));
+  })
+);

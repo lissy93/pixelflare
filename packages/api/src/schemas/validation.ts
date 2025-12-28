@@ -111,10 +111,17 @@ export function validateQuery<T extends z.ZodTypeAny>(c: Context, schema: T): z.
 export const schemas = {
   // Pagination
   pagination: z.object({
-    limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).optional().default(PAGINATION.DEFAULT_LIMIT).openapi({
-      description: 'Number of items per page',
-      example: PAGINATION.DEFAULT_LIMIT,
-    }),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(PAGINATION.MAX_LIMIT)
+      .optional()
+      .default(PAGINATION.DEFAULT_LIMIT)
+      .openapi({
+        description: 'Number of items per page',
+        example: PAGINATION.DEFAULT_LIMIT,
+      }),
     cursor: z.string().optional().openapi({
       description: 'Pagination cursor from previous response',
       example: 'img_xyz789',
@@ -139,14 +146,20 @@ export const schemas = {
     .string()
     .min(1, 'Owner cannot be empty')
     .max(255, 'Owner exceeds maximum length')
-    .regex(/^[a-zA-Z0-9_-]+$/, 'Owner must contain only alphanumeric characters, hyphens, and underscores'),
+    .regex(
+      /^[a-zA-Z0-9_-]+$/,
+      'Owner must contain only alphanumeric characters, hyphens, and underscores'
+    ),
 
   // Album slug parameter (similar to owner, but for album slugs)
   albumSlugParam: z
     .string()
     .min(1, 'Album slug cannot be empty')
     .max(MAX_ALBUM_SLUG_LENGTH, 'Album slug exceeds maximum length')
-    .regex(/^[a-zA-Z0-9_-]+$/, 'Album slug must contain only alphanumeric characters, hyphens, and underscores'),
+    .regex(
+      /^[a-zA-Z0-9_-]+$/,
+      'Album slug must contain only alphanumeric characters, hyphens, and underscores'
+    ),
 
   // Image creation
   createImage: z
@@ -233,7 +246,8 @@ export const schemas = {
         }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
-        description: 'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public',
+        description:
+          'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public',
       }),
       expiration: z.string().optional().openapi({
         example: '30d',
@@ -303,7 +317,8 @@ export const schemas = {
         }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'private',
-        description: 'Change visibility - public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only)',
+        description:
+          'Change visibility - public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only)',
       }),
       expiration: z.string().optional().openapi({
         example: 'never',
@@ -399,13 +414,10 @@ export const schemas = {
           example: 'Photos of natural landscapes and wildlife',
           description: 'What this tag means',
         }),
-      color: z
-        .string()
-        .optional()
-        .openapi({
-          example: 'red',
-          description: 'Colour for this tag - uses Tailwind colour names',
-        }),
+      color: z.string().optional().openapi({
+        example: 'red',
+        description: 'Colour for this tag - uses Tailwind colour names',
+      }),
     })
     .openapi('CreateTagRequest'),
 
@@ -421,13 +433,10 @@ export const schemas = {
           example: 'Updated tag description',
           description: 'New description for this tag',
         }),
-      color: z
-        .string()
-        .optional()
-        .openapi({
-          example: 'pink',
-          description: 'New colour - use Tailwind colour names',
-        }),
+      color: z.string().optional().openapi({
+        example: 'pink',
+        description: 'New colour - use Tailwind colour names',
+      }),
     })
     .openapi('UpdateTagRequest'),
 
@@ -485,9 +494,15 @@ export const schemas = {
         .string()
         .min(1, 'Variant name is required')
         .max(MAX_VARIANT_NAME_LENGTH, `Name must be ${MAX_VARIANT_NAME_LENGTH} characters or less`)
-        .regex(/^[a-zA-Z0-9\s\-_]+$/, 'Name can only contain letters, numbers, spaces, hyphens, and underscores')
+        .regex(
+          /^[a-zA-Z0-9\s\-_]+$/,
+          'Name can only contain letters, numbers, spaces, hyphens, and underscores'
+        )
         .transform((val) => sanitizeText(val.trim(), MAX_VARIANT_NAME_LENGTH)),
-      params: z.record(z.string(), z.union([z.string(), z.number(), z.record(z.string(), z.number())])),
+      params: z.record(
+        z.string(),
+        z.union([z.string(), z.number(), z.record(z.string(), z.number())])
+      ),
     })
     .refine((data) => Object.keys(data.params).length > 0, {
       message: 'At least one transform parameter is required',

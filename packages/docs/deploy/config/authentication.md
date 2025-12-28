@@ -11,6 +11,7 @@ mermaid: true
 Setup and configure authentication for Pixelflare CDN deployments, using a provider of your choice.
 
 Pixelflare supports the following authentication methods:
+
 - [Cloudflare Zero Trust](./authentication/cloudflare-zero-trust) - Cloudflare's built-in enterprise identity + access management
 - [OAuth](./authentication/oauth-sso) - Direct OAuth integration using Auth.js
 - [No Authentication](./authentication/no-auth) - Disable authentication entirely
@@ -20,38 +21,37 @@ Pixelflare supports the following authentication methods:
 
 ## Supported Identity Providers
 
+| Provider                               | OAuth | Cloudflare Zero |
+| -------------------------------------- | :---: | :-------------: |
+| **Apple**                              |  ✅   |       ❌        |
+| **Atlassian**                          |  ✅   |       ❌        |
+| **Auth0**                              |  ✅   |       \*️⃣       |
+| **Authentik**                          |  ✅   |       \*️⃣       |
+| **Azure Active Directory (incl. B2C)** |  ✅   |       ✅        |
+| **Amazon Cognito**                     |  ✅   |       \*️⃣       |
+| **Discord**                            |  ✅   |       ❌        |
+| **Facebook**                           |  ✅   |       ✅        |
+| **GitHub**                             |  ✅   |       ✅        |
+| **GitLab**                             |  ✅   |       \*️⃣       |
+| **Google**                             |  ✅   |       ✅        |
+| **Instagram**                          |  ✅   |       ❌        |
+| **Keycloak**                           |  ✅   |       \*️⃣       |
+| **LinkedIn**                           |  ✅   |       ✅        |
+| **Okta**                               |  ✅   |       ✅        |
+| **OneLogin**                           |  ✅   |       ✅        |
+| **Patreon**                            |  ✅   |       ❌        |
+| **PingOne / Ping Identity**            |  ❌   |       ✅        |
+| **Reddit**                             |  ✅   |       ❌        |
+| **Salesforce**                         |  ❌   |       \*️⃣       |
+| **Slack**                              |  ✅   |       ❌        |
+| **Twitter (v2 OAuth)**                 |  ✅   |       ❌        |
+| **Yandex**                             |  ✅   |       ✅        |
+| **Zoom**                               |  ✅   |       \*️⃣       |
 
-| Provider                               | OAuth   | Cloudflare Zero |
-| -------------------------------------- | :-----: | :-------------: |
-| **Apple**                              |    ✅    |        ❌        |
-| **Atlassian**                          |    ✅    |        ❌        |
-| **Auth0**                              |    ✅    |       *️⃣       |
-| **Authentik**                          |    ✅    |       *️⃣       |
-| **Azure Active Directory (incl. B2C)** |    ✅    |        ✅        |
-| **Amazon Cognito**                     |    ✅    |       *️⃣       |
-| **Discord**                            |    ✅    |        ❌        |
-| **Facebook**                           |    ✅    |        ✅        |
-| **GitHub**                             |    ✅    |        ✅        |
-| **GitLab**                             |    ✅    |       *️⃣       |
-| **Google**                             |    ✅    |        ✅        |
-| **Instagram**                          |    ✅    |        ❌        |
-| **Keycloak**                           |    ✅    |       *️⃣       |
-| **LinkedIn**                           |    ✅    |        ✅        |
-| **Okta**                               |    ✅    |        ✅        |
-| **OneLogin**                           |    ✅    |        ✅        |
-| **Patreon**                            |    ✅    |        ❌        |
-| **PingOne / Ping Identity**            |    ❌    |        ✅        |
-| **Reddit**                             |    ✅    |        ❌        |
-| **Salesforce**                         |    ❌    |       *️⃣       |
-| **Slack**                              |    ✅    |        ❌        |
-| **Twitter (v2 OAuth)**                 |    ✅    |        ❌        |
-| **Yandex**                             |    ✅    |        ✅        |
-| **Zoom**                               |    ✅    |       *️⃣       |
-
-
-<small>Legend: ✅ Supported | ❌ Not Supported | *️⃣ Supported Indirectly</small>
+<small>Legend: ✅ Supported | ❌ Not Supported | \*️⃣ Supported Indirectly</small>
 
 Note:
+
 - GitLab, Salesforce, Zoom, Keycloak, Authentik, WorkOS and BoxyHQ SAML are supports on indirectly Cloudflare via SAML
 - Auth0, Amazon Cognito, Keycloak, Authentik, WorkOS as well as other providers are supported on Cloudflare via OIDC
 - Some auth providers are untested, and may/probably will require additional configuration, within the app and Cloudflare
@@ -93,4 +93,3 @@ Note:
 5. **Monitor key usage** - Track `last_used_at` timestamps to identify inactive keys
 
 ---
-

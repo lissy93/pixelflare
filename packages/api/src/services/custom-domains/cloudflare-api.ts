@@ -11,7 +11,14 @@ const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4';
 interface CloudflareCustomHostname {
   id: string;
   hostname: string;
-  status: 'pending' | 'active' | 'moved' | 'pending_migration' | 'pending_deletion' | 'deleted' | 'blocked';
+  status:
+    | 'pending'
+    | 'active'
+    | 'moved'
+    | 'pending_migration'
+    | 'pending_deletion'
+    | 'deleted'
+    | 'blocked';
   verification_errors?: string[];
   ssl: {
     status: string;
@@ -65,40 +72,45 @@ export async function createCustomHostname(
   zoneId: string,
   apiToken: string,
   params: CreateCustomHostnameParams
-): Promise<{ success: boolean; cfId?: string; result?: CustomHostnameStatusResult; error?: string }> {
+): Promise<{
+  success: boolean;
+  cfId?: string;
+  result?: CustomHostnameStatusResult;
+  error?: string;
+}> {
   const logger = createLogger({ operation: 'createCustomHostname' });
 
   try {
-    const response = await fetch(
-      `${CLOUDFLARE_API_BASE}/zones/${zoneId}/custom_hostnames`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          hostname: params.hostname,
-          ssl: {
-            method: 'http',
-            type: 'dv',
-            settings: {
-              http2: 'on',
-              min_tls_version: '1.2',
-              tls_1_3: 'on',
-            },
+    const response = await fetch(`${CLOUDFLARE_API_BASE}/zones/${zoneId}/custom_hostnames`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        hostname: params.hostname,
+        ssl: {
+          method: 'http',
+          type: 'dv',
+          settings: {
+            http2: 'on',
+            min_tls_version: '1.2',
+            tls_1_3: 'on',
           },
-          custom_origin_server: params.fallbackOrigin,
-          // Note: custom_origin_sni requires Enterprise plan - omitting it uses custom_origin_server as SNI
-        }),
-      }
-    );
+        },
+        custom_origin_server: params.fallbackOrigin,
+        // Note: custom_origin_sni requires Enterprise plan - omitting it uses custom_origin_server as SNI
+      }),
+    });
 
     const data = await response.json<CloudflareAPIResponse>();
 
     if (!data.success || !data.result) {
       const errorMsg = data.errors?.[0]?.message || 'Unknown API error';
-      logger.error('Failed to create custom hostname', { hostname: params.hostname, errors: data.errors });
+      logger.error('Failed to create custom hostname', {
+        hostname: params.hostname,
+        errors: data.errors,
+      });
       return { success: false, error: errorMsg };
     }
 
@@ -135,7 +147,7 @@ export async function getCustomHostnameStatus(
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${apiToken}`,
+          Authorization: `Bearer ${apiToken}`,
           'Content-Type': 'application/json',
         },
       }
@@ -177,7 +189,7 @@ export async function deleteCustomHostname(
       {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${apiToken}`,
+          Authorization: `Bearer ${apiToken}`,
           'Content-Type': 'application/json',
         },
       }
@@ -243,7 +255,7 @@ function mapCloudflareStatus(cfHostname: CloudflareCustomHostname): CustomHostna
   }
 
   if (cfHostname.ssl?.validation_errors && cfHostname.ssl.validation_errors.length > 0) {
-    result.errors = cfHostname.ssl.validation_errors.map(e => e.message);
+    result.errors = cfHostname.ssl.validation_errors.map((e) => e.message);
   }
 
   return result;

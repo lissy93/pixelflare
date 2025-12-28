@@ -34,10 +34,13 @@ export default ts.config(
   {
     rules: {
       // TypeScript - Basic
-      '@typescript-eslint/no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_',
-      }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
 
@@ -54,29 +57,32 @@ export default ts.config(
       'security/detect-unsafe-regex': 'error',
 
       // Import Management
-      'import/order': ['warn', {
-        'groups': [
-          'builtin',      // Node.js built-in modules
-          'external',     // External packages
-          'internal',     // Internal workspace packages
-          'parent',       // Parent directory imports
-          'sibling',      // Sibling directory imports
-          'index',        // Index imports
-        ],
-        'pathGroups': [
-          {
-            'pattern': '@pixflare/**',
-            'group': 'internal',
-            'position': 'after',
+      'import/order': [
+        'warn',
+        {
+          groups: [
+            'builtin', // Node.js built-in modules
+            'external', // External packages
+            'internal', // Internal workspace packages
+            'parent', // Parent directory imports
+            'sibling', // Sibling directory imports
+            'index', // Index imports
+          ],
+          pathGroups: [
+            {
+              pattern: '@pixflare/**',
+              group: 'internal',
+              position: 'after',
+            },
+          ],
+          pathGroupsExcludedImportTypes: ['builtin'],
+          alphabetize: {
+            order: 'asc',
+            caseInsensitive: true,
           },
-        ],
-        'pathGroupsExcludedImportTypes': ['builtin'],
-        'alphabetize': {
-          'order': 'asc',
-          'caseInsensitive': true,
+          'newlines-between': 'never',
         },
-        'newlines-between': 'never',
-      }],
+      ],
       'import/no-unused-modules': 'off', // Can be too noisy in dev
       'import/no-duplicates': 'error',
       'import/no-unresolved': 'off', // TypeScript handles this

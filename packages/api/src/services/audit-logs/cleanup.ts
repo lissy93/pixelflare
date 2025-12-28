@@ -16,10 +16,7 @@ import { createLogger } from '@/lib/logger';
  * @param retentionDays - Number of days to retain audit logs
  * @returns Number of deleted entries
  */
-export async function cleanupOldAuditLogs(
-  db: Database,
-  retentionDays: number
-): Promise<number> {
+export async function cleanupOldAuditLogs(db: Database, retentionDays: number): Promise<number> {
   const logger = createLogger({ operation: 'cleanupOldAuditLogs' });
 
   logger.info('Starting audit log cleanup', { retentionDays });

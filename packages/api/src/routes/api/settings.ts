@@ -55,7 +55,10 @@ settingsRouter.openapi(updateUserSettingsRoute, async (c) => {
     embed_url_format: UrlFormat;
     embed_use_custom_domain: boolean;
     embed_enabled_formats: string[];
-    saved_custom_variant?: { name: string; params: Record<string, string | number | Record<string, number>> };
+    saved_custom_variant?: {
+      name: string;
+      params: Record<string, string | number | Record<string, number>>;
+    };
     delete_variant_id?: string;
     update_variant?: { id: string; name: string };
   }>;
@@ -72,7 +75,12 @@ settingsRouter.openapi(updateUserSettingsRoute, async (c) => {
   }
 
   if (body.update_variant) {
-    const settings = await updateSavedVariantName(db, auth.owner, body.update_variant.id, body.update_variant.name);
+    const settings = await updateSavedVariantName(
+      db,
+      auth.owner,
+      body.update_variant.id,
+      body.update_variant.name
+    );
     return c.json(settings);
   }
 

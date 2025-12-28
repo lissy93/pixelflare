@@ -102,7 +102,7 @@ export const CRYPTO_EVENT_TYPES = {
   TOKEN_GENERATE: 'token_generate',
 } as const;
 
-export type CryptoEventType = typeof CRYPTO_EVENT_TYPES[keyof typeof CRYPTO_EVENT_TYPES];
+export type CryptoEventType = (typeof CRYPTO_EVENT_TYPES)[keyof typeof CRYPTO_EVENT_TYPES];
 
 /**
  * Helper functions

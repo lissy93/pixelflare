@@ -35,7 +35,8 @@
   }
 
   const profileImage = $derived.by(() => {
-    if (userInfo?.email === 'dev-user@local') return 'https://pixelflare.cc/alicia/assets/pixelflare-dev-profile-image/w128';
+    if (userInfo?.email === 'dev-user@local')
+      return 'https://pixelflare.cc/alicia/assets/pixelflare-dev-profile-image/w128';
     if (!userInfo) return null;
     if (userInfo.image) return userInfo.image;
     if (userInfo.email) return getGravatarUrl(userInfo.email);

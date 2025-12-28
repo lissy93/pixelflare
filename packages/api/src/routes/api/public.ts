@@ -26,11 +26,14 @@ export const publicRouter = createRouter();
 
 // NOTE: No authentication middleware - these endpoints are public
 // Rate limiting applied to prevent abuse and enumeration attacks
-publicRouter.use('*', createRateLimitMiddleware({
-  limit: RATE_LIMIT_PUBLIC_ENDPOINT,
-  windowMs: RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS,
-  keyPrefix: 'ratelimit:public',
-}));
+publicRouter.use(
+  '*',
+  createRateLimitMiddleware({
+    limit: RATE_LIMIT_PUBLIC_ENDPOINT,
+    windowMs: RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS,
+    keyPrefix: 'ratelimit:public',
+  })
+);
 
 /**
  * GET /public/users/:owner - Get public profile

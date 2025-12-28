@@ -16,6 +16,7 @@ Common issues and their solutions when deploying Pixelflare.
 **Error**: `Error: failed to fetch account: ...`
 
 **Solution**:
+
 - Verify your `CLOUDFLARE_API_TOKEN` has the correct permissions
 - Ensure your `CLOUDFLARE_ACCOUNT_ID` is correct
 - Check token hasn't expired
@@ -25,6 +26,7 @@ Common issues and their solutions when deploying Pixelflare.
 **Error**: `Error: resource already exists`
 
 **Solution**:
+
 ```bash
 terraform import <resource_type>.<name> <id>
 ```
@@ -49,12 +51,12 @@ Plan: x to add, x to change, x to destroy.
 **Solution**:
 Retry the `terraform apply` command
 
-
 ## Worker Deployment
 
 ### Wrangler Command Not Found
 
 **Solution**:
+
 ```bash
 pnpm install -g wrangler
 # or
@@ -64,6 +66,7 @@ npx wrangler
 ### Invalid Configuration
 
 Check your `wrangler.toml` was generated correctly:
+
 ```bash
 cat packages/api/wrangler.production.toml
 ```
@@ -75,11 +78,13 @@ cat packages/api/wrangler.production.toml
 **Symptom**: Redirects to login repeatedly
 
 **Possible causes**:
+
 1. GitHub OAuth callback URL incorrect
 2. Access policy too restrictive
 3. `CF_ACCESS_AUD` mismatch
 
 **Solution**:
+
 ```bash
 # Verify callback URL
 terraform output github_callback_url
@@ -105,6 +110,7 @@ Check Cloudflare Access rules allow your email/domain.
 **Error**: "Invalid upload token"
 
 **Solution**:
+
 ```bash
 # Verify secrets are set
 wrangler secret list

@@ -11,22 +11,26 @@ Pixelflare supports multiple languages, whereby users can view and interact with
 ---
 
 ## Updating translations
-1. Make any additions / changes in the JSON files in the  [`messages`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n/messages) directory
+
+1. Make any additions / changes in the JSON files in the [`messages`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n/messages) directory
 2. Run the check scripts (see below) to ensure everything is kosher
 3. For the changes to take effect, Paraglide needs to compile the output into usable code
-  - This happens automatically during the app's build process
-  - But you can also run `npm run build` manually with paraglide cli
+
+- This happens automatically during the app's build process
+- But you can also run `npm run build` manually with paraglide cli
 
 ---
 
 ## Adding new languages
+
 1. Create a new JSON file in the [`messages`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n/messages) directory named the lang code
 2. Then, in [`languages.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/i18n/src/languages.ts), add a new entry to the `languages` array with
-  - A code (matching the filename)
-  - The English name
-  - The local name
-  - A flag emoji
-  - And the country code
+
+- A code (matching the filename)
+- The English name
+- The local name
+- A flag emoji
+- And the country code
 
 ---
 
@@ -34,11 +38,11 @@ Pixelflare supports multiple languages, whereby users can view and interact with
 
 There's a couple of scripts (which live in [`i18n/scripts`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n/scripts)) that help with common checks and tests.
 
-- `check:hardcoded`    - Scans the codebase for hardcoded strings that should be extracted
+- `check:hardcoded` - Scans the codebase for hardcoded strings that should be extracted
 - `check:invalid-keys` - Checks frontend isn't using any invalid or non-existent i18n keys
-- `check:unused-keys`  - Identifies i18n keys defined here, but not used anywhere in the app
+- `check:unused-keys` - Identifies i18n keys defined here, but not used anywhere in the app
 - `check:missing-translations` - Detects English values, not yet translated in other locales
-- `check:stats`        - Prints a summary of all checks and stats about the translation progress
+- `check:stats` - Prints a summary of all checks and stats about the translation progress
 
 You can run any of these scripts, by (first cloning the repo, and `npm i`ing the deps).<br>
 Then navigate into the `i18n` package, and run any script with `npm run <script-name>`.
@@ -52,7 +56,6 @@ npm run check
 
 ## Frontend Usage
 
-
 ### Using translations in code
 
 #### Step 1: Import the language util
@@ -60,6 +63,7 @@ npm run check
 ```typescript
 import { t, m } from '$lib/utils/language';
 ```
+
 Where `t` is the function for translating strings, and the `m` object which contains all translation keys
 
 #### Step 2: Render some translated text in the markup
@@ -75,7 +79,6 @@ This is done by passing your desired key `m.whatever` to the `t` function which 
 ### How it works in the app
 
 We have a Svelte store, in [`src/lib/stores/language.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/language.svelte.ts), which keeps track of the current language/locale. Then some utils in [`language.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/utils/language.ts) which takes care of all the logic (detecting browser lang, reading/writing to storage, etc).
-
 
 ##### Language Switching Logic
 
@@ -108,16 +111,19 @@ export function switchLanguage(code: Locale): void {
 You can pass variables into translations to interpolate dynamic content.
 
 Svelte component markup:
+
 ```svelte
 <span>{t(m.welcome_message, { name: user.name, count: 5 })}</span>
 ```
 
 Translation (en.json) content:
+
 ```json
 "welcome_message": "Wassup {name}! You got {count} new messages"
 ```
 
 Output:
+
 ```html
 <span>Wassup Alicia! You got 67 new messages</span>
 ```
@@ -136,11 +142,12 @@ Access translation keys programmatically, with type safety:
 ```
 
 Type assertion required for TypeScript safety:
+
 ```typescript
 m[key as keyof typeof m] as (
   inputs?: Record<string, unknown>,
   options?: Record<string, unknown>
-) => string
+) => string;
 ```
 
 #### Conditional Content
@@ -158,7 +165,7 @@ Very not recommended. But if you really need to, then you can use `{@html}` (for
 ```svelte
 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
 {@html t(m.formatted_message, {
-  link: `<a href="/help">${t(m.help_link)}</a>`
+  link: `<a href="/help">${t(m.help_link)}</a>`,
 })}
 ```
 
@@ -167,6 +174,7 @@ Very not recommended. But if you really need to, then you can use `{@html}` (for
 ## Standards
 
 ### Naming Conventions
+
 - Language codes should be BCP 47 language tag
   - e.g. `fr.json` for French
 - Translation keys should start with the component/page, then a descriptive name
@@ -175,6 +183,7 @@ Very not recommended. But if you really need to, then you can use `{@html}` (for
   - e.g., `search_noResultsMessage`
 
 ### Ensure all checks pass (before you commit)
+
 Translation checks are included in the project's overall check process,
 and therefore must pass before new code can be merged or deployed
 
@@ -183,6 +192,7 @@ and ensure you don't get a zero exit code (`echo $?` should return `0`)
 This will also show a summary of any issues, and next steps to fix them
 
 ### General rules
+
 - Never create a translation key which doesn't yet exist in en.json
 - Every key added into translation files (en.json) must be used in the code
 - Never reference a key in the code which doesn't have a corresponding translation in (at least) en.json
@@ -197,6 +207,7 @@ This will also show a summary of any issues, and next steps to fix them
 ---
 
 ## Scope
+
 Currently, only the frontend app is translated/being translated.<br>
 The docs, API messaging, and source stuff is still English-only.
 
@@ -208,13 +219,13 @@ The docs, API messaging, and source stuff is still English-only.
 
 When a component requests a translation, the system follows this priority chain:
 
-- 1) Check if translation exists for current language
+- 1. Check if translation exists for current language
   - If yes, use it ✓
-- 2) ☹️ Otherwise, check if translation exists for English (base locale)
+- 2. ☹️ Otherwise, check if translation exists for English (base locale)
   - If yes, use it ✓
-- 3) ☹️☹️ Otherwise, check if fallback string was provided in code
+- 3. ☹️☹️ Otherwise, check if fallback string was provided in code
   - If yes, use it ✓
-- 4) ☹️☹️☹️ Otherwise, there's a missing translation
+- 4. ☹️☹️☹️ Otherwise, there's a missing translation
   - Show a placeholder (the translation key)
   - Log a warning to console and report to error handler
 
@@ -236,15 +247,13 @@ flowchart LR
     style H fill:#ff9b9b33,stroke:#333,stroke-width:2px
 ```
 
-
 ### Language Detection Priority
 
-- 1) Check user's saved preference (localstorage, and database)
+- 1. Check user's saved preference (localstorage, and database)
   - If language saved, and valid - use their saved language
-- 2) Otherwise, detect browser language
+- 2. Otherwise, detect browser language
   - If found a lang, check it's valid - and use the browser language that
-- 3) Otherwise, fall back to English (default)
-
+- 3. Otherwise, fall back to English (default)
 
 ```mermaid
 flowchart TD

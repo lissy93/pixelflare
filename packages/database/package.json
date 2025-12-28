@@ -14,8 +14,10 @@
     "migrate:remote": "wrangler d1 migrations apply DB --remote",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore ."
+    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.5"

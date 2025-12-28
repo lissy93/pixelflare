@@ -15,7 +15,7 @@ Add these fields to the frontmatter of any `.md` file to customize its sidebar e
 
 ```yaml
 ---
-title: "Custom Page Title"
+title: 'Custom Page Title'
 order: 10
 collapsed: false
 ---
@@ -33,7 +33,7 @@ collapsed: false
 
 ```yaml
 ---
-title: "Getting Started Guide"
+title: 'Getting Started Guide'
 ---
 ```
 
@@ -41,14 +41,14 @@ title: "Getting Started Guide"
 
 ```yaml
 ---
-title: "Quick Start"
+title: 'Quick Start'
 order: 1
 ---
 ```
 
 ```yaml
 ---
-title: "Advanced Configuration"
+title: 'Advanced Configuration'
 order: 100
 ---
 ```
@@ -59,7 +59,7 @@ For `config/index.md`:
 
 ```yaml
 ---
-title: "Configuration"
+title: 'Configuration'
 collapsed: true
 ---
 ```

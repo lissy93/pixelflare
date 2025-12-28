@@ -16,7 +16,10 @@ function parseMockAuthHeader(header: string): { owner: string; email: string } |
   }
 }
 
-export function checkMockAuth(c: { req: { header: (name: string) => string | undefined }; env: Env }): AuthContext | null {
+export function checkMockAuth(c: {
+  req: { header: (name: string) => string | undefined };
+  env: Env;
+}): AuthContext | null {
   if (c.env.MOCK_AUTH_ENABLED !== 'true') return null;
 
   const header = c.req.header('X-Mock-Auth');

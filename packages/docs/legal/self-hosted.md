@@ -12,6 +12,7 @@ If you deploy your own Pixelflare instance, you acknowledge and agree to the fol
 ## Your Responsibilities
 
 You are solely responsible for:
+
 - **Security** - Operating and maintaining your instance securely
 - **User Content** - All content uploaded by your users
 - **Compliance** - Following all applicable laws and regulations in your jurisdiction
@@ -22,6 +23,7 @@ You are solely responsible for:
 ## No Liability
 
 Alicia Sykes and Pixelflare contributors are not liable for:
+
 - How you operate your instance
 - Content uploaded to your instance
 - Security breaches, data loss, or service interruptions

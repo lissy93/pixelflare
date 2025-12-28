@@ -14,7 +14,9 @@ const props = defineProps<{
     <div class="env-header">
       <code class="env-name">{{ name }}</code>
       <div class="env-badges">
-        <span v-if="secret" class="env-badge env-badge--danger" title="Sensitive value">🔐 Secret</span>
+        <span v-if="secret" class="env-badge env-badge--danger" title="Sensitive value"
+          >🔐 Secret</span
+        >
         <span v-if="required" class="env-badge env-badge--warning">Required</span>
         <span v-else class="env-badge env-badge--info">Optional</span>
       </div>

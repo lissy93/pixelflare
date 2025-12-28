@@ -28,16 +28,19 @@ Before you begin, make sure you have:
 ## Deployment Options
 
 ### Quick Start (Recommended)
+
 The fastest way to get started using Terraform and automated scripts.
 
 [Get Started →](/deploy/quick-start)
 
 ### Manual Setup
+
 Step-by-step manual configuration if you prefer more control.
 
 [Manual Guide →](/deploy/manual)
 
 ### GitHub Actions
+
 Automated CI/CD deployment using GitHub Actions.
 
 [CI/CD Setup →](/deploy/github-actions)
@@ -59,13 +62,13 @@ Your Pixelflare deployment includes:
 
 Most personal deployments fit entirely within Cloudflare's free tier:
 
-| Service | Free Tier | Typical Usage |
-|---------|-----------|---------------|
-| Workers | 100,000 req/day | ~10-50k/day |
-| R2 | 10GB storage | ~5-10GB |
-| D1 | 5GB storage | <100MB |
-| KV | 100,000 reads/day | ~1-5k/day |
-| Pages | Unlimited | ✓ |
+| Service | Free Tier         | Typical Usage |
+| ------- | ----------------- | ------------- |
+| Workers | 100,000 req/day   | ~10-50k/day   |
+| R2      | 10GB storage      | ~5-10GB       |
+| D1      | 5GB storage       | <100MB        |
+| KV      | 100,000 reads/day | ~1-5k/day     |
+| Pages   | Unlimited         | ✓             |
 
 ## Next Steps
 

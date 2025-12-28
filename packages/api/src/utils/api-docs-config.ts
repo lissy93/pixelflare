@@ -151,14 +151,16 @@ export const openApiConfig = {
   info: {
     title: 'Pixelflare API',
     version: '1.0.0',
-    summary: 'Free and open source high performance image CDN and management suite served from Cloudflare\'s edge network',
+    summary:
+      "Free and open source high performance image CDN and management suite served from Cloudflare's edge network",
     'x-logo': {
-        url: 'https://pixelflare.cc/logo.png',
-        altText: 'Pixelflare Logo',
-        href: 'https://pixelflare.cc',
-      },
-      'x-repo': 'https://github.com/lissy93/pixelflare',
-      'x-summary': 'Free and open source high performance image CDN and management suite served from Cloudflare\'s edge network',
+      url: 'https://pixelflare.cc/logo.png',
+      altText: 'Pixelflare Logo',
+      href: 'https://pixelflare.cc',
+    },
+    'x-repo': 'https://github.com/lissy93/pixelflare',
+    'x-summary':
+      "Free and open source high performance image CDN and management suite served from Cloudflare's edge network",
     description: readme,
     termsOfService: 'https://pixelflare.cc/terms',
     contact: {
@@ -191,31 +193,38 @@ export const openApiConfig = {
   tags: [
     {
       name: 'Images',
-      description: 'The `/images` endpoint covers everything from uploading, retrieving, updating, deleting, and managing image variants.',
+      description:
+        'The `/images` endpoint covers everything from uploading, retrieving, updating, deleting, and managing image variants.',
     },
     {
       name: 'Albums',
-      description: 'Albums let you organise your images into folders. They relate to physical directories on-disk in the bucket, but can also have custom metadata and settings.',
+      description:
+        'Albums let you organise your images into folders. They relate to physical directories on-disk in the bucket, but can also have custom metadata and settings.',
     },
     {
       name: 'Tags',
-      description: 'Images can have zero or more tags, to make searching and organisation easier. The tags endpoint let you fetch, create, edit and delete tags, but won\'t affect the images themselves.',
+      description:
+        "Images can have zero or more tags, to make searching and organisation easier. The tags endpoint let you fetch, create, edit and delete tags, but won't affect the images themselves.",
     },
     {
       name: 'Favourites',
-      description: 'Mark and retrieve your favorite images for quick access and (where supported) offline viewing.',
+      description:
+        'Mark and retrieve your favorite images for quick access and (where supported) offline viewing.',
     },
     {
       name: 'Analytics',
-      description: 'Track CDN usage, bandwidth consumption, and image performance metrics with detailed breakdowns.',
+      description:
+        'Track CDN usage, bandwidth consumption, and image performance metrics with detailed breakdowns.',
     },
     {
       name: 'Audit Logs',
-      description: 'View audit logs of all API actions and mutations. Track who did what, when, and from where.',
+      description:
+        'View audit logs of all API actions and mutations. Track who did what, when, and from where.',
     },
     {
       name: 'API Keys',
-      description: 'Manage API keys for programmatic access. Supports scoped permissions and expiration.',
+      description:
+        'Manage API keys for programmatic access. Supports scoped permissions and expiration.',
       externalDocs: {
         url: 'https://pixelflare.cc/docs/api/authentication',
         description: 'Authentication Guide',
@@ -227,11 +236,13 @@ export const openApiConfig = {
     },
     {
       name: 'Settings',
-      description: 'Manage user preferences including theme, language, accessibility options, and default upload settings.',
+      description:
+        'Manage user preferences including theme, language, accessibility options, and default upload settings.',
     },
     {
       name: 'Custom Domains',
-      description: 'Configure custom subdomains for serving images from your own domain (e.g., cdn.yourdomain.com).',
+      description:
+        'Configure custom subdomains for serving images from your own domain (e.g., cdn.yourdomain.com).',
     },
     {
       name: 'Status',
@@ -239,11 +250,13 @@ export const openApiConfig = {
     },
     {
       name: 'Public Profiles',
-      description: 'Public (unauthenticated) endpoints for viewing user profiles, albums, and images. No authentication required.',
+      description:
+        'Public (unauthenticated) endpoints for viewing user profiles, albums, and images. No authentication required.',
     },
     {
       name: 'Image Serving',
-      description: 'Public CDN routes for accessing and serving images. These endpoints deliver your images globally via Cloudflare\'s edge network with automatic caching and image transformations.',
+      description:
+        "Public CDN routes for accessing and serving images. These endpoints deliver your images globally via Cloudflare's edge network with automatic caching and image transformations.",
       externalDocs: {
         url: 'https://pixelflare.cc/docs/cdn',
         description: 'CDN Usage Guide',
@@ -294,7 +307,7 @@ export const scalarConfig = {
   metaData: {
     title: 'Pixelflare API Documentation',
     description: 'Self-hosted image CDN API with AI-powered organization',
-    ogDescription: 'Powerful image hosting and CDN API built on Cloudflare\'s edge network',
+    ogDescription: "Powerful image hosting and CDN API built on Cloudflare's edge network",
     ogTitle: 'Pixelflare CDN API',
     ogImage: 'https://pixelflare.cc/og-image.png',
     twitterCard: 'summary_large_image',

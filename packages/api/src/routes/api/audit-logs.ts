@@ -33,7 +33,7 @@ auditLogsRouter.openapi(listAuditLogsRoute, async (c) => {
         error: 'Service Unavailable',
         message: 'Audit logging is not enabled on this instance',
       },
-      503,
+      503
     );
   }
 
@@ -68,7 +68,7 @@ auditLogsRouter.openapi(getAuditLogStatsRoute, async (c) => {
         error: 'Service Unavailable',
         message: 'Audit logging is not enabled on this instance',
       },
-      503,
+      503
     );
   }
 
@@ -92,7 +92,7 @@ auditLogsRouter.openapi(exportAuditLogsRoute, async (c) => {
         error: 'Service Unavailable',
         message: 'Audit logging is not enabled on this instance',
       },
-      503,
+      503
     );
   }
 

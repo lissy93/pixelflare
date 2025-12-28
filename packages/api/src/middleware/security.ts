@@ -85,4 +85,3 @@ export async function securityHeadersCDN(c: Context, next: Next) {
     c.res.headers.set('Cache-Control', CACHE_CONTROL_NOT_FOUND);
   }
 }
-

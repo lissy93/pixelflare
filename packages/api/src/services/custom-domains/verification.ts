@@ -34,9 +34,10 @@ export async function updateVerificationStatus(
     return { success: false, error: 'Cloudflare API not configured' };
   }
 
-  const cfIdRow = await db.prepare(
-    `SELECT cf_id FROM custom_domains WHERE owner = ?`
-  ).bind(owner).first<{ cf_id: string | null }>();
+  const cfIdRow = await db
+    .prepare(`SELECT cf_id FROM custom_domains WHERE owner = ?`)
+    .bind(owner)
+    .first<{ cf_id: string | null }>();
 
   const cfId = cfIdRow?.cf_id;
   if (!cfId) {
@@ -57,7 +58,8 @@ export async function updateVerificationStatus(
     return { success: false, error: statusResult.error };
   }
 
-  const { status, verificationMethod, cnameTarget, txtName, txtValue, errors } = statusResult.result;
+  const { status, verificationMethod, cnameTarget, txtName, txtValue, errors } =
+    statusResult.result;
 
   await updateCustomDomain(db, owner, {
     status,
@@ -108,10 +110,7 @@ export async function cacheHostnameOwner(
 /**
  * Get owner from hostname cache
  */
-export async function getCachedOwner(
-  kv: KVNamespace,
-  hostname: string
-): Promise<string | null> {
+export async function getCachedOwner(kv: KVNamespace, hostname: string): Promise<string | null> {
   const key = `${HOSTNAME_CACHE_KEY_PREFIX}${hostname}`;
   return await kv.get(key);
 }
@@ -119,10 +118,7 @@ export async function getCachedOwner(
 /**
  * Invalidate hostname cache
  */
-export async function invalidateHostnameCache(
-  kv: KVNamespace,
-  hostname: string
-): Promise<void> {
+export async function invalidateHostnameCache(kv: KVNamespace, hostname: string): Promise<void> {
   const key = `${HOSTNAME_CACHE_KEY_PREFIX}${hostname}`;
   await kv.delete(key);
 }

@@ -84,11 +84,7 @@ export async function encryptCredentials(
   );
 
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encrypted = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
-    cryptoKey,
-    data
-  );
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, data);
 
   const combined = new Uint8Array(iv.length + encrypted.byteLength);
   combined.set(iv);
@@ -106,7 +102,7 @@ export async function decryptCredentials(
   encryptionKey: string
 ): Promise<{ accessKeyId: string; secretAccessKey: string }> {
   const encoder = new TextEncoder();
-  const combined = Uint8Array.from(atob(encryptedData), c => c.charCodeAt(0));
+  const combined = Uint8Array.from(atob(encryptedData), (c) => c.charCodeAt(0));
 
   const iv = combined.slice(0, 12);
   const ciphertext = combined.slice(12);
@@ -120,11 +116,7 @@ export async function decryptCredentials(
     ['decrypt']
   );
 
-  const decrypted = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv },
-    cryptoKey,
-    ciphertext
-  );
+  const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ciphertext);
 
   const decoder = new TextDecoder();
   return JSON.parse(decoder.decode(decrypted));

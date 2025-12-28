@@ -82,10 +82,7 @@ export function validateHostnameFormat(hostname: string): ValidationResult {
 /**
  * Validate and check hostname availability
  */
-export async function validateHostname(
-  db: D1Database,
-  hostname: string
-): Promise<void> {
+export async function validateHostname(db: D1Database, hostname: string): Promise<void> {
   const formatValidation = validateHostnameFormat(hostname);
   if (!formatValidation.valid) {
     throw new ValidationError(formatValidation.error!);

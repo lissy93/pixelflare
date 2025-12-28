@@ -133,6 +133,7 @@ sequenceDiagram
 **Token Format:**
 
 Tokens are HMAC-based (not JWTs):
+
 ```
 {imageId}|{variant}|{expiresAt}|{kver}|{hmac}
 ```
@@ -169,6 +170,7 @@ POST /v1/encryption/enable
 ```
 
 Returns:
+
 ```json
 {
   "enabled": true,
@@ -180,7 +182,6 @@ It's idempotent, so safe to call that endpoint multiple times.
 
 This can also be done via the web UI, in the [Encryption Settings](https://pixelflare.cc/app/settings/encryption) page.
 
-
 ### Key Rotation
 
 Rotate your TMK to create a new version:
@@ -190,6 +191,7 @@ POST /v1/encryption/rotate
 ```
 
 Returns:
+
 ```json
 {
   "tmk_version": 2,
@@ -198,6 +200,7 @@ Returns:
 ```
 
 **What happens:**
+
 - New TMK generated and stored as v2
 - Future encrypted images use v2
 - Existing images keep working with their original version (v1)
@@ -216,6 +219,7 @@ GET /v1/encryption/status
 ```
 
 Returns:
+
 ```json
 {
   "enabled": true,
@@ -235,6 +239,7 @@ POST /v1/images/{imageId}/token
 ```
 
 Request body:
+
 ```json
 {
   "variant": "thumbnail",
@@ -243,6 +248,7 @@ Request body:
 ```
 
 Response:
+
 ```json
 {
   "token": "abc123...",
@@ -253,6 +259,7 @@ Response:
 ```
 
 **Parameters:**
+
 - `variant` - Optional, defaults to `"original"`
 - `expires_in` - Seconds until expiry (300 to 604800)
   - Min: 5 minutes (300)
@@ -270,13 +277,21 @@ The frontend has some expiration presets, ranging from 5 minutes to a week, but 
 If you exported your image data, or enabled S3 backups, you will need to export your key bundle, so that you can decrypt any backed-up images offline. Again, this can be done via the web UI, in the [Encryption Settings](https://pixelflare.cc/app/settings/encryption) page, or using the API. You'll need to choose yourself a strong password. If you loose your password, you loose access to your encrypted images forever.
 
 ### Exporting Key Bundle
+
 - Endpoint: `POST /v1/encryption/bundle/export`
 - Request body: `{ "passphrase": "your-strong-passphrase-here", "kver": 2 }`
 
 Response:
+
 ```json
-{ "v": 1, "owner": "user123", "kver": 2, "alg": "AES-GCM", "iv": "base64url-iv", "wrapped_tmk": "base64url-encrypted-tmk",
-"kdf": { "name": "PBKDF2", "iterations": 100000, "hash": "SHA-256", "salt": "base64url-salt" }
+{
+  "v": 1,
+  "owner": "user123",
+  "kver": 2,
+  "alg": "AES-GCM",
+  "iv": "base64url-iv",
+  "wrapped_tmk": "base64url-encrypted-tmk",
+  "kdf": { "name": "PBKDF2", "iterations": 100000, "hash": "SHA-256", "salt": "base64url-salt" }
 }
 ```
 
@@ -300,20 +315,24 @@ The exported bundle contains your TMK encrypted with your passphrase using PBKDF
 ### Algorithms
 
 **Image Encryption:** AES-256-GCM
+
 - 256-bit keys (32 bytes)
 - 96-bit IV (12 bytes)
 - 128-bit authentication tag (16 bytes)
 - AAD includes owner, image ID, variant
 
 **Key Wrapping:** AES-256-GCM
+
 - Same parameters as image encryption
 - Used for both TMK and CEK wrapping
 
 **Access Tokens:** HMAC-SHA256
+
 - Signature prevents forgery
 - Includes expiry for time-limiting
 
 **Key Bundle:** PBKDF2-SHA256
+
 - 100,000 iterations
 - 128-bit salt (16 bytes)
 - Derived key used for AES-GCM encryption
@@ -333,24 +352,24 @@ The global settings for encryption are defined in [`config/src/encryption.ts`](h
 
 ```typescript
 // Token Configuration
-DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS = 3600
-MIN_ACCESS_TOKEN_EXPIRY_SECONDS = 300
-MAX_ACCESS_TOKEN_EXPIRY_SECONDS = 604800
+DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS = 3600;
+MIN_ACCESS_TOKEN_EXPIRY_SECONDS = 300;
+MAX_ACCESS_TOKEN_EXPIRY_SECONDS = 604800;
 
 // TMK Configuration
-TMK_KV_PREFIX = 'tmk'
-DEFAULT_TMK_VERSION = 1
-MAX_TMK_VERSION = 1000
+TMK_KV_PREFIX = 'tmk';
+DEFAULT_TMK_VERSION = 1;
+MAX_TMK_VERSION = 1000;
 
 // Bundle Configuration
-BUNDLE_KDF = 'PBKDF2'
-BUNDLE_KDF_ITERATIONS = 100000
-BUNDLE_KDF_HASH = 'SHA-256'
+BUNDLE_KDF = 'PBKDF2';
+BUNDLE_KDF_ITERATIONS = 100000;
+BUNDLE_KDF_HASH = 'SHA-256';
 
 // Rate Limits
-MAX_TMK_ROTATIONS_PER_HOUR = 5
-MAX_BUNDLE_EXPORTS_PER_HOUR = 10
-MAX_TOKEN_GENERATIONS_PER_IMAGE_PER_MINUTE = 20
+MAX_TMK_ROTATIONS_PER_HOUR = 5;
+MAX_BUNDLE_EXPORTS_PER_HOUR = 10;
+MAX_TOKEN_GENERATIONS_PER_IMAGE_PER_MINUTE = 20;
 ```
 
 ### Metadata Format
@@ -378,7 +397,6 @@ Stored with each encrypted image in R2:
 
 ## Environment Variables
 
-
 ```bash
 ENCRYPTION_ROOT_KEY="production-key-minimum-32-bytes-required"
 UPLOAD_TOKEN_SECRET="production-secret-for-hmac-signing"
@@ -387,12 +405,13 @@ BACKUP_ENCRYPTION_KEY="used-for-encrypting-s3-backups"
 ```
 
 ### Generating Keys
+
 You can make a secure random key with something like: `openssl rand -base64 32`<br>
 Be sure to store these super securely, as it's what's used to unwrap your TMKs.<br>
 If missing, then the encryption endpoints will just return `503` "Encryption not configured".<br>
 
-
 ### KV Namespace
+
 TMKs are stored in your KV namespace with key format: `tmk:{owner}:v{version}`
 
 They look like `tmk:user123:v2`, and are in a Base64url-encoded wrapped format of `IV || ciphertext_with_tag`. Note that these don't have a TTL, so they persist until rotated or deleted.
@@ -410,9 +429,11 @@ It adds a crypto table, as well as makes some updates to the images table (to re
 ## UI Implementation
 
 ### Uploading: Encrypted images
+
 - Flow is basically exactly the same as normal upload, user just checks the "Encrypt image" toggle
 
 ### Viewing: Encrypted image
+
 - Auto-generate 5-minute preview token on page load
 - Shows a sexy decryption animation while the decryption is happening
 - Let user generate their own token, with desired expiry. Once generated, users can:
@@ -423,6 +444,7 @@ It adds a crypto table, as well as makes some updates to the images table (to re
 - Note that there's no EXIF metadata, since any EXIF extraction would require authenticating to fetch the image, which would expose the encrypted content, so the ExifViewer component just skips for encrypted images, no biggie
 
 ### UI file locations
+
 - [`src/lib/api/operations/encryption.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/api/operations/encryption.ts) - API client functions
 - [`src/lib/components/image-details/EncryptionSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/EncryptionSection.svelte) - Manual token generation
 - [`src/lib/components/settings/EncryptionStatus.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/EncryptionStatus.svelte) - Status display
@@ -430,9 +452,10 @@ It adds a crypto table, as well as makes some updates to the images table (to re
 - [`src/lib/components/settings/ExportKeyBundle.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/ExportKeyBundle.svelte) - Bundle export UI
 - [`src/lib/components/settings/EncryptionGuide.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/EncryptionGuide.svelte) - Educational guide
 
-
 ### User Experience Implications
+
 As mentioned at the start, encryption comes with trade-offs. This is why it's only appropriate for sensitive images, which you're not going to want to embed anywhere.
+
 - No CDN edge caching, because every request needs decryption. This increases latency and costs.
 - Token management overhead, since you'll need to generate a token before sharing, and that token will expire
 
@@ -445,17 +468,20 @@ As mentioned at the start, encryption comes with trade-offs. This is why it's on
 All encryption operations are logged to the `crypto_events` table for security auditing and compliance.
 
 **Logged events:**
+
 - TMK creation and rotation
 - Image encryption
 - Key bundle exports
 - Access token generation
 
 **Event detail structure:**
+
 ```typescript
 { operation: string, timestamp: string, metadata: object }
 ```
 
 **Querying events:**
+
 ```sql
 SELECT * FROM crypto_events WHERE owner = ? ORDER BY created_at DESC;
 ```
@@ -473,30 +499,35 @@ Rate limits enforced in middleware before operation execution.
 ### Security Best Practices
 
 **Environment secrets:**
+
 - Use cryptographically random keys (32+ bytes)
 - Never commit to version control
 - Rotate periodically (annually minimum)
 - Use Cloudflare secrets management in production
 
 **Key bundles:**
+
 - Store separately from S3 backups
 - Use strong passphrases (16+ characters)
 - Keep offline in secure location
 - Essential for disaster recovery
 
 **Access tokens:**
+
 - Use shortest acceptable expiry
 - Generate new tokens instead of reusing
 - Treat as sensitive credentials
 - Never log token values
 
 **TMK rotation:**
+
 - Rotate on security incidents
 - Rotate on employee turnover
 - Rotate periodically for hygiene
 - Note that old versions will remain for backward compatibility
 
 **Monitoring:**
+
 - Review crypto event logs regularly
 - Set up alert on unusual token generation patterns
 - Monitor rate limit hits

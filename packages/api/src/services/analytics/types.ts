@@ -8,9 +8,24 @@ export interface UsageStatsResource {
   enabled: boolean;
   period: { start: string; end: string; days: number };
   storage: { total_images: number; total_bytes: number };
-  bandwidth: { total_bytes: number; by_day?: Array<{ date: string; bytes: number }>; by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }> };
-  requests: { total_count: number; by_day?: Array<{ date: string; count: number }>; by_country?: Record<string, number> };
-  image_flow?: Array<{ owner: string; album_slug: string; filename: string; image_id: string; variant: string; requests: number }>;
+  bandwidth: {
+    total_bytes: number;
+    by_day?: Array<{ date: string; bytes: number }>;
+    by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }>;
+  };
+  requests: {
+    total_count: number;
+    by_day?: Array<{ date: string; count: number }>;
+    by_country?: Record<string, number>;
+  };
+  image_flow?: Array<{
+    owner: string;
+    album_slug: string;
+    filename: string;
+    image_id: string;
+    variant: string;
+    requests: number;
+  }>;
 }
 
 export interface ImageStatsResource {

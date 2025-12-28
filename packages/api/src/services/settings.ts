@@ -113,8 +113,10 @@ export async function getUserSettings(
     language: (result.language || 'en') as UserSettingsResponse['language'],
     accessibility,
     upload,
-    image_view_mode: (result.image_view_mode || 'regular') as UserSettingsResponse['image_view_mode'],
-    embed_url_format: (result.embed_url_format || 'full') as UserSettingsResponse['embed_url_format'],
+    image_view_mode: (result.image_view_mode ||
+      'regular') as UserSettingsResponse['image_view_mode'],
+    embed_url_format: (result.embed_url_format ||
+      'full') as UserSettingsResponse['embed_url_format'],
     embed_use_custom_domain: Boolean(result.embed_use_custom_domain),
     embed_enabled_formats: embedEnabledFormats,
     saved_custom_variants: savedCustomVariants,

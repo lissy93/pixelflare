@@ -46,7 +46,10 @@ function validateFrontendHost(frontendHost: string): void {
 
   // Prevent SSRF by ensuring FRONTEND_HOST doesn't point to internal/private IPs
   // Allow only valid hostnames (no IPs, no localhost, no internal domains)
-  const hostname = frontendHost.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+  const hostname = frontendHost
+    .replace(/^https?:\/\//, '')
+    .split('/')[0]
+    .split(':')[0];
 
   // Block localhost and private IP patterns
   const dangerousPatterns = [
@@ -91,7 +94,8 @@ export async function handleCustomDomainRequest(
     return null;
   }
 
-  const { resolveCustomDomain, parseCustomDomainPath } = await import('@/lib/custom-domain-handler');
+  const { resolveCustomDomain, parseCustomDomainPath } =
+    await import('@/lib/custom-domain-handler');
   const customDomainResult = await resolveCustomDomain(
     hostname,
     c.env.KV_CACHE,
@@ -292,7 +296,13 @@ export async function handleCustomDomainRequest(
     const variantError = validateVariant(requestedVariant, c.json);
     if (variantError) return variantError;
 
-    return await serveImage(c, customDomainResult.owner, customPath.album, customPath.filename, requestedVariant);
+    return await serveImage(
+      c,
+      customDomainResult.owner,
+      customPath.album,
+      customPath.filename,
+      requestedVariant
+    );
   }
 
   return null;

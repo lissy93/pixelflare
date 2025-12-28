@@ -68,4 +68,3 @@ export const LOG_REQUEST_ID_LENGTH = 8;
 
 // Threshold for slow request warning in milliseconds
 export const SLOW_REQUEST_THRESHOLD_MS = 1000;
-

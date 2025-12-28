@@ -32,25 +32,29 @@ describe('Billing Logic', () => {
   describe('Billing cycle normalization', () => {
     it('should normalize "month" to "monthly"', () => {
       const billingCycle: string = 'month';
-      const normalized = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
+      const normalized =
+        billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
       expect(normalized).toBe('monthly');
     });
 
     it('should normalize "year" to "annual"', () => {
       const billingCycle: string = 'year';
-      const normalized = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
+      const normalized =
+        billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
       expect(normalized).toBe('annual');
     });
 
     it('should keep "monthly" as is', () => {
       const billingCycle: string = 'monthly';
-      const normalized = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
+      const normalized =
+        billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
       expect(normalized).toBe('monthly');
     });
 
     it('should keep "annual" as is', () => {
       const billingCycle: string = 'annual';
-      const normalized = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
+      const normalized =
+        billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
       expect(normalized).toBe('annual');
     });
   });
@@ -68,13 +72,19 @@ describe('Billing Logic', () => {
 
     it('should handle null timestamps safely', () => {
       const timestamp: number | null = null;
-      const result = timestamp && typeof timestamp === 'number' ? new Date(timestamp * 1000).toISOString() : null;
+      const result =
+        timestamp && typeof timestamp === 'number'
+          ? new Date(timestamp * 1000).toISOString()
+          : null;
       expect(result).toBe(null);
     });
 
     it('should handle undefined timestamps safely', () => {
       const timestamp: number | undefined = undefined;
-      const result = timestamp && typeof timestamp === 'number' ? new Date(timestamp * 1000).toISOString() : null;
+      const result =
+        timestamp && typeof timestamp === 'number'
+          ? new Date(timestamp * 1000).toISOString()
+          : null;
       expect(result).toBe(null);
     });
   });
@@ -145,7 +155,9 @@ describe('Billing Logic', () => {
 
     it('should handle null period end safely', () => {
       const periodEnd: string | null = null;
-      const result = periodEnd ? Math.ceil((new Date(periodEnd).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
+      const result = periodEnd
+        ? Math.ceil((new Date(periodEnd).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+        : null;
       expect(result).toBe(null);
     });
   });

@@ -22,8 +22,7 @@ export async function generateOwnerIdForAuthJS(
     return existing.length === 0 || existing[0].email === email;
   };
 
-  const clean = (str: string) =>
-    sanitizeUsername(str).slice(0, MAX_OWNER_USERNAME_LENGTH);
+  const clean = (str: string) => sanitizeUsername(str).slice(0, MAX_OWNER_USERNAME_LENGTH);
 
   if (name) {
     const username = clean(name);

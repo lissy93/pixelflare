@@ -93,11 +93,7 @@ const handleClick = (link: string) => {
 
         <nav class="toc-content">
           <ul>
-            <li
-              v-for="heading in headings"
-              :key="heading.link"
-              :class="`level-${heading.level}`"
-            >
+            <li v-for="heading in headings" :key="heading.link" :class="`level-${heading.level}`">
               <a :href="heading.link" @click.prevent="handleClick(heading.link)">
                 {{ heading.text }}
               </a>

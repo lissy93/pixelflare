@@ -5,7 +5,12 @@
  */
 
 import type { CreateCustomDomainRequest } from '@pixflare/shared/types';
-import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '@/lib/errors';
+import {
+  ForbiddenError,
+  NotFoundError,
+  ServiceUnavailableError,
+  ValidationError,
+} from '@/lib/errors';
 import { createLogger } from '@/lib/logger';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
@@ -14,7 +19,10 @@ import {
   deleteCustomDomainRoute,
   verifyCustomDomainRoute,
 } from '@/schemas/custom-domain';
-import { createCustomHostname, deleteCustomHostname } from '@/services/custom-domains/cloudflare-api';
+import {
+  createCustomHostname,
+  deleteCustomHostname,
+} from '@/services/custom-domains/cloudflare-api';
 import {
   getCustomDomain,
   createCustomDomain,
@@ -22,7 +30,11 @@ import {
   getCustomDomainCount,
 } from '@/services/custom-domains/queries';
 import { validateHostname, normalizeHostname } from '@/services/custom-domains/validation';
-import { updateVerificationStatus, queueVerificationCheck, invalidateHostnameCache } from '@/services/custom-domains/verification';
+import {
+  updateVerificationStatus,
+  queueVerificationCheck,
+  invalidateHostnameCache,
+} from '@/services/custom-domains/verification';
 
 export const customDomainRouter = createRouter();
 
@@ -74,9 +86,7 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
 
   // Check if credentials are actually configured (not just placeholder values)
   const hasValidCredentials =
-    c.env.CLOUDFLARE_ZONE_ID &&
-    c.env.CLOUDFLARE_API_TOKEN &&
-    c.env.CUSTOM_DOMAIN_FALLBACK_CNAME;
+    c.env.CLOUDFLARE_ZONE_ID && c.env.CLOUDFLARE_API_TOKEN && c.env.CUSTOM_DOMAIN_FALLBACK_CNAME;
 
   if (!hasValidCredentials) {
     logger.error('Custom domains not properly configured', {
@@ -86,7 +96,7 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
     });
     throw new ServiceUnavailableError(
       'Custom domains feature requires valid Cloudflare credentials. ' +
-      'Please configure CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN in wrangler.toml'
+        'Please configure CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN in wrangler.toml'
     );
   }
 
@@ -96,7 +106,10 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   const isUpdate = !!existing;
 
   if (existing && existing.hostname === hostname) {
-    logger.info('Custom domain already configured with same hostname', { owner: auth.owner, hostname });
+    logger.info('Custom domain already configured with same hostname', {
+      owner: auth.owner,
+      hostname,
+    });
     return c.json(existing, isUpdate ? 200 : 201);
   }
 
@@ -117,12 +130,16 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   await validateHostname(db, hostname);
 
   if (existing) {
-    const existingRow = await c.env.DB.prepare(
-      `SELECT cf_id FROM custom_domains WHERE owner = ?`
-    ).bind(auth.owner).first<{ cf_id: string | null }>();
+    const existingRow = await c.env.DB.prepare(`SELECT cf_id FROM custom_domains WHERE owner = ?`)
+      .bind(auth.owner)
+      .first<{ cf_id: string | null }>();
 
     if (existingRow?.cf_id) {
-      await deleteCustomHostname(c.env.CLOUDFLARE_ZONE_ID!, c.env.CLOUDFLARE_API_TOKEN!, existingRow.cf_id);
+      await deleteCustomHostname(
+        c.env.CLOUDFLARE_ZONE_ID!,
+        c.env.CLOUDFLARE_API_TOKEN!,
+        existingRow.cf_id
+      );
     }
     await invalidateHostnameCache(c.env.KV_CACHE, existing.hostname);
   }

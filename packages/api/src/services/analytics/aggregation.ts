@@ -13,7 +13,11 @@ import { logger } from '@/lib/logger';
 /**
  * Update analytics metadata table with aggregation status
  */
-async function updateAggregationMetadata(rawDb: any, date: string, rowCount: number): Promise<void> {
+async function updateAggregationMetadata(
+  rawDb: any,
+  date: string,
+  rowCount: number
+): Promise<void> {
   await rawDb
     .prepare(
       `INSERT OR REPLACE INTO analytics_meta (key, value, updated_at)
@@ -99,7 +103,15 @@ export async function aggregateDailyToD1(
              requests = requests + excluded.requests,
              bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
         )
-        .bind(date, row.owner, row.imageId, row.variant, row.country, row.requests, row.bandwidthBytes)
+        .bind(
+          date,
+          row.owner,
+          row.imageId,
+          row.variant,
+          row.country,
+          row.requests,
+          row.bandwidthBytes
+        )
         .run();
 
       insertedCount++;

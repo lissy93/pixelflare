@@ -4,7 +4,11 @@
  */
 
 import type { D1Database } from '@cloudflare/workers-types';
-import type { CustomDomainResource, CustomDomainStatus, CustomDomainVerificationMethod } from '@pixflare/shared/types';
+import type {
+  CustomDomainResource,
+  CustomDomainStatus,
+  CustomDomainVerificationMethod,
+} from '@pixflare/shared/types';
 
 interface CustomDomainRow {
   id: string;
@@ -73,13 +77,8 @@ export async function getCustomDomainByHostname(
 /**
  * Check if hostname is already taken
  */
-export async function isHostnameAvailable(
-  db: D1Database,
-  hostname: string
-): Promise<boolean> {
-  const stmt = db.prepare(
-    `SELECT 1 FROM custom_domains WHERE hostname = ?`
-  );
+export async function isHostnameAvailable(db: D1Database, hostname: string): Promise<boolean> {
+  const stmt = db.prepare(`SELECT 1 FROM custom_domains WHERE hostname = ?`);
 
   const result = await stmt.bind(hostname).first();
   return result === null;
@@ -88,13 +87,8 @@ export async function isHostnameAvailable(
 /**
  * Check if user already has a custom domain
  */
-export async function hasCustomDomain(
-  db: D1Database,
-  owner: string
-): Promise<boolean> {
-  const stmt = db.prepare(
-    `SELECT 1 FROM custom_domains WHERE owner = ?`
-  );
+export async function hasCustomDomain(db: D1Database, owner: string): Promise<boolean> {
+  const stmt = db.prepare(`SELECT 1 FROM custom_domains WHERE owner = ?`);
 
   const result = await stmt.bind(owner).first();
   return result !== null;
@@ -136,19 +130,21 @@ export async function createCustomDomain(
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`
   );
 
-  await stmt.bind(
-    id,
-    owner,
-    hostname,
-    status,
-    cfId,
-    verificationDetails?.method || null,
-    verificationDetails?.cnameTarget || null,
-    verificationDetails?.txtName || null,
-    verificationDetails?.txtValue || null,
-    now,
-    now
-  ).run();
+  await stmt
+    .bind(
+      id,
+      owner,
+      hostname,
+      status,
+      cfId,
+      verificationDetails?.method || null,
+      verificationDetails?.cnameTarget || null,
+      verificationDetails?.txtName || null,
+      verificationDetails?.txtValue || null,
+      now,
+      now
+    )
+    .run();
 
   return {
     id,
@@ -207,9 +203,7 @@ export async function updateCustomDomain(
     values.push(updates.lastError);
   }
 
-  const stmt = db.prepare(
-    `UPDATE custom_domains SET ${setClauses.join(', ')} WHERE owner = ?`
-  );
+  const stmt = db.prepare(`UPDATE custom_domains SET ${setClauses.join(', ')} WHERE owner = ?`);
 
   await stmt.bind(...values, owner).run();
 }
@@ -221,15 +215,14 @@ export async function deleteCustomDomain(
   db: D1Database,
   owner: string
 ): Promise<{ cfId: string | null }> {
-  const existing = await db.prepare(
-    `SELECT cf_id FROM custom_domains WHERE owner = ?`
-  ).bind(owner).first<{ cf_id: string | null }>();
+  const existing = await db
+    .prepare(`SELECT cf_id FROM custom_domains WHERE owner = ?`)
+    .bind(owner)
+    .first<{ cf_id: string | null }>();
 
   const cfId = existing?.cf_id || null;
 
-  await db.prepare(
-    `DELETE FROM custom_domains WHERE owner = ?`
-  ).bind(owner).run();
+  await db.prepare(`DELETE FROM custom_domains WHERE owner = ?`).bind(owner).run();
 
   return { cfId };
 }

@@ -39,7 +39,7 @@ export const getProfileRoute = createRoute({
   path: '/',
   tags: ['Configuration'],
   summary: 'Get user profile',
-  description: 'Returns the current user\'s public profile settings.',
+  description: "Returns the current user's public profile settings.",
   security: [{ Bearer: ['read'] }],
   responses: {
     200: {
@@ -65,7 +65,8 @@ export const updateProfileRoute = createRoute({
   path: '/',
   tags: ['Configuration'],
   summary: 'Update user profile',
-  description: 'Partially update the current user\'s public profile. Only provided fields will be updated.',
+  description:
+    "Partially update the current user's public profile. Only provided fields will be updated.",
   security: [{ Bearer: ['write'] }],
   request: {
     body: {

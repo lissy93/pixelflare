@@ -11,14 +11,21 @@ async function getCachedCerts(certsUrl: string): Promise<JwkWithKid[] | null> {
   const logger = createLogger({ operation: 'getCachedCerts' });
   const now = Date.now();
 
-  if (certsCache && certsCache.url === certsUrl && now - certsCache.fetchedAt < CERTS_CACHE_TTL_MS) {
+  if (
+    certsCache &&
+    certsCache.url === certsUrl &&
+    now - certsCache.fetchedAt < CERTS_CACHE_TTL_MS
+  ) {
     return certsCache.keys;
   }
 
   try {
     const response = await fetch(certsUrl);
     if (!response.ok) {
-      logger.error('Failed to fetch Access certs', undefined, { certsUrl, status: response.status });
+      logger.error('Failed to fetch Access certs', undefined, {
+        certsUrl,
+        status: response.status,
+      });
       return null;
     }
 
@@ -56,7 +63,7 @@ export async function verifyAccessJwt(
     const keys = await getCachedCerts(certsUrl);
     if (!keys) return null;
 
-    const publicKey = keys.find(k => k.kid === header.kid);
+    const publicKey = keys.find((k) => k.kid === header.kid);
     if (!publicKey) {
       logger.warn('No matching public key', { kid: header.kid });
       return null;
@@ -71,7 +78,7 @@ export async function verifyAccessJwt(
     );
 
     const signedData = new TextEncoder().encode(`${headerB64}.${payloadB64}`);
-    const signature = Uint8Array.from(base64UrlDecode(signatureB64), c => c.charCodeAt(0));
+    const signature = Uint8Array.from(base64UrlDecode(signatureB64), (c) => c.charCodeAt(0));
     const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, signature, signedData);
 
     if (!valid) {
@@ -119,7 +126,9 @@ export async function verifyAccessJwt(
   }
 }
 
-export function extractJwtFromRequest(c: { req: { header: (name: string) => string | undefined } }): string | null {
+export function extractJwtFromRequest(c: {
+  req: { header: (name: string) => string | undefined };
+}): string | null {
   let jwt = c.req.header('Cf-Access-Jwt-Assertion');
 
   if (!jwt) {
@@ -134,7 +143,10 @@ export function extractJwtFromRequest(c: { req: { header: (name: string) => stri
 export async function authenticateWithJwt(
   jwt: string,
   env: { CF_ACCESS_CERTS_URL?: string; CF_ACCESS_AUD?: string; DB: D1Database },
-  extractOwnerFromClaims: (claims: AccessJwtClaims, db: import('@/lib/db').Database) => Promise<string>
+  extractOwnerFromClaims: (
+    claims: AccessJwtClaims,
+    db: import('@/lib/db').Database
+  ) => Promise<string>
 ): Promise<import('../types').AuthContext | null> {
   if (!env.CF_ACCESS_CERTS_URL || !env.CF_ACCESS_AUD) return null;
 

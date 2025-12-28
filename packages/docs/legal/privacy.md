@@ -15,6 +15,7 @@ This privacy policy applies to Pixelflare instances operated by Alicia Sykes. If
 ## Data Controller
 
 Pixelflare is operated by:
+
 - Alicia Sykes (Individual)
 - Jurisdiction: United Kingdom
 - Contact: See "Contact Us" section below
@@ -22,14 +23,18 @@ Pixelflare is operated by:
 ## Data We Collect
 
 ### Authentication Data
+
 When you sign in via GitHub OAuth, we collect:
+
 - GitHub username
 - Email address (from GitHub)
 - GitHub user ID
 - Cloudflare Access subject identifier (cf_sub)
 
 ### Image Data
+
 When you upload images, we store:
+
 - Image files
 - Filename and metadata (dimensions, size, content type)
 - Upload timestamp
@@ -37,6 +42,7 @@ When you upload images, we store:
 - Optional alt text and license information
 
 ### Automatically Collected Data
+
 - Image view counts (anonymous)
 - Bandwidth usage per image
 - Geographic distribution of requests (country-level only)
@@ -45,6 +51,7 @@ When you upload images, we store:
 ## How We Use Your Data
 
 We use your data solely to:
+
 - Authenticate your account
 - Store and serve your uploaded images
 - Provide analytics about your images
@@ -53,12 +60,14 @@ We use your data solely to:
 ## Data Sharing
 
 We do not sell, rent, or share your personal data with third parties. Your data is only accessible to:
+
 - You (the account owner)
 - Cloudflare infrastructure (as our hosting provider)
 
 ## Data Storage
 
 All data is stored in Cloudflare's infrastructure:
+
 - **Images:** Cloudflare R2 (object storage)
 - **Database:** Cloudflare D1 (SQLite at the edge)
 - **Cache:** Cloudflare KV
@@ -76,6 +85,7 @@ Data is stored in Cloudflare's global network and may be replicated across multi
 ## Your Rights (GDPR)
 
 Under UK GDPR, you have the right to:
+
 - Access your personal data
 - Rectify inaccurate data
 - Request deletion of your data
@@ -88,6 +98,7 @@ To exercise these rights, contact us using the details below.
 ## Account Deletion
 
 You can delete your account at any time through the settings page. This will:
+
 - Immediately disable access to your account
 - Mark all images for deletion
 - Permanently delete all data after the 30-day retention period
@@ -95,6 +106,7 @@ You can delete your account at any time through the settings page. This will:
 ## Cookies
 
 We use minimal cookies strictly necessary for authentication:
+
 - Session cookies (to maintain login state)
 - Cloudflare Access cookies (for SSO)
 
@@ -103,6 +115,7 @@ We do not use tracking cookies or third-party analytics cookies.
 ## Security
 
 We implement appropriate technical and organizational measures to protect your data:
+
 - HTTPS encryption for all connections
 - Cloudflare's security features (DDoS protection, WAF)
 - Rate limiting and bot protection
@@ -125,6 +138,7 @@ We may update this privacy policy from time to time. We will notify users of sig
 ## Self-Hosted Instances
 
 If you deploy your own Pixelflare instance, you become the data controller and are responsible for:
+
 - Creating your own privacy policy
 - Ensuring GDPR compliance
 - Handling user data requests
@@ -141,6 +155,7 @@ For privacy-related questions, data requests, or concerns:
 - **General Questions:** [GitHub Issues](https://github.com/lissy93/pixelflare/issues)
 
 For data subject requests under GDPR, please provide:
+
 - Your GitHub username
 - The specific request (access, deletion, export, etc.)
 - Any relevant details to help us locate your data

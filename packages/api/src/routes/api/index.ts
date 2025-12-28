@@ -83,7 +83,10 @@ apiRouter.put('/upload/:id', async (c) => {
 
     const fileData = await c.req.arrayBuffer();
     if (!fileData || fileData.byteLength === 0) {
-      throw new ValidationError('No file data provided', { imageId, receivedBytes: fileData?.byteLength || 0 });
+      throw new ValidationError('No file data provided', {
+        imageId,
+        receivedBytes: fileData?.byteLength || 0,
+      });
     }
 
     const {
@@ -106,7 +109,11 @@ apiRouter.put('/upload/:id', async (c) => {
       keyVersion: imageRecord.key_version,
     };
 
-    const { data: processedData, encryptionMetadata } = await processImageData(fileData, metadata, c.env);
+    const { data: processedData, encryptionMetadata } = await processImageData(
+      fileData,
+      metadata,
+      c.env
+    );
 
     if (!c.env.R2_BUCKET) {
       throw new ValidationError('Storage not configured', { reason: 'R2_BUCKET binding missing' });
@@ -129,12 +136,19 @@ apiRouter.put('/upload/:id', async (c) => {
 
     return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
   } catch (error) {
-    if (error instanceof UnauthorizedError || error instanceof NotFoundError || error instanceof ValidationError) {
+    if (
+      error instanceof UnauthorizedError ||
+      error instanceof NotFoundError ||
+      error instanceof ValidationError
+    ) {
       throw error;
     }
 
     logger.error('Unexpected upload error', error, { imageId });
-    throw new ValidationError('Upload failed', { reason: error instanceof Error ? error.message : 'Unknown error', imageId });
+    throw new ValidationError('Upload failed', {
+      reason: error instanceof Error ? error.message : 'Unknown error',
+      imageId,
+    });
   }
 });
 
@@ -174,7 +188,11 @@ apiRouter.post('/billing/webhook', async (c) => {
     }
 
     const body = await c.req.text();
-    const event = await stripe.webhooks.constructEventAsync(body, signature, c.env.STRIPE_WEBHOOK_SECRET);
+    const event = await stripe.webhooks.constructEventAsync(
+      body,
+      signature,
+      c.env.STRIPE_WEBHOOK_SECRET
+    );
     logger.info('Processing webhook event', { type: event.type, id: event.id });
 
     const db = getDb(c.env.DB);
@@ -204,10 +222,18 @@ apiRouter.post('/billing/webhook', async (c) => {
 
         // Use price ID lookup as source of truth, metadata as fallback, default to free
         const planTier = planInfo?.tier || subscription.metadata?.plan_tier || 'free';
-        const billingCycle = planInfo?.cycle || subscription.metadata?.billing_cycle || subscription.items?.data[0]?.plan?.interval;
+        const billingCycle =
+          planInfo?.cycle ||
+          subscription.metadata?.billing_cycle ||
+          subscription.items?.data[0]?.plan?.interval;
 
         // CRITICAL: If we couldn't determine plan tier from price or metadata, log error for manual review
-        if (planTier === 'free' && status === 'active' && !planInfo && !subscription.metadata?.plan_tier) {
+        if (
+          planTier === 'free' &&
+          status === 'active' &&
+          !planInfo &&
+          !subscription.metadata?.plan_tier
+        ) {
           logger.error('Cannot determine plan tier for active subscription - defaulting to free', {
             subscriptionId,
             priceId,
@@ -217,24 +243,39 @@ apiRouter.post('/billing/webhook', async (c) => {
         }
 
         // Normalize billing cycle
-        const normalizedCycle = billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
+        const normalizedCycle =
+          billingCycle === 'year' ? 'annual' : billingCycle === 'month' ? 'monthly' : billingCycle;
 
         const cancelAtPeriodEnd = subscription.cancel_at_period_end || false;
 
-        const userResult = await db.select().from(users).where(eq(users.stripe_customer_id, customerId)).limit(1);
+        const userResult = await db
+          .select()
+          .from(users)
+          .where(eq(users.stripe_customer_id, customerId))
+          .limit(1);
         if (userResult.length > 0) {
           // Always update all subscription fields including plan_tier
-          await db.update(users).set({
-            stripe_subscription_id: subscriptionId,
-            subscription_status: status,
-            subscription_current_period_end: currentPeriodEnd,
-            plan_tier: planTier as PlanTier,
-            billing_cycle: normalizedCycle,
-            cancel_at_period_end: cancelAtPeriodEnd,
-            updated_at: new Date().toISOString(),
-          }).where(eq(users.stripe_customer_id, customerId));
+          await db
+            .update(users)
+            .set({
+              stripe_subscription_id: subscriptionId,
+              subscription_status: status,
+              subscription_current_period_end: currentPeriodEnd,
+              plan_tier: planTier as PlanTier,
+              billing_cycle: normalizedCycle,
+              cancel_at_period_end: cancelAtPeriodEnd,
+              updated_at: new Date().toISOString(),
+            })
+            .where(eq(users.stripe_customer_id, customerId));
 
-          logger.info('Updated subscription', { customerId, subscriptionId, status, planTier, billingCycle: normalizedCycle, cancelAtPeriodEnd });
+          logger.info('Updated subscription', {
+            customerId,
+            subscriptionId,
+            status,
+            planTier,
+            billingCycle: normalizedCycle,
+            cancelAtPeriodEnd,
+          });
         } else {
           logger.warn('User not found for customer', { customerId });
         }
@@ -242,32 +283,41 @@ apiRouter.post('/billing/webhook', async (c) => {
       }
       case BILLING.WEBHOOK_EVENTS.SUBSCRIPTION_DELETED: {
         const subscription = event.data.object as any;
-        await db.update(users).set({
-          stripe_subscription_id: null,
-          subscription_status: 'canceled',
-          plan_tier: 'free',
-          billing_cycle: null,
-          cancel_at_period_end: false,
-          updated_at: new Date().toISOString(),
-        }).where(eq(users.stripe_customer_id, subscription.customer));
+        await db
+          .update(users)
+          .set({
+            stripe_subscription_id: null,
+            subscription_status: 'canceled',
+            plan_tier: 'free',
+            billing_cycle: null,
+            cancel_at_period_end: false,
+            updated_at: new Date().toISOString(),
+          })
+          .where(eq(users.stripe_customer_id, subscription.customer));
         logger.info('Subscription canceled', { customerId: subscription.customer });
         break;
       }
       case BILLING.WEBHOOK_EVENTS.PAYMENT_FAILED: {
         const invoice = event.data.object as any;
-        await db.update(users).set({
-          subscription_status: 'past_due',
-          updated_at: new Date().toISOString(),
-        }).where(eq(users.stripe_customer_id, invoice.customer));
+        await db
+          .update(users)
+          .set({
+            subscription_status: 'past_due',
+            updated_at: new Date().toISOString(),
+          })
+          .where(eq(users.stripe_customer_id, invoice.customer));
         logger.warn('Payment failed', { customerId: invoice.customer });
         break;
       }
       case BILLING.WEBHOOK_EVENTS.PAYMENT_SUCCEEDED: {
         const invoice = event.data.object as any;
-        await db.update(users).set({
-          subscription_status: 'active',
-          updated_at: new Date().toISOString(),
-        }).where(eq(users.stripe_customer_id, invoice.customer));
+        await db
+          .update(users)
+          .set({
+            subscription_status: 'active',
+            updated_at: new Date().toISOString(),
+          })
+          .where(eq(users.stripe_customer_id, invoice.customer));
         logger.info('Payment succeeded', { customerId: invoice.customer });
         break;
       }
@@ -382,9 +432,10 @@ apiRouter.get('/me', async (c) => {
         google: 'Google',
       };
 
-      const provider = accountResult.length > 0
-        ? providerMap[accountResult[0].provider] || accountResult[0].provider
-        : undefined;
+      const provider =
+        accountResult.length > 0
+          ? providerMap[accountResult[0].provider] || accountResult[0].provider
+          : undefined;
 
       return c.json({
         authenticated: true,
@@ -409,7 +460,7 @@ apiRouter.get('/me', async (c) => {
   }
 
   // For no-auth mode (development)
-  if (authMode === 'none' || (!c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev')) {
+  if (authMode === 'none' || !c.env.CF_ACCESS_AUD || c.env.CF_ACCESS_AUD === 'dev') {
     return c.json({
       authenticated: true,
       owner: auth.owner,

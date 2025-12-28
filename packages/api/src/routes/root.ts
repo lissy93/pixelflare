@@ -18,7 +18,8 @@ rootRouter.get('/', async (c) => {
   const baseUrl = `${url.protocol}//${url.host}`;
   const alive = true; // you are reading this, so i guess so
   const title = `${SITE.title} API`;
-  const message = 'Welcome to Pixelflare. The edge-powered image CDN - fast, free, and fully under your control 🌈';
+  const message =
+    'Welcome to Pixelflare. The edge-powered image CDN - fast, free, and fully under your control 🌈';
 
   return c.json({
     status: {

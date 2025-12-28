@@ -12,9 +12,10 @@ We've got built-in support for Cloudflare Zero Trust authentication. It's the ea
 
 1. Go to [Cloudflare Zero Trust Dashboard](https://one.dash.cloudflare.com/)
 2. Navigate to Access → Applications, and click Add an application → Self-hosted
-4. Configure your application, with a name, session duration, and your domain
+3. Configure your application, with a name, session duration, and your domain
 
 ## 2. Configure an Identity Provider
+
 > In this example, we'll use GitHub, but you can choose any [supported identify provider](../authentication#supported-identity-providers)
 
 1. Log into GitHub, go to Settings → Developer settings → [OAuth Apps](https://github.com/settings/applications/new)
@@ -27,7 +28,7 @@ Then
 
 1. Head back to your Zero Trust Dashboard, go to Settings → Authentication
 2. Click Add new under Login methods, and choose your provider (like GitHub)
-5. Paste in your Client ID and Client Secret, and save
+3. Paste in your Client ID and Client Secret, and save
 
 ## 3. Add Access Policy
 
@@ -119,7 +120,6 @@ sequenceDiagram
     end
 ```
 
-
 ### JWT Verification
 
 - JWT in `Cf-Access-Jwt-Assertion` header or `CF_Authorization` cookie
@@ -128,4 +128,3 @@ sequenceDiagram
 - Validates audience claim matches `CF_ACCESS_AUD`
 - Validates expiration and not-before claims
 - Caches certs for 60 minutes
-

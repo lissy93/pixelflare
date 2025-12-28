@@ -37,17 +37,30 @@ export async function customDomainMiddleware(c: Context<{ Bindings: Env }>, next
 
   // On custom domains, block API, auth, and health routes
   const path = c.req.path;
-  if (path.startsWith('/v1') || path.startsWith('/auth') || path === '/_auth-check' || path === '/health') {
-    return c.json({
-      code: 'FORBIDDEN',
-      message: 'API routes are not available on custom domains',
-    }, 403);
+  if (
+    path.startsWith('/v1') ||
+    path.startsWith('/auth') ||
+    path === '/_auth-check' ||
+    path === '/health'
+  ) {
+    return c.json(
+      {
+        code: 'FORBIDDEN',
+        message: 'API routes are not available on custom domains',
+      },
+      403
+    );
   }
 
   // Handle custom domain requests (profile pages and CDN routes)
   const { handleCustomDomainRequest } = await import('@/routes/cdn/custom-domains');
   const { serveImage } = await import('@/routes/cdn/core-serving');
-  const customDomainResponse = await handleCustomDomainRequest(c, url.hostname, url.pathname, serveImage);
+  const customDomainResponse = await handleCustomDomainRequest(
+    c,
+    url.hostname,
+    url.pathname,
+    serveImage
+  );
   if (customDomainResponse) {
     return customDomainResponse;
   }

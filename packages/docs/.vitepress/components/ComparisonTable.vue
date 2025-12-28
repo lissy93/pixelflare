@@ -17,22 +17,27 @@ import { services, type ServiceCategory, type Service } from '../data/image-serv
 // State
 const search = ref('');
 const category = ref<ServiceCategory | 'all'>('all');
-const selectedFields = ref(new Set<MetricId>(metricDefinitions.filter(m => m).map(m => m.id)));
+const selectedFields = ref(new Set<MetricId>(metricDefinitions.filter((m) => m).map((m) => m.id)));
 const fieldsOpen = ref(false);
 const sortBy = ref<MetricId | null>(null);
 const sortDesc = ref(true);
 const fieldsRef = ref<HTMLElement | null>(null);
 
 // Computed
-const categories = computed(() => ['all', ...new Set(services.filter(s => s).map(s => s.category))] as const);
+const categories = computed(
+  () => ['all', ...new Set(services.filter((s) => s).map((s) => s.category))] as const
+);
 
-const visibleMetrics = computed(() => metricDefinitions.filter(m => m && selectedFields.value.has(m.id)));
+const visibleMetrics = computed(() =>
+  metricDefinitions.filter((m) => m && selectedFields.value.has(m.id))
+);
 
 const filteredServices = computed(() => {
   const q = search.value.trim().toLowerCase();
-  let result = services.filter(s =>
-    (category.value === 'all' || s.category === category.value) &&
-    (!q || s.name.toLowerCase().includes(q) || s.shortDescription.toLowerCase().includes(q))
+  let result = services.filter(
+    (s) =>
+      (category.value === 'all' || s.category === category.value) &&
+      (!q || s.name.toLowerCase().includes(q) || s.shortDescription.toLowerCase().includes(q))
   );
   if (sortBy.value) {
     const id = sortBy.value;
@@ -52,19 +57,28 @@ const scoreOf = (s: Service, id: MetricId): number => {
 
 const displayFor = (s: Service, id: MetricId): CellDisplay => {
   const v = getMetricValue(s, id);
-  return isBooleanMetric(id) ? booleanToDisplay(v as BoolValue | null) : scaleToDisplay(v as ScaleValue | null);
+  return isBooleanMetric(id)
+    ? booleanToDisplay(v as BoolValue | null)
+    : scaleToDisplay(v as ScaleValue | null);
 };
 
 const noteFor = (s: Service, id: MetricId) => getMetricNote(s, id);
 
 const faviconUrl = (url: string) => {
-  try { return `https://favicon.im/${new URL(url).hostname}`; } catch { return ''; }
+  try {
+    return `https://favicon.im/${new URL(url).hostname}`;
+  } catch {
+    return '';
+  }
 };
 
 // Actions
 const toggleSort = (id: MetricId) => {
   if (sortBy.value === id) sortDesc.value = !sortDesc.value;
-  else { sortBy.value = id; sortDesc.value = true; }
+  else {
+    sortBy.value = id;
+    sortDesc.value = true;
+  }
 };
 
 const toggleField = (id: MetricId) => {
@@ -74,7 +88,7 @@ const toggleField = (id: MetricId) => {
 };
 
 const setAllFields = (all: boolean) => {
-  selectedFields.value = new Set(all ? metricDefinitions.filter(m => m).map(m => m.id) : []);
+  selectedFields.value = new Set(all ? metricDefinitions.filter((m) => m).map((m) => m.id) : []);
 };
 
 // Click outside
@@ -95,8 +109,14 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
         </label>
         <div class="cmp-field" ref="fieldsRef">
           <span class="cmp-label">Fields</span>
-          <button type="button" class="cmp-input cmp-dropdown-btn" @click="fieldsOpen = !fieldsOpen" aria-haspopup="listbox">
-            {{ selectedFields.size }}/{{ metricDefinitions.length }} <span aria-hidden="true">▼</span>
+          <button
+            type="button"
+            class="cmp-input cmp-dropdown-btn"
+            @click="fieldsOpen = !fieldsOpen"
+            aria-haspopup="listbox"
+          >
+            {{ selectedFields.size }}/{{ metricDefinitions.length }}
+            <span aria-hidden="true">▼</span>
           </button>
           <div v-if="fieldsOpen" class="cmp-dropdown" role="listbox">
             <div class="cmp-dropdown-actions">
@@ -104,14 +124,21 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
               <button type="button" @click="setAllFields(false)">None</button>
             </div>
             <label v-for="m in metricDefinitions" :key="m.id" class="cmp-dropdown-item">
-              <input type="checkbox" :checked="selectedFields.has(m.id)" @change="toggleField(m.id)" /> {{ m.label }}
+              <input
+                type="checkbox"
+                :checked="selectedFields.has(m.id)"
+                @change="toggleField(m.id)"
+              />
+              {{ m.label }}
             </label>
           </div>
         </div>
         <label class="cmp-field">
           <span class="cmp-label">Category</span>
           <select v-model="category" class="cmp-input">
-            <option v-for="c in categories" :key="c" :value="c">{{ c === 'all' ? 'All' : c }}</option>
+            <option v-for="c in categories" :key="c" :value="c">
+              {{ c === 'all' ? 'All' : c }}
+            </option>
           </select>
         </label>
       </div>
@@ -119,14 +146,22 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
 
     <div class="cmp-table-wrap" role="region" aria-label="Comparison table" tabindex="0">
       <table class="cmp-table">
-        <caption class="sr-only">Feature comparison of image hosting providers</caption>
+        <caption class="sr-only">
+          Feature comparison of image hosting providers
+        </caption>
         <thead>
           <tr>
             <th scope="col" class="cmp-th cmp-th--name">Provider</th>
             <th
-              v-for="m in visibleMetrics" :key="m.id" scope="col"
-              class="cmp-th cmp-th--sort" :class="{ 'cmp-th--active': sortBy === m.id }"
-              :title="m.label" @click="toggleSort(m.id)" role="columnheader" aria-sort="none"
+              v-for="m in visibleMetrics"
+              :key="m.id"
+              scope="col"
+              class="cmp-th cmp-th--sort"
+              :class="{ 'cmp-th--active': sortBy === m.id }"
+              :title="m.label"
+              @click="toggleSort(m.id)"
+              role="columnheader"
+              aria-sort="none"
             >
               <span class="cmp-th-label">{{ m.label }}</span>
               <span v-if="sortBy === m.id" class="cmp-th-arrow">{{ sortDesc ? '↓' : '↑' }}</span>
@@ -137,17 +172,30 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
           <tr v-for="s in filteredServices" :key="s.id">
             <th scope="row" class="cmp-provider">
               <div class="cmp-provider-row">
-                <img :src="faviconUrl(s.url)" alt="" width="16" height="16" loading="lazy" class="cmp-favicon" />
-                <a :href="s.url" target="_blank" rel="noreferrer" class="cmp-provider-name">{{ s.name }}</a>
+                <img
+                  :src="faviconUrl(s.url)"
+                  alt=""
+                  width="16"
+                  height="16"
+                  loading="lazy"
+                  class="cmp-favicon"
+                />
+                <a :href="s.url" target="_blank" rel="noreferrer" class="cmp-provider-name">{{
+                  s.name
+                }}</a>
                 <span class="cmp-badge">{{ s.category }}</span>
               </div>
               <p class="cmp-provider-desc">{{ s.shortDescription }}</p>
             </th>
             <td
-              v-for="m in visibleMetrics" :key="m.id" class="cmp-cell"
+              v-for="m in visibleMetrics"
+              :key="m.id"
+              class="cmp-cell"
               :style="{ background: displayFor(s, m.id).bgColor, color: displayFor(s, m.id).color }"
               :data-tip="noteFor(s, m.id)"
-            >{{ displayFor(s, m.id).symbol }}</td>
+            >
+              {{ displayFor(s, m.id).symbol }}
+            </td>
           </tr>
           <tr v-if="!filteredServices.length">
             <td :colspan="visibleMetrics.length + 1" class="cmp-empty">No matches found.</td>
@@ -431,7 +479,9 @@ onUnmounted(() => document.removeEventListener('click', onDocClick));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.15s, transform 0.15s;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
   pointer-events: none;
 }
 

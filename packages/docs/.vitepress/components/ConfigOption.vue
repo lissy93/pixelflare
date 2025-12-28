@@ -17,10 +17,14 @@ const badge = computed(() => {
 
 const typeLabel = computed(() => {
   switch (props.type) {
-    case 'env': return 'Environment Variable';
-    case 'terraform': return 'Terraform Variable';
-    case 'config': return 'Configuration';
-    default: return 'Option';
+    case 'env':
+      return 'Environment Variable';
+    case 'terraform':
+      return 'Terraform Variable';
+    case 'config':
+      return 'Configuration';
+    default:
+      return 'Option';
   }
 });
 </script>

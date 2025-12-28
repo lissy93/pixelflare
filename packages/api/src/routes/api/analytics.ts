@@ -5,8 +5,6 @@
  * GET /v1/analytics/images/:id?days=30 - Get per-image consumption stats
  */
 
- 
-
 import { images } from '@database';
 import { eq, inArray } from 'drizzle-orm';
 import { ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS, PAGINATION } from '@pixflare/config';
@@ -15,7 +13,12 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { createRouter, requireScopes } from '@/lib/router';
 import { getUsageLimitInfo } from '@/lib/usage-limits';
 import { authMiddleware } from '@/middleware/auth';
-import { getUserUsageRoute, getImageStatsRoute, getImageFlowsRoute, getUsageLimitsRoute } from '@/schemas/analytics';
+import {
+  getUserUsageRoute,
+  getImageStatsRoute,
+  getImageFlowsRoute,
+  getUsageLimitsRoute,
+} from '@/schemas/analytics';
 import { getUserUsageStats, getImageStats, getImageFlows } from '@/services/analytics';
 
 export const analyticsRouter = createRouter();
@@ -46,7 +49,9 @@ analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const db = c.get('db');
   const { days: daysStr, offset: offsetStr } = c.req.valid('query');
 
-  const days = daysStr ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
+  const days = daysStr
+    ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
+    : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
 
   const stats = await getUserUsageStats(c.env, db, c.env.DB, auth.owner, days, offset);
@@ -63,12 +68,17 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const { id: imageIds } = c.req.valid('param');
   const { days: daysStr, offset: offsetStr } = c.req.valid('query');
 
-  const days = daysStr ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
+  const days = daysStr
+    ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
+    : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
 
   // Check if comma-separated IDs (batch request)
   if (imageIds.includes(',')) {
-    const ids = imageIds.split(',').map((id) => id.trim()).filter((id) => id.length > 0);
+    const ids = imageIds
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0);
 
     // Limit batch size to prevent abuse
     if (ids.length > 100) {
@@ -123,9 +133,13 @@ analyticsRouter.openapi(getImageFlowsRoute, async (c) => {
   const auth = c.get('auth');
   const { days: daysStr, offset: offsetStr, limit: limitStr } = c.req.valid('query');
 
-  const days = daysStr ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS) : ANALYTICS_DEFAULT_DAYS;
+  const days = daysStr
+    ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
+    : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
-  const limit = limitStr ? Math.min(Math.max(parseInt(limitStr, 10), 1), PAGINATION.MAX_LIMIT) : PAGINATION.DEFAULT_LIMIT;
+  const limit = limitStr
+    ? Math.min(Math.max(parseInt(limitStr, 10), 1), PAGINATION.MAX_LIMIT)
+    : PAGINATION.DEFAULT_LIMIT;
 
   const flows = await getImageFlows(c.env, c.env.DB, auth.owner, days, offset, limit);
 

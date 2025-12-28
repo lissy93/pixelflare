@@ -17,10 +17,9 @@ const LENGTH_THRESHOLD = 0.5; // Flag if translation is 50% longer/shorter
 
 // Load all message files
 const enData = JSON.parse(fs.readFileSync(path.join(MESSAGES_DIR, 'en.json'), 'utf8'));
-const enKeys = Object.keys(enData).filter(k => k !== '$schema');
+const enKeys = Object.keys(enData).filter((k) => k !== '$schema');
 
-const files = fs.readdirSync(MESSAGES_DIR)
-  .filter(f => f.endsWith('.json') && f !== 'en.json');
+const files = fs.readdirSync(MESSAGES_DIR).filter((f) => f.endsWith('.json') && f !== 'en.json');
 
 function extractVariables(text) {
   const matches = text.match(/\{[^}]+\}/g);
@@ -40,13 +39,13 @@ function checkTranslation(key, enValue, langValue) {
   const langLen = langValue.length;
   const ratio = langLen / enLen;
 
-  if (ratio > (1 + LENGTH_THRESHOLD) || ratio < (1 - LENGTH_THRESHOLD)) {
+  if (ratio > 1 + LENGTH_THRESHOLD || ratio < 1 - LENGTH_THRESHOLD) {
     issues.push({
       type: 'length',
       key,
       enLen,
       langLen,
-      ratio: ratio.toFixed(2)
+      ratio: ratio.toFixed(2),
     });
   }
 
@@ -54,15 +53,15 @@ function checkTranslation(key, enValue, langValue) {
   const enVars = extractVariables(enValue);
   const langVars = extractVariables(langValue);
 
-  const missingVars = enVars.filter(v => !langVars.includes(v));
-  const extraVars = langVars.filter(v => !enVars.includes(v));
+  const missingVars = enVars.filter((v) => !langVars.includes(v));
+  const extraVars = langVars.filter((v) => !enVars.includes(v));
 
   if (missingVars.length > 0 || extraVars.length > 0) {
     issues.push({
       type: 'variables',
       key,
       missingVars,
-      extraVars
+      extraVars,
     });
   }
 
@@ -72,12 +71,12 @@ function checkTranslation(key, enValue, langValue) {
 export function findInconsistentTranslations() {
   const results = {};
 
-  files.forEach(file => {
+  files.forEach((file) => {
     const lang = file.replace('.json', '');
     const data = JSON.parse(fs.readFileSync(path.join(MESSAGES_DIR, file), 'utf8'));
     const issues = [];
 
-    Object.keys(data).forEach(key => {
+    Object.keys(data).forEach((key) => {
       if (key === '$schema' || !enData[key]) return;
 
       const translationIssues = checkTranslation(key, enData[key], data[key]);
@@ -86,15 +85,16 @@ export function findInconsistentTranslations() {
 
     if (issues.length > 0) {
       results[lang] = {
-        identical: issues.filter(i => i.type === 'identical'),
-        length: issues.filter(i => i.type === 'length'),
-        variables: issues.filter(i => i.type === 'variables'),
+        identical: issues.filter((i) => i.type === 'identical'),
+        length: issues.filter((i) => i.type === 'length'),
+        variables: issues.filter((i) => i.type === 'variables'),
       };
     }
   });
 
-  const totalIssues = Object.values(results).reduce((sum, r) =>
-    sum + r.identical.length + r.length.length + r.variables.length, 0
+  const totalIssues = Object.values(results).reduce(
+    (sum, r) => sum + r.identical.length + r.length.length + r.variables.length,
+    0
   );
 
   return { results, totalIssues };
@@ -110,14 +110,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (languages.length === 0) {
     logger.success('All translations are consistent!\n');
   } else {
-    languages.forEach(lang => {
+    languages.forEach((lang) => {
       const { identical, length, variables } = results[lang];
       const total = identical.length + length.length + variables.length;
 
       log(`\n${logger.color('🌐 ' + lang.toUpperCase(), logger.colors.bright)} (${total} issues)`);
 
       if (identical.length > 0) {
-        log(`\n  ${logger.color('Identical to English:', logger.colors.yellow)} ${identical.length} key(s)`);
+        log(
+          `\n  ${logger.color('Identical to English:', logger.colors.yellow)} ${identical.length} key(s)`
+        );
         identical.slice(0, 10).forEach(({ key }) => {
           log(`    - ${key}: "${enData[key]}"`);
         });
@@ -127,7 +129,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       }
 
       if (variables.length > 0) {
-        log(`\n  ${logger.color('Variable Mismatches:', logger.colors.red)} ${variables.length} key(s)`);
+        log(
+          `\n  ${logger.color('Variable Mismatches:', logger.colors.red)} ${variables.length} key(s)`
+        );
         variables.slice(0, 5).forEach(({ key, missingVars, extraVars }) => {
           log(`    - ${key}`);
           if (missingVars.length > 0) {
@@ -143,7 +147,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       }
 
       if (length.length > 0) {
-        log(`\n  ${logger.color('Length Differences:', logger.colors.yellow)} ${length.length} key(s)`);
+        log(
+          `\n  ${logger.color('Length Differences:', logger.colors.yellow)} ${length.length} key(s)`
+        );
         length.slice(0, 5).forEach(({ key, enLen, langLen, ratio }) => {
           log(`    - ${key}: EN=${enLen}, ${lang.toUpperCase()}=${langLen} (${ratio}x)`);
         });
@@ -153,6 +159,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       }
     });
 
-    log(`\n${totalIssues > 0 ? '❌' : '✅'} ${totalIssues} inconsistenc${totalIssues !== 1 ? 'ies' : 'y'} found across ${languages.length} locale${languages.length !== 1 ? 's' : ''}\n`);
+    log(
+      `\n${totalIssues > 0 ? '❌' : '✅'} ${totalIssues} inconsistenc${totalIssues !== 1 ? 'ies' : 'y'} found across ${languages.length} locale${languages.length !== 1 ? 's' : ''}\n`
+    );
   }
 }

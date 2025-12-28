@@ -49,18 +49,24 @@ export default ts.config(
   {
     rules: {
       // TypeScript
-      '@typescript-eslint/no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_',
-      }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
 
       // Svelte - balanced warnings
       'svelte/no-at-html-tags': 'warn',
-      'svelte/valid-compile': ['error', {
-        ignoreWarnings: true, // Don't treat compiler warnings as errors
-      }],
+      'svelte/valid-compile': [
+        'error',
+        {
+          ignoreWarnings: true, // Don't treat compiler warnings as errors
+        },
+      ],
       'svelte/no-unused-svelte-ignore': 'warn',
 
       // General

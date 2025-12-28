@@ -5,13 +5,19 @@
 
 import { users } from '@database';
 import { eq } from 'drizzle-orm';
-import { BILLING, isBillingEnabled, getPlanConfig, getStripePriceId, type PlanTier } from '@pixflare/config';
+import {
+  BILLING,
+  isBillingEnabled,
+  getPlanConfig,
+  getStripePriceId,
+  type PlanTier,
+} from '@pixflare/config';
 import type {
   SubscriptionInfo,
   BillingPlanInfo,
   CheckoutSessionResponse,
   PortalSessionResponse,
-  CreateCheckoutRequest
+  CreateCheckoutRequest,
 } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
@@ -87,21 +93,33 @@ billingRouter.get('/subscription', async (c) => {
         const subscription = await stripe.subscriptions.retrieve(user.stripe_subscription_id);
 
         const billingCycle = user.billing_cycle as 'monthly' | 'annual';
-        const priceUsd = billingCycle === 'annual' ? planConfig.price_annual_usd : planConfig.price_monthly_usd;
+        const priceUsd =
+          billingCycle === 'annual' ? planConfig.price_annual_usd : planConfig.price_monthly_usd;
 
         // Get timestamps from subscription items (API version 2025-12-15.clover structure)
         const subscriptionItem = subscription.items?.data?.[0];
-        if (subscriptionItem?.current_period_start && typeof subscriptionItem.current_period_start === 'number') {
-          response.current_period_start = new Date(subscriptionItem.current_period_start * 1000).toISOString();
+        if (
+          subscriptionItem?.current_period_start &&
+          typeof subscriptionItem.current_period_start === 'number'
+        ) {
+          response.current_period_start = new Date(
+            subscriptionItem.current_period_start * 1000
+          ).toISOString();
         }
-        if (subscriptionItem?.current_period_end && typeof subscriptionItem.current_period_end === 'number') {
-          response.current_period_end = new Date(subscriptionItem.current_period_end * 1000).toISOString();
+        if (
+          subscriptionItem?.current_period_end &&
+          typeof subscriptionItem.current_period_end === 'number'
+        ) {
+          response.current_period_end = new Date(
+            subscriptionItem.current_period_end * 1000
+          ).toISOString();
         }
 
         response.cancel_at_period_end = subscription.cancel_at_period_end || false;
-        response.canceled_at = subscription.canceled_at && typeof subscription.canceled_at === 'number'
-          ? new Date(subscription.canceled_at * 1000).toISOString()
-          : null;
+        response.canceled_at =
+          subscription.canceled_at && typeof subscription.canceled_at === 'number'
+            ? new Date(subscription.canceled_at * 1000).toISOString()
+            : null;
         response.billing_cycle = billingCycle;
         response.price_usd = priceUsd;
 
@@ -112,7 +130,7 @@ billingRouter.get('/subscription', async (c) => {
             limit: 12,
           });
 
-          response.invoices = invoices.data.map(inv => ({
+          response.invoices = invoices.data.map((inv) => ({
             id: inv.id,
             amount_paid: inv.amount_paid / 100,
             amount_due: inv.amount_due / 100,
@@ -124,9 +142,10 @@ billingRouter.get('/subscription', async (c) => {
 
           // Fetch default payment method
           if (subscription.default_payment_method) {
-            const pmId = typeof subscription.default_payment_method === 'string'
-              ? subscription.default_payment_method
-              : subscription.default_payment_method.id;
+            const pmId =
+              typeof subscription.default_payment_method === 'string'
+                ? subscription.default_payment_method
+                : subscription.default_payment_method.id;
 
             const paymentMethod = await stripe.paymentMethods.retrieve(pmId);
 
@@ -143,7 +162,9 @@ billingRouter.get('/subscription', async (c) => {
         }
       } catch (stripeError) {
         const errorMsg = stripeError instanceof Error ? stripeError.message : String(stripeError);
-        logger.warn(`Failed to fetch Stripe data: ${errorMsg} (subId: ${user.stripe_subscription_id})`);
+        logger.warn(
+          `Failed to fetch Stripe data: ${errorMsg} (subId: ${user.stripe_subscription_id})`
+        );
       }
     }
 
@@ -172,14 +193,15 @@ billingRouter.get('/plans', async (c) => {
     const db = getDb(c.env.DB);
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
-    const currentPlan = userResult.length > 0 ? (userResult[0].plan_tier || 'free') : 'free';
+    const currentPlan = userResult.length > 0 ? userResult[0].plan_tier || 'free' : 'free';
 
     const plans: BillingPlanInfo[] = Object.entries(BILLING.PLANS).map(([tier, config]) => ({
       tier,
       name: config.name,
       price_monthly_usd: config.price_monthly_usd,
       price_annual_usd: config.price_annual_usd,
-      stripe_price_monthly: 'stripe_price_monthly' in config ? config.stripe_price_monthly : undefined,
+      stripe_price_monthly:
+        'stripe_price_monthly' in config ? config.stripe_price_monthly : undefined,
       stripe_price_annual: 'stripe_price_annual' in config ? config.stripe_price_annual : undefined,
       max_images: config.MAX_IMAGES,
       features: [...config.features], // Copy to mutable array
@@ -203,7 +225,9 @@ billingRouter.post('/create-checkout-session', async (c) => {
   const logger = getLogger(c);
 
   if (!isBillingEnabled(c.env)) {
-    throw new ValidationError('Billing is not enabled on this instance', { reason: 'billing_disabled' });
+    throw new ValidationError('Billing is not enabled on this instance', {
+      reason: 'billing_disabled',
+    });
   }
 
   if (!c.env.STRIPE_SECRET_KEY) {
@@ -216,7 +240,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
 
     if (!price_id || !plan_tier || !billing_cycle) {
       throw new ValidationError('Missing required fields', {
-        required: ['price_id', 'plan_tier', 'billing_cycle']
+        required: ['price_id', 'plan_tier', 'billing_cycle'],
       });
     }
 
@@ -233,7 +257,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
     if (price_id !== expectedPriceId) {
       throw new ValidationError('Price ID mismatch', {
         expected: expectedPriceId,
-        received: price_id
+        received: price_id,
       });
     }
 
@@ -265,7 +289,8 @@ billingRouter.post('/create-checkout-session', async (c) => {
       customerId = customer.id;
 
       // Save customer ID to database
-      await db.update(users)
+      await db
+        .update(users)
         .set({
           stripe_customer_id: customerId,
           updated_at: new Date().toISOString(),
@@ -312,7 +337,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
       sessionId: session.id,
       customerId,
       plan_tier,
-      billing_cycle
+      billing_cycle,
     });
 
     return c.json<CheckoutSessionResponse>({ url: session.url! });
@@ -322,7 +347,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
     }
     logger.error('Failed to create checkout session', error);
     throw new ValidationError('Failed to create checkout session', {
-      reason: error instanceof Error ? error.message : 'unknown_error'
+      reason: error instanceof Error ? error.message : 'unknown_error',
     });
   }
 });
@@ -336,7 +361,9 @@ billingRouter.post('/create-portal-session', async (c) => {
   const logger = getLogger(c);
 
   if (!isBillingEnabled(c.env)) {
-    throw new ValidationError('Billing is not enabled on this instance', { reason: 'billing_disabled' });
+    throw new ValidationError('Billing is not enabled on this instance', {
+      reason: 'billing_disabled',
+    });
   }
 
   if (!c.env.STRIPE_SECRET_KEY) {
@@ -355,7 +382,7 @@ billingRouter.post('/create-portal-session', async (c) => {
 
     if (!user.stripe_customer_id) {
       throw new ValidationError('No billing account found', {
-        message: 'Please subscribe to a plan first'
+        message: 'Please subscribe to a plan first',
       });
     }
 
@@ -377,7 +404,7 @@ billingRouter.post('/create-portal-session', async (c) => {
 
     logger.info('Created portal session', {
       customerId: user.stripe_customer_id,
-      owner: auth.owner
+      owner: auth.owner,
     });
 
     return c.json<PortalSessionResponse>({ url: session.url });
@@ -387,7 +414,7 @@ billingRouter.post('/create-portal-session', async (c) => {
     }
     logger.error('Failed to create portal session', error);
     throw new ValidationError('Failed to create portal session', {
-      reason: error instanceof Error ? error.message : 'unknown_error'
+      reason: error instanceof Error ? error.message : 'unknown_error',
     });
   }
 });

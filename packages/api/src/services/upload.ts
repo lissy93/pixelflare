@@ -26,7 +26,10 @@ export interface ProcessedFileData {
   encryptionMetadata: string | null;
 }
 
-export async function validateFileSize(contentLength: string | undefined, imageId: string): Promise<void> {
+export async function validateFileSize(
+  contentLength: string | undefined,
+  imageId: string
+): Promise<void> {
   if (contentLength) {
     const size = parseInt(contentLength, 10);
     if (size > MAX_FILE_SIZE) {
@@ -59,13 +62,8 @@ export async function processImageData(
 
   // Encrypt if requested
   if (metadata.isEncrypted === 1 && metadata.keyVersion && env.ENCRYPTION_ROOT_KEY) {
-    const {
-      getTMK,
-      generateCEK,
-      wrapCEK,
-      encryptImageBytes,
-      buildEncryptionMetadata,
-    } = await import('@/lib/encryption');
+    const { getTMK, generateCEK, wrapCEK, encryptImageBytes, buildEncryptionMetadata } =
+      await import('@/lib/encryption');
 
     const tmk = await getTMK(
       metadata.owner,

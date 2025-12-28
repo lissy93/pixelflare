@@ -51,10 +51,18 @@ async function processVerificationCheck(
           retry_count: retry_count + 1,
         };
         await env.CUSTOM_DOMAIN_QUEUE.send(nextMessage);
-        logger.info('Re-queued verification check', { owner, hostname, nextRetry: retry_count + 1 });
+        logger.info('Re-queued verification check', {
+          owner,
+          hostname,
+          nextRetry: retry_count + 1,
+        });
       }
     } else {
-      logger.warn('Max retries reached for custom domain verification', { owner, hostname, retry_count });
+      logger.warn('Max retries reached for custom domain verification', {
+        owner,
+        hostname,
+        retry_count,
+      });
     }
     return;
   }

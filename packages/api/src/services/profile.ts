@@ -11,10 +11,7 @@ import { logger } from '@/lib/logger';
 /**
  * Get user profile
  */
-export async function getProfile(
-  db: D1Database,
-  owner: string
-): Promise<ProfileResource> {
+export async function getProfile(db: D1Database, owner: string): Promise<ProfileResource> {
   const stmt = db.prepare(
     `SELECT owner, name, profile_picture, bio, website, github, profile_visibility
      FROM users

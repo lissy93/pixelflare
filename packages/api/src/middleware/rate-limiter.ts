@@ -32,18 +32,15 @@ export interface RateLimitConfig {
  * }));
  * ```
  */
-export function createRateLimitMiddleware(config: RateLimitConfig): MiddlewareHandler<RouterContext> {
+export function createRateLimitMiddleware(
+  config: RateLimitConfig
+): MiddlewareHandler<RouterContext> {
   return async (c, next) => {
     const key = config.keyGenerator
       ? config.keyGenerator(c)
       : `${config.keyPrefix}:${getClientIp(c)}`;
 
-    const result = await checkRateLimit(
-      c.env.KV_CACHE,
-      key,
-      config.limit,
-      config.windowMs
-    );
+    const result = await checkRateLimit(c.env.KV_CACHE, key, config.limit, config.windowMs);
 
     // Set rate limit headers
     c.header('X-RateLimit-Limit', String(result.limit));
