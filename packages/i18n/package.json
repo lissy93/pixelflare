@@ -25,7 +25,7 @@
     "check:consistency": "node scripts/find-inconsistent-translations.js",
     "check:missing-translations": "node scripts/find-missing-translations.js",
     "check": "node scripts/stats.js",
-    "check:all": "npm run check:hardcoded && npm run check:invalid-keys && npm run check:unused-keys && npm run check:consistency && npm run check:missing-translations"
+    "check:all": "pnpm run check:hardcoded && pnpm run check:invalid-keys && pnpm run check:unused-keys && pnpm run check:consistency && pnpm run check:missing-translations"
   },
   "dependencies": {
     "@inlang/paraglide-js": "^2.5.0"
