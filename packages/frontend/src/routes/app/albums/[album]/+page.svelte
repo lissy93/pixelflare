@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EllipsisVertical, Pencil, Trash2, Upload } from 'lucide-svelte';
+  import { EllipsisVertical, Pencil, Trash2, Upload, Download } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
@@ -11,6 +11,7 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
+  import { downloadAlbumAsZip } from '$lib/utils/download';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
 
   const DEFAULT_ALBUM = 'images';
@@ -31,6 +32,7 @@
   });
   let updating = $state(false);
   let deleting = $state(false);
+  let downloading = $state(false);
   let prefetchTriggered = $state(false);
   let searchMode = $state(false);
 
@@ -196,6 +198,49 @@
       deleting = false;
     }
   }
+
+  async function handleDownloadAlbum() {
+    if (downloading) return;
+
+    downloading = true;
+    let toastId: number | null = null;
+
+    try {
+      // Create a loading toast that will be updated with progress
+      toastId = toast.info('Preparing album download...', { duration: 0 });
+
+      await downloadAlbumAsZip(
+        album.album,
+        album.title,
+        (current: number, total: number) => {
+          // Update toast with progress
+          if (toastId !== null) {
+            toast.dismiss(toastId);
+            toastId = toast.info(`Downloading album... (${current}/${total} images)`, {
+              duration: 0,
+            });
+          }
+        }
+      );
+
+      // Update to success toast
+      if (toastId !== null) {
+        toast.dismiss(toastId);
+      }
+      toast.success(`Album "${album.title}" downloaded successfully`);
+    } catch (err) {
+      handleError(err, {
+        operation: 'Download album',
+        component: 'AlbumPage',
+      });
+      if (toastId !== null) {
+        toast.dismiss(toastId);
+      }
+      toast.fromError(err);
+    } finally {
+      downloading = false;
+    }
+  }
 </script>
 
 <PageMeta
@@ -245,6 +290,20 @@
             <button onclick={openEditModal}>
               <Pencil class="w-4 h-4" />
               Edit Album
+            </button>
+          </li>
+          <li
+            class="tooltip tooltip-left"
+            data-tip={album.count === 0 ? 'Album is empty' : ''}
+          >
+            <button
+              onclick={handleDownloadAlbum}
+              disabled={downloading || album.count === 0}
+              class:opacity-50={album.count === 0}
+              class:cursor-not-allowed={album.count === 0}
+            >
+              <Download class="w-4 h-4" />
+              Download Album
             </button>
           </li>
           <li
