@@ -12,11 +12,15 @@ import { rewriteProfileHtml } from '@/lib/html-rewriter-handlers';
 
 /**
  * Extract default hostnames from environment
+ * Used to determine if a request is from our domain, localohst or user's custom domain
  */
 export function getDefaultHosts(env: Env): string[] {
-  return [env.CDN_PUBLIC_HOST, env.API_HOST.replace('/api', ''), env.APP_HOST].filter(
+  const hosts = [env.CDN_PUBLIC_HOST, env.API_HOST.replace('/api', ''), env.APP_HOST].filter(
     (h) => h && !h.includes('/')
   );
+  const localHosts = ['localhost', '127.0.0.1', '0.0.0.0', '[::1]'];
+
+  return [...hosts, ...localHosts];
 }
 
 /**
