@@ -367,14 +367,14 @@
     {:else}
       <div class="card bg-base-200">
         <div class="overflow-x-auto">
-          <table class="table">
+          <table class="table table-sm md:table-md">
             <thead>
               <tr>
-                <th>{t(m.settings_audit_log_table_time)}</th>
-                <th>{t(m.settings_audit_log_table_action)}</th>
-                <th>{t(m.settings_audit_log_table_resource)}</th>
-                <th>{t(m.settings_audit_log_table_status)}</th>
-                <th>{t(m.settings_audit_log_table_description)}</th>
+                <th class="whitespace-nowrap">{t(m.settings_audit_log_table_time)}</th>
+                <th class="whitespace-nowrap">{t(m.settings_audit_log_table_action)}</th>
+                <th class="whitespace-nowrap">{t(m.settings_audit_log_table_resource)}</th>
+                <th class="whitespace-nowrap">{t(m.settings_audit_log_table_status)}</th>
+                <th class="w-full">{t(m.settings_audit_log_table_description)}</th>
               </tr>
             </thead>
             <tbody>
@@ -386,24 +386,40 @@
                       {formatRelativeTime(log.created_at)}
                     </div>
                   </td>
-                  <td>
+                  <td class="whitespace-nowrap">
                     <div class="badge badge-sm gap-1 {getActionBadgeClass(log.action)}">
                       <ActionIcon class="w-3 h-3" />
                       {log.action}
                     </div>
                   </td>
-                  <td>
+                  <td class="whitespace-nowrap">
                     <span class="font-mono text-xs opacity-70">{log.resource_type}</span>
                     {#if log.resource_id}
-                      <span class="block text-xs opacity-50">{log.resource_id}</span>
+                      {#if log.resource_type === 'image'}
+                        <a
+                          href="/app/search?q={log.resource_id}&go-to-first=true"
+                          class="block text-xs opacity-50 hover:opacity-100 hover:underline transition-opacity truncate max-w-[120px]"
+                          title={log.resource_id}
+                        >
+                          {log.resource_id}
+                        </a>
+                      {:else}
+                        <span class="block text-xs opacity-50 truncate max-w-[120px]" title={log.resource_id}
+                          >{log.resource_id}</span
+                        >
+                      {/if}
                     {/if}
                   </td>
-                  <td>
+                  <td class="whitespace-nowrap">
                     <div class="badge badge-sm {getStatusBadgeClass(log.status)}">
                       {log.status}
                     </div>
                   </td>
-                  <td class="max-w-md truncate">{log.description}</td>
+                  <td>
+                    <div class="max-w-xs lg:max-w-md truncate" title={log.description}>
+                      {log.description}
+                    </div>
+                  </td>
                 </tr>
               {/each}
             </tbody>

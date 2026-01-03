@@ -357,6 +357,16 @@ export const auditLogs = sqliteTable(
     createdIdx: index('idx_audit_logs_created').on(table.created_at),
     resourceIdx: index('idx_audit_logs_resource').on(table.resource_type, table.resource_id),
     actionIdx: index('idx_audit_logs_action').on(table.owner, table.action),
+    // Unique constraint to prevent duplicate audit logs within same second
+    // This prevents duplicates from retries or multiple middleware executions
+    uniqueEvent: uniqueIndex('idx_audit_logs_unique_event').on(
+      table.owner,
+      table.action,
+      table.resource_type,
+      table.resource_id,
+      table.status,
+      table.created_at
+    ),
   })
 );
 

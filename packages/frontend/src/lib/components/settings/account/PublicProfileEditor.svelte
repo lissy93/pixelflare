@@ -94,7 +94,7 @@
           <option value="private">Private - Profile is hidden from public view</option>
         </select>
         <div class="label">
-          <span class="label-text-alt opacity-70">
+          <span class="label-text-alt opacity-70 break-words truncate whitespace-normal">
             When set to private, your public profile page will not be accessible
           </span>
         </div>
@@ -116,7 +116,7 @@
           maxlength="100"
         />
         <div class="label">
-          <span class="label-text-alt opacity-70">
+          <span class="label-text-alt opacity-70 break-words truncate whitespace-normal">
             If not set, will default to your OAuth name or username
           </span>
         </div>
@@ -135,7 +135,7 @@
           maxlength="500"
         />
         <div class="label">
-          <span class="label-text-alt opacity-70">
+          <span class="label-text-alt opacity-70 break-words truncate whitespace-normal">
             If not set, will use your OAuth provider image or Gravatar
           </span>
         </div>

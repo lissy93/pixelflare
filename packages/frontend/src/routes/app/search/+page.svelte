@@ -22,6 +22,7 @@
   const urlQuery = $derived($page.url.searchParams.get('q') || '');
   const urlSort = $derived(($page.url.searchParams.get('sort') || 'relevance') as SortOption);
   const urlAlbum = $derived($page.url.searchParams.get('album') || undefined);
+  const goToFirst = $derived($page.url.searchParams.get('go-to-first') === 'true');
 
   // Support multiple tags via 'tags' param (comma-separated) or multiple 'tag' params
   const urlTags = $derived(() => {
@@ -83,6 +84,19 @@
     // Debounce query changes, immediate for filter/sort changes
     const immediate = !queryChanged || sortChanged || filtersChanged;
     searchStore.search(urlQuery, immediate);
+  });
+
+  // Auto-redirect to first result if go-to-first param is set
+  $effect(() => {
+    if (
+      goToFirst &&
+      !searchStore.loading &&
+      searchStore.results.length === 1 &&
+      searchStore.query
+    ) {
+      const result = searchStore.results[0];
+      goto(`/app/albums/${result.album}/${result.filename}`);
+    }
   });
 
   function updateURL(updates: Record<string, string | undefined>) {

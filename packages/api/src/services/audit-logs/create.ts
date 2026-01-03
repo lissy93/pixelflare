@@ -44,6 +44,8 @@ export async function logAuditEntry(db: Database, params: LogAuditEntryParams): 
     const createdAt = new Date().toISOString();
     const metadataJson = truncateMetadata(params.metadata || null);
 
+    // Use INSERT OR IGNORE to prevent duplicate audit logs
+    // Duplicates can occur if the middleware fires multiple times or requests are retried
     await db
       .insert(auditLogs)
       .values({
@@ -57,6 +59,7 @@ export async function logAuditEntry(db: Database, params: LogAuditEntryParams): 
         affected_count: params.affectedCount || 1,
         metadata: metadataJson,
       })
+      .onConflictDoNothing()
       .run();
 
     logger.debug('Audit entry logged', {
@@ -95,7 +98,8 @@ export async function logAuditEntries(
       metadata: truncateMetadata(entry.metadata || null),
     }));
 
-    await db.insert(auditLogs).values(values).run();
+    // Use INSERT OR IGNORE to prevent duplicate audit logs
+    await db.insert(auditLogs).values(values).onConflictDoNothing().run();
 
     logger.debug('Batch audit entries logged', { count: entries.length });
   } catch (error) {
