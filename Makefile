@@ -1,4 +1,4 @@
-.PHONY: help setup dev build test check deploy clean \
+.PHONY: help setup dev build test check deploy update clean \
 	preflight-checks env-to-tfvars terraform-apply non-terraform-setup \
 	generate-wrangler install-dependencies build-packages migrate-database \
 	deploy-workers deploy-frontend deploy-docs set-secrets smoke-tests
@@ -95,6 +95,23 @@ format: ## Format all code
 
 deploy: ## Full deployment using deploy.sh (all steps)
 	@./scripts/deploy.sh $(ENV)
+
+update: ## Update from git and prepare for redeployment
+	@echo "$(CYAN)Updating Pixelflare...$(NC)"
+	@echo "$(YELLOW)Stashing local changes...$(NC)"
+	@git stash
+	@echo "$(YELLOW)Pulling latest changes from git...$(NC)"
+	@git pull --rebase
+	@echo "$(YELLOW)Re-applying local changes...$(NC)"
+	@git stash pop 2>/dev/null || echo "No stashed changes to restore"
+	@echo "$(YELLOW)Updating dependencies...$(NC)"
+	@pnpm install
+	@echo "$(YELLOW)Running type checks...$(NC)"
+	@pnpm type-check
+	@echo "$(GREEN)✓ Update complete$(NC)"
+	@echo ""
+	@echo "$(YELLOW)Next step:$(NC)"
+	@echo "  make deploy      # Deploy updated version"
 
 # ==============================================================================
 # Individual deployment steps
