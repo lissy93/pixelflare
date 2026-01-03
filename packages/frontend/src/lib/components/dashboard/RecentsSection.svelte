@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollapsibleSection from './CollapsibleSection.svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
@@ -19,12 +20,7 @@
   const uploadBtn = $derived.by(() => t(m.common_upload));
 </script>
 
-<section>
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/images" class="btn btn-sm">{viewAll}</a>
-  </div>
-
+<CollapsibleSection id="recent-images" {title} viewAllHref="/app/images" viewAllText={viewAll}>
   {#if images.length === 0}
     <EmptyState
       fullWidth={true}
@@ -37,4 +33,4 @@
   {:else}
     <ImageGrid {images} {tagsMap} showAlbumBadge={true} {onDataChange} />
   {/if}
-</section>
+</CollapsibleSection>

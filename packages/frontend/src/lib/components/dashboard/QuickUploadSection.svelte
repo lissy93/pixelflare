@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { UI_NAVIGATION_DELAY_MS } from '@pixflare/config';
+  import CollapsibleSection from './CollapsibleSection.svelte';
   import CustomDropzone from '$lib/components/upload/CustomDropzone.svelte';
   import ImportFromURLModal from '$lib/components/upload/ImportFromURLModal.svelte';
   import {
@@ -65,11 +66,9 @@
   });
 </script>
 
-<section>
-  <h2 class="text-2xl font-bold mb-4">{title}</h2>
-
+<CollapsibleSection id="quick-upload" {title}>
   <CustomDropzone {uppy} lessPadding hideButtons {...dropzoneHandlers} />
-</section>
+</CollapsibleSection>
 
 <!-- Import from URL Modal -->
 <ImportFromURLModal

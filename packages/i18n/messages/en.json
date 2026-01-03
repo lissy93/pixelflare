@@ -387,7 +387,7 @@
   "stats_efficiency_recommendation_title": "Recommendation",
   "stats_efficiency_recommendation_description": "Use variant URLs (e.g., {example}) instead of originals. Total potential savings:",
   "stats_mini_title": "Stats",
-  "stats_mini_viewFull": "More Analytics",
+  "stats_mini_viewFull": "View All",
   "stats_mini_requests": "Requests",
   "stats_mini_bandwidth": "Bandwidth",
   "stats_mini_images": "Images",

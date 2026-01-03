@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Heart } from 'lucide-svelte';
+  import CollapsibleSection from './CollapsibleSection.svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
@@ -22,12 +23,7 @@
   const emptyDescription = $derived.by(() => t(m.dashboard_favourites_emptyDescription));
 </script>
 
-<section>
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/favourites" class="btn btn-sm">{viewAll}</a>
-  </div>
-
+<CollapsibleSection id="favourites" {title} viewAllHref="/app/favourites" viewAllText={viewAll}>
   {#if images.length === 0}
     <EmptyState
       icon={Heart}
@@ -39,4 +35,4 @@
   {:else}
     <ImageGrid images={displayImages} {tagsMap} showAlbumBadge={true} {onDataChange} />
   {/if}
-</section>
+</CollapsibleSection>

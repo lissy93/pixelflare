@@ -3,6 +3,7 @@
   import { invalidate } from '$app/navigation';
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import CollapsibleSection from './CollapsibleSection.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
 
@@ -26,12 +27,7 @@
   }
 </script>
 
-<section>
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-2xl font-bold">{title}</h2>
-    <a href="/app/albums" class="btn btn-sm">{viewAll}</a>
-  </div>
-
+<CollapsibleSection id="albums" {title} viewAllHref="/app/albums" viewAllText={viewAll}>
   {#if albums.length === 0}
     <EmptyState
       icon={Folder}
@@ -47,4 +43,4 @@
       {/each}
     </div>
   {/if}
-</section>
+</CollapsibleSection>
