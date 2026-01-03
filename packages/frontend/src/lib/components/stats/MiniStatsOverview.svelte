@@ -7,6 +7,7 @@
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
+  import { isSectionCollapsed } from '$lib/utils/homepage-sections';
   import CollapsibleSection from '$lib/components/dashboard/CollapsibleSection.svelte';
   import MiniStatCard from './MiniStatCard.svelte';
   import MiniBandwidthChart from './MiniBandwidthChart.svelte';
@@ -40,7 +41,7 @@
 </script>
 
 {#if stats?.enabled || loading}
-  <CollapsibleSection id="mini-stats" {title} viewAllHref="/app/stats" viewAllText={viewFull}>
+  <CollapsibleSection id="mini-stats" {title} viewAllHref="/app/stats" viewAllText={viewFull} defaultCollapsed={isSectionCollapsed('mini-stats')}>
     <div class="card bg-base-100 shadow-sm mb-6">
       <div class="card-body p-4 sm:p-6">
         <!-- Mini Stat Cards -->

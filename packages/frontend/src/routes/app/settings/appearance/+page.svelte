@@ -4,6 +4,7 @@
   import ThemeSelector from '$lib/components/settings/ThemeSelector.svelte';
   import AccessibilitySettings from '$lib/components/settings/AccessibilitySettings.svelte';
   import LanguageSelector from '$lib/components/settings/LanguageSelector.svelte';
+  import HomepageSectionsSettings from '$lib/components/settings/HomepageSectionsSettings.svelte';
   import { t, m } from '$lib/utils/language';
 
   const themeTitle = $derived.by(() => t(m.settings_theme_title));
@@ -37,6 +38,17 @@
   >
     <div class="mt-4">
       <AccessibilitySettings />
+    </div>
+  </SettingsCard>
+
+  <!-- Homepage Sections -->
+  <SettingsCard
+    id="appearance-homepage-sections"
+    title="Homepage Sections"
+    description="Choose which sections are visible on your dashboard homepage"
+  >
+    <div class="mt-4">
+      <HomepageSectionsSettings />
     </div>
   </SettingsCard>
 </div>

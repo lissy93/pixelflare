@@ -1,7 +1,7 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
   import { ChevronRight } from 'lucide-svelte';
-  import { getCollapseState, setCollapseState } from '$lib/utils/collapse-state';
+  import { getCollapseState, setCollapseState } from '$lib/utils/homepage-sections';
   import type { Snippet } from 'svelte';
 
   interface Props {
@@ -23,12 +23,15 @@
   }: Props = $props();
 
   // Load collapse state immediately (before first render)
-  const savedState = getCollapseState(id);
-  const initialState = savedState !== null ? savedState : defaultCollapsed;
+  // Using a function to avoid Svelte warning about capturing initial values
+  const getInitialState = () => {
+    const savedState = getCollapseState(id);
+    return savedState !== null ? savedState : defaultCollapsed;
+  };
 
-  let isCollapsed = $state(initialState);
+  let isCollapsed = $state(getInitialState());
   let isHovered = $state(false);
-  let previousValue = $state(initialState);
+  let previousValue = $state(getInitialState());
 
   // Save collapse state when it changes
   $effect(() => {

@@ -5,6 +5,7 @@
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { ImageOff } from 'lucide-svelte';
+  import { isSectionCollapsed } from '$lib/utils/homepage-sections';
 
   interface Props {
     images: ImageResource[];
@@ -20,7 +21,7 @@
   const uploadBtn = $derived.by(() => t(m.common_upload));
 </script>
 
-<CollapsibleSection id="recent-images" {title} viewAllHref="/app/images" viewAllText={viewAll}>
+<CollapsibleSection id="recent-images" {title} viewAllHref="/app/images" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('recent-images')}>
   {#if images.length === 0}
     <EmptyState
       fullWidth={true}

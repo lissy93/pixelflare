@@ -12,6 +12,7 @@
   import type { TagResource, UsageLimitInfo } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { getUsageLimits } from '$lib/api/client';
+  import { isSectionVisible } from '$lib/utils/homepage-sections';
 
   const { data } = $props();
 
@@ -34,7 +35,19 @@
   const title = $derived.by(() => t(m.dashboard_title));
   const welcome = $derived.by(() => t(m.dashboard_welcome));
 
-  // Load usage limits on mount (non-blocking, after page is loaded)
+  // Compute section visibility based on settings
+  const showQuickUpload = $derived(isSectionVisible('quick-upload'));
+  const showRecentImages = $derived(isSectionVisible('recent-images'));
+  const showStats = $derived(isSectionVisible('mini-stats'));
+  const showAlbums = $derived(isSectionVisible('albums'));
+  const showFavourites = $derived(isSectionVisible('favourites'));
+
+  // Check if all sections are hidden
+  const allSectionsHidden = $derived(
+    !showQuickUpload && !showRecentImages && !showStats && !showAlbums && !showFavourites
+  );
+
+  // Load usage limits on mount
   onMount(async () => {
     try {
       const limits = await getUsageLimits();
@@ -73,17 +86,38 @@
   {/if}
 
   <!-- Quick Upload -->
-  <QuickUploadSection />
+  {#if showQuickUpload}
+    <QuickUploadSection />
+  {/if}
 
   <!-- Recent Images -->
-  <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />
+  {#if showRecentImages}
+    <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />
+  {/if}
 
   <!-- Mini Stats Overview -->
-  <MiniStatsOverview />
+  {#if showStats}
+    <MiniStatsOverview />
+  {/if}
 
   <!-- Albums -->
-  <AlbumsSection albums={data.albums} />
+  {#if showAlbums}
+    <AlbumsSection albums={data.albums} />
+  {/if}
 
   <!-- Favourites -->
-  <FavouritesSection images={data.favourites} {tagsMap} onDataChange={handleDataChange} />
+  {#if showFavourites}
+    <FavouritesSection images={data.favourites} {tagsMap} onDataChange={handleDataChange} />
+  {/if}
+
+  <!-- Empty State: All sections hidden -->
+  {#if allSectionsHidden}
+    <div class="flex flex-col items-center text-center justify-center gap-6 py-2 md:py-16">
+      <h1 class="text-3xl font-bold opacity-30">Pixelflare</h1>
+      <img src="icon-512.png" alt="No Sections" class="mx-auto mt-8 mb-4 w-32 opacity-30" />
+      <a href="/app/settings/appearance#appearance-homepage-sections" class="btn btn-sm btn-soft opacity-70 hover:opacity-100 mx-auto">
+        Edit Homepage
+      </a>
+    </div>
+  {/if}
 </div>

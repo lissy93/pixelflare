@@ -16,6 +16,7 @@
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { uppyStore } from '$lib/stores/uppy.svelte';
   import { t, m } from '$lib/utils/language';
+  import { isSectionCollapsed } from '$lib/utils/homepage-sections';
 
   let showImportModal = $state(false);
 
@@ -66,7 +67,7 @@
   });
 </script>
 
-<CollapsibleSection id="quick-upload" {title}>
+<CollapsibleSection id="quick-upload" {title} defaultCollapsed={isSectionCollapsed('quick-upload')}>
   <CustomDropzone {uppy} lessPadding hideButtons {...dropzoneHandlers} />
 </CollapsibleSection>
 

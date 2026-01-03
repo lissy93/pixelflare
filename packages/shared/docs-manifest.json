@@ -281,6 +281,16 @@
       "learn": false
     },
     {
+      "title": "Commands",
+      "description": "All npm scripts for development, testing, linting, and deployment",
+      "url": "/develop/commands",
+      "section": "Develop",
+      "subsection": "Commands",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Contributing",
       "description": "How to contribute to Pixelflare",
       "url": "/develop/contributing",
@@ -639,5 +649,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-03T10:53:21.574Z"
+  "generatedAt": "2026-01-03T12:04:28.217Z"
 }

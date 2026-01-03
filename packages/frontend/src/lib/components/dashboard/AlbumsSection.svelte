@@ -3,6 +3,7 @@
   import { invalidate } from '$app/navigation';
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { isSectionCollapsed } from '$lib/utils/homepage-sections';
   import CollapsibleSection from './CollapsibleSection.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
@@ -27,7 +28,7 @@
   }
 </script>
 
-<CollapsibleSection id="albums" {title} viewAllHref="/app/albums" viewAllText={viewAll}>
+<CollapsibleSection id="albums" {title} viewAllHref="/app/albums" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('albums')}>
   {#if albums.length === 0}
     <EmptyState
       icon={Folder}

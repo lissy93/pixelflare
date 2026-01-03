@@ -83,7 +83,7 @@
       <div class="flex flex-col h-full">
         <div class="flex items-center justify-between p-4 border-b border-base-300">
           {#if sidebarStore.collapsed}
-            <a href="/" class="btn btn-ghost btn-circle btn-sm" aria-label="Home">
+            <a href="/app" class="btn btn-ghost btn-circle btn-sm" aria-label="Home">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -94,7 +94,7 @@
               </svg>
             </a>
           {:else}
-            <a href="/" class="text-xl font-semibold">Pixelflare</a>
+            <a href="/app" class="text-xl font-semibold">Pixelflare</a>
             <div class="flex gap-1">
               <LanguageSwitcher />
               <ThemeSwitcher />

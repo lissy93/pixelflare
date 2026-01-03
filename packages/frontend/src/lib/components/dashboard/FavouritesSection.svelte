@@ -5,6 +5,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { isSectionCollapsed } from '$lib/utils/homepage-sections';
 
   interface Props {
     images: ImageResource[];
@@ -23,7 +24,7 @@
   const emptyDescription = $derived.by(() => t(m.dashboard_favourites_emptyDescription));
 </script>
 
-<CollapsibleSection id="favourites" {title} viewAllHref="/app/favourites" viewAllText={viewAll}>
+<CollapsibleSection id="favourites" {title} viewAllHref="/app/favourites" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('favourites')}>
   {#if images.length === 0}
     <EmptyState
       icon={Heart}
