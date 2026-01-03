@@ -3,10 +3,12 @@ import { Icon } from '@iconify/vue';
 
 interface Props {
   long?: boolean;
+  showMore?: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   long: false,
+  showMore: true,
 });
 
 const categorizedFeatures = [
@@ -339,7 +341,7 @@ const justGoodStuff = allFeatures.filter((f) => f.highlight);
       <Icon :icon="feature.icon" class="feature-icon" />
       <span class="feature-title">{{ feature.title }}</span>
     </div>
-    <a class="feature" href="https://pixelflare.cc/docs/overview/features" title="See all features">
+    <a v-if="showMore" class="feature" href="https://pixelflare.cc/docs/overview/features" title="See all features">
       <Icon icon="lucide:circle-ellipsis" class="feature-icon" />
       <span class="feature-title">+ Loads more!</span>
     </a>

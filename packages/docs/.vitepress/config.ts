@@ -184,9 +184,12 @@ export default withPwa(
         {
           text: 'More',
           items: [
-            { text: 'Legal', link: '/legal/license' },
-            { text: 'Site Map', link: '/sitemap' },
+            { text: 'Login', link: 'https://pixelflare.cc/app' },
+            { text: 'Legal', link: '/legal' },
+            { text: 'API Spec', link: 'https://pixelflare.cc/api/v1/docs' },
             { text: 'GitHub', link: 'https://github.com/lissy93/pixelflare' },
+            { text: 'Sponsor', link: 'https://github.com/sponsors/lissy93' },
+            { text: 'More Apps...', link: 'https://as93.net' },
           ],
         },
       ],

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { withBase } from 'vitepress';
 import { data as pages } from '../data/pages.data';
 
 interface TreeNode {
@@ -66,7 +67,7 @@ const tree = ref(buildTree());
             <template v-for="[childKey, child] in node.children" :key="childKey">
               <!-- Leaf node (actual page) -->
               <li v-if="child.url" class="page-item">
-                <a :href="child.url" class="page-link">
+                <a :href="withBase(child.url)" class="page-link">
                   {{ child.title }}
                 </a>
                 <p
@@ -96,7 +97,7 @@ const tree = ref(buildTree());
                       :key="grandchildKey"
                       class="page-item"
                     >
-                      <a :href="grandchild.url" class="page-link">
+                      <a :href="withBase(grandchild.url)" class="page-link">
                         {{ grandchild.title }}
                       </a>
                       <p

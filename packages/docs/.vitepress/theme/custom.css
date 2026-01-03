@@ -59,6 +59,39 @@ h2 {
   margin-top: 0 !important;
 }
 
+.check {
+  color: var(--vp-c-success-1);
+  font-weight: bold;
+  margin-right: 0.25rem;
+  background: var(--vp-c-green-soft);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.chip {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  vertical-align: middle;
+  &.chip-success {
+    background-color: var(--vp-c-success-soft);
+    color: var(--vp-c-success-1);
+  }
+  &.chip-info {
+    background-color: var(--vp-c-info-soft);
+    color: var(--vp-c-info-1);
+  }
+  &.chip-warning {
+    background-color: var(--vp-c-warning-soft);
+    color: var(--vp-c-warning-1);
+  }
+  &.chip-danger {
+    background-color: var(--vp-c-danger-soft);
+    color: var(--vp-c-danger-1);
+  }
+}
+
 /* Code blocks */
 .vp-doc div[class*='language-'] {
   border-radius: 8px;
