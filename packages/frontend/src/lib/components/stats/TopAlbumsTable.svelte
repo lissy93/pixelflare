@@ -12,6 +12,8 @@
   import { formatBytes } from '$lib/utils/format';
   import { t, m } from '$lib/utils/language';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
+  import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
+  import { getAlbumContextMenuItems } from '$lib/utils/album-context-menu';
 
   type SortKey = 'album' | 'imageCount' | 'requests' | 'bandwidth' | 'avgPerImage';
   type SortDirection = 'asc' | 'desc';
@@ -48,6 +50,9 @@
   let sortKey = $state<SortKey>('requests');
   let sortDirection = $state<SortDirection>('desc');
   let localSelectedPeriod = $state(selectedPeriod);
+  let showContextMenu = $state(false);
+  let contextMenuPosition = $state({ x: 0, y: 0 });
+  let selectedAlbumForMenu = $state<AlbumResource | null>(null);
 
   const periods = [7, 30, 90];
 
@@ -199,6 +204,27 @@
     return sortDirection === 'asc' ? ArrowUp : ArrowDown;
   }
 
+  function handleContextMenu(e: MouseEvent, albumRow: AlbumRow) {
+    e.preventDefault();
+    // Don't stop propagation - allow other context menus to close via document listener
+
+    // Find the full album resource if available
+    const albumResource = albums?.find((a) => a.album === albumRow.album);
+    if (albumResource) {
+      selectedAlbumForMenu = albumResource;
+      contextMenuPosition = { x: e.clientX, y: e.clientY };
+      showContextMenu = true;
+    }
+  }
+
+  const contextMenuItems = $derived(
+    selectedAlbumForMenu
+      ? getAlbumContextMenuItems({
+          album: selectedAlbumForMenu,
+        })
+      : []
+  );
+
   // Translations
   const title = $derived.by(() => t(m.stats_chart_topAlbums));
   const noData = $derived.by(() => t(m.stats_empty_noAlbumData));
@@ -275,7 +301,10 @@
           </thead>
           <tbody>
             {#each sortedAlbums as album, index}
-              <tr>
+              <tr
+                oncontextmenu={(e) => handleContextMenu(e, album)}
+                class="cursor-pointer hover:bg-base-300/50"
+              >
                 <td class="text-base-content/60">{index + 1}</td>
                 <td>
                   <div class="flex flex-col gap-0.5">
@@ -324,7 +353,12 @@
       <!-- Mobile Card View -->
       <div class="md:hidden space-y-3">
         {#each sortedAlbums as album, index}
-          <div class="card bg-base-100 shadow-sm">
+          <div
+            class="card bg-base-100 shadow-sm"
+            oncontextmenu={(e) => handleContextMenu(e, album)}
+            role="button"
+            tabindex="0"
+          >
             <div class="card-body p-4">
               <div class="flex items-start justify-between mb-3">
                 <div class="flex-1">
@@ -376,3 +410,10 @@
     {/if}
   </div>
 </div>
+
+<!-- Context Menu -->
+<ContextMenu
+  bind:isOpen={showContextMenu}
+  items={contextMenuItems}
+  position={contextMenuPosition}
+/>

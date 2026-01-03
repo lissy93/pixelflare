@@ -60,6 +60,12 @@
     }
   }
 
+  function handleContextMenu(e: MouseEvent) {
+    if (menuRef && !menuRef.contains(e.target as Node)) {
+      isOpen = false;
+    }
+  }
+
   function handleEscape(e: KeyboardEvent) {
     if (e.key === 'Escape' && isOpen) {
       isOpen = false;
@@ -70,17 +76,13 @@
   $effect(() => {
     if (isOpen) {
       document.addEventListener('click', handleClickOutside);
+      document.addEventListener('contextmenu', handleContextMenu);
       document.addEventListener('keydown', handleEscape);
-      document.addEventListener('contextmenu', () => {
-        isOpen = false;
-      });
 
       return () => {
         document.removeEventListener('click', handleClickOutside);
+        document.removeEventListener('contextmenu', handleContextMenu);
         document.removeEventListener('keydown', handleEscape);
-        document.removeEventListener('contextmenu', () => {
-          isOpen = false;
-        });
       };
     }
   });

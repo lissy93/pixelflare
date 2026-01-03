@@ -28,6 +28,9 @@
   import StatsCell from './table-cells/StatsCell.svelte';
   import TrendCell from './table-cells/TrendCell.svelte';
   import VariantsCountriesCell from './table-cells/VariantsCountriesCell.svelte';
+  import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
+  import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
+  import type { ImageResource } from '$shared/types';
 
   interface ImageRow {
     imageId: string;
@@ -93,6 +96,9 @@
   let searching = $state(false);
   let imagesWithStats = $state<Map<string, ImageWithStats>>(new Map());
   let currentPage = $state(1);
+  let showContextMenu = $state(false);
+  let contextMenuPosition = $state({ x: 0, y: 0 });
+  let selectedImageForMenu = $state<ImageResource | null>(null);
 
   // Data source: combine incoming data with loaded stats
   const currentDataSource = $derived.by(() => {
@@ -279,6 +285,60 @@
   function goToPage(page: number) {
     currentPage = Math.max(1, Math.min(page, totalPages));
   }
+
+  function handleContextMenu(e: MouseEvent, row: ImageWithStats) {
+    e.preventDefault();
+    // Don't stop propagation - allow other context menus to close via document listener
+
+    // Create a minimal ImageResource from the row data
+    const imageResource: ImageResource = {
+      id: row.imageId,
+      owner: row.owner,
+      album: row.album,
+      filename: row.filename,
+      tags: row.tags,
+      urls: {
+        default: `/${row.owner}/${row.album}/${row.filename}`,
+        variants: {},
+        original: '',
+      },
+      info: {
+        width: null,
+        height: null,
+        content_type: null,
+        size_bytes: null,
+      },
+      status: {
+        uploaded: true,
+        deleted_at: null,
+        variants_ready: [],
+        is_encrypted: false,
+      },
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      alt: null,
+      visibility: 'private',
+      is_favourited: false,
+      expiration_date: null,
+      license: '',
+      upload: null,
+      nsfw: false,
+      permission: 'private',
+      is_private: true,
+    };
+
+    selectedImageForMenu = imageResource;
+    contextMenuPosition = { x: e.clientX, y: e.clientY };
+    showContextMenu = true;
+  }
+
+  const contextMenuItems = $derived(
+    selectedImageForMenu
+      ? getImageContextMenuItems({
+          image: selectedImageForMenu,
+        })
+      : []
+  );
 </script>
 
 {#if loading || (searching && searchResults.length === 0)}
@@ -391,7 +451,10 @@
         </thead>
         <tbody>
           {#each paginatedData as row (row.imageId)}
-            <tr class="md:table-row flex flex-col border-b md:border-0 pb-4 md:pb-0 mb-4 md:mb-0">
+            <tr
+              class="md:table-row flex flex-col border-b md:border-0 pb-4 md:pb-0 mb-4 md:mb-0 cursor-pointer hover:bg-base-300/50"
+              oncontextmenu={(e) => handleContextMenu(e, row)}
+            >
               <td class="max-w-48 md:table-cell block">
                 <ImageInfoCell
                   owner={row.owner}
@@ -465,3 +528,10 @@
     {/if}
   {/if}
 {/if}
+
+<!-- Context Menu -->
+<ContextMenu
+  bind:isOpen={showContextMenu}
+  items={contextMenuItems}
+  position={contextMenuPosition}
+/>

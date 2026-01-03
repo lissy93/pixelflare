@@ -11,7 +11,9 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ params, fetch }) => {
   // Check if we're on a custom domain with injected username
   const customDomainUsername =
-    typeof window !== 'undefined' ? (window as any).__CUSTOM_DOMAIN_USERNAME__ : undefined;
+    typeof window !== 'undefined'
+      ? (window as { __CUSTOM_DOMAIN_USERNAME__?: string }).__CUSTOM_DOMAIN_USERNAME__
+      : undefined;
   const owner = customDomainUsername || params.user;
 
   try {

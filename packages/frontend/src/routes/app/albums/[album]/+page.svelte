@@ -1,17 +1,19 @@
 <script lang="ts">
-  import { EllipsisVertical, Pencil, Trash2, Upload, Download } from 'lucide-svelte';
+  import { EllipsisVertical, Pencil, Trash2, Upload, Download, Globe, Share2 } from 'lucide-svelte';
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
+  import ShareModal from '$lib/components/ui/ShareModal.svelte';
   import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import { downloadAlbumAsZip } from '$lib/utils/download';
+  import { downloadAlbum } from '$lib/actions/album-actions';
+  import { authStore } from '$lib/stores/auth.svelte';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
 
   const DEFAULT_ALBUM = 'images';
@@ -25,6 +27,7 @@
   let tags = $state<TagResource[]>([]);
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
+  let showShareModal = $state(false);
   let editingAlbum = $state({
     title: '',
     description: '',
@@ -35,6 +38,8 @@
   let downloading = $state(false);
   let prefetchTriggered = $state(false);
   let searchMode = $state(false);
+
+  const owner = $derived(authStore.userInfo?.owner || authStore.mockUser?.owner || '');
 
   $effect(() => {
     album = data.album;
@@ -203,43 +208,20 @@
     if (downloading) return;
 
     downloading = true;
-    let toastId: number | null = null;
-
     try {
-      // Create a loading toast that will be updated with progress
-      toastId = toast.info('Preparing album download...', { duration: 0 });
-
-      await downloadAlbumAsZip(
-        album.album,
-        album.title,
-        (current: number, total: number) => {
-          // Update toast with progress
-          if (toastId !== null) {
-            toast.dismiss(toastId);
-            toastId = toast.info(`Downloading album... (${current}/${total} images)`, {
-              duration: 0,
-            });
-          }
-        }
-      );
-
-      // Update to success toast
-      if (toastId !== null) {
-        toast.dismiss(toastId);
-      }
-      toast.success(`Album "${album.title}" downloaded successfully`);
-    } catch (err) {
-      handleError(err, {
-        operation: 'Download album',
-        component: 'AlbumPage',
-      });
-      if (toastId !== null) {
-        toast.dismiss(toastId);
-      }
-      toast.fromError(err);
+      await downloadAlbum(album.album, album.title, album.count);
     } finally {
       downloading = false;
     }
+  }
+
+  function handleOpenPublicPage() {
+    if (!owner) return;
+    window.open(`/u/${owner}/${album.album}`, '_blank');
+  }
+
+  function handleShareAlbum() {
+    showShareModal = true;
   }
 </script>
 
@@ -286,16 +268,34 @@
           <EllipsisVertical class="w-5 h-5" />
         </button>
         <ul class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg">
+          {#if album.permission === 'public'}
+            <li class="menu-title pt-3">
+              <span>Public</span>
+            </li>
+            <li>
+              <button onclick={handleOpenPublicPage}>
+                <Globe class="w-4 h-4" />
+                Open Public Page
+              </button>
+            </li>
+            <li>
+              <button onclick={handleShareAlbum}>
+                <Share2 class="w-4 h-4" />
+                Share Album
+              </button>
+            </li>
+          {/if}
+
+          <li class="menu-title pt-3">
+            <span>Actions</span>
+          </li>
           <li>
             <button onclick={openEditModal}>
               <Pencil class="w-4 h-4" />
               Edit Album
             </button>
           </li>
-          <li
-            class="tooltip tooltip-left"
-            data-tip={album.count === 0 ? 'Album is empty' : ''}
-          >
+          <li class="tooltip tooltip-left" data-tip={album.count === 0 ? 'Album is empty' : ''}>
             <button
               onclick={handleDownloadAlbum}
               disabled={downloading || album.count === 0}
@@ -444,3 +444,14 @@
   onConfirm={handleDelete}
   onCancel={() => (showDeleteDialog = false)}
 />
+
+<!-- Share Album Modal -->
+{#if album.permission === 'public' && owner}
+  <ShareModal
+    bind:isOpen={showShareModal}
+    title={album.title}
+    url={`${typeof window !== 'undefined' ? window.location.origin : ''}/u/${owner}/${album.album}`}
+    shareText={`Check out my album: ${album.title}`}
+    onClose={() => (showShareModal = false)}
+  />
+{/if}

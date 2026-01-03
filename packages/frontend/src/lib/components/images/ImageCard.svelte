@@ -6,26 +6,21 @@
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import {
-    Eye,
-    ExternalLink,
-    Link,
-    Pencil,
-    Trash2,
     Star,
-    Trash,
     Clock,
     Loader,
     CircleAlert,
     Scale,
-    Undo2,
     Check,
     Album,
     Bomb,
     Lock,
+    Trash,
   } from 'lucide-svelte';
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
-  import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
+  import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
+  import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
@@ -97,7 +92,7 @@
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
-    e.stopPropagation();
+    // Don't stop propagation - allow other context menus to close via document listener
     contextMenuPosition = { x: e.clientX, y: e.clientY };
     showContextMenu = true;
   }
@@ -114,19 +109,6 @@
 
   function handleView() {
     goto(`/app/albums/${image.album}/${image.filename}`);
-  }
-
-  function handleOpenInNewTab() {
-    window.open(image.urls.default, '_blank');
-  }
-
-  async function handleCopyDirectLink() {
-    try {
-      await navigator.clipboard.writeText(image.urls.default);
-      toast.success('Link copied to clipboard');
-    } catch {
-      toast.error('Failed to copy link');
-    }
   }
 
   function handleEditClick() {
@@ -262,70 +244,16 @@
     onPermanentDelete?.(image);
   }
 
-  const contextMenuItems = $derived<ContextMenuItem[]>(
-    image.status.deleted_at || isPendingDelete
-      ? [
-          {
-            label: 'Restore',
-            icon: Undo2,
-            action: handleRestoreClick,
-          },
-          ...(onPermanentDelete
-            ? [
-                {
-                  label: 'Permanently Delete',
-                  icon: Trash,
-                  action: handlePermanentDeleteClick,
-                  danger: true,
-                  separator: true,
-                },
-              ]
-            : []),
-          {
-            label: t(m.images_view),
-            icon: Eye,
-            action: handleView,
-          },
-          {
-            label: 'Open in new tab',
-            icon: ExternalLink,
-            action: handleOpenInNewTab,
-          },
-          {
-            label: t(m.images_copy_url),
-            icon: Link,
-            action: handleCopyDirectLink,
-          },
-        ]
-      : [
-          {
-            label: t(m.images_view),
-            icon: Eye,
-            action: handleView,
-          },
-          {
-            label: 'Open in new tab',
-            icon: ExternalLink,
-            action: handleOpenInNewTab,
-          },
-          {
-            label: t(m.images_copy_url),
-            icon: Link,
-            action: handleCopyDirectLink,
-          },
-          {
-            label: 'Edit',
-            icon: Pencil,
-            action: handleEditClick,
-            separator: true,
-          },
-          {
-            label: 'Delete',
-            icon: Trash2,
-            action: handleDeleteClick,
-            danger: true,
-          },
-        ]
+  const contextMenuItems = $derived(
+    getImageContextMenuItems({
+      image,
+      isDeleted: !!image.status.deleted_at,
+      isPendingDelete,
+      onEdit: handleEditClick,
+      onDelete: handleDeleteClick,
+      onRestore: handleRestoreClick,
+      onPermanentDelete: onPermanentDelete ? handlePermanentDeleteClick : undefined,
+    })
   );
 
   function handleImageLoad() {

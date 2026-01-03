@@ -16,6 +16,7 @@
   import ImageViewerSkeleton from '$lib/components/image-viewer/ImageViewerSkeleton.svelte';
   import ImageActionToolbar from '$lib/components/image-viewer/ImageActionToolbar.svelte';
   import ImageContainer from '$lib/components/image-viewer/ImageContainer.svelte';
+  import ShareModal from '$lib/components/ui/ShareModal.svelte';
   import ExpirationSection from '$lib/components/image-details/ExpirationSection.svelte';
   import VariantsList from '$lib/components/image-details/VariantsList.svelte';
   import EncryptionSection from '$lib/components/image-details/EncryptionSection.svelte';
@@ -52,6 +53,7 @@
   let tags = $state<TagResource[]>([]);
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
+  let showShareModal = $state(false);
   let isExpanded = $state(false);
   let albumImages = $state<ImageResource[]>([]);
   let currentImageIndex = $state(-1);
@@ -211,37 +213,8 @@
     }
   }
 
-  async function sharePublicUrl() {
-    if (!image) return;
-    const publicUrl = `${window.location.origin}/u/${image.owner}/${image.album}/${image.filename}`;
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: image.filename,
-          text: `Check out this image: ${image.filename}`,
-          url: publicUrl,
-        });
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          handleError(err, {
-            operation: 'Share URL',
-            component: 'GalleryImagePage',
-          });
-        }
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(publicUrl);
-        toast.success('Public URL copied to clipboard');
-      } catch (err) {
-        handleError(err, {
-          operation: 'Copy public URL',
-          component: 'GalleryImagePage',
-        });
-        toast.fromError(err);
-      }
-    }
+  function sharePublicUrl() {
+    showShareModal = true;
   }
 
   async function copyShortUrl() {
@@ -597,3 +570,13 @@
   onConfirm={confirmDelete}
   onCancel={() => (showDeleteDialog = false)}
 />
+
+{#if image && image.visibility === 'public'}
+  <ShareModal
+    bind:isOpen={showShareModal}
+    title={image.filename}
+    url={`${typeof window !== 'undefined' ? window.location.origin : ''}/u/${image.owner}/${image.album}/${image.filename}`}
+    shareText={`Check out this image: ${image.filename}`}
+    onClose={() => (showShareModal = false)}
+  />
+{/if}

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { Folder, Eye, Pencil, Trash2 } from 'lucide-svelte';
-  import { goto } from '$app/navigation';
-  import ContextMenu, { type ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
+  import { Folder } from 'lucide-svelte';
+  import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { updateAlbum, deleteAlbum } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { formatDateTime } from '$lib/utils/format';
   import { t, m } from '$lib/utils/language';
+  import { getAlbumContextMenuItems } from '$lib/utils/album-context-menu';
   import type { AlbumResource } from '$shared/types';
 
   interface Props {
@@ -43,13 +43,9 @@
 
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
-    e.stopPropagation();
+    // Don't stop propagation - allow other context menus to close via document listener
     contextMenuPosition = { x: e.clientX, y: e.clientY };
     showContextMenu = true;
-  }
-
-  function handleView() {
-    goto(`/app/albums/${album.album}`);
   }
 
   function handleEdit() {
@@ -111,11 +107,13 @@
     showDeleteDialog = false;
   }
 
-  const contextMenuItems: ContextMenuItem[] = [
-    { label: 'View Album', icon: Eye, action: handleView },
-    { label: 'Edit Album', icon: Pencil, action: handleEdit, separator: true },
-    { label: 'Delete Album', icon: Trash2, action: handleDelete, danger: true },
-  ];
+  const contextMenuItems = $derived(
+    getAlbumContextMenuItems({
+      album,
+      onEdit: handleEdit,
+      onDelete: handleDelete,
+    })
+  );
 </script>
 
 <a
