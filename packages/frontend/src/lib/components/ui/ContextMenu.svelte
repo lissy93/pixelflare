@@ -75,11 +75,15 @@
   // Add/remove event listeners
   $effect(() => {
     if (isOpen) {
-      document.addEventListener('click', handleClickOutside);
-      document.addEventListener('contextmenu', handleContextMenu);
-      document.addEventListener('keydown', handleEscape);
+      // Defer adding listeners to next tick to avoid closing on the same event that opened the menu
+      const timeoutId = setTimeout(() => {
+        document.addEventListener('click', handleClickOutside);
+        document.addEventListener('contextmenu', handleContextMenu);
+        document.addEventListener('keydown', handleEscape);
+      }, 0);
 
       return () => {
+        clearTimeout(timeoutId);
         document.removeEventListener('click', handleClickOutside);
         document.removeEventListener('contextmenu', handleContextMenu);
         document.removeEventListener('keydown', handleEscape);

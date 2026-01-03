@@ -220,7 +220,7 @@
             {/each}
           </select>
           <label for="edit-visibility" class="label">
-            <span class="label-text-alt opacity-70">
+            <span class="label-text-alt opacity-70 whitespace-normal">
               Public (show in "all images"), Unlisted (in album if album is public), or Private
               (never on profile)
             </span>
