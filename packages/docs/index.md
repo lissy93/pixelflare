@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: Deploy!
-      link: /deploy/quick-start
+      link: /deploy/automated-deployment
     - theme: alt
       text: Learn more
       link: /overview
@@ -84,6 +84,7 @@ hero:
 <script setup>
   import Features from './.vitepress/components/Features.vue'
   import PageList from './.vitepress/components/PageList.vue'
+  import DocSectionCards from './.vitepress/components/DocSectionCards.vue'
 </script>
 
 <section class="card">
@@ -120,6 +121,9 @@ But we went further, to make it the most complete self-hosted image CDN solution
 
 </section>
 
+<DocSectionCards />
+
+
 <section class="card">
 
 ## Quick Start
@@ -139,6 +143,8 @@ pnpm setup:local
 pnpm dev
 ```
 
+[Full development guide →](/develop/)
+
 ### Prod Deploy
 
 ```bash
@@ -148,7 +154,7 @@ vi .env
 make deploy
 ```
 
-[Full deployment guide →](/deploy/quick-start)
+[Full deployment guide →](/deploy/)
 
 </section>
 

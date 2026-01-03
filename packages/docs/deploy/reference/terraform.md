@@ -31,7 +31,7 @@ cloudflare_api_token  = "your-api-token"
 domain                = "example.com"
 ```
 
-For a complete example, see the [Terraform Setup Guide](/deploy/terraform).
+For a complete example, see the [Automated Deployment Guide](/deploy/automated-deployment).
 
 ---
 
@@ -186,5 +186,5 @@ For a complete example, see the [Terraform Setup Guide](/deploy/terraform).
 - This documentation is automatically generated from the Terraform configuration using [terraform-docs](https://terraform-docs.io/)
 - Sensitive outputs are marked but actual values are never exposed in documentation
 - For module-specific documentation, see the individual module directories in `terraform/modules/`
-- For deployment examples, see [Terraform Setup Guide](/deploy/terraform)
+- For deployment examples, see [Automated Deployment Guide](/deploy/automated-deployment)
 <!-- END_TF_DOCS -->

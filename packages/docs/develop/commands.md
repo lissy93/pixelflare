@@ -2,6 +2,7 @@
 title: Commands
 description: All npm scripts for development, testing, linting, and deployment
 order: 25
+gh-embed: true
 ---
 
 # Commands
@@ -12,11 +13,11 @@ Run these from the repo root with `pnpm run <command>`.
 
 | Command | What it does |
 |---------|--------------|
-| `dev` | Starts everything - api, gateway, frontend, docs, i18n |
-| `build` | Production build for all packages |
+| `dev` | Starts the dev server with all required components |
+| `build` | Builds all packages for production |
 | `test` | Run all tests |
 | `fix` | Auto-fix lint and format issues |
-| `ci` | Type-check, lint, and test (what CI runs) |
+| `ci` | Type-check, lint, and test (this is what CI runs) |
 
 ## Code Quality
 
@@ -32,7 +33,7 @@ Run these from the repo root with `pnpm run <command>`.
 
 | Command | What it does |
 |---------|--------------|
-| `deploy` | Deploy everything (runs sequentially) |
+| `deploy` | Deploy everything sequentially |
 | `deploy:api` | Deploy API worker only |
 | `deploy:frontend` | Deploy frontend only |
 | `deploy:gateway` | Deploy gateway only |
@@ -146,3 +147,9 @@ The gateway proxies requests in production, but for local dev you'll usually hit
 | Root scripts | [`package.json`](https://github.com/lissy93/pixelflare/blob/main/package.json) |
 | ESLint config | [`packages/tooling/eslint/base.js`](https://github.com/lissy93/pixelflare/blob/main/packages/tooling/eslint/base.js) |
 | Prettier config | [`packages/tooling/prettier/index.js`](https://github.com/lissy93/pixelflare/blob/main/packages/tooling/prettier/index.js) |
+
+## Makefile
+
+
+
+<GitHubFileEmbed>https://github.com/Lissy93/AdGuardian-Term/blob/main/Makefile</GitHubFileEmbed>

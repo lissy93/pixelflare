@@ -1,6 +1,7 @@
 ---
 title: Deployment Overview
 description: Get started deploying Pixelflare to Cloudflare
+order: 1
 head:
   - - meta
     - name: og:title
@@ -12,76 +13,34 @@ head:
 
 # Deployment Overview
 
-<UnderDevelopment />
 
-Welcome to the Pixelflare deployment guide. This section will walk you through getting your own instance up and running on Cloudflare's infrastructure.
+### Intro
+Pixelflare is built and designed to run on Cloudflare's global edge network. 
 
-## Prerequisites
+This was done because Cloudflare offers the cheapest and most scalable fast serverless platform currently available. We use D1, R2, Workers, Pages, KV, Zero Trust along with Cloudflare domains, WAF, SSL, log services and more.
 
-Before you begin, make sure you have:
+The infrastructure might seem complex, but deployment is quite simple, and is managed using a set of automated scripts (primarily Terraform, Wrangler and a tiny bit of bash to glue things together).
 
-- **Cloudflare account** with a domain added
-- **GitHub account** (for OAuth and optional CI/CD)
-- **Basic command-line knowledge**
-- **~30-45 minutes** for first-time setup
+### Deployment Methods
 
-## Deployment Options
+You've got several deployment options:
+1. [Automated 1-script deployment](/deploy/automated-deployment) <span class="chip chip-success">Recommended</span>
+2. [CI deployment via GitHub Actions](/deploy/github-actions)
+3. [Manual deployment via Cloudflare UI](/deploy/manual)
 
-### Quick Start (Recommended)
+### Deployment Prerequisites
 
-The fastest way to get started using Terraform and automated scripts.
+Before you begin, you'll need:
+- <span class="check">✓</span> A Cloudflare account, a domain, and a Cloudflare API token
+- <span class="check">✓</span> A fork of the Pixelflare repo (cloned, with dependencies installed)
+- <span class="check">✓</span> Git, Terraform, Node, pnpm, wrangler and Make installed
 
-[Get Started →](/deploy/quick-start)
+### Deployment Configuration
 
-### Manual Setup
+You will [configure](http://localhost:5174/deploy/config/) your instance of Pixelflare using environmental variables, which can be set in your environment or in a `.env` file, according to the [ENV Schema](/deploy/reference/environment-variables).
 
-Step-by-step manual configuration if you prefer more control.
 
-[Manual Guide →](/deploy/manual)
-
-### GitHub Actions
-
-Automated CI/CD deployment using GitHub Actions.
-
-[CI/CD Setup →](/deploy/github-actions)
-
-## What Gets Deployed
-
-Your Pixelflare deployment includes:
-
-- **API Worker** - Hono-based REST API
-- **Frontend** - SvelteKit web application
-- **Gateway Worker** - Single-domain routing (optional)
-- **R2 Bucket** - Object storage for images
-- **D1 Database** - SQLite database at the edge
-- **KV Namespace** - Caching layer
-- **Cloudflare Access** - Authentication (optional)
-- **DNS Records** - Automatic domain configuration
-
-## Cost Estimate
-
-Most personal deployments fit entirely within Cloudflare's free tier:
-
-| Service | Free Tier         | Typical Usage |
-| ------- | ----------------- | ------------- |
-| Workers | 100,000 req/day   | ~10-50k/day   |
-| R2      | 10GB storage      | ~5-10GB       |
-| D1      | 5GB storage       | <100MB        |
-| KV      | 100,000 reads/day | ~1-5k/day     |
-| Pages   | Unlimited         | ✓             |
-
-## Next Steps
-
-1. Review the [Quick Start guide](/deploy/quick-start)
-2. Set up your [environment variables](/deploy/config/)
-3. Deploy using [Terraform](/deploy/terraform) or [manually](/deploy/manual)
-4. Configure optional [features](/deploy/config/turnstile)
-
-## Need Help?
-
-- [Troubleshooting Guide](/deploy/troubleshooting)
-- [GitHub Discussions](https://github.com/lissy93/pixelflare/discussions)
-- [Open an Issue](https://github.com/lissy93/pixelflare/issues)
+---
 
 ## All Deployment Topics
 

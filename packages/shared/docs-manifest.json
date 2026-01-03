@@ -1,11 +1,11 @@
 {
   "pages": [
     {
-      "title": "Quick Start",
-      "description": "Deploy Pixelflare in under 30 minutes",
-      "url": "/deploy/quick-start",
+      "title": "Automated Deployment",
+      "description": "Deploy Pixelflare in 30 minutes using Terraform and automated scripts",
+      "url": "/deploy/automated-deployment",
       "section": "Deploy",
-      "subsection": "Quick-start",
+      "subsection": "Automated-deployment",
       "priority": 10,
       "featured": true,
       "learn": false
@@ -67,16 +67,6 @@
       "section": "Deploy",
       "subsection": "Config",
       "priority": 35,
-      "featured": true,
-      "learn": false
-    },
-    {
-      "title": "Terraform Setup",
-      "description": "Deploy Pixelflare infrastructure with Terraform",
-      "url": "/deploy/terraform",
-      "section": "Deploy",
-      "subsection": "Terraform",
-      "priority": 40,
       "featured": true,
       "learn": false
     },
@@ -332,7 +322,7 @@
     },
     {
       "title": "Error Handling",
-      "description": "Using error utilities in Pixelflare",
+      "description": "Error handling patterns and utilities in Pixelflare",
       "url": "/develop/error-handling",
       "section": "Develop",
       "subsection": "Error-handling",
@@ -346,6 +336,16 @@
       "url": "/develop/github-actions",
       "section": "Develop",
       "subsection": "Github-actions",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "GitHub Embed Test",
+      "description": "Testing the GitHubFileEmbed component",
+      "url": "/develop/github-embed-test",
+      "section": "Develop",
+      "subsection": "Github-embed-test",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -520,26 +520,6 @@
       "learn": false
     },
     {
-      "title": "FAQ",
-      "description": "Frequently asked questions about Pixelflare",
-      "url": "/overview/faq",
-      "section": "Overview",
-      "subsection": "Faq",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "Motivation",
-      "description": "Why Pixelflare exists",
-      "url": "/overview/motivation",
-      "section": "Overview",
-      "subsection": "Motivation",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Site Map",
       "description": "Complete navigation of all documentation pages",
       "url": "/sitemap",
@@ -649,5 +629,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-03T15:08:07.316Z"
+  "generatedAt": "2026-01-04T01:51:49.388Z"
 }

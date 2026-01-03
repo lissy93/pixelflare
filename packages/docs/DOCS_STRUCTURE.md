@@ -118,6 +118,7 @@ All located in `.vitepress/components/`:
 6. **EnvVariable** - Environment variable documentation
 7. **PageList** - Dynamic page list generator
 8. **ComparisonTable** - Compare with alternatives (existing)
+9. **GitHubFileEmbed** - Embed GitHub file snippets with syntax highlighting
 
 ## Usage
 
@@ -152,6 +153,49 @@ Or use them directly if they're globally available:
   example="value"
 />
 ```
+
+### GitHub File Embed
+
+Embed GitHub file snippets with syntax highlighting using the `GitHubFileEmbed` component:
+
+```md
+<!-- Basic usage with defaults -->
+<GitHubFileEmbed>
+https://github.com/Lissy93/pixelflare/blob/main/package.json
+</GitHubFileEmbed>
+
+<!-- With custom options -->
+<GitHubFileEmbed
+  :showFullPath="true"
+  :showBorder="true"
+  :showLineNumbers="true"
+  :showCopy="true"
+  style="github-dark"
+>
+https://github.com/Lissy93/pixelflare/blob/main/terraform/main.tf
+</GitHubFileEmbed>
+
+<!-- Markdown file -->
+<GitHubFileEmbed type="markdown">
+https://github.com/Lissy93/pixelflare/blob/main/README.md
+</GitHubFileEmbed>
+```
+
+**Available Props:**
+- `style` - Syntax theme (defaults to auto dark/light mode: `atom-one-dark`/`atom-one-light`)
+- `showBorder` - Show border around embed (default: `true`)
+- `showLineNumbers` - Display line numbers (default: `true`)
+- `showFileMeta` - Show file metadata header (default: `true`)
+- `showFullPath` - Display full file path in metadata (default: `false`)
+- `showCopy` - Include copy button (default: `true`)
+- `fetchFromJsDelivr` - Fetch via jsDelivr CDN (default: `false`)
+- `type` - File type: `code`, `markdown`, or `ipynb` (auto-detected if not specified)
+
+**Features:**
+- URL is visible as text in raw markdown (for GitHub rendering)
+- Automatically adapts to VitePress dark/light mode
+- Falls back to clickable link if URL is invalid
+- No need for `gh-embed: true` frontmatter - works automatically
 
 ## Development
 

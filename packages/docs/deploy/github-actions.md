@@ -1,6 +1,7 @@
 ---
 title: GitHub Actions
 description: Automated CI/CD deployment
+order: 3
 ---
 
 # GitHub Actions Setup
@@ -8,3 +9,8 @@ description: Automated CI/CD deployment
 <UnderDevelopment />
 
 Configure automated deployment using GitHub Actions.
+
+
+1. Fork the repo
+2. Add your env vars
+3. Run the workflow
