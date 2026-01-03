@@ -17,19 +17,8 @@ MODE="${2:-terraform}"
 WRANGLER_CONFIG=$(get_wrangler_config_path "$ENV_NAME" "$ROOT_DIR")
 WORKER_NAME=$(get_worker_name "$ENV_NAME")
 
-declare -A REQUIRED_SECRETS=(
-  ["API_HASH_SECRET"]="Secret key for hashing API tokens and sensitive data"
-  ["UPLOAD_TOKEN_SECRET"]="Secret key for HMAC signing of upload tokens"
-  ["TURNSTILE_SECRET_KEY"]="Cloudflare Turnstile secret key for bot protection"
-)
-
-declare -A OPTIONAL_SECRETS=(
-  ["GITHUB_OAUTH_CLIENT_SECRET"]="GitHub OAuth application client secret"
-  ["GOOGLE_OAUTH_CLIENT_SECRET"]="Google OAuth application client secret"
-  ["AUTH_SECRET"]="Better Auth secret key"
-  ["BACKUP_ENCRYPTION_KEY"]="AES-256 encryption key for S3 backup credentials"
-  ["ENCRYPTION_ROOT_KEY"]="Root encryption key for wrapping TMKs"
-)
+# Load worker secrets from env-schema (auto-generated)
+eval "$("$LIB_DIR/get-worker-secrets.cjs")"
 
 if ! command -v wrangler &> /dev/null; then
   echo -e "${RED}Error: wrangler is required but not installed.${NC}"

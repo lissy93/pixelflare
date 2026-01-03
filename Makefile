@@ -62,6 +62,10 @@ dev-frontend: ## Start only frontend dev server
 migrate-local: ## Apply local database migrations
 	@pnpm migrate:d1:local
 
+db-explorer: ## Open Drizzle Studio to explore local database
+	@echo "$(CYAN)Opening Drizzle Studio...$(NC)"
+	@cd packages/database && pnpm drizzle-kit studio --config drizzle.local.config.ts
+
 # ==============================================================================
 # Build & Test
 # ==============================================================================

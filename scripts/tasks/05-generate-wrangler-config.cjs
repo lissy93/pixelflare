@@ -9,6 +9,7 @@
 const path = require('path');
 const { execSync } = require('child_process');
 const { writeFile, generateHeader, readTerraformOutput, logger } = require('../lib/env-generator.cjs');
+const { getVarsByUsage } = require('../lib/env-schema.cjs');
 
 const ROOT_DIR = path.join(__dirname, '../..');
 const TERRAFORM_DIR = path.join(ROOT_DIR, 'terraform');
@@ -86,42 +87,53 @@ function generateWranglerConfig(config, environment) {
     lines.push(`index_name = "${config.vectorize_index_name}"`, '');
   }
 
-  // Environment Variables
+  // Environment Variables - dynamically generated from schema
   lines.push('[vars]');
-  const addVar = (key, value) => value && lines.push(`${key} = "${value}"`);
 
-  addVar('CDN_PUBLIC_HOST', config.cdn_public_host);
-  addVar('API_HOST', config.api_host);
-  addVar('APP_HOST', config.app_host);
-  addVar('ENVIRONMENT', environment);
-  addVar('R2_BUCKET_NAME', config.r2_bucket_name);
-  addVar('D1_DB_NAME', config.d1_database_name);
-  addVar('KV_CACHE_ID', config.kv_namespace_id);
-  addVar('QUEUE_VARIANT_NAME', config.variant_queue_name);
-  addVar('CF_ACCESS_AUD', config.cf_access_aud);
-  addVar('CF_ACCESS_CERTS_URL', config.cf_access_certs_url);
-  addVar('AUTH_MODE', config.auth_mode || 'cloudflare');
-  addVar('GITHUB_OAUTH_CLIENT_ID', config.github_oauth_client_id);
-  addVar('GOOGLE_OAUTH_CLIENT_ID', config.google_oauth_client_id);
-  addVar('R2_CUSTOM_DOMAIN', config.r2_custom_domain);
-  addVar('FRONTEND_HOST', config.frontend_host);
-  addVar('ANALYTICS_REALTIME_ENABLED', config.analytics_realtime_enabled || 'true');
-  addVar('ANALYTICS_BATCH_ENABLED', config.analytics_batch_enabled || 'true');
-  addVar('ANALYTICS_RETENTION_DAYS', config.analytics_retention_days || '90');
-  addVar('SOFT_DELETE_RETENTION_DAYS', config.soft_delete_retention_days || '30');
-  addVar('ENABLE_AI_CLASSIFICATION', config.enable_ai_classification || 'false');
-  addVar('ENABLE_AI_NSFW_DETECTION', config.enable_ai_nsfw_detection || 'false');
-  addVar('AUDIT_LOG_ENABLED', config.audit_log_enabled || 'true');
-  addVar('USAGE_LIMITS_ENABLED', config.usage_limits_enabled || 'false');
-  addVar('STRIPE_ENABLED', config.stripe_enabled || 'false');
-  addVar('STRIPE_PUBLISHABLE_KEY', config.stripe_publishable_key);
-  addVar('ENABLE_CUSTOM_DOMAINS', config.enable_custom_domains || 'false');
-  addVar('CUSTOM_DOMAIN_FALLBACK_CNAME', config.custom_domain_fallback_cname);
-  addVar('CLOUDFLARE_ZONE_ID', config.cloudflare_zone_id);
-  addVar('ALLOWED_VARIANTS', (config.allowed_variants || '["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]').replace(/"/g, '\\"'));
-  addVar('DEFAULT_VARIANT', config.default_variant || 'w1024');
-  addVar('MAX_UPLOAD_BYTES', config.max_upload_bytes || '104857600');
-  addVar('TURNSTILE_SITE_KEY', config.turnstile_site_key);
+  // Get all wrangler variables from schema
+  const wranglerVars = getVarsByUsage('wrangler');
+
+  const addedVars = new Set();
+  const addVar = (key, value) => {
+    if (value !== undefined && value !== null && value !== '' && !addedVars.has(key)) {
+      lines.push(`${key} = "${String(value).replace(/"/g, '\\"')}"`);
+      addedVars.add(key);
+    }
+  };
+
+  // Add all schema-defined wrangler vars
+  for (const varDef of wranglerVars) {
+    const wranglerKey = varDef.wranglerVar || varDef.name;
+    const terraformKey = varDef.terraformVar;
+
+    // Special case: ENVIRONMENT uses detected environment, not terraform output
+    let value;
+    if (wranglerKey === 'ENVIRONMENT') {
+      value = environment;
+    } else {
+      // Get value from terraform output (uses snake_case keys)
+      value = terraformKey ? config[terraformKey] : config[varDef.name.toLowerCase()];
+    }
+
+    // Apply default if no value provided
+    if ((value === undefined || value === null || value === '') && varDef.default !== undefined) {
+      value = varDef.default;
+    }
+
+    // Skip if still no value
+    if (value === undefined || value === null || value === '') {
+      continue;
+    }
+
+    // Convert booleans and numbers to strings
+    if (typeof value === 'boolean') {
+      value = value ? 'true' : 'false';
+    } else if (typeof value === 'number') {
+      value = String(value);
+    }
+
+    addVar(wranglerKey, value);
+  }
 
   lines.push('');
 

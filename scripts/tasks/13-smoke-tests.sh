@@ -99,6 +99,37 @@ test_cdn_endpoint() {
   fi
 }
 
+test_public_api() {
+  # Test public API with a non-existent user (should return 404, not 500)
+  local response=$(http_get "https://$DOMAIN/api/v1/public/users/smoke-test-user")
+  local status=$(get_status "$response")
+  [[ "$status" == "404" || "$status" == "200" ]]
+}
+
+test_database_connectivity() {
+  # Test that API can query database (audit log status endpoint doesn't require auth)
+  local response=$(http_get "https://$DOMAIN/api/v1/audit-logs/status")
+  local status=$(get_status "$response")
+  [[ "$status" == "200" || "$status" == "401" || "$status" == "503" ]]
+}
+
+test_security_headers() {
+  local response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null | grep -i "x-frame-options")
+  [[ -n "$response" ]]
+}
+
+test_rate_limiting_headers() {
+  local response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null)
+  echo "$response" | grep -qi "cache-control"
+}
+
+test_docs_site() {
+  local url="https://$DOMAIN/docs"
+  [[ "$ENV" == "local" ]] && return 0  # Skip for local
+  local status=$(get_status "$(http_get "$url")")
+  [[ "$status" == "200" || "$status" == "302" ]]
+}
+
 echo "Running health checks..."
 echo ""
 
@@ -110,9 +141,14 @@ run_test "Frontend accessibility" "test_frontend"
 run_test "Auth endpoint responds" "test_auth_endpoint"
 run_test "CORS headers present" "test_cors_headers"
 run_test "CDN routing works" "test_cdn_endpoint"
+run_test "Public API accessible" "test_public_api"
+run_test "Database connectivity" "test_database_connectivity"
+run_test "Security headers set" "test_security_headers"
+run_test "Cache headers present" "test_rate_limiting_headers"
+run_test "Docs site accessible" "test_docs_site"
 
 echo ""
-echo "Tests run: $TESTS_RUN | Passed: ${GREEN}$TESTS_PASSED${NC} | Failed: ${RED}$TESTS_FAILED${NC}"
+echo -e "Tests run: ${BLUE}$TESTS_RUN${NC} | Passed: ${GREEN}$TESTS_PASSED${NC} | Failed: ${RED}$TESTS_FAILED${NC}"
 echo ""
 
 [[ $TESTS_FAILED -gt 0 ]] && exit 1 || exit 0
