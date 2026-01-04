@@ -57,7 +57,15 @@
         displayUrl = null;
       }
     } else {
-      displayUrl = image.urls?.default || null;
+      // Add cache-busting parameter using updated_at timestamp
+      const baseUrl = image.urls?.default || null;
+      if (baseUrl && image.updated_at) {
+        const url = new URL(baseUrl);
+        url.searchParams.set('v', new Date(image.updated_at).getTime().toString());
+        displayUrl = url.toString();
+      } else {
+        displayUrl = baseUrl;
+      }
     }
   }
 

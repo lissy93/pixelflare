@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2 } from 'lucide-svelte';
+  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
@@ -7,6 +7,7 @@
     onDownload: () => void;
     onEdit: () => void;
     onDelete: () => void;
+    onReplace?: () => void;
     onShare?: () => void;
     isEncrypted?: boolean;
     hasTokenUrl?: boolean;
@@ -18,6 +19,7 @@
     onDownload,
     onEdit,
     onDelete,
+    onReplace,
     onShare,
     isEncrypted = false,
     hasTokenUrl = false,
@@ -60,6 +62,12 @@
     <Pencil class="w-4 h-4" />
     Edit
   </button>
+  {#if onReplace}
+    <button class="btn btn-warning btn-xs sm:btn-sm md:btn-md" onclick={onReplace}>
+      <RefreshCw class="w-4 h-4" />
+      Replace
+    </button>
+  {/if}
   <button class="btn btn-error btn-xs sm:btn-sm md:btn-md" onclick={onDelete}>
     <Trash2 class="w-4 h-4" />
     Delete

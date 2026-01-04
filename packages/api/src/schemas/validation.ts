@@ -507,4 +507,77 @@ export const schemas = {
     .refine((data) => Object.keys(data.params).length > 0, {
       message: 'At least one transform parameter is required',
     }),
+
+  // Image replacement
+  replaceImage: z
+    .object({
+      content_type: z
+        .string()
+        .optional()
+        .transform((val) => (val ? validateContentType(val) : undefined))
+        .openapi({
+          example: 'image/jpeg',
+          description: "MIME type of the new file - we'll detect it if you don't provide it",
+        }),
+      size_bytes: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .refine(
+          (val) => !val || (val > 0 && val <= MAX_FILE_SIZE),
+          `File size must be between 1 byte and ${MAX_FILE_SIZE / 1024 / 1024}MB`
+        )
+        .openapi({
+          example: 1048576,
+          description: `New file size in bytes - max ${MAX_FILE_SIZE / 1024 / 1024}MB`,
+        }),
+      width: z.number().int().positive().optional().openapi({
+        example: 1920,
+        description: 'Width in pixels of the new file',
+      }),
+      height: z.number().int().positive().optional().openapi({
+        example: 1080,
+        description: 'Height in pixels of the new file',
+      }),
+      // Optional metadata updates
+      tags: z
+        .array(z.string())
+        .optional()
+        .openapi({
+          example: ['nature', 'sunset', 'beach'],
+          description: 'Update tags when replacing',
+        }),
+      alt: z
+        .string()
+        .max(MAX_ALT_TEXT_LENGTH)
+        .optional()
+        .transform((val) => (val ? sanitizeText(val, MAX_ALT_TEXT_LENGTH) : undefined))
+        .openapi({
+          example: 'A stunning sunset over the Pacific Ocean',
+          description: 'Update alt text when replacing',
+        }),
+      nsfw: z.boolean().optional().openapi({
+        example: false,
+        description: 'Update NSFW flag when replacing',
+      }),
+      license: z
+        .preprocess(
+          (val) => (!val || val === 'none' ? undefined : val),
+          z.enum(VALID_LICENSE_KEYS).optional()
+        )
+        .openapi({
+          example: 'cc-by',
+          description: 'Update license when replacing',
+        }),
+      visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
+        example: 'public',
+        description: 'Update visibility when replacing',
+      }),
+      expiration: z.string().optional().openapi({
+        example: '30d',
+        description: 'Update expiration when replacing',
+      }),
+    })
+    .openapi('ReplaceImageRequest'),
 };

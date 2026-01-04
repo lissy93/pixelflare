@@ -37,6 +37,7 @@ import {
   getImageAIRoute,
   analyzeImageRoute,
   generateImageTokenRoute,
+  replaceImageRoute,
 } from '@/schemas/images';
 import { ensureDefaultAlbum } from '@/services/albums';
 import {
@@ -49,6 +50,7 @@ import {
   requestVariants,
   getImageById,
   getImagesBatch,
+  replaceImage,
 } from '@/services/images';
 import { hardDeleteImage } from '@/services/images/cleanup';
 import { ensureUserExists } from '@/services/users';
@@ -537,6 +539,72 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
   });
 
   return c.json(formatAIAnalysisResponse(imageId, result), 200);
+});
+
+/**
+ * POST /images/:id/replace - Replace image file
+ */
+imagesRouter.openapi(replaceImageRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const body = c.req.valid('json');
+
+  // Check rate limit
+  const rateLimit = await checkUploadRateLimit(
+    c.env.KV_CACHE,
+    auth.owner,
+    RATE_LIMIT_UPLOAD_BURST,
+    RATE_LIMIT_UPLOAD_WINDOW_MS
+  );
+
+  if (!rateLimit.allowed) {
+    throw new RateLimitError('Upload rate limit exceeded');
+  }
+
+  // Check usage limits
+  const usageCheck = await checkUsageLimits(c.env, db, c.env.KV_CACHE, auth.owner);
+  if (!usageCheck.allowed) {
+    throw new QuotaExceededError('Upload limit reached', {
+      limit: usageCheck.limit,
+      current: usageCheck.current,
+      percentage: usageCheck.percentage,
+      plan: usageCheck.plan,
+    });
+  }
+
+  // Replace image - variants will be deleted on actual upload
+  const result = await replaceImage(
+    db,
+    auth.owner,
+    imageId,
+    body,
+    c.env.CDN_PUBLIC_HOST,
+    c.env.API_HOST,
+    c.env.UPLOAD_TOKEN_SECRET,
+    c.env
+  );
+
+  if (!result) {
+    throw new NotFoundError('Image not found');
+  }
+
+  // Invalidate cache for this image (fire and forget)
+  const { invalidateImageCache } = await import('@/lib/cache');
+  invalidateImageCache(
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN,
+    c.env.CDN_PUBLIC_HOST,
+    result.image.owner,
+    result.image.album,
+    result.image.filename,
+    result.image.status.variants_ready.join(','),
+    result.image.id
+  ).catch(() => {
+    /* Cache invalidation is best-effort */
+  });
+
+  return c.json(result.image, 200);
 });
 
 /**

@@ -565,6 +565,51 @@ export const analyzeImageRoute = createRoute({
 });
 
 // ====================================================================================
+// POST /v1/images/:id/replace - Replace image file
+// ====================================================================================
+
+export const replaceImageRoute = createRoute({
+  method: 'post',
+  path: '/{id}/replace',
+  tags: ['Images'],
+  summary: 'Replace image file',
+  description:
+    'Replace an existing image file with a new one while preserving the image ID, filename, and album. Optionally update metadata (tags, alt text, visibility). Existing variants will be deleted and regenerated. Returns a signed upload URL for the new file. Returns 401 if unauthorized or 404 if not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+    }),
+    body: {
+      content: {
+        'application/json': {
+          schema: schemas.replaceImage,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: ImageResourceSchema,
+        },
+      },
+      description: 'Image ready for replacement with upload URL',
+    },
+    400: ErrorResponses[400],
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
 // POST /v1/images/:id/token - Generate access token for encrypted image
 // ====================================================================================
 

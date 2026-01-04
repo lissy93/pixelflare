@@ -242,6 +242,36 @@ export function extractImageDimensions(
   return null;
 }
 
+/**
+ * Delete all variants for an image (preset and custom)
+ * Used when replacing an image to clean up old variants
+ */
+export async function deleteAllVariants(
+  bucket: R2Bucket,
+  owner: string,
+  album: string,
+  filename: string
+): Promise<number> {
+  let deletedCount = 0;
+
+  // List all objects with the filename prefix (includes variants)
+  const prefix = `${owner}/${album}/${filename}`;
+  const listed = await bucket.list({ prefix });
+
+  for (const obj of listed.objects) {
+    // Skip the original file (no variant suffix)
+    if (obj.key === `${prefix}`) {
+      continue;
+    }
+
+    // Delete variant (has suffix like -w800, -thumb, -custom-*, etc.)
+    await bucket.delete(obj.key);
+    deletedCount++;
+  }
+
+  return deletedCount;
+}
+
 // ============================================================================
 // Encryption Metadata Helpers
 // ============================================================================

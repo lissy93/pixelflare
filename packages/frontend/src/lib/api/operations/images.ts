@@ -9,6 +9,7 @@ import type {
   PaginatedResponse,
   CreateImageRequest,
   UpdateImageRequest,
+  ReplaceImageRequest,
   GenerateVariantsRequest,
   AIAnalysisResource,
 } from '$shared/types';
@@ -99,6 +100,19 @@ export async function updateImage(
     method: 'PATCH',
     body: JSON.stringify(data),
     errorContext: 'Update image',
+    fetch,
+  });
+}
+
+export async function replaceImage(
+  id: string,
+  data: ReplaceImageRequest,
+  fetch?: typeof globalThis.fetch
+): Promise<ImageResource> {
+  return apiRequest(`/v1/images/${id}/replace`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+    errorContext: 'Replace image',
     fetch,
   });
 }

@@ -20,6 +20,7 @@ import { logAuditEntry } from '@/services/audit-logs/create';
 function getAuditAction(method: string, path: string): AuditAction | null {
   if (method === 'POST') {
     if (path.includes('/restore')) return 'restore';
+    if (path.includes('/replace')) return 'update'; // Replace is a special type of update
     return 'create';
   }
   if (method === 'PUT' || method === 'PATCH') return 'update';
@@ -199,6 +200,11 @@ export const auditLoggerMiddleware = createMiddleware<{
 
     // Build metadata
     const metadata: AuditLogMetadata = {};
+
+    // Detect if this is a file replacement
+    if (path.includes('/replace')) {
+      metadata.operation = 'replace_file';
+    }
 
     // Extract changed fields for updates
     if (action === 'update' && requestBody) {

@@ -13,5 +13,6 @@ export {
   deleteImage,
   restoreImage,
   requestVariants,
+  replaceImage,
 } from './mutations';
 export { hardDeleteImage, cleanupOldDeletedImages } from './cleanup';

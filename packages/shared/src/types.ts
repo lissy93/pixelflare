@@ -457,6 +457,22 @@ export interface UpdateImageRequest {
   is_private?: boolean;
 }
 
+// Image replacement request
+export interface ReplaceImageRequest {
+  // New file metadata
+  content_type?: string;
+  size_bytes?: number;
+  width?: number;
+  height?: number;
+  // Optional metadata updates
+  tags?: string[];
+  alt?: string;
+  nsfw?: boolean;
+  license?: string;
+  visibility?: 'public' | 'private' | 'unlisted';
+  expiration?: string;
+}
+
 // Variant generation request
 export interface GenerateVariantsRequest {
   variants: VariantPreset[];
@@ -849,6 +865,7 @@ export interface AuditLogMetadata {
   error?: string; // Error message for failed operations
   ip?: string; // Optional IP tracking
   bulkIds?: string[]; // IDs affected by bulk operations
+  operation?: string; // Specific operation type (e.g., 'replace_file', 'bulk_delete')
 }
 
 /**

@@ -20,6 +20,7 @@ import type {
   ImageResource,
   CreateImageRequest,
   UpdateImageRequest,
+  ReplaceImageRequest,
   Env,
 } from '@pixflare/shared/types';
 import { generateUniqueFilename, normalizeSlug } from '@pixflare/shared/urls';
@@ -401,4 +402,137 @@ export async function requestVariants(
   }
   // TODO: Enqueue variant generation jobs. For now, we just return as-is
   return image;
+}
+
+/**
+ * Replace an image file while preserving ID, filename, and album
+ * Deletes existing variants and optionally updates metadata
+ */
+export async function replaceImage(
+  db: Database,
+  owner: string,
+  imageId: string,
+  request: ReplaceImageRequest,
+  cdnHost: string,
+  apiHost: string,
+  uploadSecret: string,
+  _env: Env
+): Promise<{ image: ImageResource; uploadUrl: string; expiresAt: string } | null> {
+  const timestamp = now();
+
+  // Get existing image
+  const existing = await getImage(db, owner, imageId, cdnHost);
+  if (!existing) {
+    return null;
+  }
+
+  // Validate: Don't allow replacing encrypted images (too complex for v1)
+  // User must decrypt first, then replace
+  if (existing.status.is_encrypted) {
+    throw new Error('Cannot replace encrypted images. Please decrypt the image first.');
+  }
+
+  // Prepare updates for the image record
+  const updates: Partial<Image> = {
+    updated_at: timestamp,
+    uploaded: 0, // Mark as not uploaded until new file arrives
+    variants_ready: '[]', // Clear variants list
+  };
+
+  // Update file metadata if provided
+  if (request.content_type !== undefined) {
+    updates.content_type = request.content_type;
+  }
+  if (request.size_bytes !== undefined) {
+    updates.size_bytes = request.size_bytes;
+  }
+  if (request.width !== undefined) {
+    updates.width = request.width;
+  }
+  if (request.height !== undefined) {
+    updates.height = request.height;
+  }
+
+  // Handle metadata updates (same as updateImage)
+  if (request.alt !== undefined) {
+    updates.alt = request.alt;
+  }
+  if (request.nsfw !== undefined) {
+    updates.nsfw = request.nsfw ? 1 : 0;
+  }
+  if (request.license !== undefined) {
+    updates.license = request.license;
+  }
+  if (request.visibility !== undefined) {
+    updates.visibility = request.visibility;
+  }
+
+  // Handle expiration
+  if (request.expiration !== undefined) {
+    const expirationKey = request.expiration as ExpirationKey;
+    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
+    updates.expiration_date = expirationOption?.duration
+      ? new Date(Date.now() + expirationOption.duration).toISOString()
+      : null;
+  }
+
+  // Update image record
+  await db
+    .update(images)
+    .set(updates)
+    .where(and(eq(images.id, imageId), eq(images.owner, owner)));
+
+  // Handle tags update
+  if (request.tags) {
+    // Delete existing tags
+    await db.delete(imageTags).where(eq(imageTags.image_id, imageId));
+
+    // Insert new tags
+    const tagSlugs = request.tags.map((tag) => normalizeSlug(tag));
+    if (tagSlugs.length > 0) {
+      // Ensure tags exist (create if needed, ignore duplicates)
+      for (const tagSlug of tagSlugs) {
+        await db
+          .insert(tags)
+          .values({
+            owner,
+            tag_slug: tagSlug,
+            description: null,
+            color: null,
+            created_at: timestamp,
+            updated_at: timestamp,
+          })
+          .onConflictDoNothing();
+      }
+
+      // Create tag associations
+      const tagRecords = tagSlugs.map((tag) => ({
+        image_id: imageId,
+        owner,
+        tag_slug: tag,
+      }));
+      await db.insert(imageTags).values(tagRecords);
+    }
+  }
+
+  // Generate upload URL with HMAC-signed token
+  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(
+    imageId,
+    apiHost,
+    uploadSecret
+  );
+
+  // Get updated image
+  const updatedImage = await getImage(db, owner, imageId, cdnHost);
+  if (!updatedImage) {
+    return null;
+  }
+
+  updatedImage.upload = { upload_url: uploadUrl, expires_at: expiresAt };
+
+  return {
+    image: updatedImage,
+    uploadUrl,
+    expiresAt,
+  };
 }

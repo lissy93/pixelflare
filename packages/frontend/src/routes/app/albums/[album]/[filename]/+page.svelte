@@ -9,6 +9,7 @@
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
+  import ReplaceImageModal from '$lib/components/images/ReplaceImageModal.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
   import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
   import ImageStatsSection from '$lib/components/image-details/ImageStatsSection.svelte';
@@ -53,6 +54,7 @@
   let tags = $state<TagResource[]>([]);
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
+  let showReplaceModal = $state(false);
   let showShareModal = $state(false);
   let isExpanded = $state(false);
   let albumImages = $state<ImageResource[]>([]);
@@ -302,6 +304,14 @@
     }
   }
 
+  function handleReplaceSuccess() {
+    // Reload the image data after successful replacement
+    // Add a small delay to ensure the new file is fully processed
+    setTimeout(() => {
+      loadImage(true);
+    }, 500);
+  }
+
   // Keyboard navigation
   useKeyboardNavigation({
     onPrevious: navigateToPrevious,
@@ -309,7 +319,7 @@
     onEscape: () => {
       if (isExpanded) isExpanded = false;
     },
-    isEnabled: () => !showEditModal && !showDeleteDialog,
+    isEnabled: () => !showEditModal && !showDeleteDialog && !showReplaceModal,
   });
 
   // Lifecycle & effects
@@ -414,6 +424,7 @@
         onCopy={copyUrl}
         onDownload={downloadImage}
         onEdit={() => (showEditModal = true)}
+        onReplace={!image.status.is_encrypted ? () => (showReplaceModal = true) : undefined}
         onDelete={() => (showDeleteDialog = true)}
         onShare={sharePublicUrl}
         isEncrypted={image.status.is_encrypted}
@@ -558,6 +569,13 @@
   {image}
   onSave={handleEditSave}
   onCancel={() => (showEditModal = false)}
+/>
+
+<ReplaceImageModal
+  bind:isOpen={showReplaceModal}
+  {image}
+  onSuccess={handleReplaceSuccess}
+  onCancel={() => (showReplaceModal = false)}
 />
 
 <ConfirmDialog

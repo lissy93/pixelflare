@@ -20,6 +20,7 @@ export {
   getImageAI,
   analyzeImageAI,
   updateImage,
+  replaceImage,
   deleteImage,
   restoreImage,
   permanentlyDeleteImage,

@@ -122,6 +122,19 @@ apiRouter.put('/upload/:id', async (c) => {
     const { buildR2Key } = await import('@pixflare/shared/urls');
     const r2Key = buildR2Key(imageRecord.owner, imageRecord.album_slug, imageRecord.filename);
 
+    // Delete existing variants before uploading (for image replacement)
+    // This ensures old variants are purged when replacing an image
+    const { deleteAllVariants } = await import('@/lib/storage');
+    const deletedCount = await deleteAllVariants(
+      c.env.R2_BUCKET,
+      imageRecord.owner,
+      imageRecord.album_slug,
+      imageRecord.filename
+    );
+    if (deletedCount > 0) {
+      logger.debug('Deleted existing variants', { imageId, count: deletedCount });
+    }
+
     logger.debug('Uploading to R2', {
       imageId,
       r2Key,
