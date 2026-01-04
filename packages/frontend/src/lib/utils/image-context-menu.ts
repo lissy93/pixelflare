@@ -1,23 +1,49 @@
-import { Eye, ExternalLink, Link, Pencil, Trash2, Undo2, Trash } from 'lucide-svelte';
+import {
+  Eye,
+  ExternalLink,
+  Link,
+  Pencil,
+  Trash2,
+  Undo2,
+  Trash,
+  ImagePlus,
+  FolderInput,
+  RefreshCw,
+  Download,
+} from 'lucide-svelte';
 import { goto } from '$app/navigation';
 import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
 import type { ImageResource } from '$shared/types';
 import toast from '$lib/components/ui/Toast';
 import { t, m } from '$lib/utils/language';
+import { downloadImage } from '$lib/utils/download';
 
 export interface ImageContextMenuOptions {
   image: ImageResource;
   isDeleted?: boolean;
   isPendingDelete?: boolean;
   onEdit?: () => void;
+  onEditImage?: () => void;
+  onMove?: () => void;
+  onReplace?: () => void;
   onDelete?: () => void;
   onRestore?: () => void;
   onPermanentDelete?: () => void;
 }
 
 export function getImageContextMenuItems(options: ImageContextMenuOptions): ContextMenuItem[] {
-  const { image, isDeleted, isPendingDelete, onEdit, onDelete, onRestore, onPermanentDelete } =
-    options;
+  const {
+    image,
+    isDeleted,
+    isPendingDelete,
+    onEdit,
+    onEditImage,
+    onMove,
+    onReplace,
+    onDelete,
+    onRestore,
+    onPermanentDelete,
+  } = options;
 
   const handleView = () => {
     goto(`/app/albums/${image.album}/${image.filename}`);
@@ -33,6 +59,15 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
       toast.success('Link copied to clipboard');
     } catch {
       toast.error('Failed to copy link');
+    }
+  };
+
+  const handleDownload = async () => {
+    try {
+      await downloadImage(image.urls.default, image.filename);
+      toast.success('Download started');
+    } catch {
+      toast.error('Failed to download image');
     }
   };
 
@@ -73,6 +108,11 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
         label: t(m.images_copy_url),
         icon: Link,
         action: handleCopyDirectLink,
+      },
+      {
+        label: 'Download Image',
+        icon: Download,
+        action: handleDownload,
       }
     );
 
@@ -96,14 +136,43 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
       icon: Link,
       action: handleCopyDirectLink,
     },
+    {
+      label: 'Download Image',
+      icon: Download,
+      action: handleDownload,
+    },
   ];
 
   if (onEdit) {
     items.push({
-      label: 'Edit',
+      label: 'Edit Info',
       icon: Pencil,
       action: onEdit,
       separator: true,
+    });
+  }
+
+  if (onEditImage) {
+    items.push({
+      label: 'Edit Image',
+      icon: ImagePlus,
+      action: onEditImage,
+    });
+  }
+
+  if (onMove) {
+    items.push({
+      label: 'Move',
+      icon: FolderInput,
+      action: onMove,
+    });
+  }
+
+  if (onReplace) {
+    items.push({
+      label: 'Replace',
+      icon: RefreshCw,
+      action: onReplace,
     });
   }
 

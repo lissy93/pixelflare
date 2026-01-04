@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Image } from '@pixflare/shared/types';
-import { createMockDb } from '@/__tests__/utils/test-helpers';
+import { createMockDb, createMockEnv } from '@/__tests__/utils/test-helpers';
 import {
   imageToResource,
   createImage,
@@ -16,9 +16,11 @@ import {
 
 describe('images service', () => {
   let mockDb: any;
+  let mockEnv: any;
 
   beforeEach(() => {
     mockDb = createMockDb();
+    mockEnv = createMockEnv();
   });
 
   describe('imageToResource', () => {
@@ -421,7 +423,8 @@ describe('images service', () => {
         'user@example.com',
         'img123',
         { alt: 'Updated alt text' },
-        'cdn.example.com'
+        'cdn.example.com',
+        mockEnv
       );
 
       expect(result).toBeDefined();
@@ -441,7 +444,8 @@ describe('images service', () => {
         'user@example.com',
         'nonexistent',
         { alt: 'New alt' },
-        'cdn.example.com'
+        'cdn.example.com',
+        mockEnv
       );
 
       expect(result).toBeNull();

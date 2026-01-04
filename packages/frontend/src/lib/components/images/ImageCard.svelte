@@ -23,6 +23,9 @@
   import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
+  import ReplaceImageModal from '$lib/components/images/ReplaceImageModal.svelte';
+  import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
+  import MoveImageModal from '$lib/components/image-viewer/MoveImageModal.svelte';
   import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
@@ -32,6 +35,9 @@
     updateImage,
     addFavourite,
     removeFavourite,
+    replaceImage,
+    uploadImageFile,
+    completeImageUpload,
   } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
@@ -72,6 +78,10 @@
   let contextMenuPosition = $state({ x: 0, y: 0 });
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
+  let showReplaceModal = $state(false);
+  let showEditorModal = $state(false);
+  let showMoveModal = $state(false);
+  let editorImageFile = $state<File | null>(null);
   let isHovered = $state(false);
   let isFavourited = $state(false);
   let favouriteLoading = $state(false);
@@ -80,6 +90,9 @@
   let isPendingRestore = $state(false);
   let imageLoading = $state(true);
   let imageLoaded = $state(false);
+
+  // Supported formats for image editing
+  const SUPPORTED_EDIT_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
   $effect(() => {
     isFavourited = image.is_favourited;
@@ -244,12 +257,159 @@
     onPermanentDelete?.(image);
   }
 
+  // Check if image format is supported for editing (JPEG, PNG, WebP only)
+  const canEditImage = $derived.by(() => {
+    if (image.status?.is_encrypted) return false;
+    const contentType = image.info?.content_type || '';
+    return SUPPORTED_EDIT_FORMATS.includes(contentType.toLowerCase());
+  });
+
+  // Check if image can be moved
+  const canMove = $derived.by(() => {
+    if (image.status?.is_encrypted) return false;
+    if (image.expiration_date) return false;
+    return true;
+  });
+
+  async function handleEditImage() {
+    // Validation
+    if (image.status?.is_encrypted) {
+      toast.error('Cannot edit encrypted images. Please decrypt the image first.');
+      return;
+    }
+
+    const contentType = image.info?.content_type || '';
+
+    if (!SUPPORTED_EDIT_FORMATS.includes(contentType.toLowerCase())) {
+      const formatName = contentType.split('/')[1]?.toUpperCase() || 'this format';
+      toast.error(
+        `Image editing is not supported for ${formatName} images. Only JPEG, PNG, and WebP formats are supported.`
+      );
+      return;
+    }
+
+    try {
+      // Use the actual HTTP URL from the image resource
+      const imageUrl = image.urls.default;
+
+      // Fetch the image file
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error('Failed to fetch image');
+
+      const blob = await response.blob();
+      if (!blob || blob.size === 0) throw new Error('Failed to fetch image data');
+
+      const file = new File([blob], image.filename, {
+        type: contentType,
+        lastModified: Date.now(),
+      });
+
+      editorImageFile = file;
+      showEditorModal = true;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load image for editing',
+        component: 'ImageCard',
+      });
+      toast.fromError(err);
+    }
+  }
+
+  async function handleEditorSave(blob: Blob) {
+    try {
+      // Extract metadata
+      const extractFileMetadata = async (
+        blob: Blob
+      ): Promise<{ width?: number; height?: number }> => {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const objectUrl = URL.createObjectURL(blob);
+
+          img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width: img.width, height: img.height });
+          };
+
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({});
+          };
+
+          img.src = objectUrl;
+        });
+      };
+
+      const metadata = await extractFileMetadata(blob);
+      const editedFile = new File([blob], image.filename, {
+        type: image.info?.content_type || 'image/jpeg',
+      });
+
+      // Initiate replacement
+      const replaceResponse = await replaceImage(image.id, {
+        content_type: image.info?.content_type || undefined,
+        size_bytes: editedFile.size,
+        width: metadata.width,
+        height: metadata.height,
+      });
+
+      // Upload the file
+      if (!replaceResponse.upload) throw new Error('No upload URL returned');
+      await uploadImageFile(replaceResponse.upload.upload_url, editedFile);
+
+      // Mark as complete
+      await completeImageUpload(image.id);
+
+      toast.success('Image updated successfully');
+
+      // Reload data first to fetch updated image
+      await invalidate(() => true);
+
+      // Close modal after data is reloaded
+      showEditorModal = false;
+      editorImageFile = null;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Save edited image',
+        component: 'ImageCard',
+      });
+      toast.fromError(err);
+      throw err;
+    }
+  }
+
+  function handleEditorClose() {
+    showEditorModal = false;
+    editorImageFile = null;
+  }
+
+  function handleMove() {
+    showMoveModal = true;
+  }
+
+  function handleMoveSuccess(_newAlbum: string) {
+    showMoveModal = false;
+    // Reload data to reflect the move
+    invalidate(() => true);
+  }
+
+  function handleReplace() {
+    showReplaceModal = true;
+  }
+
+  function handleReplaceSuccess() {
+    showReplaceModal = false;
+    invalidate(() => true);
+  }
+
   const contextMenuItems = $derived(
     getImageContextMenuItems({
       image,
       isDeleted: !!image.status.deleted_at,
       isPendingDelete,
       onEdit: handleEditClick,
+      onEditImage: canEditImage ? handleEditImage : undefined,
+      onMove: canMove ? handleMove : undefined,
+      onReplace: !image.status?.is_encrypted ? handleReplace : undefined,
       onDelete: handleDeleteClick,
       onRestore: handleRestoreClick,
       onPermanentDelete: onPermanentDelete ? handlePermanentDeleteClick : undefined,
@@ -519,6 +679,34 @@
   variant="danger"
   onConfirm={confirmDelete}
   onCancel={cancelDelete}
+/>
+
+<!-- Replace Image Modal -->
+<ReplaceImageModal
+  bind:isOpen={showReplaceModal}
+  {image}
+  onSuccess={handleReplaceSuccess}
+  onCancel={() => (showReplaceModal = false)}
+/>
+
+<!-- Image Editor Modal -->
+{#if editorImageFile}
+  <ImageEditorModal
+    bind:open={showEditorModal}
+    imageFile={editorImageFile}
+    imageName={image.filename}
+    onSave={handleEditorSave}
+    onClose={handleEditorClose}
+  />
+{/if}
+
+<!-- Move Image Modal -->
+<MoveImageModal
+  bind:isOpen={showMoveModal}
+  {image}
+  currentAlbum={image.album}
+  onSuccess={handleMoveSuccess}
+  onCancel={() => (showMoveModal = false)}
 />
 
 <style>
