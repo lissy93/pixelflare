@@ -2,6 +2,7 @@
   import { Album, Link, Lock } from 'lucide-svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import type { ImageResource, TagResource } from '@pixflare/shared';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -34,7 +35,7 @@
       target="_blank"
       rel="noopener noreferrer"
       class="badge badge-info badge-sm hover:brightness-110 transition-all"
-      title="View in public profile"
+      title={t(m.image_viewInPublicProfile)}
     >
       Unlisted
     </a>
@@ -44,7 +45,7 @@
       target="_blank"
       rel="noopener noreferrer"
       class="badge badge-success badge-sm hover:brightness-110 transition-all"
-      title="View in public profile"
+      title={t(m.image_viewInPublicProfile)}
     >
       Public
     </a>
@@ -58,7 +59,7 @@
   <button
     type="button"
     class="badge badge-soft badge-primary badge-sm gap-1 truncate text-base-content/60 hover:text-base-content transition-all cursor-pointer"
-    title="Click to copy short URL"
+    title={t(m.image_clickToCopyShortUrl)}
     onclick={onCopyShortUrl}
   >
     <Link class="w-3 h-3" />

@@ -37,7 +37,7 @@
           {#if isExpired()}
             <span class="badge badge-error badge-sm">Expired</span>
           {:else if isExpiringSoon()}
-            <span class="badge badge-warning badge-sm">Expiring Soon</span>
+            <span class="badge badge-warning badge-sm">{t(m.apiKeys_expiringSoon)}</span>
           {/if}
         </div>
         <p class="font-mono text-sm">•••••{apiKey.key_id.slice(-8)}</p>

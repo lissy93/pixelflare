@@ -2,6 +2,7 @@
   import Select from '$lib/components/form/Select.svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
+  import { t, m } from '$lib/utils/language';
   import {
     LICENSES,
     EXPIRATION_OPTIONS,
@@ -51,7 +52,7 @@
 
 <div class="card bg-base-200 shadow-sm lg:col-span-2">
   <div class="card-body p-4">
-    <h2 class="text-lg font-semibold mb-3">Upload Settings</h2>
+    <h2 class="text-lg font-semibold mb-3">{t(m.upload_settings)}</h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Album Selection -->
@@ -134,7 +135,7 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Remove EXIF data from images on upload (applied to all files)"
-              >Strip Metadata</span
+              >{t(m.upload_stripMetadata)}</span
             >
           </label>
         </div>
@@ -151,7 +152,7 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Keep the file extension in the filename (applied to all files)"
-              >Preserve Extension</span
+              >{t(m.upload_preserveExtension)}</span
             >
           </label>
         </div>
@@ -168,7 +169,7 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Encrypt images at rest with AES-256-GCM (requires encryption to be enabled in settings)"
-              >Encrypt at Rest</span
+              >{t(m.upload_encryptAtRest)}</span
             >
           </label>
         </div>

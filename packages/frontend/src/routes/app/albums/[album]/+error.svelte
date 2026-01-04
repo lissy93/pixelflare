@@ -2,23 +2,24 @@
   import { page } from '$app/stores';
   import { Album } from 'lucide-svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
+  import { t, m } from '$lib/utils/language';
 
   const status = $page.status;
   const albumSlug = $page.params.album;
 </script>
 
 <svelte:head>
-  <title>{status === 404 ? 'Album Not Found' : 'Error'} - Pixelflare CDN</title>
+  <title>{status === 404 ? t(m.albums_notFound) : 'Error'} - Pixelflare CDN</title>
 </svelte:head>
 
 {#if status === 404}
   <NotFound
-    title="Album Not Found"
+    title={t(m.albums_notFound)}
     message={`The album "${albumSlug}" could not be found.`}
     icon={Album}
     actions={[
-      { label: 'All Albums', href: '/app/albums', variant: 'primary', icon: Album },
-      { label: 'All Images', href: '/app/images' },
+      { label: t(m.albums_all), href: '/app/albums', variant: 'primary', icon: Album },
+      { label: t(m.images_all), href: '/app/images' },
     ]}
   />
 {:else}
@@ -30,7 +31,7 @@
         <p class="opacity-70">
           {$page.error?.message || 'An unexpected error occurred'}
         </p>
-        <a href="/app/albums" class="btn btn-primary">Go Back to Albums</a>
+        <a href="/app/albums" class="btn btn-primary">{t(m.albums_goBackToAlbums)}</a>
       </div>
     </div>
   </div>

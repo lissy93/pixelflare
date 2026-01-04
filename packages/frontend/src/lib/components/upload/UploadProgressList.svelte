@@ -4,6 +4,7 @@
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import Select from '$lib/components/ui/Select.svelte';
   import { EMBED_FORMATS, formatEmbedCode } from '$lib/utils/embedCodes';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     files: FileMetadata[];
@@ -73,7 +74,7 @@
               />
             {:else}
               <div class="w-full h-full bg-base-300 rounded-lg flex items-center justify-center">
-                <span class="text-xs opacity-50">No preview</span>
+                <span class="text-xs opacity-50">{t(m.images_noPreview)}</span>
               </div>
             {/if}
 

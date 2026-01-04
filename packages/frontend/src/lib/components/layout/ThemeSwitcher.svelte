@@ -69,7 +69,7 @@
       onclick={handleToggle}
       oncontextmenu={handleContextMenu}
       use:tooltip={{ text: tooltipText, delay: 600, position: 'left', maxWidth: 120, size: 'mini' }}
-      aria-label="Toggle theme"
+      aria-label={t(m.settings_toggleTheme)}
     >
       {#if themeStore.effective === 'light'}
         <Moon class="w-4 h-4" />

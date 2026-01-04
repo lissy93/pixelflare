@@ -3,6 +3,7 @@
   import { Clock, X, Trash2 } from 'lucide-svelte';
   import { getRecentSearches, clearRecentSearches, removeRecentSearch } from '$lib/utils/search';
   import type { RecentSearch } from '$lib/utils/search';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     onSelectSearch: (query: string) => void;
@@ -60,7 +61,7 @@
               type="button"
               class="opacity-0 group-hover:opacity-100 transition-opacity"
               onclick={(e) => handleRemoveSearch(search.query, e)}
-              aria-label="Remove search"
+              aria-label={t(m.recent_removeSearch)}
             >
               <X class="w-3 h-3" />
             </button>

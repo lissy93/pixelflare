@@ -6,6 +6,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { tooltip } from '$lib/actions/tooltip';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     albums: string[];
@@ -76,8 +77,8 @@
     class="btn btn-square btn-primary"
     onclick={handleCreateClick}
     {disabled}
-    aria-label="Create new album"
-    use:tooltip={'Create new album'}
+    aria-label={t(m.upload_createNewAlbum)}
+    use:tooltip={t(m.upload_createNewAlbum)}
   >
     <Plus class="w-5 h-5" />
   </button>

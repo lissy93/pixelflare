@@ -13,7 +13,8 @@
     createBreadcrumbSchema,
     schemasToHtml,
   } from '$lib/utils/structured-data';
-  import type { AlbumResource, ImageResource } from '@pixflare/shared/types';
+  import type { AlbumResource, ImageResource} from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
 
@@ -98,11 +99,11 @@
     <EmptyState
       icon={User}
       fullWidth
-      title="No public content yet"
-      description="{displayName} hasn't shared any public albums or images yet. Check back later or explore other creators."
+      title={t(m.public_noPublicContent)}
+      description={t(m.public_noContentDescription, { name: displayName })}
       actions={[
-        { text: 'Back Home', href: '/', icon: House, variant: 'btn-primary' },
-        { text: 'Find user', href: '/u', icon: UserRoundSearch, variant: 'btn-soft' },
+        { text: t(m.common_backHome), href: '/', icon: House, variant: 'btn-primary' },
+        { text: t(m.public_findUser), href: '/u', icon: UserRoundSearch, variant: 'btn-soft' },
       ]}
     />
   {/if}

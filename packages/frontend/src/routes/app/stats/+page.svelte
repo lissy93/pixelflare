@@ -218,7 +218,7 @@
   {#if loading}
     <EmptyState
       loading={true}
-      title="Loading Analytics..."
+      title={t(m.stats_loadingAnalytics)}
       description="Fetching your usage statistics"
       variant="info"
       showCard={true}
@@ -226,7 +226,7 @@
   {:else if loadError}
     <EmptyState
       icon={AlertCircle}
-      title="Failed to Load Analytics"
+      title={t(m.stats_failedToLoad)}
       description="There was an error loading your analytics data. Please try again."
       actionText="Retry"
       actionOnClick={loadStats}
@@ -243,7 +243,7 @@
   {:else if !hasEnoughData}
     <EmptyState
       icon={Clock}
-      title="Waiting for data..."
+      title={t(m.stats_waitingForData)}
       description="Your analytics are set up and collecting data. But we need at least a week of data to show you your trends. Check back in {daysUntilEnoughData()} days."
       variant="info"
       showCard={true}

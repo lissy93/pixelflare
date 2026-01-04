@@ -2,6 +2,7 @@
   import { page } from '$app/stores';
   import { Folder, User, Home } from 'lucide-svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
+  import { t, m } from '$lib/utils/language';
 
   const status = $page.status;
   const username = $page.params.user;
@@ -9,17 +10,17 @@
 </script>
 
 <svelte:head>
-  <title>{status === 404 ? 'Album Not Found' : 'Error'} - Pixflare CDN</title>
+  <title>{status === 404 ? t(m.public_albumNotFound) : 'Error'} - Pixflare CDN</title>
 </svelte:head>
 
 {#if status === 404}
   <NotFound
-    title="Album Not Found"
+    title={t(m.public_albumNotFound)}
     message={`The album "${albumSlug}" could not be found in @${username}'s profile or is not publicly accessible.`}
     icon={Folder}
     actions={[
       { label: `@${username}'s Profile`, href: `/u/${username}`, variant: 'primary', icon: User },
-      { label: 'Go Home', href: '/', icon: Home },
+      { label: t(m.common_goHome), href: '/', icon: Home },
     ]}
   />
 {:else}
@@ -31,8 +32,8 @@
           {$page.error?.message || 'An unexpected error occurred while loading this album'}
         </p>
         <div class="flex gap-2 justify-center">
-          <a href="/u/{username}" class="btn btn-primary">View Profile</a>
-          <a href="/" class="btn btn-ghost">Go Home</a>
+          <a href="/u/{username}" class="btn btn-primary">{t(m.common_viewProfile)}</a>
+          <a href="/" class="btn btn-ghost">{t(m.common_goHome)}</a>
         </div>
       </div>
     </div>

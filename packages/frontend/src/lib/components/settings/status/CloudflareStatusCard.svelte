@@ -455,7 +455,7 @@
     </div>
   {:else}
     <div class="alert alert-info">
-      <span>No status information available</span>
+      <span>{t(m.status_noStatusInfo)}</span>
     </div>
   {/if}
 </SettingsCard>

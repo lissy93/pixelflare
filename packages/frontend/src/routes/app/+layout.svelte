@@ -9,6 +9,7 @@
   import { sidebarStore } from '$lib/stores/sidebar.svelte';
   import { browser } from '$app/environment';
   import { onMount } from 'svelte';
+  import { t, m } from '$lib/utils/language';
 
   const { children } = $props();
 
@@ -83,7 +84,7 @@
       <div class="flex flex-col h-full">
         <div class="flex items-center justify-between p-4 border-b border-base-300">
           {#if sidebarStore.collapsed}
-            <a href="/app" class="btn btn-ghost btn-circle btn-sm" aria-label="Home">
+            <a href="/app" class="btn btn-ghost btn-circle btn-sm" aria-label={t(m.common_home)}>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -101,7 +102,7 @@
               <button
                 class="btn btn-ghost btn-circle btn-sm"
                 onclick={() => sidebarStore.toggle()}
-                aria-label="Collapse sidebar"
+                aria-label={t(m.app_collapseSidebar)}
               >
                 <ChevronLeft class="w-4 h-4" />
               </button>
@@ -116,7 +117,7 @@
             <button
               class="btn btn-ghost btn-circle btn-sm w-full"
               onclick={() => sidebarStore.toggle()}
-              aria-label="Expand sidebar"
+              aria-label={t(m.app_expandSidebar)}
             >
               <ChevronRight class="w-4 h-4" />
             </button>
@@ -132,7 +133,7 @@
       <!-- Mobile Top Nav -->
       <div class="navbar bg-base-100 border-b border-base-300 lg:hidden">
         <div class="flex-none">
-          <label for="mobile-drawer" class="btn btn-square btn-ghost" aria-label="Open menu">
+          <label for="mobile-drawer" class="btn btn-square btn-ghost" aria-label={t(m.app_openMenu)}>
             <Menu class="w-5 h-5" />
           </label>
         </div>
@@ -159,11 +160,11 @@
 
   <!-- Mobile Drawer Sidebar -->
   <div class="drawer-side z-50 lg:hidden">
-    <label for="mobile-drawer" class="drawer-overlay" aria-label="Close menu"></label>
+    <label for="mobile-drawer" class="drawer-overlay" aria-label={t(m.common_close)}></label>
     <aside class="bg-base-200 w-full sm:w-80 max-w-sm h-full flex flex-col">
       <div class="flex items-center justify-between p-4 border-b border-base-300">
         <a href="/" class="text-xl font-semibold" onclick={closeMobileMenu}> Pixelflare </a>
-        <label for="mobile-drawer" class="btn btn-ghost btn-circle btn-sm" aria-label="Close menu">
+        <label for="mobile-drawer" class="btn btn-ghost btn-circle btn-sm" aria-label={t(m.common_close)}>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"

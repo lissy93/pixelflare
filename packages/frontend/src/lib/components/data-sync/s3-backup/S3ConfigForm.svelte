@@ -119,7 +119,7 @@
         disabled={saving}
         required
       />
-      <span class="label-text-alt opacity-70 mt-1">AWS region (e.g., us-east-1, eu-west-1)</span>
+      <span class="label-text-alt opacity-70 mt-1">{t(m.s3_awsRegion)}</span>
     </div>
 
     <div class="form-control">
@@ -138,7 +138,7 @@
         disabled={saving}
         required
       />
-      <span class="label-text-alt opacity-70 mt-1">S3 bucket name for backup storage</span>
+      <span class="label-text-alt opacity-70 mt-1">{t(m.s3_bucketName)}</span>
     </div>
 
     <div class="form-control">
@@ -181,7 +181,7 @@
 
     <div class="form-control">
       <label for="accessKeyId" class="label">
-        <span class="label-text font-medium">Access Key ID</span>
+        <span class="label-text font-medium">{t(m.s3_accessKeyId)}</span>
       </label>
       <input
         id="accessKeyId"
@@ -197,7 +197,7 @@
 
     <div class="form-control">
       <label for="secretAccessKey" class="label">
-        <span class="label-text font-medium">Secret Access Key</span>
+        <span class="label-text font-medium">{t(m.s3_secretAccessKey)}</span>
       </label>
       <input
         id="secretAccessKey"

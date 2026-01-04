@@ -12,6 +12,7 @@
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
   import type { ImageResource, TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
   let tag = $state('');
@@ -178,7 +179,7 @@
     {images}
     {tagsMap}
     showAlbumBadge={true}
-    emptyTitle="No images with this tag"
+    emptyTitle={t(m.tags_noImagesWithTag)}
     emptyDescription="This tag exists but has no images associated with it"
     emptyActionText="Upload Image"
     emptyActionHref="/app/upload?tag={encodeURIComponent(tag)}"

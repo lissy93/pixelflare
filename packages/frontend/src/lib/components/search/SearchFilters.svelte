@@ -6,6 +6,7 @@
   import { listAlbums } from '$lib/api/client';
   import type { AlbumResource } from '$shared/types';
   import type { SortOption } from '$lib/stores/search.svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     updateURL: (updates: Record<string, string | undefined>) => void;
@@ -85,7 +86,7 @@
           <span class="badge badge-primary badge-sm">Active</span>
         {/if}
         {#if searchStore.loading}
-          <Loader2 class="w-4 h-4 animate-spin opacity-50" aria-label="Updating results" />
+          <Loader2 class="w-4 h-4 animate-spin opacity-50" aria-label={t(m.search_updatingResults)} />
         {/if}
       </h3>
     </div>
@@ -94,7 +95,7 @@
       <!-- Sort Options -->
       <div class="form-control">
         <div class="label">
-          <span class="label-text font-medium">Sort by</span>
+          <span class="label-text font-medium">{t(m.common_sortBy)}</span>
         </div>
         <div class="btn-group btn-group-vertical sm:btn-group-horizontal w-full">
           <button
@@ -138,7 +139,7 @@
           onchange={handleAlbumChange}
           disabled={searchStore.loading}
         >
-          <option value="">All Albums</option>
+          <option value="">{t(m.albums_all)}</option>
           {#each albums as album (album.album)}
             <option value={album.album}>{album.title}</option>
           {/each}
@@ -151,7 +152,7 @@
           <div class="label">
             <span class="label-text font-medium">Tag</span>
           </div>
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+          <div class="flex flex-wrap gap-2" role="group" aria-label={t(m.search_filterByTag)}>
             {#each tagsStore.tags as tagObj (tagObj.tag)}
               {@const isSelected = (searchStore.filters.tags || []).includes(tagObj.tag)}
               <button
@@ -196,7 +197,7 @@
             value={searchStore.filters.dateFrom || ''}
             onchange={handleDateFromChange}
             placeholder="From"
-            aria-label="Filter from date"
+            aria-label={t(m.search_filterFromDate)}
           />
           <input
             type="date"
@@ -207,7 +208,7 @@
             value={searchStore.filters.dateTo || ''}
             onchange={handleDateToChange}
             placeholder="To"
-            aria-label="Filter to date"
+            aria-label={t(m.search_filterToDate)}
           />
         </div>
       </div>

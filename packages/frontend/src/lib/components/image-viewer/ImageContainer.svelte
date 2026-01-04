@@ -93,7 +93,7 @@
 <div
   class="relative"
   role="group"
-  aria-label="Image viewer"
+  aria-label={t(m.images_viewer)}
   onmouseenter={() => (imageContainerHovered = true)}
   onmouseleave={() => (imageContainerHovered = false)}
 >
@@ -108,7 +108,7 @@
           <AlertCircle class="w-16 h-16 text-error opacity-70" />
           <div class="text-center">
             <p class="text-sm font-medium">{t(m.image_container_failed)}</p>
-            <p class="text-xs opacity-60 mt-1">Unable to generate access token</p>
+            <p class="text-xs opacity-60 mt-1">{t(m.encryption_tokenGenerationFailed)}</p>
           </div>
           {#if onRetryToken}
             <button class="btn btn-error btn-sm" onclick={onRetryToken}>
@@ -172,7 +172,7 @@
         type="button"
         onclick={onPrevious}
         class="absolute left-0 top-0 bottom-0 w-24 md:w-32 flex items-center justify-start pl-4 group hover:bg-gradient-to-r hover:from-base-300/20 hover:to-transparent transition-all"
-        aria-label="Previous image"
+        aria-label={t(m.images_previousImage)}
       >
         <div
           class="btn btn-circle btn-lg bg-base-100/80 group-hover:bg-base-100 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"
@@ -187,7 +187,7 @@
         type="button"
         onclick={onNext}
         class="absolute right-0 top-0 bottom-0 w-24 md:w-32 flex items-center justify-end pr-4 group hover:bg-gradient-to-l hover:from-base-300/20 hover:to-transparent transition-all"
-        aria-label="Next image"
+        aria-label={t(m.images_nextImage)}
       >
         <div
           class="btn btn-circle btn-lg bg-base-100/80 group-hover:bg-base-100 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"

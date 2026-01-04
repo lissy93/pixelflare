@@ -243,6 +243,16 @@
     {
       "title": "Untitled",
       "description": "",
+      "url": "/deploy/docker-deployment",
+      "section": "Deploy",
+      "subsection": "Docker-deployment",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Untitled",
+      "description": "",
       "url": "/deploy/reference/terraform",
       "section": "Deploy",
       "subsection": "Reference",
@@ -629,5 +639,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-04T12:59:53.189Z"
+  "generatedAt": "2026-01-04T21:59:06.325Z"
 }

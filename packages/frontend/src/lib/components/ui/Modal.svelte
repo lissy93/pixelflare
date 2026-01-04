@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
-
+  import { t, m } from '$lib/utils/language';
   import { fly, fade } from 'svelte/transition';
 
   interface Props {
@@ -123,7 +123,7 @@
           type="button"
           onclick={onClose}
           class="btn btn-ghost btn-sm btn-circle flex-shrink-0"
-          aria-label="Close modal"
+          aria-label={t(m.common_closeModal)}
         >
           <X class="w-5 h-5" />
         </button>

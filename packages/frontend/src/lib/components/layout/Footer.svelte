@@ -86,7 +86,7 @@
         width="64"
         class="filter grayscale-[0.9] w-16"
         src="https://pixelflare.cc/alicia/pixelflare/logo-small-transparent/w128"
-        alt="logo-small-transparent"
+        alt={t(m.about_pixelflareLogoAlt)}
       />
       <div class="flex flex-col text-left opacity-50">
         <p>{t(m.footer_copyright)}</p>
@@ -103,7 +103,7 @@
           width="64"
           height="64"
           class="rounded-lg"
-          alt="Lissy93 on GitHub"
+          alt={t(m.footer_lissyOnGithub)}
         />
       </a>
       <div class="">
@@ -112,7 +112,7 @@
             href="https://github.com/lissy93"
             target="_blank"
             rel="noopener noreferrer"
-            class="underline">Alicia Sykes</a
+            class="underline">{t(m.footer_aliciaSykes)}</a
           >
         </p>
         <p>{t(m.footer_made_possible)}</p>
@@ -139,9 +139,9 @@
       </div>
     </div>
     <!-- <div class="flex flex-col">
-      <p>Pixelflare is developed and hosted by Alicia Sykes (@Lissy93).</p>
-      <p>The code is free and open source, and was made possible by my kind sponsors.</p>
-      <p>Enjoying Pixelflare? You might be interested in the other apps I have published.</p>
+      <p>{t(m.footer_developedBy)}</p>
+      <p>{t(m.footer_openSource)}</p>
+      <p>{t(m.footer_enjoyingPixelflare)}</p>
     </div> -->
   </aside>
 </footer>

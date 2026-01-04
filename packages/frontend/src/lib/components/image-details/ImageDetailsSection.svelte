@@ -84,13 +84,13 @@
       </div>
       {#if image.status.is_encrypted}
         <div class="flex justify-between">
-          <dt class="opacity-70">Algorithm</dt>
-          <dd>AES-256-GCM</dd>
+          <dt class="opacity-70">{t(m.encryption_algorithmLabel)}</dt>
+          <dd>{t(m.encryption_algorithm)}</dd>
         </div>
       {/if}
       {#if image.alt}
         <div class="flex justify-between gap-2">
-          <dt class="opacity-70">Alt Text</dt>
+          <dt class="opacity-70">{t(m.image_altText)}</dt>
           <dd class="text-right">{image.alt}</dd>
         </div>
       {/if}

@@ -14,6 +14,7 @@
   } from 'lucide-svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
   import type { ComponentType } from 'svelte';
+  import { t, m } from '$lib/utils/language';
   import {
     SITE,
     LINKS,
@@ -24,7 +25,6 @@
     GITHUB_ISSUES,
   } from '@pixflare/config';
   import { getSystemStatus } from '$lib/api/client';
-  import { t, m } from '$lib/utils/language';
 
   let version = $state<string>('');
 
@@ -131,7 +131,7 @@
           <div class="rounded-lg overflow-hidden border border-base-300">
             <img
               src="/icon-192.png"
-              alt="{SITE.title} Logo"
+              alt={`${SITE.title} ${t(m.common_logo)}`}
               class="w-32 h-32 rounded-full object-contain bg-base-200"
             />
           </div>

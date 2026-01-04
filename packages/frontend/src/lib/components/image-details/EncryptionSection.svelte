@@ -194,7 +194,7 @@
           <div class="space-y-3">
             <div class="form-control">
               <label class="label" for="token-url">
-                <span class="label-text font-medium">Token URL</span>
+                <span class="label-text font-medium">{t(m.encryption_tokenUrl)}</span>
               </label>
               <div class="skeleton h-10 w-full rounded-lg"></div>
             </div>
@@ -247,7 +247,7 @@
             >
               <div class="flex items-center gap-2">
                 <Share2 class="size-4" />
-                <span class="font-semibold">Share image</span>
+                <span class="font-semibold">{t(m.encryption_shareImage)}</span>
               </div>
               <ChevronDown
                 class="size-4 transition-transform"
@@ -265,7 +265,7 @@
 
                 <div class="form-control">
                   <label class="label" for="public-page-link">
-                    <span class="label-text font-medium">Public Page</span>
+                    <span class="label-text font-medium">{t(m.encryption_publicPage)}</span>
                   </label>
                   <div class="flex gap-2">
                     <input
@@ -280,7 +280,7 @@
                       target="_blank"
                       rel="noopener noreferrer"
                       class="btn btn-sm btn-square"
-                      aria-label="Open public page"
+                      aria-label={t(m.encryption_openPublicPage)}
                     >
                       <ExternalLink class="size-4" />
                     </a>
@@ -289,7 +289,7 @@
 
                 <div class="form-control">
                   <label class="label" for="access-code">
-                    <span class="label-text font-medium">Access Code</span>
+                    <span class="label-text font-medium">{t(m.encryption_accessCode)}</span>
                   </label>
                   <div class="join w-full">
                     <input
@@ -302,7 +302,7 @@
                     <button
                       class="btn btn-square join-item"
                       onclick={copyAccessCode}
-                      aria-label="Copy access code"
+                      aria-label={t(m.encryption_copyAccessCode)}
                     >
                       {#if copiedAccessCode}
                         <Check class="size-4" />

@@ -512,7 +512,7 @@
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete Image?"
+  title={t(m.images_deleteImageConfirm)}
   message="Are you sure you want to delete '{image.filename}'? This action cannot be undone."
   confirmLabel={t(m.common_delete)}
   cancelLabel={t(m.common_cancel)}

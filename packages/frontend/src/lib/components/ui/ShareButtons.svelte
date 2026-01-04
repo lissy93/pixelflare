@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Share2, Link, Code, Download, Check } from 'lucide-svelte';
   import toast from './Toast';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     url: string;
@@ -143,7 +144,7 @@
 {#if showEmbedModal && embedCode}
   <div class="modal modal-open">
     <div class="modal-box">
-      <h3 class="font-bold text-lg mb-4">Embed Code</h3>
+      <h3 class="font-bold text-lg mb-4">{t(m.common_embedCode)}</h3>
 
       <div class="form-control">
         <div class="label">
@@ -179,7 +180,7 @@
       onkeydown={(e) => e.key === 'Enter' && closeEmbedModal()}
       role="button"
       tabindex="-1"
-      aria-label="Close embed modal"
+      aria-label={t(m.common_closeModal)}
     ></div>
   </div>
 {/if}

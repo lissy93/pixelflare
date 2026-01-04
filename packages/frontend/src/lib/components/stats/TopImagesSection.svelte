@@ -6,6 +6,7 @@
    */
 
   import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface ImageRow {
     imageId: string;
@@ -34,7 +35,7 @@
 <div class="card bg-base-200 shadow-sm mb-6">
   <div class="card-body">
     <TopImagesTable
-      title="Top Images"
+      title={t(m.stats_topImages)}
       data={tableData}
       {loading}
       days={selectedPeriod}

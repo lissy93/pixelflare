@@ -15,6 +15,7 @@
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const DEFAULT_ALBUM = 'images';
 
@@ -103,9 +104,7 @@
 
     // Prevent loading if at limit
     if (images.length >= MAX_ITEMS_IN_MEMORY) {
-      toast.warn(
-        `Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters or search to find specific images.`
-      );
+      toast.warn(t(m.images_maxImagesLoaded, { count: MAX_ITEMS_IN_MEMORY }));
       return;
     }
 
@@ -128,7 +127,7 @@
       nextCursor = limitReached ? null : response.next_cursor;
 
       if (limitReached) {
-        toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`);
+        toast.warn(t(m.images_displayingLastImages, { count: MAX_ITEMS_IN_MEMORY }));
       }
     } catch (err) {
       handleError(err, {
@@ -170,7 +169,7 @@
       album = updatedAlbum;
 
       showEditModal = false;
-      toast.success('Album updated successfully');
+      toast.success(t(m.toast_album_updated));
 
       // Reload data from server to ensure consistency
       await invalidate(() => true);
@@ -192,7 +191,7 @@
 
     try {
       await deleteAlbum(album.album);
-      toast.success('Album deleted successfully');
+      toast.success(t(m.toast_album_deleted));
       await goto('/app/albums');
     } catch (err) {
       handleError(err, {
@@ -244,7 +243,7 @@
           class:badge-success={album.permission === 'public'}
           class:badge-ghost={album.permission === 'private'}
         >
-          {album.permission === 'public' ? 'Public' : 'Private'}
+          {album.permission === 'public' ? t(m.albums_visibilityPublic) : t(m.albums_visibilityPrivate)}
         </span>
       </div>
       {#if album.description}
@@ -252,14 +251,14 @@
       {/if}
       <p class="text-sm text-base-content/60 mt-2">
         {album.count}
-        {album.count === 1 ? 'image' : 'images'}
+        {album.count === 1 ? t(m.images_image) : t(m.images_images)}
       </p>
     </div>
 
     <div class="flex items-center gap-2">
       <a href="/app/upload?album={album.album}" class="btn btn-primary">
         <Upload class="w-4 h-4" />
-        Upload Image
+        {t(m.upload_uploadImage)}
       </a>
 
       <!-- Dropdown Menu -->
@@ -270,32 +269,32 @@
         <ul class="dropdown-content menu bg-base-200 rounded-box z-[1] w-52 p-2 shadow-lg">
           {#if album.permission === 'public'}
             <li class="menu-title pt-3">
-              <span>Public</span>
+              <span>{t(m.albums_visibilityPublic)}</span>
             </li>
             <li>
               <button onclick={handleOpenPublicPage}>
                 <Globe class="w-4 h-4" />
-                Open Public Page
+                {t(m.public_openPublicPage)}
               </button>
             </li>
             <li>
               <button onclick={handleShareAlbum}>
                 <Share2 class="w-4 h-4" />
-                Share Album
+                {t(m.public_shareAlbum)}
               </button>
             </li>
           {/if}
 
           <li class="menu-title pt-3">
-            <span>Actions</span>
+            <span>{t(m.common_actions)}</span>
           </li>
           <li>
             <button onclick={openEditModal}>
               <Pencil class="w-4 h-4" />
-              Edit Album
+              {t(m.albums_edit)}
             </button>
           </li>
-          <li class="tooltip tooltip-left" data-tip={album.count === 0 ? 'Album is empty' : ''}>
+          <li class="tooltip tooltip-left" data-tip={album.count === 0 ? t(m.albums_isEmpty) : ''}>
             <button
               onclick={handleDownloadAlbum}
               disabled={downloading || album.count === 0}
@@ -303,12 +302,12 @@
               class:cursor-not-allowed={album.count === 0}
             >
               <Download class="w-4 h-4" />
-              Download Album
+              {t(m.albums_download)}
             </button>
           </li>
           <li
             class="tooltip tooltip-left"
-            data-tip={isDefaultAlbum ? 'Cannot delete default album' : ''}
+            data-tip={isDefaultAlbum ? t(m.albums_cannotDeleteDefault) : ''}
           >
             <button
               onclick={openDeleteDialog}
@@ -318,7 +317,7 @@
               disabled={isDefaultAlbum}
             >
               <Trash2 class="w-4 h-4" />
-              Delete Album
+              {t(m.common_delete)}
             </button>
           </li>
         </ul>
@@ -331,8 +330,8 @@
     bind:searchMode
     {tags}
     fixedAlbum={album.album}
-    emptyStateTitle="No images in this album"
-    emptyStateDescription="Upload your first image to this album"
+    emptyStateTitle={t(m.images_albumEmpty)}
+    emptyStateDescription={t(m.images_albumEmptyDescription)}
     onDataChange={handleDataChange}
   />
 
@@ -349,7 +348,7 @@
 <!-- Edit Modal -->
 <dialog class="modal" class:modal-open={showEditModal}>
   <div class="modal-box">
-    <h3 class="font-bold text-lg mb-4">Edit Album</h3>
+    <h3 class="font-bold text-lg mb-4">{t(m.albums_edit)}</h3>
 
     <form
       onsubmit={(e) => {
@@ -360,13 +359,13 @@
     >
       <div class="form-control w-full">
         <label for="title" class="label">
-          <span class="label-text font-medium">Title</span>
+          <span class="label-text font-medium">{t(m.albums_title_label)}</span>
         </label>
         <input
           id="title"
           type="text"
           bind:value={editingAlbum.title}
-          placeholder="My Album"
+          placeholder={t(m.albums_title_placeholder)}
           disabled={updating}
           class="input input-bordered w-full
                  focus:input-primary focus:outline-none transition-colors duration-200"
@@ -376,7 +375,7 @@
 
       <div class="form-control w-full">
         <label for="description" class="label">
-          <span class="label-text font-medium">Description (optional)</span>
+          <span class="label-text font-medium">{t(m.albums_description_label)}</span>
         </label>
         <textarea
           id="description"
@@ -390,7 +389,7 @@
 
       <div class="form-control w-full">
         <label for="permission" class="label">
-          <span class="label-text font-medium">Public Profile Permission</span>
+          <span class="label-text font-medium">{t(m.albums_publicProfilePermission)}</span>
         </label>
         <select
           id="permission"
@@ -398,12 +397,12 @@
           class="select select-bordered w-full focus:select-primary focus:outline-none"
           disabled={updating}
         >
-          <option value="private">Private - Not listed on public profile</option>
-          <option value="public">Public - Listed on public profile</option>
+          <option value="private">{t(m.albums_visibilityPrivate)} - {t(m.albums_notListedOnProfile)}</option>
+          <option value="public">{t(m.albums_visibilityPublic)} - {t(m.albums_listedOnProfile)}</option>
         </select>
         <div class="label">
           <span class="label-text-alt opacity-70">
-            Controls whether this album appears on your public profile page
+            {t(m.albums_publicProfilePermissionHint)}
           </span>
         </div>
       </div>
@@ -415,32 +414,32 @@
           onclick={() => (showEditModal = false)}
           disabled={updating}
         >
-          Cancel
+          {t(m.common_cancel)}
         </button>
         <button type="submit" class="btn btn-primary min-w-24" disabled={updating}>
           {#if updating}
             <span class="loading loading-spinner loading-sm"></span>
           {/if}
-          Save
+          {t(m.common_save)}
         </button>
       </div>
     </form>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button onclick={() => (showEditModal = false)}>close</button>
+    <button onclick={() => (showEditModal = false)}>{t(m.common_close)}</button>
   </form>
 </dialog>
 
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete Album"
-  message="Are you sure you want to delete this album?"
-  confirmLabel="Delete"
+  title={t(m.albums_delete_title)}
+  message={t(m.albums_delete_message, { title: album.title })}
+  confirmLabel={t(m.common_delete)}
   variant="danger"
-  warningMessage="{album.count} {album.count === 1
-    ? 'image'
-    : 'images'} will be marked for deletion. This operation cannot be undone."
+  warningMessage={t(m.albums_delete_warning, {
+    imageText: `${album.count} ${album.count === 1 ? t(m.images_image) : t(m.images_images)}`,
+  })}
   onConfirm={handleDelete}
   onCancel={() => (showDeleteDialog = false)}
 />

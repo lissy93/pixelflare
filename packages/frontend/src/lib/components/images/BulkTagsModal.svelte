@@ -78,7 +78,7 @@
     class="fixed inset-0 bg-black/50 z-40 cursor-default"
     transition:fade={{ duration: 200 }}
     onclick={handleCancel}
-    aria-label="Close modal"
+    aria-label={t(m.common_closeModal)}
     tabindex="-1"
   ></button>
 
@@ -111,13 +111,13 @@
         <div class="space-y-4">
           <div>
             <label for="tags-input" class="label">
-              <span class="label-text">Select tags to apply to all selected images</span>
+              <span class="label-text">{t(m.bulk_selectTags)}</span>
             </label>
             <TagInput
               bind:tags={selectedTags}
               label=""
               id="tags-input"
-              placeholder="Type to add tags..."
+              placeholder={t(m.bulk_typeToAddTags)}
               {suggestedTags}
               disabled={applying}
             />

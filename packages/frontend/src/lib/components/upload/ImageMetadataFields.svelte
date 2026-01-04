@@ -7,6 +7,7 @@
   import { LICENSES, EXPIRATION_OPTIONS, NSFW_ALLOWED } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE } from '$lib/constants/visibility';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     file: FileMetadata;
@@ -53,7 +54,7 @@
     bind:value={file.alt}
     rows={compact ? 2 : 3}
     disabled={uploading}
-    placeholder="Describe the image"
+    placeholder={t(m.upload_describeImage)}
   />
 
   <!-- Checkboxes Group -->
@@ -84,11 +85,8 @@
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
-        <span
-          class="label-text font-medium tooltip tooltip-right"
-          data-tip="Remove EXIF data from the image on upload"
-        >
-          Strip Metadata
+        <span class="label-text font-medium">
+          {t(m.upload_stripMetadata)}
         </span>
       </label>
     </div>
@@ -103,11 +101,8 @@
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
-        <span
-          class="label-text font-medium tooltip tooltip-right"
-          data-tip="Keep the file extension in the filename"
-        >
-          Preserve Extension
+        <span class="label-text font-medium">
+          {t(m.upload_preserveExtension)}
         </span>
       </label>
     </div>
@@ -122,11 +117,8 @@
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
-        <span
-          class="label-text font-medium tooltip tooltip-right"
-          data-tip="Encrypt image at rest with AES-256-GCM (requires encryption enabled in settings)"
-        >
-          Encrypt at Rest
+        <span class="label-text font-medium">
+          {t(m.upload_encryptAtRest)}
         </span>
       </label>
     </div>

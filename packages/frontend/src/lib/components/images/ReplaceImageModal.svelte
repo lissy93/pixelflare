@@ -5,6 +5,7 @@
   import { replaceImage, uploadImageFile, completeImageUpload } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -237,13 +238,13 @@
     >
       <!-- Header -->
       <div class="flex items-center justify-between mb-4">
-        <h3 id="replace-dialog-title" class="text-xl font-semibold">Replace Image</h3>
+        <h3 id="replace-dialog-title" class="text-xl font-semibold">{t(m.images_replaceImage)}</h3>
         <button
           type="button"
           class="btn btn-sm btn-circle btn-ghost"
           onclick={handleCancel}
           disabled={uploading}
-          aria-label="Close dialog"
+          aria-label={t(m.common_closeDialog)}
         >
           <X class="w-5 h-5" />
         </button>
@@ -284,11 +285,11 @@
             ondragover={handleDragOver}
             ondragleave={handleDragLeave}
             ondrop={handleDrop}
-            aria-label="Drop zone for image upload"
+            aria-label={t(m.upload_dropZoneAria)}
           >
             <Upload class="w-12 h-12 mx-auto mb-3 text-base-content/40" />
-            <p class="mb-2 font-medium">Drop image here or click to browse</p>
-            <p class="text-sm text-base-content/60 mb-4">Supports JPG, PNG, GIF, WebP (max 100MB)</p>
+            <p class="mb-2 font-medium">{t(m.upload_dropZone)}</p>
+            <p class="text-sm text-base-content/60 mb-4">{t(m.upload_supportedFormats)}</p>
             <input
               bind:this={fileInputRef}
               type="file"
@@ -345,7 +346,7 @@
       {#if uploading}
         <div class="mb-6">
           <div class="flex justify-between text-sm mb-2">
-            <span>Uploading...</span>
+            <span>{t(m.upload_uploading)}</span>
             <span>{uploadProgress.toFixed(0)}%</span>
           </div>
           <progress class="progress progress-primary w-full" value={uploadProgress} max="100"

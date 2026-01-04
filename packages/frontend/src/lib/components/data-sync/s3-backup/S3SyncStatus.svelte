@@ -102,7 +102,7 @@
   <div class="card bg-base-200">
     <div class="card-body p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <span class="text-sm font-medium">Success Rate</span>
+        <span class="text-sm font-medium">{t(m.s3_successRate)}</span>
         <span class="text-sm font-bold">{successRate}%</span>
       </div>
       <div class="w-full bg-base-300 rounded-full h-2">
@@ -125,7 +125,7 @@
         <div class="alert alert-soft alert-warning">
           <TriangleAlert class="w-4 h-4" />
           <div class="w-full">
-            <p class="font-semibold text-sm">Connection Test Failed</p>
+            <p class="font-semibold text-sm">{t(m.s3_connectionTestFailed)}</p>
             <p class="text-xs opacity-80">
               Last test: {config.last_tested_at
                 ? new Date(config.last_tested_at).toLocaleString()
@@ -146,7 +146,7 @@
     <div class="alert alert-soft alert-error">
       <TriangleAlert class="w-5 h-5" />
       <div class="w-full">
-        <p class="font-semibold">Sync Errors Detected</p>
+        <p class="font-semibold">{t(m.s3_syncErrorsDetected)}</p>
         <p class="text-sm">
           {stats.failed} image{stats.failed === 1 ? '' : 's'} failed to sync. Check your S3 configuration
           and credentials.

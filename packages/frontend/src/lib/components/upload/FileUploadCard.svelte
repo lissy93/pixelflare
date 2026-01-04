@@ -13,6 +13,7 @@
     ChevronUp,
     CircleX,
   } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     file: FileMetadata;
@@ -66,13 +67,13 @@
       {#if !file.uploaded}
         <!-- Delete Button - Top Left -->
         <div class="absolute top-2 left-2">
-          <div class="tooltip tooltip-right" data-tip="Remove from upload">
+          <div class="tooltip tooltip-right" data-tip={t(m.upload_removeFromUpload)}>
             <button
               type="button"
               class="btn btn-square btn-sm btn-error"
               onclick={onRemove}
               disabled={uploading}
-              aria-label="Remove from upload"
+              aria-label={t(m.upload_removeFromUpload)}
             >
               <Trash2 class="w-4 h-4" />
             </button>
@@ -81,13 +82,13 @@
 
         <!-- Edit Button - Top Right -->
         <div class="absolute top-2 right-2">
-          <div class="tooltip tooltip-left" data-tip="Edit image">
+          <div class="tooltip tooltip-left" data-tip={t(m.images_editImage)}>
             <button
               type="button"
               class="btn btn-square btn-sm btn-info"
               onclick={onEdit}
               disabled={uploading}
-              aria-label="Edit image"
+              aria-label={t(m.images_editImage)}
             >
               <Pencil class="w-4 h-4" />
             </button>

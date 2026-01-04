@@ -8,7 +8,7 @@
     getFlagUrl,
     type Locale,
   } from '$lib/stores/language.svelte';
-  import { switchLanguage } from '$lib/utils/language';
+  import { switchLanguage, t, m } from '$lib/utils/language';
   import { settingsStore } from '$lib/stores/settings.svelte';
 
   let dropdownOpen = $state(false);
@@ -67,8 +67,8 @@
         e.preventDefault();
         dropdownOpen = !dropdownOpen;
       }}
-      use:tooltip={{ text: 'Change language', delay: 600, position: 'left', size: 'mini' }}
-      aria-label="Change language"
+      use:tooltip={{ text: t(m.settings_changeLanguage), delay: 600, position: 'left', size: 'mini' }}
+      aria-label={t(m.settings_changeLanguage)}
     >
       <Languages class="w-4 h-4" />
     </button>

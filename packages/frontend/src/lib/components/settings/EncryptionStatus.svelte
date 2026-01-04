@@ -90,7 +90,7 @@
               <td>{t(m.settings_status_features_enabled)}</td>
             </tr>
             <tr>
-              <td class="font-medium opacity-70">TMK Version</td>
+              <td class="font-medium opacity-70">{t(m.encryption_tmkVersion)}</td>
               <td>v{status.tmk_version}</td>
             </tr>
             <tr>
@@ -100,12 +100,12 @@
               <td>{formatNumber(status.encrypted_count)}</td>
             </tr>
             <tr>
-              <td class="font-medium opacity-70">Encryption Algorithm</td>
-              <td>AES-256-GCM</td>
+              <td class="font-medium opacity-70">{t(m.encryption_algorithmLabel)}</td>
+              <td>{t(m.encryption_algorithm)}</td>
             </tr>
             <tr>
-              <td class="font-medium opacity-70">Key Hierarchy</td>
-              <td>TMK (Tenant Master Key) + DEK (Data Encryption Key)</td>
+              <td class="font-medium opacity-70">{t(m.encryption_keyHierarchy)}</td>
+              <td>{t(m.encryption_keyHierarchyDesc)}</td>
             </tr>
           </tbody>
         </table>

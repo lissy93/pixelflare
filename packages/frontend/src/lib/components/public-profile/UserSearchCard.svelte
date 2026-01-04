@@ -3,6 +3,7 @@
   import { User, ArrowRight, CircleAlert } from 'lucide-svelte';
   import { getPublicProfile } from '$lib/api/client';
   import { handleError, getUserMessage } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   let username = $state('');
   let isSearching = $state(false);
@@ -37,8 +38,8 @@
         <User class="w-12 h-12 text-primary" />
       </div>
     </div>
-    <h1 class="text-3xl font-bold">Find a User</h1>
-    <p class="text-base-content/70">Enter a username to view their public profile</p>
+    <h1 class="text-3xl font-bold">{t(m.public_findUser)}</h1>
+    <p class="text-base-content/70">{t(m.public_enterUsername)}</p>
   </div>
 
   <form onsubmit={handleSubmit} class="space-y-4">
@@ -74,7 +75,7 @@
         <span class="loading loading-spinner loading-sm"></span>
         Searching...
       {:else}
-        View Profile
+        {t(m.public_viewProfile)}
         <ArrowRight class="w-4 h-4" />
       {/if}
     </button>

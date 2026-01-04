@@ -44,7 +44,7 @@
   <!-- Homepage Sections -->
   <SettingsCard
     id="appearance-homepage-sections"
-    title="Homepage Sections"
+    title={t(m.settings_homepageSections)}
     description="Choose which sections are visible on your dashboard homepage"
   >
     <div class="mt-4">

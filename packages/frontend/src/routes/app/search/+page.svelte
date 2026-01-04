@@ -11,6 +11,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import type { SortOption } from '$lib/stores/search.svelte';
+  import { t, m } from '$lib/utils/language';
 
   // Mobile filter sheet state
   let showFilters = $state(false);
@@ -175,15 +176,15 @@
 <div class="space-y-6">
   <!-- Header -->
   <div>
-    <h1 class="text-3xl font-bold mb-2">Search Images</h1>
-    <p class="opacity-70">Find images by filename, description, tags, and more</p>
+    <h1 class="text-3xl font-bold mb-2">{t(m.search_title)}</h1>
+    <p class="opacity-70">{t(m.search_description)}</p>
   </div>
 
   <!-- Search Bar with Filter Button -->
   <div class="flex gap-2">
     <div class="flex-1">
       <SearchBar
-        placeholder="Search images by filename or description..."
+        placeholder={t(m.search_inputPlaceholder)}
         autofocus={true}
         value={urlQuery}
         onInput={handleSearchInput}
@@ -379,7 +380,7 @@
         </button>
       {/if}
 
-      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}> Clear all </button>
+      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}> {t(m.common_clearAll)} </button>
     </div>
   {/if}
 
@@ -411,9 +412,9 @@
     <div class="space-y-6">
       <EmptyState
         icon={SearchIcon}
-        title="Start searching"
+        title={t(m.search_startSearching)}
         fullWidth={true}
-        description="Search for images by filename, description, tags, and more"
+        description={t(m.search_emptyDescription)}
         showCard={true}
       />
       <RecentSearches onSelectSearch={handleSelectRecentSearch} />
@@ -429,12 +430,12 @@
     </button>
     <div role="menu" class="dropdown-content card card-compact w-64 p-2 shadow bg-base-100 z-10">
       <div class="card-body">
-        <h3 class="font-bold text-sm">Search Tips</h3>
+        <h3 class="font-bold text-sm">{t(m.search_tips)}</h3>
         <ul class="text-xs space-y-1 opacity-70">
-          <li><code>"exact phrase"</code> - exact match</li>
-          <li><code>-word</code> - exclude word</li>
-          <li><code>tag:nature</code> - search in tags</li>
-          <li><code>Cmd/Ctrl+K</code> - focus search</li>
+          <li><code>"exact phrase"</code> - {t(m.search_tip_exactMatch)}</li>
+          <li><code>-word</code> - {t(m.search_tip_excludeWord)}</li>
+          <li><code>tag:nature</code> - {t(m.search_tip_searchTags)}</li>
+          <li><code>{t(m.search_tip_shortcut)}</code> - {t(m.search_tip_focusSearch)}</li>
         </ul>
       </div>
     </div>

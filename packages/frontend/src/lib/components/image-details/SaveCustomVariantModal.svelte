@@ -33,12 +33,12 @@
     }
 
     if (name.length > 50) {
-      error = 'Name must be 50 characters or less';
+      error = t(m.settings_saved_variants_name_too_long);
       return;
     }
 
     if (!/^[a-zA-Z0-9\s\-_]+$/.test(name)) {
-      error = 'Name can only contain letters, numbers, spaces, hyphens, and underscores';
+      error = t(m.settings_saved_variants_name_invalid);
       return;
     }
 
@@ -52,7 +52,7 @@
         },
       });
 
-      toast.success('Custom variant saved successfully');
+      toast.success(t(m.settings_saved_variants_create_success));
       onSaved();
       onClose();
       name = '';
@@ -61,7 +61,7 @@
         operation: 'Save custom variant',
         component: 'SaveCustomVariantModal',
       });
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save variant';
+      const errorMessage = err instanceof Error ? err.message : t(m.settings_saved_variants_save_failed);
       error = errorMessage;
       toast.error(errorMessage);
     } finally {
@@ -89,9 +89,8 @@
   {#snippet children()}
     <div class="space-y-4">
       <p class="text-sm text-base-content/70">
-        You can save this embed configuration as a custom variant, so that you can quickly apply it
-        to your other images. Saved variants can be managed in the
-        <a href="/app/settings/embed-settings" class="link link-primary">Embed Settings</a> page.
+        {t(m.settings_saved_variants_save_description)}
+        <a href="/app/settings/embed-settings" class="link link-primary">{t(m.settings_embed_settings_title)}</a> {t(m.common_page)}.
       </p>
 
       <div class="form-control">
@@ -117,11 +116,11 @@
 
       <div class="form-control">
         <div class="label">
-          <span class="label-text">Transform Parameters</span>
+          <span class="label-text">{t(m.embed_transformParameters)}</span>
         </div>
         <div class="bg-base-200 rounded-lg p-3 space-y-1">
           {#if paramEntries.length === 0}
-            <p class="text-sm text-base-content/60">No parameters set</p>
+            <p class="text-sm text-base-content/60">{t(m.embed_noParameters)}</p>
           {:else}
             {#each paramEntries as [key, value]}
               <div class="flex items-center justify-between text-sm">

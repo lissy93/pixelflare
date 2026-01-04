@@ -3,6 +3,7 @@
   import { slide } from 'svelte/transition';
   import { decode, Image } from 'image-js';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
 
   // Import types and utilities
   import type { Tool, FilterType, PixelAlgorithm, OutputFormat } from './imageEditorTypes';
@@ -38,7 +39,6 @@
   import QuickActionsPanel from './QuickActionsPanel.svelte';
   import CropOverlay from './CropOverlay.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
-  import { t, m } from '$lib/utils/language';
 
   interface Props {
     open: boolean;
@@ -782,7 +782,7 @@
                       class="checkbox checkbox-sm"
                       bind:checked={maintainAspect}
                     />
-                    <span class="text-sm">Maintain aspect ratio</span>
+                    <span class="text-sm">{t(m.editor_maintainAspectRatio)}</span>
                   </label>
                   <button type="button" class="btn btn-sm btn-primary" onclick={applyResize}>
                     Apply Resize
@@ -1003,7 +1003,7 @@
                       >
                     </div>
                   {:else}
-                    <span class="text-sm opacity-70">PNG is lossless (no quality setting)</span>
+                    <span class="text-sm opacity-70">{t(m.editor_pngLossless)}</span>
                   {/if}
                 </div>
               {/if}

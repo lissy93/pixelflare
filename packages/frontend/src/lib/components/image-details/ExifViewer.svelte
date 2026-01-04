@@ -337,9 +337,9 @@
         <div class="alert alert-success alert-soft shadow-md h-fit w-full">
           <ShieldCheck />
           <div>
-            <h3 class="font-bold">Privacy Protected</h3>
+            <h3 class="font-bold">{t(m.exif_privacyProtected)}</h3>
             <div class="text-sm">
-              No sensitive metadata detected. Location, camera info, and dates have been removed.
+              {t(m.exif_noSensitiveData)}
             </div>
           </div>
         </div>
@@ -348,9 +348,9 @@
         <div class="alert alert-warning alert-soft shadow-lg">
           <ShieldAlert />
           <div>
-            <h3 class="font-bold">This image contains some EXIF data</h3>
+            <h3 class="font-bold">{t(m.exif_containsData)}</h3>
             <div class="text-sm">
-              To protect your privacy, consider stripping metadata before sharing images online.
+              {t(m.exif_privacyWarning)}
             </div>
           </div>
         </div>
@@ -376,7 +376,7 @@
       {:else}
         <div class="text-center py-8 text-base-content/60">
           <div>
-            <p>No EXIF metadata found</p>
+            <p>{t(m.exif_noMetadata)}</p>
           </div>
         </div>
       {/if}

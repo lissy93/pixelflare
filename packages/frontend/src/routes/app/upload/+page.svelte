@@ -29,6 +29,7 @@
   import { useUploadBulkSettings } from '$lib/utils/uploadBulkSettings.svelte';
   import { parseUploadDefaults, applyUploadDefaults } from '$lib/utils/uploadDefaults';
   import { getUploadDefaults } from '$lib/utils/userSettings';
+  import { t, m } from '$lib/utils/language';
 
   // State - use global uppy instance
   const uppy = $derived(uppyStore.instance);
@@ -289,9 +290,9 @@
   <!-- Header -->
   <div class="flex items-center justify-between gap-4">
     <div>
-      <h1 class="text-3xl font-bold mb-2">Upload Images</h1>
+      <h1 class="text-3xl font-bold mb-2">{t(m.upload_title)}</h1>
       <p class="opacity-70">
-        Upload multiple images with drag & drop, paste image files or URLs to images
+        {t(m.upload_description)}
       </p>
     </div>
 
@@ -304,10 +305,10 @@
       >
         {#if uploadStore.uploading}
           <Loader2 class="w-4 h-4 animate-spin" />
-          Uploading...
+          {t(m.upload_uploading)}
         {:else}
           <Upload class="w-4 h-4" />
-          Upload {pendingCount}
+          {t(m.upload_uploadCount, { count: pendingCount })}
         {/if}
       </button>
     {/if}
@@ -381,7 +382,7 @@
           {#if uppy}
             <div class="card bg-base-200 shadow-sm">
               <div class="card-body p-4">
-                <h2 class="text-lg font-semibold mb-3">Add More</h2>
+                <h2 class="text-lg font-semibold mb-3">{t(m.upload_addMore)}</h2>
                 <CustomDropzone {uppy} miniView {...dropzoneHandlers} />
               </div>
             </div>

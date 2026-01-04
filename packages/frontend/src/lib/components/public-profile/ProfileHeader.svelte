@@ -1,6 +1,7 @@
 <script lang="ts">
   import { User, Folder, Image, Globe, Github } from 'lucide-svelte';
   import type { PublicProfileResource } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     profile: PublicProfileResource;
@@ -12,7 +13,7 @@
   const { profile, displayName, profileImage, githubUrl }: Props = $props();
 </script>
 
-<section aria-label="Profile information" class="card bg-base-200">
+<section aria-label={t(m.public_profileInfo)} class="card bg-base-200">
   <div class="card-body">
     <div class="flex flex-wrap gap-6 items-start">
       <!-- Avatar -->

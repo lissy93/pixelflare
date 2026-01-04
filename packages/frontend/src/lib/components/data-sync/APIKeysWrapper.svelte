@@ -158,7 +158,7 @@
         actionOnClick={() => (showCreateModal = true)}
       />
     {:else}
-      <div class="space-y-4" role="list" aria-label="API keys">
+      <div class="space-y-4" role="list" aria-label={t(m.apiKeys_apiKeys)}>
         {#each keys as key (key.key_id)}
           <div role="listitem">
             <APIKeyCard apiKey={key} onRevoke={handleRevokeClick} />

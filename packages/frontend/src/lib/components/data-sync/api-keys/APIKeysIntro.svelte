@@ -24,31 +24,30 @@
   </div>
 
   <div class="hidden">
-    <h3 class="font-semibold mb-2">Get Started</h3>
+    <h3 class="font-semibold mb-2">{t(m.apiKeys_getStarted)}</h3>
     <ol class="list-decimal list-inside space-y-1 text-sm">
       <li>
-        Generate a <a href="/app/settings/api-keys" class:text-primary={standalone}>new API key</a> with
-        your desired scopes (store it securely, keep it secret!)
+        {t(m.apiKeys_generateKey)} <a href="/app/settings/api-keys" class:text-primary={standalone}>{t(m.apiKeys_newApiKey)}</a> {t(m.apiKeys_withScopes)}
       </li>
       <li>
-        <span>Import the</span>
+        <span>{t(m.apiKeys_importThe)}</span>
         <a
           href={openApiUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="text-primary inline-flex items-center gap-1 hover:underline"
         >
-          OpenAPI schema
+          {t(m.apiKeys_openApiSchema)}
           <ExternalLink class="w-3 h-3" />
         </a>
-        <span>into a client of your choice, or use our</span>
+        <span>{t(m.apiKeys_intoClient)}</span>
         <a
           href={scalarUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="text-primary inline-flex items-center gap-1 hover:underline"
         >
-          live explorer
+          {t(m.apiKeys_liveExplorer)}
           <ExternalLink class="w-3 h-3" />
         </a>
       </li>

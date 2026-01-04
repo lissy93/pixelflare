@@ -40,6 +40,7 @@
   import type { ImageResource, TagResource, CustomDomainResource } from '$shared/types';
   import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
+  import { t, m } from '$lib/utils/language';
 
   const [send, receive] = crossfade({
     duration: 300,
@@ -395,7 +396,7 @@
   <ImageViewerSkeleton {isExpanded} />
 {:else if notFound}
   <NotFound
-    title="Image Not Found"
+    title={t(m.images_imageNotFound)}
     message={`The image "${$page.params.filename}" could not be found in the "${$page.params.album}" album.`}
     icon={Cat}
     actions={[
@@ -511,7 +512,7 @@
                 disabled={!hasPrevious}
                 class="btn btn-sm gap-2"
                 class:btn-disabled={!hasPrevious}
-                aria-label="Previous image (Left arrow key)"
+                aria-label={t(m.image_previousImageArrow)}
               >
                 <ChevronLeft class="w-4 h-4" />
                 Previous
@@ -522,7 +523,7 @@
                 disabled={!hasNext}
                 class="btn btn-sm gap-2"
                 class:btn-disabled={!hasNext}
-                aria-label="Next image (Right arrow key)"
+                aria-label={t(m.image_nextImageArrow)}
               >
                 Next
                 <ChevronRight class="w-4 h-4" />
@@ -580,7 +581,7 @@
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete Image?"
+  title={t(m.images_deleteImageConfirm)}
   message="Are you sure you want to delete '{image?.filename}'? This action cannot be undone."
   confirmLabel="Delete"
   cancelLabel="Cancel"

@@ -79,15 +79,15 @@
       >
         <div>
           <Image class="w-12 h-12 mx-auto mb-2 opacity-40" />
-          <p>No variants cached yet</p>
-          <p class="text-sm">Variants will appear here after first request</p>
+          <p>{t(m.variants_noCachedYet)}</p>
+          <p class="text-sm">{t(m.variants_appearAfterRequest)}</p>
         </div>
         <div class="alert alert-info alert-soft gap-2 items-center my-2">
           <Rocket class="w-4 h-4" />
           <div>
-            <strong>Tip:</strong>
+            <strong>{t(m.common_tip)}:</strong>
             <span class="text-base-content"
-              >Embedding smaller images will speed up your app load times</span
+              >{t(m.variants_speedUpLoading)}</span
             >
           </div>
         </div>
@@ -108,7 +108,7 @@
                 <button
                   class="btn h-auto py-1 bg-base-100 hover:bg-base-300 transition-colors justify-start flex flex-col gap-1"
                   onclick={() => handleVariantClick(variant)}
-                  title="Click to select this variant"
+                  title={t(m.variants_clickToSelect)}
                 >
                   <span class="font-mono text-xs">{variant}</span>
                   {#if isValidVariant(variant)}
@@ -130,7 +130,7 @@
                 <button
                   class="w-full text-left p-3 rounded-lg bg-base-100 hover:bg-base-300 transition-colors"
                   onclick={() => handleCustomVariantClick(customVariant.params)}
-                  title="Click to load these parameters"
+                  title={t(m.variants_clickToLoad)}
                 >
                   <div class="flex items-start justify-between gap-4">
                     <div class="flex-1 min-w-0">

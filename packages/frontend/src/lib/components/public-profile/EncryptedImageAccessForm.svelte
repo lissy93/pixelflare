@@ -1,6 +1,7 @@
 <script lang="ts">
   import { CircleAlert } from 'lucide-svelte';
   import { parseAccessCodeInput, isTokenExpired } from '$lib/utils/access-code';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     onAccessGranted: (token: string) => void;
@@ -37,7 +38,7 @@
 
 <div class="w-full max-w-md bg-base-300 p-6 rounded-lg shadow-lg">
   <div class="flex items-center gap-2 mb-3">
-    <h3 class="text-lg font-semibold">Access Code</h3>
+    <h3 class="text-lg font-semibold">{t(m.encryption_accessCode)}</h3>
   </div>
   <p class="text-sm text-base-content/70 mb-4">
     To view this image, you need to first decrypt it, by providing a valid access code from the
@@ -53,7 +54,7 @@
     <input
       type="password"
       bind:value={accessCodeInput}
-      placeholder="Paste access code"
+      placeholder={t(m.encryption_pasteAccessCode)}
       class="input input-bordered w-full font-mono text-sm"
       disabled={isValidating}
     />

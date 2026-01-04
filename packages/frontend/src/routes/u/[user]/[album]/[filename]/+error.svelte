@@ -2,6 +2,7 @@
   import { page } from '$app/stores';
   import { Image as ImageIcon, Folder, User } from 'lucide-svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
+  import { t, m } from '$lib/utils/language';
 
   const status = $page.status;
   const username = $page.params.user;
@@ -10,17 +11,17 @@
 </script>
 
 <svelte:head>
-  <title>{status === 404 ? 'Image Not Found' : 'Error'} - Pixflare CDN</title>
+  <title>{status === 404 ? t(m.public_imageNotFoundPublic) : 'Error'} - Pixflare CDN</title>
 </svelte:head>
 
 {#if status === 404}
   <NotFound
-    title="Image Not Found"
+    title={t(m.public_imageNotFoundPublic)}
     message={`The image "${filename}" could not be found in the album "${albumSlug}" or is not publicly accessible.`}
     icon={ImageIcon}
     actions={[
       {
-        label: 'View Album',
+        label: t(m.public_viewAlbum),
         href: `/u/${username}/${albumSlug}`,
         variant: 'primary',
         icon: Folder,
@@ -37,8 +38,8 @@
           {$page.error?.message || 'An unexpected error occurred while loading this image'}
         </p>
         <div class="flex gap-2 justify-center">
-          <a href="/u/{username}/{albumSlug}" class="btn btn-primary">View Album</a>
-          <a href="/u/{username}" class="btn btn-ghost">View Profile</a>
+          <a href="/u/{username}/{albumSlug}" class="btn btn-primary">{t(m.public_viewAlbum)}</a>
+          <a href="/u/{username}" class="btn btn-ghost">{t(m.common_viewProfile)}</a>
         </div>
       </div>
     </div>

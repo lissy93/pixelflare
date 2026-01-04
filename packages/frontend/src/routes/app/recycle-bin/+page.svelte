@@ -10,6 +10,7 @@
   import { PAGINATION, DELETION_RETENTION_DAYS } from '@pixflare/config';
   import type { ImageResource, TagResource } from '$shared/types';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let loadingMore = $state(false);
@@ -200,11 +201,11 @@
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
       <Trash2 class="w-8 h-8 opacity-70" />
-      <h1 class="text-3xl font-bold">Recycle Bin</h1>
+      <h1 class="text-3xl font-bold">{t(m.recycleBin_title)}</h1>
     </div>
     {#if images.length > 0}
       <div class="text-sm opacity-70">
-        {images.length} deleted {images.length === 1 ? 'item' : 'items'}
+        {images.length} {t(m.recycleBin_deleted)} {images.length === 1 ? t(m.recycleBin_item) : t(m.recycleBin_items)}
       </div>
     {/if}
   </div>
@@ -245,7 +246,7 @@
       <input
         type="text"
         bind:value={searchQuery}
-        placeholder="Search deleted images..."
+        placeholder={t(m.search_searchDeletedImages)}
         class="grow"
       />
     </label>
@@ -255,8 +256,8 @@
   {#if !loading && images.length === 0}
     <div class="text-center py-12">
       <Trash2 class="w-16 h-16 mx-auto opacity-30 mb-4" />
-      <p class="text-lg opacity-70">No deleted images</p>
-      <p class="text-sm opacity-50 mt-2">Deleted images will appear here</p>
+      <p class="text-lg opacity-70">{t(m.search_noDeletedImages)}</p>
+      <p class="text-sm opacity-50 mt-2">{t(m.search_deletedImagesAppear)}</p>
     </div>
   {:else}
     <ImageGrid
@@ -288,11 +289,11 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-3">
         <Clock class="w-6 h-6 opacity-70" />
-        <h2 class="text-2xl font-bold" id="expiring-soon">Expiring Soon</h2>
+        <h2 class="text-2xl font-bold" id="expiring-soon">{t(m.recycleBin_expiringImages)}</h2>
       </div>
       <div class="text-sm opacity-70">
         {expiringImages.length}
-        {expiringImages.length === 1 ? 'image' : 'images'}
+        {expiringImages.length === 1 ? t(m.images_image) : t(m.images_images)}
       </div>
     </div>
     <ImageGrid
@@ -308,18 +309,18 @@
         const daysLeft = Math.ceil((expiry.getTime() - now.getTime()) / (24 * 60 * 60 * 1000));
         return Math.max(0, daysLeft);
       }}
-      emptyTitle="No expiring images"
-      emptyDescription="Images with expiration dates will appear here"
+      emptyTitle={t(m.recycleBin_noExpiringImages)}
+      emptyDescription={t(m.recycleBin_expiringDescription)}
     />
   {/if}
 </div>
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Permanently Delete Image?"
-  message="This will immediately and permanently delete the image from storage. This action cannot be undone and the image cannot be restored."
-  confirmLabel="Permanently Delete"
-  cancelLabel="Cancel"
+  title={t(m.recycleBin_permanentDeleteConfirm)}
+  message={t(m.recycleBin_permanentDeleteMessage)}
+  confirmLabel={t(m.recycleBin_permanentDelete)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmPermanentDelete}
   onCancel={cancelDelete}

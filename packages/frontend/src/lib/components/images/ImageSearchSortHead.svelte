@@ -122,7 +122,7 @@
         onchange={(e) => onAlbumChange?.(e.currentTarget.value)}
         class="select select-sm select-bordered"
       >
-        <option value="">All Albums</option>
+        <option value="">{t(m.albums_all)}</option>
         {#each availableAlbums as album}
           <option value={album.album}>{album.title}</option>
         {/each}
@@ -157,7 +157,7 @@
           >
             <span class="text-xs font-semibold opacity-60">{t(m.images_filter)}</span>
             {#if selectedTags.length > 0}
-              <button class="btn btn-ghost btn-xs" onclick={clearAllTags}> Clear all </button>
+              <button class="btn btn-ghost btn-xs" onclick={clearAllTags}>{t(m.common_clearAll)}</button>
             {/if}
           </div>
           {#each availableTags as tag}

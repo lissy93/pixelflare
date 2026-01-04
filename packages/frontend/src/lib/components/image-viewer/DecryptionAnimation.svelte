@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scale, fade } from 'svelte/transition';
   import { Cog } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 </script>
 
 <div
@@ -25,7 +26,7 @@
     >
       Decrypting
     </p>
-    <p class="text-xs opacity-50 mt-1">AES-256-GCM</p>
+    <p class="text-xs opacity-50 mt-1">{t(m.encryption_algorithm)}</p>
   </div>
 
   <!-- Particle effects -->

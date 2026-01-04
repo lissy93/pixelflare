@@ -12,6 +12,7 @@
     schemasToHtml,
   } from '$lib/utils/structured-data';
   import type { ImageResource } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   const { data } = $props();
 
@@ -99,7 +100,7 @@
   <Breadcrumb items={[{ label: displayName, href: `/u/${owner}` }, { label: album.title }]} />
 
   <!-- Album Header -->
-  <section aria-label="Album information" class="card bg-base-200">
+  <section aria-label={t(m.public_albumInfo)} class="card bg-base-200">
     <div class="card-body">
       <div class="flex items-start gap-4">
         <div class="p-3 bg-primary text-primary-content rounded-lg">
@@ -127,7 +128,7 @@
   <!-- Images Grid -->
   {#if images.length > 0}
     <section aria-labelledby="images-heading">
-      <h2 id="images-heading" class="sr-only">Album images</h2>
+      <h2 id="images-heading" class="sr-only">{t(m.public_albumImages)}</h2>
       <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {#each images as image (image.id)}
           <PublicImageCard {image} {owner} album={album.album} />
@@ -137,11 +138,11 @@
   {:else}
     <EmptyState
       icon={Image}
-      title="No images yet"
-      description="This album doesn't have any public images yet. Check out the creator's other albums or explore more content."
+      title={t(m.public_noImagesYet)}
+      description={t(m.public_noImagesDescription)}
       actions={[
         {
-          text: `View @${owner}'s Profile`,
+          text: t(m.public_viewUserProfile, { username: owner }),
           href: `/u/${owner}`,
           icon: User,
           variant: 'btn-primary',

@@ -37,6 +37,7 @@
   } from '$shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { handleError } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   let fullApiBaseUrl = $state<string>(API_BASE_URL);
 
@@ -182,7 +183,7 @@
         <Info class="size-5" />
       </a>
       <a href="/app/settings/api-keys">
-        <button type="button" class="btn btn-sm btn-primary"> Manage Keys </button>
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.settings_manageKeys)} </button>
       </a>
     {/snippet}
 
@@ -208,14 +209,14 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Custom Domain -->
-  <DataCard title="Custom CDN Domain" icon={GlobeLock} loading={loadingStates.customDomain}>
+  <DataCard title={t(m.settings_customCdnDomain)} icon={GlobeLock} loading={loadingStates.customDomain}>
     {#snippet actions()}
       <a
         href="https://pixelflare.cc/docs/deploy/config/custom-domains"
         class="btn btn-sm btn-primary btn-soft"
         target="_blank"
         rel="noopener noreferrer"
-        title="Custom Domain Documentation"
+        title={t(m.settings_customDomainDocs)}
       >
         <Info class="size-4" />
       </a>
@@ -227,7 +228,7 @@
     {/snippet}
 
     {#snippet description()}
-      <p>Pixelflare allows you to use your own custom domain for your image CDN requests.</p>
+      <p>{t(m.settings_customDomainDescription)}</p>
       <p class="mt-1">
         Using your own domain can help with increasing performance, BYO SSL, and improved branding.
         This also makes switching to/from any other CDN, or a self-hosted instance seamless, without
@@ -264,7 +265,7 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Backup & Sync -->
-  <DataCard title="Backup & Sync" icon={DatabaseBackup} loading={loadingStates.backup}>
+  <DataCard title={t(m.settings_backupSync)} icon={DatabaseBackup} loading={loadingStates.backup}>
     {#snippet actions()}
       <a href="/app/settings/s3-backup">
         <button type="button" class="btn btn-sm btn-primary">
@@ -296,14 +297,14 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Encryption -->
-  <DataCard title="Image Encryption" icon={Lock} loading={loadingStates.encryption}>
+  <DataCard title={t(m.settings_imageEncryption)} icon={Lock} loading={loadingStates.encryption}>
     {#snippet actions()}
       <a
         href="https://pixelflare.cc/docs/develop/encryption"
         class="btn btn-sm btn-primary btn-soft"
         target="_blank"
         rel="noopener noreferrer"
-        title="Encryption Documentation"
+        title={t(m.settings_encryptionDocs)}
       >
         <Info class="size-4" />
       </a>
@@ -350,10 +351,10 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Usage -->
-  <DataCard title="Manage Usage" icon={ChartLine} loading={loadingStates.usage}>
+  <DataCard title={t(m.settings_manageUsage)} icon={ChartLine} loading={loadingStates.usage}>
     {#snippet actions()}
       <a href="/app/settings/usage">
-        <button type="button" class="btn btn-sm btn-primary"> View Usage </button>
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.settings_viewUsage)} </button>
       </a>
     {/snippet}
 
@@ -397,10 +398,10 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Audit Log -->
-  <DataCard title="Audit Log" icon={FileClock} loading={loadingStates.auditLog}>
+  <DataCard title={t(m.settings_auditLog)} icon={FileClock} loading={loadingStates.auditLog}>
     {#snippet actions()}
       <a href="/app/settings/audit-log">
-        <button type="button" class="btn btn-sm btn-primary"> View Audit Log </button>
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.settings_viewAuditLog)} </button>
       </a>
     {/snippet}
 
@@ -430,10 +431,10 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- User Data -->
-  <DataCard title="User Data" icon={Settings}>
+  <DataCard title={t(m.settings_userData)} icon={Settings}>
     {#snippet actions()}
       <a href="/app/settings">
-        <button type="button" class="btn btn-sm btn-primary"> Manage Settings </button>
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.settings_manageSettings)} </button>
       </a>
     {/snippet}
 
@@ -451,12 +452,12 @@
           theme, language and accessibility options
         </li>
         <li>
-          <a class="text-primary hover:underline" href="/app/settings/embed-settings">Image View</a> -
+          <a class="text-primary hover:underline" href="/app/settings/embed-settings">{t(m.settings_imageView)}</a> -
           Configure image embed and display settings
         </li>
         <li>
           <a class="text-primary hover:underline" href="/app/settings/upload-settings"
-            >Upload Config</a
+            >{t(m.settings_uploadConfig)}</a
           > - Specify default upload parameters
         </li>
       </ul>
@@ -466,10 +467,10 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Deletion Tools -->
-  <DataCard title="Deletion Tools" icon={Shredder} loading={loadingStates.softDeleted}>
+  <DataCard title={t(m.settings_deletionTools)} icon={Shredder} loading={loadingStates.softDeleted}>
     {#snippet actions()}
       <a href="/app/recycle-bin">
-        <button type="button" class="btn btn-sm btn-primary"> Recycle Bin </button>
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.common_recycleBin)} </button>
       </a>
     {/snippet}
 

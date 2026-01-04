@@ -3,6 +3,7 @@
   import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
   import { goto } from '$app/navigation';
   import type { SettingsRoute, SettingsSubsection } from '$lib/config/settings-routes';
+  import { t, m } from '$lib/utils/language';
 
   interface SearchResult {
     route: SettingsRoute;
@@ -122,9 +123,9 @@
       oninput={handleInput}
       onkeydown={handleKeydown}
       type="text"
-      placeholder="Search settings..."
+      placeholder={t(m.settings_searchSettingsPlaceholder)}
       class="input input-bordered w-full pl-10 pr-4"
-      aria-label="Search settings"
+      aria-label={t(m.settings_searchSettings)}
       aria-autocomplete="list"
       aria-controls="search-results"
       aria-expanded={showDropdown}

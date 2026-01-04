@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Keyboard, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Shortcut {
     keys: string[];
@@ -29,7 +30,7 @@
     >
       <div class="flex items-center gap-2">
         <Keyboard class="w-4 h-4" />
-        <span class="text-sm font-medium">Keyboard Shortcuts</span>
+        <span class="text-sm font-medium">{t(m.public_keyboardShortcuts)}</span>
       </div>
       {#if expanded}
         <ChevronUp class="w-4 h-4" />

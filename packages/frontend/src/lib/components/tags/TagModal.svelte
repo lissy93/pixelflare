@@ -6,6 +6,7 @@
   import InlineAlert from '$lib/components/ui/InlineAlert.svelte';
   import type { TagResource } from '$shared/types';
   import type { AppError } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -134,7 +135,7 @@
         id="tag-description"
         label="Description"
         bind:value={description}
-        placeholder="Images from summer vacation"
+        placeholder={t(m.tags_descriptionExample)}
         rows={2}
         disabled={submitting}
         hint="Optional short description of this tag"

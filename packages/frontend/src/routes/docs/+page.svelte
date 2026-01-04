@@ -3,6 +3,7 @@
   import Footer from '$lib/components/layout/Footer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { VARIANT_PRESETS, VARIANT_CONFIG } from '@pixflare/config';
+  import { t, m } from '$lib/utils/language';
 
   // Split variants into width-based and special variants
   const widthVariants = VARIANT_PRESETS.filter((v) => v.startsWith('w'));
@@ -25,7 +26,7 @@
             <div class="card-body">
               <nav class="space-y-2">
                 <a href="#getting-started" class="block text-sm font-medium hover:text-primary">
-                  Getting Started
+                  {t(m.docs_gettingStarted)}
                 </a>
                 <a href="#installation" class="block text-sm opacity-70 hover:text-primary">
                   Installation
@@ -45,18 +46,18 @@
         <!-- Content -->
         <div class="lg:col-span-3 prose prose-lg max-w-none">
           <section id="getting-started">
-            <h2>Getting Started</h2>
+            <h2>{t(m.docs_gettingStarted)}</h2>
             <p>
               Pixelflare is designed to be deployed on Cloudflare's infrastructure. You'll need a
               Cloudflare account to get started.
             </p>
 
-            <h3>Quick Start</h3>
+            <h3>{t(m.docs_quickStart)}</h3>
             <ol>
-              <li>Fork the repository</li>
-              <li>Configure GitHub secrets</li>
-              <li>Run the deployment workflow</li>
-              <li>Access your CDN!</li>
+              <li>{t(m.docs_forkRepo)}</li>
+              <li>{t(m.docs_configureSecrets)}</li>
+              <li>{t(m.docs_runDeployment)}</li>
+              <li>{t(m.docs_accessCdn)}</li>
             </ol>
           </section>
 
@@ -64,14 +65,14 @@
             <h2>Installation</h2>
             <p>Detailed installation instructions:</p>
 
-            <h3>1. Prerequisites</h3>
+            <h3>{t(m.docs_prerequisites)}</h3>
             <ul>
-              <li>Cloudflare account</li>
-              <li>GitHub account</li>
-              <li>Node.js 20+ and pnpm</li>
+              <li>{t(m.docs_cloudflareAccount)}</li>
+              <li>{t(m.docs_githubAccount)}</li>
+              <li>{t(m.docs_nodeAndPnpm)}</li>
             </ul>
 
-            <h3>2. Configuration</h3>
+            <h3>{t(m.docs_configuration)}</h3>
             <p>Set the following secrets in your GitHub repository:</p>
             <pre class="bg-base-200 p-4 rounded-lg overflow-x-auto"><code
                 >CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
@@ -81,15 +82,15 @@ API_HASH_SECRET=random_secret_key</code
           </section>
 
           <section id="api" class="mt-12">
-            <h2>API Reference</h2>
-            <p>Pixelflare provides a RESTful API for programmatic access.</p>
+            <h2>{t(m.docs_apiReference)}</h2>
+            <p>{t(m.docs_apiDescription)}</p>
 
             <div class="space-y-2 mt-4 not-prose">
               <div class="collapse collapse-plus bg-base-200">
                 <input type="radio" name="api-accordion" />
-                <div class="collapse-title text-lg font-medium">POST /v1/images - Create Image</div>
+                <div class="collapse-title text-lg font-medium">{t(m.docs_createImage)}</div>
                 <div class="collapse-content">
-                  <p class="mb-2">Create a new image and get an upload URL.</p>
+                  <p class="mb-2">{t(m.docs_createImageDesc)}</p>
                   <pre class="bg-base-300 p-3 rounded text-sm overflow-x-auto"><code
                       >{`{
   "filename": "beach.jpg",
@@ -102,9 +103,9 @@ API_HASH_SECRET=random_secret_key</code
 
               <div class="collapse collapse-plus bg-base-200">
                 <input type="radio" name="api-accordion" />
-                <div class="collapse-title text-lg font-medium">GET /v1/images - List Images</div>
+                <div class="collapse-title text-lg font-medium">{t(m.docs_listImages)}</div>
                 <div class="collapse-content">
-                  <p>List all images with optional filtering.</p>
+                  <p>{t(m.docs_listImagesDesc)}</p>
                   <p class="mt-2 text-sm">Query parameters: limit, cursor, album, tag</p>
                 </div>
               </div>
@@ -113,20 +114,20 @@ API_HASH_SECRET=random_secret_key</code
                 <input type="radio" name="api-accordion" />
                 <div class="collapse-title text-lg font-medium">GET /v1/images/:id - Get Image</div>
                 <div class="collapse-content">
-                  <p>Retrieve metadata for a specific image.</p>
+                  <p>{t(m.docs_getImageDesc)}</p>
                 </div>
               </div>
             </div>
           </section>
 
           <section id="variants" class="mt-12">
-            <h2>Image Variants</h2>
+            <h2>{t(m.docs_imageVariants)}</h2>
             <p>Pixelflare automatically generates image variants for optimal delivery:</p>
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2 not-prose">
               <div class="card bg-base-200 shadow-md">
                 <div class="card-body">
-                  <h4 class="card-title">Width Variants</h4>
+                  <h4 class="card-title">{t(m.docs_widthVariants)}</h4>
                   <ul class="text-sm space-y-1 opacity-80">
                     {#each widthVariants as variant}
                       <li>{variant} - {VARIANT_CONFIG[variant].description}</li>
@@ -137,7 +138,7 @@ API_HASH_SECRET=random_secret_key</code
 
               <div class="card bg-base-200 shadow-md">
                 <div class="card-body">
-                  <h4 class="card-title">Special Variants</h4>
+                  <h4 class="card-title">{t(m.docs_specialVariants)}</h4>
                   <ul class="text-sm space-y-1 opacity-80">
                     {#each specialVariants as variant}
                       <li>{variant} - {VARIANT_CONFIG[variant].description}</li>
@@ -154,7 +155,7 @@ API_HASH_SECRET=random_secret_key</code
             <div class="space-y-2 mt-4 not-prose">
               <div class="collapse collapse-arrow bg-base-200">
                 <input type="radio" name="faq-accordion" />
-                <div class="collapse-title text-lg font-medium">Is Pixelflare really free?</div>
+                <div class="collapse-title text-lg font-medium">{t(m.docs_faqReallyFree)}</div>
                 <div class="collapse-content">
                   <p>
                     Yes! Pixelflare runs on Cloudflare's generous free tier. You only pay if you
@@ -165,7 +166,7 @@ API_HASH_SECRET=random_secret_key</code
 
               <div class="collapse collapse-arrow bg-base-200">
                 <input type="radio" name="faq-accordion" />
-                <div class="collapse-title text-lg font-medium">Can I use my own domain?</div>
+                <div class="collapse-title text-lg font-medium">{t(m.docs_faqCustomDomain)}</div>
                 <div class="collapse-content">
                   <p>
                     Absolutely! Configure your domain in Cloudflare and update the environment
@@ -177,10 +178,10 @@ API_HASH_SECRET=random_secret_key</code
               <div class="collapse collapse-arrow bg-base-200">
                 <input type="radio" name="faq-accordion" />
                 <div class="collapse-title text-lg font-medium">
-                  What image formats are supported?
+                  {t(m.docs_faqFormatsSupported)}
                 </div>
                 <div class="collapse-content">
-                  <p>JPEG, PNG, WebP, AVIF, GIF, SVG, and HEIC are all supported.</p>
+                  <p>{t(m.docs_supportedFormats)}</p>
                 </div>
               </div>
             </div>

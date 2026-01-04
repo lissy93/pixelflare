@@ -103,7 +103,7 @@
     class="fixed inset-0 bg-black/50 z-40 cursor-default"
     transition:fade={{ duration: 200 }}
     onclick={handleCancel}
-    aria-label="Close modal"
+    aria-label={t(m.common_closeModal)}
     tabindex="-1"
   ></button>
 
@@ -192,7 +192,7 @@
           <!-- Permission -->
           <div class="form-control">
             <label for="album-permission" class="label">
-              <span class="label-text font-medium">Public Profile Permission</span>
+              <span class="label-text font-medium">{t(m.albums_publicProfilePermission)}</span>
             </label>
             <select
               id="album-permission"
@@ -200,8 +200,8 @@
               class="select select-bordered w-full focus:select-primary focus:outline-none"
               disabled={saving}
             >
-              <option value="private">Private - Not listed on public profile</option>
-              <option value="public">Public - Listed on public profile</option>
+              <option value="private">{t(m.albums_visibilityPrivate)}</option>
+              <option value="public">{t(m.albums_visibilityPublic)}</option>
             </select>
             <p class="label">
               <span class="label-text-alt">

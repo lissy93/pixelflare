@@ -81,7 +81,7 @@
     { href: '/app/favourites', labelKey: m.nav_favourites, icon: Star },
     { href: '/app/tags', labelKey: m.nav_tags, icon: Tag },
     { href: '/app/search', labelKey: m.nav_search, icon: Search },
-    { href: '/app/stats', labelKey: () => 'Stats', icon: ChartNoAxesCombined },
+    { href: '/app/stats', labelKey: m.nav_stats, icon: ChartNoAxesCombined },
     { href: '/app/data', labelKey: m.nav_manageData, icon: HardDrive },
     { href: '/app/settings', labelKey: m.nav_settings, icon: Settings, bottom: true },
   ];
@@ -143,7 +143,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="tooltip tooltip-right flex items-center justify-center p-2 min-h-0"
-            data-tip="View Profile"
+            data-tip={t(m.nav_viewProfile)}
           >
             <UserRound class="w-5 h-5" />
           </a>
@@ -155,7 +155,7 @@
             class="flex items-center gap-3"
           >
             <UserRound class="w-5 h-5" />
-            <span class="flex-1">View Profile</span>
+            <span class="flex-1">{t(m.nav_viewProfile)}</span>
             <ExternalLink class="w-3 h-3 opacity-60" />
           </a>
         {/if}

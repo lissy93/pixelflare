@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
   import { X, Loader2 } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     isOpen: boolean;
@@ -171,7 +172,7 @@
       <!-- Header -->
       <div class="flex items-start justify-between mb-6">
         <div class="flex-1 min-w-0">
-          <h3 id="import-dialog-title" class="text-lg font-bold mb-1">Import from URL</h3>
+          <h3 id="import-dialog-title" class="text-lg font-bold mb-1">{t(m.upload_importFromUrl)}</h3>
           <p class="text-sm opacity-70">
             {activeTab === 'single'
               ? 'Paste the URL of an image to import'
@@ -183,7 +184,7 @@
           onclick={handleCancel}
           disabled={importing}
           class="btn btn-ghost btn-sm btn-circle flex-shrink-0"
-          aria-label="Close dialog"
+          aria-label={t(m.common_close)}
         >
           <X class="w-4 h-4" />
         </button>
@@ -232,7 +233,7 @@
         {#if activeTab === 'single'}
           <div class="form-control w-full">
             <label for="image-url" class="label">
-              <span class="label-text font-medium">Image URL</span>
+              <span class="label-text font-medium">{t(m.upload_imageUrl)}</span>
             </label>
             <input
               id="image-url"
@@ -254,7 +255,7 @@
         {:else}
           <div class="form-control w-full">
             <label for="bulk-urls" class="label">
-              <span class="label-text font-medium">Image URLs</span>
+              <span class="label-text font-medium">{t(m.upload_imageUrls)}</span>
             </label>
             <textarea
               id="bulk-urls"

@@ -4,6 +4,7 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     status: DetailedStatusResponse | null;
@@ -63,7 +64,7 @@
 </script>
 
 <div use:fadeIn={{ delay: 100 }}>
-  <SettingsCard title="Your Connection" description="Connection details and network information">
+  <SettingsCard title={t(m.status_yourConnection)} description="Connection details and network information">
     {#if loading}
       <div class="flex items-center justify-center py-8">
         <span class="loading loading-spinner loading-lg"></span>
@@ -157,7 +158,7 @@
             <Hash class="w-5 h-5 opacity-70 text-red-400" />
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-medium">Request ID</div>
+            <div class="text-sm font-medium">{t(m.status_requestId)}</div>
             <div class="text-xs opacity-70 font-mono truncate" title={status.request.request_id}>
               {status.request.request_id}
             </div>

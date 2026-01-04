@@ -3,6 +3,7 @@
   import { getTagColorClass } from '$lib/constants/colors';
   import { tooltip } from '$lib/actions/tooltip';
   import type { TagResource } from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     tag: TagResource;
@@ -43,9 +44,9 @@
         <button
           type="button"
           onclick={onView}
-          use:tooltip={{ text: 'View tag', delay: 500 }}
+          use:tooltip={{ text: t(m.tags_viewTag), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square hover:bg-base-content/10"
-          aria-label="View tag {tag.tag}"
+          aria-label={t(m.tags_viewTag)}
         >
           <Eye class="w-4 h-4" />
         </button>
@@ -53,9 +54,9 @@
         <button
           type="button"
           onclick={onEdit}
-          use:tooltip={{ text: 'Edit tag', delay: 500 }}
+          use:tooltip={{ text: t(m.tags_editTag), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square hover:bg-primary/10"
-          aria-label="Edit tag {tag.tag}"
+          aria-label={t(m.tags_editTag)}
         >
           <Edit class="w-4 h-4" />
         </button>
@@ -63,9 +64,9 @@
         <button
           type="button"
           onclick={onDelete}
-          use:tooltip={{ text: 'Delete tag', delay: 500 }}
+          use:tooltip={{ text: t(m.tags_deleteTag), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square text-error hover:bg-error/10"
-          aria-label="Delete tag {tag.tag}"
+          aria-label={t(m.tags_deleteTag)}
         >
           <Trash2 class="w-4 h-4" />
         </button>

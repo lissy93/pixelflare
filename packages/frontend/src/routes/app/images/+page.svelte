@@ -9,7 +9,8 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
+  import type { ImageResource, AlbumResource, TagResource} from '$shared/types';
+  import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);
   let loadingMore = $state(false);
@@ -107,11 +108,11 @@
 <div class="space-y-6">
   <div class="flex items-center justify-between">
     <h1 class="text-3xl font-bold">Images</h1>
-    <a href="/app/upload" class="btn btn-primary">Upload Image</a>
+    <a href="/app/upload" class="btn btn-primary">{t(m.upload_uploadImage)}</a>
   </div>
 
   {#if loading && images.length === 0}
-    <EmptyState loading={true} title="Loading images..." variant="info" />
+    <EmptyState loading={true} title={t(m.images_loadingImages)} variant="info" />
   {:else}
     <ImagesViewContainer
       bind:images

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Image, Sparkles } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 </script>
 
 <div class="flex-1 w-full max-w-md space-y-2 bg-base-200 p-8 rounded-lg shadow-lg">
@@ -9,8 +10,8 @@
         <Image class="w-12 h-12 text-primary" />
       </div>
     </div>
-    <h2 class="text-3xl font-bold">Get Started</h2>
-    <p class="text-lg text-base-content/80">Create your own sharable image library</p>
+    <h2 class="text-3xl font-bold">{t(m.public_getStarted)}</h2>
+    <p class="text-lg text-base-content/80">{t(m.public_createShareableLibrary)}</p>
   </div>
 
   <div class="">
@@ -29,7 +30,7 @@
       </a>
       <p class="text-center text-xs text-base-content/60 mt-2">
         Already have an account?
-        <a href="/login" class="link link-primary">Sign in</a>
+        <a href="/login" class="link link-primary">{t(m.common_signIn)}</a>
       </p>
     </div>
   </div>

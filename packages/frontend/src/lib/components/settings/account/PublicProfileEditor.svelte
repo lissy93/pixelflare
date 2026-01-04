@@ -4,6 +4,7 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { getUserInfo, type UserInfo, getProfile, updateProfile } from '$lib/api/client';
   import type { ProfileResource } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   let userInfo: UserInfo | null = $state(null);
   let profile: ProfileResource | null = $state(null);
@@ -59,13 +60,13 @@
 
 <SettingsCard
   id="account-profile"
-  title="Public Profile"
+  title={t(m.profile_publicProfile)}
   description="Configure your public profile that can be viewed at /u/{userInfo?.owner}. Set your display name, bio, and social links."
 >
   {#if profileLoading}
     <div class="mt-4 flex items-center gap-3 p-4 bg-base-300 rounded-lg">
       <span class="loading loading-spinner"></span>
-      <span>Loading profile...</span>
+      <span>{t(m.profile_loadingProfile)}</span>
     </div>
   {:else if profile}
     <div class="mt-4 space-y-4">
@@ -83,15 +84,15 @@
 
       <div>
         <label for="profile-visibility" class="label">
-          <span class="label-text font-medium">Profile Visibility</span>
+          <span class="label-text font-medium">{t(m.profile_visibility)}</span>
         </label>
         <select
           id="profile-visibility"
           bind:value={profile.profile_visibility}
           class="select select-bordered w-full"
         >
-          <option value="public">Public - Anyone can view your profile</option>
-          <option value="private">Private - Profile is hidden from public view</option>
+          <option value="public">{t(m.profile_visibilityPublic)}</option>
+          <option value="private">{t(m.profile_visibilityPrivate)}</option>
         </select>
         <div class="label">
           <span class="label-text-alt opacity-70 break-words truncate whitespace-normal">
@@ -102,7 +103,7 @@
 
       <div>
         <label for="profile-name" class="label">
-          <span class="label-text font-medium">Display Name</span>
+          <span class="label-text font-medium">{t(m.profile_displayName)}</span>
         </label>
         <input
           id="profile-name"
@@ -124,7 +125,7 @@
 
       <div>
         <label for="profile-picture" class="label">
-          <span class="label-text font-medium">Profile Picture URL</span>
+          <span class="label-text font-medium">{t(m.profile_pictureUrl)}</span>
         </label>
         <input
           id="profile-picture"
@@ -149,7 +150,7 @@
         <textarea
           id="profile-bio"
           bind:value={profile.bio}
-          placeholder="A short description about you"
+          placeholder={t(m.profile_description)}
           class="textarea textarea-bordered w-full"
           rows="3"
           maxlength="256"

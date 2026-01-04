@@ -40,13 +40,13 @@
       const errorWithStatus = err as { status?: number };
       // Check if AI is disabled (we hide this section entirely)
       if (errorWithStatus.status === 503) {
-        error = 'AI analysis is not enabled for this instance';
+        error = t(m.ai_analysis_disabled);
         aiDisabled = true;
         return;
       }
       // Check if AI not analyzed yet (we trigger analysis)
       if (errorWithStatus.status === 404) {
-        error = 'No AI analysis found for this image, yet';
+        error = t(m.ai_analysis_not_found);
         triggerAnalysis();
         return;
       }
@@ -55,7 +55,7 @@
         operation: 'Load AI analysis',
         component: 'AIAnalysisSection',
       });
-      error = err instanceof Error ? err.message : 'Failed to load AI-identified attributed';
+      error = err instanceof Error ? err.message : t(m.ai_analysis_load_failed);
     } finally {
       loading = false;
     }
@@ -67,14 +67,14 @@
     try {
       const analysis = await analyzeImageAI(image.id);
       aiAnalysis = analysis;
-      toast.success('AI analysis completed!', { duration: 0.5 });
+      toast.success(t(m.ai_analysis_completed), { duration: 0.5 });
     } catch (err) {
       handleError(err, {
         operation: 'Trigger AI analysis',
         component: 'AIAnalysisSection',
       });
       toast.fromError(err);
-      error = err instanceof Error ? err.message : 'Failed to analyze image';
+      error = err instanceof Error ? err.message : t(m.ai_analysis_failed);
     } finally {
       analyzing = false;
     }
@@ -87,7 +87,7 @@
   async function copyColor(color: { r: number; g: number; b: number }) {
     const rgb = `rgb(${color.r}, ${color.g}, ${color.b})`;
     const success = await copyToClipboard(rgb);
-    if (success) toast.success(`Copied ${rgb} to clipboard`);
+    if (success) toast.success(t(m.ai_color_copied, { color: rgb }));
   }
 
   loadAIAnalysis();
@@ -100,7 +100,7 @@
         <h2 class="card-title">{t(m.image_attributes)}</h2>
         {#if error && !analyzing}
           <button
-            use:tooltip={{ text: 'Analyze image with AI', position: 'left' }}
+            use:tooltip={{ text: t(m.ai_analyze_image), position: 'left' }}
             class="btn btn-circle btn-sm btn-secondary gap-2"
             onclick={triggerAnalysis}
             disabled={analyzing}
@@ -125,14 +125,14 @@
             </div>
             <p class="text-sm text-base-content/60 flex items-center gap-2">
               <span class="loading loading-dots loading-sm text-primary"></span>
-              Analyzing image...
+              {t(m.ai_analyzing)}
             </p>
           </div>
         {:else if error}
           <div class="alert alert-warning alert-soft">
             <TriangleAlert class="w-5 h-5" />
             <div>
-              <h4 class="font-semibold">No auto attributes found</h4>
+              <h4 class="font-semibold">{t(m.ai_no_attributes)}</h4>
               <p class="text-sm">{error}</p>
             </div>
           </div>
@@ -185,7 +185,7 @@
                         <button
                           class="transition-transform hover:scale-105 cursor-pointer"
                           style="background-color: rgb({color.r}, {color.g}, {color.b}); flex: {color.percentage}"
-                          aria-label="Copy color rgb({color.r}, {color.g}, {color.b})"
+                          aria-label={t(m.aiAnalysis_copyColor)}
                           use:tooltip={{
                             text: `rgb(${color.r}, ${color.g}, ${color.b}) - ${color.percentage.toFixed(1)}%`,
                             position: 'top',
@@ -204,7 +204,7 @@
                       <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                           <TriangleAlert class="w-4 h-4 opacity-60" />
-                          <span class="text-sm font-medium">NSFW Detection</span>
+                          <span class="text-sm font-medium">{t(m.aiAnalysis_nsfwDetection)}</span>
                         </div>
                         <div class="text-right">
                           <div
@@ -212,10 +212,10 @@
                               ? 'badge-warning'
                               : 'badge-success'}"
                           >
-                            {aiAnalysis.nsfw_flagged ? 'Flagged' : 'Safe'}
+                            {aiAnalysis.nsfw_flagged ? t(m.ai_nsfw_flagged) : t(m.ai_nsfw_safe)}
                           </div>
                           <div class="text-xs opacity-60 mt-1">
-                            Score: {(aiAnalysis.nsfw_score * 100).toFixed(1)}%
+                            {t(m.ai_nsfw_score)}: {(aiAnalysis.nsfw_score * 100).toFixed(1)}%
                           </div>
                         </div>
                       </div>
@@ -225,10 +225,10 @@
 
                 <!-- Metadata -->
                 <div class="text-xs opacity-60">
-                  Processed with
+                  {t(m.ai_processed_with)}
                   <b>{aiAnalysis.model_version}</b>
-                  in <b>{aiAnalysis.processing_time_ms}ms</b>
-                  on <b>{formatDateTime(aiAnalysis.created_at)}</b>
+                  {t(m.ai_in)} <b>{aiAnalysis.processing_time_ms}ms</b>
+                  {t(m.ai_on)} <b>{formatDateTime(aiAnalysis.created_at)}</b>
                 </div>
               </div>
             {/if}
@@ -238,7 +238,7 @@
               class="btn btn-sm btn-ghost w-full gap-2"
               onclick={() => (showMore = !showMore)}
             >
-              {showMore ? 'Show Less' : 'Show More'}
+              {showMore ? t(m.common_showLess) : t(m.common_showMore)}
               <ChevronDown class="w-4 h-4 transition-transform {showMore ? 'rotate-180' : ''}" />
             </button>
           </div>

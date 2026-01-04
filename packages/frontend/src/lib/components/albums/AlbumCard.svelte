@@ -190,7 +190,7 @@
 
       <div class="form-control w-full">
         <label for="permission" class="label">
-          <span class="label-text font-medium">Public Profile Permission</span>
+          <span class="label-text font-medium">{t(m.albums_publicProfilePermission)}</span>
         </label>
         <select
           id="permission"
@@ -198,8 +198,8 @@
           class="select select-bordered w-full focus:select-primary focus:outline-none"
           disabled={updating}
         >
-          <option value="private">Private - Not listed on public profile</option>
-          <option value="public">Public - Listed on public profile</option>
+          <option value="private">{t(m.albums_visibilityPrivate)}</option>
+          <option value="public">{t(m.albums_visibilityPublic)}</option>
         </select>
         <div class="label">
           <span class="label-text-alt opacity-70">

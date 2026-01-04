@@ -127,7 +127,7 @@
           onclick={handleCancel}
           disabled={saving}
           class="btn btn-ghost btn-sm btn-circle flex-shrink-0"
-          aria-label="Close dialog"
+          aria-label={t(m.common_close)}
         >
           <X class="w-4 h-4" />
         </button>
@@ -175,13 +175,13 @@
         <!-- Editable Alt Text -->
         <div class="form-control w-full">
           <label for="edit-alt" class="label">
-            <span class="label-text font-medium">Alt Text / Description</span>
+            <span class="label-text font-medium">{t(m.image_altText_label)}</span>
           </label>
           <textarea
             id="edit-alt"
             bind:value={editAlt}
             disabled={saving}
-            placeholder="Describe this image for accessibility"
+            placeholder={t(m.image_altText_placeholder)}
             class="textarea textarea-bordered w-full h-20 resize-none
                    focus:textarea-primary focus:outline-none transition-colors duration-200"
             maxlength="500"
@@ -196,10 +196,10 @@
         <!-- Editable Tags -->
         <TagInput
           bind:tags={editTags}
-          label="Tags"
+          label={t(m.image_tags)}
           id="edit-tags"
-          placeholder="Add tags (press Enter or comma)"
-          hint="Tags help organize and categorize your images"
+          placeholder={t(m.image_tags_placeholder)}
+          hint={t(m.image_tags_hint)}
           {suggestedTags}
           disabled={saving}
         />

@@ -5,6 +5,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     results: ImageResource[];
@@ -55,7 +56,7 @@
     images={results}
     {loading}
     showAlbumBadge={true}
-    emptyTitle="Start searching"
+    emptyTitle={t(m.search_startSearching)}
     emptyDescription="Search for images by filename, description, tags, and more"
     emptyActionText="View All Images"
     emptyActionHref="/app/images"

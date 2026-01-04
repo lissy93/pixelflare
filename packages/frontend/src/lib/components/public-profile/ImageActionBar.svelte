@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Share2, Link as LinkIcon, Copy, Download, Code } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     imageUrl: string;
@@ -92,7 +93,7 @@
 <div
   class="absolute inset-0 z-10 flex items-end justify-center"
   role="toolbar"
-  aria-label="Image actions"
+  aria-label={t(m.public_imageActions)}
   tabindex="-1"
   onmousemove={handleMouseMove}
   onmouseleave={handleMouseLeave}
@@ -111,48 +112,48 @@
       <button
         class="btn btn-sm btn-ghost gap-2 hover:btn-primary transition-colors"
         onclick={share}
-        title="Share"
-        aria-label="Share image"
+        title={t(m.common_share)}
+        aria-label={t(m.public_shareImage)}
       >
         <Share2 class="w-4 h-4" />
-        <span class="hidden sm:inline">Share</span>
+        <span class="hidden sm:inline">{t(m.common_share)}</span>
       </button>
 
       <button
         class="btn btn-sm btn-ghost gap-2 hover:btn-primary transition-colors"
         onclick={copyImageUrl}
-        title="Copy Direct URL"
-        aria-label="Copy image URL"
+        title={t(m.public_copyDirectUrl)}
+        aria-label={t(m.public_copyImageUrl)}
       >
         <LinkIcon class="w-4 h-4" />
-        <span class="hidden sm:inline">Copy URL</span>
+        <span class="hidden sm:inline">{t(m.public_copyUrl)}</span>
       </button>
 
       <button
         class="btn btn-sm btn-ghost gap-2 hover:btn-primary transition-colors"
         onclick={copyImage}
-        title="Copy Image"
-        aria-label="Copy image to clipboard"
+        title={t(m.public_copyImage)}
+        aria-label={t(m.public_copyImageToClipboard)}
       >
         <Copy class="w-4 h-4" />
-        <span class="hidden sm:inline">Copy</span>
+        <span class="hidden sm:inline">{t(m.common_copy)}</span>
       </button>
 
       <button
         class="btn btn-sm btn-ghost gap-2 hover:btn-primary transition-colors"
         onclick={downloadImage}
-        title="Download"
-        aria-label="Download image"
+        title={t(m.common_download)}
+        aria-label={t(m.public_downloadImage)}
       >
         <Download class="w-4 h-4" />
-        <span class="hidden sm:inline">Download</span>
+        <span class="hidden sm:inline">{t(m.common_download)}</span>
       </button>
 
       <button
         class="btn btn-sm btn-ghost gap-2 hover:btn-primary transition-colors"
         onclick={onEmbedClick}
-        title="Embed"
-        aria-label="View embed code"
+        title={t(m.embed_embedCode)}
+        aria-label={t(m.public_viewEmbedCode)}
       >
         <Code class="w-4 h-4" />
         <span class="hidden sm:inline">Embed</span>

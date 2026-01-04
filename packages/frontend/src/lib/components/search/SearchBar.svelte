@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Search, LoaderCircle } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     placeholder?: string;
@@ -73,7 +74,7 @@
       oninput={handleInput}
       onkeydown={handleKeydown}
       {autofocus}
-      aria-label="Search images"
+      aria-label={t(m.search_searchImages)}
     />
   </div>
 

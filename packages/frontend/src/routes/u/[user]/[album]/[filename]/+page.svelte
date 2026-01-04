@@ -17,6 +17,7 @@
   import ShareSection from '$lib/components/public-profile/ShareSection.svelte';
   import MoreByAuthor from '$lib/components/public-profile/MoreByAuthor.svelte';
   import AboutPixelflareSection from '$lib/components/public-profile/AboutPixelflareSection.svelte';
+  import { t, m } from '$lib/utils/language';
   import {
     createImageObjectSchema,
     createBreadcrumbSchema,
@@ -293,7 +294,7 @@
         rel="noopener noreferrer"
         class="btn btn-xs btn-soft gap-2"
         transition:fade={{ duration: 200 }}
-        title="Manage this image in your dashboard"
+        title={t(m.public_manageDashboard)}
       >
         <Telescope class="w-4 h-4" />
         Manage image
@@ -309,7 +310,7 @@
         <button
           class="absolute left-4 z-20 btn btn-circle btn-lg bg-base-100/80 backdrop-blur-md border-base-300 hover:bg-base-100 transition-all"
           onclick={goToPrev}
-          aria-label="Previous image"
+          aria-label={t(m.images_previousImage)}
         >
           <ChevronLeft class="w-6 h-6" />
         </button>
@@ -351,7 +352,7 @@
                       transition:slide={{ duration: 300 }}
                     >
                       <span class="text-sm"
-                        >Decryption failed. The access code may be invalid or expired.</span
+                        >{t(m.public_decryptionFailed)}</span
                       >
                     </div>
                   {/if}
@@ -383,7 +384,7 @@
         <button
           class="absolute right-4 z-20 btn btn-circle btn-lg bg-base-100/80 backdrop-blur-md border-base-300 hover:bg-base-100 transition-all"
           onclick={goToNext}
-          aria-label="Next image"
+          aria-label={t(m.images_nextImage)}
         >
           <ChevronRight class="w-6 h-6" />
         </button>

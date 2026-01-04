@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { API_BASE_URL } from '$lib/api/client';
+  import { t, m } from '$lib/utils/language';
 
   let csrfToken = $state<string>('');
 
@@ -31,11 +32,11 @@
     <div class="card-body">
       <!-- Top part -->
       <div class="text-center mb-6">
-        <a href="/" class="inline-block" aria-label="Pixelflare Home">
-          <img src="/favicon.png" alt="Pixelflare Logo" class="rounded-full w-16 h-16 mx-auto" />
+        <a href="/" class="inline-block" aria-label={t(m.login_pixelflareHome)}>
+          <img src="/favicon.png" alt={t(m.login_pixelflareLogo)} class="rounded-full w-16 h-16 mx-auto" />
         </a>
         <h1 class="text-3xl font-bold">Pixelflare</h1>
-        <p class="text-base-content/70 mt-2">Sign in to your account</p>
+        <p class="text-base-content/70 mt-2">{t(m.login_signInAccount)}</p>
       </div>
 
       <!-- Authentication -->
@@ -46,7 +47,7 @@
         </button>
       </form>
       <div class="text-center">
-        <a href="/" class="btn btn-ghost w-full text-sm">← Back to home</a>
+        <a href="/" class="btn btn-ghost w-full text-sm">{t(m.login_backToHome)}</a>
       </div>
     </div>
   </div>

@@ -61,7 +61,7 @@
   let showSaveModal = $state(false);
 
   const sizeOptionsWithCustom = $derived<VariantSizeOption[]>([
-    { value: CUSTOM_SIZE_VALUE, label: 'Custom - Build your own' },
+    { value: CUSTOM_SIZE_VALUE, label: t(m.embed_custom_build) },
     ...savedVariants.map((v) => ({ value: `saved-${v.id}`, label: `⭐ ${v.name}` })),
     ...SIZE_OPTIONS,
   ]);
@@ -285,8 +285,8 @@
             <SegmentedControl
               bind:value={urlFormat}
               options={[
-                { value: 'full', label: 'Full Path' },
-                { value: 'short', label: 'Short ID' },
+                { value: 'full', label: t(m.settings_embed_url_full_path) },
+                { value: 'short', label: t(m.settings_embed_url_short_id) },
               ]}
               onchange={(format) => setEmbedPreferences({ urlFormat: format })}
             />
@@ -306,7 +306,7 @@
         {/if}
       </div>
     {:else}
-      <h3 class="font-semibold mb-3">Embed Code</h3>
+      <h3 class="font-semibold mb-3">{t(m.embed_embedCode)}</h3>
     {/if}
 
     {#if image.status.is_encrypted}
@@ -314,7 +314,7 @@
         <Select
           bind:value={embedFormat}
           options={availableFormats}
-          label="Embed Format"
+          label={t(m.embed_embedFormat)}
           id="embed-format-select"
         />
 
@@ -329,11 +329,10 @@
         <div class="alert alert-warning gap-1 flex flex-col items-start">
           <h3 class="font-semibold flex gap-1 items-center">
             <GlobeLock class="size-4" />
-            Encrypted Image
+            {t(m.encryption_image_encrypted)}
           </h3>
           <p class="text-sm">
-            Direct URLs won't work on encrypted images, until you generate and append a limited-time
-            access token
+            {t(m.encryption_url_requires_token)}
           </p>
         </div>
       {/if}
@@ -341,26 +340,26 @@
       {#if !simpleView}
         <div class="space-y-4">
           <div>
-            <div class="text-sm font-medium mb-2 opacity-70">Image Size</div>
+            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_imageSize)}</div>
             <div class="skeleton h-10 w-full rounded-lg"></div>
           </div>
           <div>
-            <div class="text-sm font-medium mb-2 opacity-70">Embed Format</div>
+            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedFormat)}</div>
             <div class="skeleton h-10 w-full rounded-lg"></div>
           </div>
           <div>
-            <div class="text-sm font-medium mb-2 opacity-70">Embed Code</div>
+            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedCode)}</div>
             <div class="skeleton h-20 w-full rounded-lg"></div>
           </div>
         </div>
       {:else}
         <div class="space-y-4">
           <div>
-            <div class="text-sm font-medium mb-2 opacity-70">Embed Format</div>
+            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedFormat)}</div>
             <div class="skeleton h-10 w-full rounded-lg"></div>
           </div>
           <div>
-            <div class="text-sm font-medium mb-2 opacity-70">Embed Code</div>
+            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedCode)}</div>
             <div class="skeleton h-20 w-full rounded-lg"></div>
           </div>
         </div>
@@ -371,7 +370,7 @@
           value={selectedSize}
           onchange={handleSizeChange}
           options={sizeOptionsWithCustom}
-          label="Image Size"
+          label={t(m.embed_imageSize)}
           id="size-select"
         />
 
@@ -392,7 +391,7 @@
       <Select
         bind:value={embedFormat}
         options={availableFormats}
-        label="Embed Format"
+        label={t(m.embed_embedFormat)}
         id="embed-format-select"
       />
 
@@ -400,7 +399,7 @@
         <div class="flex w-full justify-end">
           <button class="btn btn-soft btn-xs" onclick={() => handleSizeChange(CUSTOM_SIZE_VALUE)}>
             <Settings2 class="w-3 h-3" />
-            Advanced Options
+            {t(m.embed_advanced_options)}
           </button>
         </div>
       {/if}

@@ -16,6 +16,7 @@
     HeadphonesIcon,
     Grid3x3,
   } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   const links = [
     { href: '/app', label: 'Get Started', icon: Rocket, primary: true },
@@ -76,7 +77,7 @@
   <main class="flex-1 bg-gradient-to-b from-base-200 to-base-100">
     <div class="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
       <div class="text-center mb-12">
-        <h1 class="text-4xl md:text-5xl font-bold mb-4">About Pixelflare</h1>
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">{t(m.about_aboutPixelflare)}</h1>
         <p class="text-md text-base-content/70 max-w-2xl mx-auto">
           The never-expiring, high-res image hosting solution.<br />
           On-the-fly resizing, custom domains, real-time stats, AI search,<br />automated S3-sync,
@@ -102,7 +103,7 @@
 
       <div class="card bg-base-200 backdrop-blur border border-base-300/50">
         <div class="card-body">
-          <h2 class="card-title text-2xl mb-4">What is Pixelflare?</h2>
+          <h2 class="card-title text-2xl mb-4">{t(m.about_whatIsPixelflare)}</h2>
           <p class="text-base-content/80 leading-relaxed">
             Pixelflare is a production-ready, self-hosted image CDN that leverages Cloudflare's
             global edge network. Built for developers who need reliable, fast, and cost-effective
@@ -111,34 +112,34 @@
           <div class="divider"></div>
           <div class="grid md:grid-cols-2 gap-6">
             <div>
-              <h3 class="font-bold mb-2">Open Source</h3>
+              <h3 class="font-bold mb-2">{t(m.about_openSource)}</h3>
               <p class="text-sm text-base-content/70">
                 Fully free MIT-licensed community-driven code. So you can self-host your own
                 instance, make edits, or simply trust that there are no hidden agendas.
               </p>
             </div>
             <div>
-              <h3 class="font-bold mb-2">High Performance</h3>
+              <h3 class="font-bold mb-2">{t(m.about_highPerformance)}</h3>
               <p class="text-sm text-base-content/70">
                 Images served blazingly fast, from 300+ edge locations worldwide with smart caching
                 and automatic transformations.
               </p>
             </div>
             <div>
-              <h3 class="font-bold mb-2">Privacy Focused</h3>
+              <h3 class="font-bold mb-2">{t(m.about_privacyFocused)}</h3>
               <p class="text-sm text-base-content/70">
                 Your images, your infrastructure, your control. No third-party tracking or data
                 mining.
               </p>
             </div>
             <div>
-              <h3 class="font-bold mb-2">Developer Friendly</h3>
+              <h3 class="font-bold mb-2">{t(m.about_developerFriendly)}</h3>
               <p class="text-sm text-base-content/70">
                 Full REST API, comprehensive documentation, and automated deployment workflows.
               </p>
             </div>
             <div>
-              <h3 class="font-bold mb-2">Genuinely Affordable</h3>
+              <h3 class="font-bold mb-2">{t(m.about_genuinelyAffordable)}</h3>
               <p class="text-sm text-base-content/70">
                 You won't find a more cost-effective solution for high-res, never-expiring image
                 hosting.

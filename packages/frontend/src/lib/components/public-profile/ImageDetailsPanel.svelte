@@ -2,6 +2,7 @@
   import { Calendar, FileType, HardDrive, Ruler, Scale } from 'lucide-svelte';
   import { formatDateTime, formatBytes } from '$lib/utils/format';
   import type { ImageResource } from '@pixflare/shared/types';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     image: ImageResource;
@@ -50,7 +51,7 @@
 
 <div class="card bg-base-200 shadow-lg">
   <div class="card-body">
-    <h3 class="font-semibold mb-3">Image Details</h3>
+    <h3 class="font-semibold mb-3">{t(m.public_imageDetails)}</h3>
 
     {#if image.alt}
       <div class="mb-4 pb-4 border-b border-base-300">

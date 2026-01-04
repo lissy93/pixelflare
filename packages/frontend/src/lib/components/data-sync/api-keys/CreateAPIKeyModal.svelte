@@ -91,7 +91,7 @@
             type="button"
             class="btn btn-sm btn-primary gap-2"
             onclick={copyKey}
-            aria-label="Copy API key"
+            aria-label={t(m.apiKeys_copyApiKey)}
           >
             {#if copied}
               <Check class="w-4 h-4" />
@@ -227,6 +227,6 @@
     {/if}
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button type="button" onclick={handleClose} aria-label="Close modal">close</button>
+    <button type="button" onclick={handleClose} aria-label={t(m.common_closeModal)}>close</button>
   </form>
 </dialog>

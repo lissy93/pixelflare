@@ -244,7 +244,7 @@
       <button
         class="btn btn-sm btn-circle btn-ghost"
         onclick={onClearSelection}
-        aria-label="Clear selection"
+        aria-label={t(m.bulk_clearSelection)}
       >
         <X class="w-4 h-4" />
       </button>
@@ -263,12 +263,15 @@
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
-  title="Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
+  title={t(m.bulk_deleteImages, {
+    count: selectedImages.length,
+    plural: selectedImages.length > 1 ? 's' : '',
+  })}
   message={t(m.images_bulk_confirm, {
     imageText: `${selectedImages.length} selected ${selectedImages.length === 1 ? 'image' : 'images'}`,
   })}
-  confirmLabel="Delete"
-  cancelLabel="Cancel"
+  confirmLabel={t(m.common_delete)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmDelete}
   onCancel={cancelDelete}
@@ -277,15 +280,16 @@
 <!-- Permanent Delete Confirmation Dialog -->
 <ConfirmDialog
   bind:isOpen={showPermanentDeleteDialog}
-  title="Permanently Delete {selectedImages.length} Image{selectedImages.length > 1 ? 's' : ''}?"
-  message="This will immediately and permanently delete {selectedImages.length} image{selectedImages.length >
-  1
-    ? 's'
-    : ''} from storage. This action cannot be undone and the image{selectedImages.length > 1
-    ? 's'
-    : ''} cannot be restored."
-  confirmLabel="Permanently Delete"
-  cancelLabel="Cancel"
+  title={t(m.bulk_permanentDeleteImages, {
+    count: selectedImages.length,
+    plural: selectedImages.length > 1 ? 's' : '',
+  })}
+  message={t(m.bulk_permanentDeleteMessage, {
+    count: selectedImages.length,
+    imageText: selectedImages.length === 1 ? 'image' : 'images',
+  })}
+  confirmLabel={t(m.recycleBin_permanentDelete)}
+  cancelLabel={t(m.common_cancel)}
   variant="danger"
   onConfirm={confirmPermanentDelete}
   onCancel={() => (showPermanentDeleteDialog = false)}

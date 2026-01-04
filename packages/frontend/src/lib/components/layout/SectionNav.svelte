@@ -197,7 +197,7 @@
       }
     }, 2000);
   }}
-  aria-label="Section navigation"
+  aria-label={t(m.settings_sectionNavigation)}
 >
   {#each sections as section}
     {#key `${section.id}-${activeSection}`}

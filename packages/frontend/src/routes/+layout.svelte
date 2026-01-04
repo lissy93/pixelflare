@@ -4,7 +4,7 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
   import { settingsStore } from '$lib/stores/settings.svelte';
-  import { initializeLanguage } from '$lib/utils/language';
+  import { initializeLanguage, t, m } from '$lib/utils/language';
   import { Toaster } from '$lib/components/ui/Toast';
 
   const { children } = $props();
@@ -22,7 +22,7 @@
 </script>
 
 <svelte:head>
-  <title>PixelFlare CDN - Self-hosted Image CDN</title>
+  <title>{t(m.layout_siteTitle)}</title>
   <meta name="description" content="Self-hosted image CDN on Cloudflare" />
 </svelte:head>
 
