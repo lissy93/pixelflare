@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw, ChevronDown, ImagePlus } from 'lucide-svelte';
+  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw, ChevronDown, ImagePlus, FolderInput } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
@@ -7,6 +7,7 @@
     onDownload: () => void;
     onEdit: () => void;
     onEditImage?: () => void;
+    onMove?: () => void;
     onDelete: () => void;
     onReplace?: () => void;
     onShare?: () => void;
@@ -14,6 +15,7 @@
     hasTokenUrl?: boolean;
     visibility?: 'public' | 'private' | 'unlisted';
     canEditImage?: boolean;
+    canMove?: boolean;
   }
 
   const {
@@ -21,6 +23,7 @@
     onDownload,
     onEdit,
     onEditImage,
+    onMove,
     onDelete,
     onReplace,
     onShare,
@@ -28,6 +31,7 @@
     hasTokenUrl = false,
     visibility,
     canEditImage = true,
+    canMove = true,
   }: Props = $props();
 
   const isDisabled = $derived(isEncrypted && !hasTokenUrl);
@@ -104,6 +108,12 @@
         Edit Image
       </button>
     {/if}
+    {#if onMove && canMove}
+      <button class="btn btn-soft btn-secondary btn-xs sm:btn-sm md:btn-md" onclick={onMove}>
+        <FolderInput class="w-4 h-4" />
+        Move
+      </button>
+    {/if}
     {#if onReplace}
       <button class="btn btn-soft btn-warning btn-xs sm:btn-sm md:btn-md" onclick={onReplace}>
         <RefreshCw class="w-4 h-4" />
@@ -146,6 +156,14 @@
             <button class="flex items-center gap-2 text-info" onclick={() => handleAction(onEditImage)}>
               <ImagePlus class="w-4 h-4" />
               Edit Image
+            </button>
+          </li>
+        {/if}
+        {#if onMove && canMove}
+          <li>
+            <button class="flex items-center gap-2" onclick={() => handleAction(onMove)}>
+              <FolderInput class="w-4 h-4" />
+              Move
             </button>
           </li>
         {/if}

@@ -16,6 +16,7 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { tooltip } from '$lib/actions/tooltip';
 
   const DEFAULT_ALBUM = 'images';
 
@@ -238,13 +239,23 @@
         <h1 class="text-3xl font-bold truncate">
           {album.title}
         </h1>
-        <span
-          class="badge badge-sm"
-          class:badge-success={album.permission === 'public'}
-          class:badge-ghost={album.permission === 'private'}
-        >
-          {album.permission === 'public' ? t(m.albums_visibilityPublic) : t(m.albums_visibilityPrivate)}
-        </span>
+        {#if album.permission === 'public' && owner}
+          <a
+            href="/u/{owner}/{album.album}"
+            target="_blank"
+            class="badge badge-sm badge-success hover:badge-success/80 transition-colors"
+            use:tooltip={{ text: t(m.albums_publicTooltip), position: 'bottom' }}
+          >
+            {t(m.albums_public)}
+          </a>
+        {:else}
+          <span
+            class="badge badge-sm badge-ghost"
+            use:tooltip={{ text: t(m.albums_privateTooltip), position: 'bottom' }}
+          >
+            {t(m.albums_private)}
+          </span>
+        {/if}
       </div>
       {#if album.description}
         <p class="text-base-content/70 mt-2">{album.description}</p>

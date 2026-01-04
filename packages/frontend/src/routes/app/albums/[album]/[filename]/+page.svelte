@@ -11,6 +11,7 @@
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import ReplaceImageModal from '$lib/components/images/ReplaceImageModal.svelte';
   import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
+  import MoveImageModal from '$lib/components/image-viewer/MoveImageModal.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
   import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
   import ImageStatsSection from '$lib/components/image-details/ImageStatsSection.svelte';
@@ -61,6 +62,7 @@
   let showEditModal = $state(false);
   let showReplaceModal = $state(false);
   let showEditorModal = $state(false);
+  let showMoveModal = $state(false);
   let showShareModal = $state(false);
   let editorImageFile = $state<File | null>(null);
   let isExpanded = $state(false);
@@ -105,6 +107,15 @@
     const SUPPORTED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
     const contentType = image.info?.content_type || '';
     return SUPPORTED_FORMATS.includes(contentType.toLowerCase());
+  });
+
+  // Check if image can be moved
+  // Disable for encrypted images and images with expiration
+  const canMove = $derived.by(() => {
+    if (!image) return false;
+    if (image.status?.is_encrypted) return false;
+    if (image.expiration_date) return false;
+    return true;
   });
 
   // Tags map for O(1) lookups
@@ -457,6 +468,16 @@
     showEditorModal = false;
   }
 
+  function handleMove() {
+    showMoveModal = true;
+  }
+
+  function handleMoveSuccess(newAlbum: string) {
+    // Navigate to the new album location after successful move
+    if (!image) return;
+    goto(`/app/albums/${newAlbum}/${image.filename}`);
+  }
+
   // Keyboard navigation
   useKeyboardNavigation({
     onPrevious: navigateToPrevious,
@@ -464,7 +485,8 @@
     onEscape: () => {
       if (isExpanded) isExpanded = false;
     },
-    isEnabled: () => !showEditModal && !showDeleteDialog && !showReplaceModal && !showEditorModal,
+    isEnabled: () =>
+      !showEditModal && !showDeleteDialog && !showReplaceModal && !showEditorModal && !showMoveModal,
   });
 
   // Lifecycle & effects
@@ -570,6 +592,7 @@
         onDownload={downloadImage}
         onEdit={() => (showEditModal = true)}
         onEditImage={handleEditImage}
+        onMove={handleMove}
         onReplace={!image.status.is_encrypted ? () => (showReplaceModal = true) : undefined}
         onDelete={() => (showDeleteDialog = true)}
         onShare={sharePublicUrl}
@@ -577,6 +600,7 @@
         hasTokenUrl={!!manualTokenUrl}
         visibility={image.visibility}
         {canEditImage}
+        {canMove}
       />
     </div>
 
@@ -734,6 +758,14 @@
     onClose={handleEditorClose}
   />
 {/if}
+
+<MoveImageModal
+  bind:isOpen={showMoveModal}
+  {image}
+  currentAlbum={$page.params.album}
+  onSuccess={handleMoveSuccess}
+  onCancel={() => (showMoveModal = false)}
+/>
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}
