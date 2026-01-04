@@ -44,7 +44,7 @@ const sections: DocSection[] = [
   <nav class="doc-sections" aria-label="Documentation sections">
     <ul class="sections-grid">
       <li v-for="section in sections" :key="section.link" class="section-card">
-        <a :href="section.link" class="section-link">
+        <a :href="'/docs' + section.link" class="section-link">
           <div class="section-content">
             <div class="section-text">
               <h3 class="section-title">{{ section.title }}</h3>

@@ -28,7 +28,15 @@ You've got several deployment options:
 2. [CI deployment via GitHub Actions](/deploy/github-actions)
 3. [Manual deployment via Cloudflare UI](/deploy/manual)
 
-### Deployment Prerequisites
+### Deployment Process
+0. Ensure all prerequisites are met
+1. Fork, clone, cd the repo and install dependencies
+2. Generate tokens and secrets, and configure the env vars
+3. Run the deployment command (e.g. `make deploy`) for your chosen method
+4. Login and start using your new Pixelflare instance!
+5. (Optional) configure advanced settings and features
+
+### Deployment Requirements
 
 Before you begin, you'll need:
 - <span class="check">✓</span> A Cloudflare account, a domain, and a Cloudflare API token

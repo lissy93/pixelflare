@@ -35,6 +35,8 @@ Before starting, ensure you have:
 - **GitHub account** (for authentication)
 - **Build environment** with Node.js, pnpm, and Git
 
+![API key](https://pixelflare.cc/alicia/screenshots/pasted-1767529024289-0)
+
 ---
 
 ## 1. Storage Resources
@@ -57,6 +59,8 @@ R2 stores all uploaded images.
 
 **Note the bucket name** - you'll need it later for Worker bindings.
 
+![R2 bucket create screen](https://pixelflare.cc/alicia/screenshots/pasted-1767529769767-0/w1024)
+
 ### 1.2 Create D1 Database
 
 D1 stores image metadata, user data, and analytics.
@@ -69,6 +73,8 @@ D1 stores image metadata, user data, and analytics.
 6. **Note the Database ID** (shown after creation) - needed for Worker bindings
 
 **Database migrations will be applied later** via Wrangler after building the project.
+
+![D1 database create screen](https://pixelflare.cc/alicia/screenshots/pasted-1767530276158-0/w1024)
 
 ### 1.3 Create KV Namespace
 
@@ -105,6 +111,8 @@ Queues handle async image processing, backups, and custom domain verification.
 
 **Note all queue names** for Worker configuration.
 
+![pf-cloudflare_queues](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_queues/w1024)
+
 ---
 
 ## 2. Worker Script
@@ -132,6 +140,8 @@ The main Worker handles API and CDN requests.
 6. Navigate to **Settings → General**
 7. Set **Compatibility Date** to `2024-11-01` (or later)
 8. Under **Compatibility Flags**, add: `nodejs_compat`
+
+![pf-cloudflare_api-worker-settings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_api-worker-settings/w1024)
 
 ### 2.3 Configure Worker Bindings
 
@@ -189,6 +199,8 @@ If using AI classification or NSFW detection:
 - Variable name: `AI`
 - Click **Save**
 
+![pf-cloudflare_api-worker-bindings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_api-worker-bindings/w1024)
+
 ### 2.4 Configure Environment Variables
 
 Under **Settings → Variables and Secrets → Environment Variables**:
@@ -204,6 +216,8 @@ Under **Settings → Variables and Secrets → Environment Variables**:
 | `FRONTEND_HOST` | `pixflare-frontend.pages.dev` | Pages deployment URL |
 | `AUTH_MODE` | `cloudflare` | Authentication mode (cloudflare/authjs/none) |
 | `VERSION` | `0.1.0` | Application version |
+
+![Set secrets and vars](https://pixelflare.cc/alicia/screenshots/pasted-1767530598109-0/w1024)
 
 #### Resource Display Names (Optional)
 
@@ -290,6 +304,8 @@ Add these two secrets (click **Add variable** → **Encrypt** for each):
 | `BACKUP_ENCRYPTION_KEY` | If enabling S3 backups |
 | `ENCRYPTION_ROOT_KEY` | If enabling image encryption feature |
 
+See [Environmental Variable Listing](/deploy/reference/environment-variables) for all variables and secrets.
+
 ### 2.6 Configure Cron Triggers
 
 Add scheduled jobs for automated tasks:
@@ -300,6 +316,8 @@ Add scheduled jobs for automated tasks:
    - `0 1 * * *` - Daily cleanup (soft-deleted images)
    - `0 2 * * *` - Analytics aggregation
    - `0 3 * * *` - S3 backup sync
+
+![Cron triggers ](https://pixelflare.cc/alicia/screenshots/pasted-1767530935442-0/w1024)
 
 ### 2.7 Deploy Worker Code
 
@@ -326,6 +344,8 @@ Add two routes:
 | `yourdomain.com/api/*` | yourdomain.com | API routes |
 | `yourdomain.com/cdn/*` | yourdomain.com | CDN routes |
 
+![pf-cloudflare_worker-routes](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-routes/w1024)
+
 ---
 
 ## 3. Database Setup
@@ -351,6 +371,9 @@ When prompted, confirm you want to apply migrations to the production database.
 2. Click **Create**
 3. Select **Pages**
 4. Choose **Connect to Git** or **Direct Upload**
+
+![pf-cloudflare_worker-pages](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-pages/w1024)
+
 
 #### If using Git:
 
@@ -421,6 +444,8 @@ If you prefer `cdn.yourdomain.com` instead of `yourdomain.com/cdn`:
    - **Name**: `cdn`
    - **IPv6 address**: `100::`
    - **Proxy status**: Proxied
+
+![pf-cloudflare_dns-records](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_dns-records/w1024)
 
 ---
 
@@ -617,6 +642,8 @@ Block direct access to R2 custom domain.
    - Environment variable: `TURNSTILE_SITE_KEY` (public)
    - Secret: `TURNSTILE_SECRET_KEY` (private)
 
+![turnstile](https://pixelflare.cc/alicia/screenshots/pasted-1767531276380-0/w1024)
+
 ### 7.7 Gateway Worker (Single-Domain Routing)
 
 Optional: Route all traffic through `yourdomain.com/*` instead of subdomains.
@@ -628,12 +655,16 @@ Optional: Route all traffic through `yourdomain.com/*` instead of subdomains.
 3. Enter name: `pixflare-production-gateway`
 4. Click **Deploy**
 
+![pf-cloudflare_gateway-settings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_gateway-settings/w1024)
+
 #### Configure Gateway Bindings
 
 1. Navigate to **Settings → Variables and Secrets → Bindings**
 2. Add **Service** binding:
    - Variable name: `API_WORKER`
    - Service: `pixflare-production-api`
+
+![pf-cloudflare_gateway-bindings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_gateway-bindings/w1024)
 
 #### Configure Gateway Environment Variables
 
@@ -721,6 +752,8 @@ Ensure secure connections for your domain:
 6. Set **Minimum TLS Version** to `TLS 1.2` or higher
 7. Enable **TLS 1.3** for improved performance and security
 8. Enable **Automatic HTTPS Rewrites**
+
+![pf-cloudflare_edge-certs](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_edge-certs/w1024)
 
 ### 10.2 Security Level
 
@@ -938,41 +971,6 @@ Configure S3 backup credentials in Worker secrets, then backups run automaticall
 - **Analytics**: View in Cloudflare Analytics or Pixelflare dashboard
 - **Logs**: View real-time logs via `npx wrangler tail pixflare-production-api`
 - **Metrics**: Monitor in Workers & Pages → Overview
-
----
-
-## Confirmation Screenshots
-
-In case its helpful, below are screenshots of key Cloudflare dashboard pages during setup.
-
-### DNS Records
-![pf-cloudflare_dns-records](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_dns-records/w1024)
-
-### Worker Routes
-![pf-cloudflare_worker-routes](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-routes/w1024)
-
-### Workers and Pages
-![pf-cloudflare_worker-pages](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-pages/w1024)
-
-### API Worker Bindings
-![pf-cloudflare_api-worker-bindings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_api-worker-bindings/w1024)
-
-### API Worker Settings
-![pf-cloudflare_api-worker-settings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_api-worker-settings/w1024)
-
-### Gateway Worker Bindings
-![pf-cloudflare_gateway-bindings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_gateway-bindings/w1024)
-
-### Gateway Worker Settings
-![pf-cloudflare_gateway-settings](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_gateway-settings/w1024)
-
-### Queues
-![pf-cloudflare_queues](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_queues/w1024)
-
-### Edge Certificates
-![pf-cloudflare_edge-certs](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_edge-certs/w1024)
-
-
 
 
 ---

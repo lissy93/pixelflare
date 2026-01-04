@@ -8,7 +8,7 @@ order: 5
 
 ## API Worker Logs
 
-Real-time logs from your Hono API worker - requests, errors, database queries, and authentication events.
+This will usually be the first place to start. See real-time logs from the main Hono API on Cloudflare Workers
 
 ```bash
 npx wrangler tail --config ./packages/api/wrangler.production.toml
@@ -21,7 +21,7 @@ npx wrangler tail --config ./packages/api/wrangler.production.toml
 
 ## Gateway Worker Logs
 
-Single-domain routing worker logs - only if you've deployed the gateway worker.
+The gateway worker functions very similarly to the API worker, but handles routing for paths
 
 ```bash
 npx wrangler tail --config ./packages/gateway/wrangler.toml
@@ -29,7 +29,7 @@ npx wrangler tail --config ./packages/gateway/wrangler.toml
 
 ## Frontend Logs
 
-Server-side logs from your SvelteKit Pages deployment (SSR errors, API calls).
+The frontend is build with SvelteKit, and also has some server-side (SSR) components, for which logs can be seen with:
 
 ```bash
 wrangler pages deployment tail --project-name pixflare-frontend --environment production
