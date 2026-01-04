@@ -10,6 +10,7 @@
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
   import ReplaceImageModal from '$lib/components/images/ReplaceImageModal.svelte';
+  import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
   import EmbedCodesSection from '$lib/components/image-details/EmbedCodesSection.svelte';
   import ImageDetailsSection from '$lib/components/image-details/ImageDetailsSection.svelte';
   import ImageStatsSection from '$lib/components/image-details/ImageStatsSection.svelte';
@@ -30,6 +31,9 @@
     listTags,
     getCustomDomain,
     generateImageToken,
+    replaceImage,
+    uploadImageFile,
+    completeImageUpload,
   } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { downloadImage as downloadImageUtil } from '$lib/utils/download';
@@ -56,7 +60,9 @@
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
   let showReplaceModal = $state(false);
+  let showEditorModal = $state(false);
   let showShareModal = $state(false);
+  let editorImageFile = $state<File | null>(null);
   let isExpanded = $state(false);
   let albumImages = $state<ImageResource[]>([]);
   let currentImageIndex = $state(-1);
@@ -89,6 +95,16 @@
       return manualTokenUrl || encryptedTokenUrl || '';
     }
     return image.urls?.default || '';
+  });
+
+  // Check if image format is supported for editing (JPEG, PNG, WebP only)
+  // Also disable for encrypted images
+  const canEditImage = $derived.by(() => {
+    if (!image) return false;
+    if (image.status?.is_encrypted) return false;
+    const SUPPORTED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const contentType = image.info?.content_type || '';
+    return SUPPORTED_FORMATS.includes(contentType.toLowerCase());
   });
 
   // Tags map for O(1) lookups
@@ -313,6 +329,134 @@
     }, 500);
   }
 
+  async function handleEditImage() {
+    if (!image || !displayUrl) return;
+
+    // Check if image is encrypted
+    if (image.status?.is_encrypted) {
+      toast.error('Cannot edit encrypted images. Please decrypt the image first.');
+      return;
+    }
+
+    // Supported formats for the image editor (image-js library)
+    const SUPPORTED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const contentType = image.info?.content_type || '';
+
+    // Check if format is supported
+    if (!SUPPORTED_FORMATS.includes(contentType.toLowerCase())) {
+      const formatName = contentType.split('/')[1]?.toUpperCase() || 'this format';
+      toast.error(
+        `Image editing is not supported for ${formatName} images. Only JPEG, PNG, and WebP formats are supported.`
+      );
+      return;
+    }
+
+    try {
+      loading = true;
+
+      // Fetch the image file from the display URL
+      const response = await fetch(displayUrl);
+      if (!response.ok) throw new Error('Failed to fetch image');
+
+      const blob = await response.blob();
+
+      // Validate blob
+      if (!blob || blob.size === 0) {
+        throw new Error('Failed to fetch image data');
+      }
+
+      // Create file with validated content type
+      const file = new File([blob], image.filename, {
+        type: contentType,
+        lastModified: Date.now(),
+      });
+
+      // Set file which will trigger modal to mount, then show it
+      editorImageFile = file;
+      showEditorModal = true;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Load image for editing',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function handleEditorSave(blob: Blob) {
+    if (!image) return;
+
+    try {
+      // Extract metadata from edited image
+      const extractFileMetadata = async (
+        blob: Blob
+      ): Promise<{ width?: number; height?: number }> => {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const objectUrl = URL.createObjectURL(blob);
+
+          img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ width: img.width, height: img.height });
+          };
+
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({});
+          };
+
+          img.src = objectUrl;
+        });
+      };
+
+      const metadata = await extractFileMetadata(blob);
+
+      // Call replace API
+      const updatedImage = await replaceImage(image.id, {
+        content_type: blob.type,
+        size_bytes: blob.size,
+        width: metadata.width,
+        height: metadata.height,
+      });
+
+      if (!updatedImage.upload?.upload_url) {
+        throw new Error('No upload URL received');
+      }
+
+      // Convert blob to file for upload
+      const file = new File([blob], image.filename, { type: blob.type });
+
+      // Upload file with progress
+      await uploadImageFile(updatedImage.upload.upload_url, file);
+
+      // Mark upload as complete
+      await completeImageUpload(image.id);
+
+      toast.success('Image edited and replaced successfully');
+
+      // Clear editor state
+      editorImageFile = null;
+      showEditorModal = false;
+
+      // Reload the image data
+      handleReplaceSuccess();
+    } catch (err) {
+      handleError(err, {
+        operation: 'Replace image with edited version',
+        component: 'GalleryImagePage',
+      });
+      toast.fromError(err);
+    }
+  }
+
+  function handleEditorClose() {
+    // Clear the file which will unmount the modal component
+    editorImageFile = null;
+    showEditorModal = false;
+  }
+
   // Keyboard navigation
   useKeyboardNavigation({
     onPrevious: navigateToPrevious,
@@ -320,7 +464,7 @@
     onEscape: () => {
       if (isExpanded) isExpanded = false;
     },
-    isEnabled: () => !showEditModal && !showDeleteDialog && !showReplaceModal,
+    isEnabled: () => !showEditModal && !showDeleteDialog && !showReplaceModal && !showEditorModal,
   });
 
   // Lifecycle & effects
@@ -425,12 +569,14 @@
         onCopy={copyUrl}
         onDownload={downloadImage}
         onEdit={() => (showEditModal = true)}
+        onEditImage={handleEditImage}
         onReplace={!image.status.is_encrypted ? () => (showReplaceModal = true) : undefined}
         onDelete={() => (showDeleteDialog = true)}
         onShare={sharePublicUrl}
         isEncrypted={image.status.is_encrypted}
         hasTokenUrl={!!manualTokenUrl}
         visibility={image.visibility}
+        {canEditImage}
       />
     </div>
 
@@ -578,6 +724,16 @@
   onSuccess={handleReplaceSuccess}
   onCancel={() => (showReplaceModal = false)}
 />
+
+{#if editorImageFile}
+  <ImageEditorModal
+    open={showEditorModal}
+    imageFile={editorImageFile}
+    imageName={image?.filename || 'image'}
+    onSave={handleEditorSave}
+    onClose={handleEditorClose}
+  />
+{/if}
 
 <ConfirmDialog
   bind:isOpen={showDeleteDialog}

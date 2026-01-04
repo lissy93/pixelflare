@@ -1,29 +1,33 @@
 <script lang="ts">
-  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw, ChevronDown } from 'lucide-svelte';
+  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw, ChevronDown, ImagePlus } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
     onCopy: () => void;
     onDownload: () => void;
     onEdit: () => void;
+    onEditImage?: () => void;
     onDelete: () => void;
     onReplace?: () => void;
     onShare?: () => void;
     isEncrypted?: boolean;
     hasTokenUrl?: boolean;
     visibility?: 'public' | 'private' | 'unlisted';
+    canEditImage?: boolean;
   }
 
   const {
     onCopy,
     onDownload,
     onEdit,
+    onEditImage,
     onDelete,
     onReplace,
     onShare,
     isEncrypted = false,
     hasTokenUrl = false,
     visibility,
+    canEditImage = true,
   }: Props = $props();
 
   const isDisabled = $derived(isEncrypted && !hasTokenUrl);
@@ -66,7 +70,7 @@
     </button>
   {/if}
   <button
-    class="btn btn-primary btn-xs sm:btn-sm md:btn-md {isDisabled
+    class="btn btn-soft btn-primary btn-xs sm:btn-sm md:btn-md {isDisabled
       ? 'bg-primary/70 grayscale-75 cursor-not-allowed'
       : ''}"
     onclick={onCopy}
@@ -76,7 +80,7 @@
     <span class="hidden 2xl:contents">Copy URL</span>
   </button>
   <button
-    class="hidden 2xl:flex btn btn-accent btn-xs sm:btn-sm md:btn-md {isDisabled
+    class="hidden 2xl:flex btn btn-soft btn-accent btn-xs sm:btn-sm md:btn-md {isDisabled
       ? 'bg-accent/70  grayscale-75 cursor-not-allowed'
       : ''}"
     onclick={onDownload}
@@ -90,17 +94,23 @@
 
   <!-- Desktop: Show action buttons inline -->
   <div class="hidden 2xl:contents">
-    <button class="btn btn-info btn-xs sm:btn-sm md:btn-md" onclick={onEdit}>
+    <button class="btn btn-soft btn-info btn-xs sm:btn-sm md:btn-md" onclick={onEdit}>
       <Pencil class="w-4 h-4" />
-      Edit
+      Edit Info
     </button>
+    {#if onEditImage && canEditImage}
+      <button class="btn btn-soft btn-info btn-xs sm:btn-sm md:btn-md" onclick={onEditImage}>
+        <ImagePlus class="w-4 h-4" />
+        Edit Image
+      </button>
+    {/if}
     {#if onReplace}
-      <button class="btn btn-warning btn-xs sm:btn-sm md:btn-md" onclick={onReplace}>
+      <button class="btn btn-soft btn-warning btn-xs sm:btn-sm md:btn-md" onclick={onReplace}>
         <RefreshCw class="w-4 h-4" />
         Replace
       </button>
     {/if}
-    <button class="btn btn-error btn-xs sm:btn-sm md:btn-md" onclick={onDelete}>
+    <button class="btn btn-soft btn-error btn-xs sm:btn-sm md:btn-md" onclick={onDelete}>
       <Trash2 class="w-4 h-4" />
       Delete
     </button>
@@ -120,7 +130,7 @@
     {#if dropdownOpen}
       <ul class="dropdown-content menu bg-base-200 rounded-box shadow-lg z-10 w-52 p-2 mt-1">
         <li>
-          <button class="flex items-center gap-2 text-success" onclick={onDownload}>
+          <button class="flex items-center gap-2 text-success" onclick={() => handleAction(onDownload)}>
             <ImageDown class="w-4 h-4" />
             Download
           </button>
@@ -128,9 +138,17 @@
         <li>
           <button class="flex items-center gap-2 text-info" onclick={() => handleAction(onEdit)}>
             <Pencil class="w-4 h-4" />
-            Edit
+            Edit Info
           </button>
         </li>
+        {#if onEditImage && canEditImage}
+          <li>
+            <button class="flex items-center gap-2 text-info" onclick={() => handleAction(onEditImage)}>
+              <ImagePlus class="w-4 h-4" />
+              Edit Image
+            </button>
+          </li>
+        {/if}
         {#if onReplace}
           <li>
             <button class="flex items-center gap-2 text-warning" onclick={() => handleAction(onReplace)}>
