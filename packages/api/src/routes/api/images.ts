@@ -213,7 +213,7 @@ imagesRouter.openapi(updateImageRoute, async (c) => {
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
 
-  const image = await updateImage(db, auth.owner, imageId, body, c.env.CDN_PUBLIC_HOST);
+  const image = await updateImage(db, auth.owner, imageId, body, c.env.CDN_PUBLIC_HOST, c.env);
 
   if (!image) {
     throw new NotFoundError('Image not found');

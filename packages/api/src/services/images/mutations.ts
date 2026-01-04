@@ -23,14 +23,22 @@ import type {
   ReplaceImageRequest,
   Env,
 } from '@pixflare/shared/types';
-import { generateUniqueFilename, normalizeSlug } from '@pixflare/shared/urls';
+import {
+  generateUniqueFilename,
+  normalizeSlug,
+  buildR2Key,
+  buildR2VariantKey,
+} from '@pixflare/shared/urls';
 import { generateShortId, now } from '@pixflare/shared/utils';
 import { getImage } from './queries';
 import { imageToResource } from './utils';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
+import { createLogger } from '@/lib/logger';
 import { generateSignedUploadUrl } from '@/lib/storage';
 import { enableEncryption } from '@/services/encryption';
+
+const logger = createLogger();
 
 /**
  * Create a new image record
@@ -171,7 +179,8 @@ export async function updateImage(
   owner: string,
   imageId: string,
   request: UpdateImageRequest,
-  cdnHost: string
+  cdnHost: string,
+  env: Env
 ): Promise<ImageResource | null> {
   const timestamp = now();
 
@@ -179,6 +188,11 @@ export async function updateImage(
   const existing = await getImage(db, owner, imageId, cdnHost);
   if (!existing) {
     return null;
+  }
+
+  // Prevent moving encrypted images (security check)
+  if (request.album && existing.status.is_encrypted) {
+    throw new Error('Cannot move encrypted images');
   }
 
   const updates: Partial<Image> = {
@@ -211,7 +225,52 @@ export async function updateImage(
 
   // Handle album change
   if (request.album && normalizeSlug(request.album) !== existing.album) {
-    updates.album_slug = normalizeSlug(request.album);
+    const newAlbumSlug = normalizeSlug(request.album);
+    updates.album_slug = newAlbumSlug;
+
+    // Move file in R2 to new album path
+    const oldKey = buildR2Key(owner, existing.album, existing.filename);
+    const newKey = buildR2Key(owner, newAlbumSlug, existing.filename);
+
+    try {
+      // Copy object to new location
+      const object = await env.R2_BUCKET.get(oldKey);
+      if (object) {
+        await env.R2_BUCKET.put(newKey, object.body, {
+          httpMetadata: object.httpMetadata,
+          customMetadata: object.customMetadata,
+        });
+
+        // Also copy all variant files
+        const variants = existing.status.variants_ready;
+        for (const variant of variants) {
+          const oldVariantKey = buildR2VariantKey(owner, existing.album, existing.filename, variant);
+          const newVariantKey = buildR2VariantKey(owner, newAlbumSlug, existing.filename, variant);
+          const variantObject = await env.R2_BUCKET.get(oldVariantKey);
+          if (variantObject) {
+            await env.R2_BUCKET.put(newVariantKey, variantObject.body, {
+              httpMetadata: variantObject.httpMetadata,
+              customMetadata: variantObject.customMetadata,
+            });
+          }
+        }
+
+        // Delete old files (optional - could keep for alias support)
+        // await env.R2_BUCKET.delete(oldKey);
+        // for (const variant of variants) {
+        //   const oldVariantKey = buildR2VariantKey(owner, existing.album, existing.filename, variant);
+        //   await env.R2_BUCKET.delete(oldVariantKey);
+        // }
+      }
+    } catch (error) {
+      // Log error but don't fail the operation - alias will still work
+      logger.error('Failed to move file in R2', {
+        error,
+        imageId,
+        oldAlbum: existing.album,
+        newAlbum: newAlbumSlug,
+      });
+    }
 
     // Create alias for old location
     await db.insert(imageAliases).values({

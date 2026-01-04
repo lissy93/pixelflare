@@ -214,6 +214,11 @@ export const auditLoggerMiddleware = createMiddleware<{
       if (fields.length > 0) {
         metadata.fields = fields;
       }
+
+      // Detect specific operations
+      if (requestBody.album && typeof requestBody.album === 'string') {
+        metadata.operation = 'move_album';
+      }
     }
 
     // Add error message for failures
