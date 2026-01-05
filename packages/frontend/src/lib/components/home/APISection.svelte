@@ -116,7 +116,7 @@
       <!-- Two Cards Side by Side -->
       <div
         class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
-        use:scrollReveal={{ stagger: 100, staggerSelector: '.api-card', duration: 600 }}
+        use:scrollReveal={{ stagger: 60, staggerSelector: '.api-card', duration: 600 }}
       >
         <!-- Left Card: Features -->
         <div class="api-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
@@ -172,9 +172,11 @@
             <div class="flex flex-col gap-3">
               {#key selectedIndex}
                 <div class="animate-slide-in">
-                  <div class="text-xs font-semibold text-base-content/60 mb-1.5">
-                    {t(m.home_api_request_label)}
-                  </div>
+                  {#if currentFeature.response}
+                    <div class="text-xs font-semibold text-base-content/60 mb-1.5">
+                      {t(m.home_api_request_label)}
+                    </div>
+                  {/if}
                   <div class="bg-base-200 border border-base-300/50 rounded-lg p-3 overflow-x-auto">
                     <pre class="text-xs leading-relaxed text-base-content/80 font-mono"><code
                         >{currentFeature.request}</code
@@ -205,7 +207,7 @@
       <!-- CTA Card -->
       <div
         class="card-base bg-gradient-to-r from-cyan-500/10 via-cyan-500/5 to-cyan-500/10 backdrop-blur border border-cyan-500/20"
-        use:scrollReveal={{ duration: 600, delay: 200 }}
+        use:scrollReveal={{ duration: 600, delay: 100 }}
       >
         <div class="card-body p-6 flex flex-row items-center justify-between gap-4 flex-wrap">
           <div>

@@ -26,7 +26,7 @@
     } else if (status >= 500) {
       return {
         title: serverErrorTitle,
-        description: "Something went wrong on our end. We're working to fix it.",
+        description: "Something went wrong on our end. We've been notified, and will work to fix it.",
         suggestions: [
           'Try refreshing the page',
           'Wait a few moments and try again',

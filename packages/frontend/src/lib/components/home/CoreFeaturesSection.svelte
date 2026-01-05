@@ -67,7 +67,7 @@
           {@const Icon = feature.icon}
           <div
             class="feature-card card-base bg-base-100/80 backdrop-blur border border-base-300/50 opacity-0"
-            use:scrollReveal={{ duration: 600, delay: i * 100 }}
+            use:scrollReveal={{ duration: 600, delay: i * 50 }}
           >
             <div class="card-body p-6">
               <div class="flex items-start gap-4">

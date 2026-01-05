@@ -55,10 +55,22 @@
     contain: layout style;
   }
 
+  /* Use content-visibility to defer rendering of off-screen sections */
+  main > :global(section:not(:first-child)) {
+    content-visibility: auto;
+    /* Sections are min-height: 100vh minus navbar (4rem), so roughly 95vh */
+    contain-intrinsic-size: auto 95vh;
+  }
+
+  /* Hero section is always visible, so don't defer rendering */
+  main > :global(section:first-child) {
+    content-visibility: visible;
+  }
+
   /* Only enable scroll snap on larger viewports where sections are more distinct */
   @media (min-height: 800px) {
     :global(html) {
-      scroll-snap-type: y proximity;
+      /* scroll-snap-type: y proximity; */
       scroll-padding-top: 4rem; /* Account for navbar height */
     }
 

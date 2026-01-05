@@ -104,7 +104,7 @@
               {@const Icon = feature.icon}
               <div
                 class="flex items-start gap-3 opacity-0"
-                use:scrollReveal={{ duration: 500, delay: 200 + i * 80 }}
+                use:scrollReveal={{ duration: 500, delay: 100 + i * 40 }}
               >
                 <div class="p-2.5 rounded-lg bg-purple-500/10 text-purple-500 mt-0.5">
                   <Icon size={20} />

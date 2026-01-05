@@ -2,10 +2,7 @@
   import { page } from '$app/stores';
   import { beforeNavigate } from '$app/navigation';
   import { authStore } from '$lib/stores/auth.svelte';
-  import { themeStore } from '$lib/stores/theme.svelte';
   import {
-    Moon,
-    Sun,
     Menu,
     X,
     Telescope,
@@ -18,6 +15,8 @@
   import docsManifestRaw from '@pixflare/shared/docs-manifest.json';
   import { groupDocsBySection, getOverviewPages, isActiveRoute } from '$lib/utils/docs-nav';
   import { t, m } from '$lib/utils/language';
+  import ThemeSwitcher from '$lib/components/layout/ThemeSwitcher.svelte';
+  import LanguageSwitcher from '$lib/components/layout/LanguageSwitcher.svelte';
 
   const { transparent = false, hideOnTop = false, relative = false } = $props();
 
@@ -135,7 +134,7 @@
   </div>
 
   <!-- Desktop Navigation -->
-  <div class="navbar-center hidden lg:flex">
+  <div class="navbar-center hidden 2xl:flex">
     <ul class="menu menu-horizontal px-1 gap-1">
       <!-- About Dropdown -->
       <li onmouseenter={() => handleAboutHover(true)} onmouseleave={() => handleAboutHover(false)}>
@@ -267,19 +266,10 @@
     </ul>
   </div>
 
-  <!-- Right Side: Theme Toggle & Get Started -->
+  <!-- Right Side: Language & Theme Switchers, Get Started -->
   <div class="navbar-end gap-2">
-    <button
-      class="btn btn-ghost btn-circle"
-      onclick={() => themeStore.toggle()}
-      aria-label={t(m.navbar_toggle_theme)}
-    >
-      {#if themeStore.effective === 'light'}
-        <Moon class="w-5 h-5" />
-      {:else}
-        <Sun class="w-5 h-5" />
-      {/if}
-    </button>
+    <LanguageSwitcher />
+    <ThemeSwitcher />
 
     {#if authStore.isAuthenticated}
       <a href="/app" class="btn btn-primary btn-sm hidden lg:flex">{t(m.navbar_dashboard)}</a>
@@ -326,6 +316,12 @@
         {:else}
           <a href="/app" class="btn btn-primary w-full">{t(m.navbar_get_started)}</a>
         {/if}
+
+        <!-- Language & Theme Switchers (Mobile) -->
+        <div class="flex gap-2 justify-center py-2">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+        </div>
 
         <!-- About Section -->
         <details class="collapse collapse-arrow bg-base-200 rounded-box">

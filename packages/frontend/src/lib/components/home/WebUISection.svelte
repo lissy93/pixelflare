@@ -107,7 +107,7 @@
       <!-- Two Cards Side by Side -->
       <div
         class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
-        use:scrollReveal={{ stagger: 100, staggerSelector: '.ui-card', duration: 600 }}
+        use:scrollReveal={{ stagger: 60, staggerSelector: '.ui-card', duration: 600 }}
       >
         <!-- Left Card: Features -->
         <div class="ui-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">

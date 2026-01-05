@@ -223,7 +223,7 @@
 
     <div
       class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-6 mb-4 sm:md-6 md:mb-8 lg:mb-16 max-w-4xl mx-auto"
-      use:scrollReveal={{ stagger: 100, staggerSelector: '.metric-card', duration: 600 }}
+      use:scrollReveal={{ stagger: 50, staggerSelector: '.metric-card', duration: 600 }}
     >
       {#each metrics as metric}
         <div class="metric-card card-base bg-base-100 border border-base-300/50">
@@ -244,7 +244,7 @@
     <div class="max-w-7xl mx-auto">
       <div
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5 lg:gap-6 grid-flow-dense"
-        use:scrollReveal={{ stagger: 60, staggerSelector: '.service-card', threshold: 0.05 }}
+        use:scrollReveal={{ stagger: 40, staggerSelector: '.service-card', threshold: 0.05 }}
       >
         {#each services as service}
           {@const Icon = service.icon}

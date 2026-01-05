@@ -52,7 +52,7 @@
       <!-- Two Cards Side by Side -->
       <div
         class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
-        use:scrollReveal={{ stagger: 100, staggerSelector: '.deploy-card', duration: 600 }}
+        use:scrollReveal={{ stagger: 60, staggerSelector: '.deploy-card', duration: 600 }}
       >
         <!-- Left Card: Steps -->
         <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
@@ -174,7 +174,7 @@
       <!-- CTA Card -->
       <div
         class="card-base bg-gradient-to-r from-pink-400/10 via-pink-400/5 to-pink-400/10 backdrop-blur border border-pink-400/20"
-        use:scrollReveal={{ duration: 600, delay: 200 }}
+        use:scrollReveal={{ duration: 600, delay: 100 }}
       >
         <div class="card-body p-6 flex flex-row items-center justify-between">
           <div>
