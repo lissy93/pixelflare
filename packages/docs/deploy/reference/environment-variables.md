@@ -1372,7 +1372,7 @@ KV_CACHE=
 - Worker bindings are configured automatically by Terraform
 - Deprecated variables are kept for backward compatibility but should be replaced
 - For deployment guides, see [Automated Deployment](/deploy/automated-deployment)
-- For more details on specific features, see the [Configuration](/deploy/config/index) guides
+- For more details on specific features, see the [Configuration](/deploy/config/) guides
 
 <style>
 .required-badge {

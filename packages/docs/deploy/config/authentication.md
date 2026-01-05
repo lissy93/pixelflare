@@ -1,6 +1,7 @@
 ---
 title: Authentication
 description: Configure authentication for Pixelflare CDN
+order: 1
 priority: 35
 featured: true
 mermaid: true
@@ -58,38 +59,55 @@ Note:
 
 ---
 
-## Security Best Practices
+## Auth Flow
 
-### General
+```mermaid
+flowchart TB
+    Start([Authentication Request]) --> Mode{AUTH_MODE}
 
-1. **Always use HTTPS in production** - Required for secure cookies (`__Secure-` and `__Host-` prefixes)
-2. **Keep secrets secure** - Use Cloudflare Workers secrets or environment variables, never commit to git
-3. **Rotate secrets regularly** - Change `AUTH_SECRET` and `API_HASH_SECRET` periodically
-4. **Use minimum required scopes** - Grant API keys only the permissions they need
-5. **Monitor authentication logs** - Enable audit logging to track authentication events
+    Mode -->|cloudflare| CFA[Cloudflare Access<br/>Zero Trust]
+    Mode -->|authjs| AJS[Auth.js<br/>Self-hosted OAuth]
+    Mode -->|none| MOCK[Mock Auth<br/>Development Only]
 
-### Cloudflare Zero Trust
+    subgraph "Cloudflare Access Flow"
+        CFA --> CFCheck[Check CF_Authorization Cookie]
+        CFCheck --> CFVerify[Verify JWT with<br/>Cloudflare JWKS]
+        CFVerify --> CFHash[Hash 'sub' claim<br/>to create owner ID]
+        CFHash --> CFUser[Load User from D1<br/>by cf_sub]
+        CFUser --> CFCreate{User Exists?}
+        CFCreate -->|No| CFNew[Create New User Record]
+        CFCreate -->|Yes| CFReturn[Return User Session]
+        CFNew --> CFReturn
+    end
 
-1. **Use Zero Trust Policies** - Implement granular access policies based on user identity
-2. **Enable session recording** (optional) - Track user activities for security auditing
-3. **Configure session duration** - Balance security and user experience
-4. **Use email verification** - Require verified email addresses for access
-5. **Enable MFA** - Require multi-factor authentication for sensitive operations
+    subgraph "Auth.js Flow"
+        AJS --> AJSCheck[Check Session Cookie]
+        AJSCheck --> AJSVerify[Verify Session JWT]
+        AJSVerify --> AJSLoad[Load User from D1<br/>via Drizzle Adapter]
+        AJSLoad --> AJSCheck2{User Exists?}
+        AJSCheck2 -->|No| AJSOAuth[Redirect to GitHub OAuth]
+        AJSCheck2 -->|Yes| AJSReturn[Return User Session]
+        AJSOAuth --> AJSCallback[OAuth Callback]
+        AJSCallback --> AJSCreate[Create User in D1]
+        AJSCreate --> AJSReturn
+    end
 
-### Auth.js
+    subgraph "Mock Auth Flow"
+        MOCK --> MockHeader[Read X-Mock-Auth Header]
+        MockHeader --> MockParse[Parse JSON:<br/>&#123;owner: 'alice'&#125;]
+        MockParse --> MockDefault{Header Present?}
+        MockDefault -->|Yes| MockUser[Use Specified Owner]
+        MockDefault -->|No| MockAnon[Default: anonymous]
+        MockUser --> MockReturn[Return Mock Session]
+        MockAnon --> MockReturn
+    end
 
-1. **Use strong AUTH_SECRET** - Minimum 32 bytes of entropy (use `openssl rand -base64 32`)
-2. **Protect OAuth secrets** - Store `GITHUB_OAUTH_CLIENT_SECRET` as Workers secret
-3. **Configure OAuth scopes** - Request only required GitHub scopes
-4. **Set appropriate session maxAge** - Default is 7 days, adjust based on security requirements
-5. **Use production cookie prefixes** - `__Secure-` prefix requires HTTPS
+    CFReturn --> Done([Authenticated Session])
+    AJSReturn --> Done
+    MockReturn --> Done
 
-### API Keys
-
-1. **Set expiration dates** - API keys should have limited lifetimes
-2. **Use IP whitelisting** - Restrict API key usage to known IP addresses
-3. **Rotate keys regularly** - Replace API keys periodically, especially after team changes
-4. **Delete unused keys** - Remove API keys that are no longer needed
-5. **Monitor key usage** - Track `last_used_at` timestamps to identify inactive keys
-
----
+    style CFA fill:#F6821F
+    style AJS fill:#4A90E2
+    style MOCK fill:#FFD700
+    style Done fill:#90E24A
+```

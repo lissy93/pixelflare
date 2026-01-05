@@ -1,7 +1,7 @@
 ---
 title: GitHub Actions
 description: Automated CI/CD deployment
-order: 3
+order: 4
 ---
 
 # GitHub Actions Setup

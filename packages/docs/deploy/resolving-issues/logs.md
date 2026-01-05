@@ -1,7 +1,7 @@
 ---
 title: Checking Logs
 description: How to check logs for different Pixelflare components
-order: 5
+order: 6
 ---
 
 # Checking Logs

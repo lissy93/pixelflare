@@ -1,70 +1,87 @@
 ---
-title: Turnstile Configuration
-description: Add Cloudflare Turnstile bot protection
+title: Turnstile
+description: Configure Cloudflare Turnstile bot protection
+mermaid: true
 ---
 
 # Turnstile
 
-<UnderDevelopment />
+Protect against bots and abuse with Cloudflare's invisible CAPTCHA alternative. Runs entirely client-side with zero user friction - no ticking boxes or identifying traffic lights.
 
-Add Cloudflare Turnstile to protect your Pixelflare instance from bots and abuse.
+## Setup
 
-## What is Turnstile?
-
-Cloudflare Turnstile is a CAPTCHA alternative that provides bot protection without user interaction.
-
-## Setup Steps
-
-### 1. Create Turnstile Site
-
-1. Visit [Cloudflare Dashboard](https://dash.cloudflare.com/) → Turnstile
-2. Create a new site
-3. Copy your Site Key and Secret Key
-
-### 2. Configure Environment Variables
-
-<EnvVariable
-  name="TURNSTILE_SITE_KEY"
-  description="Cloudflare Turnstile site key (public)"
-  example="0x4AAAAAAaBbCcDdEeFfGg"
-/>
-
-<EnvVariable
-  name="TURNSTILE_SECRET_KEY"
-  required
-  secret
-  description="Cloudflare Turnstile secret key"
-  example="0x4AAAAAAaBbCcDdEeFfGg_SecretKey"
-/>
-
-### 3. Deploy
+Create a Turnstile site in your [Cloudflare Dashboard](https://dash.cloudflare.com/) → Turnstile, then configure:
 
 ```bash
-# Set secret in Worker
-echo "YOUR_SECRET_KEY" | wrangler secret put TURNSTILE_SECRET_KEY
+# Public site key (used in frontend)
+TURNSTILE_SITE_KEY='0x4AAAAAAaBbCcDdEeFfGg'
 
-# Redeploy
-pnpm deploy
+# Secret key (used in API for verification)
+TURNSTILE_SECRET_KEY='0x4AAAAAAaBbCcDdEeFfGg_SecretKey'
 ```
 
-## Verification
 
-Turnstile will now appear on:
+## How It Works
 
-- Login page
-- Upload forms
-- API key generation
+Turnstile runs a client-side challenge when the user interacts with protected endpoints:
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Turnstile as Turnstile Widget
+    participant API
+    participant CF as Cloudflare Verification
+
+    User->>Frontend: Click upload
+    Frontend->>Turnstile: Request challenge
+    Turnstile->>Turnstile: Run client-side checks<br/>(browser fingerprinting)
+    Turnstile-->>Frontend: Token (short-lived)
+    Frontend->>API: POST /v1/images<br/>turnstile_token: xxx
+    API->>CF: Verify token + secret
+    CF-->>API: Valid / Invalid
+
+    alt Valid
+        API->>API: Process upload
+        API-->>User: Success
+    else Invalid
+        API-->>User: 403 Bot detected
+    end
+```
+
+The widget analyses browser behaviour, TLS fingerprints, and other signals to determine if the request is legitimate. Most users never notice it's there.
+
+## Where It's Used
+
+Turnstile protects:
+
+- **Image uploads** - Prevents automated spam uploads
+- **API key generation** - Stops bots creating unlimited keys
+- **Login attempts** - Mitigates credential stuffing attacks (if using Auth.js)
+
+Tokens are single-use and expire after 5 minutes.
+
+## Optional
+
+Turnstile is entirely optional. If the environment variables aren't set, the API skips verification and accepts all requests. Useful for development or trusted environments.
+
+To explicitly disable after having it enabled:
+
+```bash
+# Remove from .env or wrangler.toml
+# TURNSTILE_SITE_KEY=''
+# TURNSTILE_SECRET_KEY=''
+```
 
 ## Troubleshooting
 
-### Turnstile Not Showing
+### Widget doesn't appear
 
-Check that `TURNSTILE_SITE_KEY` is set in your frontend environment.
+Check `TURNSTILE_SITE_KEY` is set in your frontend environment variables (`.env` or build config).
 
-### "Invalid Turnstile Response"
+### "Invalid Turnstile response"
 
-Verify `TURNSTILE_SECRET_KEY` matches your dashboard settings.
-
-## Further Reading
-
-- [Turnstile Documentation](https://developers.cloudflare.com/turnstile/)
+1. Verify `TURNSTILE_SECRET_KEY` matches your Cloudflare dashboard
+2. Check the site key domain matches your deployment
+3. Ensure the token hasn't expired (5 minute lifetime)
+4. Confirm you're not reusing tokens (single-use only)

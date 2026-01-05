@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 description: Common deployment issues and solutions
-order: 6
+order: 7
 ---
 
 # Troubleshooting
@@ -451,7 +451,7 @@ make deploy-workers
 Still stuck?
 
 1. Check [GitHub Discussions](https://github.com/lissy93/pixelflare/discussions) for similar issues
-2. Review [deployment logs](/deploy/logs) for specific error messages
+2. Review [deployment logs](/deploy/resolving-issues/logs) for specific error messages
 3. Search [existing issues](https://github.com/lissy93/pixelflare/issues)
 4. Open a new issue with:
    - Error message (full text)

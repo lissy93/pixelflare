@@ -252,7 +252,7 @@ You should now be able to login and get started!
 
 ## Troubleshooting
 
-Having issues? See the [Troubleshooting Guide](/deploy/troubleshooting) for common problems and solutions.
+Having issues? See the [Troubleshooting Guide](/deploy/resolving-issues/troubleshooting) for common problems and solutions.
 
 Quick checks:
 - Verify `.env` has correct `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `DOMAIN`
