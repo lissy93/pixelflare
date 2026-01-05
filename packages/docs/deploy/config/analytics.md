@@ -1,7 +1,17 @@
 ---
 title: Analytics
-description: Configure Cloudflare Analytics Engine for CDN usage tracking
+description: Configure Cloudflare Analytics Engine for privacy-friendly CDN usage tracking and bandwidth monitoring
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: analytics, cloudflare analytics engine, cdn tracking, bandwidth monitoring, usage stats, graphql api, privacy-friendly analytics
+  - - meta
+    - property: og:title
+      content: Analytics - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Track CDN request patterns, bandwidth usage, and image popularity with privacy-friendly Cloudflare Analytics Engine
 ---
 
 # Analytics

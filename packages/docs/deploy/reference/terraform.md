@@ -1,10 +1,20 @@
-## <!-- BEGIN_TF_DOCS -->
-
+---
 title: Terraform Configuration Reference
 description: Complete Terraform variable and output reference for Pixelflare deployment
 priority: 60
-
+head:
+  - - meta
+    - name: keywords
+      content: terraform, infrastructure as code, iac, cloudflare terraform, variables, outputs, modules
+  - - meta
+    - property: og:title
+      content: Terraform Configuration Reference - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Complete reference for all Terraform variables, outputs, and configuration for Pixelflare deployment
 ---
+
+<!-- BEGIN_TF_DOCS -->
 
 # Terraform Configuration Reference
 

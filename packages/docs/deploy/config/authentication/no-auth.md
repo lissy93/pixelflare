@@ -1,6 +1,16 @@
 ---
 title: No Authentication
-description: Disable authentication for Pixelflare CDN
+description: Disable authentication for single-user Pixelflare CDN deployments
+head:
+  - - meta
+    - name: keywords
+      content: no authentication, disabled auth, single-user, development mode, unsecured instance
+  - - meta
+    - property: og:title
+      content: No Authentication - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Disable authentication for single-user CDN deployments or development environments
 ---
 
 # No Authentication

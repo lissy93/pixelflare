@@ -1,7 +1,17 @@
 ---
 title: S3 Backups
-description: Configure automatic image backups to S3-compatible storage
+description: Configure automatic image backups to S3-compatible storage with encrypted credentials and nightly sync
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: s3 backup, image backup, automatic backup, aws s3, minio, backblaze, s3-compatible storage, backup sync, encrypted credentials
+  - - meta
+    - property: og:title
+      content: S3 Backups - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure automatic image backups to S3-compatible storage with encrypted credentials, allowing users to sync images to AWS S3, MinIO, Backblaze, or any S3-compatible provider
 ---
 
 # S3 Backups

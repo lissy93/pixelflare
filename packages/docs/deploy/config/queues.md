@@ -1,7 +1,17 @@
 ---
 title: Queues
-description: Configure Cloudflare Queues for async processing
+description: Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: cloudflare queues, async processing, background jobs, variant generation, s3 backup, custom domain verification, queue consumer, message queue
+  - - meta
+    - property: og:title
+      content: Queues - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification without blocking user requests
 ---
 
 # Queues

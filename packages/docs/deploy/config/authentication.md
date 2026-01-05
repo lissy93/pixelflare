@@ -1,10 +1,20 @@
 ---
 title: Authentication
-description: Configure authentication for Pixelflare CDN
+description: Configure authentication with Cloudflare Zero Trust, OAuth, or custom identity providers for secure access control
 order: 1
 priority: 35
 featured: true
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: authentication, cloudflare zero trust, oauth, github oauth, google oauth, auth.js, access control, identity provider
+  - - meta
+    - property: og:title
+      content: Authentication - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Setup and configure authentication using Cloudflare Zero Trust, OAuth providers, or disable authentication for single-user deployments
 ---
 
 # Authentication

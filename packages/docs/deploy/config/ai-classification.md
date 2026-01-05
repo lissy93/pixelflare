@@ -1,7 +1,17 @@
 ---
 title: AI Classification
-description: Configure AI-powered image classification
+description: Configure AI-powered image classification using Workers AI for automatic labels, captions, and color extraction
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: ai classification, workers ai, image tagging, automatic captions, cloudflare ai, resnet-50, semantic search
+  - - meta
+    - property: og:title
+      content: AI Classification - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure automatic image analysis using Cloudflare Workers AI to generate labels, captions, and dominant colors
 ---
 
 # AI Classification

@@ -1,7 +1,17 @@
 ---
 title: Cloudflare Zero Trust
-description: Configure Cloudflare Zero Trust authentication for Pixelflare CDN
+description: Setup Cloudflare Zero Trust authentication for enterprise-grade access control
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: cloudflare zero trust, cloudflare access, identity management, oauth provider, sso, enterprise auth
+  - - meta
+    - property: og:title
+      content: Cloudflare Zero Trust - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure Cloudflare Zero Trust for enterprise-grade authentication with GitHub, Google, and other identity providers
 ---
 
 # Cloudflare Zero Trust

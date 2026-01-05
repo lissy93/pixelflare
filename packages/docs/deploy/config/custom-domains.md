@@ -1,9 +1,19 @@
 ---
 title: Custom Domains
-description: Configure custom domain support for users
+description: Allow users to serve images from their own subdomains using Cloudflare for SaaS with automatic SSL and DNS verification
 priority: 45
 featured: true
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: custom domains, cloudflare for saas, dns verification, ssl certificates, custom hostname, subdomain, cname
+  - - meta
+    - property: og:title
+      content: Custom Domains - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Enable custom domain support for users to serve images from their own subdomains with automatic SSL and DNS verification via Cloudflare for SaaS
 ---
 
 # Custom Domains

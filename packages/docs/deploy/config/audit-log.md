@@ -1,7 +1,17 @@
 ---
 title: Audit Log
-description: Configure audit logging for compliance and security
+description: Configure comprehensive audit logging for compliance, security auditing, and debugging of all user operations
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: audit log, compliance, security audit, mutation tracking, d1 database, audit trail, logging
+  - - meta
+    - property: og:title
+      content: Audit Log - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Record all create, update, and delete operations with detailed metadata for compliance and security auditing
 ---
 
 # Audit Log

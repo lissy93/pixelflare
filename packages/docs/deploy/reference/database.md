@@ -1,8 +1,18 @@
 ---
 title: Database Schema Reference
-description: SQL Structure for the D1 Database
+description: SQL structure and schema for the D1 database
 priority: 61
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: database schema, d1 database, sqlite, sql reference, migrations, drizzle orm
+  - - meta
+    - property: og:title
+      content: Database Schema Reference - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Complete reference for D1 database schema, tables, relationships, and migration instructions
 ---
 
 # Database Schema Reference

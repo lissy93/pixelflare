@@ -1,6 +1,16 @@
 ---
 title: Usage Limits
-description: Configure per-user upload quotas with plan tiers
+description: Configure per-user upload quotas with plan tiers to prevent abuse and manage resource allocation
+head:
+  - - meta
+    - name: keywords
+      content: usage limits, upload quotas, plan tiers, resource limits, image quotas, free tier, storage limits, user quotas
+  - - meta
+    - property: og:title
+      content: Usage Limits - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure per-user upload quotas with plan tiers (Free, Starter, Pro) to prevent abuse and manage resource allocation with automatic enforcement and KV caching
 ---
 
 # Usage Limits

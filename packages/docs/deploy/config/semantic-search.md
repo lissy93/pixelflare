@@ -1,6 +1,16 @@
 ---
 title: Semantic Search
-description: Configure Vectorize for AI-powered semantic image search
+description: Configure Vectorize for AI-powered semantic image search using natural language and vector embeddings
+head:
+  - - meta
+    - name: keywords
+      content: semantic search, vectorize, ai search, image search, embedding search, natural language search, vector search, bge base, cloudflare vectorize
+  - - meta
+    - property: og:title
+      content: Semantic Search - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Configure Cloudflare Vectorize for AI-powered semantic image search using natural language descriptions with 768-dimensional embeddings from BGE Base model
 ---
 
 # Semantic Search

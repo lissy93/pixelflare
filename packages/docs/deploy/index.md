@@ -2,13 +2,18 @@
 title: Deployment Overview
 description: Get started deploying Pixelflare to Cloudflare
 order: 1
+priority: 1
+featured: true
 head:
   - - meta
-    - name: og:title
-      content: Deploy Pixelflare
+    - name: keywords
+      content: deployment, cloudflare deployment, image cdn deployment, pixelflare setup, infrastructure as code, terraform
   - - meta
-    - name: og:description
-      content: Self-host your own image CDN on Cloudflare in 30 minutes
+    - property: og:title
+      content: Deployment Overview - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Deploy your own image CDN on Cloudflare's edge network with automated Terraform scripts in 30 minutes
 ---
 
 # Deployment
@@ -21,13 +26,6 @@ Deploy your own high-performance, globally distributed Pixelflare CDN instance o
 
 The infrastructure might seem complex, but deployment is quite simple, and is managed using a set of automated scripts (primarily Terraform, Wrangler and a tiny bit of bash to glue things together).
 
-### Deployment Methods
-
-You've got several deployment options:
-1. [Automated 1-script deployment](/deploy/automated-deployment) <span class="chip chip-success">Recommended</span>
-2. [Manual deployment via Cloudflare UI](/deploy/manual)
-3. [CI deployment via GitHub Actions](/deploy/github-actions)
-
 ### Deployment Requirements
 
 Before you begin, you'll need:
@@ -35,9 +33,17 @@ Before you begin, you'll need:
 - <span class="check">✓</span> A fork of the Pixelflare repo (cloned, with dependencies installed)
 - <span class="check">✓</span> Git, Terraform, Node, pnpm, wrangler and Make installed
 
+
+### Deployment Methods
+
+You've got several deployment options:
+1. [Automated 1-script deployment](/deploy/automated-deployment) <span class="chip chip-success">Recommended</span>
+2. [Manual deployment via Cloudflare UI](/deploy/manual)
+3. [CI deployment via GitHub Actions](/deploy/github-actions)
+
 ---
 
-## Deployment Summary
+## Deployment Process
 
 0. Ensure all prerequisites are met
 1. Fork, clone, cd the repo and install dependencies
@@ -47,12 +53,14 @@ Before you begin, you'll need:
 5. (Optional) configure advanced settings and features
 
 
+This part might look like a lot, but once you've set your variables everything all handled automatically by the `make deploy` command
+
 ![pixelflare-deployment-steps](https://pixelflare.cc/alicia/diagrams/pixelflare-deployment-summary-dark)
 
 ---
 
 ## Post-Deployment Configuration
-After your instance is deployed, you can now configure advanced and optional features, such as:
+After your instance is deployed, it is all ready to go! But there's some extra features you can enable and some settings you can tweak to make it perfect for you!
 
 - [Authentication](./config/authentication) - Configure Cloudflare Zero Trust, OAuth, or no-auth mode
 - [Image Transformations](./config/transformations) - On-the-fly image resizing and optimization
@@ -67,8 +75,6 @@ After your instance is deployed, you can now configure advanced and optional fea
 - [S3 Backups](./config/s3-backups) - Automatic sync to external S3-compatible storage
 - [Custom Domains](./config/custom-domains) - Let users serve images from their own subdomains
 - [Encryption](./config/encryption) - End-to-end encryption for sensitive images
-
-
 
 ---
 

@@ -1,7 +1,17 @@
 ---
 title: Encryption
-description: Configure end-to-end encryption for images at rest
+description: Configure end-to-end encryption for images at rest with AES-256-GCM and hierarchical key management
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: encryption, end-to-end encryption, aes-256-gcm, image encryption, encryption keys, tmk, cek, security, privacy
+  - - meta
+    - property: og:title
+      content: Encryption - Pixflare Documentation
+  - - meta
+    - property: og:description
+      content: Enable end-to-end encryption for images at rest with AES-256-GCM, using a two-tier key hierarchy for cryptographic protection beyond standard storage security
 ---
 
 # Encryption
