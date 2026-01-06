@@ -1,10 +1,10 @@
-name: Deploy to Production
+name: 🚀 Deploy to Production
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch: # Allow manual triggers
+  workflow_dispatch:
 
 env:
   NODE_VERSION: '22.13.0'
@@ -17,7 +17,7 @@ jobs:
     
     permissions:
       contents: read
-      id-token: write # For OIDC if needed
+      id-token: write
     
     steps:
       - name: Checkout code
@@ -31,7 +31,6 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
           run_install: false
       
       - name: Setup Terraform
@@ -63,55 +62,11 @@ jobs:
             ${{ runner.os }}-terraform-
       
       - name: Generate .env file from secrets
-        run: |
-          cat > .env << 'ENVEOF'
-          # Infrastructure
-          CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID=${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          DOMAIN=${{ secrets.DOMAIN }}
-          
-          # Project Config
-          PROJECT_NAME=${{ secrets.PROJECT_NAME || 'pixflare' }}
-          ENVIRONMENT=production
-          SUBDOMAIN_APP=${{ secrets.SUBDOMAIN_APP || 'app' }}
-          SUBDOMAIN_API=${{ secrets.SUBDOMAIN_API || 'api' }}
-          SUBDOMAIN_CDN=${{ secrets.SUBDOMAIN_CDN || 'cdn' }}
-          
-          # Feature Flags
-          ENABLE_ACCESS=${{ secrets.ENABLE_ACCESS || 'true' }}
-          ENABLE_QUEUES=${{ secrets.ENABLE_QUEUES || 'true' }}
-          ENABLE_WORKER_ROUTES=${{ secrets.ENABLE_WORKER_ROUTES || 'true' }}
-          ENABLE_ANALYTICS=${{ secrets.ENABLE_ANALYTICS || 'true' }}
-          ENABLE_VECTORIZE=${{ secrets.ENABLE_VECTORIZE || 'false' }}
-          ENABLE_AI_CLASSIFICATION=${{ secrets.ENABLE_AI_CLASSIFICATION || 'true' }}
-          ENABLE_AI_NSFW_DETECTION=${{ secrets.ENABLE_AI_NSFW_DETECTION || 'false' }}
-          AUDIT_LOG_ENABLED=${{ secrets.AUDIT_LOG_ENABLED || 'true' }}
-          USAGE_LIMITS_ENABLED=${{ secrets.USAGE_LIMITS_ENABLED || 'false' }}
-          ANALYTICS_REALTIME_ENABLED=${{ secrets.ANALYTICS_REALTIME_ENABLED || 'true' }}
-          ANALYTICS_BATCH_ENABLED=${{ secrets.ANALYTICS_BATCH_ENABLED || 'true' }}
-          
-          # Upload & Retention
-          ALLOWED_VARIANTS=${{ secrets.ALLOWED_VARIANTS || '["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]' }}
-          DEFAULT_VARIANT=${{ secrets.DEFAULT_VARIANT || 'w1024' }}
-          MAX_UPLOAD_BYTES=${{ secrets.MAX_UPLOAD_BYTES || '104857600' }}
-          ANALYTICS_RETENTION_DAYS=${{ secrets.ANALYTICS_RETENTION_DAYS || '90' }}
-          SOFT_DELETE_RETENTION_DAYS=${{ secrets.SOFT_DELETE_RETENTION_DAYS || '30' }}
-          
-          # Cron Schedules
-          CLEANUP_CRON=${{ secrets.CLEANUP_CRON || '0 1 * * *' }}
-          ANALYTICS_AGGREGATION_CRON=${{ secrets.ANALYTICS_AGGREGATION_CRON || '0 2 * * *' }}
-          BACKUP_SYNC_CRON=${{ secrets.BACKUP_SYNC_CRON || '0 3 * * *' }}
-          
-          # Authentication (optional)
-          GITHUB_OAUTH_CLIENT_ID=${{ secrets.GITHUB_OAUTH_CLIENT_ID }}
-          GITHUB_OAUTH_CLIENT_SECRET=${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
-          ALLOWED_EMAILS=${{ secrets.ALLOWED_EMAILS }}
-          ALLOWED_EMAIL_DOMAINS=${{ secrets.ALLOWED_EMAIL_DOMAINS }}
-          ACCESS_TEAM_DOMAIN=${{ secrets.ACCESS_TEAM_DOMAIN }}
-          API_HASH_SECRET=${{ secrets.API_HASH_SECRET }}
-          TURNSTILE_SITE_KEY=${{ secrets.TURNSTILE_SITE_KEY }}
-          TURNSTILE_SECRET_KEY=${{ secrets.TURNSTILE_SECRET_KEY }}
-          ENVEOF
+        env:
+          # Pass all secrets as JSON to the generator script
+          # GitHub Actions automatically masks all secret values in logs
+          SECRETS_JSON: ${{ toJson(secrets) }}
+        run: node scripts/lib/generate-env-from-secrets.cjs .env
       
       - name: 01 - Pre-flight checks
         run: make preflight-checks
