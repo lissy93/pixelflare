@@ -115,7 +115,14 @@
             class="underline">{t(m.footer_aliciaSykes)}</a
           >
         </p>
-        <p>{t(m.footer_made_possible)}</p>
+        <p>
+          {t(m.footer_made_possible)}<a
+            href="https://pixelflare.cc/docs/overview/attributions"
+            class="underline hover:text-pink-400 transition-colors"
+            aria-label="View sponsors and attributions"
+            >{t(m.footer_kind_sponsors)}</a
+          >.
+        </p>
         <div class="flex gap-2 mt-2">
           <a
             class="btn btn-xs text-black bg-pink-400 hover:bg-pink-300 transition-colors duration-200 ease-in-out"

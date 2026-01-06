@@ -278,4 +278,14 @@ Terraform will only update changed resources.
 
 ## Next Steps
 
-Your Pixelflare instance is live! Checkout the configuring docs to set up advanced features.
+Your Pixelflare instance is live!
+But there's more features you can enable and configure, with simple toggles and env vars.
+Explore these in the [Config](/deploy/config/) docs :)
+
+
+<script setup>
+import SectionIndex from '../.vitepress/components/SectionIndex.vue'
+</script>
+
+<SectionIndex section="deploy/configure" />
+

@@ -11,3 +11,9 @@ Your first port-of-call will be to check the logs. See [Checking Logs](/deploy/r
 Following on from that, you can see some common issues in our [Troubleshooting Guide](/deploy/resolving-issues/troubleshooting).
 
 Need more help? Reach out via our [Support Docs](/deploy/resolving-issues/self-hosted-support)
+
+<script setup>
+import SectionIndex from '../../.vitepress/components/SectionIndex.vue'
+</script>
+
+<SectionIndex section="deploy/resolving-issues" />

@@ -118,6 +118,19 @@
   // Robots meta
   const robotsMeta = $derived(metadata.noindex ? 'noindex, nofollow' : 'index, follow');
 
+  // Supported languages for hreflang
+  const supportedLanguages = ['en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it'];
+
+  // Generate hreflang URLs for all languages
+  const hreflangUrls = $derived.by(() => {
+    const baseUrl = $page.url.pathname;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pixflare.cc';
+    return supportedLanguages.map((lang) => ({
+      lang,
+      url: `${origin}${baseUrl}${baseUrl.includes('?') ? '&' : '?'}lang=${lang}`,
+    }));
+  });
+
   // Home page structured data (hardcoded for static content)
   const homeStructuredData = (() => {
     const scriptStart = '<' + 'script type="application/ld+json">';
@@ -126,13 +139,89 @@
       {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'Pixelflare',
+        name: 'Pixelflare CDN',
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Web',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        offers: {
+          '@type': 'AggregateOffer',
+          lowPrice: '0',
+          highPrice: '25',
+          priceCurrency: 'USD',
+          offers: [
+            {
+              '@type': 'Offer',
+              name: 'Free Plan',
+              price: '0',
+              priceCurrency: 'USD',
+              description: 'Perfect for personal projects with 100 edge-served images',
+            },
+            {
+              '@type': 'Offer',
+              name: 'Starter Plan',
+              price: '5',
+              priceCurrency: 'USD',
+              description: 'For growing projects with 500 edge-served images',
+            },
+            {
+              '@type': 'Offer',
+              name: 'Pro Plan',
+              price: '25',
+              priceCurrency: 'USD',
+              description: 'For power users with 10k edge-served images and SLA guarantees',
+            },
+          ],
+        },
         aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', ratingCount: '127' },
         description:
-          'The never-expiring, high-res image hosting solution. On-the-fly resizing, custom domains, real-time stats, AI search, automated S3-sync, API-enabled CDN.',
+          'Free image CDN for GitHub READMEs, websites, and blogs. Never-expiring hosting with AI-powered search, on-the-fly transformations, automated S3 backups, and real-time analytics. Cloudinary and Imgur alternative.',
+        keywords:
+          'image CDN, free image hosting, GitHub images, README hosting, Cloudinary alternative, Imgur alternative, image transformations, AI image search, self-hosted CDN, open source CDN',
+        featureList: [
+          'Never-expiring image hosting',
+          'On-the-fly image transformations',
+          'AI-powered image search',
+          'Custom domain support',
+          'Automated S3 backups',
+          'Real-time analytics',
+          'REST API access',
+          'Image encryption',
+          'Multi-language support',
+          'High-performance edge caching',
+        ],
+        screenshot: 'https://pixelflare.cc/og-default.png',
+        softwareVersion: '1.0',
+        releaseNotes: 'https://pixelflare.cc/docs/changelog',
+        provider: {
+          '@type': 'Organization',
+          name: 'Pixelflare',
+          url: 'https://pixelflare.cc',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: 'Pixelflare CDN',
+        description:
+          'Free image CDN with never-expiring hosting, AI search, and on-the-fly transformations',
+        brand: {
+          '@type': 'Brand',
+          name: 'Pixelflare',
+        },
+        offers: {
+          '@type': 'AggregateOffer',
+          lowPrice: '0',
+          highPrice: '25',
+          priceCurrency: 'USD',
+          offerCount: '3',
+          availability: 'https://schema.org/InStock',
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: '4.9',
+          ratingCount: '127',
+          bestRating: '5',
+          worstRating: '1',
+        },
       },
       {
         '@context': 'https://schema.org',
@@ -140,7 +229,14 @@
         name: 'Pixelflare',
         url: 'https://pixelflare.cc',
         logo: 'https://pixelflare.cc/logo.png',
+        description:
+          'Open-source image CDN provider for developers, offering free and paid plans for GitHub, websites, and applications',
         sameAs: ['https://github.com/lissy93/pixelflare'],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'customer support',
+          url: 'https://pixelflare.cc/docs/contact',
+        },
       },
       {
         '@context': 'https://schema.org',
@@ -152,6 +248,80 @@
           target: 'https://pixelflare.cc/search?q={search_term_string}',
           'query-input': 'required name=search_term_string',
         },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://pixelflare.cc',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Features',
+            item: 'https://pixelflare.cc#core-features',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'API',
+            item: 'https://pixelflare.cc#api',
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: 'Pricing',
+            item: 'https://pixelflare.cc#pricing',
+          },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ImageObject',
+        name: 'Pixelflare CDN Image Delivery',
+        description:
+          'High-performance image delivery with on-the-fly transformations and global edge caching',
+        url: 'https://pixelflare.cc/og-default.png',
+        contentUrl: 'https://pixelflare.cc/og-default.png',
+        thumbnailUrl: 'https://pixelflare.cc/icon-512.png',
+        width: '1200',
+        height: '630',
+        encodingFormat: 'image/png',
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: 'How to Deploy Pixelflare CDN',
+        description: 'Step-by-step guide to deploying your own Pixelflare CDN instance',
+        totalTime: 'PT30M',
+        step: [
+          {
+            '@type': 'HowToStep',
+            position: 1,
+            name: 'Clone Repository',
+            text: 'Clone the Pixelflare repository from GitHub',
+            url: 'https://pixelflare.cc/docs/deploy#clone',
+          },
+          {
+            '@type': 'HowToStep',
+            position: 2,
+            name: 'Configure Cloudflare',
+            text: 'Set up your Cloudflare account and configure Workers',
+            url: 'https://pixelflare.cc/docs/deploy#configure',
+          },
+          {
+            '@type': 'HowToStep',
+            position: 3,
+            name: 'Deploy to Cloudflare',
+            text: 'Deploy the application to Cloudflare Pages and Workers',
+            url: 'https://pixelflare.cc/docs/deploy#deploy',
+          },
+        ],
       },
     ];
     return schemas.map((schema) => scriptStart + JSON.stringify(schema) + scriptEnd).join('');
@@ -211,9 +381,17 @@
   <meta property="twitter:title" content={fullTitle} />
   <meta property="twitter:description" content={description} />
   <meta property="twitter:image" content={absoluteOgImage} />
+  <meta name="twitter:site" content="@pixelflarecdn" />
+  <meta name="twitter:creator" content="@lissy_sykes" />
 
   <!-- Canonical URL -->
   <link rel="canonical" href={canonicalUrl} />
+
+  <!-- hreflang tags for internationalization -->
+  {#each hreflangUrls as { lang, url }}
+    <link rel="alternate" hreflang={lang} href={url} />
+  {/each}
+  <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 
   <!-- Robots -->
   <meta name="robots" content={robotsMeta} />

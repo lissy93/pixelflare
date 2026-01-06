@@ -8,15 +8,23 @@
     <link rel="author" type="text/plain" href="%sveltekit.assets%/humans.txt" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#3b82f6" />
+
+    <!-- Resource Hints for Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://pixelflare.cc" />
+
+    <!-- Fonts -->
     <link
       href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
       rel="stylesheet"
     />
     <script>
-      // Apply theme immediately to prevent FOUC
+      // Apply theme and language immediately to prevent FOUC
       (function () {
+        // Set theme
         const theme = localStorage.getItem('theme') || 'auto';
         if (theme === 'auto') {
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -24,6 +32,23 @@
         } else {
           document.documentElement.setAttribute('data-theme', theme);
         }
+
+        // Set language attribute
+        const supportedLanguages = ['en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it'];
+        let language = localStorage.getItem('language');
+
+        // Fallback to browser language if not set
+        if (!language) {
+          const browserLang = navigator.language.split('-')[0];
+          language = supportedLanguages.includes(browserLang) ? browserLang : 'en';
+        }
+
+        // Ensure language is supported
+        if (!supportedLanguages.includes(language)) {
+          language = 'en';
+        }
+
+        document.documentElement.setAttribute('lang', language);
       })();
     </script>
     %sveltekit.head%

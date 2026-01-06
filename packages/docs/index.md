@@ -8,10 +8,10 @@ hero:
   actions:
     - theme: brand
       text: Deploy!
-      link: /deploy/automated-deployment
+      link: /deploy
     - theme: alt
-      text: Learn more
-      link: /overview
+      text: Managed App
+      link: https://pixelflare.cc/app
     - theme: alt
       text: API Docs
       link: https://pixelflare.cc/api/v1/docs
@@ -166,6 +166,34 @@ make deploy
 
 </section>
 
+<section class="card">
+
+## Support Us 💖
+
+Pixelflare is free to use without restriction.<br>
+All the code is open source, so you're also free to deploy your own instance,
+as well as fork, modify and distribute the code in both private and commercial settings.
+
+Running and maintaining Pixelflare does cost me a small amount of money each month,
+so if you're finding the app or code useful,
+consider [sponsoring me on GitHub](https://github.com/sponsors/lissy93) if you're able to.
+Even just $1 or $2/month would be a huge help in supporting the ongoing project running costs.
+
+Otherwise, there are other ways you can help out, like submitting or reviewing
+a pull request to the GitHub repo or by sharing with your network.
+
+But don't feel obliged to do anything, as this app (and all my other projects)
+will always remain 100% free and open source,
+and I will do my best to ensure the managed instances remain up and available
+for as long as possible :)
+
+<div class="sponsor-actions">
+  <a href="https://github.com/sponsors/lissy93" target="_blank" rel="noopener noreferrer" class="sponsor-btn primary">💖 Sponsor on GitHub</a>
+  <a href="/overview/attributions" class="sponsor-btn secondary">🙏 View Sponsors & Attributions</a>
+</div>
+
+</section>
+
 <style>
   .card {
     padding: 0 1.6rem;
@@ -197,6 +225,36 @@ make deploy
         li {
           margin-bottom: 0.5rem;
         }
+      }
+    }
+  }
+
+  .sponsor-btn {
+    display: inline-block;
+    margin: 0 1rem 1rem 0;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    &.primary {
+      background: var(--vp-c-brand-1);
+      color: var(--vp-c-white);
+      &:hover {
+        background: var(--vp-c-brand-2);
+        transform: translateY(-2px);
+        color: var(--vp-c-white);
+        text-decoration: none;
+      }
+    }
+    &.secondary {
+      background: var(--vp-c-bg-soft);
+      border: 1px solid var(--vp-c-divider);
+      color: var(--vp-c-text-1);
+      &:hover {
+        border-color: var(--vp-c-brand-1);
+        transform: translateY(-2px);
+        text-decoration: none;
       }
     }
   }
