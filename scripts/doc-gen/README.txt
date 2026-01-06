@@ -3,6 +3,7 @@
 ┝━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┥
 │ Scripts to auto-generate various markdown reference docs from the code,    │
 │ which then gets included in our main VitePress documentation website.      │
+| NOTE: These are quick'n dirty - just meant for internal use only!          │
 │                                                                            │
 │ Usage:                                                                     │
 │ - All Scripts: `make docs-gen`                                             │
