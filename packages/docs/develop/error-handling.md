@@ -163,3 +163,218 @@ All API errors follow this structure:
   }
 }
 ```
+
+---
+
+<!-- NOTE:
+  The following content is auto-generated from the source, by the doc-gen script.
+  Do not edit it manually, as it will be overwritten!
+-->
+
+<!-- START_error-code-listing -->
+## Error Code Reference
+
+Complete reference of all API error codes.
+
+### HTTP Status Codes
+
+#### <span class="status-400">400</span> 400 - Validation or bad request error
+
+**Error Code:** `VALIDATION_ERROR`
+
+**Class:** `ValidationError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-401">401</span> 401 - Authentication error
+
+**Error Code:** `UNAUTHORIZED`
+
+**Class:** `UnauthorizedError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "UNAUTHORIZED",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-402">402</span> 402 - Quota exceeded (usage limit)
+
+**Error Code:** `QUOTA_EXCEEDED`
+
+**Class:** `QuotaExceededError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "QUOTA_EXCEEDED",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-403">403</span> 403 - Permission error
+
+**Error Code:** `FORBIDDEN`
+
+**Class:** `ForbiddenError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "FORBIDDEN",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-404">404</span> 404 - Resource not found
+
+**Error Code:** `NOT_FOUND`
+
+**Class:** `NotFoundError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "NOT_FOUND",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-409">409</span> 409 - Resource conflict (e.g., duplicate)
+
+**Error Code:** `CONFLICT`
+
+**Class:** `ConflictError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "CONFLICT",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-429">429</span> 429 - Rate limit exceeded
+
+**Error Code:** `RATE_LIMIT_EXCEEDED`
+
+**Class:** `RateLimitError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "RATE_LIMIT_EXCEEDED",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-500">500</span> 500 - Internal server error
+
+**Error Code:** `INTERNAL_ERROR`
+
+**Class:** `InternalError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "INTERNAL_ERROR",
+  "message": "message"
+}
+```
+
+---
+
+#### <span class="status-503">503</span> 503 - Service unavailable
+
+**Error Code:** `SERVICE_UNAVAILABLE`
+
+**Class:** `ServiceUnavailableError`
+
+**Default Message:** "message"
+
+**Example Response:**
+```json
+{
+  "code": "SERVICE_UNAVAILABLE",
+  "message": "message"
+}
+```
+
+---
+
+### Quick Reference
+
+| Status | Code | Description |
+|--------|------|-------------|
+| <span class="status-400">400</span> | `VALIDATION_ERROR` | 400 - Validation or bad request error |
+| <span class="status-401">401</span> | `UNAUTHORIZED` | 401 - Authentication error |
+| <span class="status-402">402</span> | `QUOTA_EXCEEDED` | 402 - Quota exceeded (usage limit) |
+| <span class="status-403">403</span> | `FORBIDDEN` | 403 - Permission error |
+| <span class="status-404">404</span> | `NOT_FOUND` | 404 - Resource not found |
+| <span class="status-409">409</span> | `CONFLICT` | 409 - Resource conflict (e.g., duplicate) |
+| <span class="status-429">429</span> | `RATE_LIMIT_EXCEEDED` | 429 - Rate limit exceeded |
+| <span class="status-500">500</span> | `INTERNAL_ERROR` | 500 - Internal server error |
+| <span class="status-503">503</span> | `SERVICE_UNAVAILABLE` | 503 - Service unavailable |
+
+---
+
+<style>
+.status-400, .status-402, .status-409 { color: #f59e0b; font-weight: 600; }
+.status-401, .status-403 { color: #ef4444; font-weight: 600; }
+.status-404 { color: #6366f1; font-weight: 600; }
+.status-429 { color: #ec4899; font-weight: 600; }
+.status-500, .status-503 { color: #dc2626; font-weight: 600; }
+
+html.dark .status-400, html.dark .status-402, html.dark .status-409 { color: #fbbf24; }
+html.dark .status-401, html.dark .status-403 { color: #f87171; }
+html.dark .status-404 { color: #818cf8; }
+html.dark .status-429 { color: #f472b6; }
+html.dark .status-500, html.dark .status-503 { color: #f87171; }
+</style>
+
+:::info Error Codes
+**9 error types** defined
+
+Auto-generated from [`api/src/lib/errors.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/errors.ts). Run `pnpm docs:gen` to update.
+:::
+<!-- END_error-code-listing -->
+
+

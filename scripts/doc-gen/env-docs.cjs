@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+/**
+ * Environment Variables Docs Generator
+ * > Generates documentation for all environment variables from env-schema.
+ * Inputs: scripts/lib/env-schema.cjs
+ * Outputs: packages/docs/deploy/reference/environment-variables.md
+ */
+
 const fs = require('fs');
 const path = require('path');
 
@@ -291,8 +298,8 @@ This documentation is automatically generated from the environment schema. See \
 - Sensitive variables should never be committed to version control
 - Worker bindings are configured automatically by Terraform
 - Deprecated variables are kept for backward compatibility but should be replaced
-- For deployment guides, see [Terraform Setup](/deploy/terraform)
-- For more details on specific features, see the [Configuration](/deploy/config) guides
+- For deployment guides, see [Terraform Setup](/deploy/reference/terraform)
+- For more details on specific features, see the [Configuration](/deploy/config/) guides
 `;
 
   return join(

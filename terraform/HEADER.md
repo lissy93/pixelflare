@@ -29,6 +29,6 @@ cloudflare_api_token  = "your-api-token"
 domain                = "example.com"
 ```
 
-For a complete example, see the [Terraform Setup Guide](/deploy/terraform).
+For a complete deployment example, see the [Manual Deployment Guide](/deploy/manual).
 
 ---

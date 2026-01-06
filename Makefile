@@ -159,6 +159,9 @@ smoke-tests: ## Run smoke tests
 # Utilities
 # ==============================================================================
 
+docs-gen: ## Generate all reference documentation
+	@node scripts/doc-gen/index.cjs
+
 clean: ## Clean build artifacts and caches
 	@echo "$(CYAN)Cleaning build artifacts...$(NC)"
 	@find . -name "node_modules" -type d -prune -exec rm -rf {} + 2>/dev/null || true

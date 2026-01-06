@@ -92,6 +92,13 @@ This was done because Cloudflare offers the cheapest and most scalable fast serv
 ### Managed Instance
 If you don't want to self-host, you can use our managed Pixelflare instance at [pixelflare.cc](https://pixelflare.cc). It comes with a free tier forever, and paid plans for higher usage. The paid tiers are sold at cost-price, so only cover the running cost and Cloudflare fees. You won't ever find a better deal for an image CDN!
 
+### Support Us
+
+Pixelflare was able to be developed and open sourced, thanks to the support of our amazing GitHub Sponsors.
+
+The development of Pixelflare was made possible by the generous support of our GitHub Sponsors.
+If you find Pixelflare useful, please consider sponsoring us on [GitHub Sponsors](https://github.com/sponsors/lissy93). 
+
 ---
 
 ## Facing Issues?

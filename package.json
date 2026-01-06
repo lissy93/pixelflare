@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "concurrently --names api,frontend,i18n --prefix-colors blue,cyan,green,magenta,yellow \"pnpm --filter @pixflare/api dev\" \"pnpm --filter @pixflare/frontend dev\" \"pnpm --filter @pixflare/i18n dev\"",
     "build": "pnpm --recursive run build",
@@ -22,7 +23,8 @@
     "migrate:d1:local": "wrangler d1 migrations apply pixflare-db-local --local --config packages/api/wrangler.dev.toml",
     "setup:local": "./scripts/setup-local.sh",
     "ci": "pnpm run type-check && pnpm run lint && pnpm run test",
-    "clean": "rm -rf node_modules packages/*/node_modules packages/*/.svelte-kit packages/docs/.vitepress/dist"
+    "clean": "rm -rf node_modules packages/*/node_modules packages/*/.svelte-kit packages/docs/.vitepress/dist",
+    "docs:gen": "node scripts/doc-gen/index.cjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241127.0",

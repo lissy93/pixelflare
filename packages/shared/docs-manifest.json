@@ -1,32 +1,22 @@
 {
   "pages": [
     {
+      "title": "Manual Setup",
+      "description": "Step-by-step manual deployment guide",
+      "url": "/deploy/manual",
+      "section": "Deploy",
+      "subsection": "Manual",
+      "priority": 3,
+      "featured": true,
+      "learn": false
+    },
+    {
       "title": "Automated Deployment",
       "description": "Deploy Pixelflare in 30 minutes using Terraform and automated scripts",
       "url": "/deploy/automated-deployment",
       "section": "Deploy",
       "subsection": "Automated-deployment",
       "priority": 10,
-      "featured": true,
-      "learn": false
-    },
-    {
-      "title": "Manual Setup",
-      "description": "Step-by-step manual deployment guide",
-      "url": "/deploy/manual",
-      "section": "Deploy",
-      "subsection": "Manual",
-      "priority": 12,
-      "featured": true,
-      "learn": false
-    },
-    {
-      "title": "API Reference",
-      "description": "Pixelflare REST API documentation",
-      "url": "/usage/api",
-      "section": "Usage",
-      "subsection": "Api",
-      "priority": 15,
       "featured": true,
       "learn": false
     },
@@ -51,6 +41,26 @@
       "learn": false
     },
     {
+      "title": "CLI Commands Reference",
+      "description": "Available Make targets and npm scripts",
+      "url": "/develop/reference/cli-reference",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 25,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Configuration Constants",
+      "description": "Application configuration constants and defaults",
+      "url": "/develop/reference/configuration-constants",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 30,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Local Setup",
       "description": "Run Pixelflare locally for development",
       "url": "/develop/local-setup",
@@ -61,8 +71,18 @@
       "learn": false
     },
     {
+      "title": "TypeScript Types Reference",
+      "description": "Shared TypeScript type definitions",
+      "url": "/develop/reference/typescript-types",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 32,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Authentication",
-      "description": "Configure authentication for Pixelflare CDN",
+      "description": "Configure authentication with Cloudflare Zero Trust, OAuth, or custom identity providers for secure access control",
       "url": "/deploy/config/authentication",
       "section": "Deploy",
       "subsection": "Config",
@@ -71,8 +91,18 @@
       "learn": false
     },
     {
+      "title": "Queue Message Schemas",
+      "description": "Cloudflare Queue message type definitions",
+      "url": "/develop/reference/queue-schemas",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 35,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Custom Domains",
-      "description": "Configure Cloudflare for SaaS custom domains",
+      "description": "Allow users to serve images from their own subdomains using Cloudflare for SaaS with automatic SSL and DNS verification",
       "url": "/deploy/config/custom-domains",
       "section": "Deploy",
       "subsection": "Config",
@@ -81,8 +111,18 @@
       "learn": false
     },
     {
+      "title": "Dependencies Reference",
+      "description": "Package dependencies and version management",
+      "url": "/develop/reference/dependencies",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 45,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "AI Classification",
-      "description": "Configure AI-powered image classification",
+      "description": "Configure AI-powered image classification using Workers AI for automatic labels, captions, and color extraction",
       "url": "/deploy/config/ai-classification",
       "section": "Deploy",
       "subsection": "Config",
@@ -92,7 +132,7 @@
     },
     {
       "title": "Analytics",
-      "description": "Configure Cloudflare Analytics",
+      "description": "Configure Cloudflare Analytics Engine for privacy-friendly CDN usage tracking and bandwidth monitoring",
       "url": "/deploy/config/analytics",
       "section": "Deploy",
       "subsection": "Config",
@@ -101,9 +141,9 @@
       "learn": false
     },
     {
-      "title": "API Access",
-      "description": "Configure API keys and authentication",
-      "url": "/deploy/config/api-access",
+      "title": "Audit Log",
+      "description": "Configure comprehensive audit logging for compliance, security auditing, and debugging of all user operations",
+      "url": "/deploy/config/audit-log",
       "section": "Deploy",
       "subsection": "Config",
       "priority": 50,
@@ -111,9 +151,9 @@
       "learn": false
     },
     {
-      "title": "Audit Log",
-      "description": "Configure audit logging",
-      "url": "/deploy/config/audit-log",
+      "title": "Auth Security Best Practices",
+      "description": "Security guidelines for authentication configuration in Pixelflare",
+      "url": "/deploy/config/authentication/auth-security-best-practices",
       "section": "Deploy",
       "subsection": "Config",
       "priority": 50,
@@ -123,16 +163,16 @@
     {
       "title": "Checking Logs",
       "description": "How to check logs for different Pixelflare components",
-      "url": "/deploy/logs",
+      "url": "/deploy/resolving-issues/logs",
       "section": "Deploy",
-      "subsection": "Logs",
+      "subsection": "Resolving-issues",
       "priority": 50,
       "featured": false,
       "learn": false
     },
     {
       "title": "Cloudflare Zero Trust",
-      "description": "Configure Cloudflare Zero Trust authentication for Pixelflare CDN",
+      "description": "Setup Cloudflare Zero Trust authentication for enterprise-grade access control",
       "url": "/deploy/config/authentication/cloudflare-zero-trust",
       "section": "Deploy",
       "subsection": "Config",
@@ -141,8 +181,28 @@
       "learn": false
     },
     {
-      "title": "GitHub Actions",
-      "description": "Automated CI/CD deployment",
+      "title": "Docker Deployment",
+      "description": "Run Pixelflare on any Docker-compatible platform or container environment",
+      "url": "/deploy/docker-deployment",
+      "section": "Deploy",
+      "subsection": "Docker-deployment",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Encryption",
+      "description": "Configure end-to-end encryption for images at rest with AES-256-GCM and hierarchical key management",
+      "url": "/deploy/config/encryption",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "GitHub Actions CI/CD",
+      "description": "Configure automated deployment using GitHub Actions workflows",
       "url": "/deploy/github-actions",
       "section": "Deploy",
       "subsection": "Github-actions",
@@ -151,18 +211,8 @@
       "learn": false
     },
     {
-      "title": "Logging",
-      "description": "Configure application logging",
-      "url": "/deploy/config/logging",
-      "section": "Deploy",
-      "subsection": "Config",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Mock Authentication",
-      "description": "Enable mock authentication for local development and testing",
+      "description": "Enable mock authentication for local development and testing without real auth",
       "url": "/deploy/config/authentication/mock-auth",
       "section": "Deploy",
       "subsection": "Config",
@@ -172,7 +222,7 @@
     },
     {
       "title": "No Authentication",
-      "description": "Disable authentication for Pixelflare CDN",
+      "description": "Disable authentication for single-user Pixelflare CDN deployments",
       "url": "/deploy/config/authentication/no-auth",
       "section": "Deploy",
       "subsection": "Config",
@@ -182,7 +232,7 @@
     },
     {
       "title": "OAuth SSO",
-      "description": "Configure OAuth authentication for Pixelflare CDN using Auth.js",
+      "description": "Configure OAuth single sign-on using Auth.js with GitHub and other providers",
       "url": "/deploy/config/authentication/oauth-sso",
       "section": "Deploy",
       "subsection": "Config",
@@ -192,7 +242,7 @@
     },
     {
       "title": "Queues",
-      "description": "Configure Cloudflare Queues for async processing",
+      "description": "Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification",
       "url": "/deploy/config/queues",
       "section": "Deploy",
       "subsection": "Config",
@@ -211,18 +261,48 @@
       "learn": false
     },
     {
+      "title": "S3 Backups",
+      "description": "Configure automatic image backups to S3-compatible storage with encrypted credentials and nightly sync",
+      "url": "/deploy/config/s3-backups",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Semantic Search",
+      "description": "Configure Vectorize for AI-powered semantic image search using natural language and vector embeddings",
+      "url": "/deploy/config/semantic-search",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Support",
+      "description": "Get support and help for self-hosted Pixelflare deployments",
+      "url": "/deploy/resolving-issues/self-hosted-support",
+      "section": "Deploy",
+      "subsection": "Resolving-issues",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Troubleshooting",
       "description": "Common deployment issues and solutions",
-      "url": "/deploy/troubleshooting",
+      "url": "/deploy/resolving-issues/troubleshooting",
       "section": "Deploy",
-      "subsection": "Troubleshooting",
+      "subsection": "Resolving-issues",
       "priority": 50,
       "featured": false,
       "learn": false
     },
     {
       "title": "Troubleshooting Common Authentication Issues",
-      "description": "Resolve Cloudflare Zero and OAuth issues",
+      "description": "Resolve common authentication issues with Cloudflare Zero Trust and OAuth",
       "url": "/deploy/config/authentication/auth-troubleshooting",
       "section": "Deploy",
       "subsection": "Config",
@@ -231,8 +311,8 @@
       "learn": false
     },
     {
-      "title": "Turnstile Configuration",
-      "description": "Add Cloudflare Turnstile bot protection",
+      "title": "Turnstile",
+      "description": "Configure Cloudflare Turnstile for invisible bot protection and spam prevention without user friction",
       "url": "/deploy/config/turnstile",
       "section": "Deploy",
       "subsection": "Config",
@@ -241,28 +321,8 @@
       "learn": false
     },
     {
-      "title": "Untitled",
-      "description": "",
-      "url": "/deploy/docker-deployment",
-      "section": "Deploy",
-      "subsection": "Docker-deployment",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "Untitled",
-      "description": "",
-      "url": "/deploy/reference/terraform",
-      "section": "Deploy",
-      "subsection": "Reference",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Usage Limits",
-      "description": "Configure per-user storage and bandwidth limits",
+      "description": "Configure per-user upload quotas with plan tiers to prevent abuse and manage resource allocation",
       "url": "/deploy/config/usage-limits",
       "section": "Deploy",
       "subsection": "Config",
@@ -371,6 +431,16 @@
       "learn": false
     },
     {
+      "title": "Image Upload Process",
+      "description": "How image upload works",
+      "url": "/develop/image-upload",
+      "section": "Develop",
+      "subsection": "Image-upload",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Logging",
       "description": "Using structured logging",
       "url": "/develop/logging",
@@ -416,15 +486,6 @@
       "url": "/develop/validation",
       "section": "Develop",
       "subsection": "Validation",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "Untitled",
-      "description": "",
-      "url": "/DOCS_STRUCTURE",
-      "section": "DOCS_STRUCTURE",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -520,6 +581,16 @@
       "learn": false
     },
     {
+      "title": "Attributions",
+      "description": "Thank you to our sponsors, contributors, and the open-source community",
+      "url": "/overview/attributions",
+      "section": "Overview",
+      "subsection": "Attributions",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Comparison",
       "description": "How Pixelflare compares to other image hosting solutions",
       "url": "/overview/comparison",
@@ -544,6 +615,26 @@
       "url": "/usage/ui/analytics",
       "section": "Usage",
       "subsection": "Ui",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "API Reference",
+      "description": "Complete API reference for all endpoints",
+      "url": "/usage/api-reference",
+      "section": "Usage",
+      "subsection": "Api-reference",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "API Reference",
+      "description": "Complete API reference for all endpoints",
+      "url": "/usage/api",
+      "section": "Usage",
+      "subsection": "Api",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -629,6 +720,36 @@
       "learn": false
     },
     {
+      "title": "Components Inventory",
+      "description": "Svelte components reference and catalog",
+      "url": "/develop/reference/components",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 55,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Terraform Configuration Reference",
+      "description": "Complete Terraform variable and output reference for Pixelflare deployment",
+      "url": "/deploy/reference/terraform",
+      "section": "Deploy",
+      "subsection": "Reference",
+      "priority": 60,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Database Schema Reference",
+      "description": "Complete reference for D1 database schema, tables, and relationships",
+      "url": "/deploy/reference/database",
+      "section": "Deploy",
+      "subsection": "Reference",
+      "priority": 61,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Environment Variables",
       "description": "Complete reference for all environment variables used in Pixelflare",
       "url": "/deploy/reference/environment-variables",
@@ -637,7 +758,17 @@
       "priority": 61,
       "featured": false,
       "learn": false
+    },
+    {
+      "title": "Security Configuration Reference",
+      "description": "Security headers, CSP, CORS, rate limiting, and validation rules for Pixflare CDN",
+      "url": "/develop/reference/security-config",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 63,
+      "featured": false,
+      "learn": false
     }
   ],
-  "generatedAt": "2026-01-04T21:59:06.325Z"
+  "generatedAt": "2026-01-06T15:15:53.190Z"
 }

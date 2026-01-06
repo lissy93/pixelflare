@@ -1,8 +1,8 @@
 #!/bin/bash
-#
-# Generate Terraform Documentation
-# Automatically updates the Terraform reference documentation using terraform-docs
-#
+# Terraform Docs Generator
+# > Generates Terraform infrastructure reference using terraform-docs CLI.
+# Inputs: terraform/*.tf, terraform/HEADER.md, terraform/FOOTER.md
+# Outputs: packages/docs/deploy/reference/terraform.md
 
 set -e
 
