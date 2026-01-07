@@ -10,6 +10,27 @@
 
 ---
 
+## Contents
+
+- [Overview](#overview)
+  - [Features](#features)
+  - [Screenshot](#screenshot)
+  - [Motivation](#motivation)
+- [Tech Overview]()
+  - [Technical Highlights](#technical-highlights)
+  - [Architecture](#architecture)
+  - [Tech Stack](#tech-stack)
+  - [File Structure](#file-structure)
+- [Usage](#usage)
+  - [Deploy](#deploy)
+  - [Develop](#develop)
+  - [Consume](#consume)
+  - [Managed Instance](#managed-instance)
+- [Attributions](#attributions)
+- [License](#license)
+
+---
+
 ## Overview
 
 Pixelflare is an open-source, Cloudflare-based image hosting and CDN solution.
@@ -44,6 +65,67 @@ Optimized for performance, cost-efficiency and user control.
 </details>
 
 ### Screenshot
+
+
+### Motivation
+
+<details>
+
+<summary>Why did I build this? Surely we don't need <i>another</i> CDN?</summary>
+
+> I'm very glad you asked! (warning, mild rant ahead)
+>
+> I hate hate hate it when I embed an image somewhere (blog post, docs, forum,
+> chat, web app), and come back a few months later to find it disappeared.
+> I also don't much like paying a lot of money, or settling the the alternatives
+> of having my pics taking multiple seconds to load, being compressed to oblivion,
+> or blocked in certain regions (I'm looking at you, Imgur - u y no work in UK?).
+>
+> It's surprisingly hard to find an actually good image hosting service, which:
+> - Doesn't delete or compress your images
+> - Is performant and reliable
+> - Has a good free tier (or is at least cheap)
+> - Gives you full control over your own data
+> - And bonus, has a decent web ui or an API
+>
+> And yes, I've tried a LOT of options, including:
+> - Free image hosts _(e.g. Imgur, ImgBB)_
+>   - Awesome, but they compress, and often delete older images. Plus, I hate ads.
+> - Premium image hosts _(e.g. Cloudinary, Imgix)_
+>   - Great performance, but get's super expensive even at low usage levels
+> - Self-hosted solutions _(e.g. Chevereto)_
+>   - Really neat, but no edge capabilities. And semi-hard to setup and maintain
+> - Consumer cloud storage _(e.g. Google Drive, Dropbox, iCloud)_
+>   - Just wasn't built to be a CDN, URLs kept changing/breaking
+> - Git-based _(e.g. GitHub)_
+>   - Made my repo really large, and there's some hefty rate limits when you try and scale
+> - Generic object storage _(e.g. S3, R2)_
+>   - Very cheap and reliable, but you need to BYO UI  (and again, no CDN out the box)
+> - Decentralized _(e.g. IPFS)_
+>   - Might be good one day, but not yet performant or reliable enough for production use
+> - Static hosting/CDN platforms _(e.g. Netlify, Vercel)_
+>   - Got slapped with a massive bill, [fr](https://x.com/Lissy_Sykes/status/1770421491730976884). Never again.
+> - DAM solutions _(e.g. Bynder, Brandfolder, Canto, Canto)_
+>   - I used these at work, nearly pulled my eyes out with the pain
+>
+> So, here was my goal for Pixelflare:
+> - I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes.
+> - I need images to be served from the edge, fast, reliably, and cheaply.
+> - I want my images to be neatly organised, categorized, and searchable.
+> - I don't want any vendor lock-in, so predictable URLs, custom domain support and an easy automated import/export is a must.
+> - I also value security and privacy features, so optional at-rest encryption, EXIF-stripping, and per-image access controls are a plus.
+> - Oh, and of course - a full REST API and S3-like SDK is a must
+>
+> Pixelflare is my attempt at solving the "there's no good CDNs" problem, once and for all.<br>
+> ...and, I think I've succeeded!
+
+</details>
+
+
+---
+
+## Tech Overview
+
 
 ### Technical Highlights
 
@@ -173,7 +255,10 @@ graph TB
 
 ### Tech Stack
 
-Pixelflare is built entirely on Cloudflare's edge platform with modern, type-safe tooling.
+Pixelflare is built on Cloudflare's edge platform.
+With a Hono API running on Cloudflare Workers, SvelteKit frontend deployed to Cloudflare Pages,
+and data stored in Cloudflare's D1 (SQL), R2 (object storage) and KV (caching).
+Infra is provisioned with Terraform, and apps deployed with Wrangler, triggered via GitHub Actions.
 
 <table>
 <tr>
@@ -185,12 +270,13 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
 <tr>
 <td><b>Frontend</b></td>
 <td>
-  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte_5-FF3E00?style=flat-square&logo=svelte&logoColor=white" /></a>
   <a href="https://kit.svelte.dev/"><img src="https://img.shields.io/badge/SvelteKit-FF3E00?style=flat-square&logo=svelte&logoColor=white" /></a>
   <a href="https://pages.cloudflare.com/"><img src="https://img.shields.io/badge/CF_Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a><br>
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" /></a>
   <a href="https://daisyui.com/"><img src="https://img.shields.io/badge/DaisyUI-5A0EF8?style=flat-square&logo=daisyui&logoColor=white" /></a>
-  <a href="https://uppy.io/"><img src="https://img.shields.io/badge/Uppy-FFA500?style=flat-square&logo=uppy&logoColor=white" /></a>
+  <a href="https://lucide.dev/"><img src="https://img.shields.io/badge/Lucide-F56565?style=flat-square&logo=lucide&logoColor=white" /></a><br>
+  <a href="https://echarts.apache.org/"><img src="https://img.shields.io/badge/ECharts-AA344D?style=flat-square&logo=apache-echarts&logoColor=white" /></a>
+  <a href="https://inlang.com/"><img src="https://img.shields.io/badge/i18n-26A69A?style=flat-square&logo=i18next&logoColor=white" /></a>
 </td>
 <td>Reactive framework, edge SSR, component library</td>
 </tr>
@@ -208,21 +294,16 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
 </tr>
 
 <tr>
-<td><b>Database</b></td>
+<td><b>DB & Storage</b></td>
 <td>
-  <a href="https://developers.cloudflare.com/d1/"><img src="https://img.shields.io/badge/D1_SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" /></a>
-  <a href="https://orm.drizzle.team/"><img src="https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black" /></a>
-</td>
-<td>SQLite at the edge, type-safe queries</td>
-</tr>
-
-<tr>
-<td><b>Storage</b></td>
-<td>
+  <a href="https://developers.cloudflare.com/d1/"><img src="https://img.shields.io/badge/D1_SQLite-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://orm.drizzle.team/"><img src="https://img.shields.io/badge/Drizzle-C5F74F?style=flat-square&logo=drizzle&logoColor=black" /></a>
+  <a href="https://kysely.dev/"><img src="https://img.shields.io/badge/Kysely-FF69B4?style=flat-square&logo=typescript&logoColor=white" /></a>
+    <a href="https://developers.cloudflare.com/analytics/analytics-engine/"><img src="https://img.shields.io/badge/Analytics_Engine-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
   <a href="https://developers.cloudflare.com/r2/"><img src="https://img.shields.io/badge/R2_Storage-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
   <a href="https://developers.cloudflare.com/kv/"><img src="https://img.shields.io/badge/KV_Cache-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
 </td>
-<td>S3-compatible object storage, key-value cache</td>
+<td>SQLite at the edge on D1, type-safe queries S3-compatible object storage on R2 and key-value cache</td>
 </tr>
 
 <tr>
@@ -236,22 +317,23 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
 </tr>
 
 <tr>
-<td><b>Observability</b></td>
+<td><b>Security</b></td>
 <td>
-  <a href="https://developers.cloudflare.com/analytics/analytics-engine/"><img src="https://img.shields.io/badge/Analytics_Engine-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
-  <a href="https://developers.cloudflare.com/workers/observability/logs/"><img src="https://img.shields.io/badge/Workers_Logs-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/zero-trust/"><img src="https://img.shields.io/badge/Zero_Trust-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/products/turnstile/"><img src="https://img.shields.io/badge/Turnstile-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/waf/"><img src="https://img.shields.io/badge/WAF-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a><br>
 </td>
-<td>Usage metrics, request tracking, structured logs</td>
+<td>Zero Trust auth, bot protection, firewall rules</td>
 </tr>
 
 <tr>
-<td><b>Security</b></td>
+<td><b>Networking</b></td>
 <td>
-  <a href="https://www.cloudflare.com/zero-trust/products/access/"><img src="https://img.shields.io/badge/CF_Access-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
-  <a href="https://authjs.dev/"><img src="https://img.shields.io/badge/Auth.js-000000?style=flat-square&logo=auth0&logoColor=white" /></a>
-  <a href="https://www.cloudflare.com/products/turnstile/"><img src="https://img.shields.io/badge/Turnstile-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/cdn/"><img src="https://img.shields.io/badge/CDN-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/dns/"><img src="https://img.shields.io/badge/DNS-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/"><img src="https://img.shields.io/badge/SaaS_Domains-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
 </td>
-<td>Zero Trust auth, OAuth providers, bot protection</td>
+<td>Global edge network, DNS management, custom domains</td>
 </tr>
 
 <tr>
@@ -259,6 +341,7 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
 <td>
   <a href="https://vitepress.dev/"><img src="https://img.shields.io/badge/VitePress-646CFF?style=flat-square&logo=vite&logoColor=white" /></a>
   <a href="https://scalar.com/"><img src="https://img.shields.io/badge/Scalar-000000?style=flat-square&logo=scalar&logoColor=white" /></a>
+  <a href="https://www.markdownguide.org/"><img src="https://img.shields.io/badge/Markdown-000000?style=flat-square&logo=markdown&logoColor=white" /></a>
 </td>
 <td>Static docs site, interactive API explorer</td>
 </tr>
@@ -268,6 +351,7 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
 <td>
   <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white" /></a>
   <a href="https://developers.cloudflare.com/workers/wrangler/"><img src="https://img.shields.io/badge/Wrangler-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.gnu.org/software/make/"><img src="https://img.shields.io/badge/Make-427819?style=flat-square&logo=gnu&logoColor=white" /></a>
 </td>
 <td>Infrastructure as code, deployment tooling</td>
 </tr>
@@ -278,7 +362,6 @@ Pixelflare is built entirely on Cloudflare's edge platform with modern, type-saf
   <a href="https://github.com/features/actions"><img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white" /></a>
   <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white" /></a>
   <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" /></a><br>
-  <a href="https://www.gnu.org/software/make/"><img src="https://img.shields.io/badge/Make-427819?style=flat-square&logo=gnu&logoColor=white" /></a>
 </td>
 <td>CI/CD automation, task runner, testing</td>
 </tr>
@@ -312,60 +395,6 @@ pixelflare/
 └── Makefile                # Entrypoint for all project commands
 ```
 
-
-### Motivation
-
-<details>
-
-<summary>Why did I build this? Surely we don't need <i>another</i> CDN?</summary>
-
-> I'm very glad you asked! (warning, mild rant ahead)
->
-> I hate hate hate it when I embed an image somewhere (blog post, docs, forum,
-> chat, web app), and come back a few months later to find it disappeared.
-> I also don't much like paying a lot of money, or settling the the alternatives
-> of having my pics taking multiple seconds to load, being compressed to oblivion,
-> or blocked in certain regions (I'm looking at you, Imgur - u y no work in UK?).
->
-> It's surprisingly hard to find an actually good image hosting service, which:
-> - Doesn't delete or compress your images
-> - Is performant and reliable
-> - Has a good free tier (or is at least cheap)
-> - Gives you full control over your own data
-> - And bonus, has a decent web ui or an API
->
-> And yes, I've tried a LOT of options, including:
-> - Free image hosts _(e.g. Imgur, ImgBB)_
->   - Awesome, but they compress, and often delete older images. Plus, I hate ads.
-> - Premium image hosts _(e.g. Cloudinary, Imgix)_
->   - Great performance, but get's super expensive even at low usage levels
-> - Self-hosted solutions _(e.g. Chevereto)_
->   - Really neat, but no edge capabilities. And semi-hard to setup and maintain
-> - Consumer cloud storage _(e.g. Google Drive, Dropbox, iCloud)_
->   - Just wasn't built to be a CDN, URLs kept changing/breaking
-> - Git-based _(e.g. GitHub)_
->   - Made my repo really large, and there's some hefty rate limits when you try and scale
-> - Generic object storage _(e.g. S3, R2)_
->   - Very cheap and reliable, but you need to BYO UI  (and again, no CDN out the box)
-> - Decentralized _(e.g. IPFS)_
->   - Might be good one day, but not yet performant or reliable enough for production use
-> - Static hosting/CDN platforms _(e.g. Netlify, Vercel)_
->   - Got slapped with a massive bill, [fr](https://x.com/Lissy_Sykes/status/1770421491730976884). Never again.
-> - DAM solutions _(e.g. Bynder, Brandfolder, Canto, Canto)_
->   - I used these at work, nearly pulled my eyes out with the pain
->
-> So, here was my goal for Pixelflare:
-> - I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes.
-> - I need images to be served from the edge, fast, reliably, and cheaply.
-> - I want my images to be neatly organised, categorized, and searchable.
-> - I don't want any vendor lock-in, so predictable URLs, custom domain support and an easy automated import/export is a must.
-> - I also value security and privacy features, so optional at-rest encryption, EXIF-stripping, and per-image access controls are a plus.
-> - Oh, and of course - a full REST API and S3-like SDK is a must
->
-> Pixelflare is my attempt at solving the "there's no good CDNs" problem, once and for all.<br>
-> ...and, I think I've succeeded!
-
-</details>
 
 ---
 
@@ -456,9 +485,67 @@ own S3 bucket as well, so there's no vendor lock-in!
 
 ## Attributions
 
+### Contributors
+
+![Contributors](https://readme-contribs.as93.net/contributors/lissy93/readme-contribs)
+
+### Sponsors
+
+![Sponsors](https://readme-contribs.as93.net/sponsors/lissy93)
+
 ---
 
 ## License
 
+> _**[Lissy93/Pixelflare](https://github.com/Lissy93/pixelflare)** is licensed under [MIT](https://github.com/Lissy93/pixelflare/blob/HEAD/LICENSE) © [Alicia Sykes](https://aliciasykes.com) 2026._<br>
+> <sup align="right">For information, see <a href="https://tldrlegal.com/license/mit-license">TLDR Legal > MIT</a></sup>
 
+<details>
+<summary>Expand License</summary>
+
+```
+The MIT License (MIT)
+Copyright (c) Alicia Sykes <alicia@omg.com> 
+
+Permission is hereby granted, free of charge, to any person obtaining a copy 
+of this software and associated documentation files (the "Software"), to deal 
+in the Software without restriction, including without limitation the rights 
+to use, copy, modify, merge, publish, distribute, sub-license, and/or sell 
+copies of the Software, and to permit persons to whom the Software is furnished 
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included install 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANT ABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NON INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+</details>
+
+<!-- License + Copyright -->
+<p  align="center">
+  <i>© <a href="https://aliciasykes.com">Alicia Sykes</a> 2026</i><br>
+  <i>Licensed under <a href="https://gist.github.com/Lissy93/143d2ee01ccc5c052a17">MIT</a></i><br>
+  <a href="https://github.com/lissy93"><img src="https://i.ibb.co/4KtpYxb/octocat-clean-mini.png" /></a><br>
+  <sup>Thanks for visiting :)</sup>
+</p>
+
+<!-- Dinosaur -->
+<!-- 
+                        . - ~ ~ ~ - .
+      ..     _      .-~               ~-.
+     //|     \ `..~                      `.
+    || |      }  }              /       \  \
+(\   \\ \~^..'                 |         }  \
+ \`.-~  o      /       }       |        /    \
+ (__          |       /        |       /      `.
+  `- - ~ ~ -._|      /_ - ~ ~ ^|      /- _      `.
+              |     /          |     /     ~-.     ~- _
+              |_____|          |_____|         ~ - . _ _~_-_
+-->
 
