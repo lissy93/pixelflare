@@ -8,13 +8,20 @@
   <a href="https://pixelflare.cc"><img width="128" src="https://pixelflare.cc/alicia/images/cloud.png" /></a>
 </p>
 
+---
 
-## Features
+## Overview
 
 Pixelflare is an open-source, Cloudflare-based image hosting and CDN solution.
 Optimized for performance, cost-efficiency and user control.
 
 > Deploy your own Imgur alternative on Cloudflare!
+
+### Features
+
+<details>
+
+<summary>What can Pixelflare do?</summary>
 
 - 🚀 Quick, easy and free to deploy
 - 🗂️ Image can be categorized and organised into albums and tags
@@ -34,8 +41,279 @@ Optimized for performance, cost-efficiency and user control.
 - 🏎️ Automated CI/CD deployment via GitHub Actions, Wrangler and Terraform
 - 🧪 Fully tested, documented and production ready!
 
+</details>
 
-## Motivation
+### Screenshot
+
+### Technical Highlights
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+#### 🌐 Edge-Native Architecture
+- Sub-100ms latency worldwide
+- No servers to manage or scale
+- Zero cold starts
+- Instant global deployment to 300+ data centers
+
+</td>
+<td width="33%" valign="top">
+
+#### ⚡ Performance Optimized
+- On-the-fly image transformations
+- Intelligent caching (Browser + CDN + KV)
+- Queue-based async processing
+- All modern formats supported (WebP/AVIF/AV1)
+- HTTP/3 & Brotli compression
+
+</td>
+<td width="33%" valign="top">
+
+#### 🔒 Security First
+- Multi-mode auth (JWT/API keys/OAuth)
+- End-to-end encryption support
+- Token bucket rate controls
+- Built-in DDos and bot protection
+- Comprehensive audit logging
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+#### 💰 Cost Efficiency
+- Storage 35% cheaper than S3
+- Free egress (vs $90/TB on AWS)
+- Bandwidth 90% cheaper than AWS
+- Cheapest compute on the market
+- Pay only for used CPU time
+
+</td>
+<td width="33%" valign="top">
+
+#### 🔧 Developer Experience
+- Full REST API access and OpenAPI spec
+- Totally automated IaC deployment
+- Feature-rich web dashboard
+- End-to-end type safety
+- HMR-powered monorepo
+- Docs - everything is documented!
+
+</td>
+<td width="33%" valign="top">
+
+#### 🎯 Advanced Features
+- AI-powered image classification
+- Custom domain support
+- Automated S3 backups
+- Real-time analytics dashboard
+- Per-image encryption
+- Semantic image search
+
+</td>
+</tr>
+</table>
+
+### Architecture
+
+Pixelflare runs entirely at the edge on Cloudflare's global network. Zero traditional servers, instant worldwide deployment, automatic scaling.
+
+```mermaid
+graph TB
+    User[👤 User/Browser]
+    CDN[🌍 Cloudflare CDN<br/>Global Cache Layer]
+    Auth[🔐 Auth Layer<br/>Access/OAuth/API Keys]
+    GW[🌐 Gateway Worker<br/>Request Router]
+    Frontend[💻 Frontend<br/>SvelteKit on Pages]
+    API[⚡ API Worker<br/>Hono REST API]
+    Transform[🎨 Image Processing<br/>Resize/Transform/Variants]
+    R2[(📦 R2 Storage<br/>Image Objects)]
+    D1[(🗄️ D1 Database<br/>SQLite Metadata)]
+    KV[(⚡ KV Cache<br/>Variant Cache & Limits)]
+    Queue[📬 Message Queues<br/>Async Processing]
+    AI[🤖 Workers AI<br/>Classification]
+    Analytics[📊 Analytics Engine<br/>Metrics]
+
+    User <-->|Cache Miss| CDN
+    CDN -->|Authenticated| Auth
+    Auth --> GW
+    GW --> Frontend
+    GW --> API
+
+    API --> Transform
+    Transform --> KV
+    Transform --> R2
+    KV -.->|Cache Hit| Transform
+    R2 -.->|Original| Transform
+    Transform -.->|Optimized Image| CDN
+
+    API --> D1
+    API --> Queue
+    API --> AI
+    API --> Analytics
+    Queue -.-> API
+    Frontend -.-> API
+
+    style User fill:#e1f5ff,color:#000
+    style CDN fill:#00acc1,color:#000
+    style Auth fill:#7b1fa2,color:#fff
+    style GW fill:#ff9800,color:#000
+    style Frontend fill:#4caf50,color:#fff
+    style API fill:#2196f3,color:#fff
+    style Transform fill:#e91e63,color:#fff
+    style R2 fill:#9c27b0,color:#fff
+    style D1 fill:#ff5722,color:#fff
+    style KV fill:#ffc107,color:#000
+    style Queue fill:#00bcd4,color:#000
+    style AI fill:#8e24aa,color:#fff
+    style Analytics fill:#3f51b5,color:#fff
+```
+
+
+### Tech Stack
+
+Pixelflare is built entirely on Cloudflare's edge platform with modern, type-safe tooling.
+
+<table>
+<tr>
+<th width="25%">Category</th>
+<th width="40%">Technology</th>
+<th width="35%">Why?</th>
+</tr>
+
+<tr>
+<td><b>Frontend</b></td>
+<td>
+  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte_5-FF3E00?style=flat-square&logo=svelte&logoColor=white" /></a>
+  <a href="https://kit.svelte.dev/"><img src="https://img.shields.io/badge/SvelteKit-FF3E00?style=flat-square&logo=svelte&logoColor=white" /></a>
+  <a href="https://pages.cloudflare.com/"><img src="https://img.shields.io/badge/CF_Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a><br>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" /></a>
+  <a href="https://daisyui.com/"><img src="https://img.shields.io/badge/DaisyUI-5A0EF8?style=flat-square&logo=daisyui&logoColor=white" /></a>
+  <a href="https://uppy.io/"><img src="https://img.shields.io/badge/Uppy-FFA500?style=flat-square&logo=uppy&logoColor=white" /></a>
+</td>
+<td>Reactive framework, edge SSR, component library</td>
+</tr>
+
+<tr>
+<td><b>Backend API</b></td>
+<td>
+  <a href="https://hono.dev/"><img src="https://img.shields.io/badge/Hono-E36002?style=flat-square&logo=hono&logoColor=white" /></a>
+  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" /></a><br>
+  <a href="https://zod.dev/"><img src="https://img.shields.io/badge/Zod-3068B7?style=flat-square&logo=zod&logoColor=white" /></a>
+  <a href="https://github.com/asteasolutions/zod-to-openapi"><img src="https://img.shields.io/badge/OpenAPI-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white" /></a>
+</td>
+<td>Lightweight edge framework, type-safe validation</td>
+</tr>
+
+<tr>
+<td><b>Database</b></td>
+<td>
+  <a href="https://developers.cloudflare.com/d1/"><img src="https://img.shields.io/badge/D1_SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" /></a>
+  <a href="https://orm.drizzle.team/"><img src="https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black" /></a>
+</td>
+<td>SQLite at the edge, type-safe queries</td>
+</tr>
+
+<tr>
+<td><b>Storage</b></td>
+<td>
+  <a href="https://developers.cloudflare.com/r2/"><img src="https://img.shields.io/badge/R2_Storage-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://developers.cloudflare.com/kv/"><img src="https://img.shields.io/badge/KV_Cache-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+</td>
+<td>S3-compatible object storage, key-value cache</td>
+</tr>
+
+<tr>
+<td><b>Processing</b></td>
+<td>
+  <a href="https://developers.cloudflare.com/queues/"><img src="https://img.shields.io/badge/Queues-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://developers.cloudflare.com/images/"><img src="https://img.shields.io/badge/CF_Images-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://ai.cloudflare.com/"><img src="https://img.shields.io/badge/Workers_AI-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+</td>
+<td>Queues, image transforms, AI classification</td>
+</tr>
+
+<tr>
+<td><b>Observability</b></td>
+<td>
+  <a href="https://developers.cloudflare.com/analytics/analytics-engine/"><img src="https://img.shields.io/badge/Analytics_Engine-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://developers.cloudflare.com/workers/observability/logs/"><img src="https://img.shields.io/badge/Workers_Logs-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+</td>
+<td>Usage metrics, request tracking, structured logs</td>
+</tr>
+
+<tr>
+<td><b>Security</b></td>
+<td>
+  <a href="https://www.cloudflare.com/zero-trust/products/access/"><img src="https://img.shields.io/badge/CF_Access-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+  <a href="https://authjs.dev/"><img src="https://img.shields.io/badge/Auth.js-000000?style=flat-square&logo=auth0&logoColor=white" /></a>
+  <a href="https://www.cloudflare.com/products/turnstile/"><img src="https://img.shields.io/badge/Turnstile-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+</td>
+<td>Zero Trust auth, OAuth providers, bot protection</td>
+</tr>
+
+<tr>
+<td><b>Documentation</b></td>
+<td>
+  <a href="https://vitepress.dev/"><img src="https://img.shields.io/badge/VitePress-646CFF?style=flat-square&logo=vite&logoColor=white" /></a>
+  <a href="https://scalar.com/"><img src="https://img.shields.io/badge/Scalar-000000?style=flat-square&logo=scalar&logoColor=white" /></a>
+</td>
+<td>Static docs site, interactive API explorer</td>
+</tr>
+
+<tr>
+<td><b>Infrastructure</b></td>
+<td>
+  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white" /></a>
+  <a href="https://developers.cloudflare.com/workers/wrangler/"><img src="https://img.shields.io/badge/Wrangler-F38020?style=flat-square&logo=cloudflare&logoColor=white" /></a>
+</td>
+<td>Infrastructure as code, deployment tooling</td>
+</tr>
+
+<tr>
+<td><b>DevOps</b></td>
+<td>
+  <a href="https://github.com/features/actions"><img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white" /></a>
+  <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white" /></a>
+  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" /></a><br>
+  <a href="https://www.gnu.org/software/make/"><img src="https://img.shields.io/badge/Make-427819?style=flat-square&logo=gnu&logoColor=white" /></a>
+</td>
+<td>CI/CD automation, task runner, testing</td>
+</tr>
+
+</table>
+
+> [!NOTE]
+> Yes, this app is **very much** built-for to Cloudflare.
+> I usually avoid this, but in this instance it makes sense, since Cloudflare is by far the cheapest and offer the best performance.
+> That said, we maintain standard URLs and easy import/export for painless migration if needed.
+
+### File Structure
+
+```
+pixelflare/
+├── .github/                # GH files, workflows and templates
+├── packages/               # All source code (monorepo packages)
+│   ├── api/                # Main REST API (Cloudflare Worker)
+│   ├── frontend/           # Frontend UI App (SvelteKit App, Clouflare Pages)
+│   ├── gateway/            # Gateway Request Router (Cloudflare Worker)
+│   ├── database/           # Database Schema & Migrations
+│   ├── docs/               # Docs and Docs site (VitePress, Cldoudflare Pages)
+│   ├── shared/             # Shared Types & Utils
+│   ├── config/             # All configuration constants and settings
+│   ├── i18n/               # Internationalization
+│   └── tooling/            # Shared Build Configuration (TS, ESLint, etc)
+├── terraform/              # IaC for provisioning Cloudflare resources
+├── scripts/                # Deployment & Utility Scripts
+├── .env.example            # Environment variable template
+├── package.json            # Root package and workspace config
+└── Makefile                # Entrypoint for all project commands
+```
+
+
+### Motivation
 
 <details>
 
@@ -48,14 +326,14 @@ Optimized for performance, cost-efficiency and user control.
 > I also don't much like paying a lot of money, or settling the the alternatives
 > of having my pics taking multiple seconds to load, being compressed to oblivion,
 > or blocked in certain regions (I'm looking at you, Imgur - u y no work in UK?).
-> 
+>
 > It's surprisingly hard to find an actually good image hosting service, which:
 > - Doesn't delete or compress your images
 > - Is performant and reliable
 > - Has a good free tier (or is at least cheap)
 > - Gives you full control over your own data
 > - And bonus, has a decent web ui or an API
-> 
+>
 > And yes, I've tried a LOT of options, including:
 > - Free image hosts _(e.g. Imgur, ImgBB)_
 >   - Awesome, but they compress, and often delete older images. Plus, I hate ads.
@@ -75,7 +353,7 @@ Optimized for performance, cost-efficiency and user control.
 >   - Got slapped with a massive bill, [fr](https://x.com/Lissy_Sykes/status/1770421491730976884). Never again.
 > - DAM solutions _(e.g. Bynder, Brandfolder, Canto, Canto)_
 >   - I used these at work, nearly pulled my eyes out with the pain
-> 
+>
 > So, here was my goal for Pixelflare:
 > - I want to be able to quickly paste images, files or URLs, and have it automatically give me the the embed codes.
 > - I need images to be served from the edge, fast, reliably, and cheaply.
@@ -83,16 +361,89 @@ Optimized for performance, cost-efficiency and user control.
 > - I don't want any vendor lock-in, so predictable URLs, custom domain support and an easy automated import/export is a must.
 > - I also value security and privacy features, so optional at-rest encryption, EXIF-stripping, and per-image access controls are a plus.
 > - Oh, and of course - a full REST API and S3-like SDK is a must
-> 
+>
 > Pixelflare is my attempt at solving the "there's no good CDNs" problem, once and for all.<br>
 > ...and, I think I've succeeded!
 
 </details>
 
+---
+
+## Usage
+
+### Deploy
+
+> See the [Deploy Docs](https://pixelflare.cc/docs/deploy/) for step-by-step deployment guide
+
+```bash
+# Clone and install
+git clone https://github.com/lissy93/pixelflare.git
+cd pixelflare
+pnpm install
+
+# Configure (add your Cloudflare credentials)
+cp .env.example .env
+vi .env
+
+# Deploy everything to Cloudflare
+make deploy
+```
+
+### Develop
+
+> See [Development Docs](https://pixelflare.cc/docs/develop/) for detailed setup instructions
+
+```bash
+# Clone and install
+git clone https://github.com/lissy93/pixelflare.git
+cd pixelflare
+pnpm install
+
+# Setup local environment
+pnpm setup:local
+
+# Configure (optional)
+vi .env
+
+# Start dev servers (API + Frontend + I18n)
+pnpm dev
+```
+
+### Consume
+
+```
+# Full path with album organization
+https://pixelflare.cc/{user}/{album}/{filename}
+
+# With preset variant (w512, thumb, og-image, etc.)
+https://pixelflare.cc/{user}/{album}/{filename}/{variant}
+
+# Short URL via unique ID
+https://pixelflare.cc/i/{imageId}
+
+# Custom domain support
+https://images.yourdomain.com/{album}/{filename}
+
+# On-the-fly transformations
+https://pixelflare.cc/{user}/{album}/{filename}?width=300&height=200&fit=cover
+```
+
+### Managed Instance
+
+Don't want to go through the faf of self-hosting? No worries, you can use the
+hosted instance at **[pixelflare.cc](https://pixelflare.cc)**!
+
+It's free to get started with, and also has a Pro plan for additional usage,
+which is charged at pretty much cost price. So you won't find a better value
+image hosting solution anywhere!
+
+Oh, and you can still use your own custom domain, and sync your images to your
+own S3 bucket as well, so there's no vendor lock-in!
 
 ---
 
-Links:
+## Links
+
 - 🌐 [Main Site](https://pixelflare.cc)
 - 💻 [Dashboard](https://pixelflare.cc/app)
 - 📄 [Documentation](https://pixelflare.cc/docs)
@@ -101,159 +452,13 @@ Links:
 - 🐙 [Source](https://github.com/Lissy93/pixelflare)
 
 
-Pages:
-- `/` - Homepage
-- `/app` - Your dashboard (behind auth, if enabled)
-- `/docs` - Documentation
-- `/api` - API
-- `/u/[user]` - User profile page (if user has public profile, albums and images setup)
+---
 
-CDN Image URLs:
-- `/[user]/[album]/[filename]` - Image CDN URLs
-- `/[user]/[album]/[filename]/[variant]` - Image CDN URLs with variant
-- `/i/[id]` - Image CDN URLs via unique short id (again variants and params supported)
-- `https://[custom-domain]/[album]/[filename]` - Custom domain support for CDN URLs
-- `https://[custom-domain]/[id]` - Custom domain support for CDN URLs
-
-From the UI, you can get embed codes for images, using a URL of your choice (custom domain, short URL, full path), and specifying variants or custom parameters to customize the image and it's size as needed.
-
-Embedding Images
-- Raw: `https://pixelflare.cc/[user]/[album]/[filename]` (replace with your domain if self-hosted)
-- Preset Variant: `https://pixelflare.cc/[user]/[album]/[filename]/[variant]` - For variants, e.g. w512, thumb-square
-- Custom Params: `https://pixelflare.cc/[user]/[album]/[filename]?width=300&height=200&fit=crop` - On-the-fly transformations via query params
-- Short URL: `https://pixelflare.cc/i/[id]` - Unique short id access (variants and params also supported)
-
+## Attributions
 
 ---
 
-## Structure
-
-```
-infra/
-packages/
-  api/                       # Workers runtime (Hono)
-  frontend/                  # UI app for Pages (SvelteKit)
-  shared/                    # constants, types, utility fns
-  migrations/                # D1 schema + drizzle migrations
-.github
-	README.md									 # You're looking at it ;)
-	/workflows/           		 # Actions for deploy + migrate
-wrangler.toml                # Config for deployment
-```
-
----
-
-### Tech Stack
-We're using SvelteKit, Hono, Drizzle and.... Cloudflare.
-
-> Yes, this app is **_very much_** vendor-locked to Cloudflare.<br>
-> I usually avoid this, but in this instance the "expensive" part is the object storage, and I chose Cloudflare because of their low pricing and very generous free tier. And all the other CF services and components used here are basically free and/or easily swappable. That said, we do still have easy import/export and very standard URLs, to migrating to another platform shouldn't be hard.
-
-- Frontend - Cloudflare Pages as a SvelteKit app
-- Image storage - Cloudflare R2 object storage
-- Image transformations - Cloudflare Images for common operations
-- Caching and serving - Cloudflare CDN
-- API - Cloudflare Workers running Hono app
-- Metadata - Cloudflare D1 accessed via Drizzle ORM
-- Authentication - Cloudflare Access Zero Trust with GitHub IdP
-- Caching - Cloudflare KV for frequent/recent lookups and rate limit counting
-- Analytics - Cloudflare Analytics engine for user-facing image request counts and stats
-- Protection -  Cloudflare Turnstile on bulk upload, Cloudflare WAF rules for rate-limiting
-- Deployment - Terraform for orchestration, with Wrangler for binding everything together
-- Source and CI/CD - GitHub Actions for deploys and migrations
-
----
-
-## Development
-
-> See [Dev Docs](https://pixelflare.cc/docs/develop/) for detailed setup instructions
-
-```bash
-git clone https://github.com/lissy93/pixelflare.git
-cd pixelflare
-pnpm install
-pnpm setup:local
-vi .env # (optionally) configure your environment
-pnpm dev
-```
-
-Before commiting, please make sure that all tests and checks pass:
-
-```bash
-pnpm test
-pnpm ci
-```
-
----
-
-## Usage: Managed
-
-➡️ Visit [pixelflare.cc/app](https://pixelflare.cc/app) to create an account and start uploading images right away!
-
-We got a free plan, which should cover everything you need for most use cases, and for additional features and higher usage paid plan starts from $5.
-
-> [!NOTE]
-> The hosted instance has some T&Cs. In summary:
-> - We disallow NSFW content (nothing adult, violent, hateful, illegal, etc)
-> - We accept take-down requests (for valid reasons)
-> - We reserve the right to suspend abusive accounts (we'll warn first)<br>
-
-If any of that bothers you, keep reading for self-hosting options...
-
----
-
-## Usage: Self-Hosted
-
-### Option 1: Easy Cloudflare Deploy
-
-Deployment is done via Terraform (to provision the infra), Wrangler (to deploy the code), and some Bash scripts (to glue it all together).<br>
-All you need to do is get an API key, set some env vars, and run `make deploy`.
-
-➡️ See the [Automated Deploy Docs](https://pixelflare.cc/docs/deploy/)
-
-```bash
-# Step 0: Follow the dev instructions (above) to clone and setup repo
-# Step 1: Add your environment variables
-vi .env
-# Step 2: Deploy everything to Cloudflare
-make deploy
-```
-
-> [!TIP]
-> This is the recommended approach, it's quick, reliable, easy and supports all features and high-availability
-
-### Option 2: Manual Cloudflare Deployment
-
-You can manually setup, configure and deploy Pixelflare via the Cloudflare UI
-
-➡️ See the [Manual Deploy Docs](https://pixelflare.cc/docs/deploy/manual)
-
-> [!WARNING]
-> This process is quite long and involved
+## License
 
 
-### Option 3: Docker
 
-Pixelflare can also be deployed locally or to any generic cloud provider using Docker containers.
-
-➡️ See the [Docker Deploy Docs](https://pixelflare.cc/docs/deploy/docker)
-
-> [!WARNING]
-> This is less reccomended, as it slightly defeats the objective of having a high-availability, edge-powered CDN. But you do you!
-
----
-
-## Configuring
-Once your instance is up and running, you can configure additional settings and enable features, via environmental variables.
-These are documented in the [env var docs](https://pixelflare.cc/docs/deploy/reference/environment-variables).
-
-For guides on enabling and setting up specific features, see the relevant docs:
-- Authentication
-- Custom Domains
-- Image Variants
-- Webhooks
-- Rate Limiting
-- Analytics
-- Backups
-- Imports/Exports
-- API Access
