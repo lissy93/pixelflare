@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**249 constants** across **26 categories**
+**254 constants** across **26 categories**
 :::
 
 :::tip Auto-generated
@@ -250,46 +250,109 @@ ANALYTICS_DATASET_DEFAULT
 
 **Source:** [`config/src/api.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/api.ts)
 
+### `RATE_LIMITS`
+
+```typescript
+{
+  /**
+   * Base limits per minute for different request types
+   * These are multiplied by plan an...
+```
+
 ### `RATE_LIMIT_UPLOAD_BURST`
 
 ```typescript
-10
+RATE_LIMITS.uploads.burst
 ```
 
 ### `RATE_LIMIT_UPLOAD_WINDOW_MS`
 
 ```typescript
-60_000
+RATE_LIMITS.uploads.window
 ```
 
 ### `RATE_LIMIT_UPLOAD_DAILY`
 
 ```typescript
-1000
+RATE_LIMITS.uploads.daily
 ```
 
 ### `RATE_LIMIT_CDN_VARIANT_MISS`
 
 ```typescript
-100
+RATE_LIMITS.cdn.variantMiss
 ```
 
 ### `RATE_LIMIT_PUBLIC_ENDPOINT`
 
 ```typescript
-60
+RATE_LIMITS.publicEndpoint.limit
 ```
 
 ### `RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS`
 
 ```typescript
-60_000
+RATE_LIMITS.publicEndpoint.window
 ```
 
 ### `RATE_LIMIT_MIN_TTL_SECONDS`
 
 ```typescript
-60
+RATE_LIMITS.cache.minBucketTtl
+```
+
+### `RATE_LIMIT_MULTIPLIER_FREE`
+
+```typescript
+RATE_LIMITS.planMultipliers.free
+```
+
+### `RATE_LIMIT_MULTIPLIER_STARTER`
+
+```typescript
+RATE_LIMITS.planMultipliers.starter
+```
+
+### `RATE_LIMIT_MULTIPLIER_PRO`
+
+```typescript
+RATE_LIMITS.planMultipliers.pro
+```
+
+### `RATE_LIMIT_PLAN_CACHE_TTL_SECONDS`
+
+```typescript
+RATE_LIMITS.cache.planTierTtl
+```
+
+### `RATE_LIMIT_WINDOW_MS`
+
+```typescript
+RATE_LIMITS.cdn.window
+```
+
+### `RATE_LIMIT_CDN_MAX`
+
+```typescript
+RATE_LIMITS.cdn.variantMiss
+```
+
+### `CUSTOM_TRANSFORM_RATE_LIMIT`
+
+```typescript
+RATE_LIMITS.customTransform.limit
+```
+
+### `CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS`
+
+```typescript
+RATE_LIMITS.customTransform.window
+```
+
+### `MAX_CUSTOM_VARIANTS_PER_IMAGE`
+
+```typescript
+RATE_LIMITS.customTransform.maxVariantsPerImage
 ```
 
 ### `API_KEY_PREFIX`
@@ -544,24 +607,6 @@ ANALYTICS_DATASET_DEFAULT
 ## Custom Transform Params
 
 **Source:** [`config/src/custom-transform-params.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/custom-transform-params.ts)
-
-### `CUSTOM_TRANSFORM_RATE_LIMIT`
-
-```typescript
-10
-```
-
-### `CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS`
-
-```typescript
-60000
-```
-
-### `MAX_CUSTOM_VARIANTS_PER_IMAGE`
-
-```typescript
-100
-```
 
 ### `MAX_DIMENSION`
 
@@ -1492,18 +1537,6 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 
 **Source:** [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts)
 
-### `RATE_LIMIT_WINDOW_MS`
-
-```typescript
-60 * 1000
-```
-
-### `RATE_LIMIT_CDN_MAX`
-
-```typescript
-1000
-```
-
 ### `PATH_TRAVERSAL_PATTERN`
 
 ```typescript
@@ -1879,4 +1912,4 @@ false
 ---
 
 **Total Categories:** 26
-**Total Constants:** 249
+**Total Constants:** 254

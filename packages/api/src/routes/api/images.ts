@@ -6,11 +6,7 @@
 
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
-import {
-  RATE_LIMIT_UPLOAD_BURST,
-  RATE_LIMIT_UPLOAD_WINDOW_MS,
-  VARIANT_PRESETS,
-} from '@pixflare/config';
+import { VARIANT_PRESETS } from '@pixflare/config';
 import { getDb } from '@/lib/db';
 import {
   NotFoundError,
@@ -19,7 +15,6 @@ import {
   QuotaExceededError,
   ServiceUnavailableError,
 } from '@/lib/errors';
-import { checkUploadRateLimit } from '@/lib/rate-limit';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { checkUsageLimits, invalidateUsageCache } from '@/lib/usage-limits';
@@ -126,17 +121,8 @@ imagesRouter.openapi(createImageRoute, async (c) => {
     }
   }
 
-  // Check rate limit
-  const rateLimit = await checkUploadRateLimit(
-    c.env.KV_CACHE,
-    auth.owner,
-    RATE_LIMIT_UPLOAD_BURST,
-    RATE_LIMIT_UPLOAD_WINDOW_MS
-  );
-
-  if (!rateLimit.allowed) {
-    throw new RateLimitError('Upload rate limit exceeded');
-  }
+  // Note: Global rate limiting is already applied in index.ts
+  // No additional upload-specific rate limit needed - global limit covers all operations
 
   // Check usage limits (if enabled)
   const usageCheck = await checkUsageLimits(c.env, db, c.env.KV_CACHE, auth.owner);
@@ -550,17 +536,8 @@ imagesRouter.openapi(replaceImageRoute, async (c) => {
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
 
-  // Check rate limit
-  const rateLimit = await checkUploadRateLimit(
-    c.env.KV_CACHE,
-    auth.owner,
-    RATE_LIMIT_UPLOAD_BURST,
-    RATE_LIMIT_UPLOAD_WINDOW_MS
-  );
-
-  if (!rateLimit.allowed) {
-    throw new RateLimitError('Upload rate limit exceeded');
-  }
+  // Note: Global rate limiting is already applied in index.ts
+  // No additional upload-specific rate limit needed - global limit covers all operations
 
   // Check usage limits
   const usageCheck = await checkUsageLimits(c.env, db, c.env.KV_CACHE, auth.owner);

@@ -14,10 +14,9 @@ import {
   SHARPEN_MAX,
 } from './image-transforms';
 
-export const CUSTOM_TRANSFORM_RATE_LIMIT = 10;
-export const CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS = 60000;
-
-export const MAX_CUSTOM_VARIANTS_PER_IMAGE = 100;
+// Rate limiting constants moved to api.ts for centralization
+// CUSTOM_TRANSFORM_RATE_LIMIT, CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS, and MAX_CUSTOM_VARIANTS_PER_IMAGE
+// are now exported from api.ts
 
 export const MAX_DIMENSION = 9999;
 export const MIN_DIMENSION = 1;

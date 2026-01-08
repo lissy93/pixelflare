@@ -4,29 +4,107 @@
  */
 
 /**
- * Rate limiting
+ * Rate limiting - Centralized Configuration
+ * Single source of truth for all rate limiting across the application
  */
 
-// Maximum uploads allowed in burst window per IP
-export const RATE_LIMIT_UPLOAD_BURST = 10;
+/**
+ * Core rate limit configuration structure
+ * Provides base limits, multipliers, and specific endpoint configurations
+ */
+export const RATE_LIMITS = {
+  /**
+   * Base limits per minute for different request types
+   * These are multiplied by plan and scope multipliers
+   */
+  defaults: {
+    authenticated: 1000, // Base limit for authenticated API endpoints
+    public: 60, // Base limit for public unauthenticated endpoints
+  },
 
-// Burst window duration in milliseconds
-export const RATE_LIMIT_UPLOAD_WINDOW_MS = 60_000; // 1 minute
+  /**
+   * Scope multipliers - Applied on top of plan multipliers
+   * READ scope gets 2x to support monitoring/dashboards
+   * WRITE scope gets 1x (base rate)
+   * ADMIN scope gets 1x (no special treatment)
+   */
+  scopeMultipliers: {
+    read: 2,
+    write: 1,
+    admin: 1,
+  },
 
-// Maximum uploads per day per user
-export const RATE_LIMIT_UPLOAD_DAILY = 1000;
+  /**
+   * Plan tier multipliers
+   * FREE: 1x base rate
+   * STARTER: 10x base rate
+   * PRO: 100x base rate
+   */
+  planMultipliers: {
+    free: 1,
+    starter: 10,
+    pro: 100,
+  },
 
-// Maximum variant misses per minute per IP (CDN)
-export const RATE_LIMIT_CDN_VARIANT_MISS = 100;
+  /**
+   * Specific endpoint rate limit configurations
+   * These override the global defaults for sensitive operations
+   */
+  uploads: {
+    burst: 10, // Maximum uploads in burst window
+    window: 60_000, // 1 minute window
+    daily: 1000, // Maximum uploads per day
+  },
 
-// Maximum public endpoint requests per minute per IP
-export const RATE_LIMIT_PUBLIC_ENDPOINT = 60;
+  analytics: {
+    base: 100, // Base requests per minute
+    window: 60_000, // 1 minute window
+  },
 
-// Public endpoint rate limit window in milliseconds
-export const RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS = 60_000; // 1 minute
+  cdn: {
+    variantMiss: 1000, // Maximum variant generation requests per IP
+    window: 60_000, // 1 minute window
+  },
 
-// Minimum TTL for rate limit buckets in seconds
-export const RATE_LIMIT_MIN_TTL_SECONDS = 60;
+  customTransform: {
+    limit: 10, // Maximum new custom variants per window
+    window: 60_000, // 1 minute window
+    maxVariantsPerImage: 100, // Maximum cached variants per image
+  },
+
+  publicEndpoint: {
+    limit: 60, // Public endpoint requests per IP
+    window: 60_000, // 1 minute window
+  },
+
+  /**
+   * Cache and TTL settings
+   */
+  cache: {
+    planTierTtl: 300, // 5 minutes cache for plan tier lookups
+    minBucketTtl: 60, // Minimum TTL for rate limit buckets (seconds)
+  },
+} as const;
+
+// Backward compatibility exports - maintain existing constant names
+export const RATE_LIMIT_UPLOAD_BURST = RATE_LIMITS.uploads.burst;
+export const RATE_LIMIT_UPLOAD_WINDOW_MS = RATE_LIMITS.uploads.window;
+export const RATE_LIMIT_UPLOAD_DAILY = RATE_LIMITS.uploads.daily;
+export const RATE_LIMIT_CDN_VARIANT_MISS = RATE_LIMITS.cdn.variantMiss;
+export const RATE_LIMIT_PUBLIC_ENDPOINT = RATE_LIMITS.publicEndpoint.limit;
+export const RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS = RATE_LIMITS.publicEndpoint.window;
+export const RATE_LIMIT_MIN_TTL_SECONDS = RATE_LIMITS.cache.minBucketTtl;
+export const RATE_LIMIT_MULTIPLIER_FREE = RATE_LIMITS.planMultipliers.free;
+export const RATE_LIMIT_MULTIPLIER_STARTER = RATE_LIMITS.planMultipliers.starter;
+export const RATE_LIMIT_MULTIPLIER_PRO = RATE_LIMITS.planMultipliers.pro;
+export const RATE_LIMIT_PLAN_CACHE_TTL_SECONDS = RATE_LIMITS.cache.planTierTtl;
+
+// Additional exports for CDN and custom transforms (from security.ts and custom-transform-params.ts)
+export const RATE_LIMIT_WINDOW_MS = RATE_LIMITS.cdn.window;
+export const RATE_LIMIT_CDN_MAX = RATE_LIMITS.cdn.variantMiss;
+export const CUSTOM_TRANSFORM_RATE_LIMIT = RATE_LIMITS.customTransform.limit;
+export const CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS = RATE_LIMITS.customTransform.window;
+export const MAX_CUSTOM_VARIANTS_PER_IMAGE = RATE_LIMITS.customTransform.maxVariantsPerImage;
 
 /**
  * API key configuration

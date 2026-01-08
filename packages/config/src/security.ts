@@ -7,14 +7,9 @@
 export { SECURITY_HEADERS, CSP_API, CSP_CDN, CSP_AUTHJS, HSTS_HEADER } from './headers.js';
 
 /**
- * Rate limiting configuration
+ * Rate limiting configuration moved to api.ts for centralization
+ * These constants are re-exported from api.ts for backward compatibility
  */
-
-/** Rate limit window in milliseconds (1 minute) */
-export const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-
-/** Maximum requests per window for CDN delivery */
-export const RATE_LIMIT_CDN_MAX = 1000;
 
 /**
  * Input validation patterns for security

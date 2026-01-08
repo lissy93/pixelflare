@@ -46,18 +46,6 @@ These constants are imported and used throughout the API and CDN to enforce cons
 -->
 
 <!-- START_security-config -->
-## Rate Limiting
-
-### `RATE_LIMIT_WINDOW_MS`
-
-**Value:** `60 * 1000`
-
-### `RATE_LIMIT_CDN_MAX`
-
-**Value:** `1000`
-
----
-
 ## Input Validation
 
 ### `PATH_TRAVERSAL_PATTERN`
@@ -407,7 +395,7 @@ Headers for responses that should not ever be cached
 ---
 
 :::info Security Configuration
-**48 security constants** across **11 categories**
+**46 security constants** across **10 categories**
 
 Auto-generated from [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [`config/src/headers.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run `pnpm docs:gen` to update.
 

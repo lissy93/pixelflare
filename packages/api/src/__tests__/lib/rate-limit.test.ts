@@ -67,12 +67,15 @@ describe('rate limit', () => {
       expect(result.remaining).toBe(9);
     });
 
-    it('should handle KV get errors gracefully', async () => {
+    it('should handle KV get errors gracefully with fail-open', async () => {
       mockKV.get.mockRejectedValue(new Error('KV error'));
 
-      await expect(checkUploadRateLimit(mockKV, 'user@example.com', 10, 60000)).rejects.toThrow(
-        'KV error'
-      );
+      // With fail-open behavior, KV errors should allow the request through
+      const result = await checkUploadRateLimit(mockKV, 'user@example.com', 10, 60000);
+
+      expect(result.allowed).toBe(true);
+      expect(result.limit).toBe(10);
+      // Request is allowed to maintain availability
     });
 
     it('should handle missing data as new request', async () => {

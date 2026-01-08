@@ -8,8 +8,7 @@
 import { images } from '@database';
 import { eq, inArray } from 'drizzle-orm';
 import { ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS, PAGINATION } from '@pixflare/config';
-import { NotFoundError, ForbiddenError, ValidationError, RateLimitError } from '@/lib/errors';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { NotFoundError, ForbiddenError, ValidationError } from '@/lib/errors';
 import { createRouter, requireScopes } from '@/lib/router';
 import { getUsageLimitInfo } from '@/lib/usage-limits';
 import { authMiddleware } from '@/middleware/auth';
@@ -29,17 +28,8 @@ analyticsRouter.use('*', authMiddleware);
 // Analytics requires 'read' scope for API keys
 analyticsRouter.use('*', requireScopes('read'));
 
-// Apply rate limiting to analytics endpoints (100 requests per minute per user)
-analyticsRouter.use('*', async (c, next) => {
-  const auth = c.get('auth');
-  const rateLimit = await checkRateLimit(c.env.KV_CACHE, `analytics:${auth.owner}`, 100, 60000);
-
-  if (!rateLimit.allowed) {
-    throw new RateLimitError('Analytics rate limit exceeded');
-  }
-
-  await next();
-});
+// Note: Rate limiting is handled by global middleware in index.ts
+// Analytics endpoints benefit from READ scope 2x multiplier automatically
 
 /**
  * GET /v1/analytics/usage - Get user's overall usage statistics
