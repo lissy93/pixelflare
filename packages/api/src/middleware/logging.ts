@@ -20,12 +20,12 @@ export const loggingMiddleware = createMiddleware<{
   // Generate or extract request ID
   const requestId = c.req.header(X_REQUEST_ID) || crypto.randomUUID();
 
-  // Create logger with request context
+  // Create logger with request context and environment
   const logger = createLogger({
     requestId,
     path: c.req.path,
     method: c.req.method,
-  });
+  }, c.env.ENVIRONMENT);
 
   // Set logger in context
   c.set('logger', logger);
@@ -34,7 +34,7 @@ export const loggingMiddleware = createMiddleware<{
   c.header(X_REQUEST_ID, requestId);
 
   // Log incoming request
-  logger.info('Incoming request', {
+  logger.debug('Incoming request', {
     userAgent: c.req.header('User-Agent'),
     ip: c.req.header('CF-Connecting-IP'),
   });
@@ -48,7 +48,7 @@ export const loggingMiddleware = createMiddleware<{
     const duration = Date.now() - start;
     const statusCode = c.res.status;
 
-    logger.info('Request completed', {
+    logger.debug('Request completed', {
       statusCode,
       duration,
     });

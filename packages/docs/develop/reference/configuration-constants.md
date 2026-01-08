@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**243 constants** across **25 categories**
+**249 constants** across **26 categories**
 :::
 
 :::tip Auto-generated
@@ -1258,6 +1258,71 @@ IMAGE_QUALITY_PRESETS.default
 
 ---
 
+## Logging
+
+**Source:** [`config/src/logging.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/logging.ts)
+
+### `VERY_SLOW_REQUEST_THRESHOLD_MS`
+
+```typescript
+5000
+```
+
+### `LOG_SAMPLING_RATES`
+
+```typescript
+{
+  development: 1.0, // 100% - log everything in dev
+  production: 0.1, // 10% - sample 10% of requ...
+```
+
+### `LOG_RETENTION_DAYS`
+
+```typescript
+{
+  cloudflare_dashboard: 30, // Cloudflare Workers Logs retention
+  r2_archive: 365, // Long-term s...
+```
+
+### `LOGPUSH_CONFIG`
+
+```typescript
+{
+  // R2 bucket path structure for logs
+  pathPrefix: 'logs/workers',
+  pathDateFormat: 'YYYY/MM/DD...
+```
+
+### `STRUCTURED_LOG_FIELDS`
+
+```typescript
+[
+  'timestamp',
+  'level',
+  'message',
+  'requestId',
+  'userId',
+  'path',
+  'method',
+  'statusC...
+```
+
+### `SENSITIVE_LOG_FIELDS`
+
+```typescript
+[
+  'password',
+  'token',
+  'secret',
+  'apiKey',
+  'privateKey',
+  'authorization',
+  'cookie',
+  ...
+```
+
+---
+
 ## Mime Types
 
 **Source:** [`config/src/mime-types.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/mime-types.ts)
@@ -1813,5 +1878,5 @@ false
 
 ---
 
-**Total Categories:** 25
-**Total Constants:** 243
+**Total Categories:** 26
+**Total Constants:** 249

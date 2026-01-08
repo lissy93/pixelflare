@@ -7,19 +7,22 @@ import { createLogger, Logger } from '@/lib/logger';
 
 describe('Logger', () => {
   let logger: Logger;
-  let consoleLogSpy: any;
+  let consoleInfoSpy: any;
+  let consoleDebugSpy: any;
   let consoleErrorSpy: any;
   let consoleWarnSpy: any;
 
   beforeEach(() => {
-    consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    consoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+    consoleDebugSpy = vi.spyOn(console, 'debug').mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     logger = createLogger();
   });
 
   afterEach(() => {
-    consoleLogSpy.mockRestore();
+    consoleInfoSpy.mockRestore();
+    consoleDebugSpy.mockRestore();
     consoleErrorSpy.mockRestore();
     consoleWarnSpy.mockRestore();
   });
@@ -27,12 +30,12 @@ describe('Logger', () => {
   describe('info', () => {
     it('should log info messages', () => {
       logger.info('Test message');
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleInfoSpy).toHaveBeenCalled();
     });
 
     it('should log info messages with context', () => {
       logger.info('Test message', { user: 'test' });
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleInfoSpy).toHaveBeenCalled();
     });
   });
 
@@ -70,12 +73,12 @@ describe('Logger', () => {
   describe('debug', () => {
     it('should log debug messages', () => {
       logger.debug('Debug message');
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleDebugSpy).toHaveBeenCalled();
     });
 
     it('should log debug messages with context', () => {
       logger.debug('Debug message', { detail: 'test' });
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleDebugSpy).toHaveBeenCalled();
     });
   });
 
@@ -83,13 +86,13 @@ describe('Logger', () => {
     it('should create logger with default context', () => {
       const contextLogger = createLogger({ requestId: 'test-123' });
       contextLogger.info('Test message');
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleInfoSpy).toHaveBeenCalled();
     });
 
     it('should merge context with log-specific context', () => {
       const contextLogger = createLogger({ requestId: 'test-123' });
       contextLogger.info('Test message', { additional: 'data' });
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleInfoSpy).toHaveBeenCalled();
     });
   });
 
@@ -111,13 +114,13 @@ describe('Logger', () => {
 
   describe('production mode', () => {
     it('should use JSON output in production', () => {
-      const prodLogger = createLogger({ env: 'production' });
+      const prodLogger = createLogger({ env: 'production' }, 'production');
       prodLogger.info('Test message');
-      expect(consoleLogSpy).toHaveBeenCalled();
+      expect(consoleInfoSpy).toHaveBeenCalled();
     });
 
     it('should log errors with full details in production', () => {
-      const prodLogger = createLogger({ env: 'production' });
+      const prodLogger = createLogger({ env: 'production' }, 'production');
       const error = new Error('Test error');
       prodLogger.error('Error occurred', error);
       expect(consoleErrorSpy).toHaveBeenCalled();

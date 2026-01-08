@@ -60,8 +60,9 @@ const CATEGORY_INFO = {
   'feature-flags': { title: 'Feature Flags', priority: 4 },
   'upload-config': { title: 'Upload Configuration', priority: 5 },
   analytics: { title: 'Analytics & Retention', priority: 6 },
-  turnstile: { title: 'Turnstile', priority: 7 },
-  development: { title: 'Development', priority: 8 },
+  observability: { title: 'Observability & Logging', priority: 7 },
+  turnstile: { title: 'Turnstile', priority: 8 },
+  development: { title: 'Development', priority: 9 },
 };
 
 const USAGE_LABELS = {

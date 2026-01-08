@@ -241,6 +241,16 @@
       "learn": false
     },
     {
+      "title": "Production Logging",
+      "description": "Enable Cloudflare Logpush to send Worker logs to R2 for long-term storage, compliance, and troubleshooting",
+      "url": "/deploy/config/enable-logging",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Queues",
       "description": "Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification",
       "url": "/deploy/config/queues",
@@ -770,5 +780,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-06T20:20:54.460Z"
+  "generatedAt": "2026-01-08T12:57:54.896Z"
 }

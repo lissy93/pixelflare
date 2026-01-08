@@ -746,6 +746,64 @@ const ENV_SCHEMA = {
     },
   ],
 
+  /** ==================== OBSERVABILITY ==================== */
+  observability: [
+    {
+      name: 'ENABLE_LOGPUSH',
+      type: 'boolean',
+      category: 'observability',
+      required: false,
+      default: false,
+      description: 'Enable Cloudflare Logpush to R2 for long-term log retention',
+      usedIn: ['deployment-script'],
+      example: 'true',
+      notes: 'Requires Workers Paid plan ($5/month) and R2 API tokens. Setup script will guide you through creating R2 tokens if not provided.',
+    },
+    {
+      name: 'R2_ACCESS_KEY_ID',
+      type: 'string',
+      category: 'observability',
+      required: false,
+      sensitive: true,
+      description: 'R2 API token Access Key ID for Logpush',
+      usedIn: ['deployment-script'],
+      example: 'abc123...',
+      notes: 'Required when ENABLE_LOGPUSH=true. Create at Cloudflare Dashboard > R2 > Manage R2 API Tokens with Admin Read & Write permissions.',
+    },
+    {
+      name: 'R2_SECRET_ACCESS_KEY',
+      type: 'string',
+      category: 'observability',
+      required: false,
+      sensitive: true,
+      description: 'R2 API token Secret Access Key for Logpush',
+      usedIn: ['deployment-script'],
+      example: 'xyz789...',
+      notes: 'Required when ENABLE_LOGPUSH=true. Create at Cloudflare Dashboard > R2 > Manage R2 API Tokens with Admin Read & Write permissions.',
+    },
+    {
+      name: 'LOGPUSH_R2_BUCKET',
+      type: 'string',
+      category: 'observability',
+      required: false,
+      description: 'R2 bucket name for storing logs (separate from app data bucket)',
+      usedIn: ['deployment-script'],
+      example: 'my-bucket-logs',
+      notes: 'Optional. Defaults to "{main-bucket-name}-logs" to keep logs separate from app data. Bucket will be created automatically if it doesn\'t exist.',
+    },
+    {
+      name: 'LOGPUSH_PATH_PREFIX',
+      type: 'string',
+      category: 'observability',
+      required: false,
+      default: 'logs/workers',
+      description: 'Path prefix for logs within R2 bucket',
+      usedIn: ['deployment-script'],
+      example: 'logs/workers',
+      notes: 'Logs stored at: {bucket}/{prefix}/{YYYY}/{MM}/{DD}/file.log',
+    },
+  ],
+
   /** ==================== ANALYTICS & RETENTION ==================== */
   analytics: [
     {

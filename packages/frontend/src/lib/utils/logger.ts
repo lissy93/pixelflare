@@ -94,21 +94,48 @@ function printServer(
   context?: Record<string, unknown>,
   err?: unknown
 ) {
-  const ctx =
-    err instanceof Error ? { ...context, errorName: err.name, errorMessage: err.message } : context;
-
-  // Server-side logging uses appropriate console methods based on level
-  if (level === 'debug') {
-    // eslint-disable-next-line no-console
-    console.debug(message, ctx ?? undefined);
-  } else if (level === 'info') {
-    console.info(message, ctx ?? undefined);
-  } else if (level === 'warn') {
-    console.warn(message, ctx ?? undefined);
+  if (!dev) {
+    // Production: structured JSON logging
+    const logData = {
+      level,
+      message,
+      timestamp: new Date().toISOString(),
+      ...(context || {}),
+      ...(err instanceof Error && {
+        error: {
+          name: err.name,
+          message: err.message,
+          stack: err.stack,
+        },
+      }),
+    };
+    writeToConsole(level, JSON.stringify(logData));
   } else {
-    console.error(message, ctx ?? undefined);
+    // Development: simple console logging
+    const ctx =
+      err instanceof Error ? { ...context, errorName: err.name, errorMessage: err.message } : context;
+    writeToConsole(level, message, ctx ?? undefined);
+    if (err instanceof Error && err.stack) console.error(err.stack);
   }
-  if (err instanceof Error && err.stack) console.error(err.stack);
+}
+
+function writeToConsole(level: LogLevel, ...args: unknown[]): void {
+  // Call console methods directly (not pre-bound) to allow test spying
+  switch (level) {
+    case 'debug':
+      // eslint-disable-next-line no-console
+      console.debug(...args);
+      break;
+    case 'info':
+      console.info(...args);
+      break;
+    case 'warn':
+      console.warn(...args);
+      break;
+    case 'error':
+      console.error(...args);
+      break;
+  }
 }
 
 function log(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {

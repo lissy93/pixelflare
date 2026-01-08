@@ -145,13 +145,79 @@ Frontend JavaScript errors and console logs from user browsers.
 
 ## Historical Logs (Logpush)
 
-Long-term log retention to external storage (S3, Google Cloud, HTTP endpoint).
+Pixelflare can automatically push logs to your R2 bucket for long-term retention and compliance.
+
+### Automatic Setup
+
+Logpush is configured automatically during deployment if you have:
+
+1. **Workers Paid plan** ($5/month)
+2. **Enable Logpush** in your `.env`:
+   ```bash
+   ENABLE_LOGPUSH=true
+   ```
+3. **R2 permissions** on your existing `CLOUDFLARE_API_TOKEN`
+
+**That's it!** The deployment script automatically:
+- Derives S3-compatible credentials from your existing API token
+- Creates a separate logs bucket (`{your-bucket}-logs`) to keep logs isolated from app data
+- Configures Logpush to push Worker logs to R2
+
+**Note:** Your `CLOUDFLARE_API_TOKEN` must have "Admin Read & Write" permissions for R2 buckets (check at [R2 API Tokens](https://dash.cloudflare.com) → **R2** → **Manage R2 API Tokens**)
+
+### What Gets Logged
+
+- All Worker requests and responses
+- `console.log()`, `console.error()`, etc. output
+- Uncaught exceptions with stack traces
+- Request metadata (timestamp, duration, status)
+
+### Log Organization
+
+Logs are stored in your R2 bucket at:
+```
+r2://your-bucket/logs/workers/YYYY/MM/DD/filename.log
+```
+
+Each file contains newline-delimited JSON:
+```json
+{"EventTimestampMs":1704629400000,"EventType":"fetch","Outcome":"ok","ScriptName":"pixflare-production-api","Logs":[{"level":"info","message":"Request completed"}]}
+{"EventTimestampMs":1704629401000,"EventType":"fetch","Outcome":"exception","ScriptName":"pixflare-production-api","Exceptions":[{"name":"Error","message":"Upload failed"}]}
+```
+
+### Querying Logs
+
+```bash
+# List recent log files
+npx wrangler r2 object list your-bucket --prefix logs/workers
+
+# Download specific day
+npx wrangler r2 object get your-bucket/logs/workers/2026/01/07/file.log
+
+# Find all errors from January 7th
+npx wrangler r2 object get your-bucket/logs/workers/2026/01/07/file.log | \
+  jq -r 'select(.Outcome == "exception") | [.EventTimestampMs, .Exceptions[0].message] | @csv'
+
+# Count requests by endpoint
+npx wrangler r2 object get your-bucket/logs/workers/2026/01/07/file.log | \
+  jq -r '.Logs[].message | select(contains("Request completed"))' | wc -l
+```
+
+### Manual Setup
+
+If automatic setup fails, create Logpush job manually:
 
 1. Go to [Analytics & Logs](https://dash.cloudflare.com/?to=/:account/analytics-and-logs/logpush) → **Logpush**
 2. Click **Create job**
-3. Select dataset (Workers Trace Events, HTTP Requests, etc.)
-4. Configure destination and filters
-5. Logs pushed automatically every ~30 seconds
+3. Select **Workers Trace Events** dataset
+4. Choose **R2** as destination
+5. Configure filters and enable
+
+### Cost
+
+- **Logpush:** $0.05 per million log entries (sampled at 10% by default)
+- **R2 Storage:** ~$0.015/GB/month
+- **Typical usage:** $1-5/month for most deployments
 
 ## Log Filtering & Formatting
 

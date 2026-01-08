@@ -370,7 +370,8 @@ Infra is provisioned with Terraform, and apps deployed with Wrangler, triggered 
 
 > [!NOTE]
 > Yes, this app is **very much** built-for to Cloudflare.
-> I usually avoid this, but in this instance it makes sense, since Cloudflare is by far the cheapest and offer the best performance.
+> I usually avoid this, but in this instance it makes sense from a technical perspective.
+> Cloudflare is by far the cheapest, most reliable and most performant option available.<br>
 > That said, we maintain standard URLs and easy import/export for painless migration if needed.
 
 ### File Structure

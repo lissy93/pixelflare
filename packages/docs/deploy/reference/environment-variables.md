@@ -9,7 +9,7 @@ priority: 61
 This page provides a complete reference for all environment variables used in Pixelflare.
 
 :::info Summary
-**75 total variables · 9 required · 66 optional · 11 sensitive · 1 deprecated**
+**80 total variables · 9 required · 71 optional · 13 sensitive · 1 deprecated**
 :::
 
 :::tip Auto-generated Documentation
@@ -138,6 +138,14 @@ Jump to any environment variable:
 - [`CLEANUP_CRON`](#cleanup-cron)
 - [`ANALYTICS_AGGREGATION_CRON`](#analytics-aggregation-cron)
 - [`BACKUP_SYNC_CRON`](#backup-sync-cron)
+
+### Observability & Logging
+
+- [`ENABLE_LOGPUSH`](#enable-logpush)
+- [`R2_ACCESS_KEY_ID`](#r2-access-key-id) <span class="sensitive-badge">sensitive</span>
+- [`R2_SECRET_ACCESS_KEY`](#r2-secret-access-key) <span class="sensitive-badge">sensitive</span>
+- [`LOGPUSH_R2_BUCKET`](#logpush-r2-bucket)
+- [`LOGPUSH_PATH_PREFIX`](#logpush-path-prefix)
 
 ### Turnstile
 
@@ -1119,6 +1127,77 @@ Cron schedule for backup sync (daily at 3 AM UTC)
 - **Terraform:** `backup_sync_cron`
 
 
+## Observability & Logging
+
+### `ENABLE_LOGPUSH`
+
+Enable Cloudflare Logpush to R2 for long-term log retention
+
+- **Type:** `boolean` <span class="default-value">(default: false)</span>
+- **Required:** <span class="optional-badge">optional</span>
+- **Default:** `false`
+- **Used in:** <span class="usage-badge">deployment-script</span>
+- **Example:** `true`
+
+> [!TIP]
+> Requires Workers Paid plan ($5/month) and R2 API tokens. Setup script will guide you through creating R2 tokens if not provided.
+
+### `R2_ACCESS_KEY_ID`
+
+> [!WARNING] Sensitive Value
+> Never commit this to version control. Store securely and pass via environment variables or secrets manager.
+
+R2 API token Access Key ID for Logpush
+
+- **Type:** `string`
+- **Required:** <span class="optional-badge">optional</span> <span class="sensitive-badge">sensitive</span>
+- **Used in:** <span class="usage-badge">deployment-script</span>
+- **Example:** `abc123...`
+
+> [!TIP]
+> Required when ENABLE_LOGPUSH=true. Create at Cloudflare Dashboard > R2 > Manage R2 API Tokens with Admin Read & Write permissions.
+
+### `R2_SECRET_ACCESS_KEY`
+
+> [!WARNING] Sensitive Value
+> Never commit this to version control. Store securely and pass via environment variables or secrets manager.
+
+R2 API token Secret Access Key for Logpush
+
+- **Type:** `string`
+- **Required:** <span class="optional-badge">optional</span> <span class="sensitive-badge">sensitive</span>
+- **Used in:** <span class="usage-badge">deployment-script</span>
+- **Example:** `xyz789...`
+
+> [!TIP]
+> Required when ENABLE_LOGPUSH=true. Create at Cloudflare Dashboard > R2 > Manage R2 API Tokens with Admin Read & Write permissions.
+
+### `LOGPUSH_R2_BUCKET`
+
+R2 bucket name for storing logs (separate from app data bucket)
+
+- **Type:** `string`
+- **Required:** <span class="optional-badge">optional</span>
+- **Used in:** <span class="usage-badge">deployment-script</span>
+- **Example:** `my-bucket-logs`
+
+> [!TIP]
+> Optional. Defaults to "{main-bucket-name}-logs" to keep logs separate from app data. Bucket will be created automatically if it doesn't exist.
+
+### `LOGPUSH_PATH_PREFIX`
+
+Path prefix for logs within R2 bucket
+
+- **Type:** `string` <span class="default-value">(default: "logs/workers")</span>
+- **Required:** <span class="optional-badge">optional</span>
+- **Default:** `"logs/workers"`
+- **Used in:** <span class="usage-badge">deployment-script</span>
+- **Example:** `logs/workers`
+
+> [!TIP]
+> Logs stored at: {bucket}/{prefix}/{YYYY}/{MM}/{DD}/file.log
+
+
 ## Turnstile
 
 ### `TURNSTILE_SITE_KEY`
@@ -1448,6 +1527,24 @@ KV_CACHE=
 
 # Cron schedule for backup sync (daily at 3 AM UTC)
 # BACKUP_SYNC_CRON=0 3 * * *
+
+# Observability & Logging
+# -------------------------
+
+# Enable Cloudflare Logpush to R2 for long-term log retention
+# ENABLE_LOGPUSH=true
+
+# R2 API token Access Key ID for Logpush
+# R2_ACCESS_KEY_ID=abc123...
+
+# R2 API token Secret Access Key for Logpush
+# R2_SECRET_ACCESS_KEY=xyz789...
+
+# R2 bucket name for storing logs (separate from app data bucket)
+# LOGPUSH_R2_BUCKET=my-bucket-logs
+
+# Path prefix for logs within R2 bucket
+# LOGPUSH_PATH_PREFIX=logs/workers
 
 # Turnstile
 # -----------

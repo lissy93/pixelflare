@@ -16,7 +16,7 @@ import type {
   CustomDomainQueueMessage,
 } from '@pixflare/shared/types';
 import { createAuthConfig } from './lib/authjs';
-import { createLogger, type Logger } from '@/lib/logger';
+import { createLogger, setGlobalEnvironment, type Logger } from '@/lib/logger';
 import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { customDomainMiddleware } from '@/middleware/custom-domain';
 import { loggingMiddleware } from '@/middleware/logging';
@@ -216,6 +216,10 @@ app.onError(async (err, c) => {
 
 // Scheduled handler for cron jobs
 const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx) => {
+  // Set global environment for all loggers
+  if (env.ENVIRONMENT) {
+    setGlobalEnvironment(env.ENVIRONMENT);
+  }
   const {
     getCronJobType,
     CLEANUP_CRON_DEFAULT,
@@ -321,6 +325,11 @@ const queue = async (
   batch: MessageBatch<VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage>,
   env: Env
 ): Promise<void> => {
+  // Set global environment for all loggers
+  if (env.ENVIRONMENT) {
+    setGlobalEnvironment(env.ENVIRONMENT);
+  }
+
   // Route to appropriate handler based on queue name
   if (batch.queue.includes('image-processing-queue')) {
     await handleVariantQueue(batch as MessageBatch<VariantQueueMessage>, env);
@@ -336,7 +345,13 @@ const queue = async (
 
 // Export fetch, scheduled, and queue handlers
 export default {
-  fetch: app.fetch,
+  fetch: (request: Request, env: Env, ctx: ExecutionContext) => {
+    // Set global environment for all loggers
+    if (env.ENVIRONMENT) {
+      setGlobalEnvironment(env.ENVIRONMENT);
+    }
+    return app.fetch(request, env, ctx);
+  },
   scheduled,
   queue,
 };

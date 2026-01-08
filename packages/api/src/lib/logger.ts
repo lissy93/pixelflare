@@ -7,6 +7,13 @@
 
 import { SLOW_REQUEST_THRESHOLD_MS, LOG_REQUEST_ID_LENGTH } from '@pixflare/config';
 
+// Global environment storage (set by worker initialization)
+let globalEnvironment: string | undefined;
+
+export function setGlobalEnvironment(env: string) {
+  globalEnvironment = env;
+}
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface LogContext {
@@ -36,16 +43,18 @@ interface LogEntry {
  */
 export class Logger {
   private context: LogContext;
+  private environment?: string;
 
-  constructor(context: LogContext = {}) {
+  constructor(context: LogContext = {}, environment?: string) {
     this.context = context;
+    this.environment = environment;
   }
 
   /**
    * Create a child logger with additional context
    */
   child(additionalContext: LogContext): Logger {
-    return new Logger({ ...this.context, ...additionalContext });
+    return new Logger({ ...this.context, ...additionalContext }, this.environment);
   }
 
   /**
@@ -107,8 +116,61 @@ export class Logger {
       entry.error = error;
     }
 
-    // Format for development (colorized, concise)
-    this.formatDevLog(entry);
+    // Use JSON format in production (wrangler dev always sets ENVIRONMENT to "development")
+    // Environment is passed from middleware which has access to c.env
+    const isProd = this.environment && this.environment !== 'development';
+
+    if (isProd) {
+      this.formatJsonLog(entry);
+    } else {
+      this.formatDevLog(entry);
+    }
+  }
+
+  /**
+   * Format log entry as JSON for production (structured logging)
+   */
+  private formatJsonLog(entry: LogEntry): void {
+    // Flatten context for easier parsing
+    const logData = {
+      level: entry.level,
+      message: entry.message,
+      timestamp: entry.timestamp,
+      // Flatten context fields to top level for easier querying
+      ...(entry.context || {}),
+      // Include error details if present
+      ...(entry.error && {
+        error: {
+          name: entry.error.name,
+          message: entry.error.message,
+          stack: entry.error.stack,
+        },
+      }),
+    };
+
+    this.writeToConsole(entry.level, JSON.stringify(logData));
+  }
+
+  /**
+   * Write to appropriate console method based on log level
+   */
+  private writeToConsole(level: LogLevel, output: string): void {
+    // Call console methods directly (not pre-bound) to allow test spying
+    switch (level) {
+      case 'debug':
+        // eslint-disable-next-line no-console
+        console.debug(output);
+        break;
+      case 'info':
+        console.info(output);
+        break;
+      case 'warn':
+        console.warn(output);
+        break;
+      case 'error':
+        console.error(output);
+        break;
+    }
   }
 
   /**
@@ -153,11 +215,12 @@ export class Logger {
     const contextStr =
       contextParts.length > 0 ? ` ${colors.gray}[${contextParts.join(' ')}]${colors.reset}` : '';
 
-    // For errors, show full details
+    // Build main log line
+    const mainLine = `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`;
+
+    // For errors, show full details with stack trace
     if (entry.level === 'error' && entry.error) {
-      console.error(
-        `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
-      );
+      this.writeToConsole('error', mainLine);
       console.error(`${colors.red}  ↳ ${entry.error.name}: ${entry.error.message}${colors.reset}`);
       if (entry.error.stack) {
         const stackLines = entry.error.stack.split('\n').slice(1, 4); // First 3 lines
@@ -167,29 +230,20 @@ export class Logger {
       }
     } else {
       // Concise one-line output for non-errors
-      if (entry.level === 'debug' || entry.level === 'info') {
-        // eslint-disable-next-line no-console -- Logger needs console for output
-        console.log(
-          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
-        );
-      } else if (entry.level === 'warn') {
-        console.warn(
-          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
-        );
-      } else {
-        console.error(
-          `${colors.gray}${time}${colors.reset} ${levelColor}${levelStr}${colors.reset} ${entry.message}${contextStr}`
-        );
-      }
+      this.writeToConsole(entry.level, mainLine);
     }
   }
 }
 
 /**
  * Create a logger instance
+ * @param context - Additional context to include in logs
+ * @param environment - Environment name (from c.env.ENVIRONMENT or global)
  */
-export function createLogger(context?: LogContext): Logger {
-  return new Logger(context);
+export function createLogger(context?: LogContext, environment?: string): Logger {
+  // Use provided environment, fallback to global, then default to undefined
+  const env = environment || globalEnvironment;
+  return new Logger(context, env);
 }
 
 /**

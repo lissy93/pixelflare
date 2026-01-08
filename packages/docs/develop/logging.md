@@ -158,7 +158,7 @@ logger.error('error');
 
 ### Local Development
 
-Logs appear directly in your terminal when running `pnpm dev`. The API logs are colorized:
+Logs appear directly in your terminal when running `pnpm dev`. The API logs are colorized for easy reading:
 
 ```
 10:15:31 INFO  Incoming request [req=abc123de GET /v1/images]
@@ -176,34 +176,101 @@ Errors show the error name, message, and stack trace:
 
 Frontend logs appear in your browser's developer console (F12 or Cmd+Option+I). They're grouped and styled for easy scanning.
 
-### Production (Cloudflare)
+### Production - Structured JSON Logs
 
-For deployed workers, view logs in the Cloudflare dashboard:
+In production, both API and frontend (SSR) automatically output **structured JSON logs** for parsing by log aggregators:
+
+```json
+{
+  "level": "error",
+  "message": "Upload failed",
+  "timestamp": "2026-01-07T12:34:56.789Z",
+  "requestId": "abc123de",
+  "path": "/v1/upload",
+  "method": "POST",
+  "statusCode": 500,
+  "duration": 145,
+  "error": {
+    "name": "NetworkError",
+    "message": "Connection timeout",
+    "stack": "..."
+  }
+}
+```
+
+### Real-Time Logs (Wrangler Tail)
+
+Stream production logs in real-time using Wrangler:
+
+```bash
+# API Worker logs
+npx wrangler tail --config packages/api/wrangler.production.toml
+
+# Only errors
+npx wrangler tail --status error --config packages/api/wrangler.production.toml
+
+# Specific HTTP methods
+npx wrangler tail --method POST --config packages/api/wrangler.production.toml
+
+# JSON format for parsing
+npx wrangler tail --format json --config packages/api/wrangler.production.toml
+```
+
+### Cloudflare Dashboard
+
+View logs in the Cloudflare dashboard with query capabilities:
 
 1. Go to [dash.cloudflare.com](https://dash.cloudflare.com)
-2. Select your account and zone
-3. Navigate to Workers & Pages > your worker
-4. Click the "Logs" tab
+2. Navigate to **Workers & Pages** > your worker
+3. Click the **Logs** tab
+4. Use the query builder to filter by:
+   - Log level (debug, info, warn, error)
+   - Time range (last hour, day, week)
+   - Custom filters (requestId, statusCode, etc.)
 
-You can also stream logs in real-time using Wrangler:
+**Workers Logs Features:**
+- 30-day retention included (no extra cost with Workers Paid)
+- Query with SQL-like syntax
+- Export results to CSV
+- 10% sampling by default (adjustable in `wrangler.toml`)
 
+### Long-Term Storage (Logpush to R2)
+
+For compliance, debugging, and historical analysis, Pixelflare can push logs to R2 for unlimited retention:
+
+**Setup:**
+1. Create R2 API tokens at [dash.cloudflare.com](https://dash.cloudflare.com) → **R2** → **Manage R2 API Tokens**
+2. Add to your `.env`:
+   ```bash
+   R2_ACCESS_KEY_ID='your_access_key_id'
+   R2_SECRET_ACCESS_KEY='your_secret_access_key'
+   ```
+3. Run deployment script - Logpush is configured automatically
+
+**Querying R2 Logs:**
 ```bash
-npx wrangler tail --config packages/api/wrangler.production.toml
+# List log files
+npx wrangler r2 object list your-bucket-name --prefix logs/workers
+
+# Download a specific day's logs
+npx wrangler r2 object get your-bucket-name/logs/workers/2026/01/07/file.log
+
+# Query with jq
+npx wrangler r2 object get your-bucket-name/logs/workers/2026/01/07/file.log | \
+  jq '.[] | select(.level == "error")'
 ```
 
-Add filters to focus on specific requests:
+**Cost:** ~$0.05 per million log entries + R2 storage (pennies/month)
 
-```bash
-# Only errors
-npx wrangler tail --status error
+### Frontend Production Logs
 
-# Specific path
-npx wrangler tail --search "/v1/images"
-```
+Frontend logs in production:
+- **Browser logs:** Only warnings and errors (configurable via `PUBLIC_LOG_LEVEL`)
+- **SSR logs:** Structured JSON in Cloudflare Pages logs
+- **View:** Dashboard → **Workers & Pages** → **Pages** → your project → **Functions**
 
-### Frontend (Production)
+---
 
-Frontend logs in production only show warnings and errors by default. These appear in the user's browser console. For server-side logs (during SSR), check your Cloudflare Pages deployment logs in the dashboard.
 
 ## Architecture
 

@@ -7,12 +7,29 @@
  */
 
 const path = require('path');
+const fs = require('fs');
 const { execSync } = require('child_process');
 const { writeFile, generateHeader, readTerraformOutput, logger } = require('../lib/env-generator.cjs');
 const { getVarsByUsage } = require('../lib/env-schema.cjs');
 
 const ROOT_DIR = path.join(__dirname, '../..');
 const TERRAFORM_DIR = path.join(ROOT_DIR, 'terraform');
+
+// Load .env file if it exists
+const envPath = path.join(ROOT_DIR, '.env');
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, 'utf8');
+  envContent.split('\n').forEach(line => {
+    const match = line.match(/^([^=:#]+)=(.*)$/);
+    if (match) {
+      const key = match[1].trim();
+      const value = match[2].trim().replace(/^['"]|['"]$/g, ''); // Remove quotes
+      if (!process.env[key]) { // Don't override existing env vars
+        process.env[key] = value;
+      }
+  }
+  });
+}
 
 const QUEUE_CONFIG = {
   variant: { batch: 5, timeout: 30, retries: 3 },
@@ -34,6 +51,13 @@ function generateWranglerConfig(config, environment) {
   lines.push('main = "src/index.ts"');
   lines.push(`compatibility_date = "${process.env.WRANGLER_COMPATIBILITY_DATE || '2024-11-01'}"`);
   // lines.push('compatibility_flags = ["nodejs_compat"]'); // Adding this will break everything. Don't uncomment.
+
+  // Enable Logpush if configured via ENABLE_LOGPUSH env var
+  const enableLogpush = process.env.ENABLE_LOGPUSH === 'true';
+  if (enableLogpush) {
+    lines.push('logpush = true');
+  }
+
   lines.push('');
 
   // D1 Database
@@ -106,10 +130,11 @@ function generateWranglerConfig(config, environment) {
     const wranglerKey = varDef.wranglerVar || varDef.name;
     const terraformKey = varDef.terraformVar;
 
-    // Special case: ENVIRONMENT uses detected environment, not terraform output
+    // Special case: ENVIRONMENT - check .env first, then use detected environment
     let value;
     if (wranglerKey === 'ENVIRONMENT') {
-      value = environment;
+      // Prefer explicit ENVIRONMENT from .env, fallback to auto-detected
+      value = process.env.ENVIRONMENT || environment;
     } else {
       // Get value from terraform output (uses snake_case keys)
       value = terraformKey ? config[terraformKey] : config[varDef.name.toLowerCase()];
