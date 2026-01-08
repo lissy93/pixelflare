@@ -4,10 +4,11 @@
  * Nightly cron job to sync pending images to S3
  */
 
-import { images, userBackupConfigs } from '@database';
+import { images, userBackupConfigs, users } from '@database';
 import { eq, and, sql } from 'drizzle-orm';
 import type { Env, BackupQueueMessage } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
+import { canAccessPremiumFeature } from '@/lib/feature-access';
 import { logger } from '@/lib/logger';
 
 const MAX_IMAGES_PER_USER = 100;
@@ -27,10 +28,14 @@ export async function handleScheduledBackupSync(env: Env): Promise<{
 
   const db = getDb(env.DB);
 
-  // Get all users with enabled backup configs
+  // Get all users with enabled backup configs (including plan tier for access control)
   const enabledConfigs = await db
-    .select()
+    .select({
+      owner: userBackupConfigs.owner,
+      plan_tier: users.plan_tier,
+    })
     .from(userBackupConfigs)
+    .innerJoin(users, eq(userBackupConfigs.owner, users.owner))
     .where(eq(userBackupConfigs.enabled, 1))
     .all();
 
@@ -39,9 +44,19 @@ export async function handleScheduledBackupSync(env: Env): Promise<{
     return { usersProcessed: 0, imagesQueued: 0 };
   }
 
+  // Filter out free users when billing is enabled
+  const allowedConfigs = enabledConfigs.filter((config) =>
+    canAccessPremiumFeature(config.plan_tier, env)
+  );
+
+  if (allowedConfigs.length === 0) {
+    logger.info('No users with premium access to backup feature');
+    return { usersProcessed: 0, imagesQueued: 0 };
+  }
+
   let totalQueued = 0;
 
-  for (const config of enabledConfigs) {
+  for (const config of allowedConfigs) {
     try {
       // Get pending images for this user
       const pendingImages = await db
@@ -90,7 +105,7 @@ export async function handleScheduledBackupSync(env: Env): Promise<{
   }
 
   return {
-    usersProcessed: enabledConfigs.length,
+    usersProcessed: allowedConfigs.length,
     imagesQueued: totalQueued,
   };
 }

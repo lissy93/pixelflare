@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**239 components** across **24 categories**
+**240 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -121,6 +121,16 @@ Header with search
 #### WorldMap
 
 **Path:** [`lib/components/charts/WorldMap.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/charts/WorldMap.svelte)
+
+---
+
+### common
+
+1 component
+
+#### FeatureLockedNotice
+
+**Path:** [`lib/components/common/FeatureLockedNotice.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/common/FeatureLockedNotice.svelte)
 
 ---
 
@@ -1358,6 +1368,7 @@ Album Selection
 | `VariantsCountriesCell` | charts | `lib/components/charts/table-cells` |
 | `VariantUsageChart` | charts | `lib/components/charts` |
 | `WorldMap` | charts | `lib/components/charts` |
+| `FeatureLockedNotice` | common | `lib/components/common` |
 | `AlbumsSection` | dashboard | `lib/components/dashboard` |
 | `CollapsibleSection` | dashboard | `lib/components/dashboard` |
 | `FavouritesSection` | dashboard | `lib/components/dashboard` |

@@ -4,11 +4,12 @@
  * S3 backup configuration and sync endpoints
  */
 
-import { images, userBackupConfigs } from '@database';
+import { images, userBackupConfigs, users } from '@database';
 import { eq, and, sql } from 'drizzle-orm';
 import type { BackupQueueMessage } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
-import { ValidationError, NotFoundError } from '@/lib/errors';
+import { ValidationError, NotFoundError, ForbiddenError } from '@/lib/errors';
+import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { createRouter } from '@/lib/router';
 import {
   getBackupConfigRoute,
@@ -64,6 +65,13 @@ backupRouter.openapi(upsertBackupConfigRoute, async (c) => {
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
 
+  // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
+  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, auth.owner)).get();
+
+  if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
+    throw new ForbiddenError(getPremiumFeatureErrorMessage('S3 backups'));
+  }
+
   if (!c.env.BACKUP_ENCRYPTION_KEY) {
     throw new ValidationError('Backup encryption key not configured');
   }
@@ -93,6 +101,13 @@ backupRouter.openapi(updateBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
+
+  // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
+  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, auth.owner)).get();
+
+  if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
+    throw new ForbiddenError(getPremiumFeatureErrorMessage('S3 backups'));
+  }
 
   if (!c.env.BACKUP_ENCRYPTION_KEY) {
     throw new ValidationError('Backup encryption key not configured');

@@ -3,6 +3,7 @@
   import { Edit, Trash2, TestTube2, CircleCheck, CircleX } from 'lucide-svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
+  import FeatureLockedNotice from '$lib/components/common/FeatureLockedNotice.svelte';
   import { t, m } from '$lib/utils/language';
   import {
     getBackupConfig,
@@ -14,6 +15,7 @@
     getBackupStats,
   } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
+  import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import toast from '$lib/components/ui/Toast';
   import type {
     BackupConfigResource,
@@ -32,8 +34,13 @@
   let syncing = $state(false);
   let editing = $state(false);
   let showDeleteDialog = $state(false);
+  let canAccessFeature = $state(true);
+  let checkingAccess = $state(true);
 
   onMount(async () => {
+    const access = await checkPremiumFeatureAccess();
+    canAccessFeature = access.canAccess;
+    checkingAccess = false;
     await loadConfig();
   });
 
@@ -170,7 +177,14 @@
   }
 </script>
 
-<div class="flex items-center justify-end flex-col sm:flex-row gap-4 mb-2 mt-0 xl:mt-[-2rem]">
+{#if checkingAccess}
+  <div class="flex justify-center py-8">
+    <span class="loading loading-spinner loading-lg"></span>
+  </div>
+{:else if !canAccessFeature}
+  <FeatureLockedNotice featureName={t(m.s3_backup_title)} />
+{:else}
+  <div class="flex items-center justify-end flex-col sm:flex-row gap-4 mb-2 mt-0 xl:mt-[-2rem]">
   {#if config && !editing}
     <div class="flex gap-2">
       <button
@@ -273,6 +287,7 @@
       </div>
     </div>
   </div>
+{/if}
 {/if}
 
 <ConfirmDialog

@@ -1,11 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { createEventDispatcher } from 'svelte';
   import { createCustomDomain, verifyCustomDomain, deleteCustomDomain } from '$lib/api/client';
   import { logger } from '$lib/utils/logger';
   import { getUserMessage } from '$lib/utils/errors';
+  import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { ShieldAlert } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
+  import FeatureLockedNotice from '$lib/components/common/FeatureLockedNotice.svelte';
 
   interface Props {
     domain: CustomDomainResource | null;
@@ -24,6 +27,14 @@
   let isDeleting = $state(false);
   let error = $state<string | null>(null);
   let showForm = $state(false);
+  let canAccessFeature = $state(true);
+  let checkingAccess = $state(true);
+
+  onMount(async () => {
+    const access = await checkPremiumFeatureAccess();
+    canAccessFeature = access.canAccess;
+    checkingAccess = false;
+  });
 
   $effect(() => {
     if (domain) {
@@ -117,8 +128,15 @@
   }
 </script>
 
-{#if error}
-  <div class="alert alert-error mb-4">
+{#if checkingAccess}
+  <div class="flex justify-center py-8">
+    <span class="loading loading-spinner loading-lg"></span>
+  </div>
+{:else if !canAccessFeature}
+  <FeatureLockedNotice featureName={t(m.settings_custom_domain_title)} />
+{:else}
+  {#if error}
+    <div class="alert alert-error mb-4">
     <svg
       xmlns="http://www.w3.org/2000/svg"
       class="h-6 w-6 shrink-0 stroke-current"
@@ -295,4 +313,5 @@
       {/if}
     </div>
   </form>
+{/if}
 {/if}

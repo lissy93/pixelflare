@@ -7,6 +7,7 @@
   import { getCustomDomain } from '$lib/api/client';
   import { logger } from '$lib/utils/logger';
   import { getUserMessage } from '$lib/utils/errors';
+  import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { TriangleAlert } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
@@ -15,6 +16,7 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
   let featureEnabled = $state(false);
+  let canAccessFeature = $state(true);
 
   async function loadCustomDomain() {
     try {
@@ -42,8 +44,10 @@
     }
   }
 
-  onMount(() => {
-    loadCustomDomain();
+  onMount(async () => {
+    const access = await checkPremiumFeatureAccess();
+    canAccessFeature = access.canAccess;
+    await loadCustomDomain();
   });
 
   function handleDomainUpdated(event: CustomEvent<CustomDomainResource>) {
@@ -83,7 +87,7 @@
     </div>
   </SettingsCard>
 
-  {#if featureEnabled && !loading}
+  {#if featureEnabled && !loading && canAccessFeature}
     <SettingsCard
       id="domain-guide"
       title={t(m.settings_custom_domain_guide_title)}

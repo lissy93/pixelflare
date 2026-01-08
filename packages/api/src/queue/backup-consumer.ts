@@ -4,8 +4,11 @@
  * Processes S3 backup sync jobs from the queue with exponential backoff retry
  */
 
+import { users } from '@database';
+import { eq } from 'drizzle-orm';
 import type { Env, BackupQueueMessage } from '@pixflare/shared/types';
 import { getDb, type Database } from '@/lib/db';
+import { canAccessPremiumFeature } from '@/lib/feature-access';
 import { logger } from '@/lib/logger';
 import { syncImageToS3 } from '@/services/s3-backup';
 
@@ -63,6 +66,18 @@ async function processBackupSync(
   const { image_id, owner } = message;
 
   logger.info('Processing backup sync', { imageId: image_id, owner });
+
+  // Check if user has access to S3 backups (premium feature)
+  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, owner)).get();
+
+  if (!user || !canAccessPremiumFeature(user.plan_tier, env)) {
+    logger.warn('Skipping backup sync for user without premium access', {
+      imageId: image_id,
+      owner,
+      planTier: user?.plan_tier,
+    });
+    return; // Skip processing without error
+  }
 
   await syncImageToS3(db, env, image_id, owner);
 

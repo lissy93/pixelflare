@@ -11,6 +11,7 @@ import {
   ServiceUnavailableError,
   ValidationError,
 } from '@/lib/errors';
+import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { createLogger } from '@/lib/logger';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
@@ -74,14 +75,12 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
     throw new ServiceUnavailableError('Custom domains feature is not enabled');
   }
 
-  // Enforce plan tier - custom domains only available on paid plans
+  // Enforce plan tier - custom domains only available on paid plans (when billing is enabled)
   const userStmt = db.prepare('SELECT plan_tier FROM users WHERE owner = ?');
   const user = await userStmt.bind(auth.owner).first<{ plan_tier: string }>();
 
-  if (!user || user.plan_tier === 'free') {
-    throw new ForbiddenError(
-      'Custom domains require a paid plan. Upgrade to Starter or Pro to use this feature.'
-    );
+  if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
+    throw new ForbiddenError(getPremiumFeatureErrorMessage('Custom domains'));
   }
 
   // Check if credentials are actually configured (not just placeholder values)
