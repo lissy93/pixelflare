@@ -16,6 +16,11 @@ node_modules/
 vite.config.ts.timestamp-*
 package-lock.json
 pnpm-lock.yaml
+packages/i18n/src/paraglide/
+packages/i18n/project.inlang/settings.json
+packages/shared/docs-manifest.json
+packages/docs/.vitepress/cache/
+packages/docs/.vitepress/dist/
 
 # IDE
 .vscode/
