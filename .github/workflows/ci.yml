@@ -370,8 +370,6 @@ jobs:
           [ "${{ needs.format.result }}" != "success" ] && PASS=false
           [ "${{ needs.test.result }}" != "success" ] && PASS=false
 
-          echo "## 🎯 CI Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
           [ "$PASS" = "true" ] && echo "🎉 **All checks passed!**" >> $GITHUB_STEP_SUMMARY || echo "⛔ **Some checks failed**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY

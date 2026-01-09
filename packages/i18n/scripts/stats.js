@@ -24,11 +24,14 @@ const QUALITY_GATES = {
 
 const issues = { warnings: [], errors: [] };
 const isMarkdown = process.argv.includes('--markdown');
+const print = console.log;
 
-// Helper to add check result
+// Helpers
 const addCheck = (count, type, message, cmd) => {
   if (count > 0) issues[type].push(`${message}. Run \`npm run ${cmd}\` for details.`);
 };
+const getCoverage = (translated, total) => ((translated / total) * 100).toFixed(1);
+const isCritical = (coverage) => coverage < QUALITY_GATES.minTranslationCoverage;
 
 if (!isMarkdown) {
   logger.title('🌐 i18n Statistics Overview');
@@ -102,10 +105,6 @@ if (hasCritical) {
 
 // 5. Missing translations (WARNING or ERROR based on quality gates)
 const { totalMissing, languageCount, results, totalKeys: enTotalKeys } = findMissingTranslations();
-
-const getCoverage = (translated, total) => ((translated / total) * 100).toFixed(1);
-const isCritical = (coverage) => coverage < QUALITY_GATES.minTranslationCoverage;
-
 let missingStatus = '✅';
 let missingColor = logger.colors.green;
 
@@ -162,7 +161,6 @@ if (!isMarkdown) {
 
 // Output results
 if (isMarkdown) {
-  // Markdown table for CI
   const rows = [
     ['Hard-coded Strings', hardcodedStatus, `${totalStrings} in ${hardcodedFiles.length} files`],
     ['Invalid Keys', invalidStatus, `${totalInvalid} in ${invalidFiles.length} files`],
@@ -171,28 +169,20 @@ if (isMarkdown) {
     ['Missing Translations', missingStatus, `${totalMissing} across ${languageCount} locales`],
   ];
 
-  console.log('| Check | Status | Details |');
-  console.log('|-------|--------|---------|');
-  rows.forEach(([check, status, details]) => console.log(`| ${check} | ${status} | ${details} |`));
+  print('| Check | Status | Details |');
+  print('|-------|--------|---------|');
+  rows.forEach(([check, status, details]) => print(`| ${check} | ${status} | ${details} |`));
 
-  console.log('\n<details>');
-  console.log('\n<summary>**Language Coverage:**</summary>');
-  Object.keys(results)
-    .sort()
-    .forEach((lang) => {
-      const { translated, total } = results[lang];
-      const percent = getCoverage(translated, total);
-      const statusMoji =
-        Number(percent) >= QUALITY_GATES.suggestTranslationCoverage
-          ? '✅'
-          : Number(percent) < QUALITY_GATES.minLanguageCoverage
-            ? '❌'
-            : '⚠️';
-      console.log(
-        `- ![${lang}](https://flagcdn.com/16x12/${lang}.png) - ${percent}% ${statusMoji}`
-      );
-    });
-  console.log('\n</details>');
+  const langs = Object.keys(results).sort();
+  const langCoverage = langs.map((lang) => {
+    const { translated, total } = results[lang];
+    return getCoverage(translated, total);
+  });
+
+  print('\n\n**Translation Coverage by Language:**');
+  print(`\n\n| ${langs.map((lang) => `![${lang}](https://flagcdn.com/16x12/${lang}.png)`).join(' | ')} |`);
+  print(`| ${langs.map(() => '---').join(' | ')} |`);
+  print(`| ${langCoverage.map((cov) => `${cov}%`).join(' | ')} |`);
   process.exit(0);
 }
 
