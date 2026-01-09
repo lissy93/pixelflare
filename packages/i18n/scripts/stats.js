@@ -180,7 +180,9 @@ if (isMarkdown) {
   });
 
   print('\n\n**Translation Coverage by Language:**');
-  print(`\n\n| ${langs.map((lang) => `![${lang}](https://flagcdn.com/16x12/${lang}.png)`).join(' | ')} |`);
+  print(
+    `\n\n| ${langs.map((lang) => `![${lang}](https://flagcdn.com/16x12/${lang}.png)`).join(' | ')} |`
+  );
   print(`| ${langs.map(() => '---').join(' | ')} |`);
   print(`| ${langCoverage.map((cov) => `${cov}%`).join(' | ')} |`);
   process.exit(0);
