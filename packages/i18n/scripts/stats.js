@@ -18,6 +18,7 @@ import { log, logger } from './logger.js';
 // Quality gates
 const QUALITY_GATES = {
   minTranslationCoverage: 80, // Error if overall coverage < 80%
+  suggestTranslationCoverage: 90,
   minLanguageCoverage: 20, // Error if any language < 20%
 };
 
@@ -181,7 +182,13 @@ if (isMarkdown) {
     .forEach((lang) => {
       const { translated, total } = results[lang];
       const percent = ((translated / total) * 100).toFixed(1);
-      console.log(`- ${lang.toUpperCase()}: ${percent}% (${translated}/${total})`);
+      const statusMoji =
+        Number(percent) > QUALITY_GATES.suggestTranslationCoverage
+          ? '✅'
+          : Number(percent) < QUALITY_GATES.minLanguageCoverage
+        ? '❌'
+        : '⚠️';
+      console.log(`- ![${lang}](https://flagcdn.com/16x12/${lang}.png) - ${percent}% ${statusMoji}`);
     });
   process.exit(0);
 } else {
