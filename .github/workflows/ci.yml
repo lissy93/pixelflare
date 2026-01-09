@@ -55,37 +55,28 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Get pnpm store directory
-        shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+      - run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          restore-keys: ${{ runner.os }}-pnpm-store-
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
 
-      - name: Create dependencies cache
-        uses: actions/cache/save@v4
+      - uses: actions/cache/save@v4
         with:
           path: |
             node_modules
@@ -102,22 +93,16 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -125,11 +110,9 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Build all packages
-        run: pnpm run build
+      - run: pnpm run build
 
-      - name: Create build cache
-        uses: actions/cache/save@v4
+      - uses: actions/cache/save@v4
         with:
           path: |
             packages/*/dist
@@ -137,14 +120,12 @@ jobs:
             packages/shared/docs-manifest.json
           key: ${{ runner.os }}-build-${{ github.sha }}
 
-      - name: Upload bundle stats to Codecov
+      - uses: codecov/codecov-action@v4
         if: env.CODECOV_ENABLED == 'true'
-        uses: codecov/codecov-action@v4
         continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: bundle-size
-          name: bundle-analysis
           fail_ci_if_error: false
           directory: ./packages/frontend/.svelte-kit/output/client/_app/immutable
 
@@ -160,33 +141,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - '@pixflare/api'
-          - '@pixflare/frontend'
-          - '@pixflare/gateway'
-          - '@pixflare/i18n'
-          - '@pixflare/shared'
-          - '@pixflare/config'
-          - '@pixflare/database'
-          - '@pixflare/tooling'
-          - '@pixflare/docs'
+        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -194,8 +160,7 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Restore build cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             packages/*/dist
@@ -204,21 +169,17 @@ jobs:
           key: ${{ runner.os }}-build-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Run type check for ${{ matrix.package }}
-        run: |
+      - run: |
           if [ "${{ matrix.package }}" = "@pixflare/frontend" ]; then
             pnpm --filter ${{ matrix.package }} run check
           else
             pnpm --filter ${{ matrix.package }} run type-check
           fi
 
-      - name: Summary
-        if: failure()
+      - if: failure()
         run: |
-          echo "## ❌ Type Check Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Type checking failed for \`${{ matrix.package }}\`." >> $GITHUB_STEP_SUMMARY
-          echo "Please review the errors above and fix the type issues." >> $GITHUB_STEP_SUMMARY
+          echo "### ❌ Type Check Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
+          echo "Type checking failed for \`${{ matrix.package }}\`. Please review the errors above." >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # Lint: Run ESLint across all packages
@@ -232,33 +193,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - '@pixflare/api'
-          - '@pixflare/frontend'
-          - '@pixflare/gateway'
-          - '@pixflare/i18n'
-          - '@pixflare/shared'
-          - '@pixflare/config'
-          - '@pixflare/database'
-          - '@pixflare/tooling'
-          - '@pixflare/docs'
+        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -266,20 +212,15 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Run lint for ${{ matrix.package }}
-        run: pnpm --filter ${{ matrix.package }} run lint
+      - run: pnpm --filter ${{ matrix.package }} run lint
 
-      - name: Summary
-        if: failure()
+      - if: failure()
         run: |
           echo "### ❌ Lint Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Linting failed for \`${{ matrix.package }}\`." >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run lint:fix\` to auto-fix issues." >> $GITHUB_STEP_SUMMARY
+          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run lint:fix\`" >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
-  # Format Check: Verify code formatting (non-blocking warnings)
+  # Format Check: Verify code formatting across all packages
   # ============================================================================
   format:
     name: Format Check (${{ matrix.package }})
@@ -287,37 +228,21 @@ jobs:
     needs: setup
     permissions:
       contents: read
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - '@pixflare/api'
-          - '@pixflare/frontend'
-          - '@pixflare/gateway'
-          - '@pixflare/i18n'
-          - '@pixflare/shared'
-          - '@pixflare/config'
-          - '@pixflare/database'
-          - '@pixflare/tooling'
-          - '@pixflare/docs'
+        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -325,17 +250,12 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Run format check for ${{ matrix.package }}
-        run: pnpm --filter ${{ matrix.package }} run format:check
+      - run: pnpm --filter ${{ matrix.package }} run format:check
 
-      - name: Summary
-        if: failure()
+      - if: failure()
         run: |
-          echo "### ⚠️ Format Check Warning: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Code formatting issues detected in \`${{ matrix.package }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run format\` to auto-format." >> $GITHUB_STEP_SUMMARY
+          echo "### ❌ Format Check Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
+          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run format\`" >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # Tests: Run test suites for packages that have tests
@@ -349,26 +269,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - '@pixflare/api'
-        # Add more packages here as they add test suites
+        package: ['@pixflare/api'] # Add more as tests are added
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -376,8 +288,7 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Restore build cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             packages/*/dist
@@ -386,32 +297,26 @@ jobs:
           key: ${{ runner.os }}-build-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Run tests for ${{ matrix.package }}
-        run: |
+      - run: |
           if [ "${{ env.CODECOV_ENABLED }}" = "true" ]; then
             pnpm --filter ${{ matrix.package }} run test:coverage
           else
             pnpm --filter ${{ matrix.package }} run test
           fi
 
-      - name: Upload coverage to Codecov
+      - uses: codecov/codecov-action@v4
         if: env.CODECOV_ENABLED == 'true'
-        uses: codecov/codecov-action@v4
         continue-on-error: true
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./packages/${{ matrix.package }}/coverage/coverage-final.json
           flags: ${{ matrix.package }}
-          name: ${{ matrix.package }}
           fail_ci_if_error: false
 
-      - name: Summary
-        if: failure()
+      - if: failure()
         run: |
-          echo "## ❌ Tests Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Test suite failed for \`${{ matrix.package }}\`." >> $GITHUB_STEP_SUMMARY
-          echo "Please review the test failures above and fix the issues." >> $GITHUB_STEP_SUMMARY
+          echo "### ❌ Tests Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
+          echo "Please review the test failures above." >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # i18n Checks: Special validation for internationalization (warnings only)
@@ -424,22 +329,16 @@ jobs:
       contents: read
     continue-on-error: true
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false
 
-      - name: Restore dependencies cache
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             node_modules
@@ -447,14 +346,9 @@ jobs:
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
           fail-on-cache-miss: true
 
-      - name: Run i18n statistics
-        id: i18n-stats
-        run: |
+      - run: |
           cd packages/i18n
-          OUTPUT=$(node scripts/stats.js --markdown)
-          echo "$OUTPUT" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "_These checks are informational and won't block the PR._" >> $GITHUB_STEP_SUMMARY
+          node scripts/stats.js --markdown >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # CI Summary: Overall status check
@@ -462,42 +356,32 @@ jobs:
   ci-summary:
     name: CI Summary
     runs-on: ubuntu-latest
-    needs: [build, typecheck, lint, test]
+    needs: [build, typecheck, lint, test, format, i18n-checks]
     permissions:
       contents: read
     if: always()
     steps:
-      - name: Check if all required checks passed
-        run: |
+      - run: |
+          # Required checks
+          PASS=true
+          [ "${{ needs.build.result }}" != "success" ] && PASS=false
+          [ "${{ needs.typecheck.result }}" != "success" ] && PASS=false
+          [ "${{ needs.lint.result }}" != "success" ] && PASS=false
+          [ "${{ needs.format.result }}" != "success" ] && PASS=false
+          [ "${{ needs.test.result }}" != "success" ] && PASS=false
+
           echo "## 🎯 CI Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-
-          if [ "${{ needs.build.result }}" = "success" ] && \
-             [ "${{ needs.typecheck.result }}" = "success" ] && \
-             [ "${{ needs.lint.result }}" = "success" ] && \
-             [ "${{ needs.test.result }}" = "success" ]; then
-            echo "🎉 **All required checks passed!**" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-            echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-            echo "| Build | ✅ |" >> $GITHUB_STEP_SUMMARY
-            echo "| Type Checks (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
-            echo "| Lint (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
-            echo "| Tests | ✅ |" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY
-            exit 0
-          else
-            echo "⛔ **Some required checks failed. This PR cannot be merged until the following checks are fixed:**" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-            echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-            echo "| Build | ${{ needs.build.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Type Checks (9 packages) | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Lint (9 packages) | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            exit 1
-          fi
+          [ "$PASS" = "true" ] && echo "🎉 **All checks passed!**" >> $GITHUB_STEP_SUMMARY || echo "⛔ **Some checks failed**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Build | ${{ needs.build.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Type Checks (9 packages) | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Lint (9 packages) | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Format (9 packages) | ${{ needs.format.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| i18n Checks | ${{ needs.i18n-checks.result == 'success' && '✅' || '⚠️' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          [ "$PASS" = "true" ] && echo "![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY || echo "![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
+          [ "$PASS" = "false" ] && exit 1 || exit 0
