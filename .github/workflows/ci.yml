@@ -452,18 +452,11 @@ jobs:
       - name: Run i18n statistics
         id: i18n-stats
         run: |
-          echo "Running i18n checks..."
-          pnpm --filter @pixflare/i18n run check || true
-
-      - name: Summary
-        if: always()
-        run: |
-          echo "## 🌍 i18n Validation Report" >> $GITHUB_STEP_SUMMARY
+          cd packages/i18n
+          OUTPUT=$(node scripts/stats.js --markdown)
+          echo "$OUTPUT" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Translation statistics and validation checks have been run." >> $GITHUB_STEP_SUMMARY
-          echo "Review the output above for any issues (warnings only - non-blocking)." >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Note:** These checks are informational and won't block the PR." >> $GITHUB_STEP_SUMMARY
+          echo "_These checks are informational and won't block the PR._" >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # CI Summary: Overall status check
@@ -478,10 +471,6 @@ jobs:
     steps:
       - name: Check if all required checks passed
         run: |
-          START_TIME=${{ github.event.pull_request.created_at && 'github.event.pull_request.created_at' || 'github.event.head_commit.timestamp' }}
-          START_EPOCH=$(date -d "${START_TIME:-now}" +%s 2>/dev/null || echo $SECONDS)
-          DURATION=$(($(date +%s) - START_EPOCH))
-
           echo "## 🎯 CI Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
@@ -489,29 +478,26 @@ jobs:
              [ "${{ needs.typecheck.result }}" = "success" ] && \
              [ "${{ needs.lint.result }}" = "success" ] && \
              [ "${{ needs.test.result }}" = "success" ]; then
-            echo "✅ **All required checks passed!**" >> $GITHUB_STEP_SUMMARY
+            echo "🎉 **All required checks passed!**" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Build" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Type Checks" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Lint" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Tests" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "_Note: Format and i18n checks are informational only._" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "⏱️ **Total duration:** ${DURATION}s" >> $GITHUB_STEP_SUMMARY
+            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Build | ✅ |" >> $GITHUB_STEP_SUMMARY
+            echo "| Type Checks (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
+            echo "| Lint (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
+            echo "| Tests | ✅ |" >> $GITHUB_STEP_SUMMARY
+            echo "\n ![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY
             exit 0
           else
-            echo "❌ **Some required checks failed**" >> $GITHUB_STEP_SUMMARY
+            echo "⛔ **Some required checks failed. This PR cannot be merged until the following checks are fixed:**" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
             echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
             echo "| Build | ${{ needs.build.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Type Checks | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "| Lint | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+            echo "| Type Checks (9 packages) | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+            echo "| Lint (9 packages) | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
             echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+            echo "\n ![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Please fix the failing checks before merging." >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "⏱️ **Total duration:** ${DURATION}s" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi

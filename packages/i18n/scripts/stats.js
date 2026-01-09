@@ -2,6 +2,10 @@
 /**
  * Display i18n statistics overview
  * Shows a summary of all checks with color-coded status
+ *
+ * Usage:
+ *   node stats.js           - Normal output with colors
+ *   node stats.js --markdown - Compact markdown output for CI
  */
 
 import { findHardcoded } from './find-hardcoded.js';
@@ -18,17 +22,22 @@ const QUALITY_GATES = {
 };
 
 const issues = { warnings: [], errors: [] };
+const isMarkdown = process.argv.includes('--markdown');
 
-logger.title('🌐 i18n Statistics Overview');
-logger.line();
+if (!isMarkdown) {
+  logger.title('🌐 i18n Statistics Overview');
+  logger.line();
+}
 
 // 1. Hard-coded strings (WARNING)
 const { totalStrings, files: hardcodedFiles } = findHardcoded();
 const hardcodedStatus = totalStrings === 0 ? '✅' : '⚠️';
 const hardcodedColor = totalStrings === 0 ? logger.colors.green : logger.colors.yellow;
-log(
-  `${hardcodedStatus} Hard-coded Strings: ${logger.color(totalStrings, hardcodedColor)} across ${logger.number(hardcodedFiles.length)} files`
-);
+if (!isMarkdown) {
+  log(
+    `${hardcodedStatus} Hard-coded Strings: ${logger.color(totalStrings, hardcodedColor)} across ${logger.number(hardcodedFiles.length)} files`
+  );
+}
 if (totalStrings > 0)
   issues.warnings.push('Hard-coded strings found. Run `npm run check:hardcoded` for details.');
 
@@ -36,9 +45,11 @@ if (totalStrings > 0)
 const { totalInvalid, files: invalidFiles } = findInvalidKeys();
 const invalidStatus = totalInvalid === 0 ? '✅' : '❌';
 const invalidColor = totalInvalid === 0 ? logger.colors.green : logger.colors.red;
-log(
-  `${invalidStatus} Invalid Keys: ${logger.color(totalInvalid, invalidColor)} in ${logger.number(invalidFiles.length)} files`
-);
+if (!isMarkdown) {
+  log(
+    `${invalidStatus} Invalid Keys: ${logger.color(totalInvalid, invalidColor)} in ${logger.number(invalidFiles.length)} files`
+  );
+}
 if (totalInvalid > 0)
   issues.errors.push(
     'Invalid translation keys found. Run `npm run check:invalid-keys` for details.'
@@ -50,9 +61,11 @@ const unusedCount = unusedKeys.length;
 const totalUnusedIssues = unusedCount + totalOrphaned;
 const unusedStatus = totalUnusedIssues === 0 ? '✅' : '❌';
 const unusedColor = totalUnusedIssues === 0 ? logger.colors.green : logger.colors.red;
-log(
-  `${unusedStatus} Unused/Orphaned Keys: ${logger.color(unusedCount, unusedColor)} unused, ${logger.color(totalOrphaned, unusedColor)} orphaned`
-);
+if (!isMarkdown) {
+  log(
+    `${unusedStatus} Unused/Orphaned Keys: ${logger.color(unusedCount, unusedColor)} unused, ${logger.color(totalOrphaned, unusedColor)} orphaned`
+  );
+}
 if (totalUnusedIssues > 0)
   issues.errors.push('Unused or orphaned keys found. Run `npm run check:unused-keys` for details.');
 
@@ -78,9 +91,11 @@ if (totalCritical > 0) {
   );
 }
 
-log(
-  `${consistencyStatus} Translation Consistency: ${logger.color(consistencyMessage, consistencyColor)}`
-);
+if (!isMarkdown) {
+  log(
+    `${consistencyStatus} Translation Consistency: ${logger.color(consistencyMessage, consistencyColor)}`
+  );
+}
 
 // 5. Missing translations (WARNING or ERROR based on quality gates)
 const { totalMissing, languageCount, results, totalKeys: enTotalKeys } = findMissingTranslations();
@@ -116,49 +131,77 @@ if (totalMissing > 0) {
   }
 }
 
-log(
-  `${missingStatus} Missing Translations: ${logger.color(totalMissing, missingColor)} across ${logger.number(languageCount)} locales`
-);
+if (!isMarkdown) {
+  log(
+    `${missingStatus} Missing Translations: ${logger.color(totalMissing, missingColor)} across ${logger.number(languageCount)} locales`
+  );
 
-// Language-specific breakdown
-if (Object.keys(results).length > 0) {
-  log('\n' + logger.color('Language Coverage:', logger.colors.bold));
+  // Language-specific breakdown
+  if (Object.keys(results).length > 0) {
+    log('\n' + logger.color('Language Coverage:', logger.colors.bold));
+    Object.keys(results)
+      .sort()
+      .forEach((lang) => {
+        const { translated, total } = results[lang];
+        const percent = ((translated / total) * 100).toFixed(1);
+        const percentColor =
+          percent < 10
+            ? logger.colors.red
+            : percent < 50
+              ? logger.colors.yellow
+              : logger.colors.green;
+        log(
+          `  ${logger.color('•', logger.colors.gray)} ${lang.toUpperCase()}: ${logger.color(percent + '%', percentColor)} (${translated}/${total})`
+        );
+      });
+  }
+
+  log('');
+  logger.line();
+}
+
+// Final summary
+if (isMarkdown) {
+  // Markdown output for CI
+  console.log('| Check | Status | Details |');
+  console.log('|-------|--------|---------|');
+  console.log(
+    `| Hard-coded Strings | ${hardcodedStatus} | ${totalStrings} in ${hardcodedFiles.length} files |`
+  );
+  console.log(`| Invalid Keys | ${invalidStatus} | ${totalInvalid} in ${invalidFiles.length} files |`);
+  console.log(
+    `| Unused/Orphaned Keys | ${unusedStatus} | ${unusedCount} unused, ${totalOrphaned} orphaned |`
+  );
+  console.log(`| Translation Consistency | ${consistencyStatus} | ${consistencyMessage} |`);
+  console.log(`| Missing Translations | ${missingStatus} | ${totalMissing} across ${languageCount} locales |`);
+  console.log('');
+  console.log('**Language Coverage:**');
   Object.keys(results)
     .sort()
     .forEach((lang) => {
       const { translated, total } = results[lang];
       const percent = ((translated / total) * 100).toFixed(1);
-      const percentColor =
-        percent < 10
-          ? logger.colors.red
-          : percent < 50
-            ? logger.colors.yellow
-            : logger.colors.green;
-      log(
-        `  ${logger.color('•', logger.colors.gray)} ${lang.toUpperCase()}: ${logger.color(percent + '%', percentColor)} (${translated}/${total})`
-      );
+      console.log(`- ${lang.toUpperCase()}: ${percent}% (${translated}/${total})`);
     });
-}
-
-log('');
-logger.line();
-
-// Final summary
-if (issues.errors.length > 0) {
-  log(logger.color('\n❌ Errors found:', logger.colors.red));
-  issues.errors.forEach((msg) => log(`  - ${msg}`));
-  if (issues.warnings.length > 0) {
-    log(logger.color('\n⚠️  Warnings:', logger.colors.yellow));
-    issues.warnings.forEach((msg) => log(`  - ${msg}`));
-  }
-  log('');
-  process.exit(1);
-} else if (issues.warnings.length > 0) {
-  log(logger.color('\n⚠️  Warnings found:', logger.colors.yellow));
-  issues.warnings.forEach((msg) => log(`  - ${msg}`));
-  log('');
   process.exit(0);
 } else {
-  log(logger.color('\n✅ All checks passed!', logger.colors.green));
-  process.exit(0);
+  // Normal colored output
+  if (issues.errors.length > 0) {
+    log(logger.color('\n❌ Errors found:', logger.colors.red));
+    issues.errors.forEach((msg) => log(`  - ${msg}`));
+    if (issues.warnings.length > 0) {
+      log(logger.color('\n⚠️  Warnings:', logger.colors.yellow));
+      issues.warnings.forEach((msg) => log(`  - ${msg}`));
+    }
+    log('');
+    process.exit(1);
+  } else if (issues.warnings.length > 0) {
+    log(logger.color('\n⚠️  Warnings found:', logger.colors.yellow));
+    issues.warnings.forEach((msg) => log(`  - ${msg}`));
+    log('');
+    process.exit(0);
+  } else {
+    log(logger.color('\n✅ All checks passed!', logger.colors.green));
+    process.exit(0);
+  }
 }
