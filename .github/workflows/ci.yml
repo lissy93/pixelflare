@@ -43,7 +43,7 @@ jobs:
       - name: Check if dependency review is supported
         if: steps.dependency-review.outcome == 'failure'
         run: |
-          echo "⚠️ Dependency Review is not available for this repository." >> $GITHUB_STEP_SUMMARY
+          echo "⚠️ Dependency Review is not available for this repository."
           exit 0
 
   # ============================================================================
@@ -141,7 +141,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
+        package:
+          [
+            '@pixflare/api',
+            '@pixflare/frontend',
+            '@pixflare/gateway',
+            '@pixflare/i18n',
+            '@pixflare/shared',
+            '@pixflare/config',
+            '@pixflare/database',
+            '@pixflare/tooling',
+            '@pixflare/docs',
+          ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -193,7 +204,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
+        package:
+          [
+            '@pixflare/api',
+            '@pixflare/frontend',
+            '@pixflare/gateway',
+            '@pixflare/i18n',
+            '@pixflare/shared',
+            '@pixflare/config',
+            '@pixflare/database',
+            '@pixflare/tooling',
+            '@pixflare/docs',
+          ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -231,7 +253,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ['@pixflare/api', '@pixflare/frontend', '@pixflare/gateway', '@pixflare/i18n', '@pixflare/shared', '@pixflare/config', '@pixflare/database', '@pixflare/tooling', '@pixflare/docs']
+        package:
+          [
+            '@pixflare/api',
+            '@pixflare/frontend',
+            '@pixflare/gateway',
+            '@pixflare/i18n',
+            '@pixflare/shared',
+            '@pixflare/config',
+            '@pixflare/database',
+            '@pixflare/tooling',
+            '@pixflare/docs',
+          ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
