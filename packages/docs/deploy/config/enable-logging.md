@@ -61,6 +61,7 @@ make non-terraform-setup
 ```
 
 The setup script will:
+
 - Create a separate R2 bucket for logs (keeps them isolated from your images)
 - Configure a Logpush job to send Worker logs to R2
 - Verify everything is working correctly
@@ -90,12 +91,14 @@ graph LR
 Logpush captures important events and skips the noise:
 
 **Captured (sent to R2):**
+
 - Errors and exceptions with stack traces
 - Slow requests (>5 seconds)
 - HTTP errors (4xx, 5xx status codes)
 - Request metadata (timestamp, method, path, status)
 
 **Filtered out (not sent to R2):**
+
 - Debug logs ("Incoming request", "User ensured")
 - Successful routine operations
 - Internal implementation details
@@ -158,6 +161,7 @@ cat /tmp/logs | jq -r '
 ```
 
 Example output:
+
 ```
 2026-01-08 12:34:56 - Failed to upload image: Invalid file format
 2026-01-08 13:22:10 - Database query timeout
@@ -211,6 +215,7 @@ With 10% sampling (the default), Logpush costs are minimal:
 Most deployments will spend **$1-3/month** even with heavy traffic. You're already paying $5/month for Workers Paid (required for Logpush), so this is a tiny addition.
 
 If you need to reduce costs further, you can:
+
 - Lower sampling rate in `wrangler.toml`: `head_sampling_rate = 0.05` (5%)
 - Set up log rotation to delete old logs after 90 days
 - Use a smaller R2 bucket in a different region
@@ -220,6 +225,7 @@ If you need to reduce costs further, you can:
 **Logs not appearing in R2?**
 
 Check the Logpush job status:
+
 ```bash
 curl -s -X GET \
   "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/logpush/jobs" \
@@ -228,6 +234,7 @@ curl -s -X GET \
 ```
 
 Look for:
+
 - `enabled: true` (job is active)
 - `last_complete: <timestamp>` (job has run successfully)
 - `last_error: null` (no errors)
@@ -248,6 +255,7 @@ Check the [Cloudflare Logpush documentation](https://developers.cloudflare.com/w
 You can send logs to multiple destinations simultaneously - R2 for long-term storage plus a monitoring service for real-time alerts.
 
 Cloudflare Logpush supports:
+
 - **DataDog** - Real-time monitoring and alerting
 - **Splunk** - Enterprise log aggregation
 - **New Relic** - Application performance monitoring

@@ -11,16 +11,16 @@ import { isBillingEnabled, type PlanTier } from '@pixflare/config';
  * @returns true if the user can access premium features, false otherwise
  */
 export function canAccessPremiumFeature(
-	planTier: PlanTier | string | null | undefined,
-	env: { STRIPE_ENABLED?: string }
+  planTier: PlanTier | string | null | undefined,
+  env: { STRIPE_ENABLED?: string }
 ): boolean {
-	// If billing is not enabled, allow all users to access premium features
-	if (!isBillingEnabled(env)) {
-		return true;
-	}
+  // If billing is not enabled, allow all users to access premium features
+  if (!isBillingEnabled(env)) {
+    return true;
+  }
 
-	// If billing is enabled, only paid plans can access premium features
-	return planTier !== 'free' && planTier !== null && planTier !== undefined;
+  // If billing is enabled, only paid plans can access premium features
+  return planTier !== 'free' && planTier !== null && planTier !== undefined;
 }
 
 /**
@@ -30,5 +30,5 @@ export function canAccessPremiumFeature(
  * @returns Error message string
  */
 export function getPremiumFeatureErrorMessage(featureName: string): string {
-	return `${featureName} require a paid plan. Please upgrade to Starter or Pro to access this feature.`;
+  return `${featureName} require a paid plan. Please upgrade to Starter or Pro to access this feature.`;
 }

@@ -68,7 +68,11 @@ async function processBackupSync(
   logger.info('Processing backup sync', { imageId: image_id, owner });
 
   // Check if user has access to S3 backups (premium feature)
-  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, owner)).get();
+  const user = await db
+    .select({ plan_tier: users.plan_tier })
+    .from(users)
+    .where(eq(users.owner, owner))
+    .get();
 
   if (!user || !canAccessPremiumFeature(user.plan_tier, env)) {
     logger.warn('Skipping backup sync for user without premium access', {

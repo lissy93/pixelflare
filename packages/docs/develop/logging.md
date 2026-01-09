@@ -229,6 +229,7 @@ View logs in the Cloudflare dashboard with query capabilities:
    - Custom filters (requestId, statusCode, etc.)
 
 **Workers Logs Features:**
+
 - 30-day retention included (no extra cost with Workers Paid)
 - Query with SQL-like syntax
 - Export results to CSV
@@ -239,6 +240,7 @@ View logs in the Cloudflare dashboard with query capabilities:
 For compliance, debugging, and historical analysis, Pixelflare can push logs to R2 for unlimited retention:
 
 **Setup:**
+
 1. Create R2 API tokens at [dash.cloudflare.com](https://dash.cloudflare.com) → **R2** → **Manage R2 API Tokens**
 2. Add to your `.env`:
    ```bash
@@ -248,6 +250,7 @@ For compliance, debugging, and historical analysis, Pixelflare can push logs to 
 3. Run deployment script - Logpush is configured automatically
 
 **Querying R2 Logs:**
+
 ```bash
 # List log files
 npx wrangler r2 object list your-bucket-name --prefix logs/workers
@@ -265,12 +268,12 @@ npx wrangler r2 object get your-bucket-name/logs/workers/2026/01/07/file.log | \
 ### Frontend Production Logs
 
 Frontend logs in production:
+
 - **Browser logs:** Only warnings and errors (configurable via `PUBLIC_LOG_LEVEL`)
 - **SSR logs:** Structured JSON in Cloudflare Pages logs
 - **View:** Dashboard → **Workers & Pages** → **Pages** → your project → **Functions**
 
 ---
-
 
 ## Architecture
 

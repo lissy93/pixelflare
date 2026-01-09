@@ -53,12 +53,14 @@ wrangler pages deployment tail --project-name pixflare-docs --environment produc
 Logs from background queue processors (image variants, backups, custom domains).
 
 **Via Cloudflare Dashboard:**
+
 1. Go to [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers)
 2. Select your API worker
 3. Click **Logs** tab
 4. Filter by "Queue Consumer" in the logs stream
 
 **Via CLI (same as API worker):**
+
 ```bash
 npx wrangler tail --config ./packages/api/wrangler.production.toml
 ```
@@ -68,12 +70,14 @@ npx wrangler tail --config ./packages/api/wrangler.production.toml
 Scheduled job execution logs (cleanup, analytics aggregation, backup sync).
 
 **Via Dashboard:**
+
 1. Go to [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers)
 2. Select your API worker
 3. Click **Logs** tab
 4. Look for entries with `"trigger": "scheduled"`
 
 **Via CLI (included in worker tail):**
+
 ```bash
 npx wrangler tail --config ./packages/api/wrangler.production.toml
 ```
@@ -92,6 +96,7 @@ Query execution logs and performance metrics.
 Access logs for image storage operations (uploads, downloads, deletions).
 
 **Via Logpush (requires setup):**
+
 1. Go to [Analytics & Logs](https://dash.cloudflare.com/?to=/:account/analytics-and-logs/logpush) → **Logpush**
 2. Click **Create job**
 3. Select **R2** as dataset
@@ -106,6 +111,7 @@ Real-time analytics events (page views, image requests, bandwidth usage).
 1. Go to [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers) → Your API worker
 2. Click **Analytics Engine** tab
 3. Query data with SQL:
+
 ```sql
 SELECT * FROM analytics_events
 ORDER BY timestamp DESC
@@ -125,11 +131,13 @@ Authentication attempts, login events, and access policy decisions.
 Deployment build logs for Workers and Pages.
 
 **Workers (API/Gateway):**
+
 ```bash
 wrangler deployments list --config ./packages/api/wrangler.production.toml
 ```
 
 **Pages (Frontend/Docs):**
+
 1. Go to [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers/pages)
 2. Select your project
 3. Click **Deployments** tab
@@ -159,6 +167,7 @@ Logpush is configured automatically during deployment if you have:
 3. **R2 permissions** on your existing `CLOUDFLARE_API_TOKEN`
 
 **That's it!** The deployment script automatically:
+
 - Derives S3-compatible credentials from your existing API token
 - Creates a separate logs bucket (`{your-bucket}-logs`) to keep logs isolated from app data
 - Configures Logpush to push Worker logs to R2
@@ -175,11 +184,13 @@ Logpush is configured automatically during deployment if you have:
 ### Log Organization
 
 Logs are stored in your R2 bucket at:
+
 ```
 r2://your-bucket/logs/workers/YYYY/MM/DD/filename.log
 ```
 
 Each file contains newline-delimited JSON:
+
 ```json
 {"EventTimestampMs":1704629400000,"EventType":"fetch","Outcome":"ok","ScriptName":"pixflare-production-api","Logs":[{"level":"info","message":"Request completed"}]}
 {"EventTimestampMs":1704629401000,"EventType":"fetch","Outcome":"exception","ScriptName":"pixflare-production-api","Exceptions":[{"name":"Error","message":"Upload failed"}]}
@@ -244,15 +255,18 @@ wrangler tail --status error --method POST --format json
 ## Troubleshooting
 
 **No logs appearing?**
+
 - Check you're using the correct environment (`production` vs `dev`)
 - Verify worker/project names match your deployment
 - Ensure you have sufficient permissions in your API token
 
 **Too many logs?**
+
 - Use `--status error` to only see errors
 - Add `--method` filters for specific HTTP methods
 - Use `--sampling-rate 0.1` for 10% sample
 
 **Need historical logs?**
+
 - Set up Logpush for long-term retention
 - Cloudflare only keeps real-time logs for ~24 hours

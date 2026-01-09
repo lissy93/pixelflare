@@ -172,7 +172,9 @@
       <!-- Header -->
       <div class="flex items-start justify-between mb-6">
         <div class="flex-1 min-w-0">
-          <h3 id="import-dialog-title" class="text-lg font-bold mb-1">{t(m.upload_importFromUrl)}</h3>
+          <h3 id="import-dialog-title" class="text-lg font-bold mb-1">
+            {t(m.upload_importFromUrl)}
+          </h3>
           <p class="text-sm opacity-70">
             {activeTab === 'single'
               ? 'Paste the URL of an image to import'

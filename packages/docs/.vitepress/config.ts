@@ -213,7 +213,8 @@ export default withPwa(
           '<a href="https://github.com/lissy93/pixelflare" target="_blank" rel="noopener noreferrer" style="color: var(--vp-c-brand-1); text-decoration: underline;">GitHub</a> · ' +
           '<a href="https://pixelflare.cc" target="_blank" rel="noopener noreferrer" style="color: var(--vp-c-brand-1); text-decoration: underline;">Try Managed Instance</a> · ' +
           '<a href="https://github.com/sponsors/lissy93" target="_blank" rel="noopener noreferrer" style="color: var(--vp-c-brand-1); text-decoration: underline;">Sponsor 💖</a>',
-        copyright: 'Released under <a href="/legal/license" style="color: var(--vp-c-brand-1); text-decoration: underline;">MIT License</a>, © 2025-present <a href="https://github.com/lissy93" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Alicia Sykes</a>',
+        copyright:
+          'Released under <a href="/legal/license" style="color: var(--vp-c-brand-1); text-decoration: underline;">MIT License</a>, © 2025-present <a href="https://github.com/lissy93" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Alicia Sykes</a>',
       },
 
       editLink: {

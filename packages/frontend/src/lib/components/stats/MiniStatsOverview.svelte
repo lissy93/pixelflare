@@ -41,7 +41,13 @@
 </script>
 
 {#if stats?.enabled || loading}
-  <CollapsibleSection id="mini-stats" {title} viewAllHref="/app/stats" viewAllText={viewFull} defaultCollapsed={isSectionCollapsed('mini-stats')}>
+  <CollapsibleSection
+    id="mini-stats"
+    {title}
+    viewAllHref="/app/stats"
+    viewAllText={viewFull}
+    defaultCollapsed={isSectionCollapsed('mini-stats')}
+  >
     <div class="card bg-base-100 shadow-sm mb-6">
       <div class="card-body p-4 sm:p-6">
         <!-- Mini Stat Cards -->

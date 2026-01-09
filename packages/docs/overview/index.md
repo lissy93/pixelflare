@@ -27,6 +27,7 @@ Upload images, organise them into albums, generate embed links, and serve them g
 Because relying on free image hosts is a gamble. They shut down, delete your files, compress your images to oblivion, or plaster them with ads. Commercial CDN services charge extortionate fees and make migration very hard. And self-hosting on basic object storage means you're stuck handling resizing, caching, and CDN configuration yourself.
 
 Pixelflare gives you the best bits of all these approaches:
+
 - **Own your images** - They live in your Cloudflare account, not someone else's
 - **Proper fast** - Served from 300+ edge locations worldwide
 - **Actually affordable** - Usually around £8-10/month for 100k images
@@ -97,7 +98,6 @@ Video hosting isn't on the cards - this is for images. If you need a full digita
 </div>
 
 ## Learn more
-
 
 <SectionIndex section="overview" />
 

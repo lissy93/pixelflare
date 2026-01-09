@@ -351,9 +351,7 @@
                       class="alert alert-error mt-4 w-full max-w-md"
                       transition:slide={{ duration: 300 }}
                     >
-                      <span class="text-sm"
-                        >{t(m.public_decryptionFailed)}</span
-                      >
+                      <span class="text-sm">{t(m.public_decryptionFailed)}</span>
                     </div>
                   {/if}
                 </div>

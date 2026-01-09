@@ -33,7 +33,11 @@
       <!-- Top part -->
       <div class="text-center mb-6">
         <a href="/" class="inline-block" aria-label={t(m.login_pixelflareHome)}>
-          <img src="/favicon.png" alt={t(m.login_pixelflareLogo)} class="rounded-full w-16 h-16 mx-auto" />
+          <img
+            src="/favicon.png"
+            alt={t(m.login_pixelflareLogo)}
+            class="rounded-full w-16 h-16 mx-auto"
+          />
         </a>
         <h1 class="text-3xl font-bold">Pixelflare</h1>
         <p class="text-base-content/70 mt-2">{t(m.login_signInAccount)}</p>

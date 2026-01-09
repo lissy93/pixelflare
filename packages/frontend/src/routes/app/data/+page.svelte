@@ -209,7 +209,11 @@
   <hr class="block lg:hidden col-span-full my-4 border-base-content opacity-20" />
 
   <!-- Custom Domain -->
-  <DataCard title={t(m.settings_customCdnDomain)} icon={GlobeLock} loading={loadingStates.customDomain}>
+  <DataCard
+    title={t(m.settings_customCdnDomain)}
+    icon={GlobeLock}
+    loading={loadingStates.customDomain}
+  >
     {#snippet actions()}
       <a
         href="https://pixelflare.cc/docs/deploy/config/custom-domains"
@@ -434,7 +438,9 @@
   <DataCard title={t(m.settings_userData)} icon={Settings}>
     {#snippet actions()}
       <a href="/app/settings">
-        <button type="button" class="btn btn-sm btn-primary"> {t(m.settings_manageSettings)} </button>
+        <button type="button" class="btn btn-sm btn-primary">
+          {t(m.settings_manageSettings)}
+        </button>
       </a>
     {/snippet}
 
@@ -452,8 +458,9 @@
           theme, language and accessibility options
         </li>
         <li>
-          <a class="text-primary hover:underline" href="/app/settings/embed-settings">{t(m.settings_imageView)}</a> -
-          Configure image embed and display settings
+          <a class="text-primary hover:underline" href="/app/settings/embed-settings"
+            >{t(m.settings_imageView)}</a
+          > - Configure image embed and display settings
         </li>
         <li>
           <a class="text-primary hover:underline" href="/app/settings/upload-settings"

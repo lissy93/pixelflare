@@ -404,8 +404,9 @@
                           {log.resource_id}
                         </a>
                       {:else}
-                        <span class="block text-xs opacity-50 truncate max-w-[120px]" title={log.resource_id}
-                          >{log.resource_id}</span
+                        <span
+                          class="block text-xs opacity-50 truncate max-w-[120px]"
+                          title={log.resource_id}>{log.resource_id}</span
                         >
                       {/if}
                     {/if}

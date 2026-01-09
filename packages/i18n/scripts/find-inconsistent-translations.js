@@ -201,7 +201,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
         if (critical === 0) return;
 
-        log(`\n${logger.color('🌐 ' + lang.toUpperCase(), logger.colors.bright)} (${critical} critical)`);
+        log(
+          `\n${logger.color('🌐 ' + lang.toUpperCase(), logger.colors.bright)} (${critical} critical)`
+        );
 
         if (variables.length > 0) {
           log(
@@ -222,7 +224,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         }
 
         if (html_tags.length > 0) {
-          log(`\n  ${logger.color('HTML Tag Mismatches:', logger.colors.red)} ${html_tags.length} key(s)`);
+          log(
+            `\n  ${logger.color('HTML Tag Mismatches:', logger.colors.red)} ${html_tags.length} key(s)`
+          );
           html_tags.slice(0, 3).forEach(({ key, enTags, langTags }) => {
             log(`    - ${key}`);
             log(`      EN: ${enTags.join(', ') || '(none)'}`);
@@ -234,7 +238,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         }
 
         if (repeated_chars.length > 0) {
-          log(`\n  ${logger.color('Repeated Characters (typos):', logger.colors.red)} ${repeated_chars.length} key(s)`);
+          log(
+            `\n  ${logger.color('Repeated Characters (typos):', logger.colors.red)} ${repeated_chars.length} key(s)`
+          );
           repeated_chars.forEach(({ key, value }) => {
             log(`    - ${key}: "${value}"`);
           });
@@ -252,7 +258,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
         if (info === 0) return;
 
-        log(`\n${logger.color('🌐 ' + lang.toUpperCase(), logger.colors.bright)} (${info} suggestions)`);
+        log(
+          `\n${logger.color('🌐 ' + lang.toUpperCase(), logger.colors.bright)} (${info} suggestions)`
+        );
 
         if (identical.length > 0) {
           log(
@@ -290,8 +298,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       log(`\n${logger.color('✅ No critical issues found', logger.colors.green)}`);
     }
     if (totalInfo > 0) {
-      log(`${logger.color('ℹ️  ' + totalInfo + ' informational suggestion(s)', logger.colors.cyan)}`);
+      log(
+        `${logger.color('ℹ️  ' + totalInfo + ' informational suggestion(s)', logger.colors.cyan)}`
+      );
     }
-    log(`\nTotal: ${totalIssues} across ${languages.length} locale${languages.length !== 1 ? 's' : ''}\n`);
+    log(
+      `\nTotal: ${totalIssues} across ${languages.length} locale${languages.length !== 1 ? 's' : ''}\n`
+    );
   }
 }

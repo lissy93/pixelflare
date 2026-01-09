@@ -123,7 +123,6 @@ But we went further, to make it the most complete self-hosted image CDN solution
 
 <DocSectionCards />
 
-
 <section class="card">
 
 ## Quick Start

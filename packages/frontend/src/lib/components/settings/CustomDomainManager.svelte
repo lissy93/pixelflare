@@ -137,181 +137,182 @@
 {:else}
   {#if error}
     <div class="alert alert-error mb-4">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      class="h-6 w-6 shrink-0 stroke-current"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    </svg>
-    <span>{error}</span>
-  </div>
-{/if}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-6 w-6 shrink-0 stroke-current"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <span>{error}</span>
+    </div>
+  {/if}
 
-{#if domain}
-  <div class="space-y-4">
-    <div class="flex items-center justify-between flex-wrap">
-      <div class="flex items-center gap-3 bg-base-100 px-2 py-1 rounded-md">
-        <span class="text-lg font-mono">{domain.hostname}</span>
-        <span class="badge {getStatusBadgeClass(domain.status)}">
-          {domain.status}
-        </span>
-      </div>
-      <div class="flex gap-2">
-        {#if domain.status === 'pending' || domain.status === 'error'}
-          <button class="btn btn-sm btn-primary" onclick={handleVerify} disabled={isVerifying}>
-            {#if isVerifying}
+  {#if domain}
+    <div class="space-y-4">
+      <div class="flex items-center justify-between flex-wrap">
+        <div class="flex items-center gap-3 bg-base-100 px-2 py-1 rounded-md">
+          <span class="text-lg font-mono">{domain.hostname}</span>
+          <span class="badge {getStatusBadgeClass(domain.status)}">
+            {domain.status}
+          </span>
+        </div>
+        <div class="flex gap-2">
+          {#if domain.status === 'pending' || domain.status === 'error'}
+            <button class="btn btn-sm btn-primary" onclick={handleVerify} disabled={isVerifying}>
+              {#if isVerifying}
+                <span class="loading loading-spinner loading-sm"></span>
+              {/if}
+              {t(m.settings_custom_domain_check_status)}
+            </button>
+          {/if}
+          <button class="btn btn-sm btn-outline btn-info" onclick={() => (showForm = true)}>
+            {t(m.settings_custom_domain_change)}
+          </button>
+          <button
+            class="btn btn-sm btn-error btn-outline"
+            onclick={handleDelete}
+            disabled={isDeleting}
+          >
+            {#if isDeleting}
               <span class="loading loading-spinner loading-sm"></span>
             {/if}
-            {t(m.settings_custom_domain_check_status)}
+            {t(m.common_remove)}
           </button>
-        {/if}
-        <button class="btn btn-sm btn-outline btn-info" onclick={() => (showForm = true)}>
-          {t(m.settings_custom_domain_change)}
-        </button>
-        <button
-          class="btn btn-sm btn-error btn-outline"
-          onclick={handleDelete}
-          disabled={isDeleting}
-        >
-          {#if isDeleting}
-            <span class="loading loading-spinner loading-sm"></span>
-          {/if}
-          {t(m.common_remove)}
-        </button>
-      </div>
-    </div>
-
-    {#if domain.status === 'pending' || domain.status === 'error'}
-      <div class="alert alert-warning items-start">
-        <div class="flex-1">
-          <h3 class="font-bold flex items-center gap-1">
-            <ShieldAlert class="w-6 h-6" />
-            {t(m.settings_custom_domain_dns_required)}
-          </h3>
-          <div class="text-sm mt-2 space-y-2">
-            <div>
-              <p class="font-medium">{t(m.settings_custom_domain_dns_cname)}</p>
-              {#if domain.cname_target}
-                <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
-                  <pre class="whitespace-pre"><code>{domain.hostname} → {domain.cname_target}</code
-                    ></pre>
-                </div>
-              {/if}
-            </div>
-
-            {#if domain.txt_name && domain.txt_value}
-              <div>
-                <p class="font-medium">{t(m.settings_custom_domain_dns_txt)}</p>
-                <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
-                  <pre class="whitespace-pre"><code>{domain.txt_name} → {domain.txt_value}</code
-                    ></pre>
-                </div>
-              </div>
-            {/if}
-
-            <p class="mt-3 text-xs opacity-70">
-              {t(m.settings_custom_domain_dns_instructions)}
-            </p>
-          </div>
         </div>
       </div>
-    {/if}
 
-    {#if domain.status === 'active'}
-      <div class="alert alert-success">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6 shrink-0 stroke-current"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-        <span>{t(m.settings_custom_domain_active_message)} {domain.hostname}</span>
-      </div>
-    {/if}
+      {#if domain.status === 'pending' || domain.status === 'error'}
+        <div class="alert alert-warning items-start">
+          <div class="flex-1">
+            <h3 class="font-bold flex items-center gap-1">
+              <ShieldAlert class="w-6 h-6" />
+              {t(m.settings_custom_domain_dns_required)}
+            </h3>
+            <div class="text-sm mt-2 space-y-2">
+              <div>
+                <p class="font-medium">{t(m.settings_custom_domain_dns_cname)}</p>
+                {#if domain.cname_target}
+                  <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
+                    <pre class="whitespace-pre"><code
+                        >{domain.hostname} → {domain.cname_target}</code
+                      ></pre>
+                  </div>
+                {/if}
+              </div>
 
-    {#if domain.last_error}
-      <div class="alert alert-error text-sm">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-5 w-5 shrink-0 stroke-current"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-        <span>{domain.last_error}</span>
-      </div>
-    {/if}
-  </div>
-{/if}
+              {#if domain.txt_name && domain.txt_value}
+                <div>
+                  <p class="font-medium">{t(m.settings_custom_domain_dns_txt)}</p>
+                  <div class="mockup-code text-xs mt-1 overflow-x-auto max-w-full">
+                    <pre class="whitespace-pre"><code>{domain.txt_name} → {domain.txt_value}</code
+                      ></pre>
+                  </div>
+                </div>
+              {/if}
 
-{#if showForm && (!domain || domain.status !== 'active')}
-  <form
-    onsubmit={(e) => {
-      e.preventDefault();
-      handleSubmit();
-    }}
-    class="space-y-4 mt-4"
-  >
-    <div class="form-control">
-      <label class="label" for="hostname">
-        <span class="label-text">{t(m.settings_custom_domain_subdomain)}</span>
-      </label>
-      <input
-        type="text"
-        id="hostname"
-        bind:value={hostname}
-        placeholder={t(m.settings_custom_domain_domain_placeholder)}
-        class="input input-bordered"
-        disabled={isSubmitting}
-        required
-      />
-      <div class="label">
-        <span class="label-text-alt">
-          {t(m.settings_custom_domain_subdomain_hint)}
-        </span>
-      </div>
-    </div>
+              <p class="mt-3 text-xs opacity-70">
+                {t(m.settings_custom_domain_dns_instructions)}
+              </p>
+            </div>
+          </div>
+        </div>
+      {/if}
 
-    <div class="flex gap-2">
-      <button type="submit" class="btn btn-primary" disabled={isSubmitting || !hostname.trim()}>
-        {#if isSubmitting}
-          <span class="loading loading-spinner loading-sm"></span>
-        {/if}
-        {domain ? t(m.settings_custom_domain_update) : t(m.settings_custom_domain_add)}
-      </button>
-      {#if domain}
-        <button
-          type="button"
-          class="btn btn-ghost"
-          onclick={() => {
-            showForm = false;
-            hostname = domain?.hostname || '';
-          }}
-        >
-          {t(m.common_cancel)}
-        </button>
+      {#if domain.status === 'active'}
+        <div class="alert alert-success">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 shrink-0 stroke-current"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>{t(m.settings_custom_domain_active_message)} {domain.hostname}</span>
+        </div>
+      {/if}
+
+      {#if domain.last_error}
+        <div class="alert alert-error text-sm">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5 shrink-0 stroke-current"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span>{domain.last_error}</span>
+        </div>
       {/if}
     </div>
-  </form>
-{/if}
+  {/if}
+
+  {#if showForm && (!domain || domain.status !== 'active')}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+      class="space-y-4 mt-4"
+    >
+      <div class="form-control">
+        <label class="label" for="hostname">
+          <span class="label-text">{t(m.settings_custom_domain_subdomain)}</span>
+        </label>
+        <input
+          type="text"
+          id="hostname"
+          bind:value={hostname}
+          placeholder={t(m.settings_custom_domain_domain_placeholder)}
+          class="input input-bordered"
+          disabled={isSubmitting}
+          required
+        />
+        <div class="label">
+          <span class="label-text-alt">
+            {t(m.settings_custom_domain_subdomain_hint)}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled={isSubmitting || !hostname.trim()}>
+          {#if isSubmitting}
+            <span class="loading loading-spinner loading-sm"></span>
+          {/if}
+          {domain ? t(m.settings_custom_domain_update) : t(m.settings_custom_domain_add)}
+        </button>
+        {#if domain}
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onclick={() => {
+              showForm = false;
+              hostname = domain?.hostname || '';
+            }}
+          >
+            {t(m.common_cancel)}
+          </button>
+        {/if}
+      </div>
+    </form>
+  {/if}
 {/if}

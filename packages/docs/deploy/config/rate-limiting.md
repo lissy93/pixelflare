@@ -23,6 +23,7 @@ Without proper rate limiting, we'd be vulnerable to a single user overehelming t
 ## Quick start
 
 Rate limiting is enabled by default and requires no configuration for most deployments. The system automatically adjusts limits based on:
+
 - Whether billing is enabled (self-hosted vs SaaS)
 - User's subscription tier (Free/Starter/Pro)
 - API key scope (read/write/admin)
@@ -68,16 +69,19 @@ The system checks rate limits in this order:
 The rate limiting system consists of three main parts:
 
 **Global middleware** ([`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/middleware/global-rate-limit.ts))
+
 - Applied to all `/v1/*` API routes
 - Handles both authenticated and public requests
 - Sets rate limit headers on every response
 
 **Rate limit engine** ([`packages/api/src/lib/rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/lib/rate-limit.ts))
+
 - Core token bucket implementation
 - Fail-open behavior (allows requests if KV is down)
 - Returns limit, remaining, and reset time
 
 **Plan tier calculator** ([`packages/api/src/lib/rate-limit-utils.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/lib/rate-limit-utils.ts))
+
 - Fetches user's subscription tier
 - Caches plan info for 5 minutes
 - Handles grace periods and subscription changes
@@ -88,24 +92,26 @@ The rate limiting system consists of three main parts:
 
 All authenticated endpoints under `/v1/*` share a global rate limit based on your plan and API key scope.
 
-| User Tier | API Key Scope | Requests per Minute |
-|-----------|---------------|---------------------|
-| Self-hosted (no billing) | Any | Unlimited |
-| Free | Read | 2,000 |
-| Free | Write/Admin | 1,000 |
-| Starter | Read | 20,000 |
-| Starter | Write/Admin | 10,000 |
-| Pro | Read | 200,000 |
-| Pro | Write/Admin | 100,000 |
+| User Tier                | API Key Scope | Requests per Minute |
+| ------------------------ | ------------- | ------------------- |
+| Self-hosted (no billing) | Any           | Unlimited           |
+| Free                     | Read          | 2,000               |
+| Free                     | Write/Admin   | 1,000               |
+| Starter                  | Read          | 20,000              |
+| Starter                  | Write/Admin   | 10,000              |
+| Pro                      | Read          | 200,000             |
+| Pro                      | Write/Admin   | 100,000             |
 
 The calculation is: `1,000 (base) × plan_multiplier × scope_multiplier`
 
 Plan multipliers:
+
 - Free: 1×
 - Starter: 10×
 - Pro: 100×
 
 Scope multipliers:
+
 - Read: 2× (monitoring tools and dashboards need higher limits)
 - Write: 1×
 - Admin: 1×
@@ -114,20 +120,20 @@ Scope multipliers:
 
 Unauthenticated requests to `/v1/public/*` are rate limited by IP address:
 
-| Endpoint | Limit |
-|----------|-------|
+| Endpoint                        | Limit                  |
+| ------------------------------- | ---------------------- |
 | Public profiles, image listings | 60 requests per minute |
 
 ### CDN endpoints
 
 Image serving has different limits based on the operation:
 
-| Operation | Limit | Notes |
-|-----------|-------|-------|
-| Serving cached images | Unlimited | Original and preset variants |
-| Generating new preset variants | 1,000 per minute per IP | First request for a variant |
-| Generating custom transforms | 10 per minute per IP | On-the-fly transformations with query params |
-| Custom variants per image | 100 total | Storage limit |
+| Operation                      | Limit                   | Notes                                        |
+| ------------------------------ | ----------------------- | -------------------------------------------- |
+| Serving cached images          | Unlimited               | Original and preset variants                 |
+| Generating new preset variants | 1,000 per minute per IP | First request for a variant                  |
+| Generating custom transforms   | 10 per minute per IP    | On-the-fly transformations with query params |
+| Custom variants per image      | 100 total               | Storage limit                                |
 
 ## Configuration
 
@@ -136,33 +142,33 @@ All rate limit values are defined in [`packages/config/src/api.ts`](https://gith
 ```typescript
 export const RATE_LIMITS = {
   defaults: {
-    authenticated: 1000,  // Base limit for API endpoints
-    public: 60,           // Base limit for public endpoints
+    authenticated: 1000, // Base limit for API endpoints
+    public: 60, // Base limit for public endpoints
   },
   scopeMultipliers: {
-    read: 2,   // Read operations get 2× limit
-    write: 1,  // Write operations use base limit
-    admin: 1,  // Admin operations use base limit
+    read: 2, // Read operations get 2× limit
+    write: 1, // Write operations use base limit
+    admin: 1, // Admin operations use base limit
   },
   planMultipliers: {
-    free: 1,      // Free tier uses base rate
-    starter: 10,  // Starter gets 10× limit
-    pro: 100,     // Pro gets 100× limit
+    free: 1, // Free tier uses base rate
+    starter: 10, // Starter gets 10× limit
+    pro: 100, // Pro gets 100× limit
   },
   cdn: {
-    variantMiss: 1000,  // CDN variant generation per IP
-    window: 60_000,     // Time window in milliseconds
+    variantMiss: 1000, // CDN variant generation per IP
+    window: 60_000, // Time window in milliseconds
   },
   customTransform: {
-    limit: 10,             // Custom transform generations per IP
-    window: 60_000,        // Time window in milliseconds
-    maxVariantsPerImage: 100,  // Max cached custom variants
+    limit: 10, // Custom transform generations per IP
+    window: 60_000, // Time window in milliseconds
+    maxVariantsPerImage: 100, // Max cached custom variants
   },
   cache: {
-    planTierTtl: 300,     // Cache plan info for 5 minutes
-    minBucketTtl: 60,     // Minimum KV expiration
+    planTierTtl: 300, // Cache plan info for 5 minutes
+    minBucketTtl: 60, // Minimum KV expiration
   },
-}
+};
 ```
 
 To change limits, edit these values and redeploy. For example, to give free tier users more generous limits:
@@ -176,6 +182,7 @@ planMultipliers: {
 ```
 
 After changes, rebuild and deploy:
+
 ```bash
 pnpm --filter @pixflare/config build
 pnpm --filter @pixflare/api build
@@ -241,6 +248,7 @@ sequenceDiagram
 ### Caching strategy
 
 To minimize database queries, the system caches user plan tiers in Workers KV for 5 minutes. This means:
+
 - First request: Queries database for plan tier
 - Next 5 minutes: Uses cached value
 - After 5 minutes: Cache expires, queries DB again
@@ -250,6 +258,7 @@ If the database is unavailable, the system falls back to free tier (most restric
 ### Fail-open behavior
 
 If Workers KV is unavailable (network issues, service disruption), the rate limiter fails open:
+
 - Logs an error for monitoring
 - Allows the request through
 - Returns optimistic rate limit headers
@@ -261,16 +270,19 @@ This prioritizes availability over strict enforcement. It's better to let legiti
 API keys can have different scopes that affect rate limits:
 
 **Read scope**
+
 - GET requests, analytics queries, listing operations
 - Gets 2× multiplier because monitoring tools and dashboards need frequent polling
 - Example: 2,000 req/min for free tier
 
 **Write scope**
+
 - POST/PATCH requests, uploads, updates
 - Uses base multiplier (1×)
 - Example: 1,000 req/min for free tier
 
 **Admin scope**
+
 - DELETE operations, key management, settings changes
 - Uses base multiplier (1×)
 - Example: 1,000 req/min for free tier
@@ -301,6 +313,7 @@ logger.error('Rate limit check failed, allowing request (fail-open behavior)', e
 ```
 
 You can monitor these logs to:
+
 - Track which users are hitting limits
 - Identify potential abuse patterns
 - Detect KV or database issues
@@ -311,6 +324,7 @@ You can monitor these logs to:
 ### Users reporting 429 errors
 
 Check if they're actually over the limit:
+
 1. Look for their rate limit warnings in logs
 2. Verify their subscription tier is correct
 3. Check if they need a higher tier or different API key scope
@@ -318,12 +332,14 @@ Check if they're actually over the limit:
 ### Self-hosted instance enforcing limits unexpectedly
 
 Make sure billing is disabled:
+
 ```bash
 # Should NOT be set for self-hosted
 echo $STRIPE_ENABLED
 ```
 
 If `STRIPE_ENABLED` is set to anything (even an empty string), the system treats it as billing enabled. Unset it completely:
+
 ```bash
 unset STRIPE_ENABLED
 # or remove from wrangler.toml / environment
@@ -348,6 +364,7 @@ This must be present for rate limiting to work.
 ### Batch operations
 
 Batch requests (like fetching stats for 100 images) count as a single request, not per-item. This makes batching more efficient:
+
 ```
 GET /v1/analytics/images/img1,img2,img3,...,img100
 # Counts as 1 request, not 100
@@ -364,9 +381,8 @@ When a subscription expires, users enter a grace period (configurable, typically
 ### Custom rate limit keys
 
 The global middleware uses these key formats:
+
 - Authenticated: `ratelimit:global:{owner}:{scope}`
 - Public: `ratelimit:global:public:{ip}`
 
 This means each user gets separate limits per scope. If you want to share limits across scopes, you'd need to modify the key generation in [`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/middleware/global-rate-limit.ts).
-
-

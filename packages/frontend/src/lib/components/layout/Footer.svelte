@@ -119,8 +119,7 @@
           {t(m.footer_made_possible)}<a
             href="https://pixelflare.cc/docs/overview/attributions"
             class="underline hover:text-pink-400 transition-colors"
-            aria-label="View sponsors and attributions"
-            >{t(m.footer_kind_sponsors)}</a
+            aria-label="View sponsors and attributions">{t(m.footer_kind_sponsors)}</a
           >.
         </p>
         <div class="flex gap-2 mt-2">

@@ -86,7 +86,10 @@
           <span class="badge badge-primary badge-sm">Active</span>
         {/if}
         {#if searchStore.loading}
-          <Loader2 class="w-4 h-4 animate-spin opacity-50" aria-label={t(m.search_updatingResults)} />
+          <Loader2
+            class="w-4 h-4 animate-spin opacity-50"
+            aria-label={t(m.search_updatingResults)}
+          />
         {/if}
       </h3>
     </div>

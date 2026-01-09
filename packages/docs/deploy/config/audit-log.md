@@ -98,6 +98,7 @@ GET /v1/audit-logs?limit=50&action=delete&resource_type=image
 ```
 
 Query parameters:
+
 - `limit` - Results per page (default: 50, max: 100)
 - `cursor` - Pagination cursor
 - `action` - Filter by action type
@@ -121,6 +122,7 @@ GET /v1/audit-logs/stats
 ```
 
 Returns aggregated statistics:
+
 - Total entries
 - Additions, updates, deletions, restores
 - Failed operations count
@@ -134,6 +136,7 @@ This retention period is configured in the source code (`AUDIT_LOG.RETENTION_DAY
 ## Metadata Examples
 
 ### Image Update
+
 ```json
 {
   "action": "update",
@@ -148,6 +151,7 @@ This retention period is configured in the source code (`AUDIT_LOG.RETENTION_DAY
 ```
 
 ### Failed Delete
+
 ```json
 {
   "action": "delete",
@@ -162,6 +166,7 @@ This retention period is configured in the source code (`AUDIT_LOG.RETENTION_DAY
 ```
 
 ### Bulk Operation
+
 ```json
 {
   "action": "delete",
@@ -189,11 +194,13 @@ For high-traffic deployments with thousands of mutations per day, audit logs wil
 ## Privacy & Security
 
 ### What's Included
+
 - Hashed user identifiers (owner field)
 - IP addresses (optional, can be disabled in code)
 - Resource IDs and changed fields
 
 ### What's NOT Included
+
 - Request/response bodies
 - Authentication tokens
 - File contents

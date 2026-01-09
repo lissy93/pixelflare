@@ -4,7 +4,6 @@ description: How image upload works
 mermaid: true
 ---
 
-
 ```mermaid
 sequenceDiagram
     participant U as User/Frontend

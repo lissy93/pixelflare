@@ -13,7 +13,6 @@ head:
       content: Learn authentication security best practices for Pixelflare deployments including secret management and API key handling
 ---
 
-
 # Auth Security Best Practices
 
 ### General

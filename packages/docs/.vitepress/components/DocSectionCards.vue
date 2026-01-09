@@ -11,7 +11,7 @@ interface DocSection {
 const sections: DocSection[] = [
   {
     title: 'About',
-    description: 'Overview of Pixelflare, what it does, why it exists, and who it\'s for',
+    description: "Overview of Pixelflare, what it does, why it exists, and who it's for",
     link: '/overview',
     image: 'https://pixelflare.cc/alicia/assets/pixelflare-about/w128',
   },
@@ -29,7 +29,8 @@ const sections: DocSection[] = [
   },
   {
     title: 'Usage Guide',
-    description: 'Learn how to use Pixelflare, from uploading, editing, organising and managing images to using CDN features and embedding',
+    description:
+      'Learn how to use Pixelflare, from uploading, editing, organising and managing images to using CDN features and embedding',
     link: '/usage',
     image: 'https://pixelflare.cc/alicia/assets/pixelflare-usage-guide-2/w128',
   },

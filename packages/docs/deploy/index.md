@@ -29,14 +29,15 @@ The infrastructure might seem complex, but deployment is quite simple, and is ma
 ### Deployment Requirements
 
 Before you begin, you'll need:
+
 - <span class="check">✓</span> A Cloudflare account, a domain, and a Cloudflare API token
 - <span class="check">✓</span> A fork of the Pixelflare repo (cloned, with dependencies installed)
 - <span class="check">✓</span> Git, Terraform, Node, pnpm, wrangler and Make installed
 
-
 ### Deployment Methods
 
 You've got several deployment options:
+
 1. [Automated 1-script deployment](/deploy/automated-deployment) <span class="chip chip-success">Recommended</span>
 2. [Manual deployment via Cloudflare UI](/deploy/manual)
 3. [CI deployment via GitHub Actions](/deploy/github-actions)
@@ -52,7 +53,6 @@ You've got several deployment options:
 4. Login and start using your new Pixelflare instance!
 5. (Optional) configure advanced settings and features
 
-
 This part might look like a lot, but once you've set your variables everything all handled automatically by the `make deploy` command
 
 ![pixelflare-deployment-steps](https://pixelflare.cc/alicia/diagrams/pixelflare-deployment-summary-dark)
@@ -60,6 +60,7 @@ This part might look like a lot, but once you've set your variables everything a
 ---
 
 ## Post-Deployment Configuration
+
 After your instance is deployed, it is all ready to go! But there's some extra features you can enable and some settings you can tweak to make it perfect for you!
 
 - [Authentication](./config/authentication) - Configure Cloudflare Zero Trust, OAuth, or no-auth mode
@@ -85,11 +86,12 @@ It comes bundled with an intuitive web UI, powerful REST API, as well as optiona
 
 ### Why Cloudflare?
 
-Pixelflare is built and designed to run on Cloudflare's global edge network. 
+Pixelflare is built and designed to run on Cloudflare's global edge network.
 
 This was done because Cloudflare offers the cheapest and most scalable fast serverless platform currently available. We use D1, R2, Workers, Pages, KV, Zero Trust along with Cloudflare domains, WAF, SSL, log services and more.
 
 ### Managed Instance
+
 If you don't want to self-host, you can use our managed Pixelflare instance at [pixelflare.cc](https://pixelflare.cc). It comes with a free tier forever, and paid plans for higher usage. The paid tiers are sold at cost-price, so only cover the running cost and Cloudflare fees. You won't ever find a better deal for an image CDN!
 
 ### Support Us
@@ -97,7 +99,7 @@ If you don't want to self-host, you can use our managed Pixelflare instance at [
 Pixelflare was able to be developed and open sourced, thanks to the support of our amazing GitHub Sponsors.
 
 The development of Pixelflare was made possible by the generous support of our GitHub Sponsors.
-If you find Pixelflare useful, please consider sponsoring us on [GitHub Sponsors](https://github.com/sponsors/lissy93). 
+If you find Pixelflare useful, please consider sponsoring us on [GitHub Sponsors](https://github.com/sponsors/lissy93).
 
 ---
 

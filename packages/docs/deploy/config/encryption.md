@@ -23,6 +23,7 @@ Enable optional end-to-end encryption for images requiring privacy beyond standa
 Some users need images that are unreadable even if storage is compromised. Medical records, legal documents, private photos - anything that requires cryptographic protection beyond access control. Standard R2 storage is already secure, but encryption adds an extra layer where even Cloudflare can't decrypt the images without the user's keys.
 
 **Trade-offs:**
+
 - Adds decryption latency (50-200ms per request)
 - No edge caching (each request decrypts fresh)
 - No CDN transformations (variants can't be generated from encrypted originals)
@@ -76,6 +77,7 @@ Access tokens use `UPLOAD_TOKEN_SECRET` for HMAC signing. This is also auto-gene
 Users opt in to encryption per-upload. The API generates a unique CEK, encrypts the image, wraps the CEK with the user's TMK, and stores everything in R2. Viewing requires generating a time-limited access token.
 
 **Upload flow:**
+
 1. User enables encryption on upload
 2. API generates random 32-byte CEK
 3. API encrypts image with CEK (AES-256-GCM)
@@ -84,6 +86,7 @@ Users opt in to encryption per-upload. The API generates a unique CEK, encrypts 
 6. Database records `is_encrypted=1`
 
 **Access flow:**
+
 1. User generates token (5 minutes to 90 days)
 2. Token includes HMAC signature to prevent tampering
 3. User requests image with token parameter
@@ -98,6 +101,7 @@ Auto-preview tokens (5 minutes) are generated automatically in the UI. Manual to
 Users control encryption through API endpoints or the frontend settings page:
 
 **Enable encryption:**
+
 ```bash
 POST /v1/encryption/enable
 ```
@@ -105,6 +109,7 @@ POST /v1/encryption/enable
 Creates TMK v1 for the user. Idempotent.
 
 **Rotate TMK:**
+
 ```bash
 POST /v1/encryption/rotate
 ```
@@ -112,6 +117,7 @@ POST /v1/encryption/rotate
 Creates a new TMK version. Old encrypted images remain accessible with their original TMK version. Rate limited to 5 rotations per hour.
 
 **Check status:**
+
 ```bash
 GET /v1/encryption/status
 ```
@@ -119,6 +125,7 @@ GET /v1/encryption/status
 Returns enabled status, current TMK version, and count of encrypted images.
 
 **Generate access token:**
+
 ```bash
 POST /v1/images/{imageId}/token
 {

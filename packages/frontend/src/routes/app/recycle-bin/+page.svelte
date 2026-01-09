@@ -205,7 +205,9 @@
     </div>
     {#if images.length > 0}
       <div class="text-sm opacity-70">
-        {images.length} {t(m.recycleBin_deleted)} {images.length === 1 ? t(m.recycleBin_item) : t(m.recycleBin_items)}
+        {images.length}
+        {t(m.recycleBin_deleted)}
+        {images.length === 1 ? t(m.recycleBin_item) : t(m.recycleBin_items)}
       </div>
     {/if}
   </div>

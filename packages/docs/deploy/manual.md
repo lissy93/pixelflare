@@ -16,7 +16,6 @@ This page outlines the complete infrastructure setup and configuration for Pixel
 > It is not for the faint hearted.<br>
 > **Use the [automated deployment guide](/deploy/automated-deployment) instead** unless you have specific requirements preventing Terraform usage.
 
-
 ## 0. Prerequisites
 
 Before starting, ensure you have:
@@ -207,15 +206,15 @@ Under **Settings → Variables and Secrets → Environment Variables**:
 
 #### Required Variables
 
-| Variable | Value | Description |
-|----------|-------|-------------|
-| `ENVIRONMENT` | `production` | Environment name |
-| `CDN_PUBLIC_HOST` | `yourdomain.com` | Public CDN domain |
-| `API_HOST` | `yourdomain.com/api` | API endpoint path |
-| `APP_HOST` | `yourdomain.com` | Frontend domain |
-| `FRONTEND_HOST` | `pixflare-frontend.pages.dev` | Pages deployment URL |
-| `AUTH_MODE` | `cloudflare` | Authentication mode (cloudflare/authjs/none) |
-| `VERSION` | `0.1.0` | Application version |
+| Variable          | Value                         | Description                                  |
+| ----------------- | ----------------------------- | -------------------------------------------- |
+| `ENVIRONMENT`     | `production`                  | Environment name                             |
+| `CDN_PUBLIC_HOST` | `yourdomain.com`              | Public CDN domain                            |
+| `API_HOST`        | `yourdomain.com/api`          | API endpoint path                            |
+| `APP_HOST`        | `yourdomain.com`              | Frontend domain                              |
+| `FRONTEND_HOST`   | `pixflare-frontend.pages.dev` | Pages deployment URL                         |
+| `AUTH_MODE`       | `cloudflare`                  | Authentication mode (cloudflare/authjs/none) |
+| `VERSION`         | `0.1.0`                       | Application version                          |
 
 ![Set secrets and vars](https://pixelflare.cc/alicia/screenshots/pasted-1767530598109-0/w1024)
 
@@ -223,51 +222,51 @@ Under **Settings → Variables and Secrets → Environment Variables**:
 
 These help in status endpoints but are optional:
 
-| Variable | Value | Description |
-|----------|-------|-------------|
-| `R2_BUCKET_NAME` | `pixflare-production-images` | R2 bucket name |
-| `D1_DB_NAME` | `pixflare-production-db` | D1 database name |
-| `KV_CACHE_ID` | `<your-kv-namespace-id>` | KV namespace ID |
-| `QUEUE_VARIANT_NAME` | `pixflare-production-image-processing-queue` | Queue name |
+| Variable             | Value                                        | Description      |
+| -------------------- | -------------------------------------------- | ---------------- |
+| `R2_BUCKET_NAME`     | `pixflare-production-images`                 | R2 bucket name   |
+| `D1_DB_NAME`         | `pixflare-production-db`                     | D1 database name |
+| `KV_CACHE_ID`        | `<your-kv-namespace-id>`                     | KV namespace ID  |
+| `QUEUE_VARIANT_NAME` | `pixflare-production-image-processing-queue` | Queue name       |
 
 #### Feature Flags
 
-| Variable | Value | Description |
-|----------|-------|-------------|
-| `AUDIT_LOG_ENABLED` | `true` | Enable audit logging |
-| `USAGE_LIMITS_ENABLED` | `false` | Enable upload quotas |
-| `ENABLE_AI_CLASSIFICATION` | `false` | Enable AI image tagging |
-| `ENABLE_AI_NSFW_DETECTION` | `false` | Enable NSFW detection |
-| `ENABLE_CUSTOM_DOMAINS` | `false` | Enable user custom domains |
-| `ANALYTICS_REALTIME_ENABLED` | `true` | Enable real-time analytics |
-| `ANALYTICS_BATCH_ENABLED` | `true` | Enable batch analytics aggregation |
-| `STRIPE_ENABLED` | `false` | Enable Stripe billing |
+| Variable                     | Value   | Description                        |
+| ---------------------------- | ------- | ---------------------------------- |
+| `AUDIT_LOG_ENABLED`          | `true`  | Enable audit logging               |
+| `USAGE_LIMITS_ENABLED`       | `false` | Enable upload quotas               |
+| `ENABLE_AI_CLASSIFICATION`   | `false` | Enable AI image tagging            |
+| `ENABLE_AI_NSFW_DETECTION`   | `false` | Enable NSFW detection              |
+| `ENABLE_CUSTOM_DOMAINS`      | `false` | Enable user custom domains         |
+| `ANALYTICS_REALTIME_ENABLED` | `true`  | Enable real-time analytics         |
+| `ANALYTICS_BATCH_ENABLED`    | `true`  | Enable batch analytics aggregation |
+| `STRIPE_ENABLED`             | `false` | Enable Stripe billing              |
 
 #### Stripe Configuration (Optional)
 
 If enabling Stripe billing (`STRIPE_ENABLED=true`):
 
-| Variable | Value | Description |
-|----------|-------|-------------|
+| Variable                 | Value                          | Description                             |
+| ------------------------ | ------------------------------ | --------------------------------------- |
 | `STRIPE_PUBLISHABLE_KEY` | `pk_live_...` or `pk_test_...` | Stripe publishable key (safe to expose) |
 
 #### Image Processing Configuration
 
-| Variable | Value | Description |
-|----------|-------|-------------|
+| Variable           | Value                                                               | Description                         |
+| ------------------ | ------------------------------------------------------------------- | ----------------------------------- |
 | `ALLOWED_VARIANTS` | `["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]` | Allowed image variants (JSON array) |
-| `DEFAULT_VARIANT` | `w1024` | Default variant to serve |
-| `MAX_UPLOAD_BYTES` | `104857600` | Max upload size (100MB) |
+| `DEFAULT_VARIANT`  | `w1024`                                                             | Default variant to serve            |
+| `MAX_UPLOAD_BYTES` | `104857600`                                                         | Max upload size (100MB)             |
 
 #### Retention & Cleanup
 
-| Variable | Value | Description |
-|----------|-------|-------------|
-| `ANALYTICS_RETENTION_DAYS` | `90` | Days to keep analytics |
-| `SOFT_DELETE_RETENTION_DAYS` | `30` | Days before permanent deletion |
-| `CLEANUP_CRON` | `0 1 * * *` | Cleanup schedule (1 AM UTC) |
+| Variable                     | Value       | Description                      |
+| ---------------------------- | ----------- | -------------------------------- |
+| `ANALYTICS_RETENTION_DAYS`   | `90`        | Days to keep analytics           |
+| `SOFT_DELETE_RETENTION_DAYS` | `30`        | Days before permanent deletion   |
+| `CLEANUP_CRON`               | `0 1 * * *` | Cleanup schedule (1 AM UTC)      |
 | `ANALYTICS_AGGREGATION_CRON` | `0 2 * * *` | Analytics aggregation (2 AM UTC) |
-| `BACKUP_SYNC_CRON` | `0 3 * * *` | Backup sync (3 AM UTC) |
+| `BACKUP_SYNC_CRON`           | `0 3 * * *` | Backup sync (3 AM UTC)           |
 
 ### 2.5 Configure Secrets
 
@@ -284,25 +283,25 @@ Add secrets to your Worker via the dashboard:
 
 Add these two secrets (click **Add variable** → **Encrypt** for each):
 
-| Secret Name | Description |
-|--------|-------------|
-| `API_HASH_SECRET` | Secret for hashing API tokens (32+ random bytes) |
+| Secret Name           | Description                                              |
+| --------------------- | -------------------------------------------------------- |
+| `API_HASH_SECRET`     | Secret for hashing API tokens (32+ random bytes)         |
 | `UPLOAD_TOKEN_SECRET` | Secret for HMAC signing upload tokens (32+ random bytes) |
 
 #### Optional Secrets
 
-| Secret | When Required |
-|--------|---------------|
-| `TURNSTILE_SECRET_KEY` | If using Turnstile CAPTCHA |
-| `AUTH_SECRET` | If using Auth.js authentication (`AUTH_MODE=authjs`) |
-| `GITHUB_OAUTH_CLIENT_SECRET` | If using GitHub OAuth with Auth.js |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | If using Google OAuth with Auth.js |
-| `CLOUDFLARE_API_TOKEN` | If enabling custom domains or analytics batch aggregation |
-| `CLOUDFLARE_ACCOUNT_ID` | Required for analytics batch aggregation |
-| `STRIPE_SECRET_KEY` | If enabling Stripe billing |
-| `STRIPE_WEBHOOK_SECRET` | If enabling Stripe billing |
-| `BACKUP_ENCRYPTION_KEY` | If enabling S3 backups |
-| `ENCRYPTION_ROOT_KEY` | If enabling image encryption feature |
+| Secret                       | When Required                                             |
+| ---------------------------- | --------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`       | If using Turnstile CAPTCHA                                |
+| `AUTH_SECRET`                | If using Auth.js authentication (`AUTH_MODE=authjs`)      |
+| `GITHUB_OAUTH_CLIENT_SECRET` | If using GitHub OAuth with Auth.js                        |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | If using Google OAuth with Auth.js                        |
+| `CLOUDFLARE_API_TOKEN`       | If enabling custom domains or analytics batch aggregation |
+| `CLOUDFLARE_ACCOUNT_ID`      | Required for analytics batch aggregation                  |
+| `STRIPE_SECRET_KEY`          | If enabling Stripe billing                                |
+| `STRIPE_WEBHOOK_SECRET`      | If enabling Stripe billing                                |
+| `BACKUP_ENCRYPTION_KEY`      | If enabling S3 backups                                    |
+| `ENCRYPTION_ROOT_KEY`        | If enabling image encryption feature                      |
 
 See [Environmental Variable Listing](/deploy/reference/environment-variables) for all variables and secrets.
 
@@ -339,10 +338,10 @@ Add custom domain routes to your Worker:
 
 Add two routes:
 
-| Route | Zone | Description |
-|-------|------|-------------|
-| `yourdomain.com/api/*` | yourdomain.com | API routes |
-| `yourdomain.com/cdn/*` | yourdomain.com | CDN routes |
+| Route                  | Zone           | Description |
+| ---------------------- | -------------- | ----------- |
+| `yourdomain.com/api/*` | yourdomain.com | API routes  |
+| `yourdomain.com/cdn/*` | yourdomain.com | CDN routes  |
 
 ![pf-cloudflare_worker-routes](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-routes/w1024)
 
@@ -373,7 +372,6 @@ When prompted, confirm you want to apply migrations to the production database.
 4. Choose **Connect to Git** or **Direct Upload**
 
 ![pf-cloudflare_worker-pages](https://pixelflare.cc/alicia/screenshots/pf-cloudflare_worker-pages/w1024)
-
 
 #### If using Git:
 
@@ -552,6 +550,7 @@ Required for Cloudflare Image Resizing to work with R2.
 5. DNS record is created automatically
 
 After creating, add to Worker environment variables:
+
 - `R2_CUSTOM_DOMAIN`: `r2.yourdomain.com`
 
 ### 7.2 Vectorize Index (AI Embeddings)
@@ -565,6 +564,7 @@ npx wrangler vectorize create pixflare-production-image-embeddings \
 ```
 
 Then add Worker binding via dashboard:
+
 1. Navigate to **Workers & Pages → [Your Worker] → Settings → Variables and Secrets**
 2. Under **Bindings**, click **Add binding**
 3. Type: **Vectorize index**
@@ -577,6 +577,7 @@ Then add Worker binding via dashboard:
 Analytics Engine is auto-created on first write - no manual setup needed.
 
 To enable:
+
 1. Add Worker environment variable: `ENABLE_ANALYTICS=true`
 2. Add Worker binding:
    - Type: **Analytics Engine**
@@ -717,12 +718,14 @@ PIXFLARE_URL=https://yourdomain.com ./tasks/13-smoke-tests.sh
 All secrets should be added via the Cloudflare dashboard as shown in Section 2.5.
 
 **Via Dashboard** (Recommended):
+
 1. Navigate to **Workers & Pages → [Your Worker] → Settings → Variables and Secrets**
 2. Click **Add variable** → Select **Encrypt**
 3. Enter name and value
 4. Click **Save**
 
 **Via Wrangler CLI** (Alternative):
+
 ```bash
 echo "your-secret-value" | npx wrangler secret put SECRET_NAME
 ```
@@ -917,6 +920,7 @@ Track configuration changes:
 **Symptom**: `TypeError: env.DB is undefined`
 
 **Solution**: Ensure bindings are configured in Worker settings and redeploy:
+
 ```bash
 npx wrangler deploy
 ```
@@ -926,6 +930,7 @@ npx wrangler deploy
 **Symptom**: Infinite redirect loop
 
 **Solution**:
+
 1. Verify `CF_ACCESS_AUD` matches your Access application's Audience tag
 2. Check CORS configuration allows credentials
 3. Ensure Access application domain matches your Worker route
@@ -935,6 +940,7 @@ npx wrangler deploy
 **Symptom**: Images serve at full resolution
 
 **Solution**:
+
 1. Verify R2 custom domain is configured
 2. Add `R2_CUSTOM_DOMAIN` environment variable to Worker
 3. Ensure Worker has R2 bucket binding
@@ -944,6 +950,7 @@ npx wrangler deploy
 **Symptom**: `Error: no such table: images`
 
 **Solution**: Apply migrations manually:
+
 ```bash
 npx wrangler d1 migrations apply pixflare-production-db
 ```
@@ -972,12 +979,11 @@ Configure S3 backup credentials in Worker secrets, then backups run automaticall
 - **Logs**: View real-time logs via `npx wrangler tail pixflare-production-api`
 - **Metrics**: Monitor in Workers & Pages → Overview
 
-
 ---
 
 ## Next Steps
 
 - Configure [custom domains for users](/deploy/config/custom-domains)
 - Enable [AI classification](/deploy/config/ai-classification)
-- Set up S3 backups (configure BACKUP_S3_* environment variables)
+- Set up S3 backups (configure BACKUP*S3*\* environment variables)
 - Review [security best practices](/legal/security)

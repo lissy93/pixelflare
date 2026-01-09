@@ -52,8 +52,8 @@
           <div class="flex-1">
             <h2 class="card-title text-lg">Get more from Pixelflare</h2>
             <p class="text-sm text-base-content/70 mt-1">
-              Upgrade now, from just $5/month, to unlock all features and increase storage.
-              Your support helps us keep Pixelflare running smoothly for everyone.
+              Upgrade now, from just $5/month, to unlock all features and increase storage. Your
+              support helps us keep Pixelflare running smoothly for everyone.
             </p>
           </div>
         </div>

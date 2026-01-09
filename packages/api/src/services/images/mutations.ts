@@ -244,7 +244,12 @@ export async function updateImage(
         // Also copy all variant files
         const variants = existing.status.variants_ready;
         for (const variant of variants) {
-          const oldVariantKey = buildR2VariantKey(owner, existing.album, existing.filename, variant);
+          const oldVariantKey = buildR2VariantKey(
+            owner,
+            existing.album,
+            existing.filename,
+            variant
+          );
           const newVariantKey = buildR2VariantKey(owner, newAlbumSlug, existing.filename, variant);
           const variantObject = await env.R2_BUCKET.get(oldVariantKey);
           if (variantObject) {

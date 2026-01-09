@@ -34,15 +34,19 @@ Want to contribute? Check out our [Contributing Guide](https://github.com/lissy9
 Staring or forking the repo, and following [me](https://github.com/lissy93) on GitHub really helps increase the visibility of the project.
 
 ### Stargazers
+
 ![stargazers badge](https://readme-contribs.as93.net/stargazers/lissy93/dashy?avatarSize=60&perRow=16&margin=10)
 
 ### Forkers
+
 ![forkers badge](https://readme-contribs.as93.net/forkers/lissy93/dashy?avatarSize=60&perRow=16&margin=10)
 
 ### Watchers
+
 ![watchers badge](https://readme-contribs.as93.net/watchers/lissy93/dashy?avatarSize=60&perRow=16&margin=10)
 
 ### Followers
+
 ![followers badge](https://readme-contribs.as93.net/followers/lissy93?avatarSize=60&perRow=16&margin=10)
 
 ---
@@ -54,21 +58,23 @@ Pixelflare is built with many amazing open-source projects. We're grateful to th
 The development of Pixelflare (like most applications) would not have been possible without the incredible open-source software that powers it.
 
 ### Frontend
+
 - [**SvelteKit**](https://kit.svelte.dev/) - Web application framework
-- [**TypeScript**](https://www.typescriptlang.org/) - Type-safe JavaScript 
+- [**TypeScript**](https://www.typescriptlang.org/) - Type-safe JavaScript
 - [**VitePress**](https://vitepress.dev/) - Documentation framework
 - [**DaisyUI**](https://daisyui.com/) - Tailwind CSS component library
 - [**Lucide Icons**](https://lucide.dev/) - Beautiful open-source icons
 
 ### Development Tools
+
 - [**Vitest**](https://vitest.dev/) - Testing framework
 - [**Prettier**](https://prettier.io/) - Code formatter
 - [**ESLint**](https://eslint.org/) - JavaScript linter
 
 ### Platform
+
 - [**GitHub**](https://github.com) - Code hosting, pages, workflows, and sponsorships
 - [**Cloudflare**](https://cloudflare.com/) - Serverless execution environment
-
 
 ...and many more! See our [package.json](https://github.com/lissy93/pixelflare/blob/main/package.json) for the complete list.
 

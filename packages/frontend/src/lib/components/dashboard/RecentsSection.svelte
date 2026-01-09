@@ -21,7 +21,13 @@
   const uploadBtn = $derived.by(() => t(m.common_upload));
 </script>
 
-<CollapsibleSection id="recent-images" {title} viewAllHref="/app/images" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('recent-images')}>
+<CollapsibleSection
+  id="recent-images"
+  {title}
+  viewAllHref="/app/images"
+  viewAllText={viewAll}
+  defaultCollapsed={isSectionCollapsed('recent-images')}
+>
   {#if images.length === 0}
     <EmptyState
       fullWidth={true}

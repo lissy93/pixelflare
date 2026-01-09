@@ -96,16 +96,19 @@ No personally identifiable information is collected. No IP addresses, user agent
 Data is stored in three D1 tables:
 
 **analytics_daily** - Per-day metrics grouped by owner, image, variant, and country
+
 ```sql
 (owner, date, image_id, variant, country, requests, bandwidth_bytes)
 ```
 
 **analytics_monthly** - Pre-computed monthly totals per user
+
 ```sql
 (owner, year_month, requests, bandwidth_bytes)
 ```
 
 **analytics_meta** - Job tracking metadata
+
 ```sql
 (key, value, updated_at)
 -- Example: ('last_aggregation_date', '2025-01-05', '2025-01-06T02:00:00Z')
@@ -128,6 +131,7 @@ This approach provides long-term storage beyond Analytics Engine's retention per
 Query analytics via the REST API:
 
 ### User Overview
+
 ```bash
 GET /v1/analytics/overview?days=30
 ```
@@ -135,6 +139,7 @@ GET /v1/analytics/overview?days=30
 Returns total requests, bandwidth, top images, and geographic distribution.
 
 ### Per-Image Stats
+
 ```bash
 GET /v1/analytics/images/:imageId?days=30
 ```
@@ -195,6 +200,7 @@ CDN requests will still work but no stats will be collected.
 Analytics Engine is free for the first 10 million events/month, then $0.05 per million events.
 
 D1 database writes:
+
 - Real-time: 2 writes per image request (per-image + user totals)
 - Batch: ~100-1000 writes per day (depending on traffic)
 

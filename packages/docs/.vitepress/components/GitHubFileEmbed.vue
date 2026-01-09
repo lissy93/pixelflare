@@ -148,7 +148,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-
 :global(.emgithub-file) {
   width: fit-content;
 }

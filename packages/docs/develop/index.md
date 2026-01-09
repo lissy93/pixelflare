@@ -29,6 +29,7 @@ Visit `http://localhost:5173` to see the running app 🎉
 
 During the setup script, you'll be warned if you're missing any of the required packages.
 Below are the requirements, with links:
+
 - **[Git](https://git-scm.com/downloads)** - VCS to clone the repo
 - **[Node.js](https://nodejs.org/)** - JS runtime (v24/LTS or later)
 - **[pnpm](https://pnpm.io/installation)** - Package manager
@@ -57,14 +58,12 @@ For a list of commands, see the [Development Commands](/develop/commands) page.
 
 ## Project Structure
 
-
-| Directory                                                                       | Description                           |
-| ------------------------------------------------------------------------------- | ------------------------------------- |
-| [`scripts/`](https://github.com/Lissy93/pixelflare/tree/main/scripts)           | Deployment scripts and automations    |
-| [`terraform/`](https://github.com/Lissy93/pixelflare/tree/main/terraform)       | Infrastructure as Code configurations |
-| [`.github/`](https://github.com/Lissy93/pixelflare/tree/main/.github)           | GitHub workflows and repo config      |
-| [`packages/`](https://github.com/Lissy93/pixelflare/tree/main/packages)         | The actual source code (see below)    |
-
+| Directory                                                                 | Description                           |
+| ------------------------------------------------------------------------- | ------------------------------------- |
+| [`scripts/`](https://github.com/Lissy93/pixelflare/tree/main/scripts)     | Deployment scripts and automations    |
+| [`terraform/`](https://github.com/Lissy93/pixelflare/tree/main/terraform) | Infrastructure as Code configurations |
+| [`.github/`](https://github.com/Lissy93/pixelflare/tree/main/.github)     | GitHub workflows and repo config      |
+| [`packages/`](https://github.com/Lissy93/pixelflare/tree/main/packages)   | The actual source code (see below)    |
 
 Within the `packages` folder, we have a dir (sub-project) for each major part of Pixelflare:
 

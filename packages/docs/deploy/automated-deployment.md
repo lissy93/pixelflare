@@ -59,16 +59,17 @@ graph LR
 
 Install these tools before starting:
 
-| Tool | Version | Purpose | Install |
-|------|---------|---------|---------|
-| Git | Any | Clone repository | [git-scm.com](https://git-scm.com/downloads) |
-| Node.js | 20+ | JavaScript runtime | [nodejs.org](https://nodejs.org/) |
-| pnpm | 8+ | Package manager | `npm install -g pnpm` |
-| Terraform | 1.5+ | Infrastructure as code | [terraform.io](https://terraform.io/downloads) |
-| Wrangler | Latest | Cloudflare CLI | `npm install -g wrangler` |
-| Make | Any | Run deployment scripts | Usually pre-installed |
+| Tool      | Version | Purpose                | Install                                        |
+| --------- | ------- | ---------------------- | ---------------------------------------------- |
+| Git       | Any     | Clone repository       | [git-scm.com](https://git-scm.com/downloads)   |
+| Node.js   | 20+     | JavaScript runtime     | [nodejs.org](https://nodejs.org/)              |
+| pnpm      | 8+      | Package manager        | `npm install -g pnpm`                          |
+| Terraform | 1.5+    | Infrastructure as code | [terraform.io](https://terraform.io/downloads) |
+| Wrangler  | Latest  | Cloudflare CLI         | `npm install -g wrangler`                      |
+| Make      | Any     | Run deployment scripts | Usually pre-installed                          |
 
 You'll also need:
+
 - **Cloudflare account** (free tier works)
 - **Domain name** added to Cloudflare
 - **GitHub account** (for authentication)
@@ -100,28 +101,27 @@ pnpm install
 2. Click **Create Token**, and give it an imaginative name
 3. Complete the token, with the following permissions:
 
-| Scope   | Resource                     | Access |
-|--------|------------------------------|--------|
-| Account | AI Gateway                  | Edit   |
-| Account | Workers AI                  | Edit   |
-| Account | D1                           | Edit   |
-| Account | Cloudflare Pages            | Edit   |
-| Account | Workers R2 Storage          | Edit   |
-| Account | Cloudflare Images           | Edit   |
-| Account | Account Analytics           | Read   |
-| Account | Workers KV Storage          | Edit   |
-| Account | Workers Scripts             | Edit   |
-| Account | Stream                      | Edit   |
-| Account | Access: Apps and Policies   | Edit   |
-| Zone    | Single Redirect             | Edit   |
-| Zone    | Zone WAF                    | Edit   |
-| Zone    | Workers Routes              | Edit   |
-| Zone    | SSL and Certificates        | Edit   |
-| Zone    | Logs                        | Read   |
-| Zone    | Page Rules                  | Edit   |
-| Zone    | Firewall Services           | Edit   |
-| Zone    | DNS                         | Edit   |
-
+| Scope   | Resource                  | Access |
+| ------- | ------------------------- | ------ |
+| Account | AI Gateway                | Edit   |
+| Account | Workers AI                | Edit   |
+| Account | D1                        | Edit   |
+| Account | Cloudflare Pages          | Edit   |
+| Account | Workers R2 Storage        | Edit   |
+| Account | Cloudflare Images         | Edit   |
+| Account | Account Analytics         | Read   |
+| Account | Workers KV Storage        | Edit   |
+| Account | Workers Scripts           | Edit   |
+| Account | Stream                    | Edit   |
+| Account | Access: Apps and Policies | Edit   |
+| Zone    | Single Redirect           | Edit   |
+| Zone    | Zone WAF                  | Edit   |
+| Zone    | Workers Routes            | Edit   |
+| Zone    | SSL and Certificates      | Edit   |
+| Zone    | Logs                      | Read   |
+| Zone    | Page Rules                | Edit   |
+| Zone    | Firewall Services         | Edit   |
+| Zone    | DNS                       | Edit   |
 
 - **Account Resources**
   - Include account: [your-account-id]
@@ -153,6 +153,7 @@ By the end, your screen should look similar to this:
 <summary>Example Account ID location</summary>
 
 ![account id location](https://pixelflare.cc/alicia/screenshots/pasted-1767483619251-0/w1024)
+
 </details>
 
 ## Step 3: Configure Environment
@@ -180,7 +181,6 @@ That's it! Everything else has sensible defaults or is auto-generated.
 ### Optional Configuration
 
 See the [configuration guides](/deploy/config/) for details on configuring other features.
-
 
 ## Step 4: Deploy
 
@@ -212,24 +212,29 @@ Deployment typically takes **5-10 minutes** on first run.
 Your deployment provisions:
 
 **Storage:**
+
 - R2 bucket (`pixflare-production-images`)
 - D1 database (`pixflare-production-db`)
 - KV namespace (`pixflare-production-cache`)
 - 3 Queues (variant processing, backups, custom domains)
 
 **Workers:**
+
 - API Worker (Hono-based REST API)
 - Gateway Worker (optional, single-domain routing)
 
 **Frontend:**
+
 - Cloudflare Pages project
 - Custom domain DNS records
 
 **Authentication:**
+
 - Cloudflare Access application (optional)
 - GitHub OAuth identity provider
 
 **Optional:**
+
 - Vectorize index (AI embeddings)
 - Analytics Engine dataset
 - WAF rules (R2 protection)
@@ -239,12 +244,13 @@ Your deployment provisions:
 Once deployment completes, some smoke tests will run and check that everything is up and running like it should.
 
 You can also test this yourself, for example:
+
 - **Frontend**: `https://yourdomain.com`
 - **API Health**: `https://yourdomain.com/api/v1/health`
 - **API Docs**: `https://yourdomain.com/api/v1/docs`
 
-
 You should now be able to login and get started!
+
 1. Visit your frontend URL
 2. Click **Sign In**
 3. Authenticate with GitHub via Cloudflare Access
@@ -255,6 +261,7 @@ You should now be able to login and get started!
 Having issues? See the [Troubleshooting Guide](/deploy/resolving-issues/troubleshooting) for common problems and solutions.
 
 Quick checks:
+
 - Verify `.env` has correct `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `DOMAIN`
 - Ensure API token has all required permissions
 - Check domain is active in Cloudflare
@@ -282,10 +289,8 @@ Your Pixelflare instance is live!
 But there's more features you can enable and configure, with simple toggles and env vars.
 Explore these in the [Config](/deploy/config/) docs :)
 
-
 <script setup>
 import SectionIndex from '../.vitepress/components/SectionIndex.vue'
 </script>
 
 <SectionIndex section="deploy/configure" />
-

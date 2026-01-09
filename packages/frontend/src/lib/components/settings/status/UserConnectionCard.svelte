@@ -64,7 +64,10 @@
 </script>
 
 <div use:fadeIn={{ delay: 100 }}>
-  <SettingsCard title={t(m.status_yourConnection)} description="Connection details and network information">
+  <SettingsCard
+    title={t(m.status_yourConnection)}
+    description="Connection details and network information"
+  >
     {#if loading}
       <div class="flex items-center justify-center py-8">
         <span class="loading loading-spinner loading-lg"></span>

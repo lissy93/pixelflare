@@ -19,17 +19,17 @@ All API errors extend from the base [`ApiError`](https://github.com/Lissy93/pixe
 
 **Available error classes:**
 
-| Class | Status | Code | Use Case |
-|-------|--------|------|----------|
-| `ValidationError` | 400 | `VALIDATION_ERROR` | Invalid request data |
-| `UnauthorizedError` | 401 | `UNAUTHORIZED` | Missing/invalid authentication |
-| `ForbiddenError` | 403 | `FORBIDDEN` | Insufficient permissions |
-| `NotFoundError` | 404 | `NOT_FOUND` | Resource doesn't exist |
-| `ConflictError` | 409 | `CONFLICT` | Duplicate resource |
-| `RateLimitError` | 429 | `RATE_LIMIT_EXCEEDED` | Too many requests |
-| `QuotaExceededError` | 402 | `QUOTA_EXCEEDED` | Usage limit reached |
-| `ServiceUnavailableError` | 503 | `SERVICE_UNAVAILABLE` | Service temporarily down |
-| `InternalError` | 500 | `INTERNAL_ERROR` | Unexpected server error |
+| Class                     | Status | Code                  | Use Case                       |
+| ------------------------- | ------ | --------------------- | ------------------------------ |
+| `ValidationError`         | 400    | `VALIDATION_ERROR`    | Invalid request data           |
+| `UnauthorizedError`       | 401    | `UNAUTHORIZED`        | Missing/invalid authentication |
+| `ForbiddenError`          | 403    | `FORBIDDEN`           | Insufficient permissions       |
+| `NotFoundError`           | 404    | `NOT_FOUND`           | Resource doesn't exist         |
+| `ConflictError`           | 409    | `CONFLICT`            | Duplicate resource             |
+| `RateLimitError`          | 429    | `RATE_LIMIT_EXCEEDED` | Too many requests              |
+| `QuotaExceededError`      | 402    | `QUOTA_EXCEEDED`      | Usage limit reached            |
+| `ServiceUnavailableError` | 503    | `SERVICE_UNAVAILABLE` | Service temporarily down       |
+| `InternalError`           | 500    | `INTERNAL_ERROR`      | Unexpected server error        |
 
 ### Usage in Routes
 
@@ -64,6 +64,7 @@ The [`error-handler.ts`](https://github.com/Lissy93/pixelflare/blob/main/package
 ```
 
 **Features:**
+
 - Catches all thrown errors including Zod validation errors
 - Logs errors appropriately (warnings for 4xx, errors for 5xx)
 - Prevents stack traces leaking to clients
@@ -72,12 +73,14 @@ The [`error-handler.ts`](https://github.com/Lissy93/pixelflare/blob/main/package
 ### Best Practices
 
 **Do:**
+
 - Throw specific error classes for known failure cases
 - Include relevant context in `details` for debugging
 - Use `ValidationError` for input validation failures
 - Let the error handler format responses
 
 **Don't:**
+
 - Return raw `c.json({ error: ... })` responses
 - Expose internal details (database errors, file paths) to clients
 - Use generic `Error` for expected failures
@@ -136,12 +139,14 @@ async function uploadImage() {
 ### Best Practices
 
 **Do:**
+
 - Always use `handleError()` for logging and context
 - Display user-friendly messages via `getUserMessage()`
 - Catch errors at component boundaries
 - Provide actionable error messages ("Image too large" not "Validation failed")
 
 **Don't:**
+
 - Show raw error messages to users (stack traces, internal errors)
 - Ignore errors silently
 - Use `console.error` directly (use logger utilities)
@@ -172,6 +177,7 @@ All API errors follow this structure:
 -->
 
 <!-- START_error-code-listing -->
+
 ## Error Code Reference
 
 Complete reference of all API error codes.
@@ -187,6 +193,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "VALIDATION_ERROR",
@@ -205,6 +212,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "UNAUTHORIZED",
@@ -223,6 +231,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "QUOTA_EXCEEDED",
@@ -241,6 +250,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "FORBIDDEN",
@@ -259,6 +269,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "NOT_FOUND",
@@ -277,6 +288,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "CONFLICT",
@@ -295,6 +307,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "RATE_LIMIT_EXCEEDED",
@@ -313,6 +326,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "INTERNAL_ERROR",
@@ -331,6 +345,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "SERVICE_UNAVAILABLE",
@@ -342,17 +357,17 @@ Complete reference of all API error codes.
 
 ### Quick Reference
 
-| Status | Code | Description |
-|--------|------|-------------|
-| <span class="status-400">400</span> | `VALIDATION_ERROR` | 400 - Validation or bad request error |
-| <span class="status-401">401</span> | `UNAUTHORIZED` | 401 - Authentication error |
-| <span class="status-402">402</span> | `QUOTA_EXCEEDED` | 402 - Quota exceeded (usage limit) |
-| <span class="status-403">403</span> | `FORBIDDEN` | 403 - Permission error |
-| <span class="status-404">404</span> | `NOT_FOUND` | 404 - Resource not found |
-| <span class="status-409">409</span> | `CONFLICT` | 409 - Resource conflict (e.g., duplicate) |
-| <span class="status-429">429</span> | `RATE_LIMIT_EXCEEDED` | 429 - Rate limit exceeded |
-| <span class="status-500">500</span> | `INTERNAL_ERROR` | 500 - Internal server error |
-| <span class="status-503">503</span> | `SERVICE_UNAVAILABLE` | 503 - Service unavailable |
+| Status                              | Code                  | Description                               |
+| ----------------------------------- | --------------------- | ----------------------------------------- |
+| <span class="status-400">400</span> | `VALIDATION_ERROR`    | 400 - Validation or bad request error     |
+| <span class="status-401">401</span> | `UNAUTHORIZED`        | 401 - Authentication error                |
+| <span class="status-402">402</span> | `QUOTA_EXCEEDED`      | 402 - Quota exceeded (usage limit)        |
+| <span class="status-403">403</span> | `FORBIDDEN`           | 403 - Permission error                    |
+| <span class="status-404">404</span> | `NOT_FOUND`           | 404 - Resource not found                  |
+| <span class="status-409">409</span> | `CONFLICT`            | 409 - Resource conflict (e.g., duplicate) |
+| <span class="status-429">429</span> | `RATE_LIMIT_EXCEEDED` | 429 - Rate limit exceeded                 |
+| <span class="status-500">500</span> | `INTERNAL_ERROR`      | 500 - Internal server error               |
+| <span class="status-503">503</span> | `SERVICE_UNAVAILABLE` | 503 - Service unavailable                 |
 
 ---
 
@@ -375,6 +390,5 @@ html.dark .status-500, html.dark .status-503 { color: #f87171; }
 
 Auto-generated from [`api/src/lib/errors.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/errors.ts). Run `pnpm docs:gen` to update.
 :::
+
 <!-- END_error-code-listing -->
-
-

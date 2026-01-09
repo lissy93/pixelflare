@@ -113,7 +113,9 @@ function printServer(
   } else {
     // Development: simple console logging
     const ctx =
-      err instanceof Error ? { ...context, errorName: err.name, errorMessage: err.message } : context;
+      err instanceof Error
+        ? { ...context, errorName: err.name, errorMessage: err.message }
+        : context;
     writeToConsole(level, message, ctx ?? undefined);
     if (err instanceof Error && err.stack) console.error(err.stack);
   }

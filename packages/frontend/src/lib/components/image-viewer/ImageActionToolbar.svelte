@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { Trash2, Pencil, ClipboardCopy, ImageDown, Share2, RefreshCw, ChevronDown, ImagePlus, FolderInput } from 'lucide-svelte';
+  import {
+    Trash2,
+    Pencil,
+    ClipboardCopy,
+    ImageDown,
+    Share2,
+    RefreshCw,
+    ChevronDown,
+    ImagePlus,
+    FolderInput,
+  } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {
@@ -140,7 +150,10 @@
     {#if dropdownOpen}
       <ul class="dropdown-content menu bg-base-200 rounded-box shadow-lg z-10 w-52 p-2 mt-1">
         <li>
-          <button class="flex items-center gap-2 text-success" onclick={() => handleAction(onDownload)}>
+          <button
+            class="flex items-center gap-2 text-success"
+            onclick={() => handleAction(onDownload)}
+          >
             <ImageDown class="w-4 h-4" />
             Download
           </button>
@@ -153,7 +166,10 @@
         </li>
         {#if onEditImage && canEditImage}
           <li>
-            <button class="flex items-center gap-2 text-info" onclick={() => handleAction(onEditImage)}>
+            <button
+              class="flex items-center gap-2 text-info"
+              onclick={() => handleAction(onEditImage)}
+            >
               <ImagePlus class="w-4 h-4" />
               Edit Image
             </button>
@@ -169,7 +185,10 @@
         {/if}
         {#if onReplace}
           <li>
-            <button class="flex items-center gap-2 text-warning" onclick={() => handleAction(onReplace)}>
+            <button
+              class="flex items-center gap-2 text-warning"
+              onclick={() => handleAction(onReplace)}
+            >
               <RefreshCw class="w-4 h-4" />
               Replace
             </button>

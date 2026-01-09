@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc --noEmit",
     "format": "prettier --write --ignore-path ../../.prettierignore .",
     "format:check": "prettier --check --ignore-path ../../.prettierignore .",
-    "fix": "pnpm run format"
+    "fix": "pnpm run lint:fix && pnpm run format"
   },
   "exports": {
     "./eslint/base": "./eslint/base.js",

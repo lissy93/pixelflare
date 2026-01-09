@@ -9,7 +9,7 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import type { ImageResource, AlbumResource, TagResource} from '$shared/types';
+  import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
   let loading = $state(true);

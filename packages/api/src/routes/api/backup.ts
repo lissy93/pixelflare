@@ -66,7 +66,11 @@ backupRouter.openapi(upsertBackupConfigRoute, async (c) => {
   const body = c.req.valid('json');
 
   // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
-  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, auth.owner)).get();
+  const user = await db
+    .select({ plan_tier: users.plan_tier })
+    .from(users)
+    .where(eq(users.owner, auth.owner))
+    .get();
 
   if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
     throw new ForbiddenError(getPremiumFeatureErrorMessage('S3 backups'));
@@ -103,7 +107,11 @@ backupRouter.openapi(updateBackupConfigRoute, async (c) => {
   const body = c.req.valid('json');
 
   // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
-  const user = await db.select({ plan_tier: users.plan_tier }).from(users).where(eq(users.owner, auth.owner)).get();
+  const user = await db
+    .select({ plan_tier: users.plan_tier })
+    .from(users)
+    .where(eq(users.owner, auth.owner))
+    .get();
 
   if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
     throw new ForbiddenError(getPremiumFeatureErrorMessage('S3 backups'));

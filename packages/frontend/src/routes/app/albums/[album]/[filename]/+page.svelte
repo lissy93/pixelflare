@@ -486,7 +486,11 @@
       if (isExpanded) isExpanded = false;
     },
     isEnabled: () =>
-      !showEditModal && !showDeleteDialog && !showReplaceModal && !showEditorModal && !showMoveModal,
+      !showEditModal &&
+      !showDeleteDialog &&
+      !showReplaceModal &&
+      !showEditorModal &&
+      !showMoveModal,
   });
 
   // Lifecycle & effects

@@ -17,6 +17,7 @@ Common issues you might encounter when deploying and running Pixelflare, with th
 **Cause**: Required CLI tools not installed.
 
 **Solution**:
+
 ```bash
 # macOS
 brew install terraform wrangler jq curl
@@ -35,6 +36,7 @@ npm install -g wrangler
 **Cause**: `.env` file missing or contains placeholder values.
 
 **Solution**:
+
 1. Copy `.env.example` to `.env`
 2. Fill in `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `DOMAIN`
 3. Get API token from [Cloudflare Dashboard](https://dash.cloudflare.com/profile/api-tokens)
@@ -46,6 +48,7 @@ npm install -g wrangler
 **Cause**: API token is invalid, expired, or has insufficient permissions.
 
 **Solution**:
+
 1. Create new API token with all required permissions (see [deployment guide](/deploy/automated-deployment#create-api-token))
 2. Update `CLOUDFLARE_API_TOKEN` in `.env`
 3. Ensure token includes Account and Zone permissions
@@ -57,6 +60,7 @@ npm install -g wrangler
 **Cause**: Domain hasn't been added to your Cloudflare account.
 
 **Solution**:
+
 1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com)
 2. Add your domain
 3. Update nameservers at your domain registrar
@@ -69,6 +73,7 @@ npm install -g wrangler
 **Cause**: Previous Terraform run didn't complete or crashed.
 
 **Solution**:
+
 ```bash
 cd terraform
 terraform force-unlock <lock-id>
@@ -83,6 +88,7 @@ Replace `<lock-id>` with the ID shown in the error message.
 **Cause**: Terraform trying to create a resource that already exists from previous run.
 
 **Solution**:
+
 ```bash
 # Import existing resource
 terraform import <resource_type>.<name> <id>
@@ -98,6 +104,7 @@ terraform import module.workers.cloudflare_workers_script.api <script-id>
 **Cause**: Terraform providers haven't been downloaded.
 
 **Solution**:
+
 ```bash
 cd terraform
 terraform init
@@ -110,6 +117,7 @@ terraform init
 **Cause**: Terraform version is too old (requires >= 1.5.0).
 
 **Solution**:
+
 ```bash
 # Check version
 terraform version
@@ -126,6 +134,7 @@ terraform version
 **Cause**: Cloudflare provider version incompatible or download failed.
 
 **Solution**:
+
 ```bash
 cd terraform
 rm -rf .terraform .terraform.lock.hcl
@@ -155,6 +164,7 @@ terraform init
 **Cause**: Cloudflare Queues require Workers Paid plan ($5/month).
 
 **Solution**:
+
 1. Upgrade to Workers Paid in [Cloudflare Dashboard](https://dash.cloudflare.com)
 2. Or disable queues: Set `ENABLE_QUEUES=false` in `.env` and redeploy
 3. Note: Without queues, image variants won't be generated automatically
@@ -166,6 +176,7 @@ terraform init
 **Cause**: Intermittent Cloudflare API issue during state refresh.
 
 **Solution**: Simply retry the deployment - this is a transient error:
+
 ```bash
 make deploy
 ```
@@ -177,6 +188,7 @@ make deploy
 **Cause**: Terraform didn't generate wrangler configs or step was skipped.
 
 **Solution**:
+
 ```bash
 # Regenerate configs
 ./scripts/tasks/05-generate-wrangler-config.cjs production
@@ -189,6 +201,7 @@ make deploy
 **Cause**: D1 database created but migrations didn't run.
 
 **Solution**:
+
 ```bash
 # Check migration status
 wrangler d1 migrations list pixflare-production-db --config packages/api/wrangler.production.toml
@@ -204,6 +217,7 @@ wrangler d1 migrations apply pixflare-production-db --config packages/api/wrangl
 **Cause**: Required secrets weren't uploaded to Workers.
 
 **Solution**:
+
 ```bash
 # Re-run secrets setup
 ./scripts/tasks/12-set-secrets.sh production
@@ -219,6 +233,7 @@ wrangler secret list --config packages/api/wrangler.production.toml
 **Cause**: Build errors, missing dependencies, or Pages configuration issues.
 
 **Solution**:
+
 ```bash
 # Check build locally first
 cd packages/frontend
@@ -237,6 +252,7 @@ wrangler pages deployment tail --project-name pixflare-frontend
 **Cause**: OAuth configuration mismatch or Cloudflare Access misconfigured.
 
 **Solution**:
+
 1. Verify GitHub OAuth callback URL matches:
    ```bash
    terraform output github_callback_url
@@ -255,6 +271,7 @@ wrangler pages deployment tail --project-name pixflare-frontend
 **Cause**: Cloudflare Access policy too restrictive.
 
 **Solution**:
+
 1. Go to [Zero Trust](https://one.dash.cloudflare.com) → **Access** → **Applications**
 2. Find your Pixelflare application
 3. Edit policy to allow your email or GitHub organization
@@ -267,6 +284,7 @@ wrangler pages deployment tail --project-name pixflare-frontend
 **Cause**: R2 bucket access issues or CDN routing problems.
 
 **Solution**:
+
 1. Check image exists in R2:
    - Go to [R2 Dashboard](https://dash.cloudflare.com) → Your bucket
    - Verify files are present
@@ -285,6 +303,7 @@ wrangler pages deployment tail --project-name pixflare-frontend
 **Cause**: `UPLOAD_TOKEN_SECRET` missing or mismatched.
 
 **Solution**:
+
 ```bash
 # Generate new secret
 openssl rand -hex 32 | wrangler secret put UPLOAD_TOKEN_SECRET --config packages/api/wrangler.production.toml
@@ -300,6 +319,7 @@ echo "$UPLOAD_TOKEN_SECRET" | wrangler secret put UPLOAD_TOKEN_SECRET --config p
 **Cause**: File exceeds 100MB upload limit.
 
 **Solution**:
+
 - Compress image before upload
 - Maximum file size is 100MB (Cloudflare Workers limit)
 - For larger files, consider resizing or using a different format
@@ -311,6 +331,7 @@ echo "$UPLOAD_TOKEN_SECRET" | wrangler secret put UPLOAD_TOKEN_SECRET --config p
 **Cause**: Hit rate limit for uploads or API calls.
 
 **Solution**:
+
 - Wait 60 seconds and try again
 - Upload rate limits reset per minute
 - For production use, consider adjusting limits in code or enabling Stripe billing
@@ -322,6 +343,7 @@ echo "$UPLOAD_TOKEN_SECRET" | wrangler secret put UPLOAD_TOKEN_SECRET --config p
 **Cause**: D1 database binding not configured in wrangler.toml.
 
 **Solution**:
+
 ```bash
 # Regenerate wrangler config
 ./scripts/tasks/05-generate-wrangler-config.cjs production
@@ -337,6 +359,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
 **Cause**: `ENABLE_AI_CLASSIFICATION` disabled or AI binding missing.
 
 **Solution**:
+
 1. Set `ENABLE_AI_CLASSIFICATION=true` in `.env`
 2. Redeploy: `make deploy`
 3. Verify AI binding in wrangler.toml:
@@ -351,6 +374,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
 **Cause**: Feature flag disabled or Cloudflare zone configuration missing.
 
 **Solution**:
+
 1. Set `ENABLE_CUSTOM_DOMAINS=true` in `.env`
 2. Set `CLOUDFLARE_ZONE_ID` in `.env`
 3. Redeploy workers
@@ -363,6 +387,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
 **Cause**: Queue consumer not running or queue binding missing.
 
 **Solution**:
+
 1. Check queue exists:
    - Go to [Queues Dashboard](https://dash.cloudflare.com) → Your account → Queues
 2. Verify queue binding in wrangler.toml
@@ -381,6 +406,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
 **Cause**: API_HOST or APP_HOST environment variables incorrect.
 
 **Solution**:
+
 1. Verify `API_HOST` matches your API worker URL
 2. Verify `APP_HOST` matches your frontend URL
 3. Check `FRONTEND_HOST` is set correctly
@@ -393,6 +419,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
 **Cause**: Dependencies out of sync or breaking changes.
 
 **Solution**:
+
 ```bash
 # Clean install
 pnpm install
@@ -412,6 +439,7 @@ pnpm build
 **Cause**: Terraform variables not regenerated or worker not redeployed.
 
 **Solution**:
+
 ```bash
 # Regenerate Terraform variables
 ./scripts/tasks/02-env-to-tfvars.cjs
@@ -433,6 +461,7 @@ make deploy-workers
 **Cause**: No caching or variants not being used.
 
 **Solution**:
+
 1. Enable Cloudflare cache on your zone
 2. Use variant URLs instead of original: `/cdn/user/album/image.jpg?w=800`
 3. Check KV cache is enabled (should be automatic)
@@ -442,6 +471,7 @@ make deploy-workers
 **Cause**: Lots of Class A operations (PUT/DELETE) or egress.
 
 **Solution**:
+
 - Enable variant generation to reduce original image fetches
 - Use Cloudflare cache to reduce R2 reads
 - Consider enabling R2 custom domain for built-in image resizing

@@ -61,7 +61,8 @@
         operation: 'Save custom variant',
         component: 'SaveCustomVariantModal',
       });
-      const errorMessage = err instanceof Error ? err.message : t(m.settings_saved_variants_save_failed);
+      const errorMessage =
+        err instanceof Error ? err.message : t(m.settings_saved_variants_save_failed);
       error = errorMessage;
       toast.error(errorMessage);
     } finally {
@@ -90,7 +91,10 @@
     <div class="space-y-4">
       <p class="text-sm text-base-content/70">
         {t(m.settings_saved_variants_save_description)}
-        <a href="/app/settings/embed-settings" class="link link-primary">{t(m.settings_embed_settings_title)}</a> {t(m.common_page)}.
+        <a href="/app/settings/embed-settings" class="link link-primary"
+          >{t(m.settings_embed_settings_title)}</a
+        >
+        {t(m.common_page)}.
       </p>
 
       <div class="form-control">

@@ -135,7 +135,11 @@ onMounted(() => {
         target="_blank"
         rel="noopener noreferrer"
         class="sponsor-card"
-        :title="person.contributions ? `${person.name} (${person.contributions} contributions)` : person.name"
+        :title="
+          person.contributions
+            ? `${person.name} (${person.contributions} contributions)`
+            : person.name
+        "
         :aria-label="`Visit ${person.name}'s GitHub profile`"
       >
         <img
@@ -150,13 +154,22 @@ onMounted(() => {
 
     <!-- Empty State -->
     <div v-else-if="!error && people.length === 0" class="empty-state" role="status">
-      <p>No {{ props.type }} yet. Be the first to {{ props.type === 'sponsors' ? 'support' : 'contribute' }}!</p>
+      <p>
+        No {{ props.type }} yet. Be the first to
+        {{ props.type === 'sponsors' ? 'support' : 'contribute' }}!
+      </p>
       <a
-        :href="props.type === 'sponsors' ? 'https://github.com/sponsors/lissy93' : `https://github.com/${props.username}/${props.repo}`"
+        :href="
+          props.type === 'sponsors'
+            ? 'https://github.com/sponsors/lissy93'
+            : `https://github.com/${props.username}/${props.repo}`
+        "
         target="_blank"
         rel="noopener noreferrer"
         class="sponsor-link"
-        :aria-label="props.type === 'sponsors' ? 'Become a sponsor on GitHub' : 'Start contributing on GitHub'"
+        :aria-label="
+          props.type === 'sponsors' ? 'Become a sponsor on GitHub' : 'Start contributing on GitHub'
+        "
       >
         {{ props.type === 'sponsors' ? 'Become a Sponsor' : 'Start Contributing' }}
       </a>

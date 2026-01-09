@@ -30,7 +30,6 @@ TURNSTILE_SITE_KEY='0x4AAAAAAaBbCcDdEeFfGg'
 TURNSTILE_SECRET_KEY='0x4AAAAAAaBbCcDdEeFfGg_SecretKey'
 ```
 
-
 ## How It Works
 
 Turnstile runs a client-side challenge when the user interacts with protected endpoints:

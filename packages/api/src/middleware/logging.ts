@@ -21,11 +21,14 @@ export const loggingMiddleware = createMiddleware<{
   const requestId = c.req.header(X_REQUEST_ID) || crypto.randomUUID();
 
   // Create logger with request context and environment
-  const logger = createLogger({
-    requestId,
-    path: c.req.path,
-    method: c.req.method,
-  }, c.env.ENVIRONMENT);
+  const logger = createLogger(
+    {
+      requestId,
+      path: c.req.path,
+      method: c.req.method,
+    },
+    c.env.ENVIRONMENT
+  );
 
   // Set logger in context
   c.set('logger', logger);

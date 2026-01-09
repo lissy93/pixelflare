@@ -80,11 +80,13 @@ sequenceDiagram
 When a user adds a custom domain, they receive two DNS records to configure:
 
 **CNAME Record**:
+
 ```
 cdn.example.com CNAME cdn.yourpixflare.com
 ```
 
 **TXT Record** (for ownership verification):
+
 ```
 _cf-custom-hostname.cdn.example.com TXT "verification-code-here"
 ```
@@ -158,6 +160,7 @@ Subdomains must meet the following requirements:
 - **Reserved**: Cannot use common reserved names (www, mail, api, ftp, etc.)
 
 Examples:
+
 - ✅ `cdn.example.com`
 - ✅ `images.mysite.co.uk`
 - ✅ `img-cdn.company.io`

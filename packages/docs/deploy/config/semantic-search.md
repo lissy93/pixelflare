@@ -41,6 +41,7 @@ When AI classification runs on an image, the generated caption is converted to a
 **Embedding model:** `@cf/baai/bge-base-en-v1.5` (768 dimensions)
 
 **Storage format:**
+
 ```javascript
 {
   id: "alice:abc123",           // owner:imageId
@@ -64,6 +65,7 @@ Vectorize embeddings are **stored** but semantic search queries are **not yet im
 - AI labels: 1.5x boost
 
 To implement full semantic search, you'd need to:
+
 1. Generate query embedding from user's search text
 2. Query Vectorize for similar vectors
 3. Combine vector results with FTS5 keyword matches
@@ -72,11 +74,13 @@ To implement full semantic search, you'd need to:
 ## Cost Considerations
 
 **Vectorize pricing:**
+
 - First 30M queried dimensions per month: Free
 - First 5M stored dimensions per month: Free
 - Beyond free tier: $0.04 per million queried dimensions, $0.05 per million stored dimensions
 
 **Per-image cost:**
+
 - Each embedding: 768 dimensions
 - 100 images: 76,800 stored dimensions (well within free tier)
 - 10,000 images: 7.68M dimensions (£0.13/month storage)
@@ -88,6 +92,7 @@ Vectorize is relatively cheap for small to medium deployments. Most instances st
 Vectorize requires a remote Cloudflare connection and doesn't work in local dev with `wrangler dev`. The code handles this gracefully - embeddings are stored in production but skipped locally without errors.
 
 You'll see logs like:
+
 ```
 [WARN] Vectorize not available in local dev, skipping embedding storage
 ```

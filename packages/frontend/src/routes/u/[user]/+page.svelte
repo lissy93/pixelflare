@@ -13,7 +13,7 @@
     createBreadcrumbSchema,
     schemasToHtml,
   } from '$lib/utils/structured-data';
-  import type { AlbumResource, ImageResource} from '@pixflare/shared/types';
+  import type { AlbumResource, ImageResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
 
   const { data } = $props();

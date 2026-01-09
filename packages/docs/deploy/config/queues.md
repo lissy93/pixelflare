@@ -51,18 +51,21 @@ Messages are processed in batches (configurable per queue) with automatic retrie
 ## The Three Queues
 
 ### Variant Queue
+
 - **Purpose**: Generate image variants (w128, w256, etc.) and run AI classification
 - **Batch size**: 5 messages
 - **Timeout**: 30 seconds per batch
 - **Retries**: 3 attempts with exponential backoff
 
 ### Backup Queue
+
 - **Purpose**: Sync images to S3-compatible storage
 - **Batch size**: 10 messages
 - **Timeout**: 60 seconds per batch
 - **Retries**: 3 attempts
 
 ### Custom Domain Queue
+
 - **Purpose**: Poll Cloudflare API for DNS verification status
 - **Batch size**: 5 messages
 - **Timeout**: 30 seconds per batch

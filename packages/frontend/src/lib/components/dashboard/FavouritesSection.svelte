@@ -24,7 +24,13 @@
   const emptyDescription = $derived.by(() => t(m.dashboard_favourites_emptyDescription));
 </script>
 
-<CollapsibleSection id="favourites" {title} viewAllHref="/app/favourites" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('favourites')}>
+<CollapsibleSection
+  id="favourites"
+  {title}
+  viewAllHref="/app/favourites"
+  viewAllText={viewAll}
+  defaultCollapsed={isSectionCollapsed('favourites')}
+>
   {#if images.length === 0}
     <EmptyState
       icon={Heart}

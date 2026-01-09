@@ -27,7 +27,10 @@
     <h3 class="font-semibold mb-2">{t(m.apiKeys_getStarted)}</h3>
     <ol class="list-decimal list-inside space-y-1 text-sm">
       <li>
-        {t(m.apiKeys_generateKey)} <a href="/app/settings/api-keys" class:text-primary={standalone}>{t(m.apiKeys_newApiKey)}</a> {t(m.apiKeys_withScopes)}
+        {t(m.apiKeys_generateKey)}
+        <a href="/app/settings/api-keys" class:text-primary={standalone}>{t(m.apiKeys_newApiKey)}</a
+        >
+        {t(m.apiKeys_withScopes)}
       </li>
       <li>
         <span>{t(m.apiKeys_importThe)}</span>

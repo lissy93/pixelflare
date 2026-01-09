@@ -263,8 +263,7 @@
             <p class="font-medium truncate">{image.filename}</p>
             <p class="text-sm text-base-content/60">
               {image.info.width}×{image.info.height} • {(
-                (image.info.size_bytes || 0) /
-                1024
+                (image.info.size_bytes || 0) / 1024
               ).toFixed(0)} KB
             </p>
           </div>

@@ -86,9 +86,7 @@
           <Rocket class="w-4 h-4" />
           <div>
             <strong>{t(m.common_tip)}:</strong>
-            <span class="text-base-content"
-              >{t(m.variants_speedUpLoading)}</span
-            >
+            <span class="text-base-content">{t(m.variants_speedUpLoading)}</span>
           </div>
         </div>
       </div>

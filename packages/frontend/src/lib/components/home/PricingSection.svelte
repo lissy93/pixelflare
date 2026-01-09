@@ -248,10 +248,7 @@
       price: '$0',
       period: t(m.home_pricing_free_period),
       description: t(m.home_pricing_free_description),
-      features: [
-        t(m.home_pricing_free_no_compression),
-        t(m.home_pricing_free_edge_limit),
-      ],
+      features: [t(m.home_pricing_free_no_compression), t(m.home_pricing_free_edge_limit)],
       cta: t(m.home_pricing_cta_free),
       ctaLink: '/app',
       color: 'sky-500',
@@ -429,8 +426,9 @@
               {#if expandedCardFeatures[i]}
                 <div class="mb-4 max-h-40 overflow-y-auto text-xs space-y-1 animate-slide-down">
                   {#each features as feature}
-                    {@const planKey = i === 0 ? 'free' : i === 1 ? 'starter' : i === 2 ? 'pro' : 'selfHosted'}
-                    {@const available = feature[planKey as keyof Omit<FeatureAvailability, 'name'>]}
+                    {@const planKey =
+                      i === 0 ? 'free' : i === 1 ? 'starter' : i === 2 ? 'pro' : 'selfHosted'}
+                    {@const available = feature[planKey as keyof PlanAvailability]}
                     <div class="flex items-center gap-1.5 text-base-content/60">
                       {#if available}
                         <Check size={12} class="text-success flex-shrink-0" />

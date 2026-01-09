@@ -157,7 +157,9 @@
           >
             <span class="text-xs font-semibold opacity-60">{t(m.images_filter)}</span>
             {#if selectedTags.length > 0}
-              <button class="btn btn-ghost btn-xs" onclick={clearAllTags}>{t(m.common_clearAll)}</button>
+              <button class="btn btn-ghost btn-xs" onclick={clearAllTags}
+                >{t(m.common_clearAll)}</button
+              >
             {/if}
           </div>
           {#each availableTags as tag}

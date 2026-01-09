@@ -67,7 +67,12 @@
         e.preventDefault();
         dropdownOpen = !dropdownOpen;
       }}
-      use:tooltip={{ text: t(m.settings_changeLanguage), delay: 600, position: 'left', size: 'mini' }}
+      use:tooltip={{
+        text: t(m.settings_changeLanguage),
+        delay: 600,
+        position: 'left',
+        size: 'mini',
+      }}
       aria-label={t(m.settings_changeLanguage)}
     >
       <Languages class="w-4 h-4" />

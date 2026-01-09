@@ -380,7 +380,9 @@
         </button>
       {/if}
 
-      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}> {t(m.common_clearAll)} </button>
+      <button class="btn btn-ghost btn-xs" onclick={handleClearAllFilters}>
+        {t(m.common_clearAll)}
+      </button>
     </div>
   {/if}
 

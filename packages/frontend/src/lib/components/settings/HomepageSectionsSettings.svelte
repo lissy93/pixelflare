@@ -1,6 +1,10 @@
 <script lang="ts">
   /* eslint-disable prefer-const */
-  import { getSectionState, setSectionState, type SectionState } from '$lib/utils/homepage-sections';
+  import {
+    getSectionState,
+    setSectionState,
+    type SectionState,
+  } from '$lib/utils/homepage-sections';
 
   interface Section {
     id: string;

@@ -28,7 +28,13 @@
   }
 </script>
 
-<CollapsibleSection id="albums" {title} viewAllHref="/app/albums" viewAllText={viewAll} defaultCollapsed={isSectionCollapsed('albums')}>
+<CollapsibleSection
+  id="albums"
+  {title}
+  viewAllHref="/app/albums"
+  viewAllText={viewAll}
+  defaultCollapsed={isSectionCollapsed('albums')}
+>
   {#if albums.length === 0}
     <EmptyState
       icon={Folder}

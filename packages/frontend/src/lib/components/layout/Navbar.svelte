@@ -2,14 +2,7 @@
   import { page } from '$app/stores';
   import { beforeNavigate } from '$app/navigation';
   import { authStore } from '$lib/stores/auth.svelte';
-  import {
-    Menu,
-    X,
-    Telescope,
-    FileText,
-    Code2,
-    Github as GithubIcon,
-  } from 'lucide-svelte';
+  import { Menu, X, Telescope, FileText, Code2, Github as GithubIcon } from 'lucide-svelte';
   import { onMount } from 'svelte';
   import type { DocManifest } from '@pixflare/shared';
   import docsManifestRaw from '@pixflare/shared/docs-manifest.json';

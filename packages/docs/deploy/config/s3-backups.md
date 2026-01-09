@@ -90,6 +90,7 @@ sequenceDiagram
 Users configure backups via API endpoints:
 
 **Create or update config:**
+
 ```bash
 POST /v1/backup/config
 {
@@ -104,11 +105,13 @@ POST /v1/backup/config
 ```
 
 **Test connection:**
+
 ```bash
 POST /v1/backup/test
 ```
 
 **Get stats:**
+
 ```bash
 GET /v1/backup/stats
 # Returns: total_images, pending, syncing, synced, failed counts
@@ -129,13 +132,13 @@ Failed images are retried on the next nightly sync.
 
 Any S3-compatible provider works. Common examples:
 
-| Provider | Endpoint Example |
-|----------|------------------|
-| AWS S3 | `https://s3.amazonaws.com` or `https://s3.{region}.amazonaws.com` |
-| Backblaze B2 | `https://s3.{region}.backblazeb2.com` |
-| Wasabi | `https://s3.{region}.wasabisys.com` |
-| MinIO (self-hosted) | `https://minio.yourdomain.com` |
-| DigitalOcean Spaces | `https://{region}.digitaloceanspaces.com` |
+| Provider            | Endpoint Example                                                  |
+| ------------------- | ----------------------------------------------------------------- |
+| AWS S3              | `https://s3.amazonaws.com` or `https://s3.{region}.amazonaws.com` |
+| Backblaze B2        | `https://s3.{region}.backblazeb2.com`                             |
+| Wasabi              | `https://s3.{region}.wasabisys.com`                               |
+| MinIO (self-hosted) | `https://minio.yourdomain.com`                                    |
+| DigitalOcean Spaces | `https://{region}.digitaloceanspaces.com`                         |
 
 Region and endpoint format vary by provider. Consult their documentation for the correct values.
 
