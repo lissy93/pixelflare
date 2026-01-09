@@ -12,6 +12,7 @@ on:
 env:
   NODE_VERSION: '22.13.0'
   PNPM_VERSION: '9.15.0'
+  CODECOV_ENABLED: ${{ secrets.CODECOV_TOKEN != '' }}
 
 # Cancel in-progress runs when a new workflow with the same group name is triggered
 concurrency:
@@ -19,10 +20,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Install dependencies and cache for all subsequent jobs
+  # ============================================================================
+  # Dependency Review: Check for vulnerable dependencies in PRs
+  # ============================================================================
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: critical
+
+  # ============================================================================
+  # Setup: Install dependencies and cache for all subsequent jobs
+  # ============================================================================
   setup:
     name: Setup & Install Dependencies
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -61,11 +85,15 @@ jobs:
             packages/*/node_modules
           key: ${{ runner.os }}-node-modules-${{ github.sha }}
 
-  # Compile packages that need building
+  # ============================================================================
+  # Build: Compile packages that need building
+  # ============================================================================
   build:
     name: Build Packages
     runs-on: ubuntu-latest
     needs: setup
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -102,11 +130,26 @@ jobs:
             packages/shared/docs-manifest.json
           key: ${{ runner.os }}-build-${{ github.sha }}
 
-  # Type Check to validate TypeScript types across all packages
+      - name: Upload bundle stats to Codecov
+        if: env.CODECOV_ENABLED == 'true'
+        uses: codecov/codecov-action@v4
+        continue-on-error: true
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: bundle-size
+          name: bundle-analysis
+          fail_ci_if_error: false
+          directory: ./packages/frontend/.svelte-kit/output/client/_app/immutable
+
+  # ============================================================================
+  # TypeCheck: Validate TypeScript types across all packages
+  # ============================================================================
   typecheck:
     name: TypeCheck (${{ matrix.package }})
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -178,6 +221,8 @@ jobs:
     name: Lint (${{ matrix.package }})
     runs-on: ubuntu-latest
     needs: setup
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -235,6 +280,8 @@ jobs:
     name: Format Check (${{ matrix.package }})
     runs-on: ubuntu-latest
     needs: setup
+    permissions:
+      contents: read
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -292,6 +339,8 @@ jobs:
     name: Tests (${{ matrix.package }})
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -333,7 +382,23 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Run tests for ${{ matrix.package }}
-        run: pnpm --filter ${{ matrix.package }} run test
+        run: |
+          if [ "${{ env.CODECOV_ENABLED }}" = "true" ]; then
+            pnpm --filter ${{ matrix.package }} run test:coverage
+          else
+            pnpm --filter ${{ matrix.package }} run test
+          fi
+
+      - name: Upload coverage to Codecov
+        if: env.CODECOV_ENABLED == 'true'
+        uses: codecov/codecov-action@v4
+        continue-on-error: true
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./packages/${{ matrix.package }}/coverage/coverage-final.json
+          flags: ${{ matrix.package }}
+          name: ${{ matrix.package }}
+          fail_ci_if_error: false
 
       - name: Summary
         if: failure()
@@ -350,6 +415,8 @@ jobs:
     name: i18n Validation
     runs-on: ubuntu-latest
     needs: setup
+    permissions:
+      contents: read
     continue-on-error: true
     steps:
       - name: Checkout code
@@ -398,10 +465,16 @@ jobs:
     name: CI Summary
     runs-on: ubuntu-latest
     needs: [build, typecheck, lint, test]
+    permissions:
+      contents: read
     if: always()
     steps:
       - name: Check if all required checks passed
         run: |
+          START_TIME=${{ github.event.pull_request.created_at && 'github.event.pull_request.created_at' || 'github.event.head_commit.timestamp' }}
+          START_EPOCH=$(date -d "${START_TIME:-now}" +%s 2>/dev/null || echo $SECONDS)
+          DURATION=$(($(date +%s) - START_EPOCH))
+
           echo "## 🎯 CI Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
@@ -417,6 +490,8 @@ jobs:
             echo "- ✅ Tests" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "_Note: Format and i18n checks are informational only._" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "⏱️ **Total duration:** ${DURATION}s" >> $GITHUB_STEP_SUMMARY
             exit 0
           else
             echo "❌ **Some required checks failed**" >> $GITHUB_STEP_SUMMARY
@@ -429,5 +504,7 @@ jobs:
             echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "Please fix the failing checks before merging." >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "⏱️ **Total duration:** ${DURATION}s" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
