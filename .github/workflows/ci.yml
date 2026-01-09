@@ -207,7 +207,6 @@ jobs:
       - name: Run type check for ${{ matrix.package }}
         run: |
           if [ "${{ matrix.package }}" = "@pixflare/frontend" ]; then
-            # Frontend uses svelte-check which is more comprehensive
             pnpm --filter ${{ matrix.package }} run check
           else
             pnpm --filter ${{ matrix.package }} run type-check
@@ -273,12 +272,11 @@ jobs:
       - name: Summary
         if: failure()
         run: |
-          echo "## ❌ Lint Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
+          echo "### ❌ Lint Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Linting failed for \`${{ matrix.package }}\`." >> $GITHUB_STEP_SUMMARY
-          echo "Please review the errors above and fix the linting issues." >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Tip:** Run \`pnpm --filter ${{ matrix.package }} run lint:fix\` to auto-fix many issues." >> $GITHUB_STEP_SUMMARY
+          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run lint:fix\` to auto-fix issues." >> $GITHUB_STEP_SUMMARY
 
   # ============================================================================
   # Format Check: Verify code formatting (non-blocking warnings)
@@ -333,9 +331,9 @@ jobs:
       - name: Summary
         if: failure()
         run: |
-          echo "## ⚠️ Format Check Warning: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
+          echo "### ⚠️ Format Check Warning: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Code formatting issues detected in \`${{ matrix.package }}\` (non-blocking)." >> $GITHUB_STEP_SUMMARY
+          echo "Code formatting issues detected in \`${{ matrix.package }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run format\` to auto-format." >> $GITHUB_STEP_SUMMARY
 
@@ -486,7 +484,8 @@ jobs:
             echo "| Type Checks (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
             echo "| Lint (9 packages) | ✅ |" >> $GITHUB_STEP_SUMMARY
             echo "| Tests | ✅ |" >> $GITHUB_STEP_SUMMARY
-            echo "\n ![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY
             exit 0
           else
             echo "⛔ **Some required checks failed. This PR cannot be merged until the following checks are fixed:**" >> $GITHUB_STEP_SUMMARY
@@ -497,7 +496,8 @@ jobs:
             echo "| Type Checks (9 packages) | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
             echo "| Lint (9 packages) | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
             echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-            echo "\n ![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
