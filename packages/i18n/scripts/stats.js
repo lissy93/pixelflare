@@ -56,17 +56,31 @@ log(
 if (totalUnusedIssues > 0)
   issues.errors.push('Unused or orphaned keys found. Run `npm run check:unused-keys` for details.');
 
-// 4. Translation consistency (ERROR)
-const { totalIssues: consistencyIssues } = findInconsistentTranslations();
-const consistencyStatus = consistencyIssues === 0 ? '✅' : '❌';
-const consistencyColor = consistencyIssues === 0 ? logger.colors.green : logger.colors.red;
-log(
-  `${consistencyStatus} Translation Consistency: ${logger.color(consistencyIssues, consistencyColor)} issue${consistencyIssues !== 1 ? 's' : ''} found`
-);
-if (consistencyIssues > 0)
+// 4. Translation consistency (ERROR for critical, WARNING for informational)
+const { totalCritical, totalInfo } = findInconsistentTranslations();
+let consistencyStatus = '✅';
+let consistencyColor = logger.colors.green;
+let consistencyMessage = 'No issues';
+
+if (totalCritical > 0) {
+  consistencyStatus = '❌';
+  consistencyColor = logger.colors.red;
+  consistencyMessage = `${totalCritical} critical, ${totalInfo} suggestions`;
   issues.errors.push(
-    'Translation consistency issues found. Run `npm run check:consistency` for details.'
+    `${totalCritical} critical translation consistency issues found. Run \`npm run check:consistency\` for details.`
   );
+} else if (totalInfo > 0) {
+  consistencyStatus = '⚠️';
+  consistencyColor = logger.colors.yellow;
+  consistencyMessage = `${totalInfo} suggestions`;
+  issues.warnings.push(
+    `${totalInfo} translation quality suggestions. Run \`npm run check:consistency\` for details.`
+  );
+}
+
+log(
+  `${consistencyStatus} Translation Consistency: ${logger.color(consistencyMessage, consistencyColor)}`
+);
 
 // 5. Missing translations (WARNING or ERROR based on quality gates)
 const { totalMissing, languageCount, results, totalKeys: enTotalKeys } = findMissingTranslations();

@@ -3,6 +3,7 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
   import SettingsSearch from '$lib/components/settings/SettingsSearch.svelte';
+  import { Sparkles } from 'lucide-svelte';
 
   const title = $derived.by(() => t(m.settings_title));
 </script>
@@ -41,4 +42,22 @@
       </a>
     {/each}
   </div>
+  <a href="/app/settings/usage">
+    <div class="card bg-base-200 hover:bg-base-300 transition-colors duration-200 cursor-pointer">
+      <div class="card-body">
+        <div class="flex items-start gap-4">
+          <div class="p-3 rounded-lg bg-primary/10">
+            <Sparkles class="w-6 h-6 text-primary" />
+          </div>
+          <div class="flex-1">
+            <h2 class="card-title text-lg">Get more from Pixelflare</h2>
+            <p class="text-sm text-base-content/70 mt-1">
+              Upgrade now, from just $5/month, to unlock all features and increase storage.
+              Your support helps us keep Pixelflare running smoothly for everyone.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </a>
 </div>
