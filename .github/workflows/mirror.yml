@@ -1,0 +1,16 @@
+name: Mirror
+on:
+  schedule: [{ cron: '30 01 * * 0' }]
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: lissy93/repo-mirror-action@main
+        with:
+          ssh_key: ${{ secrets.MIRROR_SSH }}
+          host: git@codeberg.org
+          user: alicia
+          repo: pixelflare
