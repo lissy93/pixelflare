@@ -351,6 +351,16 @@
       "learn": false
     },
     {
+      "title": "CI/CD Pipeline",
+      "description": "Complete guide to our GitHub Actions CI workflow with automated checks, testing, and quality gates for pull requests",
+      "url": "/develop/ci-cd",
+      "section": "Develop",
+      "subsection": "Ci-cd",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Commands",
       "description": "All npm scripts for development, testing, linting, and deployment",
       "url": "/develop/commands",
@@ -780,5 +790,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-09T17:01:42.043Z"
+  "generatedAt": "2026-01-11T14:21:50.388Z"
 }
