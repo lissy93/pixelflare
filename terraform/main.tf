@@ -194,11 +194,13 @@ module "workers" {
   cf_access_aud       = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
   cf_access_certs_url = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].certs_url : ""
   # Auth.js secrets
-  auth_secret                = var.auth_secret
-  github_oauth_client_id     = var.github_oauth_client_id
-  github_oauth_client_secret = var.github_oauth_client_secret
-  google_oauth_client_id     = var.google_oauth_client_id
-  google_oauth_client_secret = var.google_oauth_client_secret
+  auth_secret                    = var.auth_secret
+  github_oauth_client_id         = var.github_oauth_client_id
+  github_oauth_client_secret     = var.github_oauth_client_secret
+  google_oauth_client_id         = var.google_oauth_client_id
+  google_oauth_client_secret     = var.google_oauth_client_secret
+  microsoft_oauth_client_id      = var.microsoft_oauth_client_id
+  microsoft_oauth_client_secret  = var.microsoft_oauth_client_secret
 
   # Security
   api_hash_secret       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result

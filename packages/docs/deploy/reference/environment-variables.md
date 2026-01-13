@@ -9,7 +9,7 @@ priority: 61
 This page provides a complete reference for all environment variables used in Pixelflare.
 
 :::info Summary
-**80 total variables · 9 required · 71 optional · 13 sensitive · 1 deprecated**
+**82 total variables · 9 required · 73 optional · 14 sensitive · 1 deprecated**
 :::
 
 :::tip Auto-generated Documentation
@@ -62,6 +62,8 @@ Jump to any environment variable:
 - [`GITHUB_OAUTH_CLIENT_SECRET`](#github-oauth-client-secret) <span class="sensitive-badge">sensitive</span>
 - [`GOOGLE_OAUTH_CLIENT_ID`](#google-oauth-client-id)
 - [`GOOGLE_OAUTH_CLIENT_SECRET`](#google-oauth-client-secret) <span class="sensitive-badge">sensitive</span>
+- [`MICROSOFT_OAUTH_CLIENT_ID`](#microsoft-oauth-client-id)
+- [`MICROSOFT_OAUTH_CLIENT_SECRET`](#microsoft-oauth-client-secret) <span class="sensitive-badge">sensitive</span>
 - [`ALLOWED_EMAILS`](#allowed-emails)
 - [`ALLOWED_EMAIL_DOMAINS`](#allowed-email-domains)
 - [`ACCESS_TEAM_DOMAIN`](#access-team-domain)
@@ -195,7 +197,7 @@ nano terraform/terraform.tfvars
 ## Authentication & Security
 
 <details open>
-<summary>2 required, 16 optional (18 total)</summary>
+<summary>2 required, 18 optional (20 total)</summary>
 
 ### `CLOUDFLARE_API_TOKEN`
 
@@ -313,6 +315,38 @@ Google OAuth client secret for Better Auth
 
 > [!TIP]
 > For Better Auth Google OAuth
+
+### `MICROSOFT_OAUTH_CLIENT_ID`
+
+Microsoft Entra ID (Azure AD) OAuth client ID for Auth.js
+
+- **Type:** `string` <span class="default-value">(default: "")</span>
+- **Required:** <span class="optional-badge">optional</span>
+- **Default:** `""`
+- **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
+- **Example:** `12345678-1234-1234-1234-123456789012`
+- **Terraform:** `microsoft_oauth_client_id`
+- **Wrangler:** `MICROSOFT_OAUTH_CLIENT_ID`
+
+> [!TIP]
+> For Auth.js Microsoft OAuth. Create at https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps
+
+### `MICROSOFT_OAUTH_CLIENT_SECRET`
+
+> [!WARNING] Sensitive Value
+> Never commit this to version control. Store securely and pass via environment variables or secrets manager.
+
+Microsoft Entra ID (Azure AD) OAuth client secret
+
+- **Type:** `string` <span class="default-value">(default: "")</span>
+- **Required:** <span class="optional-badge">optional</span> <span class="sensitive-badge">sensitive</span>
+- **Default:** `""`
+- **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Worker Secret</span>
+- **Example:** `your_microsoft_oauth_secret_here`
+- **Terraform:** `microsoft_oauth_client_secret`
+
+> [!TIP]
+> For Auth.js Microsoft OAuth
 
 ### `ALLOWED_EMAILS`
 
@@ -1329,6 +1363,12 @@ CLOUDFLARE_ACCOUNT_ID=your_account_id_here
 
 # Google OAuth client secret for Better Auth
 # GOOGLE_OAUTH_CLIENT_SECRET=GOCSPX-...
+
+# Microsoft Entra ID (Azure AD) OAuth client ID for Auth.js
+# MICROSOFT_OAUTH_CLIENT_ID=12345678-1234-1234-1234-123456789012
+
+# Microsoft Entra ID (Azure AD) OAuth client secret
+# MICROSOFT_OAUTH_CLIENT_SECRET=your_microsoft_oauth_secret_here
 
 # Comma-separated list of allowed email addresses for Access
 # ALLOWED_EMAILS=alice@example.com,bob@example.com

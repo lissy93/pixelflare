@@ -121,6 +121,19 @@ variable "google_oauth_client_id" {
   default     = ""
 }
 
+variable "microsoft_oauth_client_id" {
+  description = "Microsoft Entra ID OAuth Client ID for Auth.js (optional). Set via TF_VAR_microsoft_oauth_client_id or MICROSOFT_OAUTH_CLIENT_ID"
+  type        = string
+  default     = ""
+}
+
+variable "microsoft_oauth_client_secret" {
+  description = "Microsoft Entra ID OAuth Client Secret for Auth.js. Set via .env file"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 # ============================================================================
 # Subdomain Configuration
 # ============================================================================

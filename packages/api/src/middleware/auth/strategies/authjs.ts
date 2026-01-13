@@ -68,8 +68,9 @@ export async function authenticateWithAuthJS(c: {
           .set({ authjs_user_id: userId })
           .where(eq(users.owner, existing[0].owner))
           .run();
-      } catch {
-        // authjs_user_id column might not exist yet
+      } catch (error) {
+        // authjs_user_id column might not exist in older database versions
+        logger.debug('Could not update authjs_user_id (column may not exist)', { error });
       }
 
       return createAuthContext(existing[0].owner, userEmail);

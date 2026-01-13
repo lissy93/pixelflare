@@ -263,6 +263,22 @@ resource "cloudflare_workers_script" "api" {
     }
   }
 
+  dynamic "secret_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.microsoft_oauth_client_id != "" && var.microsoft_oauth_client_secret != "" ? [1] : []
+    content {
+      name = "MICROSOFT_OAUTH_CLIENT_SECRET"
+      text = var.microsoft_oauth_client_secret
+    }
+  }
+
+  dynamic "plain_text_binding" {
+    for_each = var.auth_mode == "authjs" && var.microsoft_oauth_client_id != "" ? [1] : []
+    content {
+      name = "MICROSOFT_OAUTH_CLIENT_ID"
+      text = var.microsoft_oauth_client_id
+    }
+  }
+
   # Cloudflare API token for custom domains (secret)
   dynamic "secret_text_binding" {
     for_each = var.enable_custom_domains && var.cloudflare_api_token != "" ? [1] : []

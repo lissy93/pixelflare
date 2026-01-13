@@ -111,6 +111,19 @@ variable "google_oauth_client_secret" {
   sensitive   = true
 }
 
+variable "microsoft_oauth_client_id" {
+  description = "Microsoft Entra ID OAuth Client ID for Auth.js"
+  type        = string
+  default     = ""
+}
+
+variable "microsoft_oauth_client_secret" {
+  description = "Microsoft Entra ID OAuth Client Secret for Auth.js"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "cf_access_aud" {
   description = "Cloudflare Access audience tag"
   type        = string

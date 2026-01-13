@@ -231,6 +231,16 @@
       "learn": false
     },
     {
+      "title": "OAuth Provider Setup",
+      "description": "Step-by-step guide to configure GitHub, Google, and Microsoft OAuth providers for Auth.js authentication",
+      "url": "/deploy/config/authentication/oauth-provider-setup",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "OAuth SSO",
       "description": "Configure OAuth single sign-on using Auth.js with GitHub and other providers",
       "url": "/deploy/config/authentication/oauth-sso",
@@ -790,5 +800,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-11T14:21:50.388Z"
+  "generatedAt": "2026-01-13T12:37:59.397Z"
 }

@@ -36,6 +36,7 @@ Thumbs.db
 *.swo
 *~
 .claude/
+CLAUDE.md
 
 # Testing
 coverage/

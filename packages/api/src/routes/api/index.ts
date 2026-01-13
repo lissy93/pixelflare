@@ -443,6 +443,7 @@ apiRouter.get('/me', async (c) => {
       const providerMap: Record<string, string> = {
         github: 'GitHub',
         google: 'Google',
+        'azure-ad': 'Microsoft',
       };
 
       const provider =

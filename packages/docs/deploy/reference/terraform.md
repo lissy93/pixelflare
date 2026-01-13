@@ -125,6 +125,8 @@ For a complete deployment example, see the [Manual Deployment Guide](/deploy/man
 | <a name="input_google_oauth_client_secret"></a> [google\_oauth\_client\_secret](#input\_google\_oauth\_client\_secret) | Google OAuth Client Secret for Better Auth. Set via .env file | `string` | `""` | no |
 | <a name="input_kv_namespace_name"></a> [kv\_namespace\_name](#input\_kv\_namespace\_name) | Name for the KV namespace (will be prefixed with project and environment) | `string` | `"cache"` | no |
 | <a name="input_max_upload_bytes"></a> [max\_upload\_bytes](#input\_max\_upload\_bytes) | Maximum upload size in bytes | `number` | `104857600` | no |
+| <a name="input_microsoft_oauth_client_id"></a> [microsoft\_oauth\_client\_id](#input\_microsoft\_oauth\_client\_id) | Microsoft Entra ID OAuth Client ID for Auth.js (optional). Set via TF\_VAR\_microsoft\_oauth\_client\_id or MICROSOFT\_OAUTH\_CLIENT\_ID | `string` | `""` | no |
+| <a name="input_microsoft_oauth_client_secret"></a> [microsoft\_oauth\_client\_secret](#input\_microsoft\_oauth\_client\_secret) | Microsoft Entra ID OAuth Client Secret for Auth.js. Set via .env file | `string` | `""` | no |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name used for resource naming | `string` | `"pixflare"` | no |
 | <a name="input_r2_bucket_name"></a> [r2\_bucket\_name](#input\_r2\_bucket\_name) | Name for the R2 bucket (will be prefixed with project and environment) | `string` | `"images"` | no |
 | <a name="input_r2_subdomain"></a> [r2\_subdomain](#input\_r2\_subdomain) | Subdomain for R2 custom domain (e.g., 'r2' for r2.example.com). Required for image resizing. Must be DIFFERENT from cdn subdomain. | `string` | `"r2"` | no |

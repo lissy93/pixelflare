@@ -711,6 +711,8 @@ export interface Env {
   GITHUB_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_CLIENT_ID?: string;
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
+  MICROSOFT_OAUTH_CLIENT_ID?: string;
+  MICROSOFT_OAUTH_CLIENT_SECRET?: string;
 
   // Custom Domains Configuration
   ENABLE_CUSTOM_DOMAINS?: string; // 'true' or 'false' (default: 'false')

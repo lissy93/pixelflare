@@ -14,6 +14,34 @@ interface MockUser {
   email: string;
 }
 
+// Constants
+const REDIRECT_DELAY_MS = 500;
+
+/**
+ * Delete a cookie with all possible domain/path combinations
+ */
+function deleteCookie(name: string, domain: string) {
+  const baseExpiry = 'expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+
+  if (name.startsWith('__Host-')) {
+    // __Host- prefix requires secure flag and no domain
+    document.cookie = `${name}=; ${baseExpiry}; secure;`;
+  } else if (name.startsWith('__Secure-')) {
+    // __Secure- prefix requires secure flag
+    document.cookie = `${name}=; ${baseExpiry}; secure;`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=${domain}; secure;`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=.${domain}; secure;`;
+  } else {
+    // Regular cookies - try all combinations
+    document.cookie = `${name}=; ${baseExpiry};`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=${domain};`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=.${domain};`;
+    document.cookie = `${name}=; ${baseExpiry}; secure;`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=${domain}; secure;`;
+    document.cookie = `${name}=; ${baseExpiry}; domain=.${domain}; secure;`;
+  }
+}
+
 /**
  * Clear authentication cookies (fallback for non-Auth.js modes)
  */
@@ -33,23 +61,7 @@ function clearAuthCookies() {
   ];
 
   const domain = window.location.hostname;
-
-  cookiesToDelete.forEach((cookieName) => {
-    if (cookieName.startsWith('__Host-')) {
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
-    } else if (cookieName.startsWith('__Secure-')) {
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}; secure;`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}; secure;`;
-    } else {
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain};`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; secure;`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}; secure;`;
-      document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}; secure;`;
-    }
-  });
+  cookiesToDelete.forEach((cookieName) => deleteCookie(cookieName, domain));
 }
 
 function createAuthStore() {
@@ -65,7 +77,8 @@ function createAuthStore() {
     if (mockAuthHeader) {
       try {
         mockUser = JSON.parse(mockAuthHeader);
-      } catch {
+      } catch (error) {
+        console.warn('Failed to parse mock auth header', error);
         mockUser = null;
       }
     } else {
@@ -198,13 +211,13 @@ function createAuthStore() {
 
           setTimeout(() => {
             window.location.href = '/';
-          }, 500);
+          }, REDIRECT_DELAY_MS);
         } else {
           // For Cloudflare Access or mock auth modes
           clearAuthCookies();
           setTimeout(() => {
             window.location.href = '/';
-          }, 500);
+          }, REDIRECT_DELAY_MS);
         }
       } catch (error) {
         handleError(error, { operation: 'Logout', component: 'authStore' });

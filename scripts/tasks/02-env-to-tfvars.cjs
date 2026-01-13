@@ -115,6 +115,10 @@ function generateTerraformVars(env) {
       addVar('GOOGLE_OAUTH_CLIENT_ID');
       if (env.GOOGLE_OAUTH_CLIENT_SECRET) addVar('GOOGLE_OAUTH_CLIENT_SECRET');
     }
+    if (env.MICROSOFT_OAUTH_CLIENT_ID) {
+      addVar('MICROSOFT_OAUTH_CLIENT_ID');
+      if (env.MICROSOFT_OAUTH_CLIENT_SECRET) addVar('MICROSOFT_OAUTH_CLIENT_SECRET');
+    }
     lines.push('');
   }
 
