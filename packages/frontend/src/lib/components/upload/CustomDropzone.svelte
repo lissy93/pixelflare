@@ -57,8 +57,14 @@
             type: file.type,
             data: file,
           });
-        } catch (err) {
+        } catch (err: any) {
           console.error('Failed to add file:', err);
+          // Provide user-friendly error message
+          if (err.message && err.message.includes('duplicate')) {
+            toast.warning(`"${file.name}" is already in the upload queue`);
+          } else {
+            toast.error(`Failed to add "${file.name}"`);
+          }
         }
       }
     });
@@ -79,8 +85,14 @@
             type: file.type,
             data: file,
           });
-        } catch (err) {
+        } catch (err: any) {
           console.error('Failed to add file:', err);
+          // Provide user-friendly error message
+          if (err.message && err.message.includes('duplicate')) {
+            toast.warning(`"${file.name}" is already in the upload queue`);
+          } else {
+            toast.error(`Failed to add "${file.name}"`);
+          }
         }
       }
     });

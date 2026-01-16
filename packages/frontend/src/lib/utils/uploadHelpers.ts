@@ -94,18 +94,35 @@ export function createUppy(
 }
 
 /**
- * Add an image file to Uppy
+ * Add an image file to Uppy with proper error handling
  */
 export function addImageFile(uppy: Uppy, file: File) {
   if (!uppy) {
     console.error('Uppy not initialized');
+    toast.error('Upload system not ready');
     return;
   }
-  uppy.addFile({
-    name: file.name,
-    type: file.type,
-    data: file,
-  });
+
+  try {
+    uppy.addFile({
+      name: file.name,
+      type: file.type,
+      data: file,
+    });
+  } catch (err: any) {
+    console.error('Failed to add file:', err);
+
+    // Provide user-friendly error messages based on error type
+    if (err.message && err.message.includes('duplicate')) {
+      toast.warning(`"${file.name}" is already in the upload queue`);
+    } else if (err.message && err.message.includes('size')) {
+      toast.error(`"${file.name}" is too large (max 100MB)`);
+    } else if (err.message && err.message.includes('type')) {
+      toast.error(`"${file.name}" has an unsupported file type`);
+    } else {
+      toast.error(`Failed to add "${file.name}"`);
+    }
+  }
 }
 
 /**

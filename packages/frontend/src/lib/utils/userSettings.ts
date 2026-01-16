@@ -162,7 +162,7 @@ export function getUploadDefaults(): UploadDefaults {
     album: album || undefined,
     stripMetadata: stripMetadata !== null ? stripMetadata === 'true' : true, // Default true
     preserveExtension: preserveExtension !== null ? preserveExtension === 'true' : true, // Default true
-    visibility: (visibility as VisibilityKey) || 'public',
+    visibility: (visibility as VisibilityKey) || 'unlisted',
     expiration: (expiration as ExpirationKey) || undefined,
   };
 }

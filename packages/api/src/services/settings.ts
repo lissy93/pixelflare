@@ -32,7 +32,7 @@ const DEFAULT_UPLOAD: UploadDefaults = {
   album: undefined,
   stripMetadata: true,
   preserveExtension: true,
-  visibility: 'public',
+  visibility: 'unlisted',
   expiration: undefined,
 };
 

@@ -63,7 +63,7 @@ export const DEFAULT_LICENSE: LicenseKey = 'none';
 
 export type VisibilityKey = 'public' | 'private' | 'unlisted';
 
-export const DEFAULT_VISIBILITY: VisibilityKey = 'public';
+export const DEFAULT_VISIBILITY: VisibilityKey = 'unlisted';
 
 export const LOCKED_VISIBILITY: VisibilityKey = 'public';
 

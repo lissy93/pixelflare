@@ -95,19 +95,15 @@
     bulkSettings.bulkStripMetadata = applied.bulkStripMetadata;
     bulkSettings.bulkPreserveExtension = applied.bulkPreserveExtension;
 
-    try {
-      const response = await listAlbums();
-      albums = response.data.map((a) => a.album);
-    } catch (err) {
-      handleError(err, { operation: 'Load albums', component: 'UploadPage' });
-    }
+    // Add microtask delay to ensure Svelte reactivity has processed bulkSettings updates
+    // This prevents the race condition where Uppy's getBulkDefaults callback captures
+    // old default values instead of user preferences
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    // Fetch tags for autocomplete (silently fails if error)
-    tagsStore.fetch();
-
-    // Only create new Uppy instance if one doesn't exist
-    // This preserves files added from other pages (e.g., homepage quick upload)
+    // Create or update Uppy instance with correct defaults
     if (!uppyStore.instance) {
+      // Create new Uppy instance with getBulkDefaults callback that now captures
+      // the correctly updated bulkSettings values
       const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
         tags: bulkSettings.bulkTags,
         nsfw: bulkSettings.bulkNsfw,
@@ -119,7 +115,34 @@
       }));
 
       uppyStore.setInstance(newUppy);
+    } else {
+      // Uppy instance already exists - sync from Uppy's state
+      // This handles cases where user added files then navigated away and back
+      const uppyFiles = uppyStore.instance.getFiles();
+      if (uppyFiles.length > 0) {
+        // Sync Uppy files to uploadStore and reapply user defaults
+        uploadStore.updateFilesList(uppyFiles, sanitizeFilename, {
+          tags: bulkSettings.bulkTags,
+          nsfw: bulkSettings.bulkNsfw,
+          license: bulkSettings.bulkLicense,
+          visibility: bulkSettings.bulkVisibility,
+          expiration: bulkSettings.bulkExpiration,
+          stripMetadata: bulkSettings.bulkStripMetadata,
+          preserveExtension: bulkSettings.bulkPreserveExtension,
+        });
+      }
     }
+
+    // Fetch albums and tags after Uppy is properly set up
+    try {
+      const response = await listAlbums();
+      albums = response.data.map((a) => a.album);
+    } catch (err) {
+      handleError(err, { operation: 'Load albums', component: 'UploadPage' });
+    }
+
+    // Fetch tags for autocomplete (silently fails if error)
+    tagsStore.fetch();
   });
 
   // Consolidated event listeners
@@ -142,16 +165,23 @@
     };
   });
 
-  onDestroy(() => {
-    // Don't cancelAll() since we're using a global uppy instance
-    // Files should persist when navigating between pages
-    clearAll();
-  });
+  onDestroy(() => {});
 
   // Helpers
   function clearAll() {
     if (!uppy) return;
-    uploadStore.files.forEach((f) => uppy?.removeFile(f.id));
+
+    // Don't clear files while upload is in progress
+    if (uploadStore.uploading) {
+      toast.warning('Cannot clear files while upload is in progress');
+      return;
+    }
+
+    // Get current Uppy files BEFORE resetting store to avoid desync
+    const currentFiles = uppy.getFiles();
+    // Clear Uppy instance first
+    currentFiles.forEach((f) => uppy?.removeFile(f.id));
+    // Then clear uploadStore
     uploadStore.reset();
   }
 

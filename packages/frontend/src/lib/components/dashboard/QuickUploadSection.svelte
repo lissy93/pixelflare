@@ -17,6 +17,7 @@
   import { uppyStore } from '$lib/stores/uppy.svelte';
   import { t, m } from '$lib/utils/language';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
+  import { getUploadDefaults } from '$lib/utils/userSettings';
 
   let showImportModal = $state(false);
 
@@ -38,14 +39,17 @@
   onMount(() => {
     // Create or reuse existing uppy instance
     if (!uppyStore.instance) {
+      // Load user's saved upload defaults from localStorage
+      const savedDefaults = getUploadDefaults();
+
       const newUppy = createUppy(uploadStore, sanitizeFilename, () => ({
         tags: [],
         nsfw: false,
-        license: 'none',
-        visibility: 'public',
-        expiration: 'forever',
-        stripMetadata: false,
-        preserveExtension: false,
+        license: savedDefaults.license || 'none',
+        visibility: savedDefaults.visibility || 'unlisted',
+        expiration: savedDefaults.expiration || 'forever',
+        stripMetadata: savedDefaults.stripMetadata,
+        preserveExtension: savedDefaults.preserveExtension,
       }));
 
       // When files are added, redirect to upload page

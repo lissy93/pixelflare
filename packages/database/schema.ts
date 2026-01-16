@@ -150,7 +150,7 @@ export const images = sqliteTable(
     strip_metadata: integer('strip_metadata').notNull().default(0),
     nsfw: integer('nsfw').notNull().default(0),
     license: text('license').notNull().default('none'),
-    visibility: text('visibility').notNull().default('public'),
+    visibility: text('visibility').notNull().default('unlisted'),
     permission: text('permission').notNull().default('inherit'), // 'public', 'private', or 'inherit'
     expiration_date: text('expiration_date'),
     uploaded: integer('uploaded').notNull().default(0),
