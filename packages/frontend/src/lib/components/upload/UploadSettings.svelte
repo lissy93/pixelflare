@@ -29,6 +29,7 @@
     preserveExtension: boolean;
     encrypt: boolean;
     uploading: boolean;
+    suggestedTags?: string[];
     onAlbumsChange?: (albums: string[]) => void;
   }
 
@@ -45,6 +46,7 @@
     preserveExtension = $bindable(),
     encrypt = $bindable(),
     uploading,
+    suggestedTags = [],
     onAlbumsChange,
   }: Props = $props();
   /* eslint-enable prefer-const */
@@ -59,7 +61,13 @@
       <AlbumDropdown bind:albums bind:selectedAlbum disabled={uploading} {onAlbumsChange} />
 
       <!-- Bulk Tags -->
-      <TagInput id="bulkTags" label="Bulk Tags" bind:tags={bulkTags} disabled={uploading} />
+      <TagInput
+        id="bulkTags"
+        label="Bulk Tags"
+        bind:tags={bulkTags}
+        {suggestedTags}
+        disabled={uploading}
+      />
 
       <!-- License -->
       <Select

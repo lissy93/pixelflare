@@ -376,6 +376,7 @@
             bind:preserveExtension={bulkSettings.bulkPreserveExtension}
             bind:encrypt={bulkSettings.bulkEncrypt}
             uploading={uploadStore.uploading}
+            suggestedTags={tagsStore.tagStrings}
           />
 
           <!-- Add More Files -->

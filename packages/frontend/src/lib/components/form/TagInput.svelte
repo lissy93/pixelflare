@@ -117,8 +117,8 @@
       {placeholder}
       {disabled}
       list="{id}-suggestions"
-      class="flex-1 min-w-32 bg-transparent outline-none border-none
-             focus:outline-none focus:border-none focus:shadow-none focus:ring-0"
+      class="flex-1 min-w-32 bg-transparent outline-none border-0
+             focus:outline-none focus:border-0 focus:shadow-none focus:ring-0"
       onkeydown={handleKeydown}
       oninput={handleInput}
       onblur={() => {
