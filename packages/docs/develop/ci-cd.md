@@ -8,6 +8,7 @@ mermaid: true
 # CI/CD Pipeline
 
 We're using GitHub Actions for CI/CD and other automations. We've got the following workflows:
+
 - [CI](#ci-workflow) - Checks everything is kosher. Runs when a PR is opened
 - [Deploy](#deploy-workflow) - Deploys Pixelflare to production. Runs when `main` branch is updated
 
@@ -55,7 +56,6 @@ graph TD
     style L fill:#EF9A9A,stroke:#C62828,color:#000
 ```
 
-
 #### Caching Strategy
 
 We cache aggressively to keep CI fast:
@@ -68,15 +68,15 @@ Jobs restore these caches so they don't reinstall or rebuild unnecessarily.
 
 #### Checks Covered
 
-| Check | Packages | Command | Required | Description |
-|-------|----------|---------|----------|-------------|
-| **Build** | All | `pnpm run build` | ✅ | Compiles TypeScript and builds all packages |
-| **TypeCheck** | All (9) | `pnpm --filter <pkg> run type-check` | ✅ | Validates TypeScript types with `tsc` or `svelte-check` |
-| **Lint** | All (9) | `pnpm --filter <pkg> run lint` | ✅ | Runs ESLint across all packages |
-| **Format** | All (9) | `pnpm --filter <pkg> run format:check` | ✅ | Checks Prettier formatting |
-| **Tests** | `@pixflare/api` | `pnpm --filter <pkg> run test` | ✅ | Runs Vitest test suites |
-| **Dependency Review** | N/A | GitHub Action | ⚠️ | Scans for vulnerable dependencies (PRs only) |
-| **i18n Checks** | `@pixflare/i18n` | `node scripts/stats.js` | ⚠️ | Translation coverage and quality |
+| Check                 | Packages         | Command                                | Required | Description                                             |
+| --------------------- | ---------------- | -------------------------------------- | -------- | ------------------------------------------------------- |
+| **Build**             | All              | `pnpm run build`                       | ✅       | Compiles TypeScript and builds all packages             |
+| **TypeCheck**         | All (9)          | `pnpm --filter <pkg> run type-check`   | ✅       | Validates TypeScript types with `tsc` or `svelte-check` |
+| **Lint**              | All (9)          | `pnpm --filter <pkg> run lint`         | ✅       | Runs ESLint across all packages                         |
+| **Format**            | All (9)          | `pnpm --filter <pkg> run format:check` | ✅       | Checks Prettier formatting                              |
+| **Tests**             | `@pixflare/api`  | `pnpm --filter <pkg> run test`         | ✅       | Runs Vitest test suites                                 |
+| **Dependency Review** | N/A              | GitHub Action                          | ⚠️       | Scans for vulnerable dependencies (PRs only)            |
+| **i18n Checks**       | `@pixflare/i18n` | `node scripts/stats.js`                | ⚠️       | Translation coverage and quality                        |
 
 **Legend:** ✅ = Required (blocks PR) | ⚠️ = Optional (warnings only)
 
@@ -89,7 +89,6 @@ graph LR
     B --> F[TypeCheck]
     B --> G[Tests]
 ```
-
 
 ---
 
@@ -117,6 +116,7 @@ The workflow runs a series of Make targets in a specific order to ensure safe, r
 #### Why Make?
 
 We use Make targets instead of inline scripts because:
+
 - Deployment logic can be tested locally (`make deploy-*`)
 - Same commands work in CI and on developer machines
 - Better organization and reusability

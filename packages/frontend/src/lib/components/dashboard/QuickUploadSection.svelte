@@ -52,16 +52,23 @@
         preserveExtension: savedDefaults.preserveExtension,
       }));
 
-      // When files are added, redirect to upload page
-      newUppy.on('files-added', () => {
-        if (uploadStore.files.length > 0) {
-          // Small delay to ensure files are synced to store before navigation
-          setTimeout(() => goto('/app/upload'), UI_NAVIGATION_DELAY_MS);
-        }
-      });
-
       uppyStore.setInstance(newUppy);
     }
+  });
+
+  // Always attach files-added handler (whether Uppy is new or existing)
+  // This ensures navigation to upload page whenever files are added
+  $effect(() => {
+    if (!uppy) return;
+
+    const handleFilesAdded = () => {
+      // Navigate to upload page when files are added on homepage
+      setTimeout(() => goto('/app/upload'), UI_NAVIGATION_DELAY_MS);
+    };
+    uppy.on('files-added', handleFilesAdded);
+    return () => {
+      uppy.off('files-added', handleFilesAdded);
+    };
   });
 
   // Global paste event listener

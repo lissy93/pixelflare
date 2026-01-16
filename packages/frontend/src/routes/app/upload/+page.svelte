@@ -165,7 +165,19 @@
     };
   });
 
-  onDestroy(() => {});
+  onDestroy(() => {
+    // Clear files when navigating away IF all uploads are complete
+    // This prevents showing completed uploads when user returns to page
+    if (!uppy || uploadStore.files.length === 0) return;
+
+    const allComplete = uploadStore.files.every((f) => f.uploaded || f.error);
+    const hasCompleted = uploadStore.files.some((f) => f.uploaded);
+
+    // Only clear if all files are done (uploaded or errored) and at least one succeeded
+    if (allComplete && hasCompleted) {
+      clearAll();
+    }
+  });
 
   // Helpers
   function clearAll() {

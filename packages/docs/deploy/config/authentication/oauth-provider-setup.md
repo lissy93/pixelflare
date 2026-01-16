@@ -17,7 +17,8 @@ head:
 
 This page will walk you through how to get the required keys and config for setting up OAuth providers, which can then be used either with Cloudflare ZeroTrust, Auth.js, or your own custom authentication system on Pixelflare.
 
-When using Auth.js, the callback URL will be: 
+When using Auth.js, the callback URL will be:
+
 ```
 https://your-domain.com/auth/callback/{provider}
 ```
@@ -165,59 +166,68 @@ MICROSOFT_OAUTH_CLIENT_SECRET='your_microsoft_secret_here'
 ### Common Issues
 
 ::: details "No OAuth providers configured" error
+
 - Ensure at least one provider has both Client ID and Client Secret configured
 - Check that environment variables are properly loaded
 - Verify the variable names match exactly (case-sensitive)
-:::
+  :::
 
 ::: details Redirect URI mismatch
+
 - Verify the callback URL in your OAuth provider matches exactly: `https://your-domain.com/auth/callback/{provider}`
 - Ensure there are no trailing slashes
 - Check that your domain is correct (including subdomain)
 - Make sure you're using HTTPS in production
-:::
+  :::
 
 ::: details Google: "Access blocked: Authorization Error"
+
 - Ensure your OAuth consent screen is configured
 - Check that the required scopes are added (`openid`, `email`, `profile`)
 - Verify the app is not in "Testing" mode with restricted users (or add test users)
 - If in testing mode, only approved test users can sign in
-:::
+  :::
 
 ::: details Microsoft: "AADSTS50011: The redirect URI does not match"
+
 - Go to **Authentication** in your Azure app registration
 - Verify the redirect URI is exactly: `https://your-domain.com/auth/callback/microsoft`
 - Ensure the platform type is set to **Web**
 - Check for any typos or extra characters
-:::
+  :::
 
 ::: details Provider button doesn't appear on login page
+
 - Check that both Client ID and Client Secret are configured
 - Verify environment variables are loaded correctly (restart dev server)
 - Check browser console for any JavaScript errors
 - Ensure `AUTH_MODE=authjs` is set
-:::
+  :::
 
 ### Security Best Practices
 
 ::: warning Never commit secrets to version control
+
 - Use `.env` for local development
 - Use Terraform variables for production
 - Keep `.env` in your `.gitignore`
 - Never share secrets in screenshots or documentation
-:::
+  :::
 
 **Rotate secrets regularly**
+
 - Set calendar reminders for secret expiration (especially Microsoft)
 - Update secrets in both your OAuth provider console and deployment config
 - Use password managers to track secret expiration dates
 
 **Use appropriate scopes**
+
 - Only request the minimum scopes needed (openid, email, profile)
 - Avoid requesting unnecessary permissions
 - Review scopes annually as requirements change
 
 **Monitor OAuth usage**
+
 - Check your OAuth provider dashboards for unusual activity
 - Review failed authentication attempts
 - Set up alerts for suspicious patterns
