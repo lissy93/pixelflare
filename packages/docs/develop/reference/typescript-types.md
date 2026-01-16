@@ -32,17 +32,17 @@ interface ImageResource {
 }
 ```
 
-| Field      | Type                     | Required |
-| ---------- | ------------------------ | -------- |
-| `id`       | `string`                 | Yes      |
-| `owner`    | `string`                 | Yes      |
-| `filename` | `string`                 | Yes      |
-| `album`    | `string`                 | Yes      |
-| `tags`     | `string[]`               | Yes      |
-| `urls`     | `{`                      | Yes      |
-| `default`  | `string`                 | Yes      |
-| `variants` | `Record<string, string>` | Yes      |
-| `original` | `string`                 | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `id` | `string` | Yes |
+| `owner` | `string` | Yes |
+| `filename` | `string` | Yes |
+| `album` | `string` | Yes |
+| `tags` | `string[]` | Yes |
+| `urls` | `{` | Yes |
+| `default` | `string` | Yes |
+| `variants` | `Record<string, string>` | Yes |
+| `original` | `string` | Yes |
 
 ---
 
@@ -61,16 +61,16 @@ interface AlbumResource {
 }
 ```
 
-| Field         | Type      | Required   |
-| ------------- | --------- | ---------- | --- |
-| `album`       | `string`  | Yes        |
-| `title`       | `string`  | Yes        |
-| `description` | `string   | null`      | Yes |
-| `permission`  | `'public' | 'private'` | Yes |
-| `count`       | `number`  | Yes        |
-| `created_at`  | `string`  | Yes        |
-| `updated_at`  | `string`  | Yes        |
-| `cover_url`   | `string   | null`      | No  |
+| Field | Type | Required |
+|-------|------|----------|
+| `album` | `string` | Yes |
+| `title` | `string` | Yes |
+| `description` | `string | null` | Yes |
+| `permission` | `'public' | 'private'` | Yes |
+| `count` | `number` | Yes |
+| `created_at` | `string` | Yes |
+| `updated_at` | `string` | Yes |
+| `cover_url` | `string | null` | No |
 
 ---
 
@@ -87,14 +87,14 @@ interface TagResource {
 }
 ```
 
-| Field         | Type     | Required |
-| ------------- | -------- | -------- | --- |
-| `tag`         | `string` | Yes      |
-| `description` | `string  | null`    | No  |
-| `color`       | `string  | null`    | No  |
-| `count`       | `number` | Yes      |
-| `created_at`  | `string` | No       |
-| `updated_at`  | `string` | No       |
+| Field | Type | Required |
+|-------|------|----------|
+| `tag` | `string` | Yes |
+| `description` | `string | null` | No |
+| `color` | `string | null` | No |
+| `count` | `number` | Yes |
+| `created_at` | `string` | No |
+| `updated_at` | `string` | No |
 
 ---
 
@@ -112,14 +112,14 @@ interface ProfileResource {
 }
 ```
 
-| Field                | Type      | Required   |
-| -------------------- | --------- | ---------- | --- |
-| `owner`              | `string`  | Yes        |
-| `name`               | `string   | null`      | Yes |
-| `profile_picture`    | `string   | null`      | Yes |
-| `bio`                | `string   | null`      | Yes |
-| `website`            | `string   | null`      | Yes |
-| `github`             | `string   | null`      | Yes |
+| Field | Type | Required |
+|-------|------|----------|
+| `owner` | `string` | Yes |
+| `name` | `string | null` | Yes |
+| `profile_picture` | `string | null` | Yes |
+| `bio` | `string | null` | Yes |
+| `website` | `string | null` | Yes |
+| `github` | `string | null` | Yes |
 | `profile_visibility` | `'public' | 'private'` | Yes |
 
 ---
@@ -139,16 +139,16 @@ interface PublicProfileResource {
 }
 ```
 
-| Field                 | Type     | Required |
-| --------------------- | -------- | -------- | --- |
-| `owner`               | `string` | Yes      |
-| `name`                | `string  | null`    | Yes |
-| `profile_picture`     | `string  | null`    | Yes |
-| `bio`                 | `string  | null`    | Yes |
-| `website`             | `string  | null`    | Yes |
-| `github`              | `string  | null`    | Yes |
-| `public_albums_count` | `number` | Yes      |
-| `public_images_count` | `number` | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `owner` | `string` | Yes |
+| `name` | `string | null` | Yes |
+| `profile_picture` | `string | null` | Yes |
+| `bio` | `string | null` | Yes |
+| `website` | `string | null` | Yes |
+| `github` | `string | null` | Yes |
+| `public_albums_count` | `number` | Yes |
+| `public_images_count` | `number` | Yes |
 
 ---
 
@@ -168,17 +168,17 @@ interface ApiKeyResource {
 }
 ```
 
-| Field          | Type       | Required |
-| -------------- | ---------- | -------- | --- |
-| `key_id`       | `string`   | Yes      |
-| `key`          | `string`   | No       |
-| `name`         | `string    | null`    | Yes |
-| `scopes`       | `string[]` | Yes      |
-| `created_at`   | `string`   | Yes      |
-| `expires_at`   | `string    | null`    | Yes |
-| `last_used_at` | `string    | null`    | Yes |
-| `revoked_at`   | `string    | null`    | Yes |
-| `allowed_ips`  | `string[]  | null`    | Yes |
+| Field | Type | Required |
+|-------|------|----------|
+| `key_id` | `string` | Yes |
+| `key` | `string` | No |
+| `name` | `string | null` | Yes |
+| `scopes` | `string[]` | Yes |
+| `created_at` | `string` | Yes |
+| `expires_at` | `string | null` | Yes |
+| `last_used_at` | `string | null` | Yes |
+| `revoked_at` | `string | null` | Yes |
+| `allowed_ips` | `string[] | null` | Yes |
 
 ---
 
@@ -194,13 +194,13 @@ interface UsageStatsResource {
 }
 ```
 
-| Field     | Type      | Required |
-| --------- | --------- | -------- |
-| `enabled` | `boolean` | Yes      |
-| `period`  | `{`       | Yes      |
-| `start`   | `string`  | Yes      |
-| `end`     | `string`  | Yes      |
-| `days`    | `number`  | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `enabled` | `boolean` | Yes |
+| `period` | `{` | Yes |
+| `start` | `string` | Yes |
+| `end` | `string` | Yes |
+| `days` | `number` | Yes |
 
 ---
 
@@ -217,14 +217,14 @@ interface ImageStatsResource {
 }
 ```
 
-| Field      | Type      | Required |
-| ---------- | --------- | -------- |
-| `enabled`  | `boolean` | Yes      |
-| `image_id` | `string`  | Yes      |
-| `period`   | `{`       | Yes      |
-| `start`    | `string`  | Yes      |
-| `end`      | `string`  | Yes      |
-| `days`     | `number`  | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `enabled` | `boolean` | Yes |
+| `image_id` | `string` | Yes |
+| `period` | `{` | Yes |
+| `start` | `string` | Yes |
+| `end` | `string` | Yes |
+| `days` | `number` | Yes |
 
 ---
 
@@ -239,12 +239,12 @@ interface DependencyStatus {
 }
 ```
 
-| Field        | Type                      | Required |
-| ------------ | ------------------------- | -------- |
-| `ok`         | `boolean`                 | Yes      |
-| `latency_ms` | `number`                  | No       |
-| `error`      | `string`                  | No       |
-| `metadata`   | `Record<string, unknown>` | No       |
+| Field | Type | Required |
+|-------|------|----------|
+| `ok` | `boolean` | Yes |
+| `latency_ms` | `number` | No |
+| `error` | `string` | No |
+| `metadata` | `Record<string, unknown>` | No |
 
 ---
 
@@ -259,12 +259,12 @@ interface ScheduledJobInfo {
 }
 ```
 
-| Field         | Type      | Required |
-| ------------- | --------- | -------- |
-| `name`        | `string`  | Yes      |
-| `enabled`     | `boolean` | Yes      |
-| `schedule`    | `string`  | Yes      |
-| `description` | `string`  | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `name` | `string` | Yes |
+| `enabled` | `boolean` | Yes |
+| `schedule` | `string` | Yes |
+| `description` | `string` | Yes |
 
 ---
 
@@ -282,15 +282,15 @@ interface BindingInfo {
 }
 ```
 
-| Field             | Type     | Required |
-| ----------------- | -------- | -------- |
-| `database`        | `string` | No       |
-| `storage_bucket`  | `string` | No       |
-| `cache_namespace` | `string` | No       |
-| `variant_queue`   | `string` | No       |
-| `backup_queue`    | `string` | No       |
-| `analytics`       | `string` | No       |
-| `vectorize_index` | `string` | No       |
+| Field | Type | Required |
+|-------|------|----------|
+| `database` | `string` | No |
+| `storage_bucket` | `string` | No |
+| `cache_namespace` | `string` | No |
+| `variant_queue` | `string` | No |
+| `backup_queue` | `string` | No |
+| `analytics` | `string` | No |
+| `vectorize_index` | `string` | No |
 
 ---
 
@@ -312,19 +312,19 @@ interface BackupConfigResource {
 }
 ```
 
-| Field              | Type       | Required |
-| ------------------ | ---------- | -------- | ----- | --- |
-| `enabled`          | `boolean`  | Yes      |
-| `s3_endpoint`      | `string`   | Yes      |
-| `s3_region`        | `string`   | Yes      |
-| `s3_bucket`        | `string`   | Yes      |
-| `s3_path_prefix`   | `string`   | Yes      |
-| `s3_access_key_id` | `string`   | Yes      |
-| `last_tested_at`   | `string    | null`    | Yes   |
-| `test_status`      | `'success' | 'failed' | null` | Yes |
-| `last_sync_at`     | `string    | null`    | Yes   |
-| `created_at`       | `string`   | Yes      |
-| `updated_at`       | `string`   | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `enabled` | `boolean` | Yes |
+| `s3_endpoint` | `string` | Yes |
+| `s3_region` | `string` | Yes |
+| `s3_bucket` | `string` | Yes |
+| `s3_path_prefix` | `string` | Yes |
+| `s3_access_key_id` | `string` | Yes |
+| `last_tested_at` | `string | null` | Yes |
+| `test_status` | `'success' | 'failed' | null` | Yes |
+| `last_sync_at` | `string | null` | Yes |
+| `created_at` | `string` | Yes |
+| `updated_at` | `string` | Yes |
 
 ---
 
@@ -341,14 +341,14 @@ interface BackupStatsResource {
 }
 ```
 
-| Field          | Type     | Required |
-| -------------- | -------- | -------- | --- |
-| `total_images` | `number` | Yes      |
-| `pending`      | `number` | Yes      |
-| `syncing`      | `number` | Yes      |
-| `synced`       | `number` | Yes      |
-| `failed`       | `number` | Yes      |
-| `last_sync_at` | `string  | null`    | Yes |
+| Field | Type | Required |
+|-------|------|----------|
+| `total_images` | `number` | Yes |
+| `pending` | `number` | Yes |
+| `syncing` | `number` | Yes |
+| `synced` | `number` | Yes |
+| `failed` | `number` | Yes |
+| `last_sync_at` | `string | null` | Yes |
 
 ---
 
@@ -369,18 +369,18 @@ interface CustomDomainResource {
 }
 ```
 
-| Field                 | Type                             | Required |
-| --------------------- | -------------------------------- | -------- |
-| `id`                  | `string`                         | Yes      |
-| `hostname`            | `string`                         | Yes      |
-| `status`              | `CustomDomainStatus`             | Yes      |
-| `verification_method` | `CustomDomainVerificationMethod` | No       |
-| `cname_target`        | `string`                         | No       |
-| `txt_name`            | `string`                         | No       |
-| `txt_value`           | `string`                         | No       |
-| `last_error`          | `string`                         | No       |
-| `created_at`          | `string`                         | Yes      |
-| `updated_at`          | `string`                         | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `id` | `string` | Yes |
+| `hostname` | `string` | Yes |
+| `status` | `CustomDomainStatus` | Yes |
+| `verification_method` | `CustomDomainVerificationMethod` | No |
+| `cname_target` | `string` | No |
+| `txt_name` | `string` | No |
+| `txt_value` | `string` | No |
+| `last_error` | `string` | No |
+| `created_at` | `string` | Yes |
+| `updated_at` | `string` | Yes |
 
 ---
 
@@ -401,18 +401,18 @@ interface AIAnalysisResource {
 }
 ```
 
-| Field                | Type         | Required |
-| -------------------- | ------------ | -------- | --- |
-| `image_id`           | `string`     | Yes      |
-| `labels`             | `string[]`   | Yes      |
-| `label_scores`       | `number[]`   | Yes      |
-| `caption`            | `string      | null`    | Yes |
-| `colors`             | `RGBColor[]` | Yes      |
-| `nsfw_score`         | `number      | null`    | Yes |
-| `nsfw_flagged`       | `boolean`    | Yes      |
-| `model_version`      | `string`     | Yes      |
-| `processing_time_ms` | `number`     | Yes      |
-| `created_at`         | `string`     | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `image_id` | `string` | Yes |
+| `labels` | `string[]` | Yes |
+| `label_scores` | `number[]` | Yes |
+| `caption` | `string | null` | Yes |
+| `colors` | `RGBColor[]` | Yes |
+| `nsfw_score` | `number | null` | Yes |
+| `nsfw_flagged` | `boolean` | Yes |
+| `model_version` | `string` | Yes |
+| `processing_time_ms` | `number` | Yes |
+| `created_at` | `string` | Yes |
 
 ---
 
@@ -431,16 +431,16 @@ interface AuditLogResource {
 }
 ```
 
-| Field            | Type     | Required |
-| ---------------- | -------- | -------- | --- |
-| `id`             | `string` | Yes      |
-| `created_at`     | `string` | Yes      |
-| `action`         | `string` | Yes      |
-| `resource_type`  | `string` | Yes      |
-| `resource_id`    | `string  | null`    | Yes |
-| `status`         | `string` | Yes      |
-| `affected_count` | `number` | Yes      |
-| `description`    | `string` | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `id` | `string` | Yes |
+| `created_at` | `string` | Yes |
+| `action` | `string` | Yes |
+| `resource_type` | `string` | Yes |
+| `resource_id` | `string | null` | Yes |
+| `status` | `string` | Yes |
+| `affected_count` | `number` | Yes |
+| `description` | `string` | Yes |
 
 ---
 
@@ -457,14 +457,14 @@ interface UsageLimitInfo {
 }
 ```
 
-| Field              | Type      | Required |
-| ------------------ | --------- | -------- | --- |
-| `enabled`          | `boolean` | Yes      |
-| `current`          | `number`  | Yes      |
-| `limit`            | `number   | null`    | Yes |
-| `percentage`       | `number`  | Yes      |
-| `plan`             | `string`  | Yes      |
-| `grace_percentage` | `number`  | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `enabled` | `boolean` | Yes |
+| `current` | `number` | Yes |
+| `limit` | `number | null` | Yes |
+| `percentage` | `number` | Yes |
+| `plan` | `string` | Yes |
+| `grace_percentage` | `number` | Yes |
 
 ---
 
@@ -482,15 +482,15 @@ interface InvoiceInfo {
 }
 ```
 
-| Field                | Type     | Required |
-| -------------------- | -------- | -------- | --- |
-| `id`                 | `string` | Yes      |
-| `amount_paid`        | `number` | Yes      |
-| `amount_due`         | `number` | Yes      |
-| `status`             | `string` | Yes      |
-| `created`            | `string` | Yes      |
-| `invoice_pdf`        | `string  | null`    | Yes |
-| `hosted_invoice_url` | `string  | null`    | Yes |
+| Field | Type | Required |
+|-------|------|----------|
+| `id` | `string` | Yes |
+| `amount_paid` | `number` | Yes |
+| `amount_due` | `number` | Yes |
+| `status` | `string` | Yes |
+| `created` | `string` | Yes |
+| `invoice_pdf` | `string | null` | Yes |
+| `hosted_invoice_url` | `string | null` | Yes |
 
 ---
 
@@ -506,13 +506,13 @@ interface PaymentMethodInfo {
 }
 ```
 
-| Field       | Type     | Required |
-| ----------- | -------- | -------- |
-| `type`      | `string` | Yes      |
-| `last4`     | `string` | Yes      |
-| `brand`     | `string` | Yes      |
-| `exp_month` | `number` | No       |
-| `exp_year`  | `number` | No       |
+| Field | Type | Required |
+|-------|------|----------|
+| `type` | `string` | Yes |
+| `last4` | `string` | Yes |
+| `brand` | `string` | Yes |
+| `exp_month` | `number` | No |
+| `exp_year` | `number` | No |
 
 ---
 
@@ -533,18 +533,18 @@ interface SubscriptionInfo {
 }
 ```
 
-| Field                  | Type               | Required |
-| ---------------------- | ------------------ | -------- | ----- | --- |
-| `plan_tier`            | `string`           | Yes      |
-| `status`               | `string            | null`    | Yes   |
-| `current_period_start` | `string            | null`    | Yes   |
-| `current_period_end`   | `string            | null`    | Yes   |
-| `cancel_at_period_end` | `boolean`          | Yes      |
-| `canceled_at`          | `string            | null`    | Yes   |
-| `billing_cycle`        | `'monthly'         | 'annual' | null` | Yes |
-| `price_usd`            | `number`           | Yes      |
-| `invoices`             | `InvoiceInfo[]`    | Yes      |
-| `payment_method`       | `PaymentMethodInfo | null`    | Yes   |
+| Field | Type | Required |
+|-------|------|----------|
+| `plan_tier` | `string` | Yes |
+| `status` | `string | null` | Yes |
+| `current_period_start` | `string | null` | Yes |
+| `current_period_end` | `string | null` | Yes |
+| `cancel_at_period_end` | `boolean` | Yes |
+| `canceled_at` | `string | null` | Yes |
+| `billing_cycle` | `'monthly' | 'annual' | null` | Yes |
+| `price_usd` | `number` | Yes |
+| `invoices` | `InvoiceInfo[]` | Yes |
+| `payment_method` | `PaymentMethodInfo | null` | Yes |
 
 ---
 
@@ -564,17 +564,17 @@ interface BillingPlanInfo {
 }
 ```
 
-| Field                  | Type       | Required |
-| ---------------------- | ---------- | -------- |
-| `tier`                 | `string`   | Yes      |
-| `name`                 | `string`   | Yes      |
-| `price_monthly_usd`    | `number`   | Yes      |
-| `price_annual_usd`     | `number`   | Yes      |
-| `stripe_price_monthly` | `string`   | No       |
-| `stripe_price_annual`  | `string`   | No       |
-| `max_images`           | `number`   | Yes      |
-| `features`             | `string[]` | Yes      |
-| `is_current`           | `boolean`  | Yes      |
+| Field | Type | Required |
+|-------|------|----------|
+| `tier` | `string` | Yes |
+| `name` | `string` | Yes |
+| `price_monthly_usd` | `number` | Yes |
+| `price_annual_usd` | `number` | Yes |
+| `stripe_price_monthly` | `string` | No |
+| `stripe_price_annual` | `string` | No |
+| `max_images` | `number` | Yes |
+| `features` | `string[]` | Yes |
+| `is_current` | `boolean` | Yes |
 
 ---
 

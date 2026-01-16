@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-
   "common_cancel": "Abbrechen",
   "common_delete": "Löschen",
   "common_reset": "Zurücksetzen",
@@ -32,7 +31,6 @@
   "common_recycleBin": "Papierkorb",
   "common_viewProfile": "Profil anzeigen",
   "common_logo": "Logo",
-
   "nav_dashboard": "Dashboard",
   "nav_upload": "Hochladen",
   "nav_images": "Bilder",
@@ -45,7 +43,6 @@
   "nav_signOut": "Abmelden",
   "nav_stats": "Statistiken",
   "nav_viewProfile": "Profil anzeigen",
-
   "settings_title": "Einstellungen",
   "settings_pages": "Einstellungsseiten",
   "settings_navigation": "Einstellungsnavigation",
@@ -301,7 +298,6 @@
   "settings_encryption_rotate_key": "Schlüssel rotieren",
   "settings_encryption_rotate_confirm": "Verschlüsselungsschlüssel rotieren? Dadurch wird eine neue Schlüsselversion für zukünftige Bilder erstellt.",
   "settings_encryption_key_rotated": "Schlüssel auf Version {version} rotiert",
-
   "dashboard_title": "Dashboard",
   "dashboard_welcome": "Willkommen bei Ihrem Image-CDN",
   "dashboard_quickUpload_title": "Schnell-Upload",
@@ -318,7 +314,6 @@
   "dashboard_albums_emptyDescription": "Erstellen Sie Alben, um Ihre Bilder zu organisieren",
   "dashboard_search_title": "Suche",
   "dashboard_search_placeholder": "Bilder durchsuchen...",
-
   "images_search_placeholder": "Bilder nach Dateiname oder Beschreibung durchsuchen...",
   "albums_title": "Alben",
   "albums_create": "Album erstellen",
@@ -356,7 +351,6 @@
   "error_unexpectedError": "Beim Laden dieses Profils ist ein unerwarteter Fehler aufgetreten",
   "form_validation_minLength": "Muss mindestens {min} Zeichen lang sein",
   "size_bytes": "{size} B",
-
   "stats_title": "Analyse-Dashboard",
   "stats_subtitle": "Umfassende Einblicke in die Nutzung Ihres CDN",
   "stats_notEnabled_title": "Analysen nicht aktiviert",
@@ -421,7 +415,6 @@
   "stats_image_requestsOverTime": "Anfragen im Zeitverlauf",
   "stats_image_topCountries": "Top-Länder nach Anfragen",
   "stats_image_variantUsage": "Variantennutzung",
-
   "billing_current_plan": "Tarif verwalten",
   "billing_current_plan_description": "Abonnement und Abrechnung verwalten",
   "billing_creating_session": "Weiterleitung zur Kasse",
@@ -472,7 +465,6 @@
   "feature_locked_requires_upgrade": "requires a paid plan",
   "feature_locked_description": "Upgrade to Starter or Pro to access this feature.",
   "feature_locked_upgrade_button": "Upgrade Plan",
-
   "meta_title_home": "Kostenloses Image-CDN für GitHub, Websites & Blogs | Pixelflare",
   "meta_desc_home": "Kostenloses Image-CDN für GitHub READMEs, Websites & Blogs. Nie ablaufendes Hosting, KI-Suche, On-the-fly-Transformationen, S3-Sync. Cloudinary & Imgur Alternative. Open Source.",
   "meta_title_about": "Über",
@@ -530,12 +522,11 @@
   "meta_title_settings_info": "Über",
   "meta_desc_settings_info": "Informationen über diese Pixelflare-Instanz.",
   "meta_desc_album": "{imageCount} Bilder im Album {albumName} anzeigen.",
-  "meta_desc_tag": "Bilder mit dem Tag {tagName}. Getaggte Inhalte durchsuchen und verwalten.",
+  "meta_desc_tag": "Bilder mit {tagName} getaggt. Durchsuchen und verwalten Sie getaggte Inhalte.",
   "meta_desc_image": "{imageName} aus dem Album {albumName}. Bilddetails, Varianten und Analysen anzeigen.",
   "meta_desc_public_profile": "Öffentliches Profil von {displayName} (@{username}) auf Pixelflare. {albumCount} Alben und {imageCount} Bilder durchsuchen.",
   "meta_desc_public_album": "{imageCount} Bilder im Album „{albumTitle}“ von {displayName} auf Pixelflare anzeigen.",
   "meta_desc_public_image": "„{filename}“ aus dem Album {albumTitle} von {displayName} auf Pixelflare. Vollauflösung, Varianten, Einbettungscodes und Bilddetails anzeigen. {width}×{height} Pixel.",
-
   "footer_product": "Produkt",
   "footer_what_is_pixelflare": "Was ist Pixelflare?",
   "footer_features": "Funktionen",
@@ -578,7 +569,6 @@
   "usage_limit_alert_title": "Upload-Limit fast erreicht",
   "usage_limit_alert_message": "Sie haben {percentage}% Ihres Upload-Kontingents genutzt ({current}/{limit} Bilder). Sie haben noch {remaining} Bilder im {plan}-Tarif verfügbar.",
   "usage_limit_alert_view_details": "Nutzungsdetails anzeigen",
-
   "home_hero_dynamic_word_fast": "schnell",
   "home_hero_dynamic_word_free": "kostenlos",
   "home_hero_dynamic_word_easy": "einfach",
@@ -825,7 +815,6 @@
   "home_deployment_cta_title": "Bereit für die Bereitstellung?",
   "home_deployment_cta_description": "Forken Sie unser Repository und starten Sie in wenigen Minuten",
   "home_deployment_cta_button": "Auf GitHub anzeigen",
-
   "about_aboutPixelflare": "Über Pixelflare",
   "about_whatIsPixelflare": "Was ist Pixelflare?",
   "about_openSource": "Open Source",
@@ -834,7 +823,6 @@
   "about_developerFriendly": "Entwicklerfreundlich",
   "about_genuinelyAffordable": "Wirklich bezahlbar",
   "about_pixelflareLogoAlt": "{title} Logo",
-
   "ai_analysis_disabled": "AI-Analyse ist für diese Instanz nicht aktiviert",
   "ai_analysis_not_found": "Für dieses Bild wurde noch keine AI-Analyse gefunden",
   "ai_analysis_load_failed": "AI-identifizierte Attribute konnten nicht geladen werden",
@@ -852,7 +840,6 @@
   "ai_on": "am",
   "aiAnalysis_copyColor": "Farbe rgb({r}, {g}, {b}) kopieren",
   "aiAnalysis_nsfwDetection": "NSFW-Erkennung",
-
   "albums_edit": "Album bearbeiten",
   "albums_title_label": "Titel",
   "albums_description_label": "Beschreibung (optional)",
@@ -882,7 +869,6 @@
   "albums_notListedOnProfile": "Nicht im öffentlichen Profil gelistet",
   "albums_listedOnProfile": "Im öffentlichen Profil gelistet",
   "albums_publicProfilePermissionHint": "Steuert, ob dieses Album auf Ihrer öffentlichen Profilseite erscheint",
-
   "api_keys_docs": "API-Dokumentation",
   "api_keys_new_key": "Neuer Schlüssel",
   "api_keys_intro_title": "Einführung",
@@ -926,7 +912,6 @@
   "api_keys_allowed_ips_hint": "Durch Komma getrennte IPs oder CIDR-Bereiche. Leer lassen, um alle IPs zuzulassen",
   "api_keys_creating": "Wird erstellt...",
   "api_keys_create_key_button": "Schlüssel erstellen",
-
   "apiKeys_apiKeys": "API-Schlüssel",
   "apiKeys_expiringSoon": "Läuft bald ab",
   "apiKeys_getStarted": "Los geht's",
@@ -938,18 +923,15 @@
   "apiKeys_openApiSchema": "OpenAPI-Schema",
   "apiKeys_intoClient": "in einen Client Ihrer Wahl, oder nutzen Sie unseren",
   "apiKeys_liveExplorer": "Live-Explorer",
-
   "app_collapseSidebar": "Seitenleiste einklappen",
   "app_expandSidebar": "Seitenleiste ausklappen",
   "app_openMenu": "Menü öffnen",
-
   "bulk_clearSelection": "Auswahl aufheben",
   "bulk_deleteImages": "{count} Bild{plural} löschen",
   "bulk_permanentDeleteImages": "{count} Bild{plural} dauerhaft löschen",
   "bulk_permanentDeleteMessage": "Dies löscht {count} {imageText} sofort und dauerhaft aus dem Speicher. Diese Aktion kann nicht rückgängig gemacht werden und die {imageText} können nicht wiederhergestellt werden.",
   "bulk_selectTags": "Tags auswählen, die auf alle ausgewählten Bilder angewendet werden sollen",
   "bulk_typeToAddTags": "Zum Hinzufügen von Tags tippen...",
-
   "charts_no_data": "Keine Daten verfügbar",
   "charts_no_geographic_data": "Keine geografischen Daten verfügbar",
   "charts_no_image_data": "Keine Bilddaten verfügbar",
@@ -964,7 +946,6 @@
   "charts_trend": "Trend",
   "charts_variants": "Varianten",
   "charts_top_countries": "Top-Länder",
-
   "docs_gettingStarted": "Erste Schritte",
   "docs_quickStart": "Schnellstart",
   "docs_forkRepo": "Repository forken",
@@ -990,7 +971,6 @@
   "docs_faqCustomDomain": "Kann ich meine eigene Domain verwenden?",
   "docs_faqFormatsSupported": "JPEG, PNG, WebP, AVIF, GIF, SVG und HEIC werden alle unterstützt.",
   "docs_supportedFormats": "JPEG, PNG, WebP, AVIF, GIF, SVG und HEIC werden alle unterstützt.",
-
   "editor_unsaved_title": "Nicht gespeicherte Änderungen",
   "editor_unsaved_message": "Sie haben nicht gespeicherte Änderungen. Möchten Sie den Editor wirklich schließen?",
   "editor_adjust_preview": "Schieberegler anpassen für Vorschau",
@@ -998,7 +978,6 @@
   "editor_apply": "Anwenden",
   "editor_maintainAspectRatio": "Seitenverhältnis beibehalten",
   "editor_pngLossless": "PNG ist verlustfrei (keine Qualitätseinstellung)",
-
   "embed_embedCode": "Einbettungscode",
   "embed_imageSize": "Bildgröße",
   "embed_embedFormat": "Einbettungsformat",
@@ -1006,7 +985,6 @@
   "embed_noParameters": "Keine Parameter gesetzt",
   "embed_custom_build": "Benutzerdefiniert - Eigenen erstellen",
   "embed_advanced_options": "Erweiterte Optionen",
-
   "encryption_algorithm": "AES-256-GCM",
   "encryption_accessCode": "Zugangscode",
   "encryption_pasteAccessCode": "Zugangscode einfügen",
@@ -1022,40 +1000,30 @@
   "encryption_shareImage": "Bild teilen",
   "encryption_image_encrypted": "Verschlüsseltes Bild",
   "encryption_url_requires_token": "Direkte URLs funktionieren bei verschlüsselten Bildern nicht, bis Sie ein zeitlich begrenztes Zugangstoken generieren und anhängen",
-
   "exif_privacyProtected": "Datenschutz geschützt",
   "exif_noSensitiveData": "Keine sensiblen Metadaten erkannt. Standort, Kamerainfo und Daten wurden entfernt.",
   "exif_containsData": "Dieses Bild enthält einige EXIF-Daten",
   "exif_privacyWarning": "Zum Schutz Ihrer Privatsphäre sollten Sie Metadaten vor dem Online-Teilen von Bildern entfernen.",
   "exif_noMetadata": "Keine EXIF-Metadaten gefunden",
-
   "footer_lissyOnGithub": "Lissy93 auf GitHub",
   "footer_aliciaSykes": "Alicia Sykes",
   "footer_developedBy": "Pixelflare wird entwickelt und gehostet von Alicia Sykes (@Lissy93).",
   "footer_openSource": "Der Code ist frei und open source und wurde ermöglicht durch meine freundlichen Sponsoren.",
   "footer_enjoyingPixelflare": "Gefällt Ihnen Pixelflare? Sie könnten an den anderen Apps interessiert sein, die ich veröffentlicht habe.",
   "footer_kind_sponsors": "freundliche Sponsoren",
-
   "form_remove_tag": "{tag} entfernen",
-
   "navbar_github": "GitHub",
-
   "layout_siteTitle": "PixelFlare CDN - Selbst gehostetes Image-CDN",
-
   "login_pixelflareHome": "Pixelflare-Startseite",
   "login_pixelflareLogo": "Pixelflare-Logo",
   "login_signInAccount": "Bei Ihrem Konto anmelden",
   "login_backToHome": "← Zurück zur Startseite",
-
   "meta_title_album": "{albumName}",
-  "meta_desc_album": "{imageCount} Bilder im Album {albumName} anzeigen.",
   "meta_title_tag": "#{tagName}",
-  "meta_desc_tag": "Bilder mit {tagName} getaggt. Durchsuchen und verwalten Sie getaggte Inhalte.",
   "meta_title_image": "{imageName}",
   "meta_title_public_profile": "{displayName} (@{username})",
   "meta_title_public_album": "{albumTitle} von {displayName}",
   "meta_title_public_image": "{filename} - {albumTitle} von {displayName}",
-
   "profile_publicProfile": "Öffentliches Profil",
   "profile_loadingProfile": "Profil wird geladen...",
   "profile_visibility": "Profil-Sichtbarkeit",
@@ -1064,7 +1032,6 @@
   "profile_displayName": "Anzeigename",
   "profile_pictureUrl": "Profilbild-URL",
   "profile_description": "Eine kurze Beschreibung über Sie",
-
   "public_yourPublicProfile": "Ihr öffentliches Profil",
   "public_whatAreProfiles": "Was sind öffentliche Profile?",
   "public_getStarted": "Los geht's",
@@ -1099,9 +1066,7 @@
   "public_decryptionFailed": "Entschlüsselung fehlgeschlagen. Der Zugangscode ist möglicherweise ungültig oder abgelaufen.",
   "public_openPublicPage": "Öffentliche Seite öffnen",
   "public_shareAlbum": "Album teilen",
-
   "recent_removeSearch": "Suche entfernen",
-
   "recycleBin_title": "Papierkorb",
   "recycleBin_deleted": "gelöscht",
   "recycleBin_item": "Element",
@@ -1112,7 +1077,6 @@
   "recycleBin_permanentDeleteConfirm": "Bild dauerhaft löschen?",
   "recycleBin_permanentDeleteMessage": "Dies löscht das Bild sofort und dauerhaft aus dem Speicher. Diese Aktion kann nicht rückgängig gemacht werden und das Bild kann nicht wiederhergestellt werden.",
   "recycleBin_permanentDelete": "Dauerhaft löschen",
-
   "s3_awsRegion": "AWS-Region (z. B. us-east-1, eu-west-1)",
   "s3_bucketName": "S3-Bucket-Name für Backup-Speicher",
   "s3_accessKeyId": "Zugriffs-Schlüssel-ID",
@@ -1158,7 +1122,6 @@
   "s3_backup_days_ago": "vor {timeText}",
   "s3_backup_never": "Nie",
   "s3_backup_unknown": "Unbekannt",
-
   "search_searchImages": "Bilder durchsuchen",
   "search_updatingResults": "Ergebnisse werden aktualisiert",
   "search_filterByTag": "Nach Tag filtern",
@@ -1177,7 +1140,6 @@
   "search_tip_searchTags": "in Tags suchen",
   "search_tip_shortcut": "Cmd/Strg+K",
   "search_tip_focusSearch": "Suche fokussieren",
-
   "settings_manageKeys": "Schlüssel verwalten",
   "settings_customCdnDomain": "Benutzerdefinierte CDN-Domain",
   "settings_customDomainDocs": "Dokumentation zu benutzerdefinierten Domains",
@@ -1272,22 +1234,18 @@
   "settings_uploadDefaults_preserveExtension_description": "Originale Dateierweiterung in URLs beibehalten",
   "settings_coming_soon_title": "Demnächst",
   "settings_option_button_active": "Aktiv",
-
   "stats_loadingAnalytics": "Lade Analysen...",
   "stats_failedToLoad": "Laden der Analysen fehlgeschlagen",
   "stats_waitingForData": "Warte auf Daten...",
   "stats_topImages": "Top-Bilder",
-
   "status_requestId": "Anfrage-ID",
   "status_yourConnection": "Ihre Verbindung",
   "status_noStatusInfo": "Keine Statusinformationen verfügbar",
-
   "tags_noImagesWithTag": "Keine Bilder mit diesem Tag",
   "tags_viewTag": "Tag {tag} anzeigen",
   "tags_editTag": "Tag {tag} bearbeiten",
   "tags_deleteTag": "Tag {tag} löschen",
   "tags_descriptionExample": "Bilder vom Sommerurlaub",
-
   "upload_dropZone": "Bild hier ablegen oder zum Durchsuchen klicken",
   "upload_dropZoneAria": "Ablegebereich für Bild-Upload",
   "upload_supportedFormats": "Unterstützt JPG, PNG, GIF, WebP (max. 100MB)",
@@ -1307,13 +1265,11 @@
   "upload_title": "Bilder hochladen",
   "upload_description": "Mehrere Bilder mit Drag & Drop hochladen, Bilddateien oder URLs zu Bildern einfügen",
   "upload_uploadCount": "{count} hochladen",
-
   "variants_noCachedYet": "Noch keine Varianten gecacht",
   "variants_appearAfterRequest": "Varianten werden hier nach der ersten Anfrage angezeigt",
   "variants_speedUpLoading": "Das Einbetten kleinerer Bilder beschleunigt die Ladezeiten Ihrer App",
   "variants_clickToSelect": "Klicken, um diese Variante auszuwählen",
   "variants_clickToLoad": "Klicken, um diese Parameter zu laden",
-
   "image_attributes": "Bildattribute",
   "image_embed_codes": "Einbettungscodes",
   "image_encryption": "Verschlüsselung",
@@ -1355,7 +1311,6 @@
   "image_tags": "Tags",
   "image_tags_placeholder": "Tags hinzufügen (Enter oder Komma drücken)",
   "image_tags_hint": "Tags helfen beim Organisieren und Kategorisieren Ihrer Bilder",
-
   "images_bulk_delete": "Ausgewählte löschen",
   "images_bulk_confirm": "{imageText} löschen?",
   "images_bulk_add_tags": "Tags hinzufügen",
@@ -1386,7 +1341,6 @@
   "images_albumEmpty": "Keine Bilder in diesem Album",
   "images_albumEmptyDescription": "Laden Sie Ihr erstes Bild in dieses Album hoch",
   "images_viewer": "Bildbetrachter",
-
   "home_deployment_workflow_github_label": "GitHub",
   "home_deployment_workflow_github_tooltip": "Ihr Quellcode-Repository",
   "home_deployment_workflow_actions_label": "Actions",
@@ -1425,5 +1379,53 @@
   "home_cta_stat_uptime": "99.9%",
   "home_cta_stat_response_time": "<50ms",
   "home_data_ownership_automated_backups_title": "Automatische Backups",
-  "home_data_ownership_automated_backups_description": "Automatische Synchronisierung mit jedem S3-kompatiblen Speicheranbieter"
+  "home_data_ownership_automated_backups_description": "Automatische Synchronisierung mit jedem S3-kompatiblen Speicheranbieter",
+  "upload_browseFiles": "Browse Files",
+  "upload_pasteFromClipboard": "Paste from Clipboard",
+  "upload_captureScreenshot": "Capture Screenshot",
+  "upload_captureScreenshotTooltip": "Capture your screen, a window, or a browser tab",
+  "upload_takePhoto": "Take Photo",
+  "upload_takePhotoTooltip": "Take a photo with your camera or webcam",
+  "upload_dropZoneTitle": "Drag and drop images here",
+  "upload_dropZoneTitleDragging": "Drop images here",
+  "upload_dropZoneSubtitle": "or click to browse your files, or press {shortcut} to paste images, files or URLs",
+  "upload_dropZoneAddMore": "Add more images",
+  "upload_dropZoneAddMoreDragging": "Drop to add more",
+  "upload_dropZoneAddMoreSubtitle": "Drag & drop, click to browse, or press {shortcut} to paste",
+  "upload_supportedFormatsLong": "Unterstützt: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max. 100MB pro Datei",
+  "upload_errorTitle": "Upload-Komponente Fehler",
+  "upload_errorDescription": "Die erweiterte Upload-Oberfläche konnte nicht geladen werden. Sie können weiterhin Dateien mit dem unten stehenden einfachen Datei-Auswahl hochladen.",
+  "upload_errorAddMore": "Verwenden Sie den Datei-Auswahl unten, um weitere Bilder hinzuzufügen",
+  "camera_modalTitle": "Foto aufnehmen",
+  "camera_modalCancel": "Cancel",
+  "camera_switchCamera": "Switch camera",
+  "camera_capturePhoto": "Capture photo",
+  "camera_starting": "Starting camera...",
+  "camera_instructions": "Position your camera and click the capture button to take a photo",
+  "camera_instructionsSwitch": "Click the refresh button to switch between cameras",
+  "toast_screenshot_success": "Screenshot captured successfully",
+  "toast_screenshot_error": "Failed to capture screenshot",
+  "toast_screenshot_notSupported": "Screen capture is not supported in this browser",
+  "toast_screenshot_permissionDenied": "Screen capture permission denied",
+  "toast_screenshot_noScreen": "No screen available to capture",
+  "toast_screenshot_alreadyQueued": "Screenshot is already in the upload queue",
+  "toast_photo_success": "Photo captured successfully",
+  "toast_photo_error": "Failed to capture photo",
+  "toast_photo_alreadyQueued": "Photo is already in the upload queue",
+  "toast_camera_notSupported": "Camera access is not supported in this browser",
+  "toast_camera_permissionDenied": "Camera permission denied. Please allow camera access and try again.",
+  "toast_camera_notFound": "No camera found on this device",
+  "toast_camera_inUse": "Camera is already in use by another application",
+  "toast_camera_notReadable": "Camera does not support the requested configuration",
+  "toast_camera_error": "Failed to access camera",
+  "camera_preview": "Camera preview",
+  "toast_zip_success": "Extracted {count} image(s) from ZIP archive",
+  "toast_zip_error": "Failed to extract images from ZIP",
+  "toast_zip_noImages": "No valid images found in ZIP archive",
+  "toast_zip_corrupted": "ZIP file is corrupted or password-protected",
+  "upload_importFolderOrZip": "Import Folder or ZIP",
+  "upload_importFolderOrZipTooltip": "Select a folder or ZIP archive to upload images",
+  "toast_folder_success": "Added {count} image(s) from folder",
+  "toast_folder_noImages": "No valid images found in folder",
+  "toast_zip_tooLarge": "ZIP file is too large (max 500MB)"
 }

@@ -38,6 +38,9 @@
   let editingFile = $state<{ id: string; file: File; name: string } | null>(null);
   let showImportModal = $state(false);
   let fileInputRef = $state<HTMLInputElement>();
+  let fallbackInputRef = $state<HTMLInputElement>();
+  let dropzoneError = $state(false);
+  let errorHandler: ((event: ErrorEvent) => void) | null = null;
 
   // Bulk settings from composable - returns reactive state object
   const bulkSettings = useUploadBulkSettings(uploadStore);
@@ -61,6 +64,19 @@
   };
 
   onMount(async () => {
+    // Global error handler for critical component failures
+    errorHandler = (event: ErrorEvent) => {
+      if (
+        event.message?.includes('getLocale') ||
+        event.message?.includes('paraglide') ||
+        event.message?.includes('i18n')
+      ) {
+        dropzoneError = true;
+        console.error('Upload component failed to load:', event.error);
+      }
+    };
+    window.addEventListener('error', errorHandler);
+
     // Load saved defaults from localStorage first
     const savedDefaults = getUploadDefaults();
 
@@ -166,6 +182,11 @@
   });
 
   onDestroy(() => {
+    // Remove global error handler
+    if (errorHandler) {
+      window.removeEventListener('error', errorHandler);
+    }
+
     // Clear files when navigating away IF all uploads are complete
     // This prevents showing completed uploads when user returns to page
     if (!uppy || uploadStore.files.length === 0) return;
@@ -315,6 +336,30 @@
 
     target.value = '';
   }
+
+  function handleFallbackSelect(e: Event) {
+    const target = e.target as HTMLInputElement;
+    const files = target.files;
+    if (!files || files.length === 0) return;
+
+    if (!uppy) {
+      alert('Upload system is initializing. Please try again in a moment.');
+      return;
+    }
+
+    Array.from(files).forEach((file) => {
+      if (file.type.startsWith('image/')) {
+        try {
+          addImageFile(uppy, file);
+        } catch (err) {
+          console.error('Failed to add file:', err);
+          alert(`Failed to add ${file.name}`);
+        }
+      }
+    });
+
+    target.value = '';
+  }
 </script>
 
 <PageMeta route="upload" />
@@ -358,7 +403,26 @@
 
   <!-- Initial Dropzone -->
   {#if uppy && !hasAnyFiles}
-    <CustomDropzone {uppy} {...dropzoneHandlers} />
+    {#if !dropzoneError}
+      <CustomDropzone {uppy} {...dropzoneHandlers} />
+    {:else}
+      <div class="card bg-error/10 border-2 border-error/20">
+        <div class="card-body text-center p-8">
+          <h3 class="text-xl font-semibold mb-4">{t(m.upload_errorTitle)}</h3>
+          <p class="opacity-70 mb-6">
+            {t(m.upload_errorDescription)}
+          </p>
+          <input
+            bind:this={fallbackInputRef}
+            onchange={handleFallbackSelect}
+            type="file"
+            accept="image/*,.zip"
+            multiple
+            class="file-input file-input-bordered file-input-primary w-full max-w-md mx-auto"
+          />
+        </div>
+      </div>
+    {/if}
   {/if}
 
   <!-- Files Display: Different layouts for single vs multiple files -->
@@ -385,7 +449,22 @@
 
         <!-- Full Dropzone for adding more -->
         {#if uppy}
-          <CustomDropzone {uppy} lessPadding {...dropzoneHandlers} />
+          {#if !dropzoneError}
+            <CustomDropzone {uppy} lessPadding {...dropzoneHandlers} />
+          {:else}
+            <div class="card bg-base-200">
+              <div class="card-body p-6 text-center">
+                <p class="opacity-70 mb-4 text-sm">{t(m.upload_errorAddMore)}</p>
+                <input
+                  onchange={handleFallbackSelect}
+                  type="file"
+                  accept="image/*,.zip"
+                  multiple
+                  class="file-input file-input-bordered w-full"
+                />
+              </div>
+            </div>
+          {/if}
         {/if}
       {:else}
         <!-- Multiple Files Layout: Grid + bulk settings -->
@@ -426,7 +505,17 @@
             <div class="card bg-base-200 shadow-sm">
               <div class="card-body p-4">
                 <h2 class="text-lg font-semibold mb-3">{t(m.upload_addMore)}</h2>
-                <CustomDropzone {uppy} miniView {...dropzoneHandlers} />
+                {#if !dropzoneError}
+                  <CustomDropzone {uppy} miniView {...dropzoneHandlers} />
+                {:else}
+                  <input
+                    onchange={handleFallbackSelect}
+                    type="file"
+                    accept="image/*,.zip"
+                    multiple
+                    class="file-input file-input-bordered file-input-sm w-full"
+                  />
+                {/if}
               </div>
             </div>
           {/if}

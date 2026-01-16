@@ -1,7 +1,11 @@
 <script lang="ts">
-  import { Upload, Link, Clipboard, Plus } from 'lucide-svelte';
+  import { Upload, Link, Clipboard, Plus, Monitor, Camera, Archive } from 'lucide-svelte';
   import type Uppy from '@uppy/core';
+  import JSZip from 'jszip';
   import toast from '$lib/components/ui/Toast/toast.svelte';
+  import CameraModal from './CameraModal.svelte';
+  import { handleError } from '$lib/utils/errors';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     uppy: Uppy | null;
@@ -25,10 +29,36 @@
 
   let isDragging = $state(false);
   let fileInputRef = $state<HTMLInputElement>();
+  let zipInputRef = $state<HTMLInputElement>();
 
-  // Detect if user is on Mac
   const isMac =
     typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+
+  const pasteShortcutText = $derived(isMac ? '⌘V' : 'Ctrl+V');
+
+  function isZipFile(file: File): boolean {
+    return (
+      file.type === 'application/zip' ||
+      file.type === 'application/x-zip-compressed' ||
+      file.name.toLowerCase().endsWith('.zip')
+    );
+  }
+
+  function getMimeTypeFromExtension(filename: string): string {
+    const ext = filename.match(/\.([^.]+)$/i)?.[1]?.toLowerCase();
+    const mimeMap: Record<string, string> = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      avif: 'image/avif',
+      gif: 'image/gif',
+      svg: 'image/svg+xml',
+      heic: 'image/heic',
+      heif: 'image/heif',
+    };
+    return mimeMap[ext || ''] || 'application/octet-stream';
+  }
 
   function handleDragOver(e: DragEvent) {
     e.preventDefault();
@@ -50,7 +80,9 @@
     if (!files || files.length === 0) return;
 
     Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/')) {
+      if (isZipFile(file)) {
+        handleZipImport(file);
+      } else if (file.type.startsWith('image/')) {
         try {
           uppy.addFile({
             name: file.name,
@@ -59,7 +91,6 @@
           });
         } catch (err: any) {
           console.error('Failed to add file:', err);
-          // Provide user-friendly error message
           if (err.message && err.message.includes('duplicate')) {
             toast.warning(`"${file.name}" is already in the upload queue`);
           } else {
@@ -78,7 +109,9 @@
     if (!files || files.length === 0) return;
 
     Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/')) {
+      if (isZipFile(file)) {
+        handleZipImport(file);
+      } else if (file.type.startsWith('image/')) {
         try {
           uppy.addFile({
             name: file.name,
@@ -87,7 +120,6 @@
           });
         } catch (err: any) {
           console.error('Failed to add file:', err);
-          // Provide user-friendly error message
           if (err.message && err.message.includes('duplicate')) {
             toast.warning(`"${file.name}" is already in the upload queue`);
           } else {
@@ -97,7 +129,6 @@
       }
     });
 
-    // Reset input
     target.value = '';
   }
 
@@ -201,22 +232,194 @@
       }
     }
   }
-</script>
 
-{#snippet pasteShortcut(size: 'xs' | 'sm')}
-  {#if isMac}
-    <kbd class="kbd kbd-{size}">⌘</kbd>
-  {:else}
-    <kbd class="kbd kbd-{size}">Ctrl</kbd>
-  {/if}
-  <kbd class="kbd kbd-{size}">V</kbd>
-{/snippet}
+  async function captureScreenshot() {
+    if (!uppy) return;
+
+    let stream: MediaStream | null = null;
+
+    try {
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        toast.error(t(m.toast_screenshot_notSupported));
+        return;
+      }
+
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.play();
+      await new Promise((resolve) => (video.onloadedmetadata = resolve));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      if (video.videoWidth === 0 || video.videoHeight === 0) {
+        throw new Error('Invalid video dimensions');
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+
+      if (!ctx) throw new Error('Failed to get canvas context');
+
+      ctx.drawImage(video, 0, 0);
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, 'image/png', 0.95);
+      });
+
+      if (!blob) throw new Error('Failed to create image blob');
+
+      const file = new File([blob], `screenshot-${Date.now()}.png`, { type: 'image/png' });
+      uppy.addFile({ name: file.name, type: file.type, data: file });
+
+      toast.success(t(m.toast_screenshot_success));
+    } catch (err: any) {
+      if (err.name === 'AbortError') return;
+
+      console.error('Failed to capture screenshot:', err);
+
+      if (err.name === 'NotAllowedError') {
+        toast.error(t(m.toast_screenshot_permissionDenied));
+      } else if (err.name === 'NotFoundError') {
+        toast.error(t(m.toast_screenshot_noScreen));
+      } else if (err.message?.includes('duplicate')) {
+        toast.warning(t(m.toast_screenshot_alreadyQueued));
+      } else {
+        handleError(err, { operation: 'Capture screenshot', component: 'CustomDropzone' });
+        toast.error(t(m.toast_screenshot_error));
+      }
+    } finally {
+      stream?.getTracks().forEach((track) => track.stop());
+    }
+  }
+
+  async function handleZipImport(zipFile: File) {
+    if (!uppy) return;
+
+    const MAX_ZIP_SIZE = 500 * 1024 * 1024;
+    if (zipFile.size > MAX_ZIP_SIZE) {
+      toast.error(t(m.toast_zip_tooLarge));
+      return;
+    }
+
+    try {
+      const zip = await JSZip.loadAsync(zipFile);
+      const imageExtensions = /\.(jpe?g|png|webp|avif|gif|svg|heic|heif)$/i;
+      let addedCount = 0;
+
+      const filePromises = Object.keys(zip.files).map(async (filename) => {
+        const file = zip.files[filename];
+
+        if (file.dir) return;
+        if (!imageExtensions.test(filename)) return;
+
+        const sanitizedFilename = filename.split('/').pop()?.replace(/\.\./g, '') || filename;
+        if (!sanitizedFilename) return;
+
+        try {
+          const blob = await file.async('blob');
+          const mimeType = blob.type || getMimeTypeFromExtension(filename);
+          const imageFile = new File([blob], sanitizedFilename, { type: mimeType });
+
+          uppy.addFile({
+            name: imageFile.name,
+            type: imageFile.type,
+            data: imageFile,
+          });
+
+          addedCount++;
+        } catch (err: any) {
+          if (err.message?.includes('duplicate')) {
+            console.warn(`Skipping duplicate file: ${sanitizedFilename}`);
+          } else {
+            console.error(`Failed to add file ${sanitizedFilename}:`, err);
+          }
+        }
+      });
+
+      await Promise.all(filePromises);
+
+      if (addedCount === 0) {
+        toast.warning(t(m.toast_zip_noImages));
+      } else {
+        toast.success(t(m.toast_zip_success, { count: addedCount }));
+      }
+    } catch (err: any) {
+      console.error('Failed to process ZIP file:', err);
+
+      if (err.message?.includes('Encrypted') || err.message?.includes('password')) {
+        toast.error(t(m.toast_zip_corrupted));
+      } else {
+        handleError(err, { operation: 'Import from ZIP', component: 'CustomDropzone' });
+        toast.error(t(m.toast_zip_error));
+      }
+    }
+  }
+
+  async function handleZipSelect(e: Event) {
+    if (!uppy) return;
+
+    const target = e.target as HTMLInputElement;
+    const files = target.files;
+    if (!files || files.length === 0) return;
+
+    if (files.length === 1 && isZipFile(files[0])) {
+      await handleZipImport(files[0]);
+    } else {
+      let addedCount = 0;
+
+      Array.from(files).forEach((file) => {
+        if (file.type.startsWith('image/')) {
+          try {
+            uppy.addFile({
+              name: file.name,
+              type: file.type,
+              data: file,
+            });
+            addedCount++;
+          } catch (err: any) {
+            if (err.message?.includes('duplicate')) {
+              console.warn(`Skipping duplicate file: ${file.name}`);
+            } else {
+              console.error(`Failed to add file ${file.name}:`, err);
+            }
+          }
+        }
+      });
+
+      if (addedCount === 0) {
+        toast.warning(t(m.toast_folder_noImages));
+      } else {
+        toast.success(t(m.toast_folder_success, { count: addedCount }));
+      }
+    }
+
+    target.value = '';
+  }
+
+  function handleZipClick() {
+    zipInputRef?.click();
+  }
+
+  let showCameraModal = $state(false);
+</script>
 
 <input
   type="file"
   bind:this={fileInputRef}
   onchange={handleFileSelect}
-  accept="image/*"
+  accept="image/*,.zip,application/zip,application/x-zip-compressed"
+  multiple
+  class="hidden"
+/>
+
+<input
+  type="file"
+  bind:this={zipInputRef}
+  onchange={handleZipSelect}
+  webkitdirectory
   multiple
   class="hidden"
 />
@@ -282,23 +485,22 @@
         {#if miniView}
           <Plus class="w-8 h-8 opacity-40 mb-2" />
           <h3 class="text-base font-semibold mb-1">
-            {isDragging ? 'Drop to add more' : 'Add more images'}
+            {isDragging ? t(m.upload_dropZoneAddMoreDragging) : t(m.upload_dropZoneAddMore)}
           </h3>
           <p class="text-xs opacity-70">
-            Drag & drop, click to browse, or press {@render pasteShortcut('xs')} to paste
+            {t(m.upload_dropZoneAddMoreSubtitle, { shortcut: pasteShortcutText })}
           </p>
         {:else}
           <Upload class="{lessPadding ? 'w-12 h-12' : 'w-16 h-16'} opacity-40 mb-4" />
           <h3 class="text-xl font-semibold mb-2">
-            {isDragging ? 'Drop images here' : 'Drag and drop images here'}
+            {isDragging ? t(m.upload_dropZoneTitleDragging) : t(m.upload_dropZoneTitle)}
           </h3>
           <p class="text-md opacity-70 mb-4">
-            or click to browse your files, or press {@render pasteShortcut('sm')} to paste images, files
-            or URLs
+            {t(m.upload_dropZoneSubtitle, { shortcut: pasteShortcutText })}
           </p>
           {#if !hideButtons}
             <p class="text-xs opacity-50">
-              Supports: JPEG, PNG, WebP, AVIF, GIF, SVG, HEIC • Max 100MB per file
+              {t(m.upload_supportedFormatsLong)}
             </p>
           {/if}
         {/if}
@@ -307,37 +509,72 @@
 
     {#if !hideButtons}
       <!-- Alternative Upload Methods -->
-      <div class="{miniView ? 'flex flex-col' : 'grid grid-cols-1 md:grid-cols-3'} gap-3">
-        <!-- Browse Files Button -->
+      <div
+        class="{miniView
+          ? 'flex flex-col'
+          : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-3"
+      >
         <button
           type="button"
           onclick={handleBrowseClick}
           class="btn {miniView ? 'btn-sm rounded-sm' : ''} btn-secondary btn-soft gap-2"
         >
           <Upload class="w-4 h-4" />
-          Browse Files
+          {t(m.upload_browseFiles)}
         </button>
 
-        <!-- Import from URL -->
         <button
           type="button"
           onclick={onImportFromURL}
           class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft gap-2"
         >
           <Link class="w-4 h-4" />
-          Import from URL
+          {t(m.upload_importFromUrl)}
         </button>
 
-        <!-- Paste from Clipboard -->
         <button
           type="button"
-          onclick={handlePaste}
+          onclick={handleZipClick}
           class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft gap-2"
+          title={t(m.upload_importFolderOrZipTooltip)}
         >
-          <Clipboard class="w-4 h-4" />
-          Paste from Clipboard
+          <Archive class="w-4 h-4" />
+          {t(m.upload_importFolderOrZip)}
         </button>
+
+        {#if !miniView}
+          <button
+            type="button"
+            onclick={handlePaste}
+            class="btn {miniView ? 'btn-sm  rounded-sm' : ''} btn-secondary btn-soft gap-2"
+          >
+            <Clipboard class="w-4 h-4" />
+            {t(m.upload_pasteFromClipboard)}
+          </button>
+          <button
+            type="button"
+            onclick={captureScreenshot}
+            class="btn btn-secondary btn-soft gap-2"
+            title={t(m.upload_captureScreenshotTooltip)}
+          >
+            <Monitor class="w-4 h-4" />
+            {t(m.upload_captureScreenshot)}
+          </button>
+
+          <button
+            type="button"
+            onclick={() => (showCameraModal = true)}
+            class="btn btn-secondary btn-soft gap-2"
+            title={t(m.upload_takePhotoTooltip)}
+          >
+            <Camera class="w-4 h-4" />
+            {t(m.upload_takePhoto)}
+          </button>
+        {/if}
       </div>
     {/if}
   </div>
 {/if}
+
+<!-- Camera Modal -->
+<CameraModal isOpen={showCameraModal} {uppy} onClose={() => (showCameraModal = false)} />
