@@ -7,7 +7,7 @@
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import type { VariantPreset } from '@pixflare/config';
-import { VARIANT_CONFIG } from '@pixflare/config';
+import { VARIANT_CONFIG, isFormatSupportedForAI } from '@pixflare/config';
 import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
@@ -180,6 +180,15 @@ async function processAIClassification(
   }
 
   const image = imageResult[0];
+
+  // Check if image format is supported for AI analysis (skip GIF, SVG, HEIC, HEIF)
+  if (!isFormatSupportedForAI(image.content_type)) {
+    logger.info('Skipping AI classification for unsupported format', {
+      imageId,
+      contentType: image.content_type,
+    });
+    return;
+  }
 
   // Get original image from R2
   const originalKey = buildR2Key(owner, albumSlug, filename);

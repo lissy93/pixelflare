@@ -102,6 +102,47 @@ export const AI_MODELS = {
 } as const;
 
 // ============================================================================
+// Supported Image Formats for AI Analysis
+// ============================================================================
+
+/**
+ * Image formats supported by AI models (DETR ResNet-50, UForm Gen2 Qwen)
+ *
+ * Neural networks require raster image data. The following formats are NOT supported:
+ * - GIF: Animated/multi-frame images cannot be properly analyzed
+ * - SVG: Vector graphics (XML) are not raster images
+ * - HEIC/HEIF: Not supported by Cloudflare Workers AI models
+ */
+export const AI_SUPPORTED_FORMATS = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+] as const;
+
+export type AISupportedFormat = (typeof AI_SUPPORTED_FORMATS)[number];
+
+/**
+ * Check if an image format is supported for AI analysis
+ * @param contentType - MIME type of the image (e.g., 'image/jpeg', 'image/gif')
+ * @returns true if format is supported, false otherwise
+ */
+export function isFormatSupportedForAI(contentType: string | null | undefined): boolean {
+  if (!contentType) return false;
+  // Strip charset and other parameters (e.g., 'image/jpeg; charset=utf-8' -> 'image/jpeg')
+  const baseType = contentType.split(';')[0].trim().toLowerCase();
+  return (AI_SUPPORTED_FORMATS as readonly string[]).includes(baseType);
+}
+
+/**
+ * Get human-readable list of AI-supported formats for error messages
+ * @returns Comma-separated list of supported format names (e.g., "JPEG, PNG, WebP, AVIF")
+ */
+export function getAISupportedFormatsString(): string {
+  return AI_SUPPORTED_FORMATS.map((mime) => mime.split('/')[1].toUpperCase()).join(', ');
+}
+
+// ============================================================================
 // Processing Configuration
 // ============================================================================
 

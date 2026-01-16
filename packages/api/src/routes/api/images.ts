@@ -497,6 +497,14 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
     throw new NotFoundError('Image not found');
   }
 
+  // Check if image format is supported for AI analysis (skip GIF, SVG, HEIC, HEIF)
+  const { isFormatSupportedForAI, getAISupportedFormatsString } = await import('@pixflare/config');
+  if (!isFormatSupportedForAI(imageRecord.content_type)) {
+    throw new ValidationError(
+      `Image format "${imageRecord.content_type}" is not supported for AI analysis. Supported formats: ${getAISupportedFormatsString()}.`
+    );
+  }
+
   const { checkReanalysisAllowed, analyzeAndStoreImage, formatAIAnalysisResponse } =
     await import('@/services/ai-classification');
   const reanalysisCheck = await checkReanalysisAllowed(db, auth.owner, imageId);

@@ -15,6 +15,7 @@
   import { tooltip } from '$lib/actions/tooltip';
   import { slide } from 'svelte/transition';
   import { t, m } from '$lib/utils/language';
+  import { isFormatSupportedForAI } from '@pixflare/config';
 
   const { image }: { image: ImageResource } = $props();
 
@@ -28,6 +29,14 @@
   async function loadAIAnalysis() {
     loading = true;
     error = null;
+
+    // Check if format is supported for AI analysis (skip GIF, SVG, HEIC, HEIF)
+    if (!isFormatSupportedForAI(image.info?.content_type)) {
+      aiDisabled = true;
+      loading = false;
+      return;
+    }
+
     try {
       aiAnalysis = await getImageAI(image.id);
       if (
