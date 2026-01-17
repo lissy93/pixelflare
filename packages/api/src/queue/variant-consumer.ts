@@ -7,7 +7,7 @@
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import type { VariantPreset } from '@pixflare/config';
-import { VARIANT_CONFIG, isFormatSupportedForAI } from '@pixflare/config';
+import { isFormatSupportedForAI } from '@pixflare/config';
 import type { Env, VariantQueueMessage } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe, now } from '@pixflare/shared/utils';
@@ -68,13 +68,13 @@ async function processVariantGeneration(
 ): Promise<void> {
   const { image_id, owner, album_slug, filename, variant } = message;
 
-  logger.info('Generating variant', { variant, imageId: image_id });
+  logger.info('Processing variant DB update', { variant, imageId: image_id });
 
   // Check if variant already exists and verify ownership
   const imageResult = await db.select().from(images).where(eq(images.id, image_id)).limit(1);
 
   if (imageResult.length === 0) {
-    logger.warn('Image not found, skipping variant generation', { imageId: image_id });
+    logger.warn('Image not found, skipping variant DB update', { imageId: image_id });
     return;
   }
 
@@ -91,41 +91,32 @@ async function processVariantGeneration(
   }
   const variantsReady = parseJsonSafe<VariantPreset[]>(image.variants_ready, []);
 
-  // Check if variant already generated
+  // Check if variant already marked as ready
   if (variantsReady.includes(variant)) {
-    logger.info('Variant already exists', { variant, imageId: image_id });
+    logger.info('Variant already marked as ready in DB', { variant, imageId: image_id });
     return;
   }
 
-  // Get original image from R2
-  const originalKey = buildR2Key(owner, album_slug, filename);
-  const originalObject = await env.R2_BUCKET.get(originalKey);
-
-  if (!originalObject) {
-    logger.error('Original image not found', undefined, { originalKey });
-    return;
-  }
-
-  // Get variant configuration
-  // eslint-disable-next-line security/detect-object-injection
-  const config = VARIANT_CONFIG[variant];
-  const originalData = await originalObject.arrayBuffer();
-
-  // Transform the image
-  const transformedData = transformImage(originalData, variant, config);
-
-  // Store variant in R2
+  // Verify the variant exists in R2 (should have been cached immediately by core-serving)
   const variantKey = buildR2VariantKey(owner, album_slug, filename, variant);
-  await env.R2_BUCKET.put(variantKey, transformedData, {
-    httpMetadata: {
-      contentType: image.content_type || 'image/jpeg',
-    },
-    customMetadata: {
+  const variantExists = await env.R2_BUCKET.head(variantKey);
+
+  if (!variantExists) {
+    logger.warn('Variant not found in R2, but updating DB anyway', {
       variant,
       imageId: image_id,
-      originalKey,
-    },
-  });
+      variantKey,
+    });
+    // Note: This is an edge case. The variant should have been cached immediately
+    // by core-serving.ts when it was first requested. We still update the DB
+    // to prevent repeated queue processing.
+  } else {
+    logger.info('Verified variant exists in R2', {
+      variant,
+      imageId: image_id,
+      size: variantExists.size,
+    });
+  }
 
   // Update variants_ready in database
   const updatedVariants = [...variantsReady, variant];
@@ -137,25 +128,7 @@ async function processVariantGeneration(
     })
     .where(eq(images.id, image_id));
 
-  logger.info('Successfully generated variant', { variant, imageId: image_id });
-}
-
-/**
- * Transform image data
- * Placeholder - in production use actual image transformation
- */
-function transformImage(
-  data: ArrayBuffer,
-  _variant: VariantPreset,
-  _config: (typeof VARIANT_CONFIG)[VariantPreset]
-): ArrayBuffer {
-  // TODO: Implement actual image transformation using:
-  // - Cloudflare Images API
-  // - Workers Image API (cf.image in fetch)
-  // - Or a WebAssembly image processing library
-
-  // For now, return the original data
-  return data;
+  logger.info('Successfully updated variants_ready in DB', { variant, imageId: image_id });
 }
 
 /**

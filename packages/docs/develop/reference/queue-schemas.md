@@ -28,13 +28,13 @@ interface VariantQueueMessage {
 }
 ```
 
-| Field        | Type            | Description |
-| ------------ | --------------- | ----------- |
-| `image_id`   | `string`        | -           |
-| `owner`      | `string`        | -           |
-| `album_slug` | `string`        | -           |
-| `filename`   | `string`        | -           |
-| `variant`    | `VariantPreset` | -           |
+| Field | Type | Description |
+|-------|------|-------------|
+| `image_id` | `string` | - |
+| `owner` | `string` | - |
+| `album_slug` | `string` | - |
+| `filename` | `string` | - |
+| `variant` | `VariantPreset` | - |
 
 ---
 
@@ -47,10 +47,10 @@ interface BackupQueueMessage {
 }
 ```
 
-| Field      | Type     | Description |
-| ---------- | -------- | ----------- |
-| `image_id` | `string` | -           |
-| `owner`    | `string` | -           |
+| Field | Type | Description |
+|-------|------|-------------|
+| `image_id` | `string` | - |
+| `owner` | `string` | - |
 
 ---
 
@@ -63,10 +63,10 @@ interface CustomDomainQueueMessage {
 }
 ```
 
-| Field      | Type     | Description |
-| ---------- | -------- | ----------- |
-| `owner`    | `string` | -           |
-| `hostname` | `string` | -           |
+| Field | Type | Description |
+|-------|------|-------------|
+| `owner` | `string` | - |
+| `hostname` | `string` | - |
 
 ---
 

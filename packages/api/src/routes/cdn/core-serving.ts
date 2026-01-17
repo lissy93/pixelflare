@@ -188,25 +188,88 @@ export async function serveImage(
           const cfResized = transformedResponse.headers.get('cf-resized');
           const wasTransformed = cfResized !== null;
 
-          if (wasTransformed && c.env.VARIANT_QUEUE) {
-            enqueueVariantGeneration(
-              c.env.VARIANT_QUEUE,
-              image.id,
+          if (wasTransformed) {
+            // Only buffer the response when we need to cache it
+            const transformedBody = await transformedResponse.arrayBuffer();
+            const logger = getLogger(c);
+
+            // Cache the transformed variant immediately to R2 (like custom variants)
+            c.executionCtx.waitUntil(
+              (async () => {
+                try {
+                  await bucket.put(variantKey, transformedBody, {
+                    httpMetadata: {
+                      contentType: transformedResponse.headers.get('Content-Type') || contentType,
+                    },
+                    customMetadata: {
+                      variant,
+                      imageId: image.id,
+                      originalKey,
+                    },
+                  });
+                  logger.info('Variant cached to R2', {
+                    imageId: image.id,
+                    variant,
+                    key: variantKey,
+                  });
+                } catch (error) {
+                  logger.error('Failed to cache variant to R2', error, {
+                    imageId: image.id,
+                    variant,
+                    key: variantKey,
+                  });
+                }
+              })()
+            );
+
+            // Enqueue for DB update (variants_ready field) and AI classification
+            if (c.env.VARIANT_QUEUE) {
+              enqueueVariantGeneration(
+                c.env.VARIANT_QUEUE,
+                image.id,
+                owner,
+                album,
+                filename,
+                variant
+              ).catch((error) => {
+                logger.warn('Failed to enqueue variant generation for DB update', {
+                  imageId: image.id,
+                  variant,
+                  error: error instanceof Error ? error.message : String(error),
+                });
+              });
+            }
+
+            trackImageServe(c.executionCtx, c.env, {
               owner,
-              album,
-              filename,
-              variant
-            ).catch(() => {
-              /* ignore queue errors */
+              imageId: image.id,
+              variant,
+              statusCode: 200,
+              bytesTransferred: transformedBody.byteLength,
+              cfIpCountry: c.req.header('CF-IPCountry') || null,
+              referrer: c.req.header('Referer') || null,
+            });
+
+            return new Response(transformedBody, {
+              headers: {
+                'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
+                'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+                ETag: transformedResponse.headers.get('ETag') || '',
+                [X_VARIANT_STATUS]: 'transformed',
+                ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
+                ...CORS_HEADERS_CDN,
+              },
             });
           }
 
+          // Not transformed (passthrough) - stream response without buffering
           const contentLength = transformedResponse.headers.get('Content-Length');
           const bytesTransferred = contentLength ? parseInt(contentLength, 10) : 0;
+
           trackImageServe(c.executionCtx, c.env, {
             owner,
             imageId: image.id,
-            variant: wasTransformed ? variant : '',
+            variant: '',
             statusCode: 200,
             bytesTransferred,
             cfIpCountry: c.req.header('CF-IPCountry') || null,
@@ -218,19 +281,27 @@ export async function serveImage(
               'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
               'Cache-Control': CACHE_CONTROL_IMMUTABLE,
               ETag: transformedResponse.headers.get('ETag') || '',
-              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'passthrough',
-              ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
+              [X_VARIANT_STATUS]: 'passthrough',
               ...CORS_HEADERS_CDN,
             },
           });
         }
-      } catch {
+      } catch (error) {
+        const logger = getLogger(c);
+        logger.warn('CF Image Resizing failed, falling back to original', {
+          owner,
+          album,
+          filename,
+          variant,
+          error: error instanceof Error ? error.message : String(error),
+        });
         /* Fall through to serve original */
       }
     }
 
     let variantStatus = 'original';
     if (c.env.VARIANT_QUEUE) {
+      const logger = getLogger(c);
       enqueueVariantGeneration(
         c.env.VARIANT_QUEUE,
         image.id,
@@ -238,8 +309,12 @@ export async function serveImage(
         album,
         filename,
         variant
-      ).catch(() => {
-        /* ignore queue errors */
+      ).catch((error) => {
+        logger.warn('Failed to enqueue variant generation (fallback path)', {
+          imageId: image.id,
+          variant,
+          error: error instanceof Error ? error.message : String(error),
+        });
       });
       variantStatus = 'generating';
     }
