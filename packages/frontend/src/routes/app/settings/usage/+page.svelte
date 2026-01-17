@@ -28,6 +28,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast/toast.svelte';
   import { t, m } from '$lib/utils/language';
+  import { isSubscriptionActive, type SubscriptionStatus } from '@pixflare/config';
 
   let loading = $state(true);
   let stats = $state<UsageStatsResource | null>(null);
@@ -41,7 +42,16 @@
   let selectedCycle = $state<'monthly' | 'annual'>('monthly');
 
   const purchasablePlans = $derived(billingPlans.filter((p) => p.tier !== 'sponsor'));
-  const showSponsorBanner = $derived(subscription?.is_sponsor !== undefined);
+
+  const hasActivePaidPlan = $derived(
+    subscription &&
+      (subscription.plan_tier === 'starter' || subscription.plan_tier === 'pro') &&
+      isSubscriptionActive(subscription.status as SubscriptionStatus | null)
+  );
+
+  const showSponsorBanner = $derived(
+    subscription?.is_sponsor !== undefined && !hasActivePaidPlan
+  );
 
   async function loadStats() {
     loading = true;

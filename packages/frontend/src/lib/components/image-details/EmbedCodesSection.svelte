@@ -147,10 +147,21 @@
   });
 
   onMount(async () => {
+    // Extract API host from image URLs if available, otherwise fall back to current host
+    if (image.urls?.default) {
+      try {
+        const url = new URL(image.urls.default);
+        baseHost = url.host;
+      } catch {
+        baseHost = window.location.host;
+      }
+    } else {
+      baseHost = window.location.host;
+    }
+
     if (simpleView) {
       // Simple view for public pages - use basic formats only
       enabledFormats = new Set(['url', 'html', 'markdown']);
-      baseHost = window.location.host;
       return;
     }
 
@@ -184,8 +195,6 @@
       .catch(() => {
         // Fail silently, not critical
       });
-
-    baseHost = window.location.host;
   });
 
   $effect(() => {
