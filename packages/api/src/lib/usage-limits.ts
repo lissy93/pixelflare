@@ -9,6 +9,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import {
   USAGE_LIMITS,
   type PlanTier,
+  type SubscriptionStatus,
   isBillingEnabled,
   isInGracePeriod,
   isSubscriptionActive,
@@ -16,6 +17,7 @@ import {
 import type { Env, UsageLimitCheck } from '@pixflare/shared/types';
 import type { Database } from './db';
 import { createLogger } from './logger';
+import { checkAndUpdateSponsorStatus } from './sponsor-access';
 
 /**
  * Check if user is allowed to upload based on usage limits
@@ -65,10 +67,20 @@ export async function checkUsageLimits(
     const user = userRecord[0];
     let planTier = (user.plan_tier || 'free') as PlanTier;
 
+    // Check and update sponsor status (if enabled)
+    // This will upgrade free users to sponsor plan if they're GitHub sponsors
+    // or downgrade sponsor users if they're no longer sponsors
+    const sponsorCheck = await checkAndUpdateSponsorStatus(env, db, kv, owner, user.authjs_user_id);
+    planTier = sponsorCheck.planTier;
+
     // Check if billing is enabled and handle grace periods
     if (isBillingEnabled(env)) {
-      // If user has a paid plan but subscription is not active
-      if (planTier !== 'free' && !isSubscriptionActive(user.subscription_status as any)) {
+      // If user has a paid plan (not sponsor) but subscription is not active
+      if (
+        planTier !== 'free' &&
+        planTier !== 'sponsor' &&
+        !isSubscriptionActive(user.subscription_status as SubscriptionStatus | null)
+      ) {
         // Check if they're in grace period
         if (isInGracePeriod(user.subscription_current_period_end)) {
           logger.debug('User in grace period, maintaining current plan', {

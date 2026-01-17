@@ -8,6 +8,7 @@
   import SubscriptionDetailsCard from '$lib/components/settings/billing/SubscriptionDetailsCard.svelte';
   import PlanCard from '$lib/components/settings/billing/PlanCard.svelte';
   import QuotaCard from '$lib/components/settings/billing/QuotaCard.svelte';
+  import SponsorBanner from '$lib/components/settings/billing/SponsorBanner.svelte';
   import { BarChart3, HardDrive, Image, TrendingUp, Info } from 'lucide-svelte';
   import type {
     UsageStatsResource,
@@ -38,6 +39,9 @@
   let checkoutSuccess = $state(false);
   let checkoutCanceled = $state(false);
   let selectedCycle = $state<'monthly' | 'annual'>('monthly');
+
+  const purchasablePlans = $derived(billingPlans.filter((p) => p.tier !== 'sponsor'));
+  const showSponsorBanner = $derived(subscription?.is_sponsor !== undefined);
 
   async function loadStats() {
     loading = true;
@@ -207,7 +211,7 @@
             </button>
           </div>
           <div class="grid gap-4 md:grid-cols-3">
-            {#each billingPlans as plan}
+            {#each purchasablePlans as plan}
               <PlanCard
                 {plan}
                 {creatingCheckout}
@@ -216,6 +220,10 @@
               />
             {/each}
           </div>
+
+          {#if showSponsorBanner}
+            <SponsorBanner isSponsor={subscription?.is_sponsor || false} />
+          {/if}
         </div>
       </SettingsCard>
     {/if}

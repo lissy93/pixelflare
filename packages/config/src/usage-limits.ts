@@ -19,6 +19,10 @@ export const USAGE_LIMITS = {
       MAX_IMAGES: 100,
       label: 'Free',
     },
+    sponsor: {
+      MAX_IMAGES: 1000,
+      label: 'GitHub Sponsor',
+    },
     starter: {
       MAX_IMAGES: 1000,
       label: 'Starter',
@@ -28,9 +32,16 @@ export const USAGE_LIMITS = {
       label: 'Pro',
     },
   },
+
+  // GitHub Sponsors integration
+  GITHUB_SPONSORS: {
+    API_URL: 'https://github-sponsors-api.as93.net/lissy93',
+    CACHE_KEY_PREFIX: 'sponsor:check:',
+    CACHE_TTL_SECONDS: 3600, // 1 hour
+  },
 } as const;
 
-export type PlanTier = 'free' | 'starter' | 'pro';
+export type PlanTier = 'free' | 'sponsor' | 'starter' | 'pro';
 
 export type PlanLimits = {
   MAX_IMAGES: number;

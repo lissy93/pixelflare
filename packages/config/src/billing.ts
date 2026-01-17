@@ -24,6 +24,21 @@ export const BILLING = {
       price_annual_usd: 0,
       features: ['100 images', 'Basic image variants', 'CDN delivery', 'Community support'],
     },
+    sponsor: {
+      name: 'GitHub Sponsor',
+      MAX_IMAGES: 1000,
+      price_monthly_usd: 0,
+      price_annual_usd: 0,
+      features: [
+        '1,000 images',
+        'All image variants',
+        'CDN delivery',
+        'Custom domains',
+        'Email support',
+        'Advanced analytics',
+        'Granted as GitHub Sponsor benefit',
+      ],
+    },
     starter: {
       name: 'Starter',
       MAX_IMAGES: 1000,

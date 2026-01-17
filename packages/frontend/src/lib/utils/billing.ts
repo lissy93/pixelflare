@@ -14,7 +14,7 @@ export interface PremiumFeatureAccess {
 /**
  * Checks if the current user can access premium features.
  * Premium features are available to all users when billing is disabled.
- * When billing is enabled, only paid plans (starter, pro) can access premium features.
+ * When billing is enabled, only paid plans (starter, pro) and GitHub sponsors can access premium features.
  */
 export async function checkPremiumFeatureAccess(): Promise<PremiumFeatureAccess> {
   try {
@@ -22,6 +22,7 @@ export async function checkPremiumFeatureAccess(): Promise<PremiumFeatureAccess>
 
     const billingEnabled = plans.length > 0;
     const planTier = subscription.plan_tier || 'free';
+    // Users with any non-free plan (starter, pro, sponsor) can access premium features
     const canAccess = !billingEnabled || planTier !== 'free';
 
     return {

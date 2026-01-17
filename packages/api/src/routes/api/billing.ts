@@ -22,6 +22,7 @@ import type {
 import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
+import { checkAndUpdateSponsorStatus } from '@/lib/sponsor-access';
 import { getLogger } from '@/middleware/logging';
 
 export const billingRouter = createRouter();
@@ -58,18 +59,31 @@ billingRouter.get('/subscription', async (c) => {
     }
 
     const user = userResult[0];
-    const planConfig = getPlanConfig((user.plan_tier || 'free') as PlanTier);
+
+    // Check and update sponsor status
+    const sponsorCheck = await checkAndUpdateSponsorStatus(
+      c.env,
+      db,
+      c.env.KV_CACHE,
+      auth.owner,
+      user.authjs_user_id
+    );
+
+    // Use updated plan tier from sponsor check
+    const planTier = sponsorCheck.planTier;
+    const planConfig = getPlanConfig(planTier);
 
     logger.debug('User subscription data from DB', {
-      plan_tier: user.plan_tier,
+      plan_tier: planTier,
+      is_sponsor: sponsorCheck.isSponsor,
       stripe_subscription_id: user.stripe_subscription_id,
       subscription_status: user.subscription_status,
       billing_cycle: user.billing_cycle,
     });
 
-    // Default response for free users
+    // Default response for free/sponsor users
     const response: SubscriptionInfo = {
-      plan_tier: user.plan_tier || 'free',
+      plan_tier: planTier,
       status: user.subscription_status,
       current_period_start: null,
       current_period_end: user.subscription_current_period_end,
@@ -79,6 +93,7 @@ billingRouter.get('/subscription', async (c) => {
       price_usd: 0,
       invoices: [],
       payment_method: null,
+      is_sponsor: sponsorCheck.isSponsor,
     };
 
     // Fetch additional data from Stripe if user has active subscription
@@ -193,7 +208,19 @@ billingRouter.get('/plans', async (c) => {
     const db = getDb(c.env.DB);
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
-    const currentPlan = userResult.length > 0 ? userResult[0].plan_tier || 'free' : 'free';
+    // Check and update sponsor status
+    let currentPlan: PlanTier = 'free';
+    if (userResult.length > 0) {
+      const user = userResult[0];
+      const sponsorCheck = await checkAndUpdateSponsorStatus(
+        c.env,
+        db,
+        c.env.KV_CACHE,
+        auth.owner,
+        user.authjs_user_id
+      );
+      currentPlan = sponsorCheck.planTier;
+    }
 
     const plans: BillingPlanInfo[] = Object.entries(BILLING.PLANS).map(([tier, config]) => ({
       tier,

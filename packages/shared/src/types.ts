@@ -788,6 +788,9 @@ export interface Env {
   STRIPE_SECRET_KEY?: string; // Stripe secret API key (sk_test_... or sk_live_...)
   STRIPE_PUBLISHABLE_KEY?: string; // Stripe publishable key (pk_test_... or pk_live_...)
   STRIPE_WEBHOOK_SECRET?: string; // Stripe webhook signing secret (whsec_...)
+  // GitHub Sponsors Integration
+  GITHUB_SPONSORS_CHECK_ENABLED?: string; // 'true' or 'false' (default: 'false')
+  GITHUB_SPONSORS_API_URL?: string; // Override sponsors API endpoint
 }
 
 // ============================================================================
@@ -980,6 +983,7 @@ export interface SubscriptionInfo {
   price_usd: number;
   invoices: InvoiceInfo[];
   payment_method: PaymentMethodInfo | null;
+  is_sponsor?: boolean; // True if user has access via GitHub Sponsors
 }
 
 /**
