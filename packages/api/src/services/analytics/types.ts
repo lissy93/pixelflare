@@ -17,6 +17,7 @@ export interface UsageStatsResource {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
     by_country?: Record<string, number>;
+    by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>;
   };
   image_flow?: Array<{
     owner: string;
@@ -41,6 +42,7 @@ export interface ImageStatsResource {
     total_count: number;
     by_variant: Record<string, number>;
     by_country?: Record<string, number>;
+    by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>;
     by_day?: Array<{ date: string; count: number }>;
   };
 }

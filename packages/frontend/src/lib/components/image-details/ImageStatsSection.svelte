@@ -1,25 +1,27 @@
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte';
-  import { slide } from 'svelte/transition';
-  import { ChartColumn, ChevronDown, ChevronUp, TrendingUp } from 'lucide-svelte';
+  import { untrack } from 'svelte';
+  import { ChartColumn, TrendingUp } from 'lucide-svelte';
   import type { ImageResource, ImageStatsResource } from '@pixflare/shared/types';
   import { getImageStats } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import { groupReferrersByDomain } from '$lib/utils/referrer-helpers';
   import { t, m } from '$lib/utils/language';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
   import VariantUsageChart from '$lib/components/charts/VariantUsageChart.svelte';
+  import CollapsibleSection from '$lib/components/stats/CollapsibleSection.svelte';
+  import CountryList from '$lib/components/stats/CountryList.svelte';
+  import ReferrerDomainList from '$lib/components/stats/ReferrerDomainList.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
   let loading = $state(true);
   let stats = $state<ImageStatsResource | null>(null);
   let selectedPeriod = $state(30);
-  const expanded = $state({
-    requestsOverTime: true,
-    topCountries: true,
-    variantUsage: false,
-  });
+  let requestsOverTimeExpanded = $state(true);
+  let topCountriesExpanded = $state(true);
+  let topReferrersExpanded = $state(true);
+  let variantUsageExpanded = $state(false);
 
   const periods = [7, 30, 90];
 
@@ -33,6 +35,11 @@
         value: count,
       }))
       .sort((a, b) => b.value - a.value);
+  });
+
+  const groupedReferrers = $derived.by(() => {
+    if (!stats?.requests.by_referrer) return [];
+    return groupReferrersByDomain(stats.requests.by_referrer);
   });
 
   const numberOfVariants = $derived.by(() => {
@@ -62,12 +69,8 @@
 
   // Load stats on mount and when period changes
   $effect(() => {
-    // Track selectedPeriod as dependency
     void selectedPeriod;
-    // Run loadStats untracked to prevent infinite loops
-    untrack(() => {
-      loadStats();
-    });
+    untrack(() => loadStats());
   });
 
   // Translations
@@ -80,27 +83,9 @@
   const requestsLabel = $derived.by(() => t(m.stats_image_requests));
   const requestsOverTimeLabel = $derived.by(() => t(m.stats_image_requestsOverTime));
   const topCountriesLabel = $derived.by(() => t(m.stats_image_topCountries));
+  const topReferrersLabel = 'Top Referrers';
   const variantUsageLabel = $derived.by(() => t(m.stats_image_variantUsage));
 </script>
-
-{#snippet collapsibleSection(key: keyof typeof expanded, title: string, children: Snippet)}
-  <button
-    class="w-full flex items-center justify-between text-base-content/60 mt-4 mb-2 hover:text-base-content transition-colors"
-    onclick={() => (expanded[key] = !expanded[key])}
-  >
-    <span class="cursor-pointer">{title}</span>
-    {#if expanded[key]}
-      <ChevronUp class="w-4 h-4" />
-    {:else}
-      <ChevronDown class="w-4 h-4" />
-    {/if}
-  </button>
-  {#if expanded[key]}
-    <div transition:slide={{ duration: 300 }}>
-      {@render children()}
-    </div>
-  {/if}
-{/snippet}
 
 <div class="card w-full bg-base-200 shadow-sm row-span-2">
   <div class="card-body p-4">
@@ -160,60 +145,37 @@
 
         <!-- Requests Over Time Sparkline -->
         {#if requestsOverTime.length > 0}
-          {@render collapsibleSection(
-            'requestsOverTime',
-            requestsOverTimeLabel,
-            requestsOverTimeContent
-          )}
+          <CollapsibleSection
+            title={requestsOverTimeLabel}
+            bind:expanded={requestsOverTimeExpanded}
+          >
+            <SparkBar data={requestsOverTime} unit="requests" days={selectedPeriod} />
+          </CollapsibleSection>
         {/if}
-
-        {#snippet requestsOverTimeContent()}
-          <SparkBar data={requestsOverTime} unit="requests" days={selectedPeriod} />
-        {/snippet}
 
         <!-- Top Countries -->
         {#if countryChartData.length > 0}
-          {@render collapsibleSection('topCountries', topCountriesLabel, topCountriesContent)}
+          <CollapsibleSection title={topCountriesLabel} bind:expanded={topCountriesExpanded}>
+            <CountryList countries={countryChartData.slice(0, 10)} />
+          </CollapsibleSection>
         {/if}
 
-        {#snippet topCountriesContent()}
-          <div class="space-y-2">
-            {#each countryChartData.slice(0, 10) as country}
-              {@const percentage = (country.value / countryChartData[0].value) * 100}
-              <div class="flex items-center gap-2">
-                <div class="w-24 truncate" title={country.name}>
-                  <img
-                    src={`https://flagcdn.com/w40/${country.code}.png`}
-                    alt={country.flag}
-                    class="inline outline-none border-none h-3 w-5 mr-1 rounded-xs object-cover"
-                  />
-                  {country.name}
-                </div>
-                <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
-                  <div
-                    class="bg-primary/80 h-full rounded-full transition-all duration-300 hover:bg-primary"
-                    style="width: {percentage}%"
-                  ></div>
-                </div>
-                <div class="text-md text-base-content/70 w-16 text-right">
-                  {formatNumber(country.value)}
-                </div>
-              </div>
-            {/each}
-          </div>
-        {/snippet}
+        <!-- Top Referrers -->
+        {#if groupedReferrers.length > 0}
+          <CollapsibleSection title={topReferrersLabel} bind:expanded={topReferrersExpanded}>
+            <ReferrerDomainList domains={groupedReferrers.slice(0, 10)} />
+          </CollapsibleSection>
+        {/if}
 
-        <!-- Variant Usage Expandable -->
+        <!-- Variant Usage -->
         {#if numberOfVariants > 1}
-          {@render collapsibleSection('variantUsage', variantUsageLabel, variantUsageContent)}
+          <CollapsibleSection title={variantUsageLabel} bind:expanded={variantUsageExpanded}>
+            <VariantUsageChart
+              requestsByVariant={stats.requests.by_variant}
+              bandwidthByVariant={stats.bandwidth.by_variant}
+            />
+          </CollapsibleSection>
         {/if}
-
-        {#snippet variantUsageContent()}
-          <VariantUsageChart
-            requestsByVariant={stats!.requests.by_variant}
-            bandwidthByVariant={stats!.bandwidth.by_variant}
-          />
-        {/snippet}
       </div>
     {/if}
   </div>

@@ -2,11 +2,36 @@
  * Analytics Library - Cloudflare Analytics Engine Integration
  */
 
-import { ANALYTICS_UNKNOWN_COUNTRY } from '@pixflare/config';
+import { ANALYTICS_UNKNOWN_COUNTRY, ANALYTICS_REFERRER_MAX_LENGTH } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { logger } from './logger';
 
 const UNKNOWN_COUNTRY = ANALYTICS_UNKNOWN_COUNTRY;
+const MAX_REFERRER_LENGTH = ANALYTICS_REFERRER_MAX_LENGTH;
+
+/**
+ * Sanitize and truncate referrer URL to prevent DoS and database bloat
+ * Removes potentially dangerous characters and limits length
+ */
+function sanitizeReferrer(referrer: string | null): string {
+  if (!referrer || referrer.trim() === '') {
+    return 'Direct';
+  }
+
+  // Trim whitespace
+  let sanitized = referrer.trim();
+
+  // Truncate to max length to prevent database bloat and potential DoS
+  if (sanitized.length > MAX_REFERRER_LENGTH) {
+    sanitized = sanitized.substring(0, MAX_REFERRER_LENGTH);
+  }
+
+  // Remove any null bytes or control characters that could cause issues
+  // eslint-disable-next-line no-control-regex -- Intentionally removing control chars for security
+  sanitized = sanitized.replace(/[\x00-\x1F\x7F]/g, '');
+
+  return sanitized || 'Direct';
+}
 
 /**
  * Check if Analytics Engine is enabled and available
@@ -26,6 +51,7 @@ export function isAnalyticsEnabled(env: Env): boolean {
  * - blob3: variant (w1024, thumb, original, etc.)
  * - blob4: status_code (200, 404, 403, etc.)
  * - blob5: country (ISO country code from CF-IPCountry)
+ * - blob6: referrer (full referrer URL or 'Direct' if missing)
  * - double1: bytes_transferred (response size)
  * - double2: request_count (always 1 for counting)
  * - index1: request_id (for sampling/deduplication)
@@ -38,6 +64,7 @@ export async function writeDataPoint(
     variant: string;
     statusCode: number;
     country: string | null;
+    referrer: string | null;
     bytesTransferred: number;
     requestId: string;
   }
@@ -51,6 +78,9 @@ export async function writeDataPoint(
     const batchEnabled = env.ANALYTICS_BATCH_ENABLED !== 'false';
     const realtimeEnabled = env.ANALYTICS_REALTIME_ENABLED !== 'false';
 
+    // Sanitize referrer to prevent DoS and injection attacks
+    const sanitizedReferrer = sanitizeReferrer(data.referrer);
+
     // Always write to Analytics Engine (required for batch aggregation)
     if (batchEnabled) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ANALYTICS binding is optional
@@ -61,6 +91,7 @@ export async function writeDataPoint(
           data.variant,
           String(data.statusCode),
           data.country || UNKNOWN_COUNTRY,
+          sanitizedReferrer,
         ],
         doubles: [data.bytesTransferred, 1],
         indexes: [data.requestId],
@@ -74,9 +105,9 @@ export async function writeDataPoint(
 
       // Update per-image stats
       await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-         VALUES (?, ?, ?, ?, ?, 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, country)
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, country, referrer)
          DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
       )
         .bind(
@@ -85,6 +116,7 @@ export async function writeDataPoint(
           data.imageId,
           data.variant,
           country,
+          sanitizedReferrer,
           data.bytesTransferred,
           data.bytesTransferred
         )
@@ -92,9 +124,9 @@ export async function writeDataPoint(
 
       // Update user totals (empty strings as aggregate sentinels)
       await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-         VALUES (?, ?, '', '', '', 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, country)
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
+         VALUES (?, ?, '', '', '', '', 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, country, referrer)
          DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
       )
         .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)

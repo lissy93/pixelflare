@@ -14,6 +14,7 @@
   import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
   import GeographicDistribution from '$lib/components/stats/GeographicDistribution.svelte';
   import TopImagesSection from '$lib/components/stats/TopImagesSection.svelte';
+  import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
   import TopAlbumsTable from '$lib/components/stats/TopAlbumsTable.svelte';
   import VariantBandwidthChart from '$lib/components/stats/VariantBandwidthChart.svelte';
   import BandwidthEfficiency from '$lib/components/stats/BandwidthEfficiency.svelte';
@@ -270,6 +271,9 @@
       <div transition:slide={{ duration: 300 }}>
         <!-- Top Images Table -->
         <TopImagesSection {tableData} {selectedPeriod} loading={flowsLoading} />
+
+        <!-- Top Referrers -->
+        <TopReferrersSection {stats} {loading} />
 
         <!-- Top Albums Table -->
         <TopAlbumsTable stats={statsWithFlows} loading={loading || flowsLoading} />

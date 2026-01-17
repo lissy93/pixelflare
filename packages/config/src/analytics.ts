@@ -33,3 +33,8 @@ export const ANALYTICS_RETENTION_DAYS_DEFAULT = 90;
 
 // Country code for unknown/unspecified countries
 export const ANALYTICS_UNKNOWN_COUNTRY = 'XX';
+
+// Referrer tracking configuration
+export const ANALYTICS_REFERRER_MAX_LENGTH = 2048; // Maximum length of referrer URL to store
+export const ANALYTICS_TRACK_DIRECT_REFERRER = true; // Track requests with no referrer as 'Direct'
+export const ANALYTICS_DEFAULT_REFERRER_LIMIT = 20; // Default number of top referrers to return

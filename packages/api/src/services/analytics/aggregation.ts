@@ -96,19 +96,20 @@ export async function aggregateDailyToD1(
       // Insert per-image stats
       await rawDb
         .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, country)
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, country, referrer)
            DO UPDATE SET
              requests = requests + excluded.requests,
              bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
         )
         .bind(
-          date,
           row.owner,
+          date,
           row.imageId,
           row.variant,
           row.country,
+          row.referrer,
           row.requests,
           row.bandwidthBytes
         )
@@ -119,14 +120,14 @@ export async function aggregateDailyToD1(
       // Also update user totals (empty strings for aggregates)
       await rawDb
         .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, requests, bandwidth_bytes)
-           VALUES (?, ?, '', '', '', ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, country)
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, '', '', '', '', ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, country, referrer)
            DO UPDATE SET
              requests = requests + excluded.requests,
              bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
         )
-        .bind(date, row.owner, row.requests, row.bandwidthBytes)
+        .bind(row.owner, date, row.requests, row.bandwidthBytes)
         .run();
     }
 

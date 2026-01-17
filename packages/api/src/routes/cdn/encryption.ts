@@ -105,6 +105,7 @@ export async function serveEncryptedImage(
       statusCode: 200,
       bytesTransferred: plainBytes.byteLength,
       cfIpCountry: c.req.header('CF-IPCountry') || null,
+      referrer: c.req.header('Referer') || null,
     });
 
     return new Response(plainBytes as BodyInit, {

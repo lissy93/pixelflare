@@ -107,6 +107,7 @@ export async function serveImage(
       statusCode: 200,
       bytesTransferred,
       cfIpCountry: c.req.header('CF-IPCountry') || null,
+      referrer: c.req.header('Referer') || null,
     });
 
     return new Response(originalObject.body, {
@@ -159,6 +160,7 @@ export async function serveImage(
         statusCode: 200,
         bytesTransferred,
         cfIpCountry: c.req.header('CF-IPCountry') || null,
+        referrer: c.req.header('Referer') || null,
       });
 
       return new Response(originalObject.body, {
@@ -208,6 +210,7 @@ export async function serveImage(
             statusCode: 200,
             bytesTransferred,
             cfIpCountry: c.req.header('CF-IPCountry') || null,
+            referrer: c.req.header('Referer') || null,
           });
 
           return new Response(transformedResponse.body, {
@@ -249,6 +252,7 @@ export async function serveImage(
       statusCode: 200,
       bytesTransferred,
       cfIpCountry: c.req.header('CF-IPCountry') || null,
+      referrer: c.req.header('Referer') || null,
     });
 
     return new Response(originalObject.body, {
@@ -281,6 +285,7 @@ export async function serveImage(
     statusCode: 200,
     bytesTransferred,
     cfIpCountry: c.req.header('CF-IPCountry') || null,
+    referrer: c.req.header('Referer') || null,
   });
 
   return new Response(variantObject.body, {

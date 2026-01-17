@@ -5,14 +5,38 @@
  * https://developers.cloudflare.com/analytics/graphql-api/
  */
 
-import { ANALYTICS_DATASET } from '@pixflare/config';
+import { ANALYTICS_DATASET, ANALYTICS_REFERRER_MAX_LENGTH } from '@pixflare/config';
 import { logger } from './logger';
+
+/**
+ * Sanitize referrer URL from Analytics Engine data
+ * Defensive sanitization in case data contains unexpected values
+ */
+function sanitizeReferrerFromAE(referrer: string | null | undefined): string {
+  if (!referrer || referrer.trim() === '') {
+    return 'Direct';
+  }
+
+  let sanitized = referrer.trim();
+
+  // Truncate if too long
+  if (sanitized.length > ANALYTICS_REFERRER_MAX_LENGTH) {
+    sanitized = sanitized.substring(0, ANALYTICS_REFERRER_MAX_LENGTH);
+  }
+
+  // Remove control characters
+  // eslint-disable-next-line no-control-regex -- Intentionally removing control chars for security
+  sanitized = sanitized.replace(/[\x00-\x1F\x7F]/g, '');
+
+  return sanitized || 'Direct';
+}
 
 interface AnalyticsRow {
   owner: string;
   imageId: string;
   variant: string;
   country: string;
+  referrer: string;
   bandwidthBytes: number;
   requests: number;
 }
@@ -52,6 +76,7 @@ export async function queryAnalyticsEngine(
               imageId: blob2
               variant: blob3
               country: blob5
+              referrer: blob6
               bandwidthBytes: sum_double1
               requests: sum_double2
             }
@@ -100,13 +125,14 @@ export async function queryAnalyticsEngine(
 
     const data = datasets[0]?.data || [];
 
-    // Map to typed rows
+    // Map to typed rows with sanitization
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- GraphQL row structure is dynamic
     return data.map((row: any) => ({
       owner: row.owner || '',
       imageId: row.imageId || '',
       variant: row.variant || '',
       country: row.country || 'XX',
+      referrer: sanitizeReferrerFromAE(row.referrer),
       bandwidthBytes: Math.round(row.bandwidthBytes || 0),
       requests: Math.round(row.requests || 0),
     }));

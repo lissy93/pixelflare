@@ -174,6 +174,7 @@ export interface UsageStatsResource {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
     by_country?: Record<string, number>; // ISO country code -> request count
+    by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>; // Top referrers
   };
   image_flow?: Array<{
     owner: string;
@@ -202,6 +203,7 @@ export interface ImageStatsResource {
     total_count: number;
     by_variant: Record<string, number>; // variant -> count
     by_country?: Record<string, number>; // country code -> count
+    by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>; // Top referrers
     by_day?: Array<{ date: string; count: number }>;
   };
 }

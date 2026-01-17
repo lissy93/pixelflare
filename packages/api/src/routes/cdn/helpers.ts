@@ -18,6 +18,7 @@ export function trackImageServe(
     statusCode: number;
     bytesTransferred: number;
     cfIpCountry: string | null;
+    referrer: string | null;
   }
 ): void {
   ctx.waitUntil(
@@ -27,6 +28,7 @@ export function trackImageServe(
       variant: data.variant,
       statusCode: data.statusCode,
       country: data.cfIpCountry,
+      referrer: data.referrer,
       bytesTransferred: data.bytesTransferred,
       requestId: crypto.randomUUID(),
     })

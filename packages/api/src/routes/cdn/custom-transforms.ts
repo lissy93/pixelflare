@@ -127,6 +127,7 @@ export async function serveImageWithCustomTransform(
         statusCode: 200,
         bytesTransferred,
         cfIpCountry: c.req.header('CF-IPCountry') || null,
+        referrer: c.req.header('Referer') || null,
       });
 
       return new Response(originalObject.body, {
@@ -177,6 +178,7 @@ export async function serveImageWithCustomTransform(
             statusCode: 200,
             bytesTransferred,
             cfIpCountry: c.req.header('CF-IPCountry') || null,
+            referrer: c.req.header('Referer') || null,
           });
 
           return new Response(transformedBody, {
@@ -210,6 +212,7 @@ export async function serveImageWithCustomTransform(
       statusCode: 200,
       bytesTransferred,
       cfIpCountry: c.req.header('CF-IPCountry') || null,
+      referrer: c.req.header('Referer') || null,
     });
 
     return new Response(originalObject.body, {
@@ -241,6 +244,7 @@ export async function serveImageWithCustomTransform(
     statusCode: 200,
     bytesTransferred,
     cfIpCountry: c.req.header('CF-IPCountry') || null,
+    referrer: c.req.header('Referer') || null,
   });
 
   return new Response(cachedVariant.body, {

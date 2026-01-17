@@ -121,6 +121,34 @@ export async function getUserUsageStats(
     by_country[row.country] = row.count;
   }
 
+  // Query for referrer breakdown (top 50 URLs to allow for domain grouping)
+  const referrerStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        referrer,
+        SUM(requests) as count,
+        SUM(bandwidth_bytes) as bandwidth_bytes
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+        AND referrer != ''
+      GROUP BY referrer
+      ORDER BY count DESC
+      LIMIT 50
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const by_referrer = (referrerStats.results || []).map((row: any) => ({
+    referrer: row.referrer,
+    count: row.count,
+    bandwidth_bytes: row.bandwidth_bytes,
+  }));
+
   return {
     enabled: true,
     period: { start: startDate, end: endDate, days },
@@ -134,6 +162,7 @@ export async function getUserUsageStats(
       total_count,
       by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
       by_country,
+      by_referrer,
     },
   };
 }

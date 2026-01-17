@@ -127,6 +127,33 @@ export async function getImageStats(
     by_country[row.country] = (by_country[row.country] || 0) + row.count;
   }
 
+  // Query for referrer breakdown (top 50 URLs to allow for domain grouping)
+  const referrerStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        referrer,
+        SUM(requests) as count,
+        SUM(bandwidth_bytes) as bandwidth_bytes
+      FROM analytics_daily
+      WHERE image_id = ?
+        AND date >= ?
+        AND date <= ?
+        AND referrer != ''
+      GROUP BY referrer
+      ORDER BY count DESC
+      LIMIT 50
+    `
+    )
+    .bind(imageId, startDate, endDate)
+    .all();
+
+  const by_referrer = (referrerStats.results || []).map((row: any) => ({
+    referrer: row.referrer,
+    count: row.count,
+    bandwidth_bytes: row.bandwidth_bytes,
+  }));
+
   // Aggregate by day
   const by_day_map = new Map<string, { bytes: number; count: number }>();
   for (const row of rows as any[]) {
@@ -154,6 +181,7 @@ export async function getImageStats(
       total_count,
       by_variant: by_variant_count,
       by_country,
+      by_referrer,
       by_day: by_day.map((row) => ({ date: row.date, count: by_day_map.get(row.date)!.count })),
     },
   };
