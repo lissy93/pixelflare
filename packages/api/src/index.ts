@@ -14,6 +14,7 @@ import type {
   VariantQueueMessage,
   BackupQueueMessage,
   CustomDomainQueueMessage,
+  WebhookQueueMessage,
 } from '@pixflare/shared/types';
 import { createAuthConfig } from './lib/authjs';
 import { createLogger, setGlobalEnvironment, type Logger } from '@/lib/logger';
@@ -25,6 +26,7 @@ import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { handleBackupQueue } from '@/queue/backup-consumer';
 import { handleCustomDomainQueue } from '@/queue/custom-domain-consumer';
 import { handleVariantQueue } from '@/queue/variant-consumer';
+import { handleWebhookQueue } from '@/queue/webhook-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
 import { rootRouter } from '@/routes/root';
@@ -277,7 +279,7 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       );
 
       // Then, permanently delete old soft-deleted images
-      const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs);
+      const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs, env);
 
       // Finally, cleanup old audit log entries
       let auditLogsDeleted = 0;
@@ -328,13 +330,19 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
 
 // Queue handler for image processing (variants + AI classification + S3 backup)
 const queue = async (
-  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage>,
+  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage | WebhookQueueMessage>,
   env: Env
 ): Promise<void> => {
   // Set global environment for all loggers
   if (env.ENVIRONMENT) {
     setGlobalEnvironment(env.ENVIRONMENT);
   }
+
+  const queueLogger = createLogger({ queue: batch.queue });
+  queueLogger.info('Queue consumer invoked', {
+    queue: batch.queue,
+    messageCount: batch.messages.length,
+  });
 
   // Route to appropriate handler based on queue name
   if (batch.queue.includes('image-processing-queue')) {
@@ -343,6 +351,8 @@ const queue = async (
     await handleBackupQueue(batch as MessageBatch<BackupQueueMessage>, env);
   } else if (batch.queue.includes('custom-domain-queue')) {
     await handleCustomDomainQueue(batch as MessageBatch<CustomDomainQueueMessage>, env);
+  } else if (batch.queue.includes('webhook-queue')) {
+    await handleWebhookQueue(batch as MessageBatch<WebhookQueueMessage>, env);
   } else {
     const logger = createLogger({ queue: batch.queue });
     logger.warn('Unknown queue', { queue: batch.queue });

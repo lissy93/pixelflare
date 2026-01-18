@@ -222,6 +222,7 @@ imagesRouter.openapi(deleteImageRoute, async (c) => {
     auth.owner,
     imageId,
     c.env.CDN_PUBLIC_HOST,
+    c.env,
     c.env.CLOUDFLARE_ZONE_ID,
     c.env.CLOUDFLARE_API_TOKEN
   );
@@ -247,7 +248,7 @@ imagesRouter.openapi(restoreImageRoute, async (c) => {
   const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
-  const image = await restoreImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+  const image = await restoreImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST, c.env);
 
   if (!image) {
     throw new NotFoundError('Image not found');
@@ -276,6 +277,7 @@ imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
     c.env.R2_BUCKET,
     auth.owner,
     imageId,
+    c.env,
     c.env.CDN_PUBLIC_HOST,
     c.env.CLOUDFLARE_ZONE_ID,
     c.env.CLOUDFLARE_API_TOKEN,

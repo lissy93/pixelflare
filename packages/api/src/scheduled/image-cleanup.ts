@@ -11,7 +11,7 @@ import { cleanupOldDeletedImages } from '@/services/images/cleanup';
 export async function handleScheduledImageCleanup(env: Env): Promise<{ deletedCount: number }> {
   const db = getDb(env.DB);
   const retentionInMs = DELETION_RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  const deletedCount = await cleanupOldDeletedImages(db, env.R2_BUCKET, retentionInMs);
+  const deletedCount = await cleanupOldDeletedImages(db, env.R2_BUCKET, retentionInMs, env);
 
   return { deletedCount };
 }

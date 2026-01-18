@@ -58,6 +58,16 @@ output "custom_domain_queue_name" {
   value       = var.enable_queues ? cloudflare_queue.custom_domain_queue[0].name : null
 }
 
+output "webhook_queue_id" {
+  description = "Webhook delivery queue ID (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.webhook_queue[0].id : null
+}
+
+output "webhook_queue_name" {
+  description = "Webhook delivery queue name (if enabled)"
+  value       = var.enable_queues ? cloudflare_queue.webhook_queue[0].name : null
+}
+
 output "vectorize_index_name" {
   description = "Vectorize index name for image embeddings (manual creation required)"
   value       = var.enable_vectorize ? "${var.name_prefix}-image-embeddings" : null

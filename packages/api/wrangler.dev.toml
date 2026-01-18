@@ -56,6 +56,16 @@ max_batch_size = 5
 max_batch_timeout = 30
 max_retries = 3
 
+[[queues.producers]]
+binding = "WEBHOOK_QUEUE"
+queue = "pixflare-webhook-queue-dev"
+
+[[queues.consumers]]
+queue = "pixflare-webhook-queue-dev"
+max_batch_size = 10
+max_batch_timeout = 30
+max_retries = 3
+
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
 dataset = "pixflare_cdn_metrics_dev"

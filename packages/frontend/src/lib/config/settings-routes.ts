@@ -16,6 +16,7 @@ import {
   Activity,
   Code2,
   Shield,
+  Webhook,
   type Icon,
 } from 'lucide-svelte';
 import { m } from '$lib/utils/language';
@@ -298,6 +299,24 @@ export const SETTINGS_ROUTES: readonly SettingsRoute[] = [
         id: 'api-keys',
         titleKey: () => 'Your API Keys',
         keywords: ['keys', 'api', 'token', 'authentication', 'credentials'],
+      },
+    ],
+  },
+  {
+    href: '/app/settings/webhooks',
+    titleKey: () => 'Webhooks',
+    descriptionKey: () => 'Receive real-time notifications for events',
+    icon: Webhook,
+    subsections: [
+      {
+        id: 'webhooks-intro',
+        titleKey: () => 'About Webhooks',
+        keywords: ['webhooks', 'introduction', 'events', 'notifications', 'guide'],
+      },
+      {
+        id: 'webhooks-list',
+        titleKey: () => 'Your Webhooks',
+        keywords: ['webhooks', 'list', 'configured', 'endpoints', 'urls'],
       },
     ],
   },

@@ -184,6 +184,13 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: '/og-default.png',
   },
+  'settings-webhooks': {
+    titleKey: 'meta_title_settings_webhooks',
+    descriptionKey: 'meta_desc_settings_webhooks',
+    ogType: 'website',
+    noindex: true,
+    ogImage: '/og-default.png',
+  },
   'settings-upload': {
     titleKey: 'meta_title_settings_upload',
     descriptionKey: 'meta_desc_settings_upload',

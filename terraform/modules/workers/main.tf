@@ -62,6 +62,15 @@ resource "cloudflare_workers_script" "api" {
     }
   }
 
+  # Webhook queue binding (if enabled)
+  dynamic "queue_binding" {
+    for_each = var.webhook_queue_name != null ? [1] : []
+    content {
+      binding = "WEBHOOK_QUEUE"
+      queue   = var.webhook_queue_name
+    }
+  }
+
   # Analytics Engine binding (if enabled)
   dynamic "analytics_engine_binding" {
     for_each = var.enable_analytics ? [1] : []

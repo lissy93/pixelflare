@@ -37,6 +37,7 @@ import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { generateSignedUploadUrl } from '@/lib/storage';
 import { enableEncryption } from '@/services/encryption';
+import { triggerWebhooks } from '@/services/webhooks';
 
 const logger = createLogger();
 
@@ -163,12 +164,20 @@ export async function createImage(
 /**
  * Mark an image as uploaded
  */
-export async function markImageAsUploaded(db: Database, imageId: string): Promise<void> {
+export async function markImageAsUploaded(
+  db: Database,
+  imageId: string,
+  env: Env,
+  owner: string
+): Promise<void> {
   await db
     .update(images)
     .set({ uploaded: 1, updated_at: now() })
     .where(eq(images.id, imageId))
     .run();
+
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'image.uploaded', { image_id: imageId });
 }
 
 /**
@@ -363,6 +372,9 @@ export async function updateImage(
     }
   }
 
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'image.updated', { image_id: imageId });
+
   // Return updated image
   return await getImage(db, owner, imageId, cdnHost);
 }
@@ -375,6 +387,7 @@ export async function deleteImage(
   owner: string,
   imageId: string,
   cdnHost: string,
+  env: Env,
   zoneId?: string,
   apiToken?: string
 ): Promise<ImageResource | null> {
@@ -414,6 +427,9 @@ export async function deleteImage(
 
   const tags = tagsResult.map((t) => t.tag_slug);
 
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'image.deleted', { image_id: imageId });
+
   return imageToResource(image, tags, cdnHost);
 }
 
@@ -424,7 +440,8 @@ export async function restoreImage(
   db: Database,
   owner: string,
   imageId: string,
-  cdnHost: string
+  cdnHost: string,
+  env: Env
 ): Promise<ImageResource | null> {
   const timestamp = now();
 
@@ -445,6 +462,9 @@ export async function restoreImage(
   const tagsResult = await db.select().from(imageTags).where(eq(imageTags.image_id, imageId));
 
   const tags = tagsResult.map((t) => t.tag_slug);
+
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'image.restored', { image_id: imageId });
 
   return imageToResource(result[0], tags, cdnHost);
 }

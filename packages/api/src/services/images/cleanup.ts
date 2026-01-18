@@ -7,13 +7,14 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
 import { images, imageTags, imageAliases, favourites } from '@database';
 import { eq, and, sql } from 'drizzle-orm';
-import type { VariantPreset } from '@pixflare/shared/types';
+import type { VariantPreset, Env } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe } from '@pixflare/shared/utils';
 import { getImageById } from './queries';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { triggerWebhooks } from '@/services/webhooks';
 
 /**
  * Permanently delete an image (hard delete)
@@ -25,6 +26,7 @@ export async function hardDeleteImage(
   r2Bucket: R2Bucket,
   owner: string,
   imageId: string,
+  env: Env,
   cdnHost?: string,
   zoneId?: string,
   apiToken?: string,
@@ -117,6 +119,9 @@ export async function hardDeleteImage(
   // Finally, delete the image record itself
   await db.delete(images).where(eq(images.id, imageId));
 
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'image.permanently_deleted', { image_id: imageId });
+
   return true;
 }
 
@@ -127,7 +132,8 @@ export async function hardDeleteImage(
 export async function cleanupOldDeletedImages(
   db: Database,
   r2Bucket: R2Bucket,
-  maxAgeMs: number
+  maxAgeMs: number,
+  env: Env
 ): Promise<number> {
   const cutoffTime = new Date(Date.now() - maxAgeMs).toISOString();
 
@@ -152,6 +158,7 @@ export async function cleanupOldDeletedImages(
         r2Bucket,
         image.owner,
         image.id,
+        env,
         undefined,
         undefined,
         undefined,

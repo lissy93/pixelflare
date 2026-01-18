@@ -47,7 +47,7 @@ albumsRouter.openapi(createAlbumRoute, async (c) => {
   await ensureUserExists(db, auth.owner, auth.email || '', auth.owner);
 
   // Create album (will throw ConflictError if already exists)
-  const album = await createAlbum(db, auth.owner, body);
+  const album = await createAlbum(db, auth.owner, body, c.env);
 
   return c.json(album, 201);
 });
@@ -80,7 +80,7 @@ albumsRouter.openapi(updateAlbumRoute, async (c) => {
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
 
-  const album = await updateAlbum(db, auth.owner, albumSlug, body);
+  const album = await updateAlbum(db, auth.owner, albumSlug, body, c.env);
 
   if (!album) {
     throw new NotFoundError('Album not found');
@@ -98,7 +98,7 @@ albumsRouter.openapi(deleteAlbumRoute, async (c) => {
   const db = getDb(c.env.DB);
 
   // Delete album (will throw appropriate errors)
-  const deleted = await deleteAlbum(db, auth.owner, albumSlug);
+  const deleted = await deleteAlbum(db, auth.owner, albumSlug, c.env);
 
   if (!deleted) {
     throw new NotFoundError('Album not found');

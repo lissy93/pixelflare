@@ -495,7 +495,7 @@ describe('images service', () => {
       };
       mockDb.select.mockReturnValue(selectMock);
 
-      const result = await deleteImage(mockDb, 'user@example.com', 'img123', 'cdn.example.com');
+      const result = await deleteImage(mockDb, 'user@example.com', 'img123', 'cdn.example.com', mockEnv);
 
       expect(result).toBeDefined();
       expect(result?.id).toBe('img123');
@@ -514,7 +514,8 @@ describe('images service', () => {
         mockDb,
         'user@example.com',
         'nonexistent',
-        'cdn.example.com'
+        'cdn.example.com',
+        mockEnv
       );
 
       expect(result).toBeNull();
@@ -528,7 +529,7 @@ describe('images service', () => {
       mockDb.where.mockReturnValue(mockDb);
       mockDb.run.mockResolvedValue(undefined);
 
-      await markImageAsUploaded(mockDb, 'img123');
+      await markImageAsUploaded(mockDb, 'img123', mockEnv, 'user@example.com');
 
       expect(mockDb.update).toHaveBeenCalled();
       expect(mockDb.run).toHaveBeenCalled();

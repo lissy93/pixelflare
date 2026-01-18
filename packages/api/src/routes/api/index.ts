@@ -24,6 +24,7 @@ import { publicRouter } from './public';
 import { settingsRouter } from './settings';
 import { statusRouter } from './status';
 import { tagsRouter } from './tags';
+import { webhooksRouter } from './webhooks';
 import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
@@ -31,7 +32,7 @@ import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { authMiddleware } from '@/middleware/auth';
 import { getLogger } from '@/middleware/logging';
 import { getImageById } from '@/services/images';
-import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
+import { registerSecurityScheme, registerWebhooks, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
 
 // Cloudflare Access Identity structure
 interface CloudflareAccessIdentity {
@@ -49,6 +50,9 @@ export const apiRouter = createRouter();
 
 // Register Bearer security scheme
 registerSecurityScheme(apiRouter);
+
+// Register webhook definitions for OpenAPI documentation
+void registerWebhooks(apiRouter);
 
 // Configure OpenAPI metadata
 apiRouter.doc('/openapi.json', openApiConfig);
@@ -145,7 +149,7 @@ apiRouter.put('/upload/:id', async (c) => {
     await uploadToR2(c.env.R2_BUCKET, r2Key, processedData, metadata, encryptionMetadata);
     logger.info('Successfully uploaded to R2', { imageId, r2Key, size: processedData.byteLength });
 
-    await markUploaded(db, imageId);
+    await markUploaded(db, imageId, c.env, imageRecord.owner);
 
     return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
   } catch (error) {
@@ -558,6 +562,7 @@ apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
+apiRouter.route('/webhooks', webhooksRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)
 apiRouter.route('/', favouritesRouter);

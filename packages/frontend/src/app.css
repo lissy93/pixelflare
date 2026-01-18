@@ -140,3 +140,31 @@ textarea {
   background-color: oklch(var(--b3));
   border-color: oklch(var(--bc) / 0.2);
 }
+
+/* Fix checkbox and radio backgrounds for dark mode */
+/* The @tailwindcss/forms plugin sets a white background in @layer base */
+/* This override ensures checkboxes and radios respect the theme */
+.checkbox,
+.radio,
+[type='checkbox']:not(.toggle),
+[type='radio'] {
+  background-color: oklch(var(--b1));
+  border-color: oklch(var(--bc) / 0.2);
+}
+
+.checkbox:checked,
+.radio:checked,
+[type='checkbox']:checked:not(.toggle),
+[type='radio']:checked {
+  background-color: oklch(var(--p));
+  border-color: oklch(var(--p));
+}
+
+/* Fix for disabled state */
+.checkbox:disabled,
+.radio:disabled,
+[type='checkbox']:disabled,
+[type='radio']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

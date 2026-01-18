@@ -34,7 +34,8 @@ if (fs.existsSync(envPath)) {
 const QUEUE_CONFIG = {
   variant: { batch: 5, timeout: 30, retries: 3 },
   backup: { batch: 10, timeout: 60, retries: 3 },
-  custom_domain: { batch: 5, timeout: 30, retries: 3 }
+  custom_domain: { batch: 5, timeout: 30, retries: 3 },
+  webhook: { batch: 10, timeout: 30, retries: 3 }
 };
 
 function generateWranglerConfig(config, environment) {
@@ -92,6 +93,10 @@ function generateWranglerConfig(config, environment) {
 
   if (config.custom_domain_queue_name) {
     addQueue(config.custom_domain_queue_name, { ...QUEUE_CONFIG.custom_domain, binding: 'CUSTOM_DOMAIN_QUEUE' });
+  }
+
+  if (config.webhook_queue_name) {
+    addQueue(config.webhook_queue_name, { ...QUEUE_CONFIG.webhook, binding: 'WEBHOOK_QUEUE' });
   }
 
   // Analytics Engine

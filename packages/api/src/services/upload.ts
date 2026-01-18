@@ -122,7 +122,12 @@ export async function uploadToR2(
   });
 }
 
-export async function markImageAsUploaded(db: Database, imageId: string): Promise<void> {
+export async function markImageAsUploaded(
+  db: Database,
+  imageId: string,
+  env: Env,
+  owner: string
+): Promise<void> {
   const { markImageAsUploaded: markUploaded } = await import('@/services/images');
-  await markUploaded(db, imageId);
+  await markUploaded(db, imageId, env, owner);
 }

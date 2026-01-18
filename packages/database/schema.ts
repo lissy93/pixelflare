@@ -438,6 +438,55 @@ export const cryptoEvents = sqliteTable(
 );
 
 // ============================================================================
+// WEBHOOKS
+// ============================================================================
+
+export const webhooks = sqliteTable(
+  'webhooks',
+  {
+    id: text('id').primaryKey().notNull(),
+    owner: text('owner')
+      .notNull()
+      .references(() => users.owner, { onDelete: 'cascade' }),
+    url: text('url').notNull(),
+    events: text('events').notNull(), // JSON array of event types
+    description: text('description'),
+    secret: text('secret').notNull(),
+    enabled: integer('enabled').notNull().default(1),
+    failure_count: integer('failure_count').notNull().default(0),
+    last_triggered_at: text('last_triggered_at'),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (table) => ({
+    ownerIdx: index('idx_webhooks_owner').on(table.owner),
+    enabledIdx: index('idx_webhooks_enabled').on(table.enabled),
+    ownerEnabledIdx: index('idx_webhooks_owner_enabled').on(table.owner, table.enabled),
+  })
+);
+
+export const webhookDeliveries = sqliteTable(
+  'webhook_deliveries',
+  {
+    id: text('id').primaryKey().notNull(),
+    webhook_id: text('webhook_id')
+      .notNull()
+      .references(() => webhooks.id, { onDelete: 'cascade' }),
+    event_type: text('event_type').notNull(),
+    payload: text('payload').notNull(), // JSON payload
+    status: integer('status').notNull(), // HTTP status code
+    response: text('response'), // Response body (truncated)
+    duration_ms: integer('duration_ms'),
+    attempt: integer('attempt').notNull().default(1),
+    delivered_at: text('delivered_at').notNull(),
+  },
+  (table) => ({
+    webhookIdx: index('idx_webhook_deliveries_webhook').on(table.webhook_id),
+    deliveredIdx: index('idx_webhook_deliveries_delivered').on(table.delivered_at),
+  })
+);
+
+// ============================================================================
 // TYPE INFERENCE EXPORTS
 // ============================================================================
 
@@ -502,6 +551,14 @@ export type NewCustomDomain = InferInsertModel<typeof customDomains>;
 // Crypto Events
 export type CryptoEvent = InferSelectModel<typeof cryptoEvents>;
 export type NewCryptoEvent = InferInsertModel<typeof cryptoEvents>;
+
+// Webhooks
+export type Webhook = InferSelectModel<typeof webhooks>;
+export type NewWebhook = InferInsertModel<typeof webhooks>;
+
+// Webhook Deliveries
+export type WebhookDelivery = InferSelectModel<typeof webhookDeliveries>;
+export type NewWebhookDelivery = InferInsertModel<typeof webhookDeliveries>;
 
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES

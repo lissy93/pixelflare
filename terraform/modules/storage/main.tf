@@ -112,6 +112,14 @@ resource "cloudflare_queue" "custom_domain_queue" {
   name       = "${var.name_prefix}-custom-domain-queue"
 }
 
+# Queue for webhook delivery
+resource "cloudflare_queue" "webhook_queue" {
+  count = var.enable_queues ? 1 : 0
+
+  account_id = var.account_id
+  name       = "${var.name_prefix}-webhook-queue"
+}
+
 # ============================================================================
 # Vectorize Index for AI Image Embeddings (Optional)
 # ============================================================================

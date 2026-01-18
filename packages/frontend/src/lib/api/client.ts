@@ -116,3 +116,14 @@ export {
   listPublicImages,
   getPublicImage,
 } from './operations/public-profile';
+
+// Re-export webhook endpoints
+export {
+  listWebhooks,
+  createWebhook,
+  getWebhook,
+  updateWebhook,
+  deleteWebhook,
+  testWebhook,
+  listWebhookDeliveries,
+} from './operations/webhooks';

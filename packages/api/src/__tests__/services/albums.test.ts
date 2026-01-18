@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createMockDb } from '@/__tests__/utils/test-helpers';
+import { createMockDb, createMockEnv } from '@/__tests__/utils/test-helpers';
 import { ConflictError, ValidationError } from '@/lib/errors';
 import { createAlbum, deleteAlbum } from '@/services/albums';
 
@@ -22,9 +22,11 @@ vi.mock('../../../database/schema', () => ({
 
 describe('createAlbum', () => {
   let mockDb: ReturnType<typeof createMockDb>;
+  let mockEnv: ReturnType<typeof createMockEnv>;
 
   beforeEach(() => {
     mockDb = createMockDb();
+    mockEnv = createMockEnv();
     vi.clearAllMocks();
   });
 
@@ -44,7 +46,7 @@ describe('createAlbum', () => {
       description: 'A test album',
     };
 
-    const result = await createAlbum(mockDb, 'user@example.com', albumData);
+    const result = await createAlbum(mockDb, 'user@example.com', albumData, mockEnv);
 
     expect(result.album).toBe('test-album');
     expect(result.title).toBe('Test Album');
@@ -65,24 +67,26 @@ describe('createAlbum', () => {
       title: 'Test Album',
     };
 
-    await expect(createAlbum(mockDb, 'user@example.com', albumData)).rejects.toThrow(ConflictError);
+    await expect(createAlbum(mockDb, 'user@example.com', albumData, mockEnv)).rejects.toThrow(ConflictError);
   });
 });
 
 describe('deleteAlbum', () => {
   let mockDb: ReturnType<typeof createMockDb>;
+  let mockEnv: ReturnType<typeof createMockEnv>;
 
   beforeEach(() => {
     mockDb = createMockDb();
+    mockEnv = createMockEnv();
     vi.clearAllMocks();
   });
 
   it('should throw ValidationError when trying to delete default album', async () => {
     // DEFAULT_ALBUM is 'images' not 'default'
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow(
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'images', mockEnv)).rejects.toThrow(
       ValidationError
     );
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'images')).rejects.toThrow(
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'images', mockEnv)).rejects.toThrow(
       'Cannot delete default album'
     );
   });
@@ -102,7 +106,7 @@ describe('deleteAlbum', () => {
     };
     mockDb.delete = vi.fn().mockReturnValue(deleteChain);
 
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'test-album')).resolves.toBe(true);
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'test-album', mockEnv)).resolves.toBe(true);
     expect(mockDb.delete).toHaveBeenCalled();
   });
 });

@@ -7,11 +7,12 @@
 import { albums, images } from '@database';
 import { eq, and, sql, isNull } from 'drizzle-orm';
 import { DEFAULT_ALBUM } from '@pixflare/config';
-import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '@pixflare/shared/types';
+import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest, Env } from '@pixflare/shared/types';
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import type { Database } from '@/lib/db';
 import { ConflictError, ValidationError } from '@/lib/errors';
+import { triggerWebhooks } from '@/services/webhooks';
 
 /**
  * List all albums for an owner
@@ -93,7 +94,8 @@ export async function getAlbum(
 export async function createAlbum(
   db: Database,
   owner: string,
-  request: CreateAlbumRequest
+  request: CreateAlbumRequest,
+  env: Env
 ): Promise<AlbumResource> {
   const timestamp = now();
   const slug = normalizeSlug(request.album);
@@ -114,6 +116,9 @@ export async function createAlbum(
     updated_at: timestamp,
   });
 
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'album.created', { album: slug });
+
   return {
     album: slug,
     title: request.title,
@@ -132,7 +137,8 @@ export async function updateAlbum(
   db: Database,
   owner: string,
   albumSlug: string,
-  request: UpdateAlbumRequest
+  request: UpdateAlbumRequest,
+  env: Env
 ): Promise<AlbumResource | null> {
   const slug = normalizeSlug(albumSlug);
   const timestamp = now();
@@ -164,6 +170,9 @@ export async function updateAlbum(
     return null;
   }
 
+  // Trigger webhooks (awaited to ensure execution before response)
+  await triggerWebhooks(db, env, owner, 'album.updated', { album: slug });
+
   return await getAlbum(db, owner, slug);
 }
 
@@ -173,7 +182,8 @@ export async function updateAlbum(
 export async function deleteAlbum(
   db: Database,
   owner: string,
-  albumSlug: string
+  albumSlug: string,
+  env: Env
 ): Promise<boolean> {
   const slug = normalizeSlug(albumSlug);
 
@@ -212,7 +222,14 @@ export async function deleteAlbum(
     .where(and(eq(albums.owner, owner), eq(albums.album_slug, slug)))
     .returning();
 
-  return result.length > 0;
+  const success = result.length > 0;
+
+  if (success) {
+    // Trigger webhooks (awaited to ensure execution before response)
+    await triggerWebhooks(db, env, owner, 'album.deleted', { album: slug });
+  }
+
+  return success;
 }
 
 /**

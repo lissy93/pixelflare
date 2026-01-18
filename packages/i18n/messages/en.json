@@ -518,6 +518,8 @@
   "meta_desc_settings_encryption": "Manage image encryption, key rotation, and offline decryption.",
   "meta_title_settings_api_keys": "API Keys",
   "meta_desc_settings_api_keys": "Generate and manage API keys for programmatic access.",
+  "meta_title_settings_webhooks": "Webhooks",
+  "meta_desc_settings_webhooks": "Configure webhook endpoints to receive real-time event notifications.",
   "meta_title_settings_upload": "Upload Settings",
   "meta_desc_settings_upload": "Configure default upload behavior and image processing options.",
   "meta_title_settings_usage": "Usage Statistics",

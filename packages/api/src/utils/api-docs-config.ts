@@ -39,6 +39,216 @@ export function registerSecurityScheme(router: OpenAPIHono<any>) {
   router.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', securityScheme);
 }
 
+/**
+ * Register webhook definitions with the OpenAPI registry
+ *
+ * This adds webhook documentation to the OpenAPI spec, which Scalar will display
+ * in the "Webhooks" section of the API documentation.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function registerWebhooks(router: OpenAPIHono<any>) {
+  const {
+    ImageUploadedPayloadSchema,
+    ImageUpdatedPayloadSchema,
+    ImageDeletedPayloadSchema,
+    ImageRestoredPayloadSchema,
+    ImagePermanentlyDeletedPayloadSchema,
+    AlbumCreatedPayloadSchema,
+    AlbumUpdatedPayloadSchema,
+    AlbumDeletedPayloadSchema,
+    WebhookHeadersSchema,
+  } = await import('@/lib/webhook-schemas');
+
+  // Register webhook: image.uploaded
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'image.uploaded',
+    description:
+      'Triggered when an image is successfully uploaded and ready for processing. Sent after the upload completes but before variant generation.',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: ImageUploadedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: image.updated
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'image.updated',
+    description:
+      'Triggered when image metadata is updated (title, description, tags, album, visibility, license, or expiration).',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: ImageUpdatedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: image.deleted
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'image.deleted',
+    description:
+      'Triggered when an image is soft-deleted. The image can still be restored during the retention period (default 30 days).',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: ImageDeletedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: image.restored
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'image.restored',
+    description: 'Triggered when a soft-deleted image is restored from the trash.',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: ImageRestoredPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: image.permanently_deleted
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'image.permanently_deleted',
+    description:
+      'Triggered when an image is permanently deleted after the retention period expires. This action is irreversible.',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: ImagePermanentlyDeletedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: album.created
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'album.created',
+    description: 'Triggered when a new album (folder) is created.',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: AlbumCreatedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: album.updated
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'album.updated',
+    description: 'Triggered when album metadata is updated (title, description, or permissions).',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: AlbumUpdatedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+
+  // Register webhook: album.deleted
+  router.openAPIRegistry.registerWebhook({
+    method: 'post',
+    path: 'album.deleted',
+    description:
+      'Triggered when an album is deleted. Images in the album are moved to the default album.',
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: AlbumDeletedPayloadSchema,
+          },
+        },
+      },
+      headers: WebhookHeadersSchema,
+    },
+    responses: {
+      200: {
+        description: 'Webhook received successfully',
+      },
+    },
+    tags: ['Webhooks'],
+  });
+}
+
 const readme = `
 The Pixelflare API provides full programmatic access to all features,
 so you can integrate image hosting, CDN delivery, and management into your own applications and workflows.
@@ -245,6 +455,15 @@ export const openApiConfig = {
         'Configure custom subdomains for serving images from your own domain (e.g., cdn.yourdomain.com).',
     },
     {
+      name: 'Webhooks',
+      description:
+        'Configure webhooks to receive real-time HTTP notifications when events occur (e.g., image uploaded, album created). Includes HMAC-SHA256 signatures for security.',
+      externalDocs: {
+        url: 'https://pixelflare.cc/docs/webhooks',
+        description: 'Webhook Guide',
+      },
+    },
+    {
       name: 'Status',
       description: 'Check API health, service status, and system information.',
     },
@@ -270,7 +489,7 @@ export const openApiConfig = {
     },
     {
       name: 'Configuration',
-      tags: ['Settings', 'API Keys', 'Backup', 'Custom Domains'],
+      tags: ['Settings', 'API Keys', 'Backup', 'Custom Domains', 'Webhooks'],
     },
     {
       name: 'Stats & Logs',

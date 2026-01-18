@@ -38,6 +38,11 @@ output "custom_domain_queue_name" {
   value       = module.storage.custom_domain_queue_name
 }
 
+output "webhook_queue_name" {
+  description = "Name of the webhook delivery queue"
+  value       = module.storage.webhook_queue_name
+}
+
 # Workers
 output "worker_script_name" {
   description = "Name of the Worker script"
@@ -118,6 +123,7 @@ output "wrangler_config" {
     variant_queue_name          = module.storage.variant_queue_name
     backup_queue_name           = module.storage.backup_queue_name
     custom_domain_queue_name    = module.storage.custom_domain_queue_name
+    webhook_queue_name          = module.storage.webhook_queue_name
     vectorize_index_name        = module.storage.vectorize_index_name
     cf_access_aud               = var.enable_access && length(module.access) > 0 ? module.access[0].app_aud_tag : "dev"
     cf_access_certs_url         = var.enable_access && length(module.access) > 0 ? module.access[0].certs_url : ""

@@ -51,6 +51,12 @@ variable "backup_queue_name" {
   default     = null
 }
 
+variable "webhook_queue_name" {
+  description = "Webhook delivery queue name for binding (optional)"
+  type        = string
+  default     = null
+}
+
 # Environment variables
 variable "cdn_public_host" {
   description = "CDN public hostname"
