@@ -113,7 +113,7 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 
 :::info API Overview
-**53 endpoints · 14 resource groups · 38 GET · 21 POST · 7 PATCH · 9 DELETE**
+**53 endpoints · 15 resource groups · 38 GET · 21 POST · 7 PATCH · 9 DELETE**
 :::
 
 
@@ -135,6 +135,7 @@ This documentation is automatically generated from the OpenAPI specification. Fo
   - [Albums](#albums)
   - [Tags](#tags)
   - [Favourites](#favourites)
+  - [Events](#events)
 
 ### Configuration
 

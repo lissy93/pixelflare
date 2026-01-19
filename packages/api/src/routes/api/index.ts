@@ -33,7 +33,7 @@ import { authMiddleware } from '@/middleware/auth';
 import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
 import { getLogger } from '@/middleware/logging';
 import { getImageById } from '@/services/images';
-import { registerSecurityScheme, registerWebhooks, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
+import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
 
 // Cloudflare Access Identity structure
 interface CloudflareAccessIdentity {
@@ -52,10 +52,7 @@ export const apiRouter = createRouter();
 // Register Bearer security scheme
 registerSecurityScheme(apiRouter);
 
-// Register webhook definitions for OpenAPI documentation
-void registerWebhooks(apiRouter);
-
-// Configure OpenAPI metadata
+// Configure OpenAPI metadata (includes webhooks)
 apiRouter.doc('/openapi.json', openApiConfig);
 
 // Serve interactive API documentation at /docs
