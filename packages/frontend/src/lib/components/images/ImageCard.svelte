@@ -479,9 +479,14 @@
           <div class="skeleton w-full h-full absolute inset-0"></div>
         {/if}
 
-        <!-- Actual image -->
+        <!-- Actual image. Chooses right size based on viewport -->
         <img
-          src={getImageUrl(image, 'w256')}
+          src={getImageUrl(image, 'w512')}
+          srcset="{getImageUrl(image, 'w256')} 256w, {getImageUrl(
+            image,
+            'w512'
+          )} 512w, {getImageUrl(image, 'w1024')} 1024w"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           alt={image.alt || image.filename}
           class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
             ? 'opacity-100'
