@@ -147,10 +147,11 @@ output "wrangler_config" {
     enable_ai_classification    = var.enable_ai_classification
     enable_ai_nsfw_detection    = var.enable_ai_nsfw_detection
     audit_log_enabled           = var.audit_log_enabled
-    usage_limits_enabled        = var.usage_limits_enabled
-    stripe_enabled              = var.stripe_enabled
-    stripe_publishable_key      = var.stripe_publishable_key
-    enable_custom_domains       = var.enable_custom_domains
+    usage_limits_enabled         = var.usage_limits_enabled
+    stripe_enabled               = var.stripe_enabled
+    github_sponsors_check_enabled = var.github_sponsors_check_enabled
+    stripe_publishable_key       = var.stripe_publishable_key
+    enable_custom_domains        = var.enable_custom_domains
     custom_domain_fallback_cname = var.enable_custom_domains ? "${var.custom_domain_fallback_subdomain}.${var.domain}" : ""
     cloudflare_zone_id          = var.enable_custom_domains ? (var.cloudflare_zone_id_for_custom_domains != "" ? var.cloudflare_zone_id_for_custom_domains : data.cloudflare_zone.main.id) : ""
     ai_batch_size               = var.ai_batch_size

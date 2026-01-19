@@ -16,7 +16,7 @@ export async function handleWebhookQueue(
   batch: MessageBatch<WebhookQueueMessage>,
   env: Env
 ): Promise<void> {
-  logger.info('Webhook queue handler invoked', { messageCount: batch.messages.length });
+  logger.debug('Webhook queue handler invoked', { messageCount: batch.messages.length });
 
   const db = getDb(env.DB);
 
@@ -65,7 +65,7 @@ async function processWebhookDelivery(
   const { webhook_id, owner, event_type, payload } = message;
   const attempt = (message.retry_count || 0) + 1;
 
-  logger.info('Processing webhook delivery', {
+  logger.debug('Processing webhook delivery', {
     webhookId: webhook_id,
     owner,
     event: event_type,
@@ -92,7 +92,7 @@ async function processWebhookDelivery(
     throw new Error(`Webhook delivery failed: ${result.error || `HTTP ${result.status}`}`);
   }
 
-  logger.info('Webhook delivery completed successfully', {
+  logger.debug('Webhook delivery completed successfully', {
     webhookId: webhook_id,
     event: event_type,
     status: result.status,

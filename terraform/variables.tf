@@ -291,6 +291,12 @@ variable "stripe_enabled" {
   default     = false
 }
 
+variable "github_sponsors_check_enabled" {
+  description = "Enable GitHub Sponsors integration for automatic pro plan upgrades"
+  type        = bool
+  default     = false
+}
+
 variable "stripe_publishable_key" {
   description = "Stripe publishable key (safe to expose publicly)"
   type        = string

@@ -105,6 +105,15 @@ export class Logger {
     meta?: LogContext,
     error?: LogEntry['error']
   ): void {
+    // Determine environment (prefer instance environment, fall back to global)
+    const environment = this.environment || globalEnvironment;
+    const isProd = environment && environment !== 'development';
+
+    // Skip debug logs in production to reduce log volume and costs
+    if (isProd && level === 'debug') {
+      return;
+    }
+
     const entry: LogEntry = {
       level,
       message,
@@ -118,8 +127,6 @@ export class Logger {
 
     // Use JSON format in production (wrangler dev always sets ENVIRONMENT to "development")
     // Environment is passed from middleware which has access to c.env
-    const isProd = this.environment && this.environment !== 'development';
-
     if (isProd) {
       this.formatJsonLog(entry);
     } else {

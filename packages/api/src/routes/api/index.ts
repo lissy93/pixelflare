@@ -30,6 +30,7 @@ import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors'
 import { createRouter } from '@/lib/router';
 import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { authMiddleware } from '@/middleware/auth';
+import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
 import { getLogger } from '@/middleware/logging';
 import { getImageById } from '@/services/images';
 import { registerSecurityScheme, registerWebhooks, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
@@ -360,6 +361,11 @@ apiRouter.post('/billing/webhook', async (c) => {
 // Apply auth middleware to all API routes (except upload, public routes, and webhook)
 // Auth middleware handles all modes: no-auth, mock auth, and real auth
 apiRouter.use('*', authMiddleware);
+
+// Apply global rate limiting (after auth, so we can use plan-based limits)
+// This protects all endpoints with plan/scope-aware limits
+// Self-hosted instances (billing disabled) have unlimited rate limits
+apiRouter.use('*', createGlobalRateLimitMiddleware());
 
 // Apply audit logger middleware (after auth, so we have user context)
 // This logs all mutations (POST/PUT/PATCH/DELETE) to the audit log

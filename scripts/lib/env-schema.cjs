@@ -647,6 +647,18 @@ const ENV_SCHEMA = {
       notes: 'When disabled, all users have unlimited usage. Enable for paid instances.',
     },
     {
+      name: 'GITHUB_SPONSORS_CHECK_ENABLED',
+      type: 'boolean',
+      category: 'feature-flags',
+      required: false,
+      default: false,
+      description: 'Enable GitHub Sponsors integration for automatic pro plan upgrades',
+      usedIn: ['terraform', 'wrangler'],
+      terraformVar: 'github_sponsors_check_enabled',
+      wranglerVar: 'GITHUB_SPONSORS_CHECK_ENABLED',
+      notes: 'When enabled, users who sponsor the project on GitHub automatically get pro plan access.',
+    },
+    {
       name: 'STRIPE_SECRET_KEY',
       type: 'string',
       category: 'feature-flags',

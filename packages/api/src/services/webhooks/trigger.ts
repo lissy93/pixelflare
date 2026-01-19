@@ -40,7 +40,7 @@ export async function triggerWebhooks(
       return;
     }
 
-    logger.info('Triggering webhooks for event', {
+    logger.debug('Triggering webhooks for event', {
       owner,
       event,
       webhookCount: webhooks.length,
@@ -82,7 +82,7 @@ export async function triggerWebhooks(
       count: webhooks.length,
     });
 
-    logger.info('Webhook delivery jobs enqueued successfully', {
+    logger.debug('Webhook delivery jobs enqueued successfully', {
       owner,
       event,
       count: webhooks.length,

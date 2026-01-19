@@ -10,14 +10,43 @@ export default defineConfig({
     // Only show errors and warnings, suppress info/debug logs
     logHeapUsage: false,
     onConsoleLog: (log: string, type: 'stdout' | 'stderr'): boolean => {
-      // Suppress intentional error logs from test cases
-      if (
-        type === 'stderr' &&
-        (log.includes('Turnstile verification failed') ||
-          (log.includes('Request failed') && log.includes('Test error')))
-      ) {
+      // Suppress DEBUG logs (too verbose for test output)
+      if (log.includes('DEBUG')) {
         return false;
       }
+
+      // Suppress INFO logs from cleanup operations
+      if (log.includes('INFO') && (
+        log.includes('cleanup completed') ||
+        log.includes('Starting webhook delivery cleanup')
+      )) {
+        return false;
+      }
+
+      // Suppress expected errors/warnings from test cases
+      if (type === 'stderr') {
+        const expectedErrors = [
+          'Turnstile verification failed',
+          'Request failed',
+          'Test error',
+          // Webhook tests - expected errors/warnings
+          'Webhook delivery failed',
+          'Failed to trigger webhooks',
+          'Webhook disabled after too many failures',
+          'Webhook delivery cleanup failed',
+          'Skipping delivery for disabled webhook',
+          // Rate limit tests - expected errors
+          'Rate limit check failed',
+          'KV error',
+          // Cache tests - expected warnings
+          'Cache purge skipped',
+        ];
+
+        if (expectedErrors.some(err => log.includes(err))) {
+          return false;
+        }
+      }
+
       return true;
     },
     coverage: {

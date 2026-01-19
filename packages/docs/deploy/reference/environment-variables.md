@@ -9,7 +9,7 @@ priority: 61
 This page provides a complete reference for all environment variables used in Pixelflare.
 
 :::info Summary
-**82 total variables · 9 required · 73 optional · 14 sensitive · 1 deprecated**
+**83 total variables · 9 required · 74 optional · 14 sensitive · 1 deprecated**
 :::
 
 :::tip Auto-generated Documentation
@@ -119,6 +119,7 @@ Jump to any environment variable:
 - [`AUDIT_LOG_ENABLED`](#audit-log-enabled)
 - [`USAGE_LIMITS_ENABLED`](#usage-limits-enabled)
 - [`STRIPE_ENABLED`](#stripe-enabled)
+- [`GITHUB_SPONSORS_CHECK_ENABLED`](#github-sponsors-check-enabled)
 - [`STRIPE_SECRET_KEY`](#stripe-secret-key) <span class="sensitive-badge">sensitive</span>
 - [`STRIPE_PUBLISHABLE_KEY`](#stripe-publishable-key)
 - [`STRIPE_WEBHOOK_SECRET`](#stripe-webhook-secret) <span class="sensitive-badge">sensitive</span>
@@ -952,6 +953,20 @@ Enable Stripe billing and subscriptions
 > [!TIP]
 > When disabled, all users have unlimited usage. Enable for paid instances.
 
+### `GITHUB_SPONSORS_CHECK_ENABLED`
+
+Enable GitHub Sponsors integration for automatic pro plan upgrades
+
+- **Type:** `boolean` <span class="default-value">(default: false)</span>
+- **Required:** <span class="optional-badge">optional</span>
+- **Default:** `false`
+- **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
+- **Terraform:** `github_sponsors_check_enabled`
+- **Wrangler:** `GITHUB_SPONSORS_CHECK_ENABLED`
+
+> [!TIP]
+> When enabled, users who sponsor the project on GitHub automatically get pro plan access.
+
 ### `STRIPE_SECRET_KEY`
 
 > [!WARNING] Sensitive Value
@@ -1516,6 +1531,9 @@ KV_CACHE=
 
 # Enable Stripe billing and subscriptions
 # STRIPE_ENABLED=false
+
+# Enable GitHub Sponsors integration for automatic pro plan upgrades
+# GITHUB_SPONSORS_CHECK_ENABLED=false
 
 # Stripe secret API key for backend subscription management
 # STRIPE_SECRET_KEY=sk_test_... or sk_live_...

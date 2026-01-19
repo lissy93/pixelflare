@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { checkUploadRateLimit, checkCdnRateLimit } from '@/lib/rate-limit';
+import { checkUploadRateLimit, checkCdnRateLimit, clearRateLimitCache } from '@/lib/rate-limit';
 
 describe('rate limit', () => {
   let mockKV: any;
@@ -14,6 +14,8 @@ describe('rate limit', () => {
       put: vi.fn(),
     };
     vi.clearAllMocks();
+    // Clear the in-memory rate limit cache before each test
+    clearRateLimitCache();
   });
 
   describe('checkUploadRateLimit', () => {

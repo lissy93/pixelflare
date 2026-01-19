@@ -229,8 +229,9 @@ module "workers" {
   usage_limits_enabled     = var.usage_limits_enabled
 
   # Stripe billing
-  stripe_enabled         = var.stripe_enabled
-  stripe_publishable_key = var.stripe_publishable_key
+  stripe_enabled                = var.stripe_enabled
+  github_sponsors_check_enabled = var.github_sponsors_check_enabled
+  stripe_publishable_key        = var.stripe_publishable_key
   stripe_secret_key      = var.stripe_secret_key
   stripe_webhook_secret  = var.stripe_webhook_secret
 

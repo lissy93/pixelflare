@@ -20,7 +20,6 @@ import { createAuthConfig } from './lib/authjs';
 import { createLogger, setGlobalEnvironment, type Logger } from '@/lib/logger';
 import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { customDomainMiddleware } from '@/middleware/custom-domain';
-import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
 import { loggingMiddleware } from '@/middleware/logging';
 import { securityHeadersAPI, securityHeadersCDN } from '@/middleware/security';
 import { handleBackupQueue } from '@/queue/backup-consumer';
@@ -60,11 +59,6 @@ app.use('/v1/public/*', corsPublicAPI);
 
 // CORS for authenticated API endpoints
 app.use('/v1/*', corsAuthenticatedAPI);
-
-// Global rate limiting for all API endpoints
-// This protects all endpoints by default with plan/scope-aware limits
-// Self-hosted instances (billing disabled) have unlimited rate limits
-app.use('/v1/*', createGlobalRateLimitMiddleware());
 
 // CORS for auth check endpoint
 app.use('/_auth-check', corsAuthCheck);
@@ -339,7 +333,7 @@ const queue = async (
   }
 
   const queueLogger = createLogger({ queue: batch.queue });
-  queueLogger.info('Queue consumer invoked', {
+  queueLogger.debug('Queue consumer invoked', {
     queue: batch.queue,
     messageCount: batch.messages.length,
   });

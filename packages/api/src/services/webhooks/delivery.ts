@@ -109,7 +109,7 @@ export async function deliverWebhook(
   // Update failure count
   if (success) {
     await resetFailureCount(db, webhook.id);
-    logger.info('Webhook delivered successfully', {
+    logger.debug('Webhook delivered successfully', {
       webhookId: webhook.id,
       event,
       status,
