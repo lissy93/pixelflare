@@ -48,6 +48,12 @@ favouritesRouter.openapi(removeFavouriteRoute, async (c) => {
   const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
 
+  // Verify image exists and belongs to user
+  const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
+  if (!image) {
+    throw new NotFoundError('Image not found');
+  }
+
   await removeFavourite(db, auth.owner, imageId);
 
   return c.json({ message: 'Removed from favourites' }, 200);
