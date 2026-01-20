@@ -57,7 +57,8 @@ describe('triggerWebhooks', () => {
       },
     ];
 
-    const { getWebhooksForEvent, updateLastTriggered } = await import('@/services/webhooks/queries');
+    const { getWebhooksForEvent, updateLastTriggered } =
+      await import('@/services/webhooks/queries');
     (getWebhooksForEvent as any).mockResolvedValue(mockWebhooks);
 
     await triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', {
@@ -108,7 +109,9 @@ describe('triggerWebhooks', () => {
 
     // Should not throw
     await expect(
-      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', { image_id: 'img_123' })
+      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', {
+        image_id: 'img_123',
+      })
     ).resolves.toBeUndefined();
   });
 
@@ -268,7 +271,9 @@ describe('triggerWebhooks', () => {
 
     // Should not throw despite error
     await expect(
-      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', { image_id: 'img_123' })
+      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', {
+        image_id: 'img_123',
+      })
     ).resolves.toBeUndefined();
   });
 
@@ -294,7 +299,9 @@ describe('triggerWebhooks', () => {
 
     // Should not throw despite queue error
     await expect(
-      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', { image_id: 'img_123' })
+      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', {
+        image_id: 'img_123',
+      })
     ).resolves.toBeUndefined();
   });
 
@@ -313,13 +320,16 @@ describe('triggerWebhooks', () => {
       updated_at: '2024-01-01T00:00:00Z',
     };
 
-    const { getWebhooksForEvent, updateLastTriggered } = await import('@/services/webhooks/queries');
+    const { getWebhooksForEvent, updateLastTriggered } =
+      await import('@/services/webhooks/queries');
     (getWebhooksForEvent as any).mockResolvedValue([mockWebhook]);
     (updateLastTriggered as any).mockRejectedValue(new Error('Update error'));
 
     // Should not throw despite update error
     await expect(
-      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', { image_id: 'img_123' })
+      triggerWebhooks(mockDb, mockEnv, 'user@example.com', 'image.uploaded', {
+        image_id: 'img_123',
+      })
     ).resolves.toBeUndefined();
   });
 

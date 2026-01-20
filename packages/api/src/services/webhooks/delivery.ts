@@ -5,12 +5,7 @@
 
 import type { WebhookEvent } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
-import {
-  incrementFailureCount,
-  resetFailureCount,
-  disableWebhook,
-  logDelivery,
-} from './queries';
+import { incrementFailureCount, resetFailureCount, disableWebhook, logDelivery } from './queries';
 import { signPayload } from './signing';
 import type { WebhookWithEvents, DeliveryResult } from './types';
 import { WEBHOOK_CONFIG } from './types';

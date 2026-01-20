@@ -16,10 +16,10 @@ export default defineConfig({
       }
 
       // Suppress INFO logs from cleanup operations
-      if (log.includes('INFO') && (
-        log.includes('cleanup completed') ||
-        log.includes('Starting webhook delivery cleanup')
-      )) {
+      if (
+        log.includes('INFO') &&
+        (log.includes('cleanup completed') || log.includes('Starting webhook delivery cleanup'))
+      ) {
         return false;
       }
 
@@ -42,7 +42,7 @@ export default defineConfig({
           'Cache purge skipped',
         ];
 
-        if (expectedErrors.some(err => log.includes(err))) {
+        if (expectedErrors.some((err) => log.includes(err))) {
           return false;
         }
       }

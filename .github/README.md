@@ -199,7 +199,8 @@ Optimized for performance, cost-efficiency and user control.
 
 ### Architecture
 
-Pixelflare runs entirely at the edge on Cloudflare's global network. Zero traditional servers, instant worldwide deployment, automatic scaling.
+Pixelflare runs entirely at the edge on Cloudflare's global network. Zero traditional servers, instant worldwide deployment, automatic scaling.<br>
+(This might look like a lot, but it's all orchestrated with Terraform and deployed with Wrangler, so setting it up is as easy as running `make deploy`).
 
 ```mermaid
 graph TB
@@ -259,6 +260,9 @@ Pixelflare is built on Cloudflare's edge platform.
 With a Hono API running on Cloudflare Workers, SvelteKit frontend deployed to Cloudflare Pages,
 and data stored in Cloudflare's D1 (SQL), R2 (object storage) and KV (caching).
 Infra is provisioned with Terraform, and apps deployed with Wrangler, triggered via GitHub Actions.
+
+<details>
+<summary>Full Tech Stack</summary>
 
 <table>
 <tr>
@@ -374,7 +378,11 @@ Infra is provisioned with Terraform, and apps deployed with Wrangler, triggered 
 > Cloudflare is by far the cheapest, most reliable and most performant option available.<br>
 > That said, we maintain standard URLs and easy import/export for painless migration if needed.
 
+</details>
+
 ### File Structure
+
+The project is organised as a monorepo. The frontend and backend are in their own packages, and there's also packages for shared config which gets shared between multipls packages. Each package follows the same structure, and has the same commands (like `npm run` for `dev`, `build`, `test`, `lint`, etc), and if you run any of these commands from the top-level project root, it will run for all packages (e.g. `npm run lint` will run the lint command for all packages)
 
 ```
 pixelflare/
@@ -549,4 +557,3 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
               |     /          |     /     ~-.     ~- _
               |_____|          |_____|         ~ - . _ _~_-_
 -->
-

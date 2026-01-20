@@ -49,9 +49,7 @@
       isSubscriptionActive(subscription.status as SubscriptionStatus | null)
   );
 
-  const showSponsorBanner = $derived(
-    subscription?.is_sponsor !== undefined && !hasActivePaidPlan
-  );
+  const showSponsorBanner = $derived(subscription?.is_sponsor !== undefined && !hasActivePaidPlan);
 
   async function loadStats() {
     loading = true;

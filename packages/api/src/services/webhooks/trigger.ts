@@ -47,7 +47,7 @@ export async function triggerWebhooks(
     });
 
     // Enqueue webhook delivery jobs
-    const messages: WebhookQueueMessage[] = webhooks.map(webhook => ({
+    const messages: WebhookQueueMessage[] = webhooks.map((webhook) => ({
       webhook_id: webhook.id,
       owner, // Include owner for security verification in queue consumer
       event_type: event,
@@ -60,11 +60,11 @@ export async function triggerWebhooks(
       owner,
       event,
       messageCount: messages.length,
-      webhookIds: messages.map(m => m.webhook_id),
+      webhookIds: messages.map((m) => m.webhook_id),
     });
 
     // Send to queue
-    const batch = messages.map(msg => ({ body: msg }));
+    const batch = messages.map((msg) => ({ body: msg }));
     await env.WEBHOOK_QUEUE.sendBatch(batch);
 
     logger.debug('Messages sent to queue successfully', {
@@ -74,7 +74,7 @@ export async function triggerWebhooks(
     });
 
     // Update last_triggered_at for all webhooks
-    await Promise.all(webhooks.map(webhook => updateLastTriggered(db, webhook.id)));
+    await Promise.all(webhooks.map((webhook) => updateLastTriggered(db, webhook.id)));
 
     logger.debug('Webhook last_triggered_at updated in database', {
       owner,

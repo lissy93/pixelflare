@@ -139,7 +139,8 @@ export const webhooks = {
   },
   'image.permanently_deleted': {
     post: {
-      description: 'Sent when an image is permanently deleted after retention period (irreversible).',
+      description:
+        'Sent when an image is permanently deleted after retention period (irreversible).',
       tags: ['Events'],
       requestBody: {
         required: true,

@@ -67,7 +67,9 @@ describe('createAlbum', () => {
       title: 'Test Album',
     };
 
-    await expect(createAlbum(mockDb, 'user@example.com', albumData, mockEnv)).rejects.toThrow(ConflictError);
+    await expect(createAlbum(mockDb, 'user@example.com', albumData, mockEnv)).rejects.toThrow(
+      ConflictError
+    );
   });
 });
 
@@ -106,7 +108,9 @@ describe('deleteAlbum', () => {
     };
     mockDb.delete = vi.fn().mockReturnValue(deleteChain);
 
-    await expect(deleteAlbum(mockDb, 'user@example.com', 'test-album', mockEnv)).resolves.toBe(true);
+    await expect(deleteAlbum(mockDb, 'user@example.com', 'test-album', mockEnv)).resolves.toBe(
+      true
+    );
     expect(mockDb.delete).toHaveBeenCalled();
   });
 });

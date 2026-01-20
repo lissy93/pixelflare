@@ -56,10 +56,7 @@ export async function updateWebhook(
   });
 }
 
-export async function deleteWebhook(
-  id: string,
-  fetch?: typeof globalThis.fetch
-): Promise<void> {
+export async function deleteWebhook(id: string, fetch?: typeof globalThis.fetch): Promise<void> {
   return apiRequest(`/v1/webhooks/${id}`, {
     method: 'DELETE',
     errorContext: 'Delete webhook',

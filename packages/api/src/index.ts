@@ -324,7 +324,9 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
 
 // Queue handler for image processing (variants + AI classification + S3 backup)
 const queue = async (
-  batch: MessageBatch<VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage | WebhookQueueMessage>,
+  batch: MessageBatch<
+    VariantQueueMessage | BackupQueueMessage | CustomDomainQueueMessage | WebhookQueueMessage
+  >,
   env: Env
 ): Promise<void> => {
   // Set global environment for all loggers

@@ -5,8 +5,8 @@ description: Guidelines for appropriate use of Pixelflare
 
 # Acceptable Use Policy
 
-**Effective Date:** 8 December 2025
-**Last Updated:** 8 December 2025
+**Effective Date:** 1st January 2026
+**Last Updated:** 1st January 2026
 
 ## Purpose
 

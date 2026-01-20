@@ -36,8 +36,9 @@ export async function handleWebhookQueue(
         });
         message.ack(); // Give up after max retries
       } else {
-        // eslint-disable-next-line security/detect-object-injection
-        const delaySeconds = WEBHOOK_CONFIG.RETRY_DELAYS[retryCount] || WEBHOOK_CONFIG.RETRY_DELAYS[WEBHOOK_CONFIG.RETRY_DELAYS.length - 1];
+        const delaySeconds =
+          WEBHOOK_CONFIG.RETRY_DELAYS[retryCount] ||
+          WEBHOOK_CONFIG.RETRY_DELAYS[WEBHOOK_CONFIG.RETRY_DELAYS.length - 1];
 
         logger.warn('Webhook delivery failed, scheduling retry', {
           messageId: message.id,

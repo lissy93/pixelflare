@@ -59,8 +59,8 @@ function isPrivateIP(hostname: string): boolean {
   const parts = hostname.split('.');
   if (parts.length !== 4) return false;
 
-  const nums = parts.map(p => parseInt(p, 10));
-  if (nums.some(n => isNaN(n) || n < 0 || n > 255)) return false;
+  const nums = parts.map((p) => parseInt(p, 10));
+  if (nums.some((n) => isNaN(n) || n < 0 || n > 255)) return false;
 
   // 10.0.0.0/8
   if (nums[0] === 10) return true;
@@ -82,8 +82,8 @@ function isLinkLocalIP(hostname: string): boolean {
   const parts = hostname.split('.');
   if (parts.length !== 4) return false;
 
-  const nums = parts.map(p => parseInt(p, 10));
-  if (nums.some(n => isNaN(n) || n < 0 || n > 255)) return false;
+  const nums = parts.map((p) => parseInt(p, 10));
+  if (nums.some((n) => isNaN(n) || n < 0 || n > 255)) return false;
 
   return nums[0] === 169 && nums[1] === 254;
 }
@@ -110,6 +110,6 @@ export function generateWebhookSecret(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, '0'))
+    .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }

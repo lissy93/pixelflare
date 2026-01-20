@@ -56,7 +56,11 @@ describe('webhook cleanup', () => {
             );
           }
           // Fourth batch: partial
-          return Promise.resolve(Array(250).fill(null).map((_, i) => ({ id: `whd_4_${i}` })));
+          return Promise.resolve(
+            Array(250)
+              .fill(null)
+              .map((_, i) => ({ id: `whd_4_${i}` }))
+          );
         }),
       });
 

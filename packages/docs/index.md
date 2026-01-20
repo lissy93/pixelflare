@@ -188,7 +188,7 @@ for as long as possible :)
 
 <div class="sponsor-actions">
   <a href="https://github.com/sponsors/lissy93" target="_blank" rel="noopener noreferrer" class="sponsor-btn primary">💖 Sponsor on GitHub</a>
-  <a href="/overview/attributions" class="sponsor-btn secondary">🙏 View Sponsors & Attributions</a>
+  <a href="overview/attributions" class="sponsor-btn secondary">🙏 View Sponsors & Attributions</a>
 </div>
 
 </section>

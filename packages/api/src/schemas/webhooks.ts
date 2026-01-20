@@ -48,10 +48,13 @@ const CreateWebhookRequestSchema = z.object({
     example: 'https://example.com/webhooks/pixelflare',
     description: 'HTTPS URL to receive webhook POST requests',
   }),
-  events: z.array(WebhookEventSchema).min(1).openapi({
-    example: ['image.uploaded', 'image.deleted'],
-    description: 'Array of events to subscribe to',
-  }),
+  events: z
+    .array(WebhookEventSchema)
+    .min(1)
+    .openapi({
+      example: ['image.uploaded', 'image.deleted'],
+      description: 'Array of events to subscribe to',
+    }),
   description: z.string().max(255).optional().openapi({
     example: 'Production webhook for image events',
     description: 'Optional description for this webhook',
@@ -63,9 +66,13 @@ const UpdateWebhookRequestSchema = z.object({
   url: z.string().url().optional().openapi({
     example: 'https://example.com/webhooks/pixelflare-v2',
   }),
-  events: z.array(WebhookEventSchema).min(1).optional().openapi({
-    example: ['image.uploaded'],
-  }),
+  events: z
+    .array(WebhookEventSchema)
+    .min(1)
+    .optional()
+    .openapi({
+      example: ['image.uploaded'],
+    }),
   description: z.string().max(255).nullable().optional().openapi({
     example: 'Updated webhook description',
   }),
@@ -83,7 +90,8 @@ export const createWebhookRoute = createRoute({
   path: '/',
   tags: ['Webhooks'],
   summary: 'Create webhook',
-  description: 'Create a new webhook to receive HTTP POST notifications when events occur. Maximum 10 webhooks per user.',
+  description:
+    'Create a new webhook to receive HTTP POST notifications when events occur. Maximum 10 webhooks per user.',
   security: [{ Bearer: ['write'] }],
   request: {
     body: {

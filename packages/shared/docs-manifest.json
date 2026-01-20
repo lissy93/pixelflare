@@ -352,7 +352,7 @@
     },
     {
       "title": "Architecture",
-      "description": "System architecture and design decisions",
+      "description": "System architecture and design decisions for Pixelflare",
       "url": "/develop/architecture",
       "section": "Develop",
       "subsection": "Architecture",
@@ -481,8 +481,8 @@
       "learn": false
     },
     {
-      "title": "Security",
-      "description": "Security best practices",
+      "title": "Security Best Practices",
+      "description": "Security patterns and guidelines for developing and maintaining Pixelflare securely",
       "url": "/develop/security",
       "section": "Develop",
       "subsection": "Security",
@@ -652,16 +652,6 @@
     {
       "title": "API Reference",
       "description": "Complete API reference for all endpoints",
-      "url": "/usage/api-reference",
-      "section": "Usage",
-      "subsection": "Api-reference",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "API Reference",
-      "description": "Complete API reference for all endpoints",
       "url": "/usage/api",
       "section": "Usage",
       "subsection": "Api",
@@ -800,5 +790,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-19T13:55:57.195Z"
+  "generatedAt": "2026-01-20T16:50:18.788Z"
 }

@@ -495,7 +495,13 @@ describe('images service', () => {
       };
       mockDb.select.mockReturnValue(selectMock);
 
-      const result = await deleteImage(mockDb, 'user@example.com', 'img123', 'cdn.example.com', mockEnv);
+      const result = await deleteImage(
+        mockDb,
+        'user@example.com',
+        'img123',
+        'cdn.example.com',
+        mockEnv
+      );
 
       expect(result).toBeDefined();
       expect(result?.id).toBe('img123');

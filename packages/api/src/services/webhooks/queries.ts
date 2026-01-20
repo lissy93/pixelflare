@@ -5,7 +5,11 @@
 
 import { webhooks, webhookDeliveries } from '@database';
 import { eq, and, desc } from 'drizzle-orm';
-import type { WebhookEvent, CreateWebhookRequest, UpdateWebhookRequest } from '@pixflare/shared/types';
+import type {
+  WebhookEvent,
+  CreateWebhookRequest,
+  UpdateWebhookRequest,
+} from '@pixflare/shared/types';
 import { generateShortId, now } from '@pixflare/shared/utils';
 import type { WebhookWithEvents } from './types';
 import { WEBHOOK_CONFIG } from './types';
@@ -19,7 +23,7 @@ import { NotFoundError } from '@/lib/errors';
 export async function listWebhooks(db: Database, owner: string): Promise<WebhookWithEvents[]> {
   const results = await db.select().from(webhooks).where(eq(webhooks.owner, owner)).all();
 
-  return results.map(wh => ({
+  return results.map((wh) => ({
     ...wh,
     events: JSON.parse(wh.events) as WebhookEvent[],
   }));
@@ -142,11 +146,11 @@ export async function getWebhooksForEvent(
 
   // Filter by event type
   return allWebhooks
-    .filter(wh => {
+    .filter((wh) => {
       const events = JSON.parse(wh.events) as WebhookEvent[];
       return events.includes(event);
     })
-    .map(wh => ({
+    .map((wh) => ({
       ...wh,
       events: JSON.parse(wh.events) as WebhookEvent[],
     }));
@@ -156,10 +160,7 @@ export async function getWebhooksForEvent(
  * Update last_triggered_at timestamp
  */
 export async function updateLastTriggered(db: Database, webhookId: string): Promise<void> {
-  await db
-    .update(webhooks)
-    .set({ last_triggered_at: now() })
-    .where(eq(webhooks.id, webhookId));
+  await db.update(webhooks).set({ last_triggered_at: now() }).where(eq(webhooks.id, webhookId));
 }
 
 /**
@@ -175,10 +176,7 @@ export async function incrementFailureCount(db: Database, webhookId: string): Pr
   if (!webhook) return 0;
 
   const newCount = webhook.failure_count + 1;
-  await db
-    .update(webhooks)
-    .set({ failure_count: newCount })
-    .where(eq(webhooks.id, webhookId));
+  await db.update(webhooks).set({ failure_count: newCount }).where(eq(webhooks.id, webhookId));
 
   return newCount;
 }

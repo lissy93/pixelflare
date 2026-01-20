@@ -116,8 +116,12 @@ export const AlbumDeletedPayloadSchema = WebhookPayloadBase.extend({
  * Webhook signature headers
  */
 export const WebhookHeadersSchema = z.object({
-  'X-Webhook-Signature': z.string().describe('HMAC-SHA256 signature of the request body using your webhook secret'),
+  'X-Webhook-Signature': z
+    .string()
+    .describe('HMAC-SHA256 signature of the request body using your webhook secret'),
   'X-Webhook-Event': z.string().describe('The type of event that triggered this webhook'),
   'X-Webhook-ID': z.string().describe('Unique identifier for this webhook endpoint'),
-  'X-Webhook-Delivery-Attempt': z.string().describe('Delivery attempt number (1-4, with automatic retries on failure)'),
+  'X-Webhook-Delivery-Attempt': z
+    .string()
+    .describe('Delivery attempt number (1-4, with automatic retries on failure)'),
 });

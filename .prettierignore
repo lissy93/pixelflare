@@ -22,6 +22,9 @@ packages/shared/docs-manifest.json
 packages/docs/.vitepress/cache/
 packages/docs/.vitepress/dist/
 
+# Test coverage
+coverage/
+
 # IDE
 .vscode/
 .idea/

@@ -53,7 +53,9 @@ describe('deliverWebhook', () => {
       text: () => 'OK',
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(true);
     expect(result.status).toBe(200);
@@ -89,7 +91,10 @@ describe('deliverWebhook', () => {
       };
     });
 
-    await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123', foo: 'bar' });
+    await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+      foo: 'bar',
+    });
 
     expect(capturedBody).toMatchObject({
       event: 'image.uploaded',
@@ -108,7 +113,9 @@ describe('deliverWebhook', () => {
       text: () => 'Not Found',
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(false);
     expect(result.status).toBe(404);
@@ -122,7 +129,9 @@ describe('deliverWebhook', () => {
       text: () => 'Internal Server Error',
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(false);
     expect(result.status).toBe(500);
@@ -131,7 +140,9 @@ describe('deliverWebhook', () => {
   it('should handle network errors', async () => {
     mockFetch.mockRejectedValue(new Error('Network error'));
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(false);
     expect(result.status).toBe(0);
@@ -145,7 +156,9 @@ describe('deliverWebhook', () => {
       return Promise.reject(error);
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(false);
     expect(result.status).toBe(0);
@@ -160,7 +173,9 @@ describe('deliverWebhook', () => {
       text: () => largeResponse,
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.response).toHaveLength(1024);
     expect(result.response).toBe('x'.repeat(1024));
@@ -175,7 +190,9 @@ describe('deliverWebhook', () => {
       },
     });
 
-    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', { image_id: 'img_123' });
+    const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
+      image_id: 'img_123',
+    });
 
     expect(result.success).toBe(true);
     expect(result.status).toBe(200);

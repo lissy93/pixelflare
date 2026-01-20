@@ -1,1269 +1,590 @@
 ---
 title: Architecture
-description: System architecture and design decisions
+description: System architecture and design decisions for Pixelflare
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: architecture, system design, cloudflare workers, sveltekit, monorepo, cdn architecture
 ---
 
 # Architecture
 
-Pixelflare is a self-hosted image CDN built entirely on Cloudflare's serverless platform. The system runs at the edge with global distribution, automatic scaling, and zero server management. Every component - from the frontend to the API to storage - leverages Cloudflare Workers, Pages, R2, D1, and other edge services.
+Pixelflare is a self-hosted image CDN built on [Cloudflare Workers](https://workers.cloudflare.com/), designed to be fast, scalable, and cost-effective. This document covers the overall architecture and design decisions.
 
-## System Overview
+## Overview
 
-```mermaid
-graph TB
-    User[User/Browser]
-    GW[Gateway Worker]
-    Frontend[SvelteKit Frontend<br/>Cloudflare Pages]
-    API[Hono API Worker]
-    R2[R2 Object Storage]
-    D1[(D1 SQLite Database)]
-    KV[KV Namespace]
-    Queues[Message Queues]
-    AI[Workers AI]
-    Analytics[Analytics Engine]
+The system is split into three main parts:
 
-    User --> GW
-    GW --> Frontend
-    GW --> API
-    API --> R2
-    API --> D1
-    API --> KV
-    API --> Queues
-    API --> AI
-    API --> Analytics
-    Queues --> API
-    Frontend --> API
-```
+1. **Frontend** - SvelteKit application for the web UI
+2. **API** - Hono-based REST API running on Cloudflare Workers
+3. **CDN** - Image serving endpoints with on-the-fly transformations
 
-The architecture follows a serverless, edge-first design where all compute runs on Cloudflare's global network. This provides sub-100ms latency worldwide, automatic DDoS protection, and pay-per-use pricing that scales from zero to millions of requests.
+All three run on Cloudflare's edge network, putting compute and data close to users worldwide.
 
 ## Monorepo Structure
 
-Pixelflare is organized as a pnpm workspace monorepo. Each package is independently deployable but shares common code through internal dependencies.
+The project uses a [pnpm workspace](https://pnpm.io/workspaces) monorepo with these packages:
 
-**Core Packages:**
+```
+/packages
+├── api/          # Cloudflare Workers API (Hono)
+├── frontend/     # SvelteKit web application
+├── database/     # Drizzle ORM schemas and migrations
+├── config/       # Shared configuration constants
+├── shared/       # Shared TypeScript types
+├── i18n/         # Internationalization files
+├── gateway/      # Cloudflare Gateway configuration
+├── docs/         # VitePress documentation
+└── tooling/      # ESLint and Prettier configs
+```
 
-- [`@pixflare/api`](https://github.com/Lissy93/pixelflare/tree/main/packages/api) - Hono-based REST API deployed as a Cloudflare Worker
-- [`@pixflare/frontend`](https://github.com/Lissy93/pixelflare/tree/main/packages/frontend) - SvelteKit web UI deployed to Cloudflare Pages
-- [`@pixflare/gateway`](https://github.com/Lissy93/pixelflare/tree/main/packages/gateway) - Request routing worker that directs traffic to the appropriate service
-- [`@pixflare/database`](https://github.com/Lissy93/pixelflare/tree/main/packages/database) - D1 database schema definitions using Drizzle ORM
-- [`@pixflare/docs`](https://github.com/Lissy93/pixelflare/tree/main/packages/docs) - VitePress documentation site
+Each package has its own `package.json` and can be built/tested independently. See [Local Setup](/develop/local-setup) for development environment details.
 
-**Shared Packages:**
+### Configuration Management
 
-- [`@pixflare/shared`](https://github.com/Lissy93/pixelflare/tree/main/packages/shared) - TypeScript types, URL builders, and common utilities
-- [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) - Configuration constants (image variants, upload limits, headers)
-- [`@pixflare/i18n`](https://github.com/Lissy93/pixelflare/tree/main/packages/i18n) - Internationalization and translations
-- [`@pixflare/tooling`](https://github.com/Lissy93/pixelflare/tree/main/packages/tooling) - Shared ESLint, TypeScript, and build configurations
+The `config` package centralizes all constants and configuration values (rate limits, file size limits, allowed image types, etc.). This ensures consistency across frontend and API, and makes it easy to adjust limits without hunting through the codebase. See [Configuration Constants](/develop/reference/configuration-constants) for the full list.
 
-The monorepo approach ensures type safety across the entire stack. When the API changes a response type, TypeScript immediately catches breaking changes in the frontend.
+## Technology Stack
 
-## Frontend Architecture
+### Frontend
 
-The web interface is built with SvelteKit using the Cloudflare Pages adapter for edge deployment. The frontend handles user authentication, image uploads, gallery management, and settings configuration.
+- **[SvelteKit 5](https://kit.svelte.dev/)** - Full-stack framework with SSR
+- **[Tailwind CSS 4](https://tailwindcss.com/)** - Utility-first styling
+- **[DaisyUI](https://daisyui.com/)** - Component library
+- **[Uppy](https://uppy.io/)** - File upload handling
+- **Deployed to**: [Cloudflare Pages](https://pages.cloudflare.com/)
 
-### Route Structure
+### API
 
-All authenticated routes live under [`/src/routes/app/`](https://github.com/Lissy93/pixelflare/tree/main/packages/frontend/src/routes/app):
+- **[Hono](https://hono.dev/)** - Lightweight web framework
+- **[Drizzle ORM](https://orm.drizzle.team/)** - Type-safe database queries
+- **[Zod](https://zod.dev/)** - Schema validation
+- **[OpenAPI](https://www.openapis.org/)** - API documentation
+- **Deployed to**: [Cloudflare Workers](https://workers.cloudflare.com/)
 
-- `/app` - Dashboard with recent uploads and quick stats
-- `/app/images` - Image gallery with infinite scroll
-- `/app/albums` - Album management and organization
-- `/app/search` - Full-text image search
-- `/app/stats` - Analytics dashboard with charts
-- `/app/settings/*` - User preferences, upload defaults, custom domains, S3 backup
-- `/app/bin` - Recycle bin for soft-deleted images
+### Data Layer
 
-Each route uses SvelteKit's file-based routing with `+page.svelte` components and `+page.server.ts` server-side logic.
+- **[D1](https://developers.cloudflare.com/d1/)** - SQLite-compatible database
+- **[R2](https://developers.cloudflare.com/r2/)** - S3-compatible object storage
+- **[KV](https://developers.cloudflare.com/kv/)** - Key-value cache
+- **[Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/)** - Time-series analytics
+- **[Queues](https://developers.cloudflare.com/queues/)** - Message processing
+- **[Vectorize](https://developers.cloudflare.com/vectorize/)** - Vector database for semantic search
 
-### State Management
+All data stays within Cloudflare's network for low latency and reduced costs.
 
-The frontend uses Svelte 5's runes and stores for reactive state:
+## Type System and Validation
 
-- [`auth.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/auth.svelte.ts) - User authentication state and session management
-- [`upload.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/upload.svelte.ts) - Upload queue, progress tracking, and chunked upload state
-- [`settings.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/settings.svelte.ts) - User preferences (theme, language, embed defaults)
-- [`search.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/search.svelte.ts) - Search query and filter state
-- [`tags.svelte.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/stores/tags.svelte.ts) - Tag filtering and organization
+One of the key architectural advantages of the monorepo is the shared type system between frontend and API.
 
-### Upload System
-
-File uploads use [Uppy](https://uppy.io/) for chunked uploads with progress tracking. The flow:
-
-1. User selects files via Uppy drag-and-drop or file picker
-2. Frontend calls `POST /v1/images` to create metadata records and get signed upload URLs
-3. Uppy uploads files directly to the API's upload endpoint with the signed token
-4. Progress updates stream to the upload store for real-time UI feedback
-5. After completion, images are queued for variant generation
-
-The upload component supports:
-
-- Drag-and-drop and paste
-- Multiple file selection
-- Progress bars per file
-- EXIF metadata stripping option
-- Album and tag assignment during upload
-- Retry on failure
-
-### UI Framework
-
-- **Tailwind CSS** with **DaisyUI** components for consistent styling
-- **Lucide Svelte** icon library
-- **ECharts** for analytics visualizations
-- **svelte-virtual** for virtualized scrolling in large image grids
-- **exifreader** for EXIF metadata viewing
-
-## API Architecture
-
-The API is built with [Hono](https://hono.dev/), a lightweight web framework optimized for edge runtimes. It provides a RESTful API for image management, authentication, and analytics.
-
-### Entry Point and Middleware Chain
-
-The [`src/index.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/index.ts) file initializes the Hono application with OpenAPI documentation:
+### How Types Flow
 
 ```mermaid
 graph LR
-    Request[Incoming Request]
-    Logging[Logging Middleware]
-    Security[Security Headers]
-    Auth[Authentication]
-    Audit[Audit Logger]
-    Router[Route Handler]
-    Error[Error Handler]
-    Response[Response]
-
-    Request --> Logging
-    Logging --> Security
-    Security --> Auth
-    Auth --> Audit
-    Audit --> Router
-    Router --> Error
-    Error --> Response
+    A[Zod Schemas] --> B[Runtime Validation]
+    A --> C[TypeScript Types]
+    A --> D[OpenAPI Spec]
+    C --> E[Frontend Types]
+    C --> F[API Types]
+    D --> G[API Documentation]
 ```
 
-**Middleware layers:**
+### Zod Schemas
 
-1. **Logging** ([`src/middleware/logging.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/logging.ts)) - Structured logging with request IDs
-2. **Security** ([`src/middleware/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/security.ts)) - CSP, X-Frame-Options, HSTS, and other security headers
-3. **Auth** ([`src/middleware/auth.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/auth.ts)) - JWT verification and API key validation
-4. **Audit Logger** ([`src/middleware/audit-logger.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/audit-logger.ts)) - Tracks all mutations (POST/PUT/PATCH/DELETE)
-5. **Error Handler** - Centralized error formatting with proper status codes
+All validation schemas are defined in [`/packages/api/src/schemas/`](https://github.com/Lissy93/pixelflare/tree/main/packages/api/src/schemas) using [Zod](https://zod.dev/). A single schema definition provides:
 
-### Route Organization
+1. **Runtime validation** - Validates incoming requests
+2. **TypeScript types** - Inferred via `z.infer<typeof schema>`
+3. **OpenAPI docs** - Generated automatically via `@hono/zod-openapi`
 
-The API exposes two main route groups:
-
-**Private API Routes** (`/v1/*`):
-
-- [`images.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/images.ts) - Image CRUD, batch operations, variant management
-- [`albums.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/albums.ts) - Album creation and management
-- [`tags.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/tags.ts) - Tag CRUD and bulk operations
-- [`keys.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/keys.ts) - API key generation and revocation
-- [`analytics.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/analytics.ts) - Usage statistics and metrics
-- [`backup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/backup.ts) - S3 backup configuration and sync
-- [`settings.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/settings.ts) - User preferences
-- [`custom-domain.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/custom-domain.ts) - Custom domain verification
-- [`audit-logs.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/audit-logs.ts) - Audit log querying and CSV export
-
-**Public CDN Routes** (`/{owner}/{album}/{filename}`):
-
-- [`cdn.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts) - Image serving with on-the-fly transformations
-
-### Authentication System
-
-The API supports three authentication modes for different environments:
-
-**1. Cloudflare Access (Production)**
-
-Cloudflare Access provides OAuth authentication through GitHub. When a user logs in:
-
-1. Frontend redirects to Cloudflare Access login page
-2. User authenticates with GitHub OAuth
-3. Cloudflare Access issues a JWT token in a cookie (`CF_Authorization`)
-4. API verifies the JWT using Cloudflare's public keys (JWKS)
-
-The auth middleware ([`src/middleware/auth.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/auth.ts)) validates JWTs:
-
-- Fetches Cloudflare's signing certificates (cached for 1 hour)
-- Verifies JWT signature using RS256 algorithm
-- Extracts user identity from `sub` claim
-- Hashes the `sub` to create a stable `owner` identifier
-
-**2. API Keys**
-
-Users can generate API keys for programmatic access. API keys support:
-
-- Scoped permissions (`read`, `write`, `admin`)
-- IP allowlisting (CIDR notation)
-- Expiration dates
-- Revocation
-
-API keys are hashed using HMAC-SHA256 before storage. The auth middleware checks the `Authorization: Bearer <key>` header and validates the key against the database.
-
-**3. Mock Auth (Development)**
-
-For local testing, mock auth mode allows hardcoded user identities via the `X-Mock-Auth` header. This bypasses JWT verification entirely.
-
-### OpenAPI Documentation
-
-The API generates OpenAPI v3.1 documentation automatically using Hono's OpenAPI plugin. Interactive API docs are served at `/docs` using [Scalar](https://github.com/scalar/scalar).
-
-Route handlers are annotated with OpenAPI schemas for request/response validation:
+Example:
 
 ```typescript
-.openapi(createRoute({
-  method: 'post',
-  path: '/images',
-  request: {
-    body: {
-      content: { 'application/json': { schema: CreateImageSchema } }
-    }
-  },
-  responses: {
-    201: { description: 'Image created', content: { 'application/json': { schema: ImageResourceSchema } } }
-  }
-}))
+// Define once
+const createImageSchema = z.object({
+  filename: z.string().transform(validateFilename),
+  content_type: z.string().optional(),
+  // ...
+});
+
+// Get TypeScript type
+type CreateImageRequest = z.infer<typeof createImageSchema>;
+
+// Validate at runtime
+const body = createImageSchema.parse(req.body);
+
+// Generate OpenAPI docs automatically
 ```
 
-## Database Schema
+### Shared Types
 
-The database uses Cloudflare D1 (SQLite at the edge) with [Drizzle ORM](https://orm.drizzle.team/) for type-safe queries. The schema is defined in [`packages/database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts).
+The `shared` package contains types used by both frontend and API:
 
-### Core Tables
+- Environment variable types
+- Common interfaces
+- Utility types
 
-**users** - User accounts and plan information
+When the API schema changes, TypeScript catches any frontend code that needs updating at compile time, not runtime.
 
-```sql
-CREATE TABLE users (
-  owner TEXT PRIMARY KEY,        -- Hashed Cloudflare sub
-  cf_sub TEXT UNIQUE,            -- Original Cloudflare UUID
-  plan_tier TEXT DEFAULT 'free', -- free/starter/pro
-  display_name TEXT,
-  email TEXT,
-  created_at TEXT,
-  updated_at TEXT
-)
-```
+### Validation Strategy
 
-**images** - Image metadata and status
+Input validation happens in layers:
 
-```sql
-CREATE TABLE images (
-  id TEXT PRIMARY KEY,
-  owner TEXT REFERENCES users(owner),
-  filename TEXT,
-  album_slug TEXT,
-  content_type TEXT,
-  size_bytes INTEGER,
-  width INTEGER,
-  height INTEGER,
-  is_private INTEGER DEFAULT 0,  -- Boolean as 0/1
-  strip_metadata INTEGER DEFAULT 0,
-  nsfw INTEGER DEFAULT 0,
-  visibility TEXT DEFAULT 'public', -- public/private/unlisted
-  expiration_date TEXT,
-  uploaded INTEGER DEFAULT 0,
-  variants_ready TEXT,           -- JSON array
-  deleted_at TEXT,               -- Soft delete timestamp
-  backup_status TEXT,            -- pending/synced/failed
-  created_at TEXT,
-  updated_at TEXT,
-  UNIQUE(owner, filename, album_slug)
-)
-```
+1. **Schema validation** - Zod schemas validate structure and types
+2. **Transformation** - Schemas can transform input (e.g., sanitize filenames)
+3. **Business validation** - Service layer checks ownership, quotas, etc.
+4. **Database validation** - Drizzle schema enforces constraints
 
-**albums** - Image collections
+See [Validation](/develop/validation) for detailed patterns and [Security](/develop/security#input-validation) for security considerations.
 
-```sql
-CREATE TABLE albums (
-  owner TEXT,
-  album_slug TEXT,
-  title TEXT,
-  description TEXT,
-  created_at TEXT,
-  updated_at TEXT,
-  PRIMARY KEY (owner, album_slug)
-)
-```
+## Frontend Architecture
 
-**tags** - User-defined labels
+The SvelteKit app is a server-side rendered application deployed to Cloudflare Pages. It handles:
 
-```sql
-CREATE TABLE tags (
-  owner TEXT,
-  tag_slug TEXT,
-  color TEXT,
-  description TEXT,
-  created_at TEXT,
-  PRIMARY KEY (owner, tag_slug)
-)
-```
+- User interface and interactions
+- Client-side routing with SvelteKit's file-based routing
+- Server-side rendering for better SEO and initial load times
+- API requests to the Workers backend
+- Image uploads via Uppy with resumable uploads
 
-**image_tags** - Many-to-many relationship
+Key patterns:
 
-```sql
-CREATE TABLE image_tags (
-  image_id TEXT REFERENCES images(id),
-  tag_slug TEXT,
-  owner TEXT,
-  created_at TEXT,
-  PRIMARY KEY (image_id, tag_slug)
-)
-```
+- **Stores** - Svelte 5 runes for reactive state (`$state`, `$derived`)
+- **Form actions** - SvelteKit form handling
+- **Load functions** - Server-side data fetching
+- **Layouts** - Nested layouts for consistent UI
 
-**imageAi** - AI classification results
+The frontend is stateless - all data lives in the API/database.
 
-```sql
-CREATE TABLE imageAi (
-  image_id TEXT PRIMARY KEY REFERENCES images(id),
-  labels_json TEXT,              -- Classification labels
-  label_scores_json TEXT,        -- Confidence scores
-  caption TEXT,                  -- AI-generated description
-  colors_json TEXT,              -- Dominant colors
-  nsfw_score REAL,               -- NSFW probability
-  nsfw_flagged INTEGER,
-  model_version TEXT,
-  processing_time_ms INTEGER,
-  created_at TEXT
-)
-```
+### Internationalization
 
-**apiKeys** - API authentication
+The app supports 18+ languages with the `i18n` package managing translations. Translation files are JSON with automated validation to catch missing keys or inconsistencies. The frontend detects user locale and loads translations dynamically. See [Translations](/develop/translations) for adding new languages or updating existing ones.
 
-```sql
-CREATE TABLE apiKeys (
-  key_id TEXT PRIMARY KEY,
-  owner TEXT REFERENCES users(owner),
-  key_hash TEXT UNIQUE,          -- HMAC-SHA256 hash
-  name TEXT,
-  scopes TEXT,                   -- JSON array
-  allowed_ips TEXT,              -- CIDR ranges
-  expires_at TEXT,
-  revoked_at TEXT,
-  last_used_at TEXT,
-  created_at TEXT
-)
-```
+## API Architecture
 
-**auditLogs** - Activity tracking
-
-```sql
-CREATE TABLE auditLogs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  owner TEXT REFERENCES users(owner),
-  action TEXT,                   -- create/update/delete/restore
-  resource_type TEXT,            -- image/album/tag/key
-  resource_id TEXT,
-  status TEXT,                   -- success/failed
-  metadata TEXT,                 -- JSON event details
-  created_at TEXT
-)
-```
-
-**customDomains** - Custom domain mapping
-
-```sql
-CREATE TABLE customDomains (
-  id TEXT PRIMARY KEY,
-  owner TEXT REFERENCES users(owner),
-  hostname TEXT UNIQUE,
-  status TEXT,                   -- pending/verified/failed
-  cloudflare_id TEXT,
-  cname_target TEXT,
-  txt_name TEXT,
-  txt_value TEXT,
-  created_at TEXT,
-  verified_at TEXT
-)
-```
-
-### Indexing Strategy
-
-The schema includes composite indexes for common query patterns:
-
-```sql
-CREATE INDEX idx_images_owner_created ON images(owner, created_at);
-CREATE INDEX idx_images_owner_album ON images(owner, album_slug);
-CREATE INDEX idx_image_tags_owner ON image_tags(owner, tag_slug);
-CREATE INDEX idx_audit_logs_owner ON auditLogs(owner, created_at);
-```
-
-These indexes optimize the most frequent queries:
-
-- Fetching a user's images sorted by date
-- Filtering images by album
-- Searching images by tag
-- Querying audit logs by user
-
-### Full-Text Search
-
-Images support FTS5 full-text search on filenames and AI labels:
-
-```sql
-CREATE VIRTUAL TABLE images_fts USING fts5(
-  image_id,
-  filename,
-  ai_labels,
-  content=images
-);
-```
-
-This enables fast searches like "find images with 'sunset' or 'beach' in filename or AI labels".
-
-### Migrations
-
-Database schema changes are managed through versioned SQL migration files in [`packages/database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Wrangler applies migrations sequentially during deployment.
-
-## Image Processing Pipeline
-
-The image processing pipeline handles uploads, storage, variant generation, and serving. The entire flow is asynchronous and queue-based for performance.
-
-### Upload Flow
+The API runs as a Cloudflare Worker using the [Hono framework](https://hono.dev/). Request flow:
 
 ```mermaid
-sequenceDiagram
-    participant User
-    participant Frontend
-    participant API
-    participant D1
-    participant R2
-    participant Queue
-
-    User->>Frontend: Select image files
-    Frontend->>API: POST /v1/images (metadata)
-    API->>D1: Insert image record (uploaded=0)
-    D1-->>API: Image ID
-    API->>API: Generate signed upload token
-    API-->>Frontend: {imageId, uploadUrl, token}
-    Frontend->>API: PUT /v1/upload/:id?token=xxx (binary)
-    API->>API: Validate token & optional EXIF strip
-    API->>R2: Store at {owner}/{album}/{filename}
-    API->>D1: Update uploaded=1
-    API->>Queue: Enqueue variant generation
-    API-->>Frontend: 201 Created
-    Frontend-->>User: Upload complete
+graph LR
+    A[Request] --> B[Middleware Stack]
+    B --> C{Route Type}
+    C -->|/v1/*| D[API Routes]
+    C -->|/cdn/*| E[CDN Routes]
+    C -->|/auth/*| F[Auth Routes]
+    D --> G[Service Layer]
+    E --> G
+    F --> G
+    G --> H[Data Layer]
+    H --> I[Response]
 ```
 
-**Key files:**
+### Middleware Stack
 
-- [`src/routes/api/images.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/images.ts) - Image creation endpoint
-- [`src/routes/api/upload.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/upload.ts) - Binary upload handler
-- [`src/lib/crypto.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/crypto.ts) - HMAC token signing
+Applied to all requests in order:
 
-### Variant Generation
+1. **Logger** - Request/response logging
+2. **CORS** - Cross-origin policies (see [Security](/develop/security#cors-policies))
+3. **Security Headers** - CSP, HSTS, X-Frame-Options
+4. **Error Handler** - Consistent error formatting
+5. **Authentication** - Multi-mode auth (see [Authentication](#authentication-flow))
+6. **Rate Limiting** - Token bucket algorithm (see [Rate Limiting](/deploy/config/rate-limiting))
+7. **Audit Logging** - Action tracking (see [Audit Log](/deploy/config/audit-log))
 
-After upload, images are queued for variant generation. Variants are pre-sized versions optimized for different use cases (thumbnails, previews, etc.).
+### Route Organisation
 
-**Variant presets** ([`packages/config/src/image-variants.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts)):
+Routes are grouped by purpose:
 
-- `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` - Width-constrained variants
-- `thumb` - Square thumbnail (200x200)
-- `og-image` - Open Graph preview (1200x630)
+- **`/v1/*`** - Authenticated REST API for CRUD operations
+- **`/cdn/*`** - Public CDN serving (images, profiles)
+- **`/auth/*`** - Authentication endpoints (OAuth, sessions)
+- **`/v1/docs`** - OpenAPI documentation (Scalar UI)
 
-The queue consumer ([`src/queue/variant-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/variant-consumer.ts)) processes variant requests:
+See the [API Reference](/usage/api) for endpoint details.
 
-1. Dequeue message from `VARIANT_QUEUE`
-2. Fetch original image from R2
-3. Apply transformation using Cloudflare Image Resizing
-4. Store transformed image at `{owner}/{album}/{filename}/{variant}.{format}`
-5. Update `variants_ready` array in database
-6. If all variants complete, trigger AI classification (if enabled)
+### API Versioning
 
-### Image Serving (CDN)
+The `/v1/` prefix allows for future breaking changes without affecting existing clients. When breaking changes are needed, a new `/v2/` can be introduced while keeping `/v1/` available. Currently, the API is stable and no version bumps are planned.
 
-The CDN router ([`src/routes/cdn.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts)) handles public image requests:
+### Service Layer
 
-**Path patterns:**
+Business logic is separated into service modules:
 
-- `GET /{owner}/{album}/{filename}` - Original or default variant
-- `GET /{owner}/{album}/{filename}/{variant}` - Specific variant
-- `GET /i/{imageId}` - Short URL redirect (301 to full path)
+- **`services/images/`** - Image CRUD, queries, cleanup
+- **`services/albums/`** - Album management
+- **`services/upload/`** - File validation and processing
+- **`services/encryption/`** - AES-256-GCM encryption
+- **`services/webhooks/`** - Webhook delivery
+- **`services/analytics/`** - Usage metrics
 
-**Serving logic:**
+This keeps route handlers thin and logic reusable.
+
+## Data Layer
+
+### Database (D1)
+
+SQLite database managed by [Drizzle ORM](https://orm.drizzle.team/). Schema includes:
+
+- Users, images, albums, tags
+- API keys with scope-based permissions
+- Favourites, image variants
+- Webhooks, audit logs
+- Auth.js session tables
+- Billing/subscription info
+
+All queries are parameterized to prevent SQL injection. See the [Database Reference](/deploy/reference/database) for full schema.
+
+### Object Storage (R2)
+
+Images are stored in R2 buckets with this structure:
+
+```
+{owner}/{album}/{imageId}/{variant}.{ext}
+```
+
+Example: `alice/vacation/img_abc123/w1024.webp`
+
+R2 provides:
+
+- S3-compatible API
+- No egress fees (when accessed via Workers)
+- Automatic replication across regions
+- Custom metadata support
+
+### Cache (KV)
+
+Used for:
+
+- Rate limiting state (with 90% write reduction via memory caching)
+- Tenant Master Keys (encrypted)
+- Custom domain verification cache
+- CDN variant cache keys
+
+KV is eventually consistent but very fast (< 5ms reads globally).
+
+### Analytics (Analytics Engine)
+
+Time-series data for:
+
+- Request counts per image/variant
+- Bandwidth usage
+- Geographic distribution
+- Referrer tracking
+
+See [Analytics Configuration](/deploy/config/analytics) for setup details.
+
+## CDN Serving
+
+The CDN handles public image delivery with on-the-fly transformations.
+
+### Request Flow
 
 ```mermaid
 graph TD
-    Request[CDN Request]
-    Auth{Private image?}
-    CheckVariant{Variant requested?}
-    VariantExists{Variant exists?}
-    ServeCached[Serve from R2]
-    Generate[Generate on-the-fly]
-    RateLimit[Rate limit check]
-    Analytics[Log to Analytics Engine]
-    Response[Return image]
-
-    Request --> RateLimit
-    RateLimit --> Auth
-    Auth -->|Public| CheckVariant
-    Auth -->|Private| Unauthorized
-    CheckVariant -->|Yes| VariantExists
-    CheckVariant -->|No| ServeCached
-    VariantExists -->|Yes| ServeCached
-    VariantExists -->|No| Generate
-    Generate --> ServeCached
-    ServeCached --> Analytics
-    Analytics --> Response
+    A[GET /:owner/:album/:filename] --> B{Variant?}
+    B -->|None| C[Serve Original]
+    B -->|w1024| D[Check R2 Cache]
+    D -->|Hit| E[Serve Cached]
+    D -->|Miss| F[Generate Transform]
+    F --> G[Store in R2]
+    G --> E
+    B -->|Custom ?w=| H[Rate Limit Check]
+    H -->|OK| I[Transform & Cache]
+    H -->|Exceeded| J[429 Error]
 ```
 
-**Performance optimizations:**
+### Image Variants
 
-- Browser caching (1 year cache for immutable images)
-- Cloudflare CDN caching
-- KV-based rate limiting to prevent abuse
-- Analytics tracking for bandwidth monitoring
+Pre-defined variants are generated asynchronously via queues:
 
-### R2 Storage Structure
+- `thumb` - 256x256 square thumbnail
+- `w128` to `w2048` - Responsive widths
+- `og-image` - Open Graph preview
 
-Images are stored in R2 with the following path structure:
+Custom transformations are supported with query parameters like `?w=500&h=300&fit=cover&format=webp`. See [Image Transforms](/develop/image-transforms) for available options.
 
-```
-{owner}/{album}/{filename}           <- Original image
-{owner}/{album}/{filename}/w512.webp <- Variant (512px width, WebP)
-{owner}/{album}/{filename}/thumb.jpg <- Thumbnail variant
-```
+### Caching Strategy
 
-This structure allows:
+- **Original images**: Immutable (1 year cache)
+- **Variants**: Immutable (1 year cache)
+- **Custom transforms**: 24 hour cache
+- **404 responses**: 5 minute cache
 
-- Owner-based isolation (each user's images in separate "directory")
-- Album organization
-- Variant storage alongside originals
-- Efficient prefix-based listing
+Custom transforms are rate-limited per IP to prevent abuse (see [Rate Limiting](/deploy/config/rate-limiting)).
 
-**Key file:** [`src/lib/storage.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/storage.ts)
+## Authentication Flow
 
-## Queue System
-
-Pixelflare uses Cloudflare Queues for asynchronous background processing. Queues enable the API to respond quickly while expensive operations run in the background.
-
-### Queue Types
-
-**1. Image Processing Queue** (`VARIANT_QUEUE`)
-
-Handles variant generation for uploaded images.
-
-**Message schema:**
-
-```typescript
-{
-  image_id: string;
-  owner: string;
-  album_slug: string;
-  filename: string;
-  variant: string; // w512, thumb, etc.
-}
-```
-
-**Consumer:** [`src/queue/variant-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/variant-consumer.ts)
-
-**Configuration:**
-
-- Max batch size: 5
-- Timeout: 30 seconds
-- Retries: 3 (with exponential backoff)
-
-**2. Backup Queue** (`BACKUP_QUEUE`)
-
-Syncs images to S3-compatible storage for disaster recovery.
-
-**Message schema:**
-
-```typescript
-{
-  image_id: string;
-  owner: string;
-  action: 'upload' | 'delete';
-}
-```
-
-**Consumer:** [`src/queue/backup-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/backup-consumer.ts)
-
-**3. Custom Domain Queue** (`CUSTOM_DOMAIN_QUEUE`)
-
-Verifies DNS records for custom domain setup.
-
-**Message schema:**
-
-```typescript
-{
-  domain_id: string;
-  hostname: string;
-  action: 'verify' | 'cleanup';
-}
-```
-
-**Consumer:** [`src/queue/custom-domain-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/custom-domain-consumer.ts)
-
-### Scheduled Jobs (Cron)
-
-Cloudflare Workers Cron Triggers run periodic maintenance tasks:
-
-**1. Image Cleanup** (Daily at 2 AM UTC)
-
-- Soft-delete expired images
-- Permanently delete soft-deleted images older than retention period
-- Remove orphaned variants from R2
-
-**Handler:** [`src/scheduled/cleanup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/scheduled/cleanup.ts)
-
-**2. Analytics Aggregation** (Hourly)
-
-- Roll up raw Analytics Engine data points
-- Generate hourly/daily/monthly summaries
-- Calculate bandwidth and storage usage
-
-**3. Backup Sync** (Configurable, default: daily)
-
-- Queue pending images for S3 backup
-- Verify backup status
-- Update sync timestamps
-
-## Authentication & Security
-
-Security is a critical focus given the public-facing nature of a CDN. The system implements multiple layers of defense.
-
-### Authentication Architecture
-
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant Gateway
-    participant API
-    participant CFAccess as Cloudflare Access
-    participant GitHub
-    participant D1
-
-    Browser->>Gateway: GET /app (protected route)
-    Gateway->>CFAccess: Check CF_Authorization cookie
-    CFAccess-->>Gateway: JWT valid
-    Gateway->>API: Forward request with JWT
-    API->>API: Verify JWT signature (RS256)
-    API->>API: Extract sub claim
-    API->>API: Hash sub → owner
-    API->>D1: SELECT * FROM users WHERE owner=...
-    D1-->>API: User record
-    API-->>Gateway: Authenticated response
-    Gateway-->>Browser: Render page
-```
-
-**JWT Verification Process:**
-
-The auth middleware ([`src/middleware/auth.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/auth.ts)) implements robust JWT validation:
-
-1. **Extract token** from `CF_Authorization` cookie
-2. **Decode header** to get `kid` (key ID)
-3. **Fetch public keys** from Cloudflare JWKS endpoint (cached for 1 hour in KV)
-4. **Verify signature** using RS256 algorithm and matching public key
-5. **Validate claims:**
-   - `aud` matches configured audience
-   - `exp` (expiration) is in the future
-   - `nbf` (not before) is in the past
-   - `iss` (issuer) is Cloudflare Access
-6. **Extract identity** from `sub` claim
-7. **Hash sub** to create stable `owner` identifier (prevents exposing Cloudflare UUIDs)
-
-**Why hash the sub?**
-
-The `sub` claim contains the user's Cloudflare UUID. To avoid leaking this internal identifier, we hash it with HMAC-SHA256 to create a public-safe `owner` identifier. This owner is used throughout the system for data isolation.
-
-### API Key System
-
-API keys provide programmatic access without requiring a browser session. Users can create multiple keys with different scopes and restrictions.
-
-**Key features:**
-
-- **Scoped permissions** - Keys can have `read`, `write`, or `admin` scopes
-- **IP allowlisting** - Restrict keys to specific CIDR ranges
-- **Expiration** - Optional expiration dates
-- **Revocation** - Keys can be revoked instantly
-- **Last used tracking** - Monitor key usage
-
-**Security implementation:**
-
-- Keys are generated using `crypto.randomUUID()`
-- Only the HMAC-SHA256 hash is stored in the database
-- Raw keys are shown once during creation
-- Validation uses constant-time comparison to prevent timing attacks
-
-**Key file:** [`src/lib/api-keys.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/api-keys.ts)
-
-### Security Headers
-
-The security middleware ([`src/middleware/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/security.ts)) applies defense-in-depth headers:
-
-```http
-Content-Security-Policy: default-src 'self'; ...
-X-Frame-Options: DENY
-X-Content-Type-Options: nosniff
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-X-XSS-Protection: 1; mode=block
-Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: geolocation=(), camera=(), microphone=()
-```
-
-**CORS configuration:**
-
-- API allows cross-origin requests from the frontend domain
-- CDN routes allow embedding from any origin (for public images)
-- Preflight caching reduces OPTIONS request overhead
-
-### Rate Limiting
-
-Rate limiting prevents abuse and ensures fair resource usage. The implementation uses a token bucket algorithm backed by Cloudflare KV.
-
-**Algorithm:**
+Pixelflare supports multiple authentication modes configured via `AUTH_MODE`:
 
 ```mermaid
 graph TD
-    Request[Incoming Request]
-    GetBucket[Get token bucket from KV]
-    HasTokens{Tokens available?}
-    ConsumeToken[Consume 1 token]
-    Refill[Refill tokens based on time]
-    Allow[Allow request]
-    Deny[429 Too Many Requests]
-
-    Request --> GetBucket
-    GetBucket --> Refill
-    Refill --> HasTokens
-    HasTokens -->|Yes| ConsumeToken
-    HasTokens -->|No| Deny
-    ConsumeToken --> Allow
+    A[Incoming Request] --> B{Auth Strategy}
+    B -->|Bearer Token| C[API Key or JWT]
+    B -->|Cookie| D[Auth.js Session]
+    B -->|CF-Access-Jwt| E[Cloudflare Access]
+    C --> F[Verify & Extract Owner]
+    D --> F
+    E --> F
+    F --> G{Valid?}
+    G -->|Yes| H[Set c.get auth]
+    G -->|No| I[401 Unauthorized]
 ```
 
-**Limits by operation:**
+### Authentication Modes
 
-- **Uploads:** 100 per hour per user
-- **API reads:** 1000 per hour per user
-- **CDN variant generation:** 500 per hour per IP
+1. **Cloudflare Access** - Enterprise Zero Trust with JWT validation
+2. **Auth.js** - OAuth providers (GitHub, Google) for self-hosted
+3. **API Keys** - Bearer tokens with scopes for programmatic access
+4. **No-Auth** - Development mode only
 
-**Key file:** [`src/lib/rate-limit.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/rate-limit.ts)
+The [`tryAuthenticate()`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/auth/middleware.ts) middleware tries strategies in order. See [Authentication Configuration](/deploy/config/authentication) for setup details.
 
-### Encryption
+### Authorization
 
-Sensitive data is encrypted at rest using Web Crypto API:
-
-**S3 Backup Credentials:**
-
-1. User submits S3 access key and secret
-2. API encrypts credentials using AES-GCM with a random IV
-3. Encrypted blob and IV stored in KV
-4. Reference hash stored in D1
-5. When needed, decrypt from KV using the same key
-
-**Key derivation:** The encryption key is derived from the `ENCRYPTION_SECRET` environment variable using PBKDF2.
-
-**Key file:** [`src/lib/crypto.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/crypto.ts)
-
-## AI Classification System
-
-Pixelflare integrates Cloudflare Workers AI for automatic image analysis. The AI system runs asynchronously after uploads to classify images, generate captions, and detect inappropriate content.
-
-### AI Models
-
-The system uses multiple AI models via Workers AI binding:
-
-**1. Image Classification** (ResNet-50)
-
-- Identifies objects, scenes, and concepts in images
-- Returns top-K labels with confidence scores
-- Example: `["sunset", "beach", "ocean", "sky"]`
-
-**2. Image Captioning**
-
-- Generates natural language descriptions
-- Example: "A person standing on a beach at sunset"
-
-**3. Color Extraction**
-
-- Identifies dominant colors in RGB format
-- Used for theming and search filtering
-
-**4. NSFW Detection**
-
-- Scores images for inappropriate content
-- Configurable threshold for auto-flagging
-
-### Processing Flow
-
-```mermaid
-sequenceDiagram
-    participant Queue as Variant Queue
-    participant Consumer
-    participant AI as Workers AI
-    participant D1
-    participant Image as R2 Image
-
-    Queue->>Consumer: Variant generation complete
-    Consumer->>Image: Fetch image data
-    Consumer->>AI: POST /classification
-    AI-->>Consumer: {labels, scores}
-    Consumer->>AI: POST /caption
-    AI-->>Consumer: {caption}
-    Consumer->>AI: POST /nsfw-detection
-    AI-->>Consumer: {nsfw_score}
-    Consumer->>D1: INSERT INTO imageAi (...)
-    Consumer->>D1: UPDATE images SET nsfw=...
-```
-
-**Implementation:** [`src/services/ai-classification.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/services/ai-classification.ts)
-
-### Search Integration
-
-AI-generated labels and captions are indexed in the FTS5 full-text search table. This enables semantic search:
-
-- User searches for "sunset"
-- FTS matches images with "sunset" in filename OR AI labels
-- Results include images never explicitly tagged but identified by AI
-
-### Performance
-
-AI classification runs asynchronously to avoid blocking uploads. The system tracks:
-
-- Model version (for reproducibility)
-- Processing time (for monitoring)
-- Completion status (for retry logic)
-
-If AI processing fails, the image is still accessible - AI is an enhancement, not a requirement.
-
-## Gateway Worker
-
-The Gateway Worker is the single entry point for all requests. It routes traffic to the appropriate Cloudflare service based on the request path.
-
-### Routing Logic
-
-```mermaid
-graph TD
-    Request[Incoming Request]
-    Health{/_gateway/health?}
-    AuthCheck{/_auth-check?}
-    API{/api/*?}
-    Docs{/docs/*?}
-    ShortURL{/i/:id?}
-    CDN{/:user/:album/:file?}
-    Default[Default]
-
-    Health1[Return 200 OK]
-    AuthCheck1[Route to API Worker]
-    API1[Strip /api prefix, route to API]
-    Docs1[Route to Docs Pages]
-    ShortURL1[Rewrite to API Worker]
-    CDN1[Route to API CDN handler]
-    Default1[Route to Frontend Pages]
-
-    Request --> Health
-    Health -->|Yes| Health1
-    Health -->|No| AuthCheck
-    AuthCheck -->|Yes| AuthCheck1
-    AuthCheck -->|No| API
-    API -->|Yes| API1
-    API -->|No| Docs
-    Docs -->|Yes| Docs1
-    Docs -->|No| ShortURL
-    ShortURL -->|Yes| ShortURL1
-    ShortURL -->|No| CDN
-    CDN -->|Yes| CDN1
-    CDN -->|No| Default
-    Default --> Default1
-```
-
-### Path Resolution Rules
-
-**1. Reserved Paths**
-
-These paths bypass CDN routing to prevent conflicts:
+Every endpoint verifies ownership before accessing resources. The pattern:
 
 ```typescript
-const RESERVED_PATHS = [
-  'api',
-  'app',
-  'auth',
-  'docs',
-  'admin',
-  '_auth-check',
-  '_gateway',
-  'i',
-  'health',
-];
+const auth = c.get('auth');
+const image = await getImage(db, auth.owner, imageId, ...);
 ```
 
-If a username matches a reserved path, it cannot be used for CDN routing.
+This prevents users from accessing each other's data. See [Security Best Practices](/develop/security#authorization---the-golden-rule) for details.
 
-**2. CDN Path Validation**
+## Processing Pipeline
 
-CDN paths must follow the pattern `/{user}/{album}/{filename}` where:
+Asynchronous work is handled by Cloudflare Queues with these consumers:
 
-- `user` and `album` cannot contain dots (to prevent confusion with file extensions)
-- `filename` must have an extension
-- All segments must be URL-safe
+### Image Processing Queue
 
-**3. Service Bindings**
+- **Trigger**: After image upload
+- **Tasks**: Generate variants (thumbnails, responsive sizes, WebP)
+- **Retries**: 3 attempts with exponential backoff
 
-The gateway uses Cloudflare Service Bindings for zero-latency routing:
+### Webhook Queue
 
-```typescript
-// API Worker binding
-const apiResponse = await env.API_WORKER.fetch(request);
+- **Trigger**: On image create/update/delete events
+- **Tasks**: Deliver webhook payloads with HMAC signatures
+- **Retries**: 3 attempts
 
-// Frontend Pages binding
-const frontendResponse = await env.FRONTEND_PAGES.fetch(request);
-```
+### Backup Queue
 
-Service bindings bypass the network stack entirely - requests go directly to the target worker in the same isolate.
+- **Trigger**: Manual or scheduled
+- **Tasks**: Sync images to external S3 (see [S3 Backups](/deploy/config/s3-backups))
+- **Retries**: 3 attempts
 
-**Implementation:** [`packages/gateway/src/index.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/gateway/src/index.ts)
+### Custom Domain Queue
 
-## Advanced Features
+- **Trigger**: Domain verification or certificate renewal
+- **Tasks**: Update Cloudflare DNS and SSL
+- **Retries**: 3 attempts
 
-### S3 Backup & Disaster Recovery
+See [Queue Configuration](/deploy/config/queues) for tuning batch sizes and timeouts.
 
-Users can configure automatic backup to any S3-compatible storage provider (AWS S3, MinIO, DigitalOcean Spaces, Backblaze B2, etc.).
+## Scheduled Jobs
 
-**Setup flow:**
+Cron triggers run these jobs:
 
-1. User enters S3 endpoint, bucket, access key, and secret in settings
-2. API tests connection by attempting to list bucket
-3. If successful, credentials are encrypted and stored in KV
-4. Backup queue consumer syncs images to S3 on a schedule
+- **01:00 UTC** - Cleanup expired/deleted images
+- **02:00 UTC** - Analytics aggregation
+- **03:00 UTC** - S3 backup sync (if configured)
 
-**Sync process:**
-
-```mermaid
-graph TD
-    Cron[Scheduled Backup Job]
-    Pending[Query pending images]
-    Queue[Enqueue backup jobs]
-    Consumer[Backup Consumer]
-    Fetch[Fetch image from R2]
-    Upload[Upload to S3]
-    Update[Update backup_status]
-
-    Cron --> Pending
-    Pending --> Queue
-    Queue --> Consumer
-    Consumer --> Fetch
-    Fetch --> Upload
-    Upload --> Update
-```
-
-**Features:**
-
-- Incremental sync (only new/changed images)
-- Deletion sync (remove deleted images from S3)
-- Error handling with retry logic
-- Status tracking per image
-
-**Key files:**
-
-- [`src/services/s3-backup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/services/s3-backup.ts) - S3 operations
-- [`src/queue/backup-consumer.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/queue/backup-consumer.ts) - Queue handler
-
-### Custom Domains
-
-Users can serve images from their own domain (e.g., `images.example.com`) instead of the default Pixelflare domain.
-
-**Verification flow:**
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant API
-    participant Queue
-    participant CloudflareAPI
-    participant DNS
-
-    User->>API: POST /custom-domains {hostname}
-    API->>CloudflareAPI: Create zone record
-    CloudflareAPI-->>API: {cname_target, txt_name, txt_value}
-    API->>Queue: Enqueue verification job
-    API-->>User: {verificationRecords}
-    User->>DNS: Add CNAME and TXT records
-    Queue->>CloudflareAPI: Check DNS records
-    CloudflareAPI-->>Queue: Records verified
-    Queue->>API: Update status to "verified"
-    API-->>User: Domain ready
-```
-
-**Verification checks:**
-
-1. CNAME points to Pixelflare's CDN (`cdn.pixelflare.cc`)
-2. TXT record contains verification token
-3. DNS propagation complete (checked via Cloudflare API)
-
-Once verified, images are accessible at `https://images.example.com/{album}/{filename}`.
-
-**Implementation:** [`src/services/custom-domains/`](https://github.com/Lissy93/pixelflare/tree/main/packages/api/src/services/custom-domains)
-
-### Analytics Pipeline
-
-The analytics system tracks image views, bandwidth usage, and geographic distribution using Cloudflare Analytics Engine.
-
-**Data collection:**
-
-Every CDN request writes a data point:
-
-```typescript
-{
-  blobs: [owner, imageId, variant],
-  doubles: [bytesTransferred, statusCode],
-  indexes: [country, requestId]
-}
-```
-
-**Aggregation:**
-
-A scheduled job runs hourly to aggregate raw data points into summaries:
-
-```sql
-SELECT
-  owner,
-  imageId,
-  COUNT(*) as views,
-  SUM(bytesTransferred) as bandwidth,
-  COUNT(DISTINCT country) as countries
-FROM analytics_datapoints
-WHERE timestamp > ?
-GROUP BY owner, imageId
-```
-
-**Visualization:**
-
-The frontend uses ECharts to render:
-
-- Time-series view charts
-- Bandwidth usage over time
-- Geographic heatmaps
-- Top images by views
-
-**Key files:**
-
-- [`src/lib/analytics.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/analytics.ts) - Data point writing
-- [`src/routes/api/analytics.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/routes/api/analytics.ts) - Query API
-
-### Soft Deletion & Audit Logging
-
-**Soft Deletion:**
-
-Deleted images aren't immediately removed. Instead:
-
-1. `deleted_at` timestamp is set
-2. Image is excluded from normal queries
-3. Image remains accessible in the recycle bin
-4. After retention period (default: 30 days), permanent deletion occurs
-
-Users can restore soft-deleted images with a single API call. This protects against accidental deletion.
-
-**Audit Logging:**
-
-All mutations are logged to the `auditLogs` table:
-
-```typescript
-{
-  owner: 'user123',
-  action: 'delete',
-  resource_type: 'image',
-  resource_id: 'img_abc123',
-  status: 'success',
-  metadata: {
-    filename: 'photo.jpg',
-    album: 'vacation',
-    ip_address: '1.2.3.4'
-  }
-}
-```
-
-Audit logs support:
-
-- Filtering by date range, action, resource type
-- CSV export for compliance
-- Permanent retention (never auto-deleted)
-
-**Implementation:** [`src/middleware/audit-logger.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/middleware/audit-logger.ts)
+Schedules are defined in `wrangler.toml`. Jobs are idempotent and can be safely retried.
 
 ## Deployment Architecture
 
-Pixelflare deploys entirely to Cloudflare's edge network. No traditional servers, load balancers, or databases are required.
+Everything runs on Cloudflare's global network:
 
-### Cloudflare Resources
-
-**Workers:**
-
-- **API Worker** - Handles REST API requests
-- **Gateway Worker** - Routes requests to appropriate services
-- **Queue Consumers** - Process background jobs
-
-**Pages:**
-
-- **Frontend** - SvelteKit application
-- **Docs** - VitePress documentation
-
-**Storage:**
-
-- **R2 Bucket** - Object storage for images and variants
-- **D1 Database** - SQLite at the edge for metadata
-- **KV Namespace** - Key-value store for caching and rate limiting
-
-**Compute:**
-
-- **Queues** - Message queues for async processing
-- **Cron Triggers** - Scheduled job execution
-- **Workers AI** - AI model inference
-
-**Networking:**
-
-- **Custom Domains** - User-configured domains
-- **Analytics Engine** - Request and bandwidth tracking
-
-### Terraform Provisioning
-
-Infrastructure is defined as code using Terraform. The [`terraform/`](https://github.com/Lissy93/pixelflare/tree/main/terraform) directory contains:
-
-- `main.tf` - Resource definitions
-- `variables.tf` - Configuration variables
-- `outputs.tf` - Generated values (Zone ID, Account ID, etc.)
-
-**Deployment:**
-
-```bash
-# Initialize Terraform
-terraform init
-
-# Preview changes
-terraform plan
-
-# Apply infrastructure
-terraform apply
-
-# Generate Wrangler config from outputs
-terraform output -json > wrangler.production.json
+```mermaid
+graph TB
+    U[Users Worldwide] --> CF[Cloudflare Edge]
+    CF --> FE[Pages: Frontend]
+    CF --> API[Workers: API]
+    CF --> CDN[Workers: CDN]
+    API --> D1[D1 Database]
+    API --> R2[R2 Storage]
+    API --> KV[KV Cache]
+    API --> AE[Analytics Engine]
+    API --> Q[Queues]
+    CDN --> R2
+    CDN --> KV
 ```
 
-Terraform provisions:
+### Why Cloudflare?
 
-- D1 database with schema
-- R2 bucket with CORS rules
-- KV namespace
-- Queues and cron triggers
-- DNS records
-- Access policies
+- **Global edge network** - 300+ data centers
+- **Zero cold starts** - Workers use V8 isolates, not containers
+- **Integrated services** - D1, R2, KV, Queues all co-located
+- **No egress fees** - R2 accessed via Workers is free
+- **Generous free tier** - Viable for small deployments
 
-### Wrangler Configuration
+See [Deployment Guide](/deploy/) for setup instructions.
 
-Each package has two Wrangler configs:
+### Build and Deployment Pipeline
 
-**1. Development** (`wrangler.dev.toml`)
+The build process uses:
 
-- Uses local D1 database
-- Local KV simulator
-- No authentication (mock mode)
-- Hot reload enabled
+- **[Vite](https://vitejs.dev/)** - Bundles frontend with hot module replacement
+- **[Wrangler](https://developers.cloudflare.com/workers/wrangler/)** - Deploys Workers and manages secrets
+- **[pnpm](https://pnpm.io/)** - Manages monorepo dependencies and workspaces
+- **GitHub Actions** - CI/CD for automated deployments
 
-**2. Production** (`wrangler.production.toml`)
+Deployments are triggered via `pnpm deploy` which builds and deploys all packages in order. See [GitHub Actions](/deploy/github-actions) for automated deployment setup.
 
-- Generated from Terraform outputs
-- References live Cloudflare resources
-- Full authentication enabled
-- Custom routes and domains
+## Key Design Decisions
 
-**Deployment commands:**
+### Why Monorepo?
 
-```bash
-# Deploy API Worker
-pnpm --filter @pixflare/api deploy
+Shared types and configs reduce duplication. Changes to the API types automatically update the frontend. Single version bump for releases.
 
-# Deploy Frontend to Pages
-pnpm --filter @pixflare/frontend deploy
+### Why Cloudflare Workers?
 
-# Deploy Gateway Worker
-pnpm --filter @pixflare/gateway deploy
+Traditional CDNs require complex cache invalidation. Workers let us compute on every request with zero cold starts, enabling dynamic features like custom transforms and encrypted images.
+
+### Why Drizzle ORM?
+
+Type-safe queries catch errors at compile time. Migrations are plain SQL, giving full control. No reflection or runtime overhead.
+
+### Why Zod for Validation?
+
+Runtime type safety bridges TypeScript and user input. Schemas generate OpenAPI docs automatically. Transformers let us sanitize input inline.
+
+### Why Separate Service Layer?
+
+Thin route handlers make testing easier. Service functions are reusable across HTTP routes, queue consumers, and cron jobs. Clear separation of concerns.
+
+### Why Token Bucket Rate Limiting?
+
+Allows brief bursts while preventing sustained abuse. Memory caching reduces KV writes by 90%. Fail-open behavior prevents cascading failures if KV is down.
+
+### Why AES-256-GCM for Encryption?
+
+Authenticated encryption prevents tampering. The two-tier key hierarchy (TMK → CEK) allows per-user and per-image key management. Users can export key bundles for offline decryption. See [Encryption](/develop/encryption) for details.
+
+### Why Not a Traditional Database?
+
+D1 is SQLite at the edge, giving single-digit millisecond query times globally. No connection pooling needed. For most use cases, it's faster than a PostgreSQL database in a single region.
+
+## Data Flow Examples
+
+### Image Upload Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant A as API
+    participant R2 as R2 Storage
+    participant Q as Queue
+    participant W as Worker
+
+    U->>F: Select file
+    F->>A: POST /v1/images (metadata)
+    A->>A: Validate, check limits
+    A-->>F: {id, uploadUrl, token}
+    F->>A: PUT /upload/:id?token=X (file data)
+    A->>R2: Store original
+    A->>Q: Enqueue variant job
+    A-->>F: 200 OK
+    Q->>W: Process variants
+    W->>R2: Store thumb, w1024, etc
+    W-->>Q: Job complete
 ```
 
-### Environment Variables
+### CDN Serving Flow
 
-Required environment variables:
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as CDN Worker
+    participant R2 as R2 Storage
+    participant K as KV Cache
 
-```bash
-# Authentication
-CF_ACCESS_AUD=your-audience-id
-CF_ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
-
-# Cloudflare
-CLOUDFLARE_ZONE_ID=zone-id-for-custom-domains
-CLOUDFLARE_API_TOKEN=token-with-dns-permissions
-
-# Security
-ENCRYPTION_SECRET=random-secret-for-aes-gcm
-
-# Features
-ENABLE_AI_CLASSIFICATION=true
-ENABLE_AUDIT_LOGGING=true
+    U->>C: GET /alice/photos/sunset.jpg/w1024
+    C->>K: Check variant cache
+    K-->>C: Cache miss
+    C->>R2: Check R2 for variant
+    R2-->>C: File not found
+    C->>R2: Fetch original
+    C->>C: Transform to w1024
+    C->>R2: Store variant
+    C->>K: Update cache
+    C-->>U: Serve image
 ```
 
-### Build Pipeline
+## Observability
 
-The monorepo uses Turborepo for efficient builds:
+### Logging
 
-```bash
-# Build all packages in dependency order
-pnpm build
+Structured JSON logs with contextual information. See [Logging](/develop/logging) for patterns.
 
-# Run type checking across all packages
-pnpm type-check
+### Analytics
 
-# Run tests
-pnpm test
+Request counts, bandwidth, errors tracked via Analytics Engine. Dashboard in the frontend shows usage over time. See [Analytics](/deploy/config/analytics).
 
-# Lint all code
-pnpm lint
-```
+### Audit Logs
 
-**Build outputs:**
+All user actions logged to database for compliance. Queryable via API. See [Audit Log](/deploy/config/audit-log).
 
-- `@pixflare/api` → Worker JavaScript bundle
-- `@pixflare/frontend` → Static assets + SvelteKit server
-- `@pixflare/gateway` → Worker JavaScript bundle
-- `@pixflare/docs` → Static HTML/CSS/JS
+### Error Tracking
 
-### Continuous Deployment
+Errors logged with stack traces (but sanitized in responses). Cloudflare provides basic error metrics. For production, consider integrating [Sentry](https://sentry.io/) or similar.
 
-GitHub Actions automates deployment:
+### Testing
 
-1. **On push to main:**
-   - Run tests and type checks
-   - Build all packages
-   - Apply Terraform changes
-   - Deploy API Worker
-   - Deploy Frontend to Pages
-   - Deploy Gateway Worker
+The codebase uses [Vitest](https://vitest.dev/) for unit and integration testing. Tests live alongside the code they test (`*.test.ts` files). Coverage includes:
 
-2. **On pull request:**
-   - Run tests
-   - Deploy preview environment (Pages preview)
+- Middleware (auth, CORS, rate limiting)
+- Service layer functions
+- Validation schemas
+- Cryptographic functions
+- Queue consumers
 
-**Workflow file:** [`.github/workflows/deploy.yml`](https://github.com/Lissy93/pixelflare/blob/main/.github/workflows/deploy.yml)
+See [Testing](/develop/testing) for running tests and writing new ones.
 
----
+## Scaling Considerations
 
-## Summary
+### Horizontal Scaling
 
-Pixelflare demonstrates a modern, edge-first architecture for building production web applications. The system leverages:
+Workers scale automatically with zero configuration. No instances to manage or connection pools to tune.
 
-- **Serverless compute** for automatic scaling and zero operational overhead
-- **Edge-native storage** (D1, R2, KV) for global low-latency access
-- **Queue-based processing** for asynchronous operations
-- **AI integration** for intelligent image analysis
-- **Type-safe development** with end-to-end TypeScript
-- **Infrastructure as code** with Terraform
+### Database Scaling
 
-The most technically impressive aspects:
+D1 handles ~50k reads/second per database with eventual consistency. For write-heavy workloads, consider batching writes or using KV for high-throughput data.
 
-1. **Complete edge deployment** - Every component runs on Cloudflare's edge network
-2. **Queue-based image processing** - Async variant generation with retry logic
-3. **Multi-mode authentication** - Flexible auth supporting JWT, API keys, and mock mode
-4. **AI-powered classification** - Automatic tagging and NSFW detection
-5. **Encrypted backup system** - S3-compatible backup with client-side encryption
-6. **Smart gateway routing** - Zero-latency service binding-based routing
-7. **Token bucket rate limiting** - KV-backed rate limiting without external dependencies
+### Storage Scaling
 
-The architecture prioritizes developer experience (type safety, fast builds), operational simplicity (serverless, no servers to manage), and end-user performance (edge execution, global CDN).
+R2 has no size limits. Costs are ~$0.015/GB/month for storage. Consider lifecycle rules to delete old variants if storage costs become significant.
+
+### Cost Optimisation
+
+- Use R2 instead of S3 to avoid egress fees
+- Cache aggressively (variants are immutable)
+- Batch queue jobs to reduce invocations
+- Use KV memory caching to reduce writes
+- Set appropriate retention periods for analytics and audit logs
+
+See [Cloudflare Pricing](https://www.cloudflare.com/plans/developer-platform/) for current rates.
+
+## Development Workflow
+
+For day-to-day development:
+
+- `pnpm dev` runs frontend and API with hot reload
+- `pnpm test` runs the test suite
+- `pnpm type-check` validates TypeScript across all packages
+- `pnpm lint` checks code style
+
+See [Development Workflow](/develop/workflow) for the full development process, including committing, testing, and deploying changes.
+
+## Further Reading
+
+- [Local Setup](/develop/local-setup) - Development environment
+- [Development Workflow](/develop/workflow) - Daily development process
+- [Security Best Practices](/develop/security) - Security patterns
+- [Testing](/develop/testing) - Writing and running tests
+- [Translations](/develop/translations) - Adding languages
+- [API Reference](/usage/api) - Endpoint documentation
+- [Deployment Guide](/deploy/) - Production setup
+- [Database Reference](/deploy/reference/database) - Schema details
+- [Environment Variables](/deploy/reference/environment-variables) - Configuration options
+- [Configuration Constants](/develop/reference/configuration-constants) - Shared config values

@@ -89,7 +89,7 @@ webhooksRouter.openapi(listWebhooksRoute, async (c) => {
   const webhooks = await listWebhooks(db, auth.owner);
 
   // Convert to resource format (no secrets)
-  const resources: Omit<WebhookResource, 'secret'>[] = webhooks.map(wh => ({
+  const resources: Omit<WebhookResource, 'secret'>[] = webhooks.map((wh) => ({
     id: wh.id,
     url: wh.url,
     events: wh.events,
@@ -224,7 +224,7 @@ webhooksRouter.openapi(listDeliveriesRoute, async (c) => {
   const deliveries = await getRecentDeliveries(db, id, auth.owner);
 
   // Convert to resource format
-  const resources: WebhookDeliveryResource[] = deliveries.map(d => ({
+  const resources: WebhookDeliveryResource[] = deliveries.map((d) => ({
     id: d.id,
     event_type: d.event_type,
     status: d.status,

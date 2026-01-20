@@ -124,8 +124,8 @@
         <div class="w-full">
           <p class="font-semibold">Security Notice</p>
           <p class="text-sm">
-            Use this secret to verify webhook signatures. All requests include an X-Webhook-Signature
-            header with HMAC-SHA256 signature.
+            Use this secret to verify webhook signatures. All requests include an
+            X-Webhook-Signature header with HMAC-SHA256 signature.
           </p>
         </div>
       </div>
@@ -153,7 +153,8 @@
             disabled={creating}
             required
           />
-          <span class="label-text-alt opacity-70 mt-1">HTTPS only, no localhost or private IPs</span>
+          <span class="label-text-alt opacity-70 mt-1">HTTPS only, no localhost or private IPs</span
+          >
         </div>
 
         <div class="form-control">
@@ -251,12 +252,7 @@
         </div>
 
         <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-ghost"
-            onclick={handleClose}
-            disabled={creating}
-          >
+          <button type="button" class="btn btn-ghost" onclick={handleClose} disabled={creating}>
             Cancel
           </button>
           <button type="submit" class="btn btn-primary" disabled={creating}>

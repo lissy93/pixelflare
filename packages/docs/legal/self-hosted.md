@@ -5,7 +5,7 @@ description: Terms for operators of self-hosted Pixelflare instances
 
 # Self-Hosted Instance Terms
 
-**Effective Date:** 8 December 2025
+**Effective Date:** 1st January 2026
 
 If you deploy your own Pixelflare instance, you acknowledge and agree to the following:
 

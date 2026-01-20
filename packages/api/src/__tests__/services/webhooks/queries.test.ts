@@ -353,7 +353,9 @@ describe('webhook queries', () => {
       await updateLastTriggered(mockDb, 'wh_123');
 
       expect(mockDb.update).toHaveBeenCalled();
-      expect(mockDb.set).toHaveBeenCalledWith(expect.objectContaining({ last_triggered_at: expect.any(String) }));
+      expect(mockDb.set).toHaveBeenCalledWith(
+        expect.objectContaining({ last_triggered_at: expect.any(String) })
+      );
     });
   });
 
@@ -532,9 +534,9 @@ describe('webhook queries', () => {
       };
       mockDb.select.mockReturnValue(selectMock);
 
-      await expect(getRecentDeliveries(mockDb, 'wh_nonexistent', 'user@example.com')).rejects.toThrow(
-        NotFoundError
-      );
+      await expect(
+        getRecentDeliveries(mockDb, 'wh_nonexistent', 'user@example.com')
+      ).rejects.toThrow(NotFoundError);
     });
   });
 });

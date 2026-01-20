@@ -65,9 +65,7 @@ describe('validateWebhookUrl', () => {
 
   it('should accept URLs with query parameters', () => {
     expect(() => validateWebhookUrl('https://example.com/webhook?token=abc123')).not.toThrow();
-    expect(() =>
-      validateWebhookUrl('https://example.com/webhook?foo=bar&baz=qux')
-    ).not.toThrow();
+    expect(() => validateWebhookUrl('https://example.com/webhook?foo=bar&baz=qux')).not.toThrow();
   });
 
   it('should accept URLs with fragments', () => {

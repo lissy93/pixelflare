@@ -5,7 +5,7 @@ description: Security practices and responsible disclosure
 
 # Security Policy
 
-**Last Updated:** 8 December 2025
+**Last Updated:** 1st January 2026
 
 ## Our Commitment
 
