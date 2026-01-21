@@ -449,7 +449,9 @@ pnpm dev
 
 ### Consume
 
-```
+> The web UI will help you build URLs for your images, in exact sizes, configurations, and more.
+
+```bash
 # Full path with album organization
 https://pixelflare.cc/{user}/{album}/{filename}
 

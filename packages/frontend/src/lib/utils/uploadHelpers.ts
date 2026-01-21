@@ -109,15 +109,16 @@ export function addImageFile(uppy: Uppy, file: File) {
       type: file.type,
       data: file,
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error('Failed to add file:', err);
 
     // Provide user-friendly error messages based on error type
-    if (err.message && err.message.includes('duplicate')) {
+    const error = err as Error;
+    if (error.message && error.message.includes('duplicate')) {
       toast.warning(`"${file.name}" is already in the upload queue`);
-    } else if (err.message && err.message.includes('size')) {
+    } else if (error.message && error.message.includes('size')) {
       toast.error(`"${file.name}" is too large (max 100MB)`);
-    } else if (err.message && err.message.includes('type')) {
+    } else if (error.message && error.message.includes('type')) {
       toast.error(`"${file.name}" has an unsupported file type`);
     } else {
       toast.error(`Failed to add "${file.name}"`);

@@ -1,0 +1,74 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { Globe, AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import type { UsageStatsResource } from '@pixflare/shared/types';
+  import PageMeta from '$lib/components/PageMeta.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
+  import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
+  import { loadUsageStats } from '$lib/utils/stats-loader';
+
+  let selectedPeriod = $state(30);
+  let loading = $state(true);
+  let stats = $state<UsageStatsResource | null>(null);
+
+  async function loadData() {
+    loading = true;
+    try {
+      const { currentStats } = await loadUsageStats(selectedPeriod);
+      stats = currentStats;
+    } finally {
+      loading = false;
+    }
+  }
+
+  $effect(() => {
+    void selectedPeriod;
+    untrack(() => {
+      loadData();
+    });
+  });
+</script>
+
+<PageMeta route="stats" />
+
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-3 mb-1">
+          <a href="/app/stats" class="btn btn-ghost btn-sm btn-square">
+            <ArrowLeft class="w-4 h-4" />
+          </a>
+          <h1 class="text-3xl font-bold flex items-center gap-2">
+            <Globe class="w-7 h-7" />
+            Top Referrers
+          </h1>
+        </div>
+        <p class="text-base-content/60 ml-14">Traffic sources and referrer analytics</p>
+      </div>
+
+      <PeriodSelector bind:selectedPeriod />
+    </div>
+  </div>
+
+  {#if loading}
+    <EmptyState
+      loading={true}
+      title="Loading referrers..."
+      description="Fetching referrer statistics"
+      variant="info"
+      showCard={true}
+    />
+  {:else if !stats}
+    <EmptyState
+      icon={AlertCircle}
+      title="No referrer data"
+      description="No referrer data available for this period."
+      showCard={true}
+    />
+  {:else}
+    <TopReferrersSection {stats} {loading} />
+  {/if}
+</div>

@@ -89,9 +89,10 @@
             type: file.type,
             data: file,
           });
-        } catch (err: any) {
-          console.error('Failed to add file:', err);
-          if (err.message && err.message.includes('duplicate')) {
+        } catch (err) {
+          const error = err as Error;
+          console.error('Failed to add file:', error);
+          if (error.message && error.message.includes('duplicate')) {
             toast.warning(`"${file.name}" is already in the upload queue`);
           } else {
             toast.error(`Failed to add "${file.name}"`);
@@ -118,9 +119,10 @@
             type: file.type,
             data: file,
           });
-        } catch (err: any) {
-          console.error('Failed to add file:', err);
-          if (err.message && err.message.includes('duplicate')) {
+        } catch (err) {
+          const error = err as Error;
+          console.error('Failed to add file:', error);
+          if (error.message && error.message.includes('duplicate')) {
             toast.warning(`"${file.name}" is already in the upload queue`);
           } else {
             toast.error(`Failed to add "${file.name}"`);
@@ -275,19 +277,20 @@
       uppy.addFile({ name: file.name, type: file.type, data: file });
 
       toast.success(t(m.toast_screenshot_success));
-    } catch (err: any) {
-      if (err.name === 'AbortError') return;
+    } catch (err) {
+      const error = err as Error & { name: string };
+      if (error.name === 'AbortError') return;
 
-      console.error('Failed to capture screenshot:', err);
+      console.error('Failed to capture screenshot:', error);
 
-      if (err.name === 'NotAllowedError') {
+      if (error.name === 'NotAllowedError') {
         toast.error(t(m.toast_screenshot_permissionDenied));
-      } else if (err.name === 'NotFoundError') {
+      } else if (error.name === 'NotFoundError') {
         toast.error(t(m.toast_screenshot_noScreen));
-      } else if (err.message?.includes('duplicate')) {
+      } else if (error.message?.includes('duplicate')) {
         toast.warning(t(m.toast_screenshot_alreadyQueued));
       } else {
-        handleError(err, { operation: 'Capture screenshot', component: 'CustomDropzone' });
+        handleError(error, { operation: 'Capture screenshot', component: 'CustomDropzone' });
         toast.error(t(m.toast_screenshot_error));
       }
     } finally {
@@ -330,11 +333,12 @@
           });
 
           addedCount++;
-        } catch (err: any) {
-          if (err.message?.includes('duplicate')) {
+        } catch (err) {
+          const error = err as Error;
+          if (error.message?.includes('duplicate')) {
             console.warn(`Skipping duplicate file: ${sanitizedFilename}`);
           } else {
-            console.error(`Failed to add file ${sanitizedFilename}:`, err);
+            console.error(`Failed to add file ${sanitizedFilename}:`, error);
           }
         }
       });
@@ -346,13 +350,14 @@
       } else {
         toast.success(t(m.toast_zip_success, { count: addedCount }));
       }
-    } catch (err: any) {
-      console.error('Failed to process ZIP file:', err);
+    } catch (err) {
+      const error = err as Error;
+      console.error('Failed to process ZIP file:', error);
 
-      if (err.message?.includes('Encrypted') || err.message?.includes('password')) {
+      if (error.message?.includes('Encrypted') || error.message?.includes('password')) {
         toast.error(t(m.toast_zip_corrupted));
       } else {
-        handleError(err, { operation: 'Import from ZIP', component: 'CustomDropzone' });
+        handleError(error, { operation: 'Import from ZIP', component: 'CustomDropzone' });
         toast.error(t(m.toast_zip_error));
       }
     }
@@ -379,11 +384,12 @@
               data: file,
             });
             addedCount++;
-          } catch (err: any) {
-            if (err.message?.includes('duplicate')) {
+          } catch (err) {
+            const error = err as Error;
+            if (error.message?.includes('duplicate')) {
               console.warn(`Skipping duplicate file: ${file.name}`);
             } else {
-              console.error(`Failed to add file ${file.name}:`, err);
+              console.error(`Failed to add file ${file.name}:`, error);
             }
           }
         }

@@ -46,19 +46,20 @@
       hasMultipleCameras = videoDevices.length > 1;
 
       return true;
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to start camera:', err);
+      const error = err as Error & { name: string };
 
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
         toast.error(t(m.toast_camera_permissionDenied));
-      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
         toast.error(t(m.toast_camera_notFound));
-      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
         toast.error(t(m.toast_camera_inUse));
-      } else if (err.name === 'OverconstrainedError') {
+      } else if (error.name === 'OverconstrainedError') {
         toast.error(t(m.toast_camera_notReadable));
       } else {
-        handleError(err, { operation: 'Start camera', component: 'CameraModal' });
+        handleError(error, { operation: 'Start camera', component: 'CameraModal' });
         toast.error(t(m.toast_camera_error));
       }
 
@@ -112,13 +113,14 @@
 
       toast.success(t(m.toast_photo_success));
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to capture photo:', err);
+      const error = err as Error;
 
-      if (err.message?.includes('duplicate')) {
+      if (error.message?.includes('duplicate')) {
         toast.warning(t(m.toast_photo_alreadyQueued));
       } else {
-        handleError(err, { operation: 'Capture photo', component: 'CameraModal' });
+        handleError(error, { operation: 'Capture photo', component: 'CameraModal' });
         toast.error(t(m.toast_photo_error));
       }
     } finally {
