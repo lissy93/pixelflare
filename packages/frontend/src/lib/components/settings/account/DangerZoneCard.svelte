@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { Trash2, TriangleAlert } from 'lucide-svelte';
-  import ComingSoonAlert from '$lib/components/settings/ComingSoonAlert.svelte';
+  import { Trash2, TriangleAlert, ArrowRight } from 'lucide-svelte';
   import { t, m } from '$lib/utils/language';
 </script>
 
@@ -10,22 +9,24 @@
       <TriangleAlert class="w-5 h-5" />
       {t(m.settings_account_dangerZone)}
     </h3>
-    <p class="text-sm text-base-content/70">{t(m.settings_account_dangerZone_description)}</p>
+    <p class="text-sm text-base-content/70">
+      Manage data deletion and account closure. Use Deletion Tools to safely remove your content or
+      permanently close your account.
+    </p>
 
     <div class="divider"></div>
 
     <div>
-      <h4 class="font-medium mb-2">{t(m.settings_account_deleteAccount)}</h4>
+      <h4 class="font-medium mb-2">Deletion Tools</h4>
       <p class="text-sm opacity-70 mb-4">
-        {t(m.settings_account_deleteAccount_description)}
+        Access tools to delete images, manage your data, or permanently close your account.
       </p>
 
-      <button class="btn btn-error btn-outline" disabled>
+      <a href="/app/settings/deletion-tools" class="btn btn-error btn-outline gap-2">
         <Trash2 class="w-4 h-4" />
-        {t(m.settings_account_deleteAccount)}
-      </button>
-
-      <ComingSoonAlert type="warning" message={t(m.settings_account_delete_admin)} />
+        Go to Deletion Tools
+        <ArrowRight class="w-4 h-4" />
+      </a>
     </div>
   </div>
 </div>

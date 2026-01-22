@@ -11,6 +11,8 @@
     cancelLabel?: string;
     variant?: 'danger' | 'warning' | 'info';
     warningMessage?: string;
+    requireCheckbox?: boolean;
+    checkboxLabel?: string;
     onConfirm: () => void;
     onCancel: () => void;
   }
@@ -24,6 +26,8 @@
     cancelLabel = 'Cancel',
     variant = 'danger',
     warningMessage,
+    requireCheckbox = false,
+    checkboxLabel = 'I understand this action cannot be undone',
     onConfirm,
     onCancel,
   }: Props = $props();
@@ -31,6 +35,7 @@
 
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
+  let isChecked = $state(false);
 
   const variantClasses = {
     danger: 'btn-error',
@@ -38,13 +43,18 @@
     info: 'btn-primary',
   };
 
+  const isConfirmDisabled = $derived(requireCheckbox && !isChecked);
+
   function handleConfirm() {
+    if (isConfirmDisabled) return;
     isOpen = false;
+    isChecked = false;
     onConfirm();
   }
 
   function handleCancel() {
     isOpen = false;
+    isChecked = false;
     onCancel();
   }
 
@@ -120,6 +130,20 @@
               <InlineAlert type="error" message={warningMessage} />
             </div>
           {/if}
+
+          {#if requireCheckbox}
+            <div class="mt-4">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  bind:checked={isChecked}
+                  class="checkbox checkbox-sm"
+                  aria-label={checkboxLabel}
+                />
+                <span class="text-sm opacity-90">{checkboxLabel}</span>
+              </label>
+            </div>
+          {/if}
         </div>
       </div>
 
@@ -130,6 +154,7 @@
         <button
           type="button"
           onclick={handleConfirm}
+          disabled={isConfirmDisabled}
           class="btn {variantClasses[variant]} min-w-24"
         >
           {confirmLabel}

@@ -15,3 +15,10 @@ export const PAGINATION = {
   MIN_LIMIT: 5, // Minimum page size (UI)
   OPTIONS: PAGINATION_OPTIONS, // Available options (just for UI)
 } as const;
+
+/**
+ * D1 Database query batching configuration
+ * D1 has a ~100 parameter limit for queries. Use 90 to safely account for
+ * additional WHERE clause parameters (owner, status, etc.)
+ */
+export const DB_QUERY_BATCH_SIZE = 90;

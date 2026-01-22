@@ -104,6 +104,9 @@ export {
 // Re-export profile endpoints
 export { getProfile, updateProfile } from './operations/profile';
 
+// Re-export user endpoints
+export { bulkDeleteImages, deleteAccount } from './operations/user';
+
 // Re-export billing endpoints
 export {
   getSubscription,

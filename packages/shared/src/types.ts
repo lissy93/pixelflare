@@ -617,6 +617,7 @@ export interface ListImagesParams {
   sort?: 'relevance' | 'recent' | 'bytes';
   dateFrom?: string; // ISO date string (YYYY-MM-DD)
   dateTo?: string; // ISO date string (YYYY-MM-DD)
+  include_metadata?: boolean; // If false, skip loading tags and favourite status (default: true)
 }
 
 // ============================================================================

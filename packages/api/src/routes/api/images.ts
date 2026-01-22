@@ -92,6 +92,7 @@ imagesRouter.openapi(listImagesRoute, async (c) => {
       include_deleted: query.include_deleted,
       dateFrom: query.from,
       dateTo: query.to,
+      include_metadata: query.include_metadata,
     },
     c.env.CDN_PUBLIC_HOST,
     c.env.DB

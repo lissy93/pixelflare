@@ -84,6 +84,11 @@ export const listImagesRoute = createRoute({
           example: '2024-12-31',
           description: 'Filter by creation date (end, YYYY-MM-DD)',
         }),
+      include_metadata: z.coerce.boolean().optional().default(true).openapi({
+        example: true,
+        description:
+          'Include tags and favourite status (set to false for better performance when metadata not needed)',
+      }),
     }),
   },
   responses: {

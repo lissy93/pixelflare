@@ -26,6 +26,7 @@ export async function listImages(
     sort?: 'relevance' | 'recent' | 'bytes';
     dateFrom?: string;
     dateTo?: string;
+    include_metadata?: boolean;
   },
   fetch?: typeof globalThis.fetch
 ): Promise<PaginatedResponse<ImageResource>> {
@@ -48,6 +49,7 @@ export async function listImages(
   if (params?.sort) queryParams.set('sort', params.sort);
   if (params?.dateFrom) queryParams.set('from', params.dateFrom);
   if (params?.dateTo) queryParams.set('to', params.dateTo);
+  if (params?.include_metadata === false) queryParams.set('include_metadata', 'false');
 
   const query = queryParams.toString();
   return apiRequest(`/v1/images${query ? `?${query}` : ''}`, {

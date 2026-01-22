@@ -24,6 +24,7 @@ import { publicRouter } from './public';
 import { settingsRouter } from './settings';
 import { statusRouter } from './status';
 import { tagsRouter } from './tags';
+import { userRouter } from './user';
 import { webhooksRouter } from './webhooks';
 import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
@@ -565,6 +566,7 @@ apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
+apiRouter.route('/user', userRouter);
 apiRouter.route('/webhooks', webhooksRouter);
 
 // Favourites routes (includes /images/:id/favourite and /favourites)

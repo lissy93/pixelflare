@@ -7,7 +7,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { images, imageTags, favourites } from '@database';
 import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
-import { PAGINATION } from '@pixflare/config';
+import { PAGINATION, DB_QUERY_BATCH_SIZE } from '@pixflare/config';
 import type {
   Image,
   ImageResource,
@@ -336,19 +336,29 @@ export async function listImages(
     imageRows = hasMore ? results.slice(0, limit) : results;
   }
 
-  // Fetch tags for all images
+  // Optionally fetch tags and favourites (skip for better performance when not needed)
+  const includeMetadata = params.include_metadata !== false; // Default to true
   const imageIds = imageRows.map((img) => img.id);
-  const tagsRows =
-    imageIds.length > 0
-      ? await db.select().from(imageTags).where(inArray(imageTags.image_id, imageIds))
-      : [];
-
-  // Group tags by image ID
   const tagsByImageId = new Map<string, string[]>();
-  for (const tagRow of tagsRows) {
-    const existing = tagsByImageId.get(tagRow.image_id) || [];
-    existing.push(tagRow.tag_slug);
-    tagsByImageId.set(tagRow.image_id, existing);
+
+  if (includeMetadata && imageIds.length > 0) {
+    const tagsRows: (typeof imageTags.$inferSelect)[] = [];
+
+    for (let i = 0; i < imageIds.length; i += DB_QUERY_BATCH_SIZE) {
+      const batch = imageIds.slice(i, i + DB_QUERY_BATCH_SIZE);
+      const batchResults = await db
+        .select()
+        .from(imageTags)
+        .where(inArray(imageTags.image_id, batch));
+      tagsRows.push(...batchResults);
+    }
+
+    // Group tags by image ID
+    for (const tagRow of tagsRows) {
+      const existing = tagsByImageId.get(tagRow.image_id) || [];
+      existing.push(tagRow.tag_slug);
+      tagsByImageId.set(tagRow.image_id, existing);
+    }
   }
 
   // Filter by tag(s) if specified
@@ -364,12 +374,14 @@ export async function listImages(
     });
   }
 
-  // Fetch favourite statuses for all images
-  const favouriteStatuses = await getFavouriteStatuses(
-    db,
-    owner,
-    filteredImages.map((img) => img.id)
-  );
+  // Fetch favourite statuses (only if metadata is needed)
+  const favouriteStatuses = includeMetadata
+    ? await getFavouriteStatuses(
+        db,
+        owner,
+        filteredImages.map((img) => img.id)
+      )
+    : new Map<string, boolean>();
 
   // Convert to resources
   const resources = filteredImages.map((img) =>
@@ -449,26 +461,38 @@ export async function getImagesBatch(
 ): Promise<ImageResource[]> {
   if (imageIds.length === 0) return [];
 
-  // Fetch all images in a single query
-  const imagesResult = await db
-    .select()
-    .from(images)
-    .where(
-      and(
-        inArray(images.id, imageIds),
-        eq(images.owner, owner),
-        isNull(images.deleted_at),
-        or(
-          isNull(images.expiration_date),
-          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+  const imagesResult: Image[] = [];
+
+  for (let i = 0; i < imageIds.length; i += DB_QUERY_BATCH_SIZE) {
+    const batch = imageIds.slice(i, i + DB_QUERY_BATCH_SIZE);
+    const batchResults = await db
+      .select()
+      .from(images)
+      .where(
+        and(
+          inArray(images.id, batch),
+          eq(images.owner, owner),
+          isNull(images.deleted_at),
+          or(
+            isNull(images.expiration_date),
+            sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+          )
         )
-      )
-    );
+      );
+    imagesResult.push(...batchResults);
+  }
 
   if (imagesResult.length === 0) return [];
 
-  // Fetch all tags in a single query
-  const tagsResult = await db.select().from(imageTags).where(inArray(imageTags.image_id, imageIds));
+  const tagsResult: (typeof imageTags.$inferSelect)[] = [];
+  for (let i = 0; i < imageIds.length; i += DB_QUERY_BATCH_SIZE) {
+    const batch = imageIds.slice(i, i + DB_QUERY_BATCH_SIZE);
+    const batchResults = await db
+      .select()
+      .from(imageTags)
+      .where(inArray(imageTags.image_id, batch));
+    tagsResult.push(...batchResults);
+  }
 
   // Group tags by image ID
   const tagsByImage = new Map<string, string[]>();
@@ -478,7 +502,7 @@ export async function getImagesBatch(
     tagsByImage.set(tag.image_id, existing);
   }
 
-  // Fetch favourite statuses in a single query
+  // Fetch favourite statuses in batches
   const favouriteStatuses = await getFavouriteStatuses(db, owner, imageIds);
 
   // Build resources

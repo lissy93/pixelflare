@@ -156,6 +156,13 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     noindex: true,
     ogImage: '/og-default.png',
   },
+  'settings-profile': {
+    titleKey: 'meta_title_settings_profile',
+    descriptionKey: 'meta_desc_settings_profile',
+    ogType: 'website',
+    noindex: true,
+    ogImage: '/og-default.png',
+  },
   'settings-custom-domain': {
     titleKey: 'meta_title_settings_custom_domain',
     descriptionKey: 'meta_desc_settings_custom_domain',
@@ -208,6 +215,13 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   'settings-audit-log': {
     titleKey: 'meta_title_settings_audit_log',
     descriptionKey: 'meta_desc_settings_audit_log',
+    ogType: 'website',
+    noindex: true,
+    ogImage: '/og-default.png',
+  },
+  'settings-deletion-tools': {
+    titleKey: 'meta_title_settings_deletion_tools',
+    descriptionKey: 'meta_desc_settings_deletion_tools',
     ogType: 'website',
     noindex: true,
     ogImage: '/og-default.png',

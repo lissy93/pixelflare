@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**269 components** across **25 categories**
+**277 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -684,7 +684,7 @@ Image Preview
 
 ### Routes
 
-52 components
+54 components
 
 #### +error
 
@@ -826,6 +826,10 @@ Header
 
 #### +page
 
+**Path:** [`routes/app/settings/deletion-tools/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/deletion-tools/+page.svelte)
+
+#### +page
+
 **Path:** [`routes/app/settings/embed-settings/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/embed-settings/+page.svelte)
 
 Image View Mode
@@ -841,6 +845,10 @@ Status Card
 **Path:** [`routes/app/settings/info/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/info/+page.svelte)
 
 About Card
+
+#### +page
+
+**Path:** [`routes/app/settings/profile/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/profile/+page.svelte)
 
 #### +page
 
@@ -990,7 +998,7 @@ Sort Options
 
 ### settings
 
-40 components
+46 components
 
 #### AccessibilitySettings
 
@@ -1039,6 +1047,22 @@ URL Formats
 #### DangerZoneCard
 
 **Path:** [`lib/components/settings/account/DangerZoneCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/account/DangerZoneCard.svelte)
+
+#### DeleteAccountCard
+
+**Path:** [`lib/components/settings/deletion/DeleteAccountCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/deletion/DeleteAccountCard.svelte)
+
+First confirmation dialog
+
+#### DeleteImagesCard
+
+**Path:** [`lib/components/settings/deletion/DeleteImagesCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/deletion/DeleteImagesCard.svelte)
+
+Action buttons
+
+#### DeletionIntroCard
+
+**Path:** [`lib/components/settings/deletion/DeletionIntroCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/deletion/DeletionIntroCard.svelte)
 
 #### EmbedFormatsSettings
 
@@ -1114,6 +1138,14 @@ View Mode
 
 **Path:** [`lib/components/settings/billing/PlanStatusBadge.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/billing/PlanStatusBadge.svelte)
 
+#### ProfileInformationCard
+
+**Path:** [`lib/components/settings/profile/ProfileInformationCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/profile/ProfileInformationCard.svelte)
+
+#### ProfileVisibilityCard
+
+**Path:** [`lib/components/settings/profile/ProfileVisibilityCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/profile/ProfileVisibilityCard.svelte)
+
 #### PublicProfileEditor
 
 **Path:** [`lib/components/settings/account/PublicProfileEditor.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/account/PublicProfileEditor.svelte)
@@ -1165,6 +1197,10 @@ Current Selection Display
 #### ToggleSetting
 
 **Path:** [`lib/components/settings/ToggleSetting.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/ToggleSetting.svelte)
+
+#### UpgradeSponsorCard
+
+**Path:** [`lib/components/settings/UpgradeSponsorCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/UpgradeSponsorCard.svelte)
 
 #### UserConnectionCard
 
@@ -1500,277 +1536,285 @@ Album Selection
 
 ## Quick Reference
 
-| Component | Category | Path |
-|-----------|----------|------|
-| `AlbumCard` | albums | `lib/components/albums` |
-| `CreateAlbumModal` | albums | `lib/components/albums` |
-| `StatCard` | analytics | `lib/components/analytics` |
-| `UsageChart` | analytics | `lib/components/analytics` |
-| `BarChart` | charts | `lib/components/charts` |
-| `CountriesCell` | charts | `lib/components/charts/table-cells` |
-| `DonutChart` | charts | `lib/components/charts` |
-| `DualAxisChart` | charts | `lib/components/charts` |
-| `ImageInfoCell` | charts | `lib/components/charts/table-cells` |
-| `MetricCard` | charts | `lib/components/charts` |
-| `MiniBarChart` | charts | `lib/components/charts` |
-| `MiniDonutChart` | charts | `lib/components/charts` |
-| `SankeyChart` | charts | `lib/components/charts` |
-| `SparkBar` | charts | `lib/components/charts` |
-| `StatsCell` | charts | `lib/components/charts/table-cells` |
-| `TopImagesTable` | charts | `lib/components/charts` |
-| `TrendCell` | charts | `lib/components/charts/table-cells` |
-| `VariantsCountriesCell` | charts | `lib/components/charts/table-cells` |
-| `VariantUsageChart` | charts | `lib/components/charts` |
-| `WorldMap` | charts | `lib/components/charts` |
-| `FeatureLockedNotice` | common | `lib/components/common` |
-| `AlbumsSection` | dashboard | `lib/components/dashboard` |
-| `CollapsibleSection` | dashboard | `lib/components/dashboard` |
-| `FavouritesSection` | dashboard | `lib/components/dashboard` |
-| `QuickUploadSection` | dashboard | `lib/components/dashboard` |
-| `RecentsSection` | dashboard | `lib/components/dashboard` |
-| `SearchSection` | dashboard | `lib/components/dashboard` |
-| `UsageLimitAlert` | dashboard | `lib/components/dashboard` |
-| `DataCard` | data | `lib/components/data` |
-| `StatusAlert` | data | `lib/components/data` |
-| `APIKeyCard` | data-sync | `lib/components/data-sync/api-keys` |
-| `APIKeysIntro` | data-sync | `lib/components/data-sync/api-keys` |
-| `APIKeysWrapper` | data-sync | `lib/components/data-sync` |
-| `CreateAPIKeyModal` | data-sync | `lib/components/data-sync/api-keys` |
-| `CreateWebhookModal` | data-sync | `lib/components/data-sync/webhooks` |
-| `S3ConfigForm` | data-sync | `lib/components/data-sync/s3-backup` |
-| `S3ConfigWrapper` | data-sync | `lib/components/data-sync` |
-| `S3SyncStatus` | data-sync | `lib/components/data-sync/s3-backup` |
-| `WebhookCard` | data-sync | `lib/components/data-sync/webhooks` |
-| `WebhooksWrapper` | data-sync | `lib/components/data-sync` |
-| `CropOverlay` | editor | `lib/components/editor` |
-| `EditorSidebar` | editor | `lib/components/editor` |
-| `EditorToolbar` | editor | `lib/components/editor` |
-| `ImageEditorModal` | editor | `lib/components/editor` |
-| `QuickActionsPanel` | editor | `lib/components/editor` |
-| `ColorSelector` | form | `lib/components/form` |
-| `Input` | form | `lib/components/form` |
-| `Select` | form | `lib/components/form` |
-| `TagInput` | form | `lib/components/form` |
-| `Textarea` | form | `lib/components/form` |
-| `APISection` | home | `lib/components/home` |
-| `CloudflareSection` | home | `lib/components/home` |
-| `CoreFeaturesSection` | home | `lib/components/home` |
-| `CTASection` | home | `lib/components/home` |
-| `DataOwnershipSection` | home | `lib/components/home` |
-| `DeploymentSection` | home | `lib/components/home` |
-| `FAQSection` | home | `lib/components/home` |
-| `FeaturesTimeline` | home | `lib/components/home` |
-| `HeroSection` | home | `lib/components/home` |
-| `PricingSection` | home | `lib/components/home` |
-| `StatsSection` | home | `lib/components/home` |
-| `TechSpecsSection` | home | `lib/components/home` |
-| `TestimonialsSection` | home | `lib/components/home` |
-| `WebUISection` | home | `lib/components/home` |
-| `AIAnalysisSection` | image-details | `lib/components/image-details` |
-| `CustomVariantBuilder` | image-details | `lib/components/image-details` |
-| `EmbedCodesSection` | image-details | `lib/components/image-details` |
-| `EncryptionSection` | image-details | `lib/components/image-details` |
-| `ExifViewer` | image-details | `lib/components/image-details` |
-| `ExpirationSection` | image-details | `lib/components/image-details` |
-| `ImageDetailsSection` | image-details | `lib/components/image-details` |
-| `ImagePreview` | image-details | `lib/components/image-details` |
-| `ImageStatsSection` | image-details | `lib/components/image-details` |
-| `ImageStatusBadges` | image-details | `lib/components/image-details` |
-| `SaveCustomVariantModal` | image-details | `lib/components/image-details` |
-| `VariantsList` | image-details | `lib/components/image-details` |
-| `DecryptionAnimation` | image-viewer | `lib/components/image-viewer` |
-| `ImageActionToolbar` | image-viewer | `lib/components/image-viewer` |
-| `ImageContainer` | image-viewer | `lib/components/image-viewer` |
-| `ImageViewerSkeleton` | image-viewer | `lib/components/image-viewer` |
-| `MoveImageModal` | image-viewer | `lib/components/image-viewer` |
-| `BulkActionsToolbar` | images | `lib/components/images` |
-| `BulkTagsModal` | images | `lib/components/images` |
-| `EditImageModal` | images | `lib/components/images` |
-| `ImageCard` | images | `lib/components/images` |
-| `ImageGrid` | images | `lib/components/images` |
-| `ImageSearchSortHead` | images | `lib/components/images` |
-| `ImagesViewContainer` | images | `lib/components/images` |
-| `Pagination` | images | `lib/components/images` |
-| `ReplaceImageModal` | images | `lib/components/images` |
-| `TagChip` | images | `lib/components/images` |
-| `KeyboardShortcuts` | KeyboardShortcuts.svelte | `lib/components` |
-| `AppSidebar` | layout | `lib/components/layout` |
-| `Footer` | layout | `lib/components/layout` |
-| `LanguageSwitcher` | layout | `lib/components/layout` |
-| `Navbar` | layout | `lib/components/layout` |
-| `SectionNav` | layout | `lib/components/layout` |
-| `SidebarNav` | layout | `lib/components/layout` |
-| `ThemeSwitcher` | layout | `lib/components/layout` |
-| `PageMeta` | PageMeta.svelte | `lib/components` |
-| `AboutPixelflareSection` | public-profile | `lib/components/public-profile` |
-| `EncryptedImageAccessForm` | public-profile | `lib/components/public-profile` |
-| `EncryptedImagePlaceholder` | public-profile | `lib/components/public-profile` |
-| `ImageActionBar` | public-profile | `lib/components/public-profile` |
-| `ImageDetailsPanel` | public-profile | `lib/components/public-profile` |
-| `KeyboardShortcutsLegend` | public-profile | `lib/components/public-profile` |
-| `LoggedInPublicDashboard` | public-profile | `lib/components/public-profile` |
-| `MoreByAuthor` | public-profile | `lib/components/public-profile` |
-| `ProfileHeader` | public-profile | `lib/components/public-profile` |
-| `PublicAlbums` | public-profile | `lib/components/public-profile` |
-| `PublicImageCard` | public-profile | `lib/components/public-profile` |
-| `PublicImages` | public-profile | `lib/components/public-profile` |
-| `PublicProfileIntro` | public-profile | `lib/components/public-profile` |
-| `ShareSection` | public-profile | `lib/components/public-profile` |
-| `UserSearchCard` | public-profile | `lib/components/public-profile` |
-| `+error` | Routes | `routes` |
-| `+error` | Routes | `routes/app/albums/[album]` |
-| `+error` | Routes | `routes/u/[user]` |
-| `+error` | Routes | `routes/u/[user]/[album]` |
-| `+error` | Routes | `routes/u/[user]/[album]/[filename]` |
-| `+layout` | Routes | `routes` |
-| `+layout` | Routes | `routes/app` |
-| `+layout` | Routes | `routes/app/settings` |
-| `+layout` | Routes | `routes/u` |
-| `+page` | Routes | `routes` |
-| `+page` | Routes | `routes/about` |
-| `+page` | Routes | `routes/about/features` |
-| `+page` | Routes | `routes/about/pricing` |
-| `+page` | Routes | `routes/app` |
-| `+page` | Routes | `routes/app/albums` |
-| `+page` | Routes | `routes/app/albums/[album]` |
-| `+page` | Routes | `routes/app/albums/[album]/[filename]` |
-| `+page` | Routes | `routes/app/data` |
-| `+page` | Routes | `routes/app/favourites` |
-| `+page` | Routes | `routes/app/images` |
-| `+page` | Routes | `routes/app/recycle-bin` |
-| `+page` | Routes | `routes/app/search` |
-| `+page` | Routes | `routes/app/settings` |
-| `+page` | Routes | `routes/app/settings/account` |
-| `+page` | Routes | `routes/app/settings/api-keys` |
-| `+page` | Routes | `routes/app/settings/appearance` |
-| `+page` | Routes | `routes/app/settings/audit-log` |
-| `+page` | Routes | `routes/app/settings/custom-domain` |
-| `+page` | Routes | `routes/app/settings/embed-settings` |
-| `+page` | Routes | `routes/app/settings/encryption` |
-| `+page` | Routes | `routes/app/settings/info` |
-| `+page` | Routes | `routes/app/settings/s3-backup` |
-| `+page` | Routes | `routes/app/settings/status` |
-| `+page` | Routes | `routes/app/settings/upload-settings` |
-| `+page` | Routes | `routes/app/settings/usage` |
-| `+page` | Routes | `routes/app/settings/webhooks` |
-| `+page` | Routes | `routes/app/stats` |
-| `+page` | Routes | `routes/app/stats/albums` |
-| `+page` | Routes | `routes/app/stats/countries` |
-| `+page` | Routes | `routes/app/stats/flows` |
-| `+page` | Routes | `routes/app/stats/images` |
-| `+page` | Routes | `routes/app/stats/referrers` |
-| `+page` | Routes | `routes/app/stats/variants` |
-| `+page` | Routes | `routes/app/tags` |
-| `+page` | Routes | `routes/app/tags/[tag]` |
-| `+page` | Routes | `routes/app/upload` |
-| `+page` | Routes | `routes/docs` |
-| `+page` | Routes | `routes/login` |
-| `+page` | Routes | `routes/u` |
-| `+page` | Routes | `routes/u/[user]` |
-| `+page` | Routes | `routes/u/[user]/[album]` |
-| `+page` | Routes | `routes/u/[user]/[album]/[filename]` |
-| `RecentSearches` | search | `lib/components/search` |
-| `SearchBar` | search | `lib/components/search` |
-| `SearchFilters` | search | `lib/components/search` |
-| `SearchResults` | search | `lib/components/search` |
-| `AccessibilitySettings` | settings | `lib/components/settings` |
-| `AppInfoCard` | settings | `lib/components/settings/status` |
-| `AppStatusCard` | settings | `lib/components/settings/status` |
-| `AuthenticationMethodCard` | settings | `lib/components/settings/account` |
-| `CheckoutAlert` | settings | `lib/components/settings/billing` |
-| `CloudflareStatusCard` | settings | `lib/components/settings/status` |
-| `ComingSoonAlert` | settings | `lib/components/settings` |
-| `CustomDomainGuide` | settings | `lib/components/settings` |
-| `CustomDomainManager` | settings | `lib/components/settings` |
-| `DangerZoneCard` | settings | `lib/components/settings/account` |
-| `EmbedFormatsSettings` | settings | `lib/components/settings` |
-| `EmbedUrlSettings` | settings | `lib/components/settings` |
-| `EncryptionGuide` | settings | `lib/components/settings` |
-| `EncryptionStatus` | settings | `lib/components/settings` |
-| `ExportKeyBundle` | settings | `lib/components/settings` |
-| `FeaturesCard` | settings | `lib/components/settings/status` |
-| `HomepageSectionsSettings` | settings | `lib/components/settings` |
-| `ImageViewEmbedSettings` | settings | `lib/components/settings` |
-| `ImageViewSettings` | settings | `lib/components/settings` |
-| `InvoiceTable` | settings | `lib/components/settings/billing` |
-| `KeyRotation` | settings | `lib/components/settings` |
-| `LanguageSelector` | settings | `lib/components/settings` |
-| `OptionButton` | settings | `lib/components/settings` |
-| `PastDueAlert` | settings | `lib/components/settings/billing` |
-| `PaymentMethodDisplay` | settings | `lib/components/settings/billing` |
-| `PlanCard` | settings | `lib/components/settings/billing` |
-| `PlanStatusBadge` | settings | `lib/components/settings/billing` |
-| `PublicProfileEditor` | settings | `lib/components/settings/account` |
-| `QuotaCard` | settings | `lib/components/settings/billing` |
-| `SavedVariantsSettings` | settings | `lib/components/settings` |
-| `ScheduledTasksCard` | settings | `lib/components/settings/status` |
-| `SettingsCard` | settings | `lib/components/settings` |
-| `SettingsSearch` | settings | `lib/components/settings` |
-| `SettingsSelect` | settings | `lib/components/settings` |
-| `SettingsSidebar` | settings | `lib/components/settings` |
-| `SponsorBanner` | settings | `lib/components/settings/billing` |
-| `SubscriptionDetailsCard` | settings | `lib/components/settings/billing` |
-| `ThemeSelector` | settings | `lib/components/settings` |
-| `ToggleSetting` | settings | `lib/components/settings` |
-| `UserConnectionCard` | settings | `lib/components/settings/status` |
-| `AlbumGridSkeleton` | skeletons | `lib/components/skeletons` |
-| `ImageDetailSkeleton` | skeletons | `lib/components/skeletons` |
-| `ProfileSkeleton` | skeletons | `lib/components/skeletons` |
-| `BandwidthEfficiency` | stats | `lib/components/stats` |
-| `BandwidthEfficiencyCard` | stats | `lib/components/stats` |
-| `BandwidthOptimizationPanel` | stats | `lib/components/stats/variants` |
-| `CollapsibleSection` | stats | `lib/components/stats` |
-| `CountryList` | stats | `lib/components/stats` |
-| `CountryTimelineChart` | stats | `lib/components/stats` |
-| `DynamicVariantsSection` | stats | `lib/components/stats/variants` |
-| `GeographicDistribution` | stats | `lib/components/stats` |
-| `MetricsOverview` | stats | `lib/components/stats` |
-| `MiniBandwidthChart` | stats | `lib/components/stats` |
-| `MiniCountryChart` | stats | `lib/components/stats` |
-| `MiniStatCard` | stats | `lib/components/stats` |
-| `MiniStatsOverview` | stats | `lib/components/stats` |
-| `PeriodSelector` | stats | `lib/components/stats` |
-| `PresetVariantGrid` | stats | `lib/components/stats/variants` |
-| `ReferrerDomainList` | stats | `lib/components/stats` |
-| `ReferrerTimelineChart` | stats | `lib/components/stats` |
-| `RequestsFlowDiagram` | stats | `lib/components/stats` |
-| `TopAlbumsTable` | stats | `lib/components/stats` |
-| `TopCountriesSection` | stats | `lib/components/stats` |
-| `TopImagesSection` | stats | `lib/components/stats` |
-| `TopReferrersSection` | stats | `lib/components/stats` |
-| `TrafficChart` | stats | `lib/components/stats` |
-| `VariantBandwidthChart` | stats | `lib/components/stats` |
-| `VariantBreakdownTable` | stats | `lib/components/stats/variants` |
-| `VariantComparisonChart` | stats | `lib/components/stats/variants` |
-| `VariantStatsOverview` | stats | `lib/components/stats/variants` |
-| `VariantUsageTimeline` | stats | `lib/components/stats/variants` |
-| `TagCard` | tags | `lib/components/tags` |
-| `TagModal` | tags | `lib/components/tags` |
-| `Breadcrumb` | ui | `lib/components/ui` |
-| `ConfirmDialog` | ui | `lib/components/ui` |
-| `ContextMenu` | ui | `lib/components/ui` |
-| `CopyInput` | ui | `lib/components/ui` |
-| `EmptyState` | ui | `lib/components/ui` |
-| `InlineAlert` | ui | `lib/components/ui` |
-| `LoadingSpinner` | ui | `lib/components/ui` |
-| `Modal` | ui | `lib/components/ui` |
-| `NotFound` | ui | `lib/components/ui` |
-| `ProgressiveImage` | ui | `lib/components/ui` |
-| `SegmentedControl` | ui | `lib/components/ui` |
-| `Select` | ui | `lib/components/ui` |
-| `ShareButtons` | ui | `lib/components/ui` |
-| `ShareModal` | ui | `lib/components/ui` |
-| `Skeleton` | ui | `lib/components/ui` |
-| `Toaster` | ui | `lib/components/ui/Toast` |
-| `AlbumDropdown` | upload | `lib/components/upload` |
-| `CameraModal` | upload | `lib/components/upload` |
-| `CustomDropzone` | upload | `lib/components/upload` |
-| `FileUploadCard` | upload | `lib/components/upload` |
-| `ImageMetadataFields` | upload | `lib/components/upload` |
-| `ImportFromURLModal` | upload | `lib/components/upload` |
-| `UploadFooter` | upload | `lib/components/upload` |
-| `UploadProgressList` | upload | `lib/components/upload` |
-| `UploadSettings` | upload | `lib/components/upload` |
+| Component                    | Category                 | Path                                   |
+| ---------------------------- | ------------------------ | -------------------------------------- |
+| `AlbumCard`                  | albums                   | `lib/components/albums`                |
+| `CreateAlbumModal`           | albums                   | `lib/components/albums`                |
+| `StatCard`                   | analytics                | `lib/components/analytics`             |
+| `UsageChart`                 | analytics                | `lib/components/analytics`             |
+| `BarChart`                   | charts                   | `lib/components/charts`                |
+| `CountriesCell`              | charts                   | `lib/components/charts/table-cells`    |
+| `DonutChart`                 | charts                   | `lib/components/charts`                |
+| `DualAxisChart`              | charts                   | `lib/components/charts`                |
+| `ImageInfoCell`              | charts                   | `lib/components/charts/table-cells`    |
+| `MetricCard`                 | charts                   | `lib/components/charts`                |
+| `MiniBarChart`               | charts                   | `lib/components/charts`                |
+| `MiniDonutChart`             | charts                   | `lib/components/charts`                |
+| `SankeyChart`                | charts                   | `lib/components/charts`                |
+| `SparkBar`                   | charts                   | `lib/components/charts`                |
+| `StatsCell`                  | charts                   | `lib/components/charts/table-cells`    |
+| `TopImagesTable`             | charts                   | `lib/components/charts`                |
+| `TrendCell`                  | charts                   | `lib/components/charts/table-cells`    |
+| `VariantsCountriesCell`      | charts                   | `lib/components/charts/table-cells`    |
+| `VariantUsageChart`          | charts                   | `lib/components/charts`                |
+| `WorldMap`                   | charts                   | `lib/components/charts`                |
+| `FeatureLockedNotice`        | common                   | `lib/components/common`                |
+| `AlbumsSection`              | dashboard                | `lib/components/dashboard`             |
+| `CollapsibleSection`         | dashboard                | `lib/components/dashboard`             |
+| `FavouritesSection`          | dashboard                | `lib/components/dashboard`             |
+| `QuickUploadSection`         | dashboard                | `lib/components/dashboard`             |
+| `RecentsSection`             | dashboard                | `lib/components/dashboard`             |
+| `SearchSection`              | dashboard                | `lib/components/dashboard`             |
+| `UsageLimitAlert`            | dashboard                | `lib/components/dashboard`             |
+| `DataCard`                   | data                     | `lib/components/data`                  |
+| `StatusAlert`                | data                     | `lib/components/data`                  |
+| `APIKeyCard`                 | data-sync                | `lib/components/data-sync/api-keys`    |
+| `APIKeysIntro`               | data-sync                | `lib/components/data-sync/api-keys`    |
+| `APIKeysWrapper`             | data-sync                | `lib/components/data-sync`             |
+| `CreateAPIKeyModal`          | data-sync                | `lib/components/data-sync/api-keys`    |
+| `CreateWebhookModal`         | data-sync                | `lib/components/data-sync/webhooks`    |
+| `S3ConfigForm`               | data-sync                | `lib/components/data-sync/s3-backup`   |
+| `S3ConfigWrapper`            | data-sync                | `lib/components/data-sync`             |
+| `S3SyncStatus`               | data-sync                | `lib/components/data-sync/s3-backup`   |
+| `WebhookCard`                | data-sync                | `lib/components/data-sync/webhooks`    |
+| `WebhooksWrapper`            | data-sync                | `lib/components/data-sync`             |
+| `CropOverlay`                | editor                   | `lib/components/editor`                |
+| `EditorSidebar`              | editor                   | `lib/components/editor`                |
+| `EditorToolbar`              | editor                   | `lib/components/editor`                |
+| `ImageEditorModal`           | editor                   | `lib/components/editor`                |
+| `QuickActionsPanel`          | editor                   | `lib/components/editor`                |
+| `ColorSelector`              | form                     | `lib/components/form`                  |
+| `Input`                      | form                     | `lib/components/form`                  |
+| `Select`                     | form                     | `lib/components/form`                  |
+| `TagInput`                   | form                     | `lib/components/form`                  |
+| `Textarea`                   | form                     | `lib/components/form`                  |
+| `APISection`                 | home                     | `lib/components/home`                  |
+| `CloudflareSection`          | home                     | `lib/components/home`                  |
+| `CoreFeaturesSection`        | home                     | `lib/components/home`                  |
+| `CTASection`                 | home                     | `lib/components/home`                  |
+| `DataOwnershipSection`       | home                     | `lib/components/home`                  |
+| `DeploymentSection`          | home                     | `lib/components/home`                  |
+| `FAQSection`                 | home                     | `lib/components/home`                  |
+| `FeaturesTimeline`           | home                     | `lib/components/home`                  |
+| `HeroSection`                | home                     | `lib/components/home`                  |
+| `PricingSection`             | home                     | `lib/components/home`                  |
+| `StatsSection`               | home                     | `lib/components/home`                  |
+| `TechSpecsSection`           | home                     | `lib/components/home`                  |
+| `TestimonialsSection`        | home                     | `lib/components/home`                  |
+| `WebUISection`               | home                     | `lib/components/home`                  |
+| `AIAnalysisSection`          | image-details            | `lib/components/image-details`         |
+| `CustomVariantBuilder`       | image-details            | `lib/components/image-details`         |
+| `EmbedCodesSection`          | image-details            | `lib/components/image-details`         |
+| `EncryptionSection`          | image-details            | `lib/components/image-details`         |
+| `ExifViewer`                 | image-details            | `lib/components/image-details`         |
+| `ExpirationSection`          | image-details            | `lib/components/image-details`         |
+| `ImageDetailsSection`        | image-details            | `lib/components/image-details`         |
+| `ImagePreview`               | image-details            | `lib/components/image-details`         |
+| `ImageStatsSection`          | image-details            | `lib/components/image-details`         |
+| `ImageStatusBadges`          | image-details            | `lib/components/image-details`         |
+| `SaveCustomVariantModal`     | image-details            | `lib/components/image-details`         |
+| `VariantsList`               | image-details            | `lib/components/image-details`         |
+| `DecryptionAnimation`        | image-viewer             | `lib/components/image-viewer`          |
+| `ImageActionToolbar`         | image-viewer             | `lib/components/image-viewer`          |
+| `ImageContainer`             | image-viewer             | `lib/components/image-viewer`          |
+| `ImageViewerSkeleton`        | image-viewer             | `lib/components/image-viewer`          |
+| `MoveImageModal`             | image-viewer             | `lib/components/image-viewer`          |
+| `BulkActionsToolbar`         | images                   | `lib/components/images`                |
+| `BulkTagsModal`              | images                   | `lib/components/images`                |
+| `EditImageModal`             | images                   | `lib/components/images`                |
+| `ImageCard`                  | images                   | `lib/components/images`                |
+| `ImageGrid`                  | images                   | `lib/components/images`                |
+| `ImageSearchSortHead`        | images                   | `lib/components/images`                |
+| `ImagesViewContainer`        | images                   | `lib/components/images`                |
+| `Pagination`                 | images                   | `lib/components/images`                |
+| `ReplaceImageModal`          | images                   | `lib/components/images`                |
+| `TagChip`                    | images                   | `lib/components/images`                |
+| `KeyboardShortcuts`          | KeyboardShortcuts.svelte | `lib/components`                       |
+| `AppSidebar`                 | layout                   | `lib/components/layout`                |
+| `Footer`                     | layout                   | `lib/components/layout`                |
+| `LanguageSwitcher`           | layout                   | `lib/components/layout`                |
+| `Navbar`                     | layout                   | `lib/components/layout`                |
+| `SectionNav`                 | layout                   | `lib/components/layout`                |
+| `SidebarNav`                 | layout                   | `lib/components/layout`                |
+| `ThemeSwitcher`              | layout                   | `lib/components/layout`                |
+| `PageMeta`                   | PageMeta.svelte          | `lib/components`                       |
+| `AboutPixelflareSection`     | public-profile           | `lib/components/public-profile`        |
+| `EncryptedImageAccessForm`   | public-profile           | `lib/components/public-profile`        |
+| `EncryptedImagePlaceholder`  | public-profile           | `lib/components/public-profile`        |
+| `ImageActionBar`             | public-profile           | `lib/components/public-profile`        |
+| `ImageDetailsPanel`          | public-profile           | `lib/components/public-profile`        |
+| `KeyboardShortcutsLegend`    | public-profile           | `lib/components/public-profile`        |
+| `LoggedInPublicDashboard`    | public-profile           | `lib/components/public-profile`        |
+| `MoreByAuthor`               | public-profile           | `lib/components/public-profile`        |
+| `ProfileHeader`              | public-profile           | `lib/components/public-profile`        |
+| `PublicAlbums`               | public-profile           | `lib/components/public-profile`        |
+| `PublicImageCard`            | public-profile           | `lib/components/public-profile`        |
+| `PublicImages`               | public-profile           | `lib/components/public-profile`        |
+| `PublicProfileIntro`         | public-profile           | `lib/components/public-profile`        |
+| `ShareSection`               | public-profile           | `lib/components/public-profile`        |
+| `UserSearchCard`             | public-profile           | `lib/components/public-profile`        |
+| `+error`                     | Routes                   | `routes`                               |
+| `+error`                     | Routes                   | `routes/app/albums/[album]`            |
+| `+error`                     | Routes                   | `routes/u/[user]`                      |
+| `+error`                     | Routes                   | `routes/u/[user]/[album]`              |
+| `+error`                     | Routes                   | `routes/u/[user]/[album]/[filename]`   |
+| `+layout`                    | Routes                   | `routes`                               |
+| `+layout`                    | Routes                   | `routes/app`                           |
+| `+layout`                    | Routes                   | `routes/app/settings`                  |
+| `+layout`                    | Routes                   | `routes/u`                             |
+| `+page`                      | Routes                   | `routes`                               |
+| `+page`                      | Routes                   | `routes/about`                         |
+| `+page`                      | Routes                   | `routes/about/features`                |
+| `+page`                      | Routes                   | `routes/about/pricing`                 |
+| `+page`                      | Routes                   | `routes/app`                           |
+| `+page`                      | Routes                   | `routes/app/albums`                    |
+| `+page`                      | Routes                   | `routes/app/albums/[album]`            |
+| `+page`                      | Routes                   | `routes/app/albums/[album]/[filename]` |
+| `+page`                      | Routes                   | `routes/app/data`                      |
+| `+page`                      | Routes                   | `routes/app/favourites`                |
+| `+page`                      | Routes                   | `routes/app/images`                    |
+| `+page`                      | Routes                   | `routes/app/recycle-bin`               |
+| `+page`                      | Routes                   | `routes/app/search`                    |
+| `+page`                      | Routes                   | `routes/app/settings`                  |
+| `+page`                      | Routes                   | `routes/app/settings/account`          |
+| `+page`                      | Routes                   | `routes/app/settings/api-keys`         |
+| `+page`                      | Routes                   | `routes/app/settings/appearance`       |
+| `+page`                      | Routes                   | `routes/app/settings/audit-log`        |
+| `+page`                      | Routes                   | `routes/app/settings/custom-domain`    |
+| `+page`                      | Routes                   | `routes/app/settings/deletion-tools`   |
+| `+page`                      | Routes                   | `routes/app/settings/embed-settings`   |
+| `+page`                      | Routes                   | `routes/app/settings/encryption`       |
+| `+page`                      | Routes                   | `routes/app/settings/info`             |
+| `+page`                      | Routes                   | `routes/app/settings/profile`          |
+| `+page`                      | Routes                   | `routes/app/settings/s3-backup`        |
+| `+page`                      | Routes                   | `routes/app/settings/status`           |
+| `+page`                      | Routes                   | `routes/app/settings/upload-settings`  |
+| `+page`                      | Routes                   | `routes/app/settings/usage`            |
+| `+page`                      | Routes                   | `routes/app/settings/webhooks`         |
+| `+page`                      | Routes                   | `routes/app/stats`                     |
+| `+page`                      | Routes                   | `routes/app/stats/albums`              |
+| `+page`                      | Routes                   | `routes/app/stats/countries`           |
+| `+page`                      | Routes                   | `routes/app/stats/flows`               |
+| `+page`                      | Routes                   | `routes/app/stats/images`              |
+| `+page`                      | Routes                   | `routes/app/stats/referrers`           |
+| `+page`                      | Routes                   | `routes/app/stats/variants`            |
+| `+page`                      | Routes                   | `routes/app/tags`                      |
+| `+page`                      | Routes                   | `routes/app/tags/[tag]`                |
+| `+page`                      | Routes                   | `routes/app/upload`                    |
+| `+page`                      | Routes                   | `routes/docs`                          |
+| `+page`                      | Routes                   | `routes/login`                         |
+| `+page`                      | Routes                   | `routes/u`                             |
+| `+page`                      | Routes                   | `routes/u/[user]`                      |
+| `+page`                      | Routes                   | `routes/u/[user]/[album]`              |
+| `+page`                      | Routes                   | `routes/u/[user]/[album]/[filename]`   |
+| `RecentSearches`             | search                   | `lib/components/search`                |
+| `SearchBar`                  | search                   | `lib/components/search`                |
+| `SearchFilters`              | search                   | `lib/components/search`                |
+| `SearchResults`              | search                   | `lib/components/search`                |
+| `AccessibilitySettings`      | settings                 | `lib/components/settings`              |
+| `AppInfoCard`                | settings                 | `lib/components/settings/status`       |
+| `AppStatusCard`              | settings                 | `lib/components/settings/status`       |
+| `AuthenticationMethodCard`   | settings                 | `lib/components/settings/account`      |
+| `CheckoutAlert`              | settings                 | `lib/components/settings/billing`      |
+| `CloudflareStatusCard`       | settings                 | `lib/components/settings/status`       |
+| `ComingSoonAlert`            | settings                 | `lib/components/settings`              |
+| `CustomDomainGuide`          | settings                 | `lib/components/settings`              |
+| `CustomDomainManager`        | settings                 | `lib/components/settings`              |
+| `DangerZoneCard`             | settings                 | `lib/components/settings/account`      |
+| `DeleteAccountCard`          | settings                 | `lib/components/settings/deletion`     |
+| `DeleteImagesCard`           | settings                 | `lib/components/settings/deletion`     |
+| `DeletionIntroCard`          | settings                 | `lib/components/settings/deletion`     |
+| `EmbedFormatsSettings`       | settings                 | `lib/components/settings`              |
+| `EmbedUrlSettings`           | settings                 | `lib/components/settings`              |
+| `EncryptionGuide`            | settings                 | `lib/components/settings`              |
+| `EncryptionStatus`           | settings                 | `lib/components/settings`              |
+| `ExportKeyBundle`            | settings                 | `lib/components/settings`              |
+| `FeaturesCard`               | settings                 | `lib/components/settings/status`       |
+| `HomepageSectionsSettings`   | settings                 | `lib/components/settings`              |
+| `ImageViewEmbedSettings`     | settings                 | `lib/components/settings`              |
+| `ImageViewSettings`          | settings                 | `lib/components/settings`              |
+| `InvoiceTable`               | settings                 | `lib/components/settings/billing`      |
+| `KeyRotation`                | settings                 | `lib/components/settings`              |
+| `LanguageSelector`           | settings                 | `lib/components/settings`              |
+| `OptionButton`               | settings                 | `lib/components/settings`              |
+| `PastDueAlert`               | settings                 | `lib/components/settings/billing`      |
+| `PaymentMethodDisplay`       | settings                 | `lib/components/settings/billing`      |
+| `PlanCard`                   | settings                 | `lib/components/settings/billing`      |
+| `PlanStatusBadge`            | settings                 | `lib/components/settings/billing`      |
+| `ProfileInformationCard`     | settings                 | `lib/components/settings/profile`      |
+| `ProfileVisibilityCard`      | settings                 | `lib/components/settings/profile`      |
+| `PublicProfileEditor`        | settings                 | `lib/components/settings/account`      |
+| `QuotaCard`                  | settings                 | `lib/components/settings/billing`      |
+| `SavedVariantsSettings`      | settings                 | `lib/components/settings`              |
+| `ScheduledTasksCard`         | settings                 | `lib/components/settings/status`       |
+| `SettingsCard`               | settings                 | `lib/components/settings`              |
+| `SettingsSearch`             | settings                 | `lib/components/settings`              |
+| `SettingsSelect`             | settings                 | `lib/components/settings`              |
+| `SettingsSidebar`            | settings                 | `lib/components/settings`              |
+| `SponsorBanner`              | settings                 | `lib/components/settings/billing`      |
+| `SubscriptionDetailsCard`    | settings                 | `lib/components/settings/billing`      |
+| `ThemeSelector`              | settings                 | `lib/components/settings`              |
+| `ToggleSetting`              | settings                 | `lib/components/settings`              |
+| `UpgradeSponsorCard`         | settings                 | `lib/components/settings`              |
+| `UserConnectionCard`         | settings                 | `lib/components/settings/status`       |
+| `AlbumGridSkeleton`          | skeletons                | `lib/components/skeletons`             |
+| `ImageDetailSkeleton`        | skeletons                | `lib/components/skeletons`             |
+| `ProfileSkeleton`            | skeletons                | `lib/components/skeletons`             |
+| `BandwidthEfficiency`        | stats                    | `lib/components/stats`                 |
+| `BandwidthEfficiencyCard`    | stats                    | `lib/components/stats`                 |
+| `BandwidthOptimizationPanel` | stats                    | `lib/components/stats/variants`        |
+| `CollapsibleSection`         | stats                    | `lib/components/stats`                 |
+| `CountryList`                | stats                    | `lib/components/stats`                 |
+| `CountryTimelineChart`       | stats                    | `lib/components/stats`                 |
+| `DynamicVariantsSection`     | stats                    | `lib/components/stats/variants`        |
+| `GeographicDistribution`     | stats                    | `lib/components/stats`                 |
+| `MetricsOverview`            | stats                    | `lib/components/stats`                 |
+| `MiniBandwidthChart`         | stats                    | `lib/components/stats`                 |
+| `MiniCountryChart`           | stats                    | `lib/components/stats`                 |
+| `MiniStatCard`               | stats                    | `lib/components/stats`                 |
+| `MiniStatsOverview`          | stats                    | `lib/components/stats`                 |
+| `PeriodSelector`             | stats                    | `lib/components/stats`                 |
+| `PresetVariantGrid`          | stats                    | `lib/components/stats/variants`        |
+| `ReferrerDomainList`         | stats                    | `lib/components/stats`                 |
+| `ReferrerTimelineChart`      | stats                    | `lib/components/stats`                 |
+| `RequestsFlowDiagram`        | stats                    | `lib/components/stats`                 |
+| `TopAlbumsTable`             | stats                    | `lib/components/stats`                 |
+| `TopCountriesSection`        | stats                    | `lib/components/stats`                 |
+| `TopImagesSection`           | stats                    | `lib/components/stats`                 |
+| `TopReferrersSection`        | stats                    | `lib/components/stats`                 |
+| `TrafficChart`               | stats                    | `lib/components/stats`                 |
+| `VariantBandwidthChart`      | stats                    | `lib/components/stats`                 |
+| `VariantBreakdownTable`      | stats                    | `lib/components/stats/variants`        |
+| `VariantComparisonChart`     | stats                    | `lib/components/stats/variants`        |
+| `VariantStatsOverview`       | stats                    | `lib/components/stats/variants`        |
+| `VariantUsageTimeline`       | stats                    | `lib/components/stats/variants`        |
+| `TagCard`                    | tags                     | `lib/components/tags`                  |
+| `TagModal`                   | tags                     | `lib/components/tags`                  |
+| `Breadcrumb`                 | ui                       | `lib/components/ui`                    |
+| `ConfirmDialog`              | ui                       | `lib/components/ui`                    |
+| `ContextMenu`                | ui                       | `lib/components/ui`                    |
+| `CopyInput`                  | ui                       | `lib/components/ui`                    |
+| `EmptyState`                 | ui                       | `lib/components/ui`                    |
+| `InlineAlert`                | ui                       | `lib/components/ui`                    |
+| `LoadingSpinner`             | ui                       | `lib/components/ui`                    |
+| `Modal`                      | ui                       | `lib/components/ui`                    |
+| `NotFound`                   | ui                       | `lib/components/ui`                    |
+| `ProgressiveImage`           | ui                       | `lib/components/ui`                    |
+| `SegmentedControl`           | ui                       | `lib/components/ui`                    |
+| `Select`                     | ui                       | `lib/components/ui`                    |
+| `ShareButtons`               | ui                       | `lib/components/ui`                    |
+| `ShareModal`                 | ui                       | `lib/components/ui`                    |
+| `Skeleton`                   | ui                       | `lib/components/ui`                    |
+| `Toaster`                    | ui                       | `lib/components/ui/Toast`              |
+| `AlbumDropdown`              | upload                   | `lib/components/upload`                |
+| `CameraModal`                | upload                   | `lib/components/upload`                |
+| `CustomDropzone`             | upload                   | `lib/components/upload`                |
+| `FileUploadCard`             | upload                   | `lib/components/upload`                |
+| `ImageMetadataFields`        | upload                   | `lib/components/upload`                |
+| `ImportFromURLModal`         | upload                   | `lib/components/upload`                |
+| `UploadFooter`               | upload                   | `lib/components/upload`                |
+| `UploadProgressList`         | upload                   | `lib/components/upload`                |
+| `UploadSettings`             | upload                   | `lib/components/upload`                |
 
 ---
 

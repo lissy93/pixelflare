@@ -5,7 +5,8 @@
  */
 
 import { favourites } from '@database';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, inArray } from 'drizzle-orm';
+import { DB_QUERY_BATCH_SIZE } from '@pixflare/config';
 import type { Database } from '@/lib/db';
 
 /**
@@ -69,15 +70,16 @@ export async function getFavouriteStatuses(
 ): Promise<Map<string, boolean>> {
   if (imageIds.length === 0) return new Map();
 
-  const results = await db
-    .select({ image_id: favourites.image_id })
-    .from(favourites)
-    .where(
-      and(
-        eq(favourites.owner, owner)
-        // Note: SQLite doesn't have IN operator in drizzle, need to use or()
-      )
-    );
+  const results: { image_id: string }[] = [];
+
+  for (let i = 0; i < imageIds.length; i += DB_QUERY_BATCH_SIZE) {
+    const batch = imageIds.slice(i, i + DB_QUERY_BATCH_SIZE);
+    const batchResults = await db
+      .select({ image_id: favourites.image_id })
+      .from(favourites)
+      .where(and(eq(favourites.owner, owner), inArray(favourites.image_id, batch)));
+    results.push(...batchResults);
+  }
 
   const favouritedSet = new Set(results.map((r) => r.image_id));
   return new Map(imageIds.map((id) => [id, favouritedSet.has(id)]));
