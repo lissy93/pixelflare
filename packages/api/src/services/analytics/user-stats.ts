@@ -166,3 +166,105 @@ export async function getUserUsageStats(
     },
   };
 }
+
+/**
+ * Extract domain from referrer URL for grouping
+ * Returns 'Direct' for empty/direct referrers
+ */
+function extractDomain(referrer: string): string {
+  if (!referrer || referrer === 'Direct' || referrer === '') {
+    return 'Direct';
+  }
+
+  try {
+    const url = new URL(referrer);
+    let domain = url.hostname;
+    // Remove www. prefix for cleaner display
+    if (domain.startsWith('www.')) {
+      domain = domain.slice(4);
+    }
+    return domain;
+  } catch {
+    // If URL parsing fails, return as-is
+    return referrer;
+  }
+}
+
+/**
+ * Get top referrers' request counts over time (grouped by domain)
+ * Returns daily breakdown for the top N referrer domains
+ *
+ * @param topN Number of top referrer domains to include (default: 10)
+ */
+export async function getReferrerTimeline(
+  rawDb: any,
+  owner: string,
+  days: number = 30,
+  offset: number = 0,
+  topN: number = 10
+): Promise<Array<{ date: string; domain: string; requests: number }>> {
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
+  // Get all referrer data for the period
+  const allReferrers: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        date,
+        referrer,
+        SUM(requests) as requests
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+        AND referrer != ''
+      GROUP BY date, referrer
+      ORDER BY date ASC
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const results = allReferrers.results || [];
+  if (results.length === 0) {
+    return [];
+  }
+
+  // Group by domain and aggregate
+  const domainMap = new Map<string, Map<string, number>>();
+  const domainTotals = new Map<string, number>();
+
+  for (const row of results as any[]) {
+    const domain = extractDomain(row.referrer);
+    const date = row.date;
+    const requests = row.requests;
+
+    if (!domainMap.has(domain)) {
+      domainMap.set(domain, new Map());
+      domainTotals.set(domain, 0);
+    }
+
+    const dateMap = domainMap.get(domain)!;
+    dateMap.set(date, (dateMap.get(date) || 0) + requests);
+    domainTotals.set(domain, domainTotals.get(domain)! + requests);
+  }
+
+  // Get top N domains by total requests
+  const topDomains = Array.from(domainTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topN)
+    .map(([domain]) => domain);
+
+  // Build timeline for top domains
+  const timeline: Array<{ date: string; domain: string; requests: number }> = [];
+  for (const domain of topDomains) {
+    const dateMap = domainMap.get(domain)!;
+    for (const [date, requests] of dateMap.entries()) {
+      timeline.push({ date, domain, requests });
+    }
+  }
+
+  return timeline.sort((a, b) => a.date.localeCompare(b.date));
+}

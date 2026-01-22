@@ -20,6 +20,8 @@
   import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
   import GeographicDistribution from '$lib/components/stats/GeographicDistribution.svelte';
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
+  import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
+  import BandwidthEfficiencyCard from '$lib/components/stats/BandwidthEfficiencyCard.svelte';
 
   let loading = $state(true);
   let loadError = $state(false);
@@ -156,6 +158,12 @@
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
       <TrafficChart {stats} {loading} days={selectedPeriod} />
       <GeographicDistribution {stats} {loading} />
+    </div>
+
+    <!-- Top Referrers and Bandwidth Efficiency -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+      <TopReferrersSection {stats} {loading} limit={5} showViewAll={true} />
+      <BandwidthEfficiencyCard {stats} {loading} />
     </div>
 
     <!-- Detailed Analytics Navigation -->

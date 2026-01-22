@@ -6,7 +6,7 @@
    * Grouped by domain with expandable URLs
    */
 
-  import { Globe, ChevronDown, ChevronRight } from 'lucide-svelte';
+  import { Globe, ChevronDown, ChevronRight, ArrowRight } from 'lucide-svelte';
   import { slide } from 'svelte/transition';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatNumber, formatBytes } from '$lib/utils/format';
@@ -15,14 +15,19 @@
   const {
     stats,
     loading = false,
+    limit,
+    showViewAll = false,
   }: {
     stats: UsageStatsResource | null;
     loading?: boolean;
+    limit?: number;
+    showViewAll?: boolean;
   } = $props();
 
   const groupedDomains = $derived.by(() => {
     if (!stats?.requests.by_referrer) return [];
-    return groupReferrersByDomain(stats.requests.by_referrer);
+    const domains = groupReferrersByDomain(stats.requests.by_referrer);
+    return limit ? domains.slice(0, limit) : domains;
   });
 
   const maxCount = $derived(groupedDomains.length > 0 ? groupedDomains[0].total_count : 1);
@@ -43,10 +48,18 @@
 
 <div class="card bg-base-200 shadow-sm mb-6">
   <div class="card-body">
-    <h2 class="card-title flex items-center gap-2 mb-4">
-      <Globe class="w-5 h-5" />
-      Top Referrers
-    </h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="card-title flex items-center gap-2">
+        <Globe class="w-5 h-5" />
+        Top Referrers
+      </h2>
+      {#if showViewAll}
+        <a href="/app/stats/referrers" class="btn btn-ghost btn-sm">
+          View All
+          <ArrowRight class="w-4 h-4" />
+        </a>
+      {/if}
+    </div>
 
     {#if loading}
       <div class="flex items-center justify-center py-8">
@@ -60,8 +73,8 @@
       </div>
     {:else}
       <!-- Desktop: Table -->
-      <div class="hidden md:block overflow-x-auto">
-        <table class="table table-sm">
+      <div class="hidden md:block">
+        <table class="table table-sm w-full">
           <thead>
             <tr>
               <th class="w-8"></th>
@@ -73,7 +86,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each groupedDomains.slice(0, 20) as domain, index}
+            {#each groupedDomains as domain, index}
               {@const percentage = (domain.total_count / maxCount) * 100}
               {@const isExpanded = expandedDomains.has(domain.domain)}
               {@const hasMultipleUrls = domain.urls.length > 1}
@@ -180,7 +193,7 @@
 
       <!-- Mobile: Cards -->
       <div class="md:hidden space-y-3">
-        {#each groupedDomains.slice(0, 20) as domain, index}
+        {#each groupedDomains as domain, index}
           {@const percentage = (domain.total_count / maxCount) * 100}
           {@const isExpanded = expandedDomains.has(domain.domain)}
           {@const hasMultipleUrls = domain.urls.length > 1}

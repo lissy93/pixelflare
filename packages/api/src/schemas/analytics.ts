@@ -165,6 +165,58 @@ export const getImageFlowsRoute = createRoute({
 });
 
 // ====================================================================================
+// GET /v1/analytics/referrers/timeline - Get top referrers over time
+// ====================================================================================
+
+export const getReferrerTimelineRoute = createRoute({
+  method: 'get',
+  path: '/referrers/timeline',
+  tags: ['Analytics'],
+  summary: 'Get referrer timeline',
+  description:
+    'Returns daily request counts for the top N referrer domains over the specified period. Referrers are grouped by domain for cleaner visualization. Useful for tracking referrer trends. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+        }),
+      offset: z.string().optional().openapi({
+        example: '0',
+        description: 'Number of days to offset the period (default: 0)',
+      }),
+      top: z.string().optional().openapi({
+        example: '10',
+        description: 'Number of top referrer domains to include (default: 10, max: 20)',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Referrer timeline retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.array(
+            z.object({
+              date: z.string().openapi({ example: '2026-01-15', description: 'Date (YYYY-MM-DD)' }),
+              domain: z.string().openapi({ example: 'example.com', description: 'Referrer domain (grouped from URLs)' }),
+              requests: z.number().openapi({ example: 1250, description: 'Request count for this domain on this date' }),
+            })
+          ),
+        },
+      },
+    },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
 // GET /v1/analytics/usage-limits - Get user's usage limit information
 // ====================================================================================
 

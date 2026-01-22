@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**263 components** across **25 categories**
+**266 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -1194,11 +1194,17 @@ Profile Header Skeleton
 
 ### stats
 
-24 components
+27 components
 
 #### BandwidthEfficiency
 
 **Path:** [`lib/components/stats/BandwidthEfficiency.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/BandwidthEfficiency.svelte)
+
+#### BandwidthEfficiencyCard
+
+**Path:** [`lib/components/stats/BandwidthEfficiencyCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/BandwidthEfficiencyCard.svelte)
+
+Legend
 
 #### BandwidthOptimizationPanel
 
@@ -1262,6 +1268,10 @@ Header
 
 Expand Button
 
+#### ReferrerTimelineChart
+
+**Path:** [`lib/components/stats/ReferrerTimelineChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/ReferrerTimelineChart.svelte)
+
 #### RequestsFlowDiagram
 
 **Path:** [`lib/components/stats/RequestsFlowDiagram.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/RequestsFlowDiagram.svelte)
@@ -1275,6 +1285,10 @@ Desktop Table View
 #### TopImagesSection
 
 **Path:** [`lib/components/stats/TopImagesSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TopImagesSection.svelte)
+
+#### TopReferrersCard
+
+**Path:** [`lib/components/stats/TopReferrersCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TopReferrersCard.svelte)
 
 #### TopReferrersSection
 
@@ -1686,6 +1700,7 @@ Album Selection
 | `ImageDetailSkeleton` | skeletons | `lib/components/skeletons` |
 | `ProfileSkeleton` | skeletons | `lib/components/skeletons` |
 | `BandwidthEfficiency` | stats | `lib/components/stats` |
+| `BandwidthEfficiencyCard` | stats | `lib/components/stats` |
 | `BandwidthOptimizationPanel` | stats | `lib/components/stats/variants` |
 | `CollapsibleSection` | stats | `lib/components/stats` |
 | `CountryList` | stats | `lib/components/stats` |
@@ -1699,9 +1714,11 @@ Album Selection
 | `PeriodSelector` | stats | `lib/components/stats` |
 | `PresetVariantGrid` | stats | `lib/components/stats/variants` |
 | `ReferrerDomainList` | stats | `lib/components/stats` |
+| `ReferrerTimelineChart` | stats | `lib/components/stats` |
 | `RequestsFlowDiagram` | stats | `lib/components/stats` |
 | `TopAlbumsTable` | stats | `lib/components/stats` |
 | `TopImagesSection` | stats | `lib/components/stats` |
+| `TopReferrersCard` | stats | `lib/components/stats` |
 | `TopReferrersSection` | stats | `lib/components/stats` |
 | `TrafficChart` | stats | `lib/components/stats` |
 | `VariantBandwidthChart` | stats | `lib/components/stats` |

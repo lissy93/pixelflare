@@ -52,7 +52,9 @@ export {
   getImageStatsBatch,
   getImageFlows,
   getUsageLimits,
+  getReferrerTimeline,
   type ImageFlowData,
+  type ReferrerTimelineData,
 } from './operations/analytics';
 
 // Re-export backup endpoints

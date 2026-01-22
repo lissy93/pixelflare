@@ -2,21 +2,33 @@
   import { untrack } from 'svelte';
   import { Globe, AlertCircle, ArrowLeft } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
+  import type { ReferrerTimelineData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
   import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
+  import ReferrerTimelineChart from '$lib/components/stats/ReferrerTimelineChart.svelte';
   import { loadUsageStats } from '$lib/utils/stats-loader';
+  import { getReferrerTimeline } from '$lib/api/client';
+  import { handleError } from '$lib/utils/errors';
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
   let stats = $state<UsageStatsResource | null>(null);
+  let timeline = $state<ReferrerTimelineData[]>([]);
 
   async function loadData() {
     loading = true;
     try {
-      const { currentStats } = await loadUsageStats(selectedPeriod);
+      const [{ currentStats }, timelineData] = await Promise.all([
+        loadUsageStats(selectedPeriod),
+        getReferrerTimeline(selectedPeriod, 0, 10).catch((err) => {
+          handleError(err, { operation: 'Load referrer timeline' });
+          return [];
+        }),
+      ]);
       stats = currentStats;
+      timeline = timelineData;
     } finally {
       loading = false;
     }
@@ -70,5 +82,10 @@
     />
   {:else}
     <TopReferrersSection {stats} {loading} />
+
+    <!-- Referrer Timeline Chart -->
+    <div class="mt-6">
+      <ReferrerTimelineChart data={timeline} {loading} />
+    </div>
   {/if}
 </div>

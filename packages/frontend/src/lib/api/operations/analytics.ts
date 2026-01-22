@@ -27,6 +27,15 @@ export interface ImageFlowData {
 }
 
 /**
+ * Referrer timeline data point (grouped by domain)
+ */
+export interface ReferrerTimelineData {
+  date: string; // YYYY-MM-DD
+  domain: string;
+  requests: number;
+}
+
+/**
  * Get user's overall usage statistics
  */
 export async function getUserUsageStats(
@@ -96,4 +105,21 @@ export async function getUsageLimits(): Promise<UsageLimitInfo> {
   return apiRequest<UsageLimitInfo>(`/v1/analytics/usage-limits`, {
     method: 'GET',
   });
+}
+
+/**
+ * Get top referrers' timeline (daily breakdown)
+ * Returns daily request counts for the top N referrers
+ */
+export async function getReferrerTimeline(
+  days: number = 30,
+  offset: number = 0,
+  top: number = 10
+): Promise<ReferrerTimelineData[]> {
+  return apiRequest<ReferrerTimelineData[]>(
+    `/v1/analytics/referrers/timeline?days=${days}&offset=${offset}&top=${top}`,
+    {
+      method: 'GET',
+    }
+  );
 }
