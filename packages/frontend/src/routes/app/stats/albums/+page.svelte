@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Folder, AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import { AlertCircle, ArrowLeft } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { ImageFlowData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';
@@ -56,10 +56,7 @@
           <a href="/app/stats" class="btn btn-ghost btn-sm btn-square">
             <ArrowLeft class="w-4 h-4" />
           </a>
-          <h1 class="text-3xl font-bold flex items-center gap-2">
-            <Folder class="w-7 h-7" />
-            {t(m.stats_chart_topAlbums)}
-          </h1>
+          <h1 class="text-3xl font-bold">{t(m.stats_chart_topAlbums)}</h1>
         </div>
         <p class="text-base-content/60 ml-14">Albums ranked by request volume</p>
       </div>

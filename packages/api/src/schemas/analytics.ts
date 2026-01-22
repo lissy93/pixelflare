@@ -203,18 +203,14 @@ export const getReferrerTimelineRoute = createRoute({
           schema: z.array(
             z.object({
               date: z.string().openapi({ example: '2026-01-15', description: 'Date (YYYY-MM-DD)' }),
-              domain: z
-                .string()
-                .openapi({
-                  example: 'example.com',
-                  description: 'Referrer domain (grouped from URLs)',
-                }),
-              requests: z
-                .number()
-                .openapi({
-                  example: 1250,
-                  description: 'Request count for this domain on this date',
-                }),
+              domain: z.string().openapi({
+                example: 'example.com',
+                description: 'Referrer domain (grouped from URLs)',
+              }),
+              requests: z.number().openapi({
+                example: 1250,
+                description: 'Request count for this domain on this date',
+              }),
             })
           ),
         },
@@ -268,18 +264,14 @@ export const getCountryTimelineRoute = createRoute({
               country_code: z
                 .string()
                 .openapi({ example: 'US', description: 'ISO 3166-1 alpha-2 country code' }),
-              requests: z
-                .number()
-                .openapi({
-                  example: 1250,
-                  description: 'Request count for this country on this date',
-                }),
-              bandwidth_bytes: z
-                .number()
-                .openapi({
-                  example: 5242880,
-                  description: 'Bandwidth usage in bytes for this country on this date',
-                }),
+              requests: z.number().openapi({
+                example: 1250,
+                description: 'Request count for this country on this date',
+              }),
+              bandwidth_bytes: z.number().openapi({
+                example: 5242880,
+                description: 'Bandwidth usage in bytes for this country on this date',
+              }),
             })
           ),
         },

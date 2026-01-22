@@ -38,6 +38,7 @@
     showPeriodSelector = false,
     selectedPeriod = $bindable(30),
     onPeriodChange,
+    embedded = false,
   }: {
     stats: UsageStatsResource | null;
     albums?: AlbumResource[];
@@ -45,6 +46,7 @@
     showPeriodSelector?: boolean;
     selectedPeriod?: number;
     onPeriodChange?: (period: number) => void;
+    embedded?: boolean;
   } = $props();
 
   let sortKey = $state<SortKey>('requests');
@@ -245,171 +247,175 @@
   </button>
 {/snippet}
 
-<div class="card bg-base-200 shadow-sm mb-6">
-  <div class="card-body">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="card-title flex items-center gap-2">
-        <Folder class="w-5 h-5" />
-        {title}
-      </h2>
-
-      {#if showPeriodSelector}
-        <div class="join join-horizontal">
-          {#each periods as period}
-            <button
-              class="btn btn-xs join-item {localSelectedPeriod === period ? 'btn-primary' : ''}"
-              onclick={() => {
-                localSelectedPeriod = period;
-                onPeriodChange?.(period);
-              }}
+{#snippet tableContent()}
+  {#if sortedAlbums.length === 0}
+    <div class="flex items-center justify-center py-12">
+      <p class="text-base-content/60">{noData}</p>
+    </div>
+  {:else}
+    <!-- Desktop Table View -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="table table-sm table-zebra w-full">
+        <thead>
+          <tr>
+            <th class="w-12">{rank}</th>
+            <th>
+              {@render sortHeader('album', albumLabel)}
+            </th>
+            <th class="text-right">
+              {@render sortHeader('imageCount', imagesLabel)}
+            </th>
+            <th class="text-right">
+              {@render sortHeader('requests', requestsLabel)}
+            </th>
+            <th class="text-right">
+              {@render sortHeader('bandwidth', bandwidthLabel)}
+            </th>
+            <th class="text-right">
+              {@render sortHeader('avgPerImage', avgLabel)}
+            </th>
+            <th class="w-32">{trendLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each sortedAlbums as album, index}
+            <tr
+              oncontextmenu={(e) => handleContextMenu(e, album)}
+              class="cursor-pointer hover:bg-base-300/50"
             >
-              {period}d
-            </button>
+              <td class="text-base-content/60">{index + 1}</td>
+              <td>
+                <div class="flex flex-col gap-0.5">
+                  <a
+                    href="/app/albums/{album.album}"
+                    class="link link-hover font-medium"
+                    title={album.title || album.album}
+                  >
+                    {album.title || album.album}
+                  </a>
+                  {#if album.description}
+                    <span class="text-xs text-base-content/60 line-clamp-1">
+                      {album.description}
+                    </span>
+                  {/if}
+                </div>
+              </td>
+              <td class="text-right tabular-nums">{album.imageCount}</td>
+              <td class="text-right tabular-nums">{formatCompactNumber(album.requests)}</td>
+              <td class="text-right tabular-nums">{formatBytes(album.bandwidth)}</td>
+              <td class="text-right tabular-nums text-xs">
+                <div class="flex flex-col gap-0.5 items-end">
+                  <span>{formatCompactNumber(album.avgRequests)} req</span>
+                  <span class="text-base-content/60">{formatBytes(album.avgBandwidth)}</span>
+                </div>
+              </td>
+              <td>
+                {#if album.requestsByDay.length > 0}
+                  <div class="w-28">
+                    <SparkBar data={album.requestsByDay} height="24px" days={localSelectedPeriod} />
+                  </div>
+                {:else}
+                  <span class="text-xs text-base-content/40">-</span>
+                {/if}
+              </td>
+            </tr>
           {/each}
-        </div>
-      {/if}
+        </tbody>
+      </table>
     </div>
 
-    {#if sortedAlbums.length === 0}
-      <div class="flex items-center justify-center py-12">
-        <p class="text-base-content/60">{noData}</p>
-      </div>
-    {:else}
-      <!-- Desktop Table View -->
-      <div class="hidden md:block overflow-x-auto">
-        <table class="table table-sm table-zebra w-full">
-          <thead>
-            <tr>
-              <th class="w-12">{rank}</th>
-              <th>
-                {@render sortHeader('album', albumLabel)}
-              </th>
-              <th class="text-right">
-                {@render sortHeader('imageCount', imagesLabel)}
-              </th>
-              <th class="text-right">
-                {@render sortHeader('requests', requestsLabel)}
-              </th>
-              <th class="text-right">
-                {@render sortHeader('bandwidth', bandwidthLabel)}
-              </th>
-              <th class="text-right">
-                {@render sortHeader('avgPerImage', avgLabel)}
-              </th>
-              <th class="w-32">{trendLabel}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each sortedAlbums as album, index}
-              <tr
-                oncontextmenu={(e) => handleContextMenu(e, album)}
-                class="cursor-pointer hover:bg-base-300/50"
-              >
-                <td class="text-base-content/60">{index + 1}</td>
-                <td>
-                  <div class="flex flex-col gap-0.5">
-                    <a
-                      href="/app/albums/{album.album}"
-                      class="link link-hover font-medium"
-                      title={album.title || album.album}
-                    >
-                      {album.title || album.album}
-                    </a>
-                    {#if album.description}
-                      <span class="text-xs text-base-content/60 line-clamp-1">
-                        {album.description}
-                      </span>
-                    {/if}
-                  </div>
-                </td>
-                <td class="text-right tabular-nums">{album.imageCount}</td>
-                <td class="text-right tabular-nums">{formatCompactNumber(album.requests)}</td>
-                <td class="text-right tabular-nums">{formatBytes(album.bandwidth)}</td>
-                <td class="text-right tabular-nums text-xs">
-                  <div class="flex flex-col gap-0.5 items-end">
-                    <span>{formatCompactNumber(album.avgRequests)} req</span>
-                    <span class="text-base-content/60">{formatBytes(album.avgBandwidth)}</span>
-                  </div>
-                </td>
-                <td>
-                  {#if album.requestsByDay.length > 0}
-                    <div class="w-28">
-                      <SparkBar
-                        data={album.requestsByDay}
-                        height="24px"
-                        days={localSelectedPeriod}
-                      />
-                    </div>
-                  {:else}
-                    <span class="text-xs text-base-content/40">-</span>
-                  {/if}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Mobile Card View -->
-      <div class="md:hidden space-y-3">
-        {#each sortedAlbums as album, index}
-          <div
-            class="card bg-base-100 shadow-sm"
-            oncontextmenu={(e) => handleContextMenu(e, album)}
-            role="button"
-            tabindex="0"
-          >
-            <div class="card-body p-4">
-              <div class="flex items-start justify-between mb-3">
-                <div class="flex-1">
-                  <div class="flex items-center gap-2 mb-1">
-                    <span class="badge badge-sm badge-ghost">{index + 1}</span>
-                    <a href="/app/albums/{album.album}" class="font-medium link link-hover">
-                      {album.title || album.album}
-                    </a>
-                  </div>
-                  {#if album.description}
-                    <p class="text-xs text-base-content/60 line-clamp-2">{album.description}</p>
-                  {/if}
+    <!-- Mobile Card View -->
+    <div class="md:hidden space-y-3">
+      {#each sortedAlbums as album, index}
+        <div
+          class="card bg-base-100 shadow-sm"
+          oncontextmenu={(e) => handleContextMenu(e, album)}
+          role="button"
+          tabindex="0"
+        >
+          <div class="card-body p-4">
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="badge badge-sm badge-ghost">{index + 1}</span>
+                  <a href="/app/albums/{album.album}" class="font-medium link link-hover">
+                    {album.title || album.album}
+                  </a>
                 </div>
+                {#if album.description}
+                  <p class="text-xs text-base-content/60 line-clamp-2">{album.description}</p>
+                {/if}
               </div>
-
-              <div class="grid grid-cols-2 gap-2 text-sm mb-3">
-                <div>
-                  <div class="text-xs text-base-content/60">{imagesLabel}</div>
-                  <div class="font-semibold tabular-nums">{album.imageCount}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-base-content/60">{requestsLabel}</div>
-                  <div class="font-semibold tabular-nums">
-                    {formatCompactNumber(album.requests)}
-                  </div>
-                </div>
-                <div>
-                  <div class="text-xs text-base-content/60">{bandwidthLabel}</div>
-                  <div class="font-semibold tabular-nums">{formatBytes(album.bandwidth)}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-base-content/60">{avgLabel}</div>
-                  <div class="text-xs tabular-nums">
-                    {formatCompactNumber(album.avgRequests)} req • {formatBytes(album.avgBandwidth)}
-                  </div>
-                </div>
-              </div>
-
-              {#if album.requestsByDay.length > 0}
-                <div>
-                  <div class="text-xs text-base-content/60 mb-1">{trendLabel}</div>
-                  <SparkBar data={album.requestsByDay} height="32px" days={localSelectedPeriod} />
-                </div>
-              {/if}
             </div>
+
+            <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+              <div>
+                <div class="text-xs text-base-content/60">{imagesLabel}</div>
+                <div class="font-semibold tabular-nums">{album.imageCount}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60">{requestsLabel}</div>
+                <div class="font-semibold tabular-nums">
+                  {formatCompactNumber(album.requests)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60">{bandwidthLabel}</div>
+                <div class="font-semibold tabular-nums">{formatBytes(album.bandwidth)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60">{avgLabel}</div>
+                <div class="text-xs tabular-nums">
+                  {formatCompactNumber(album.avgRequests)} req • {formatBytes(album.avgBandwidth)}
+                </div>
+              </div>
+            </div>
+
+            {#if album.requestsByDay.length > 0}
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">{trendLabel}</div>
+                <SparkBar data={album.requestsByDay} height="32px" days={localSelectedPeriod} />
+              </div>
+            {/if}
           </div>
-        {/each}
+        </div>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
+
+{#if embedded}
+  {@render tableContent()}
+{:else}
+  <div class="card bg-base-200 shadow-sm mb-6">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="card-title flex items-center gap-2">
+          <Folder class="w-5 h-5" />
+          {title}
+        </h2>
+
+        {#if showPeriodSelector}
+          <div class="join join-horizontal">
+            {#each periods as period}
+              <button
+                class="btn btn-xs join-item {localSelectedPeriod === period ? 'btn-primary' : ''}"
+                onclick={() => {
+                  localSelectedPeriod = period;
+                  onPeriodChange?.(period);
+                }}
+              >
+                {period}d
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
-    {/if}
+
+      {@render tableContent()}
+    </div>
   </div>
-</div>
+{/if}
 
 <!-- Context Menu -->
 <ContextMenu

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Globe, AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import { AlertCircle, ArrowLeft } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { ReferrerTimelineData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';
@@ -53,10 +53,7 @@
           <a href="/app/stats" class="btn btn-ghost btn-sm btn-square">
             <ArrowLeft class="w-4 h-4" />
           </a>
-          <h1 class="text-3xl font-bold flex items-center gap-2">
-            <Globe class="w-7 h-7" />
-            Top Referrers
-          </h1>
+          <h1 class="text-3xl font-bold">Top Referrers</h1>
         </div>
         <p class="text-base-content/60 ml-14">Traffic sources and referrer analytics</p>
       </div>

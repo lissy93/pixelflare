@@ -399,6 +399,6 @@ Headers for responses that should not ever be cached
 
 Auto-generated from [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [`config/src/headers.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-01-21
+Last updated: 2026-01-22
 :::
 <!-- END_security-config -->

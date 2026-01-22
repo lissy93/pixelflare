@@ -10,6 +10,7 @@ import type { Env } from '@pixflare/shared/types';
 import { getStorageUsage } from './storage';
 import type { UsageStatsResource } from './types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
+import { extractDomain } from '@/lib/analytics-utils';
 
 /**
  * Get user's overall usage statistics
@@ -165,29 +166,6 @@ export async function getUserUsageStats(
       by_referrer,
     },
   };
-}
-
-/**
- * Extract domain from referrer URL for grouping
- * Returns 'Direct' for empty/direct referrers
- */
-function extractDomain(referrer: string): string {
-  if (!referrer || referrer === 'Direct' || referrer === '') {
-    return 'Direct';
-  }
-
-  try {
-    const url = new URL(referrer);
-    let domain = url.hostname;
-    // Remove www. prefix for cleaner display
-    if (domain.startsWith('www.')) {
-      domain = domain.slice(4);
-    }
-    return domain;
-  } catch {
-    // If URL parsing fails, return as-is
-    return referrer;
-  }
 }
 
 /**

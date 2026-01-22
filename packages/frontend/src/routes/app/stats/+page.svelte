@@ -7,22 +7,29 @@
     Clock,
     Image,
     Folder,
-    Globe,
-    PieChart,
     GitBranch,
-    ArrowRight,
-    MapPin,
+    ChevronDown,
+    ChevronRight,
   } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
-  import { loadUsageStats } from '$lib/utils/stats-loader';
+  import type { ImageFlowData } from '$lib/api/client';
+  import {
+    loadUsageStats,
+    loadImageFlows,
+    transformImageFlowToTableData,
+  } from '$lib/utils/stats-loader';
   import { t, m } from '$lib/utils/language';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
+  import Skeleton from '$lib/components/ui/Skeleton.svelte';
   import MetricsOverview from '$lib/components/stats/MetricsOverview.svelte';
   import TrafficChart from '$lib/components/stats/TrafficChart.svelte';
   import GeographicDistribution from '$lib/components/stats/GeographicDistribution.svelte';
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
   import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
   import BandwidthEfficiencyCard from '$lib/components/stats/BandwidthEfficiencyCard.svelte';
+  import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
+  import TopAlbumsTable from '$lib/components/stats/TopAlbumsTable.svelte';
+  import RequestsFlowDiagram from '$lib/components/stats/RequestsFlowDiagram.svelte';
 
   let loading = $state(true);
   let loadError = $state(false);
@@ -30,12 +37,16 @@
   let previousStats = $state<UsageStatsResource | null>(null);
   let selectedPeriod = $state(30);
 
+  // Expandable sections state
+  let expandedSections = $state<Set<string>>(new Set());
+  let flowsData = $state<ImageFlowData[] | null>(null);
+  let flowsLoading = $state(false);
+  let flowsLoaded = $state(false);
+  let topImagesCount = $state(25);
+
   const hasEnoughData = $derived(stats?.requests?.by_day && stats.requests.by_day.length >= 5);
 
-  const daysUntilEnoughData = $derived(() => {
-    if (!stats?.requests?.by_day) return 7;
-    return Math.max(0, 7 - stats.requests.by_day.length);
-  });
+  const daysUntilEnoughData = $derived(Math.max(0, 7 - (stats?.requests?.by_day?.length ?? 0)));
 
   async function loadData() {
     loading = true;
@@ -59,54 +70,79 @@
     void selectedPeriod;
     untrack(() => {
       loadData();
+      // Reset flows data when period changes
+      flowsData = null;
+      flowsLoaded = false;
     });
   });
+
+  // Derived data for components
+  const statsWithFlows = $derived.by(() => {
+    if (!stats || !flowsData) return stats;
+    return {
+      ...stats,
+      image_flow: flowsData,
+    };
+  });
+
+  const imageTableData = $derived(transformImageFlowToTableData(flowsData));
+
+  // Load flows data lazily
+  async function loadFlowsData() {
+    if (flowsLoaded || flowsLoading) return;
+
+    flowsLoading = true;
+    try {
+      const { flows } = await loadImageFlows(selectedPeriod);
+      flowsData = flows;
+      flowsLoaded = true;
+    } finally {
+      flowsLoading = false;
+    }
+  }
+
+  // Toggle section expansion
+  function toggleSection(section: string) {
+    const newSet = new Set(expandedSections);
+    if (newSet.has(section)) {
+      newSet.delete(section);
+    } else {
+      newSet.add(section);
+      // Lazy load flows data when any section is expanded for the first time
+      if (!flowsLoaded) {
+        loadFlowsData();
+      }
+    }
+    expandedSections = newSet;
+  }
+
+  // Expandable sections configuration
+  const sections = [
+    {
+      id: 'top-images',
+      title: 'Top Images',
+      icon: Image,
+      hasData: () => imageTableData && imageTableData.length > 0,
+    },
+    {
+      id: 'top-albums',
+      title: 'Top Albums',
+      icon: Folder,
+      hasData: () => !!statsWithFlows,
+    },
+    {
+      id: 'request-flows',
+      title: 'Request Flows',
+      icon: GitBranch,
+      hasData: () => !!statsWithFlows,
+    },
+  ] as const;
 
   // Translations
   const title = $derived.by(() => t(m.stats_title));
   const subtitle = $derived.by(() => t(m.stats_subtitle));
   const notEnabledTitle = $derived.by(() => t(m.stats_notEnabled_title));
   const notEnabledDescription = $derived.by(() => t(m.stats_notEnabled_description));
-
-  // Detailed analytics navigation items
-  const detailedPages = [
-    {
-      href: '/app/stats/images',
-      icon: Image,
-      title: 'Top Images',
-      description: 'Most requested images and detailed analytics',
-    },
-    {
-      href: '/app/stats/albums',
-      icon: Folder,
-      title: 'Top Albums',
-      description: 'Album performance and request distribution',
-    },
-    {
-      href: '/app/stats/referrers',
-      icon: Globe,
-      title: 'Referrers',
-      description: 'Traffic sources and referrer analytics',
-    },
-    {
-      href: '/app/stats/countries',
-      icon: MapPin,
-      title: 'Geographic Analytics',
-      description: 'Country-level traffic analysis and trends',
-    },
-    {
-      href: '/app/stats/variants',
-      icon: PieChart,
-      title: 'Variants & Bandwidth',
-      description: 'Image variant usage and efficiency metrics',
-    },
-    {
-      href: '/app/stats/flows',
-      icon: GitBranch,
-      title: 'Request Flows',
-      description: 'Detailed request flow visualization',
-    },
-  ];
 </script>
 
 <PageMeta route="stats" />
@@ -114,24 +150,37 @@
 <div class="container mx-auto px-4 py-6 max-w-7xl">
   <!-- Header -->
   <div class="mb-6">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between flex-col sm:flex-row">
       <div>
         <h1 class="text-3xl font-bold">{title}</h1>
         <p class="text-base-content/60 mt-1">{subtitle}</p>
       </div>
-
       <PeriodSelector bind:selectedPeriod />
     </div>
   </div>
 
   {#if loading}
-    <EmptyState
-      loading={true}
-      title={t(m.stats_loadingAnalytics)}
-      description="Fetching your usage statistics"
-      variant="info"
-      showCard={true}
-    />
+    <!-- Skeleton Loading State -->
+    <div class="space-y-6">
+      <!-- Metrics Overview Skeleton -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {#each Array(4) as _}
+          <Skeleton variant="card" />
+        {/each}
+      </div>
+
+      <!-- Charts Skeleton -->
+      <div class="grid grid-cols-1 2xl:grid-cols-2 gap-6">
+        <Skeleton variant="card" />
+        <Skeleton variant="card" />
+      </div>
+
+      <!-- Additional Cards Skeleton -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <Skeleton variant="card" />
+        <Skeleton variant="card" />
+      </div>
+    </div>
   {:else if loadError}
     <EmptyState
       icon={AlertCircle}
@@ -153,7 +202,7 @@
     <EmptyState
       icon={Clock}
       title={t(m.stats_waitingForData)}
-      description="Your analytics are set up and collecting data. But we need at least a week of data to show you your trends. Check back in {daysUntilEnoughData()} days."
+      description="Your analytics are set up and collecting data. But we need at least a week of data to show you your trends. Check back in {daysUntilEnoughData} days."
       variant="info"
       showCard={true}
     />
@@ -162,7 +211,7 @@
     <MetricsOverview {stats} {previousStats} {loading} />
 
     <!-- Traffic and Geographic Distribution -->
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <div class="grid grid-cols-1 2xl:grid-cols-2 gap-6 mb-6">
       <TrafficChart {stats} {loading} days={selectedPeriod} />
       <GeographicDistribution {stats} {loading} />
     </div>
@@ -173,37 +222,59 @@
       <BandwidthEfficiencyCard {stats} {loading} />
     </div>
 
-    <!-- Detailed Analytics Navigation -->
-    <div class="mb-6">
-      <h2 class="text-2xl font-bold mb-4">Detailed Analytics</h2>
-      <p class="text-base-content/60 mb-4">
-        Explore in-depth analytics across different aspects of your CDN usage
-      </p>
+    <!-- Expandable Sections: Top Images, Top Albums, Request Flows -->
+    <div class="space-y-4 mb-6">
+      {#each sections as section}
+        {@const Icon = section.icon}
+        {@const isExpanded = expandedSections.has(section.id)}
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {#each detailedPages as page}
-          {@const Icon = page.icon}
-          <a
-            href={page.href}
-            class="card bg-base-200 hover:bg-base-300 transition-colors shadow-sm group"
-          >
-            <div class="card-body p-5">
-              <div class="flex items-start justify-between mb-3">
-                <div
-                  class="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-content transition-colors"
-                >
-                  <Icon class="w-5 h-5" />
-                </div>
-                <ArrowRight
-                  class="w-4 h-4 text-base-content/40 group-hover:text-primary transition-colors"
-                />
+        <div class="card bg-base-200 shadow-sm">
+          <div class="card-body">
+            <button
+              onclick={() => toggleSection(section.id)}
+              aria-expanded={isExpanded}
+              aria-controls="{section.id}-content"
+              class="flex items-center justify-between w-full text-left hover:opacity-80 transition-opacity cursor-pointer focus:ring-2 focus:ring-primary focus:outline-none rounded"
+            >
+              <h2 id="{section.id}-heading" class="card-title flex items-center gap-2">
+                <Icon class="w-5 h-5" />
+                {section.title}
+              </h2>
+              {#if isExpanded}
+                <ChevronDown class="w-5 h-5" />
+              {:else}
+                <ChevronRight class="w-5 h-5" />
+              {/if}
+            </button>
+
+            {#if isExpanded}
+              <div
+                id="{section.id}-content"
+                role="region"
+                aria-labelledby="{section.id}-heading"
+                class="mt-4"
+              >
+                {#if flowsLoading}
+                  <Skeleton variant="table" />
+                {:else if section.hasData()}
+                  {#if section.id === 'top-images'}
+                    <TopImagesTable data={imageTableData} />
+                  {:else if section.id === 'top-albums'}
+                    <TopAlbumsTable stats={statsWithFlows} embedded={true} />
+                  {:else if section.id === 'request-flows'}
+                    <RequestsFlowDiagram stats={statsWithFlows} bind:topImagesCount />
+                  {/if}
+                {:else}
+                  <div class="flex flex-col items-center justify-center py-8 text-base-content/60">
+                    <Icon class="w-12 h-12 mb-2 opacity-30" />
+                    <p class="text-sm">No {section.title.toLowerCase()} data available</p>
+                  </div>
+                {/if}
               </div>
-              <h3 class="text-lg font-semibold mb-1">{page.title}</h3>
-              <p class="text-sm text-base-content/60">{page.description}</p>
-            </div>
-          </a>
-        {/each}
-      </div>
+            {/if}
+          </div>
+        </div>
+      {/each}
     </div>
   {/if}
 </div>

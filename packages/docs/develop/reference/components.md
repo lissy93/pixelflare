@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**268 components** across **25 categories**
+**269 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -1362,7 +1362,7 @@ Server Error Alert
 
 ### ui
 
-15 components
+16 components
 
 #### Breadcrumb
 
@@ -1427,6 +1427,10 @@ Embed Code Modal
 **Path:** [`lib/components/ui/ShareModal.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/ShareModal.svelte)
 
 Share Button (or Copy Link Fallback)
+
+#### Skeleton
+
+**Path:** [`lib/components/ui/Skeleton.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/Skeleton.svelte)
 
 #### Toaster
 
@@ -1756,6 +1760,7 @@ Album Selection
 | `Select` | ui | `lib/components/ui` |
 | `ShareButtons` | ui | `lib/components/ui` |
 | `ShareModal` | ui | `lib/components/ui` |
+| `Skeleton` | ui | `lib/components/ui` |
 | `Toaster` | ui | `lib/components/ui/Toast` |
 | `AlbumDropdown` | upload | `lib/components/upload` |
 | `CameraModal` | upload | `lib/components/upload` |
