@@ -5,7 +5,7 @@
    * World map showing requests by country.
    */
 
-  import { Map as MapIcon } from 'lucide-svelte';
+  import { Map as MapIcon, ArrowRight } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
@@ -24,10 +24,16 @@
 
 <div class="card bg-base-200 shadow-sm">
   <div class="card-body">
-    <h2 class="card-title flex items-center gap-2 mb-4">
-      <MapIcon class="w-5 h-5" />
-      {title}
-    </h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="card-title flex items-center gap-2">
+        <MapIcon class="w-5 h-5" />
+        {title}
+      </h2>
+      <a href="/app/stats/countries" class="btn btn-ghost btn-sm">
+        View All
+        <ArrowRight class="w-4 h-4" />
+      </a>
+    </div>
 
     <WorldMap
       data={Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({

@@ -113,7 +113,7 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 
 :::info API Overview
-**54 endpoints · 15 resource groups · 39 GET · 21 POST · 7 PATCH · 9 DELETE**
+**55 endpoints · 15 resource groups · 40 GET · 21 POST · 7 PATCH · 9 DELETE**
 :::
 
 
@@ -4353,6 +4353,89 @@ Returns daily request counts for the top N referrer domains over the specified p
 **Responses:**
 
 **200:** Referrer timeline retrieved successfully
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**429:** Too Many Requests - Rate limit exceeded
+
+**Response 429:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**500:** Internal Server Error - Unexpected server error
+
+**Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+---
+
+
+## <span class="method-badge method-get">GET</span> /analytics/countries/timeline {#get-analytics-countries-timeline}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Returns daily request and bandwidth counts for the top N countries over the specified period. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.
+
+**Parameters:**
+
+- **`days`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Number of days to include in statistics (default: 30, max: 90)
+  - **Example:** `30`
+- **`offset`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Number of days to offset the period (default: 0)
+  - **Example:** `0`
+- **`top`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Number of top countries to include (default: 10, max: 20)
+  - **Example:** `10`
+
+**Responses:**
+
+**200:** Country timeline retrieved successfully
 
 **401:** Unauthorised - Authentication required
 

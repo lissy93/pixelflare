@@ -90,8 +90,7 @@
       <!-- Legend -->
       <div class="mt-4 space-y-2">
         {#each chartData.slice(0, 5) as item, index}
-          {@const percentage =
-            (item.value / chartData.reduce((sum, d) => sum + d.value, 0)) * 100}
+          {@const percentage = (item.value / chartData.reduce((sum, d) => sum + d.value, 0)) * 100}
           <div class="flex items-center justify-between text-sm">
             <div class="flex items-center gap-2">
               <div

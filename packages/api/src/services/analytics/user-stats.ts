@@ -268,3 +268,100 @@ export async function getReferrerTimeline(
 
   return timeline.sort((a, b) => a.date.localeCompare(b.date));
 }
+
+/**
+ * Get top countries' request and bandwidth counts over time
+ * Returns daily breakdown for the top N countries
+ *
+ * @param topN Number of top countries to include (default: 10)
+ */
+export async function getCountryTimeline(
+  rawDb: any,
+  owner: string,
+  days: number = 30,
+  offset: number = 0,
+  topN: number = 10
+): Promise<
+  Array<{ date: string; country_code: string; requests: number; bandwidth_bytes: number }>
+> {
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
+  // Get all country data for the period
+  const allCountries: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        date,
+        country,
+        SUM(requests) as requests,
+        SUM(bandwidth_bytes) as bandwidth_bytes
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+        AND country != ''
+      GROUP BY date, country
+      ORDER BY date ASC
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const results = allCountries.results || [];
+  if (results.length === 0) {
+    return [];
+  }
+
+  // Aggregate by country
+  const countryMap = new Map<string, Map<string, { requests: number; bandwidth: number }>>();
+  const countryTotals = new Map<string, number>();
+
+  for (const row of results as any[]) {
+    const country = row.country;
+    const date = row.date;
+    const requests = row.requests;
+    const bandwidth = row.bandwidth_bytes;
+
+    if (!countryMap.has(country)) {
+      countryMap.set(country, new Map());
+      countryTotals.set(country, 0);
+    }
+
+    const dateMap = countryMap.get(country)!;
+    const existing = dateMap.get(date) || { requests: 0, bandwidth: 0 };
+    dateMap.set(date, {
+      requests: existing.requests + requests,
+      bandwidth: existing.bandwidth + bandwidth,
+    });
+    countryTotals.set(country, countryTotals.get(country)! + requests);
+  }
+
+  // Get top N countries by total requests
+  const topCountries = Array.from(countryTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topN)
+    .map(([country]) => country);
+
+  // Build timeline for top countries
+  const timeline: Array<{
+    date: string;
+    country_code: string;
+    requests: number;
+    bandwidth_bytes: number;
+  }> = [];
+  for (const country of topCountries) {
+    const dateMap = countryMap.get(country)!;
+    for (const [date, data] of dateMap.entries()) {
+      timeline.push({
+        date,
+        country_code: country,
+        requests: data.requests,
+        bandwidth_bytes: data.bandwidth,
+      });
+    }
+  }
+
+  return timeline.sort((a, b) => a.date.localeCompare(b.date));
+}

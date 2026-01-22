@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**266 components** across **25 categories**
+**268 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -684,7 +684,7 @@ Image Preview
 
 ### Routes
 
-51 components
+52 components
 
 #### +error
 
@@ -875,6 +875,12 @@ Header
 #### +page
 
 **Path:** [`routes/app/stats/albums/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/albums/+page.svelte)
+
+Header
+
+#### +page
+
+**Path:** [`routes/app/stats/countries/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/countries/+page.svelte)
 
 Header
 
@@ -1194,7 +1200,7 @@ Profile Header Skeleton
 
 ### stats
 
-27 components
+28 components
 
 #### BandwidthEfficiency
 
@@ -1219,6 +1225,10 @@ Efficiency Metrics Grid
 #### CountryList
 
 **Path:** [`lib/components/stats/CountryList.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/CountryList.svelte)
+
+#### CountryTimelineChart
+
+**Path:** [`lib/components/stats/CountryTimelineChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/CountryTimelineChart.svelte)
 
 #### DynamicVariantsSection
 
@@ -1282,13 +1292,15 @@ Expand Button
 
 Desktop Table View
 
+#### TopCountriesSection
+
+**Path:** [`lib/components/stats/TopCountriesSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TopCountriesSection.svelte)
+
+Desktop: Table
+
 #### TopImagesSection
 
 **Path:** [`lib/components/stats/TopImagesSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TopImagesSection.svelte)
-
-#### TopReferrersCard
-
-**Path:** [`lib/components/stats/TopReferrersCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TopReferrersCard.svelte)
 
 #### TopReferrersSection
 
@@ -1639,6 +1651,7 @@ Album Selection
 | `+page` | Routes | `routes/app/settings/webhooks` |
 | `+page` | Routes | `routes/app/stats` |
 | `+page` | Routes | `routes/app/stats/albums` |
+| `+page` | Routes | `routes/app/stats/countries` |
 | `+page` | Routes | `routes/app/stats/flows` |
 | `+page` | Routes | `routes/app/stats/images` |
 | `+page` | Routes | `routes/app/stats/referrers` |
@@ -1704,6 +1717,7 @@ Album Selection
 | `BandwidthOptimizationPanel` | stats | `lib/components/stats/variants` |
 | `CollapsibleSection` | stats | `lib/components/stats` |
 | `CountryList` | stats | `lib/components/stats` |
+| `CountryTimelineChart` | stats | `lib/components/stats` |
 | `DynamicVariantsSection` | stats | `lib/components/stats/variants` |
 | `GeographicDistribution` | stats | `lib/components/stats` |
 | `MetricsOverview` | stats | `lib/components/stats` |
@@ -1717,8 +1731,8 @@ Album Selection
 | `ReferrerTimelineChart` | stats | `lib/components/stats` |
 | `RequestsFlowDiagram` | stats | `lib/components/stats` |
 | `TopAlbumsTable` | stats | `lib/components/stats` |
+| `TopCountriesSection` | stats | `lib/components/stats` |
 | `TopImagesSection` | stats | `lib/components/stats` |
-| `TopReferrersCard` | stats | `lib/components/stats` |
 | `TopReferrersSection` | stats | `lib/components/stats` |
 | `TrafficChart` | stats | `lib/components/stats` |
 | `VariantBandwidthChart` | stats | `lib/components/stats` |

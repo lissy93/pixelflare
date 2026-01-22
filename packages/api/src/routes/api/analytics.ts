@@ -4,6 +4,7 @@
  * GET /v1/analytics/usage?days=30 - Get user's overall usage stats
  * GET /v1/analytics/images/:id?days=30 - Get per-image consumption stats
  * GET /v1/analytics/referrers/timeline?days=30 - Get top referrers timeline
+ * GET /v1/analytics/countries/timeline?days=30 - Get top countries timeline
  */
 
 import { images } from '@database';
@@ -18,9 +19,16 @@ import {
   getImageStatsRoute,
   getImageFlowsRoute,
   getReferrerTimelineRoute,
+  getCountryTimelineRoute,
   getUsageLimitsRoute,
 } from '@/schemas/analytics';
-import { getUserUsageStats, getImageStats, getImageFlows, getReferrerTimeline } from '@/services/analytics';
+import {
+  getUserUsageStats,
+  getImageStats,
+  getImageFlows,
+  getReferrerTimeline,
+  getCountryTimeline,
+} from '@/services/analytics';
 
 export const analyticsRouter = createRouter();
 
@@ -152,6 +160,24 @@ analyticsRouter.openapi(getReferrerTimelineRoute, async (c) => {
   const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 20) : 10;
 
   const timeline = await getReferrerTimeline(c.env.DB, auth.owner, days, offset, top);
+
+  return c.json(timeline, 200);
+});
+
+/**
+ * GET /v1/analytics/countries/timeline - Get top countries timeline
+ */
+analyticsRouter.openapi(getCountryTimelineRoute, async (c) => {
+  const auth = c.get('auth');
+  const { days: daysStr, offset: offsetStr, top: topStr } = c.req.valid('query');
+
+  const days = daysStr
+    ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
+    : ANALYTICS_DEFAULT_DAYS;
+  const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
+  const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 20) : 10;
+
+  const timeline = await getCountryTimeline(c.env.DB, auth.owner, days, offset, top);
 
   return c.json(timeline, 200);
 });

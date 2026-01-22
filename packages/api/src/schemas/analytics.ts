@@ -203,8 +203,83 @@ export const getReferrerTimelineRoute = createRoute({
           schema: z.array(
             z.object({
               date: z.string().openapi({ example: '2026-01-15', description: 'Date (YYYY-MM-DD)' }),
-              domain: z.string().openapi({ example: 'example.com', description: 'Referrer domain (grouped from URLs)' }),
-              requests: z.number().openapi({ example: 1250, description: 'Request count for this domain on this date' }),
+              domain: z
+                .string()
+                .openapi({
+                  example: 'example.com',
+                  description: 'Referrer domain (grouped from URLs)',
+                }),
+              requests: z
+                .number()
+                .openapi({
+                  example: 1250,
+                  description: 'Request count for this domain on this date',
+                }),
+            })
+          ),
+        },
+      },
+    },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
+// GET /v1/analytics/countries/timeline - Get top countries over time
+// ====================================================================================
+
+export const getCountryTimelineRoute = createRoute({
+  method: 'get',
+  path: '/countries/timeline',
+  tags: ['Analytics'],
+  summary: 'Get country timeline',
+  description:
+    'Returns daily request and bandwidth counts for the top N countries over the specified period. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z
+        .string()
+        .optional()
+        .openapi({
+          example: String(ANALYTICS_DEFAULT_DAYS),
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+        }),
+      offset: z.string().optional().openapi({
+        example: '0',
+        description: 'Number of days to offset the period (default: 0)',
+      }),
+      top: z.string().optional().openapi({
+        example: '10',
+        description: 'Number of top countries to include (default: 10, max: 20)',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Country timeline retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.array(
+            z.object({
+              date: z.string().openapi({ example: '2026-01-15', description: 'Date (YYYY-MM-DD)' }),
+              country_code: z
+                .string()
+                .openapi({ example: 'US', description: 'ISO 3166-1 alpha-2 country code' }),
+              requests: z
+                .number()
+                .openapi({
+                  example: 1250,
+                  description: 'Request count for this country on this date',
+                }),
+              bandwidth_bytes: z
+                .number()
+                .openapi({
+                  example: 5242880,
+                  description: 'Bandwidth usage in bytes for this country on this date',
+                }),
             })
           ),
         },

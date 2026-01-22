@@ -11,6 +11,7 @@
     PieChart,
     GitBranch,
     ArrowRight,
+    MapPin,
   } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { loadUsageStats } from '$lib/utils/stats-loader';
@@ -88,6 +89,12 @@
       description: 'Traffic sources and referrer analytics',
     },
     {
+      href: '/app/stats/countries',
+      icon: MapPin,
+      title: 'Geographic Analytics',
+      description: 'Country-level traffic analysis and trends',
+    },
+    {
       href: '/app/stats/variants',
       icon: PieChart,
       title: 'Variants & Bandwidth',
@@ -162,7 +169,7 @@
 
     <!-- Top Referrers and Bandwidth Efficiency -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-      <TopReferrersSection {stats} {loading} limit={5} showViewAll={true} />
+      <TopReferrersSection {stats} {loading} limit={5} showViewAll={true} compact={true} />
       <BandwidthEfficiencyCard {stats} {loading} />
     </div>
 

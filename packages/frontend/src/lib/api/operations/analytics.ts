@@ -36,6 +36,16 @@ export interface ReferrerTimelineData {
 }
 
 /**
+ * Country timeline data point
+ */
+export interface CountryTimelineData {
+  date: string; // YYYY-MM-DD
+  country_code: string; // ISO 3166-1 alpha-2 code
+  requests: number;
+  bandwidth_bytes: number;
+}
+
+/**
  * Get user's overall usage statistics
  */
 export async function getUserUsageStats(
@@ -118,6 +128,23 @@ export async function getReferrerTimeline(
 ): Promise<ReferrerTimelineData[]> {
   return apiRequest<ReferrerTimelineData[]>(
     `/v1/analytics/referrers/timeline?days=${days}&offset=${offset}&top=${top}`,
+    {
+      method: 'GET',
+    }
+  );
+}
+
+/**
+ * Get top countries' timeline (daily breakdown)
+ * Returns daily request and bandwidth counts for the top N countries
+ */
+export async function getCountryTimeline(
+  days: number = 30,
+  offset: number = 0,
+  top: number = 10
+): Promise<CountryTimelineData[]> {
+  return apiRequest<CountryTimelineData[]>(
+    `/v1/analytics/countries/timeline?days=${days}&offset=${offset}&top=${top}`,
     {
       method: 'GET',
     }

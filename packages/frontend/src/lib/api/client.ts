@@ -53,8 +53,10 @@ export {
   getImageFlows,
   getUsageLimits,
   getReferrerTimeline,
+  getCountryTimeline,
   type ImageFlowData,
   type ReferrerTimelineData,
+  type CountryTimelineData,
 } from './operations/analytics';
 
 // Re-export backup endpoints

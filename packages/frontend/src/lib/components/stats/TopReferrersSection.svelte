@@ -17,11 +17,13 @@
     loading = false,
     limit,
     showViewAll = false,
+    compact = false,
   }: {
     stats: UsageStatsResource | null;
     loading?: boolean;
     limit?: number;
     showViewAll?: boolean;
+    compact?: boolean;
   } = $props();
 
   const groupedDomains = $derived.by(() => {
@@ -77,12 +79,16 @@
         <table class="table table-sm w-full">
           <thead>
             <tr>
-              <th class="w-8"></th>
-              <th class="w-12">Rank</th>
+              {#if !compact}
+                <th class="w-8"></th>
+                <th class="w-12">Rank</th>
+              {/if}
               <th>Domain / URL</th>
               <th class="text-right">Requests</th>
-              <th class="text-right">Bandwidth</th>
-              <th class="w-32">% of Total</th>
+              {#if !compact}
+                <th class="text-right">Bandwidth</th>
+                <th class="w-32">% of Total</th>
+              {/if}
             </tr>
           </thead>
           <tbody>
@@ -93,22 +99,24 @@
 
               <!-- Domain Row -->
               <tr class="hover font-medium">
-                <td>
-                  {#if hasMultipleUrls}
-                    <button
-                      onclick={() => toggleDomain(domain.domain)}
-                      class="btn btn-ghost btn-xs"
-                      title={isExpanded ? 'Collapse' : 'Expand'}
-                    >
-                      {#if isExpanded}
-                        <ChevronDown class="w-3 h-3" />
-                      {:else}
-                        <ChevronRight class="w-3 h-3" />
-                      {/if}
-                    </button>
-                  {/if}
-                </td>
-                <td class="text-base-content/60">#{index + 1}</td>
+                {#if !compact}
+                  <td>
+                    {#if hasMultipleUrls}
+                      <button
+                        onclick={() => toggleDomain(domain.domain)}
+                        class="btn btn-ghost btn-xs"
+                        title={isExpanded ? 'Collapse' : 'Expand'}
+                      >
+                        {#if isExpanded}
+                          <ChevronDown class="w-3 h-3" />
+                        {:else}
+                          <ChevronRight class="w-3 h-3" />
+                        {/if}
+                      </button>
+                    {/if}
+                  </td>
+                  <td class="text-base-content/60">#{index + 1}</td>
+                {/if}
                 <td>
                   <div class="flex items-center gap-2">
                     {#if domain.is_direct}
@@ -135,26 +143,28 @@
                   </div>
                 </td>
                 <td class="text-right font-mono text-sm">{formatNumber(domain.total_count)}</td>
-                <td class="text-right font-mono text-sm text-base-content/70">
-                  {formatBytes(domain.total_bandwidth)}
-                </td>
-                <td>
-                  <div class="flex items-center gap-2">
-                    <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
-                      <div
-                        class="bg-accent h-full rounded-full transition-all"
-                        style="width: {percentage}%"
-                      ></div>
+                {#if !compact}
+                  <td class="text-right font-mono text-sm text-base-content/70">
+                    {formatBytes(domain.total_bandwidth)}
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="flex-1 bg-base-300 rounded-full h-2 overflow-hidden">
+                        <div
+                          class="bg-accent h-full rounded-full transition-all"
+                          style="width: {percentage}%"
+                        ></div>
+                      </div>
+                      <span class="text-xs text-base-content/60 w-10 text-right">
+                        {percentage.toFixed(0)}%
+                      </span>
                     </div>
-                    <span class="text-xs text-base-content/60 w-10 text-right">
-                      {percentage.toFixed(0)}%
-                    </span>
-                  </div>
-                </td>
+                  </td>
+                {/if}
               </tr>
 
               <!-- Expandable URL Rows -->
-              {#if isExpanded && hasMultipleUrls}
+              {#if !compact && isExpanded && hasMultipleUrls}
                 {#each domain.urls as url}
                   <tr class="bg-base-100/50" transition:slide|local={{ duration: 200 }}>
                     <td colspan="2"></td>
