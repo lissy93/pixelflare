@@ -411,6 +411,16 @@
       "learn": false
     },
     {
+      "title": "Documentation Components",
+      "description": "Guide to using custom Vue components in Pixelflare documentation",
+      "url": "/develop/reference/doc-components",
+      "section": "Develop",
+      "subsection": "Reference",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Encryption",
       "description": "End-to-end encryption for images at rest with HMAC-signed access tokens",
       "url": "/develop/encryption",
@@ -790,5 +800,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-22T18:36:34.888Z"
+  "generatedAt": "2026-01-24T13:19:17.010Z"
 }

@@ -94,6 +94,12 @@ export default withPwa(
 
     ignoreDeadLinks: [/^http:\/\/localhost/, /^\.\/[A-Z]+$/],
 
+    vite: {
+      build: {
+        chunkSizeWarningLimit: 1000,
+      },
+    },
+
     sitemap: {
       hostname: 'https://pixelflare.cc',
       transformItems: (items) => {
