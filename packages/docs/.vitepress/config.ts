@@ -112,6 +112,17 @@ export default withPwa(
       },
     },
 
+    transformHead() {
+      // If user accidently lands on source page, redirect it to main page
+      return [
+        [
+          'script',
+          {},
+          `if(location.hostname==='pixflare-production-docs.pages.dev')location.replace('https://pixelflare.cc/docs'+location.pathname+location.search);`,
+        ],
+      ];
+    },
+
     // Add canonical URLs and structured data to each page
     transformPageData(pageData) {
       const baseUrl = 'https://pixelflare.cc/docs';
@@ -335,7 +346,6 @@ ${rssItems}
 
       const rssPath = resolve(__dirname, '../.vitepress/dist/feed.xml');
       writeFileSync(rssPath, rssFeed, 'utf-8');
-      console.log(`RSS feed generated at: ${rssPath}`);
     },
   })
 );
