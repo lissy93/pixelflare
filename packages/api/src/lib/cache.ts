@@ -74,6 +74,28 @@ export function buildImageCacheUrls(
 }
 
 /**
+ * Invalidate cache for a specific variant
+ */
+export async function invalidateVariantCache(
+  zoneId: string | undefined,
+  apiToken: string | undefined,
+  cdnHost: string,
+  owner: string,
+  albumSlug: string,
+  filename: string,
+  variantKey: string
+): Promise<void> {
+  const urls: string[] = [];
+
+  // Build URL for the specific variant
+  // For preset variants: variantKey is like "w128", "w256", etc.
+  // For custom variants: variantKey is like "w800-h600-q80-fitcover"
+  urls.push(buildCdnUrl(cdnHost, owner, albumSlug, filename, variantKey as VariantPreset));
+
+  await purgeCacheUrls(zoneId, apiToken, urls);
+}
+
+/**
  * Invalidate cache for a deleted image
  */
 export async function invalidateImageCache(

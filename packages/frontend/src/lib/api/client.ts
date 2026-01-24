@@ -26,6 +26,9 @@ export {
   permanentlyDeleteImage,
   generateVariants,
   getImageVariants,
+  deleteVariant,
+  invalidateVariantCache,
+  regenerateVariant,
   uploadImageFile,
   completeImageUpload,
 } from './operations/images';

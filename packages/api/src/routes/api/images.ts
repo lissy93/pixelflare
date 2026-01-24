@@ -6,7 +6,7 @@
 
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
-import { VARIANT_PRESETS } from '@pixflare/config';
+import { VARIANT_PRESETS, type VariantPreset } from '@pixflare/config';
 import { getDb } from '@/lib/db';
 import {
   NotFoundError,
@@ -28,6 +28,9 @@ import {
   permanentDeleteImageRoute,
   listVariantsRoute,
   generateVariantsRoute,
+  deleteVariantRoute,
+  invalidateVariantCacheRoute,
+  regenerateVariantRoute,
   completeUploadRoute,
   getImageAIRoute,
   analyzeImageRoute,
@@ -49,6 +52,10 @@ import {
 } from '@/services/images';
 import { hardDeleteImage } from '@/services/images/cleanup';
 import { ensureUserExists } from '@/services/users';
+import { invalidateVariantCache } from '@/lib/cache';
+import { enqueueVariantGeneration } from '@/lib/queue';
+import { getVariantKey } from '@/lib/storage';
+import { getLogger } from '@/middleware/logging';
 
 export const imagesRouter = createRouter();
 
@@ -394,6 +401,183 @@ imagesRouter.openapi(generateVariantsRoute, async (c) => {
   }
 
   return c.json(image, 202);
+});
+
+/**
+ * Helper function to build R2 key for variant (preset or custom)
+ */
+function buildVariantR2Key(
+  owner: string,
+  album: string,
+  filename: string,
+  variantKey: string,
+  isPreset: boolean
+): string {
+  if (isPreset) {
+    return getVariantKey(owner, album, filename, variantKey as any);
+  } else {
+    return `${owner}/${album}/${filename}-custom-${variantKey}`;
+  }
+}
+
+/**
+ * DELETE /images/:id/variants/:variantKey - Delete variant
+ */
+imagesRouter.openapi(deleteVariantRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId, variantKey } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+  const logger = getLogger(c);
+
+  // Get image to verify ownership
+  const imageRecord = await getImageById(db, imageId);
+  if (!imageRecord || imageRecord.deleted_at) {
+    throw new NotFoundError('Image not found');
+  }
+
+  if (imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  const { owner, album_slug, filename } = imageRecord;
+
+  // Determine if this is a preset variant or custom variant
+  const isPresetVariant = VARIANT_PRESETS.includes(variantKey as VariantPreset);
+
+  // Build the appropriate R2 key
+  const r2Key = buildVariantR2Key(owner, album_slug, filename, variantKey, isPresetVariant);
+
+  // Delete from R2
+  try {
+    await bucket.delete(r2Key);
+    logger.info('Variant deleted from R2', { imageId, variantKey, r2Key });
+  } catch (error) {
+    logger.error('Failed to delete variant from R2', error, { imageId, variantKey, r2Key });
+    throw new Error('Failed to delete variant from storage');
+  }
+
+  // Invalidate CDN cache
+  await invalidateVariantCache(
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN,
+    c.env.CDN_PUBLIC_HOST,
+    owner,
+    album_slug,
+    filename,
+    variantKey
+  );
+
+  // For custom variants, count remaining custom variants
+  let customVariantCount: number | undefined;
+  if (!isPresetVariant) {
+    // Count using correct prefix pattern
+    const customPrefix = `${owner}/${album_slug}/${filename}-custom-`;
+    const listed = await bucket.list({ prefix: customPrefix });
+    customVariantCount = listed.objects.length;
+  }
+
+  return c.json({ success: true, customVariantCount }, 200);
+});
+
+/**
+ * POST /images/:id/variants/:variantKey/invalidate-cache - Invalidate variant cache
+ */
+imagesRouter.openapi(invalidateVariantCacheRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId, variantKey } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+
+  // Get image to verify ownership
+  const imageRecord = await getImageById(db, imageId);
+  if (!imageRecord || imageRecord.deleted_at) {
+    throw new NotFoundError('Image not found');
+  }
+
+  if (imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  const { owner, album_slug, filename } = imageRecord;
+
+  // Invalidate CDN cache for this specific variant
+  await invalidateVariantCache(
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN,
+    c.env.CDN_PUBLIC_HOST,
+    owner,
+    album_slug,
+    filename,
+    variantKey
+  );
+
+  return c.json({ success: true }, 200);
+});
+
+/**
+ * POST /images/:id/variants/:variantKey/regenerate - Regenerate variant
+ */
+imagesRouter.openapi(regenerateVariantRoute, async (c) => {
+  const auth = c.get('auth');
+  const { id: imageId, variantKey } = c.req.valid('param');
+  const db = getDb(c.env.DB);
+  const bucket = c.env.R2_BUCKET;
+  const logger = getLogger(c);
+
+  // Get image to verify ownership
+  const imageRecord = await getImageById(db, imageId);
+  if (!imageRecord || imageRecord.deleted_at) {
+    throw new NotFoundError('Image not found');
+  }
+
+  if (imageRecord.owner !== auth.owner) {
+    throw new NotFoundError('Image not found');
+  }
+
+  const { owner, album_slug, filename } = imageRecord;
+
+  const isPresetVariant = VARIANT_PRESETS.includes(variantKey as VariantPreset);
+
+  // Build the appropriate R2 key using helper function
+  const r2Key = buildVariantR2Key(owner, album_slug, filename, variantKey, isPresetVariant);
+
+  // Delete from R2
+  try {
+    await bucket.delete(r2Key);
+    logger.info('Variant deleted from R2 for regeneration', { imageId, variantKey, r2Key });
+  } catch (error) {
+    logger.error('Failed to delete variant from R2', error, { imageId, variantKey, r2Key });
+    throw new Error('Failed to delete variant from storage');
+  }
+
+  // Invalidate CDN cache
+  await invalidateVariantCache(
+    c.env.CLOUDFLARE_ZONE_ID,
+    c.env.CLOUDFLARE_API_TOKEN,
+    c.env.CDN_PUBLIC_HOST,
+    owner,
+    album_slug,
+    filename,
+    variantKey
+  );
+
+  // For preset variants, enqueue regeneration
+  let status: 'queued' | 'manual' = 'manual';
+  if (isPresetVariant && c.env.VARIANT_QUEUE) {
+    // Safe to assert as VariantPreset since we've verified it's in VARIANT_PRESETS
+    await enqueueVariantGeneration(
+      c.env.VARIANT_QUEUE,
+      imageRecord.id,
+      owner,
+      album_slug,
+      filename,
+      variantKey as VariantPreset
+    );
+    status = 'queued';
+    logger.info('Preset variant regeneration queued', { imageId, variantKey });
+  }
+
+  return c.json({ success: true, status }, 200);
 });
 
 /**

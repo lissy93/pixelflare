@@ -245,6 +245,51 @@ export async function getImageVariants(
 }
 
 /**
+ * Delete a specific variant
+ */
+export async function deleteVariant(
+  imageId: string,
+  variantKey: string,
+  fetch?: typeof globalThis.fetch
+): Promise<{ success: boolean; customVariantCount?: number }> {
+  return apiRequest(`/v1/images/${imageId}/variants/${variantKey}`, {
+    method: 'DELETE',
+    errorContext: 'Delete variant',
+    fetch,
+  });
+}
+
+/**
+ * Invalidate cache for a specific variant
+ */
+export async function invalidateVariantCache(
+  imageId: string,
+  variantKey: string,
+  fetch?: typeof globalThis.fetch
+): Promise<{ success: boolean }> {
+  return apiRequest(`/v1/images/${imageId}/variants/${variantKey}/invalidate-cache`, {
+    method: 'POST',
+    errorContext: 'Invalidate variant cache',
+    fetch,
+  });
+}
+
+/**
+ * Regenerate a specific variant
+ */
+export async function regenerateVariant(
+  imageId: string,
+  variantKey: string,
+  fetch?: typeof globalThis.fetch
+): Promise<{ success: boolean; status: 'queued' | 'manual' }> {
+  return apiRequest(`/v1/images/${imageId}/variants/${variantKey}/regenerate`, {
+    method: 'POST',
+    errorContext: 'Regenerate variant',
+    fetch,
+  });
+}
+
+/**
  * Get AI analysis for an image
  */
 export async function getImageAI(

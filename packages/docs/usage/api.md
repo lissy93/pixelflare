@@ -113,7 +113,7 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 
 :::info API Overview
-**57 endpoints · 15 resource groups · 40 GET · 22 POST · 7 PATCH · 10 DELETE**
+**60 endpoints · 15 resource groups · 40 GET · 24 POST · 7 PATCH · 11 DELETE**
 :::
 
 
@@ -1659,6 +1659,297 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**500:** Internal Server Error - Unexpected server error
+
+**Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+---
+
+
+## <span class="method-badge method-delete">DELETE</span> /images/{id}/variants/{variantKey} {#delete-images-id-variants-variantkey}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Deletes a specific variant (preset or custom) from R2 storage and invalidates CDN cache. For custom variants, this frees up a slot toward the 100-variant limit. Returns 401 if unauthorized or 404 if not found.
+
+**Parameters:**
+
+- **`id`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Image ID
+  - **Example:** `img_abc123`
+- **`variantKey`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")
+  - **Example:** `w128`
+
+**Responses:**
+
+**200:** Variant deleted successfully
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**403:** Forbidden - Insufficient permissions
+
+**Response 403:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**404:** Not Found - Resource does not exist
+
+**Response 404:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**500:** Internal Server Error - Unexpected server error
+
+**Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+---
+
+
+## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/invalidate-cache {#post-images-id-variants-variantkey-invalidate-cache}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Purges CDN cache for a specific variant without deleting it from R2 storage. Useful for forcing regeneration or clearing stale cache. Returns 401 if unauthorized or 404 if not found.
+
+**Parameters:**
+
+- **`id`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Image ID
+  - **Example:** `img_abc123`
+- **`variantKey`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")
+  - **Example:** `w128`
+
+**Responses:**
+
+**200:** Cache invalidated successfully
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**403:** Forbidden - Insufficient permissions
+
+**Response 403:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**404:** Not Found - Resource does not exist
+
+**Response 404:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**500:** Internal Server Error - Unexpected server error
+
+**Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+---
+
+
+## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/regenerate {#post-images-id-variants-variantkey-regenerate}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Deletes variant from R2, invalidates cache, and triggers regeneration. For preset variants, queues background generation. For custom variants, returns status indicating manual re-request needed. Returns 401 if unauthorized or 404 if not found.
+
+**Parameters:**
+
+- **`id`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Image ID
+  - **Example:** `img_abc123`
+- **`variantKey`** (path) <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")
+  - **Example:** `w128`
+
+**Responses:**
+
+**200:** Variant regeneration initiated
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**403:** Forbidden - Insufficient permissions
+
+**Response 403:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+
+**404:** Not Found - Resource does not exist
+
+**Response 404:**
 
 - **`code`** <span class="required-badge">required</span>
   - **Type:** `string`

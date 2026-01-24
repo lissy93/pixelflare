@@ -450,6 +450,8 @@ Bandwidth and Requests
 
 **Path:** [`lib/components/image-details/VariantsList.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/VariantsList.svelte)
 
+Context Menu
+
 ---
 
 ### image-viewer

@@ -647,7 +647,13 @@
             }}
           />
           {#if !image.status.is_encrypted}
-            <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+            <VariantsList
+              imageId={image.id}
+              owner={image.owner}
+              albumSlug={image.album}
+              filename={image.filename}
+              onVariantSelect={handleVariantSelect}
+            />
           {/if}
           <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />
           <ImageStatsSection {image} />
@@ -726,7 +732,13 @@
       <div class="grid gap-6 lg:grid-cols-2" in:fade={{ duration: 300, easing: cubicOut }}>
         <ImageDetailsSection {image} />
         {#if !image.status.is_encrypted}
-          <VariantsList imageId={image.id} onVariantSelect={handleVariantSelect} />
+          <VariantsList
+            imageId={image.id}
+            owner={image.owner}
+            albumSlug={image.album}
+            filename={image.filename}
+            onVariantSelect={handleVariantSelect}
+          />
         {/if}
         <ImageStatsSection {image} />
         <ExpirationSection {image} onUpdate={(updatedImage) => (image = updatedImage)} />

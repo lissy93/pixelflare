@@ -89,7 +89,7 @@ async function processVariantGeneration(
     });
     return;
   }
-  const variantsReady = parseJsonSafe<VariantPreset[]>(image.variants_ready, []);
+  const variantsReady = parseJsonSafe<VariantPreset[] | string[]>(image.variants_ready, []);
 
   // Check if variant already marked as ready
   if (variantsReady.includes(variant)) {

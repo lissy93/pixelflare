@@ -93,6 +93,10 @@ export async function getAuthenticatedOwner(c: {
   return null;
 }
 
+/**
+ * Count custom variants for an image
+ * Custom variants are stored at: owner/album/filename-custom-{variantKey}
+ */
 export async function countCustomVariants(
   bucket: R2Bucket,
   owner: string,

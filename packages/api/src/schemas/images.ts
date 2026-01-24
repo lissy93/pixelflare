@@ -460,6 +460,144 @@ export const generateVariantsRoute = createRoute({
 });
 
 // ====================================================================================
+// DELETE /v1/images/:id/variants/:variantKey - Delete variant
+// ====================================================================================
+
+export const deleteVariantRoute = createRoute({
+  method: 'delete',
+  path: '/{id}/variants/{variantKey}',
+  tags: ['Images'],
+  summary: 'Delete image variant',
+  description:
+    'Deletes a specific variant (preset or custom) from R2 storage and invalidates CDN cache. For custom variants, this frees up a slot toward the 100-variant limit. Returns 401 if unauthorized or 404 if not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+      variantKey: z.string().openapi({
+        example: 'w128',
+        description:
+          'Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            success: z.boolean().openapi({ example: true }),
+            customVariantCount: z.number().int().optional().openapi({
+              description: 'Updated count of custom variants (only for custom variants)',
+              example: 42,
+            }),
+          }),
+        },
+      },
+      description: 'Variant deleted successfully',
+    },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
+// POST /v1/images/:id/variants/:variantKey/invalidate-cache - Invalidate variant cache
+// ====================================================================================
+
+export const invalidateVariantCacheRoute = createRoute({
+  method: 'post',
+  path: '/{id}/variants/{variantKey}/invalidate-cache',
+  tags: ['Images'],
+  summary: 'Invalidate variant cache',
+  description:
+    'Purges CDN cache for a specific variant without deleting it from R2 storage. Useful for forcing regeneration or clearing stale cache. Returns 401 if unauthorized or 404 if not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+      variantKey: z.string().openapi({
+        example: 'w128',
+        description:
+          'Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            success: z.boolean().openapi({ example: true }),
+          }),
+        },
+      },
+      description: 'Cache invalidated successfully',
+    },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
+// POST /v1/images/:id/variants/:variantKey/regenerate - Regenerate variant
+// ====================================================================================
+
+export const regenerateVariantRoute = createRoute({
+  method: 'post',
+  path: '/{id}/variants/{variantKey}/regenerate',
+  tags: ['Images'],
+  summary: 'Regenerate image variant',
+  description:
+    'Deletes variant from R2, invalidates cache, and triggers regeneration. For preset variants, queues background generation. For custom variants, returns status indicating manual re-request needed. Returns 401 if unauthorized or 404 if not found.',
+  security: [{ Bearer: ['write'] }],
+  request: {
+    params: z.object({
+      id: z.string().openapi({
+        example: 'img_abc123',
+        description: 'Image ID',
+      }),
+      variantKey: z.string().openapi({
+        example: 'w128',
+        description:
+          'Variant key (preset name like "w128" or custom key like "w800-h600-q80-fitcover")',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            success: z.boolean().openapi({ example: true }),
+            status: z.enum(['queued', 'manual']).openapi({
+              description:
+                'queued: Preset variant generation queued. manual: Custom variant needs manual re-request',
+              example: 'queued',
+            }),
+          }),
+        },
+      },
+      description: 'Variant regeneration initiated',
+    },
+    401: ErrorResponses[401],
+    403: ErrorResponses[403],
+    404: ErrorResponses[404],
+    500: ErrorResponses[500],
+  },
+});
+
+// ====================================================================================
 // POST /v1/images/:id/complete - Mark upload as complete
 // ====================================================================================
 
