@@ -8,6 +8,7 @@ import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import {
   CACHE_CONTROL_IMMUTABLE,
+  CACHE_CONTROL_VARIANT_PENDING,
   CORS_HEADERS_CDN,
   DEFAULT_IMAGE_MIME_TYPE,
   X_VARIANT_STATUS,
@@ -262,9 +263,42 @@ export async function serveImage(
             });
           }
 
-          // Not transformed (passthrough) - stream response without buffering
+          // Not transformed (passthrough) - CF Image Resizing did not transform the image
+          // This can happen when:
+          // - Image is already smaller than requested size
+          // - Cloudflare service issues or timeouts
+          // - Image format doesn't support transformation
+          //
+          // CRITICAL: We MUST NOT cache this response with immutable headers,
+          // as it would cache the full-size original at the variant URL forever.
+          // Instead, use short-lived cache and enqueue for proper variant generation.
           const contentLength = transformedResponse.headers.get('Content-Length');
           const bytesTransferred = contentLength ? parseInt(contentLength, 10) : 0;
+          const logger = getLogger(c);
+
+          // Enqueue variant generation for proper async processing
+          if (c.env.VARIANT_QUEUE) {
+            enqueueVariantGeneration(
+              c.env.VARIANT_QUEUE,
+              image.id,
+              owner,
+              album,
+              filename,
+              variant
+            ).catch((error) => {
+              logger.warn('Failed to enqueue variant generation (passthrough path)', {
+                imageId: image.id,
+                variant,
+                error: error instanceof Error ? error.message : String(error),
+              });
+            });
+          }
+
+          logger.info('CF Image Resizing did not transform - serving original with pending cache', {
+            imageId: image.id,
+            variant,
+            contentLength: bytesTransferred,
+          });
 
           trackImageServe(c.executionCtx, c.env, {
             owner,
@@ -276,12 +310,13 @@ export async function serveImage(
             referrer: c.req.header('Referer') || null,
           });
 
+          // Return original with short-lived cache (e.g. 1 hour), then client will refetch and get properly generated variant
           return new Response(transformedResponse.body, {
             headers: {
               'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
-              'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+              'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
               ETag: transformedResponse.headers.get('ETag') || '',
-              [X_VARIANT_STATUS]: 'passthrough',
+              [X_VARIANT_STATUS]: 'generating',
               ...CORS_HEADERS_CDN,
             },
           });
@@ -299,6 +334,8 @@ export async function serveImage(
       }
     }
 
+    // Fallback: When R2 custom domain is not configured or transformation failed
+    // Enqueue variant generation and serve original with appropriate cache headers
     let variantStatus = 'original';
     if (c.env.VARIANT_QUEUE) {
       const logger = getLogger(c);
@@ -330,10 +367,12 @@ export async function serveImage(
       referrer: c.req.header('Referer') || null,
     });
 
+    // Use short-lived cache when serving original as fallback,
+    // to prevent caching the full - sized image while resize transformation is still taking place
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+        'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
         ETag: originalObject.etag || '',
         [X_VARIANT_STATUS]: variantStatus,
         ...CORS_HEADERS_CDN,

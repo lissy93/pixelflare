@@ -8,6 +8,7 @@ import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import {
   CACHE_CONTROL_IMMUTABLE,
+  CACHE_CONTROL_VARIANT_PENDING,
   CORS_HEADERS_CDN,
   DEFAULT_IMAGE_MIME_TYPE,
   X_VARIANT_STATUS,
@@ -157,6 +158,7 @@ export async function serveImageWithCustomTransform(
           const wasTransformed = cfResized !== null;
           const transformedBody = await transformedResponse.arrayBuffer();
 
+          // Only cache to R2 if transformation actually occurred
           if (wasTransformed) {
             c.executionCtx.waitUntil(
               bucket.put(customVariantR2Key, transformedBody, {
@@ -181,12 +183,17 @@ export async function serveImageWithCustomTransform(
             referrer: c.req.header('Referer') || null,
           });
 
+          // Use short-lived cache header when transformation didn't occour
+          const cacheControl = wasTransformed
+            ? CACHE_CONTROL_IMMUTABLE
+            : CACHE_CONTROL_VARIANT_PENDING;
+
           return new Response(transformedBody, {
             headers: {
               'Content-Type': transformedResponse.headers.get('Content-Type') || contentType,
-              'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+              'Cache-Control': cacheControl,
               ETag: transformedResponse.headers.get('ETag') || '',
-              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'passthrough',
+              [X_VARIANT_STATUS]: wasTransformed ? 'transformed' : 'generating',
               ...(cfResized ? { 'X-CF-Resized': cfResized } : {}),
               ...CORS_HEADERS_CDN,
             },
@@ -204,6 +211,7 @@ export async function serveImageWithCustomTransform(
       }
     }
 
+    // R2 custom domain not configured or transformation failed. Use short-lived cache to allow retry
     const bytesTransferred = Number(originalObject.size || 0);
     trackImageServe(c.executionCtx, c.env, {
       owner,
@@ -215,12 +223,14 @@ export async function serveImageWithCustomTransform(
       referrer: c.req.header('Referer') || null,
     });
 
+    // Use short-lived cache when serving original as fallback,
+    // to prevent caching the full - size img at transform URL forever
     return new Response(originalObject.body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+        'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
         ETag: originalObject.etag || '',
-        [X_VARIANT_STATUS]: 'original',
+        [X_VARIANT_STATUS]: 'generating',
         ...CORS_HEADERS_CDN,
       },
     });
