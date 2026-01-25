@@ -113,7 +113,7 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 
 :::info API Overview
-**60 endpoints · 15 resource groups · 40 GET · 24 POST · 7 PATCH · 11 DELETE**
+**61 endpoints · 15 resource groups · 41 GET · 24 POST · 7 PATCH · 11 DELETE**
 :::
 
 
@@ -7352,6 +7352,17 @@ Returns detailed system status including migration version, resource counts, sch
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
+---
+
+
+## <span class="method-badge method-get">GET</span> /status/stats {#get-status-stats}
+
+Returns all-time platform statistics including total images, users, requests, and bandwidth. No authentication required. Cached for 1 hour.
+
+**Responses:**
+
+**200:** Global statistics
 
 ---
 

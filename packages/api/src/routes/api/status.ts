@@ -3,6 +3,7 @@
  *
  * GET /v1/status - Public system status and dependency health
  * GET /v1/status/detailed - Detailed status (authenticated)
+ * GET /v1/status/stats - Public global statistics
  */
 
 import type { StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
@@ -17,6 +18,7 @@ import {
   getBindingInfo,
   getOverallStatus,
 } from '@/lib/status';
+import { getStatsRoute, statsRouteHandler } from '@/routes/api/status-stats';
 import { getStatusRoute, getDetailedStatusRoute } from '@/schemas/status';
 
 export const statusRouter = createRouter();
@@ -113,3 +115,9 @@ statusRouter.openapi(getDetailedStatusRoute, async (c) => {
 
   return c.json(response, 200);
 });
+
+/**
+ * GET /v1/status/stats - Public global statistics
+ * No authentication required, cached for 1 hour
+ */
+statusRouter.openapi(getStatsRoute, statsRouteHandler);

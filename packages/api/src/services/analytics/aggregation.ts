@@ -36,6 +36,70 @@ async function updateAggregationMetadata(
 }
 
 /**
+ * Aggregate previous month's daily data into monthly totals
+ * Called on the 1st of each month to compress old data
+ */
+async function aggregateMonthlyData(rawDb: any, yearMonth: string): Promise<number> {
+  // Validate yearMonth format (YYYY-MM)
+  if (!/^\d{4}-\d{2}$/.test(yearMonth)) {
+    throw new Error(`Invalid yearMonth format: ${yearMonth} (expected YYYY-MM)`);
+  }
+
+  logger.info('Aggregating monthly data', { yearMonth });
+
+  // Aggregate all daily data for the given month into monthly totals
+  const result = await rawDb
+    .prepare(
+      `INSERT INTO analytics_monthly (owner, year_month, requests, bandwidth_bytes)
+       SELECT
+         owner,
+         ? as year_month,
+         SUM(requests) as requests,
+         SUM(bandwidth_bytes) as bandwidth_bytes
+       FROM analytics_daily
+       WHERE date LIKE ? || '-%'
+         AND image_id = ''
+         AND variant = ''
+         AND country = ''
+         AND referrer = ''
+       GROUP BY owner
+       ON CONFLICT (owner, year_month)
+       DO UPDATE SET
+         requests = excluded.requests,
+         bandwidth_bytes = excluded.bandwidth_bytes`
+    )
+    .bind(yearMonth, yearMonth)
+    .run();
+
+  const rowsAffected = result?.meta?.changes || 0;
+  logger.info('Monthly aggregation completed', { yearMonth, rowsAffected });
+  return rowsAffected;
+}
+
+/**
+ * Check if we should run monthly aggregation (on 1st of month)
+ * Returns the year-month string for the previous month if we should aggregate
+ */
+function shouldRunMonthlyAggregation(date: string): string | null {
+  const currentDate = new Date(date);
+  const dayOfMonth = currentDate.getUTCDate();
+
+  // Only run on the 1st of the month
+  if (dayOfMonth !== 1) {
+    return null;
+  }
+
+  // Calculate previous month
+  const prevMonth = new Date(currentDate);
+  prevMonth.setUTCMonth(prevMonth.getUTCMonth() - 1);
+
+  const year = prevMonth.getUTCFullYear();
+  const month = String(prevMonth.getUTCMonth() + 1).padStart(2, '0');
+
+  return `${year}-${month}`;
+}
+
+/**
  * Aggregate Analytics Engine data to D1 for a specific date
  * This is called by the scheduled worker (cron job) to persist data
  *
@@ -46,7 +110,7 @@ export async function aggregateDailyToD1(
   _drizzleDb: any,
   rawDb: any,
   date: string
-): Promise<{ rowsAggregated: number; rowsInserted: number }> {
+): Promise<{ rowsAggregated: number; rowsInserted: number; monthlyRollupRows?: number }> {
   if (!isAnalyticsEnabled(env)) {
     logger.info('Analytics disabled, skipping aggregation');
     return { rowsAggregated: 0, rowsInserted: 0 };
@@ -140,7 +204,24 @@ export async function aggregateDailyToD1(
       date,
     });
 
-    return { rowsAggregated: rows.length, rowsInserted: insertedCount };
+    // Check if we should run monthly aggregation (on 1st of month)
+    const yearMonth = shouldRunMonthlyAggregation(date);
+    let monthlyRollupRows: number | undefined;
+
+    if (yearMonth) {
+      try {
+        monthlyRollupRows = await aggregateMonthlyData(rawDb, yearMonth);
+        logger.info('Monthly rollup completed', { yearMonth, rowsAffected: monthlyRollupRows });
+      } catch (error) {
+        logger.error('Monthly rollup failed (non-fatal)', error, { yearMonth });
+      }
+    }
+
+    return {
+      rowsAggregated: rows.length,
+      rowsInserted: insertedCount,
+      ...(monthlyRollupRows !== undefined && { monthlyRollupRows })
+    };
   } catch (error) {
     logger.error('Failed to aggregate analytics data', error, { date });
     throw error;

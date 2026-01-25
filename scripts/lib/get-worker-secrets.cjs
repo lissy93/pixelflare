@@ -8,10 +8,9 @@ const { getVarsByUsage } = require('./env-schema.cjs');
 
 const secrets = getVarsByUsage('worker-secret');
 
-// Exclude CLOUDFLARE_* vars - these are handled separately for wrangler auth
+// Exclude FRONTEND_HOST - it's a wrangler var (in [vars]), not a secret
 const workerSecrets = secrets.filter(s =>
-  !s.name.startsWith('CLOUDFLARE_') &&
-  s.name !== 'FRONTEND_HOST' // This is a wrangler var, not a secret
+  s.name !== 'FRONTEND_HOST'
 );
 
 // Secrets that are required OR auto-generated are treated as "required" for the worker

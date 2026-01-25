@@ -18,7 +18,13 @@ import { aggregateDailyToD1 } from '@/services/analytics';
  */
 export async function handleScheduledAggregation(
   env: Env
-): Promise<{ date: string; rowsAggregated: number; rowsInserted: number }> {
+): Promise<{
+  date: string;
+  rowsAggregated: number;
+  rowsInserted: number;
+  monthlyRollupRows?: number;
+  cleanupDeletedRows?: number;
+}> {
   logger.info('Starting daily analytics aggregation job');
 
   const drizzleDb = getDb(env.DB);
@@ -27,13 +33,47 @@ export async function handleScheduledAggregation(
   const yesterday = getDateDaysAgo(1);
 
   try {
+    // Run daily aggregation and monthly rollup (if needed)
     const result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
     logger.info('Successfully aggregated analytics data', {
       date: yesterday,
       rowsAggregated: result.rowsAggregated,
       rowsInserted: result.rowsInserted,
+      monthlyRollupRows: result.monthlyRollupRows,
     });
-    return { date: yesterday, ...result };
+
+    // Clean up old daily data after successful aggregation
+    let cleanupDeletedRows: number | undefined;
+    try {
+      const { cleanupOldAnalyticsDaily } = await import('@/services/analytics/cleanup');
+      const retentionDays = env.ANALYTICS_RETENTION_DAYS
+        ? parseInt(env.ANALYTICS_RETENTION_DAYS, 10)
+        : 90;
+
+      // Validate parsed retention days
+      if (isNaN(retentionDays) || retentionDays < 0) {
+        logger.warn('Invalid ANALYTICS_RETENTION_DAYS, using default', {
+          configuredValue: env.ANALYTICS_RETENTION_DAYS,
+          usingDefault: 90,
+        });
+        cleanupDeletedRows = await cleanupOldAnalyticsDaily(env.DB, 90);
+      } else {
+        cleanupDeletedRows = await cleanupOldAnalyticsDaily(env.DB, retentionDays);
+      }
+
+      logger.info('Analytics cleanup completed', { deletedRows: cleanupDeletedRows });
+    } catch (cleanupError) {
+      // Cleanup failure is non-fatal
+      logger.error('Analytics cleanup failed (non-fatal)', cleanupError);
+    }
+
+    return {
+      date: yesterday,
+      rowsAggregated: result.rowsAggregated,
+      rowsInserted: result.rowsInserted,
+      ...(result.monthlyRollupRows !== undefined && { monthlyRollupRows: result.monthlyRollupRows }),
+      ...(cleanupDeletedRows !== undefined && { cleanupDeletedRows }),
+    };
   } catch (error) {
     logger.error('Failed to aggregate analytics data', error, { date: yesterday });
     throw error;

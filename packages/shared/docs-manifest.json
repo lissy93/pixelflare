@@ -181,6 +181,16 @@
       "learn": false
     },
     {
+      "title": "Disaster Recovery",
+      "description": "Backup and recovery procedures for all Pixelflare data stores",
+      "url": "/deploy/resolving-issues/disaster-recovery",
+      "section": "Deploy",
+      "subsection": "Resolving-issues",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Docker Deployment",
       "description": "Run Pixelflare on any Docker-compatible platform or container environment",
       "url": "/deploy/docker-deployment",
@@ -800,5 +810,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-24T17:03:46.747Z"
+  "generatedAt": "2026-01-25T14:10:38.532Z"
 }
