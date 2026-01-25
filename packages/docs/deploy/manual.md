@@ -973,11 +973,20 @@ cd ../frontend && pnpm run build && npx wrangler pages deploy .svelte-kit/cloudf
 
 Configure S3 backup credentials in Worker secrets, then backups run automatically via scheduled queue consumer.
 
-### Monitoring
+### Monitoring & Alerts
 
-- **Analytics**: View in Cloudflare Analytics or Pixelflare dashboard
-- **Logs**: View real-time logs via `npx wrangler tail pixflare-production-api`
-- **Metrics**: Monitor in Workers & Pages → Overview
+Set up health checks and notifications to get alerted when things go wrong:
+
+- **Health checks** - Monitor your `/v1/status` endpoint every 60s from 6 global regions (requires Pro plan)
+- **Notifications** - Email, Slack, Discord, or PagerDuty alerts for downtime and recovery
+- **Workers alerts** - CPU spikes, usage summaries, billing thresholds (configure in dashboard)
+
+See the [Monitoring & Alerts guide](/deploy/config/monitoring) for complete setup instructions.
+
+**Viewing Logs:**
+- **Real-time tail**: `npx wrangler tail pixflare-production-api`
+- **Dashboard**: [Workers Observability Logs](https://dash.cloudflare.com/?to=/:account/workers/observability/logs)
+- **Analytics**: View in Cloudflare Analytics or Pixelflare dashboard at `/app/stats`
 
 ---
 

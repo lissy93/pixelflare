@@ -135,6 +135,15 @@ function generateTerraformVars(env) {
   if (env.ALLOWED_EMAILS) addVar('ALLOWED_EMAILS');
   if (env.ALLOWED_EMAIL_DOMAINS) addVar('ALLOWED_EMAIL_DOMAINS');
 
+  // Monitoring & Notifications
+  if (env.NOTIFICATION_EMAILS || env.NOTIFICATION_WEBHOOK_IDS || env.PAGERDUTY_INTEGRATION_IDS) {
+    lines.push('# Monitoring & Notifications');
+    if (env.NOTIFICATION_EMAILS) addVar('NOTIFICATION_EMAILS');
+    if (env.NOTIFICATION_WEBHOOK_IDS) addVar('NOTIFICATION_WEBHOOK_IDS');
+    if (env.PAGERDUTY_INTEGRATION_IDS) addVar('PAGERDUTY_INTEGRATION_IDS');
+    lines.push('');
+  }
+
   // Custom domains credentials (set same token for both)
   if (env.ENABLE_CUSTOM_DOMAINS === 'true') {
     lines.push('# Custom Domains Configuration');

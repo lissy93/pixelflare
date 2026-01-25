@@ -323,3 +323,26 @@ module "redirects" {
   api_subdomain = var.subdomains.api
   cdn_subdomain = var.subdomains.cdn
 }
+
+# ============================================================================
+# Monitoring Module (Health Checks & Notifications)
+# ============================================================================
+
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  account_id  = var.cloudflare_account_id
+  zone_id     = data.cloudflare_zone.main.id
+  name_prefix = local.name_prefix
+  # Use gateway path if enabled, otherwise use subdomain
+  api_domain  = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+
+  # Feature flags
+  enable_health_checks = var.enable_health_checks
+  enable_notifications = var.enable_notifications
+
+  # Notification destinations
+  notification_emails       = var.notification_emails
+  notification_webhook_ids  = var.notification_webhook_ids
+  pagerduty_integration_ids = var.pagerduty_integration_ids
+}

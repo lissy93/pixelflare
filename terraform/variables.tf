@@ -479,6 +479,45 @@ variable "enable_subdomain_redirects" {
 }
 
 # ============================================================================
+# Monitoring & Observability Configuration
+# ============================================================================
+
+variable "enable_health_checks" {
+  description = "Enable Cloudflare Health Checks for API endpoint monitoring (checks /v1/status every 60s from multiple regions)"
+  type        = bool
+  default     = true
+}
+
+variable "enable_notifications" {
+  description = "Enable notification policies for alerts (requires notification destinations configured in Cloudflare dashboard)"
+  type        = bool
+  default     = true
+}
+
+# Note: Workers usage, billing, and SSL alerts are not supported via Terraform
+# Configure these manually in the Cloudflare dashboard if needed
+
+variable "notification_emails" {
+  description = "List of Cloudflare notification email integration IDs for alerts. Get IDs from: https://dash.cloudflare.com/?to=/:account/notifications/destinations"
+  type        = list(string)
+  default     = []
+  # Example: ["1a2b3c4d5e6f7g8h9i0j", "2b3c4d5e6f7g8h9i0j1k"]
+}
+
+variable "notification_webhook_ids" {
+  description = "List of Cloudflare notification webhook integration IDs for critical alerts (Slack, Discord, PagerDuty, custom webhooks)"
+  type        = list(string)
+  default     = []
+  # Example: ["webhook_abc123", "webhook_def456"]
+}
+
+variable "pagerduty_integration_ids" {
+  description = "List of PagerDuty integration IDs for critical incidents"
+  type        = list(string)
+  default     = []
+}
+
+# ============================================================================
 # Tags
 # ============================================================================
 
