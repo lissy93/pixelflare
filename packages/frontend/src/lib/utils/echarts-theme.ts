@@ -86,7 +86,7 @@ export const adjustColor = (inputColor: string, inputAmount: number, fallback?: 
   return fallback || color;
 };
 
-function oklchToHex(oklch: string, transparencyPercent?: number): string {
+export function oklchToHex(oklch: string, transparencyPercent?: number): string {
   const match = oklch.match(/oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/i);
   if (!match) return '#000000';
 

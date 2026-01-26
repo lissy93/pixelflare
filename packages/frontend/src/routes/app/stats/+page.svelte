@@ -212,7 +212,7 @@
 
     <!-- Traffic and Geographic Distribution -->
     <div class="grid grid-cols-1 2xl:grid-cols-2 gap-6 mb-6">
-      <TrafficChart {stats} {loading} days={selectedPeriod} />
+      <TrafficChart {stats} {loading} days={selectedPeriod} showViewAll={true} />
       <GeographicDistribution {stats} {loading} />
     </div>
 

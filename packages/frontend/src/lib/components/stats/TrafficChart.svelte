@@ -5,7 +5,7 @@
    * Dual-axis chart showing requests and bandwidth usage over time.
    */
 
-  import { ChartSpline } from 'lucide-svelte';
+  import { ChartSpline, ArrowRight } from 'lucide-svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
@@ -16,10 +16,12 @@
     stats,
     loading = false,
     days,
+    showViewAll = false,
   }: {
     stats: UsageStatsResource | null;
     loading?: boolean;
     days?: number;
+    showViewAll?: boolean;
   } = $props();
 
   // Transform data for dual-axis chart
@@ -47,10 +49,18 @@
 
 <div class="card bg-base-200 shadow-sm">
   <div class="card-body">
-    <h2 class="card-title mb-4">
-      <ChartSpline class="w-5 h-5" />
-      {title}
-    </h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="card-title">
+        <ChartSpline class="w-5 h-5" />
+        {title}
+      </h2>
+      {#if showViewAll}
+        <a href="/app/stats/requests" class="btn btn-ghost btn-sm">
+          View All
+          <ArrowRight class="w-4 h-4" />
+        </a>
+      {/if}
+    </div>
 
     <DualAxisChart
       data={trafficData}
