@@ -211,16 +211,17 @@ curl https://your-domain.com/api/v1/status | jq
     "environment": "production"
   },
   "dependencies": {
-    "database": {"ok": true, "latency_ms": 5},
-    "storage": {"ok": true},
-    "cache": {"ok": true, "latency_ms": 2},
-    "analytics": {"ok": true},
-    "queues": {"ok": true}
+    "database": { "ok": true, "latency_ms": 5 },
+    "storage": { "ok": true },
+    "cache": { "ok": true, "latency_ms": 2 },
+    "analytics": { "ok": true },
+    "queues": { "ok": true }
   }
 }
 ```
 
 Status values:
+
 - `ok` - All systems operational
 - `degraded` - Optional services down (analytics, queues, etc)
 - `error` - Core services down (database, storage, cache)
@@ -230,11 +231,13 @@ Status values:
 ### Automated via Terraform
 
 **Health Check Failure**
+
 - **Trigger**: API down for 180 seconds (3 failed checks)
 - **Recipients**: Email, webhook, and/or PagerDuty (based on your configured destinations)
 - **Action**: Check `/v1/status` manually, review recent deployments, check dependency health
 
 **Health Check Recovery**
+
 - **Trigger**: API recovers after 2 consecutive successful checks
 - **Recipients**: Same as above
 - **Action**: Confirms downtime is resolved
@@ -246,15 +249,18 @@ The following alerts require manual configuration in the Cloudflare dashboard du
 Configure at: [Cloudflare Notifications Dashboard](https://dash.cloudflare.com/?to=/:account/notifications/configure)
 
 **Workers Usage & Performance**
+
 - CPU spike alerts (25% above baseline)
 - Weekly usage summaries
 - Error rate thresholds
 
 **Billing Thresholds**
+
 - Alert at custom percentage of monthly estimate (e.g., 80%, 100%)
 - Per-product monitoring (Workers, R2, D1, Queues, etc.)
 
 **SSL Certificate Expiration**
+
 - 30-day and 14-day expiry warnings
 - Validation failure alerts
 
@@ -271,6 +277,7 @@ https://dash.cloudflare.com/?to=/:account/workers/observability/logs
 ```
 
 Features:
+
 - Live log streaming with tail mode
 - Filter by time range, status code, search terms
 - Export to CSV
@@ -355,11 +362,13 @@ cd terraform && terraform apply
 ### "Authentication error (10000)" for health checks
 
 Your API token is missing health check permissions. Add:
+
 - Zone → Health Checks → Edit
 
 ### "POST method not allowed for api_token"
 
 Your API token doesn't have notification permissions. Add:
+
 - Account → Notifications → Edit
 - Account → Account Settings → Read
 
@@ -414,6 +423,7 @@ resource "cloudflare_firewall_rule" "allow_health_checks" {
 ### "Invalid index" or "empty tuple" error
 
 This means notification policies are enabled but no destinations are configured. You need at least one of:
+
 - `NOTIFICATION_EMAILS`
 - `NOTIFICATION_WEBHOOK_IDS`
 - `PAGERDUTY_INTEGRATION_IDS`
@@ -423,6 +433,7 @@ Follow Steps 2-3 above to create and configure notification destinations.
 ### No notifications created
 
 Check:
+
 1. `ENABLE_NOTIFICATIONS='true'` in `.env`
 2. At least one destination ID is configured (email, webhook, or PagerDuty)
 3. `make env-to-tfvars` was run after updating `.env`
@@ -431,11 +442,13 @@ Check:
 ## Cost
 
 **Notification features** (free on all plans):
+
 - Notification Policies: Free (unlimited)
 - Email Notifications: Free (unlimited)
 - Webhook Notifications: Free (unlimited)
 
 **Health Checks** (requires paid plan):
+
 - Not available on Free plan
 - Pro plan ($20/month): 5 health checks included
 - Business/Enterprise: Unlimited health checks

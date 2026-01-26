@@ -261,7 +261,13 @@
       separator: true,
     },
     { label: t(m.variants_contextMenu_regenerate), icon: RotateCcw, action: handleRegenerate },
-    { label: t(m.common_delete), icon: Trash2, action: handleDelete, danger: true, separator: true },
+    {
+      label: t(m.common_delete),
+      icon: Trash2,
+      action: handleDelete,
+      danger: true,
+      separator: true,
+    },
   ];
 </script>
 

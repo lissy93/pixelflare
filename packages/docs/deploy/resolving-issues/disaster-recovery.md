@@ -19,11 +19,13 @@ The D1 database stores all metadata including users, images, albums, tags, analy
 If you need to roll back the database to a previous state:
 
 1. Check recent activity to identify when the issue occurred:
+
    ```bash
    wrangler d1 execute pixflare-production-db --remote --command "SELECT created_at, action, resource_type FROM audit_logs ORDER BY created_at DESC LIMIT 20"
    ```
 
 2. Restore to a specific timestamp (last known good state):
+
    ```bash
    wrangler d1 time-travel restore pixflare-production-db --before-timestamp="2025-01-23T10:30:00Z"
    ```
@@ -34,6 +36,7 @@ If you need to roll back the database to a previous state:
    ```
 
 Notes:
+
 - The restore operation is destructive and overwrites the database in place
 - Wrangler will provide a bookmark so you can undo the restore if needed
 - You can use Unix timestamps or RFC3339 format
@@ -44,11 +47,13 @@ Notes:
 Time Travel cannot export databases with FTS5 virtual tables (Pixelflare uses FTS5 for search). If you need to export for migration:
 
 1. Drop the FTS5 table temporarily:
+
    ```bash
    wrangler d1 execute pixflare-production-db --remote --command "DROP TABLE images_fts"
    ```
 
 2. Export the database:
+
    ```bash
    wrangler d1 export pixflare-production-db --remote --output=backup.sql
    ```
@@ -73,6 +78,7 @@ The R2 bucket stores all original images and generated variants. Cloudflare does
 Users can configure their own S3-compatible storage to automatically sync images. If your R2 bucket is lost, users can restore from their individual backups.
 
 Limitations:
+
 - Only covers users who enabled S3 backups
 - Images uploaded before backup was enabled won't exist
 - Users must restore to their own accounts (not centralized)
@@ -112,6 +118,7 @@ Analytics data is written to Cloudflare's Analytics Engine and aggregated nightl
 **Protection**: Covered by D1 Time Travel (see above)
 
 Notes:
+
 - Raw Analytics Engine data is retained for 90 days by Cloudflare
 - Aggregated data in D1 can be restored using Time Travel
 - If you restore D1 to a previous date, you'll lose aggregated analytics after that date
@@ -148,6 +155,7 @@ Cloudflare Queues handle background processing (variant generation, backups, web
 **No backup needed**: Messages are processed and removed. Failed messages are retried automatically.
 
 If queues are down or cleared:
+
 - Pending variant generation can be re-triggered manually
 - Backup sync will run on next cron (3 AM UTC)
 - Webhooks will be skipped (deliveries are not retried after queue loss)

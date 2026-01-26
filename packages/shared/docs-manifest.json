@@ -21,6 +21,26 @@
       "learn": false
     },
     {
+      "title": "Why Cloudflare?",
+      "description": "Technical deep-dive showing why Cloudflare infrastructure makes Pixelflare the most cost-effective, highest performance CDN solution - with real numbers",
+      "url": "/overview/why-cloudflare",
+      "section": "Overview",
+      "subsection": "Why-cloudflare",
+      "priority": 12,
+      "featured": true,
+      "learn": false
+    },
+    {
+      "title": "Cost Analysis",
+      "description": "Detailed cost comparison showing why Pixelflare is the most cost-effective image CDN solution",
+      "url": "/overview/cost-analysis",
+      "section": "Overview",
+      "subsection": "Cost-analysis",
+      "priority": 15,
+      "featured": true,
+      "learn": false
+    },
+    {
       "title": "Features",
       "description": "Explore everything Pixelflare has to offer",
       "url": "/overview/features",
@@ -224,6 +244,16 @@
       "title": "Mock Authentication",
       "description": "Enable mock authentication for local development and testing without real auth",
       "url": "/deploy/config/authentication/mock-auth",
+      "section": "Deploy",
+      "subsection": "Config",
+      "priority": 50,
+      "featured": false,
+      "learn": false
+    },
+    {
+      "title": "Monitoring & Alerts",
+      "description": "Configure health checks, notifications, and observability for your Pixflare CDN deployment",
+      "url": "/deploy/config/monitoring",
       "section": "Deploy",
       "subsection": "Config",
       "priority": 50,
@@ -810,5 +840,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-25T14:10:38.532Z"
+  "generatedAt": "2026-01-26T18:07:44.695Z"
 }

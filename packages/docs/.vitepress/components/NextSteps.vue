@@ -103,11 +103,7 @@ const props = withDefaults(defineProps<Props>(), {
   left: 0;
   width: 4px;
   height: 100%;
-  background: linear-gradient(
-    to bottom,
-    var(--vp-c-brand-1),
-    var(--vp-c-brand-2)
-  );
+  background: linear-gradient(to bottom, var(--vp-c-brand-1), var(--vp-c-brand-2));
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.3s ease;
@@ -131,19 +127,11 @@ const props = withDefaults(defineProps<Props>(), {
 
 .step-card.primary {
   border-color: var(--vp-c-brand-1);
-  background: linear-gradient(
-    135deg,
-    var(--vp-c-brand-soft),
-    var(--vp-c-bg-soft)
-  );
+  background: linear-gradient(135deg, var(--vp-c-brand-soft), var(--vp-c-bg-soft));
 }
 
 .step-card.primary:hover {
-  background: linear-gradient(
-    135deg,
-    var(--vp-c-brand-soft),
-    var(--vp-c-bg-alt)
-  );
+  background: linear-gradient(135deg, var(--vp-c-brand-soft), var(--vp-c-bg-alt));
 }
 
 .step-icon {

@@ -18,6 +18,14 @@ import ComparisonTable from '../.vitepress/components/ComparisonTable.vue'
 
 Choosing a solution for hosting and delivering images is an important decision for any web project. There are many options available, each with its own strengths and weaknesses. This page provides a comparison of Pixelflare with other common image hosting and delivery solutions, to help you make an informed choice.
 
+::: tip Looking for detailed cost analysis?
+Check out our [Cost Analysis page](/overview/cost-analysis) for a comprehensive breakdown of pricing across AWS, Azure, Google Cloud, Cloudinary, Imgix, and Pixelflare—with real numbers, sources, and transparent calculations.
+:::
+
+::: info Want to see performance benchmarks?
+See our [Why Cloudflare?](/overview/why-cloudflare) page for comprehensive performance data, including TTFB comparisons, cold start times, global reach metrics, and scalability limits—all backed by independent benchmarks and official sources.
+:::
+
 ## How does Pixelflare to other image serving alternatives?
 
 ### Pixelflare vs S3-style Storage

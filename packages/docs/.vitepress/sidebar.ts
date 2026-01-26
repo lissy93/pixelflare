@@ -14,6 +14,7 @@ interface FileMetadata {
   title: string;
   order?: number;
   collapsed?: boolean;
+  hidden?: boolean;
 }
 
 /**
@@ -60,6 +61,11 @@ function buildSidebarSection(dirPath: string, baseUrl: string): DefaultTheme.Sid
     } else if (entry.endsWith('.md')) {
       const content = readFileSync(fullPath, 'utf-8');
       const { data } = matter(content);
+
+      // Skip hidden pages
+      if (data.hidden === true) {
+        continue;
+      }
 
       // Skip index files at root level
       if (entry === 'index.md') {

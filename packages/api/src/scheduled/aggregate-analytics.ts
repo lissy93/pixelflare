@@ -16,9 +16,7 @@ import { aggregateDailyToD1 } from '@/services/analytics';
 /**
  * Scheduled handler for daily analytics aggregation
  */
-export async function handleScheduledAggregation(
-  env: Env
-): Promise<{
+export async function handleScheduledAggregation(env: Env): Promise<{
   date: string;
   rowsAggregated: number;
   rowsInserted: number;
@@ -71,7 +69,9 @@ export async function handleScheduledAggregation(
       date: yesterday,
       rowsAggregated: result.rowsAggregated,
       rowsInserted: result.rowsInserted,
-      ...(result.monthlyRollupRows !== undefined && { monthlyRollupRows: result.monthlyRollupRows }),
+      ...(result.monthlyRollupRows !== undefined && {
+        monthlyRollupRows: result.monthlyRollupRows,
+      }),
       ...(cleanupDeletedRows !== undefined && { cleanupDeletedRows }),
     };
   } catch (error) {

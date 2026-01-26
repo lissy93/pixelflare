@@ -984,6 +984,7 @@ Set up health checks and notifications to get alerted when things go wrong:
 See the [Monitoring & Alerts guide](/deploy/config/monitoring) for complete setup instructions.
 
 **Viewing Logs:**
+
 - **Real-time tail**: `npx wrangler tail pixflare-production-api`
 - **Dashboard**: [Workers Observability Logs](https://dash.cloudflare.com/?to=/:account/workers/observability/logs)
 - **Analytics**: View in Cloudflare Analytics or Pixelflare dashboard at `/app/stats`

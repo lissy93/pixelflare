@@ -220,7 +220,7 @@ export async function aggregateDailyToD1(
     return {
       rowsAggregated: rows.length,
       rowsInserted: insertedCount,
-      ...(monthlyRollupRows !== undefined && { monthlyRollupRows })
+      ...(monthlyRollupRows !== undefined && { monthlyRollupRows }),
     };
   } catch (error) {
     logger.error('Failed to aggregate analytics data', error, { date });

@@ -64,9 +64,9 @@ Perfect if you're technical, want complete control, or just enjoy deploying thin
 
 **Your images, your rules** - Unlike free image hosts that can delete your files or shut down overnight, your images are under your control. Optional off-site backups mean you're never locked in. Standard URL formats and custom domain support make migration trivial.
 
-**Proper edge delivery** - Images served from 300+ locations worldwide, not just a single S3 bucket somewhere in Cardiff. Built-in transformations mean you can request specific sizes on-the-fly, saving bandwidth and speeding up your site.
+**Proper edge delivery** - Images served from 300+ locations worldwide, not just a single S3 bucket somewhere in Cardiff. Built-in transformations mean you can request specific sizes on-the-fly, saving bandwidth and speeding up your site. [See why Cloudflare's infrastructure is fastest →](/overview/why-cloudflare)
 
-**Actually affordable** - Commercial CDNs charge hundreds once you scale. Basic object storage is cheap but you're stuck handling resizing, caching, and delivery yourself. Pixelflare gives you both for usually £8-10/month.
+**Actually affordable** - Commercial CDNs charge hundreds once you scale. Basic object storage is cheap but you're stuck handling resizing, caching, and delivery yourself. Pixelflare gives you both for usually £8-10/month. [See detailed cost comparison →](/overview/cost-analysis)
 
 **Clean, fast UI** - Upload by pasting images, dragging files, or importing URLs. Organise with albums and tags. Built-in editor for quick crops and filters. Real-time analytics to see what's being viewed. No clutter, no ads, just works.
 
@@ -76,7 +76,7 @@ Perfect if you're technical, want complete control, or just enjoy deploying thin
 
 ## Worth knowing
 
-Pixelflare is built specifically for Cloudflare's platform - you won't be deploying this to AWS or Azure. The self-hosted route needs a bit of technical knowledge (comfortable with Git, Terraform, and reading docs).
+Pixelflare is built specifically for Cloudflare's platform - you won't be deploying this to AWS or Azure. [See why we chose Cloudflare →](/overview/why-cloudflare). The self-hosted route needs a bit of technical knowledge (comfortable with Git, Terraform, and reading docs).
 
 For the managed version, you get enterprise-grade infrastructure without the enterprise headaches. For self-hosting, you get complete control and transparency, but you're responsible for keeping it running.
 

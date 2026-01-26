@@ -16,7 +16,8 @@ export const getStatsRoute = createRoute({
   path: '/stats',
   tags: ['Status'],
   summary: 'Get global platform statistics',
-  description: 'Returns all-time platform statistics including total images, users, requests, and bandwidth. No authentication required. Cached for 1 hour.',
+  description:
+    'Returns all-time platform statistics including total images, users, requests, and bandwidth. No authentication required. Cached for 1 hour.',
   responses: {
     200: {
       description: 'Global statistics',

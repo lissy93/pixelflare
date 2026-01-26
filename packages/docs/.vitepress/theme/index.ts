@@ -1,6 +1,5 @@
 import DefaultTheme from 'vitepress/theme';
 import MermaidLayout from './MermaidLayout.vue';
-import LayoutWithSkip from './LayoutWithSkip.vue';
 import GitHubFileEmbed from '../components/GitHubFileEmbed.vue';
 import SponsorsAndContributors from '../components/SponsorsAndContributors.vue';
 import NextSteps from '../components/NextSteps.vue';

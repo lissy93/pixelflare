@@ -131,13 +131,13 @@ import { Pixelflare } from '@pixelflare/sdk';
 
 const client = new Pixelflare({
   apiKey: 'your-api-key',
-  endpoint: 'https://your-instance.com'
+  endpoint: 'https://your-instance.com',
 });
 
 // Upload an image
 await client.upload({
   file: imageFile,
-  visibility: 'public'
+  visibility: 'public',
 });
 ```
 
@@ -159,14 +159,14 @@ Guide users to related pages with smart navigation cards.
       description: 'Learn how to deploy your instance',
       link: '/deploy',
       icon: 'lucide:rocket',
-      type: 'primary'
+      type: 'primary',
     },
     {
       title: 'Configure Features',
       description: 'Set up authentication, analytics, and more',
       link: '/deploy/config',
-      icon: 'lucide:settings'
-    }
+      icon: 'lucide:settings',
+    },
   ]"
 />
 ```
@@ -222,35 +222,35 @@ This is a danger box using markdown syntax.
 
 ### Callout Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `type` | `'info' \| 'tip' \| 'warning' \| 'danger' \| 'note' \| 'success'` | `'info'` | The callout variant |
-| `title` | `string` | Type name | Custom title text |
-| `icon` | `string` | Auto | Custom Lucide icon name |
+| Prop    | Type                                                              | Default   | Description             |
+| ------- | ----------------------------------------------------------------- | --------- | ----------------------- |
+| `type`  | `'info' \| 'tip' \| 'warning' \| 'danger' \| 'note' \| 'success'` | `'info'`  | The callout variant     |
+| `title` | `string`                                                          | Type name | Custom title text       |
+| `icon`  | `string`                                                          | Auto      | Custom Lucide icon name |
 
 ### Tabs Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `defaultTab` | `number` | `0` | Initially active tab index |
-| `persist` | `boolean` | `false` | Save active tab to localStorage |
-| `storageKey` | `string` | `'vitepress-tabs'` | localStorage key name |
+| Prop         | Type      | Default            | Description                     |
+| ------------ | --------- | ------------------ | ------------------------------- |
+| `defaultTab` | `number`  | `0`                | Initially active tab index      |
+| `persist`    | `boolean` | `false`            | Save active tab to localStorage |
+| `storageKey` | `string`  | `'vitepress-tabs'` | localStorage key name           |
 
 ### NextSteps Props
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `steps` | `NextStep[]` | Array of navigation items |
-| `title` | `string` | Section title (default: "Next Steps") |
+| Prop    | Type         | Description                           |
+| ------- | ------------ | ------------------------------------- |
+| `steps` | `NextStep[]` | Array of navigation items             |
+| `title` | `string`     | Section title (default: "Next Steps") |
 
 #### NextStep Interface
 
 ```typescript
 interface NextStep {
-  title: string;        // Card title
-  description: string;  // Card description
-  link: string;         // Target URL
-  icon?: string;        // Optional Lucide icon
+  title: string; // Card title
+  description: string; // Card description
+  link: string; // Target URL
+  icon?: string; // Optional Lucide icon
   type?: 'primary' | 'secondary'; // Visual emphasis
 }
 ```

@@ -8,9 +8,7 @@ const { page } = useData();
 
 <template>
   <div class="layout-wrapper">
-    <a href="#VPContent" class="skip-to-content">
-      Skip to content
-    </a>
+    <a href="#VPContent" class="skip-to-content"> Skip to content </a>
     <Layout />
   </div>
 </template>

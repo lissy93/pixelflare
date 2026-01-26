@@ -65,9 +65,7 @@ watch([() => page.value.relativePath, isDark], () => {
 
 <template>
   <div class="layout-wrapper">
-    <a href="#VPContent" class="skip-to-content">
-      Skip to content
-    </a>
+    <a href="#VPContent" class="skip-to-content"> Skip to content </a>
     <Layout>
       <!-- Add breadcrumbs before content (unless disabled in frontmatter) -->
       <template #doc-before>
