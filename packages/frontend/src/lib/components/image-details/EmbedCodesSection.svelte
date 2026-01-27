@@ -17,6 +17,7 @@
     getEnabledEmbedFormats,
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/embedPreferences';
+  import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import { getCustomDomain, getImageAI, getUserSettings } from '$lib/api/client';
   import type {
     ImageResource,
@@ -59,6 +60,7 @@
   let ignoreNextEffect = $state(false);
   let savedVariants = $state<SavedCustomVariant[]>([]);
   let showSaveModal = $state(false);
+  let canAccessCustomVariants = $state(true);
 
   const sizeOptionsWithCustom = $derived<VariantSizeOption[]>([
     { value: CUSTOM_SIZE_VALUE, label: t(m.embed_custom_build) },
@@ -147,6 +149,10 @@
   });
 
   onMount(async () => {
+    // Check if user can access custom variants (respects billing enabled/disabled)
+    const access = await checkPremiumFeatureAccess();
+    canAccessCustomVariants = access.canAccess;
+
     // Extract API host from image URLs if available, otherwise fall back to current host
     if (image.urls?.default) {
       try {
@@ -392,6 +398,7 @@
               onTest={handleTest}
               testUrl={imageUrl}
               onSave={handleOpenSaveModal}
+              canAccessFeature={canAccessCustomVariants}
             />
           </div>
         {/if}

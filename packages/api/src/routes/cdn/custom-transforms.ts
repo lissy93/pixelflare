@@ -24,6 +24,7 @@ import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
 import { getAuthenticatedOwner, trackImageServe, countCustomVariants } from './helpers';
 import { lookupImageByPath } from './image-lookup';
+import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { getDb } from '@/lib/db';
 import { checkCustomTransformRateLimit } from '@/lib/rate-limit';
 import { getObject, getOriginalKey } from '@/lib/storage';
@@ -69,6 +70,21 @@ export async function serveImageWithCustomTransform(
 
   if (!image.uploaded) {
     return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+  }
+
+  // Check if user has access to custom variants (paid plan required)
+  const userStmt = c.env.DB.prepare('SELECT plan_tier FROM users WHERE owner = ?');
+  const user = await userStmt.bind(image.owner).first<{ plan_tier: string }>();
+
+  if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
+    return c.json(
+      {
+        code: 'PAYMENT_REQUIRED',
+        message: getPremiumFeatureErrorMessage('Custom image variants'),
+        upgrade_url: '/app/settings/usage',
+      },
+      402
+    );
   }
 
   const variantKey = buildCustomVariantKey(customParams);

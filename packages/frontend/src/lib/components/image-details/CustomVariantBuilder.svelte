@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CUSTOM_TRANSFORM_FIELDS } from '@pixflare/config';
   import type { CustomTransformParams } from '$lib/utils/embedCodes';
-  import { Play, RotateCcw, Save } from 'lucide-svelte';
+  import { Play, RotateCcw, Save, Zap } from 'lucide-svelte';
 
   interface Props {
     params: CustomTransformParams;
@@ -10,9 +10,20 @@
     onTest?: (url: string) => void;
     testUrl?: string;
     onSave?: () => void;
+    canAccessFeature?: boolean;
   }
 
-  const { params, onUpdate, onClear, onTest, testUrl, onSave }: Props = $props();
+  const {
+    params,
+    onUpdate,
+    onClear,
+    onTest,
+    testUrl,
+    onSave,
+    canAccessFeature = true,
+  }: Props = $props();
+
+  const showUpgradePrompt = $derived(!canAccessFeature);
 
   function updateParam(key: string, value: string | number | undefined) {
     const newParams = { ...params };
@@ -65,91 +76,112 @@
 </script>
 
 <div class="p-4 bg-base-300 rounded-lg space-y-4">
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    {#each CUSTOM_TRANSFORM_FIELDS as field}
-      {#if field.type === 'number'}
-        <label class="form-control w-full" class:sm:col-span-2={field.grid === 'full'}>
-          <div class="label">
-            <span class="label-text">{field.label}</span>
-          </div>
-          <input
-            type="number"
-            class="input input-bordered input-sm w-full"
-            value={params[field.key as keyof CustomTransformParams] ?? ''}
-            oninput={(e) =>
-              handleNumberInput(field.key, e.currentTarget.value, field.min, field.max, field.step)}
-            onblur={() => {
-              const val = params[field.key as keyof CustomTransformParams];
-              if (val !== undefined) {
-                handleNumberInput(field.key, String(val), field.min, field.max, field.step);
-              }
-            }}
-            placeholder={field.placeholder}
-            min={field.min}
-            max={field.max}
-            step={field.step}
-          />
-        </label>
-      {:else if field.type === 'select'}
-        <label class="form-control w-full" class:sm:col-span-2={field.grid === 'full'}>
-          <div class="label">
-            <span class="label-text">{field.label}</span>
-          </div>
-          <select
-            class="select select-bordered select-sm w-full"
-            value={params[field.key as keyof CustomTransformParams] ?? ''}
-            onchange={(e) => updateParam(field.key, e.currentTarget.value)}
-          >
-            {#each field.options || [] as option}
-              <option value={option.value}>{option.label}</option>
-            {/each}
-          </select>
-        </label>
-      {:else if field.type === 'color'}
-        <label class="form-control w-full sm:col-span-2">
-          <div class="label">
-            <span class="label-text">{field.label}</span>
-          </div>
-          <div class="flex gap-2">
-            <input
-              type="color"
-              class="w-12 h-9 rounded-2xl cursor-pointer"
-              value={hexToColor(params[field.key as keyof CustomTransformParams] as string)}
-              oninput={(e) => handleColorInput(field.key, colorToHex(e.currentTarget.value))}
-            />
-            <input
-              type="text"
-              class="input input-bordered input-sm flex-1"
-              value={params[field.key as keyof CustomTransformParams] ?? ''}
-              oninput={(e) => handleColorInput(field.key, e.currentTarget.value)}
-              placeholder={field.placeholder}
-              pattern="[0-9a-fA-F]{6}"
-              maxlength="6"
-            />
-          </div>
-        </label>
-      {/if}
-    {/each}
-  </div>
-
-  <div class="flex gap-2 flex-wrap justify-between items-center">
-    <button class="btn btn-sm btn-warning btn-soft" onclick={onClear}>
-      <RotateCcw class="w-3 h-3" />
-      Clear All
-    </button>
-    <div class="flex gap-2 flex-wrap justify-end items-end">
-      {#if onSave}
-        <button class="btn btn-sm btn-info btn-soft" onclick={onSave}>
-          <Save class="w-3 h-3" />
-          Save Variant
-        </button>
-      {/if}
-      {#if testUrl && onTest}
-        <button class="btn btn-sm btn-success btn-soft" onclick={() => onTest?.(testUrl)}>
-          <Play class="w-3 h-3" />
-          Test
-        </button>
-      {/if}
+  {#if showUpgradePrompt}
+    <div class="alert alert-neutral alert-soft">
+      <Zap class="w-5 h-5" />
+      <div class="flex-1">
+        <p class="font-medium">Custom variants require a Starter plan or higher</p>
+        <p class="text-sm opacity-80">
+          Upgrade to unlock custom image transformations, plus much more!
+        </p>
+      </div>
+      <a href="/app/settings/usage" class="btn btn-secondary btn-sm"> Upgrade </a>
     </div>
-  </div>
+  {/if}
+
+  <fieldset disabled={showUpgradePrompt} class:opacity-50={showUpgradePrompt}>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {#each CUSTOM_TRANSFORM_FIELDS as field}
+        {#if field.type === 'number'}
+          <label class="form-control w-full" class:sm:col-span-2={field.grid === 'full'}>
+            <div class="label">
+              <span class="label-text">{field.label}</span>
+            </div>
+            <input
+              type="number"
+              class="input input-bordered input-sm w-full"
+              value={params[field.key as keyof CustomTransformParams] ?? ''}
+              oninput={(e) =>
+                handleNumberInput(
+                  field.key,
+                  e.currentTarget.value,
+                  field.min,
+                  field.max,
+                  field.step
+                )}
+              onblur={() => {
+                const val = params[field.key as keyof CustomTransformParams];
+                if (val !== undefined) {
+                  handleNumberInput(field.key, String(val), field.min, field.max, field.step);
+                }
+              }}
+              placeholder={field.placeholder}
+              min={field.min}
+              max={field.max}
+              step={field.step}
+            />
+          </label>
+        {:else if field.type === 'select'}
+          <label class="form-control w-full" class:sm:col-span-2={field.grid === 'full'}>
+            <div class="label">
+              <span class="label-text">{field.label}</span>
+            </div>
+            <select
+              class="select select-bordered select-sm w-full"
+              value={params[field.key as keyof CustomTransformParams] ?? ''}
+              onchange={(e) => updateParam(field.key, e.currentTarget.value)}
+            >
+              {#each field.options || [] as option}
+                <option value={option.value}>{option.label}</option>
+              {/each}
+            </select>
+          </label>
+        {:else if field.type === 'color'}
+          <label class="form-control w-full sm:col-span-2">
+            <div class="label">
+              <span class="label-text">{field.label}</span>
+            </div>
+            <div class="flex gap-2">
+              <input
+                type="color"
+                class="w-12 h-9 rounded-2xl cursor-pointer"
+                value={hexToColor(params[field.key as keyof CustomTransformParams] as string)}
+                oninput={(e) => handleColorInput(field.key, colorToHex(e.currentTarget.value))}
+              />
+              <input
+                type="text"
+                class="input input-bordered input-sm flex-1"
+                value={params[field.key as keyof CustomTransformParams] ?? ''}
+                oninput={(e) => handleColorInput(field.key, e.currentTarget.value)}
+                placeholder={field.placeholder}
+                pattern="[0-9a-fA-F]{6}"
+                maxlength="6"
+              />
+            </div>
+          </label>
+        {/if}
+      {/each}
+    </div>
+
+    <div class="flex gap-2 flex-wrap justify-between items-center">
+      <button class="btn btn-sm btn-warning btn-soft" onclick={onClear}>
+        <RotateCcw class="w-3 h-3" />
+        Clear All
+      </button>
+      <div class="flex gap-2 flex-wrap justify-end items-end">
+        {#if onSave}
+          <button class="btn btn-sm btn-info btn-soft" onclick={onSave}>
+            <Save class="w-3 h-3" />
+            Save Variant
+          </button>
+        {/if}
+        {#if testUrl && onTest}
+          <button class="btn btn-sm btn-success btn-soft" onclick={() => onTest?.(testUrl)}>
+            <Play class="w-3 h-3" />
+            Test
+          </button>
+        {/if}
+      </div>
+    </div>
+  </fieldset>
 </div>
