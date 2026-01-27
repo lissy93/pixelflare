@@ -111,14 +111,10 @@ export const AI_MODELS = {
  * Neural networks require raster image data. The following formats are NOT supported:
  * - GIF: Animated/multi-frame images cannot be properly analyzed
  * - SVG: Vector graphics (XML) are not raster images
+ * - WebP: Not reliably supported by Cloudflare Workers AI models
  * - HEIC/HEIF: Not supported by Cloudflare Workers AI models
  */
-export const AI_SUPPORTED_FORMATS = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-] as const;
+export const AI_SUPPORTED_FORMATS = ['image/jpeg', 'image/png', 'image/avif'] as const;
 
 export type AISupportedFormat = (typeof AI_SUPPORTED_FORMATS)[number];
 

@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**280 components** across **25 categories**
+**282 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -1494,13 +1494,17 @@ svelte-ignore a11y_no_noninteractive_tabindex
 
 ### upload
 
-9 components
+11 components
 
 #### AlbumDropdown
 
 **Path:** [`lib/components/upload/AlbumDropdown.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/upload/AlbumDropdown.svelte)
 
 Create Album Modal
+
+#### BackgroundUploadToast
+
+**Path:** [`lib/components/upload/BackgroundUploadToast.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/upload/BackgroundUploadToast.svelte)
 
 #### CameraModal
 
@@ -1529,6 +1533,10 @@ Album Selector (only in single file mode)
 **Path:** [`lib/components/upload/ImportFromURLModal.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/upload/ImportFromURLModal.svelte)
 
 Backdrop
+
+#### UploadCompleteToast
+
+**Path:** [`lib/components/upload/UploadCompleteToast.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/upload/UploadCompleteToast.svelte)
 
 #### UploadFooter
 
@@ -1826,11 +1834,13 @@ Album Selection
 | `Skeleton` | ui | `lib/components/ui` |
 | `Toaster` | ui | `lib/components/ui/Toast` |
 | `AlbumDropdown` | upload | `lib/components/upload` |
+| `BackgroundUploadToast` | upload | `lib/components/upload` |
 | `CameraModal` | upload | `lib/components/upload` |
 | `CustomDropzone` | upload | `lib/components/upload` |
 | `FileUploadCard` | upload | `lib/components/upload` |
 | `ImageMetadataFields` | upload | `lib/components/upload` |
 | `ImportFromURLModal` | upload | `lib/components/upload` |
+| `UploadCompleteToast` | upload | `lib/components/upload` |
 | `UploadFooter` | upload | `lib/components/upload` |
 | `UploadProgressList` | upload | `lib/components/upload` |
 | `UploadSettings` | upload | `lib/components/upload` |

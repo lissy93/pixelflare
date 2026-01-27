@@ -64,6 +64,9 @@
   };
 
   onMount(async () => {
+    // Dismiss background upload toast when user returns to upload page
+    uploadStore.dismissBackgroundToast();
+
     // Global error handler for critical component failures
     errorHandler = (event: ErrorEvent) => {
       if (
@@ -187,17 +190,8 @@
       window.removeEventListener('error', errorHandler);
     }
 
-    // Clear files when navigating away IF all uploads are complete
-    // This prevents showing completed uploads when user returns to page
-    if (!uppy || uploadStore.files.length === 0) return;
-
-    const allComplete = uploadStore.files.every((f) => f.uploaded || f.error);
-    const hasCompleted = uploadStore.files.some((f) => f.uploaded);
-
-    // Only clear if all files are done (uploaded or errored) and at least one succeeded
-    if (allComplete && hasCompleted) {
-      clearAll();
-    }
+    // Don't auto-clear files on navigation - allow background uploads to persist
+    // Users can manually clear completed uploads using the UI
   });
 
   // Helpers
@@ -530,6 +524,7 @@
       {hasErrors}
       {pendingCount}
       albumName={selectedAlbum}
+      uploadedFiles={uploadStore.files}
       onClearCompleted={clearCompleted}
       onRetryFailed={retryFailed}
       onCancel={clearAll}

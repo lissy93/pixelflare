@@ -11,6 +11,7 @@
   import { getTagColorClass } from '$lib/constants/colors';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
+  import { mergeDeduped } from '$lib/utils/array-utils';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -65,9 +66,10 @@
         cursor: nextCursor,
       });
 
-      const newImages = [...images, ...response.data];
+      // Safely merge images, filtering out any duplicates
+      const merged = mergeDeduped(images, response.data, (img) => img.id);
       const { items: limitedImages, limitReached } = enforceMemoryLimit(
-        newImages,
+        merged,
         MAX_ITEMS_IN_MEMORY,
         false
       );

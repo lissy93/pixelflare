@@ -101,13 +101,13 @@ export async function listImages(
             : `AND f.image_id IS NULL`
           : '';
 
-      // Cursor filtering for pagination
+      // Cursor filtering for pagination (exclude cursor id to prevent dups)
       const cursorClause = cursorImage
         ? sort === 'bytes'
-          ? `AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
+          ? `AND i.id != ? AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
           : sort === 'relevance'
-            ? `AND i.id < ?`
-            : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
+            ? `AND i.id != ? AND i.id < ?`
+            : `AND i.id != ? AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
         : '';
 
       const queryText = `
@@ -131,10 +131,10 @@ export async function listImages(
 
       const cursorParams = cursorImage
         ? sort === 'bytes'
-          ? [cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
+          ? [cursorImage.id, cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
           : sort === 'relevance'
-            ? [cursorImage.id]
-            : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
+            ? [cursorImage.id, cursorImage.id]
+            : [cursorImage.id, cursorImage.created_at, cursorImage.created_at, cursorImage.id]
         : [];
 
       const queryParams = [
@@ -175,10 +175,11 @@ export async function listImages(
         // Escape LIKE wildcards to prevent unexpected pattern matching
         const escapedSearch = params.search.toLowerCase().replace(/[%_]/g, '\\$&');
         const searchPattern = `%${escapedSearch}%`;
+        // Explicit exclusion of cursor ID to prevent duplicates
         const likeCursorClause = cursorImage
           ? sort === 'bytes'
-            ? `AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
-            : `AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
+            ? `AND i.id != ? AND (i.size_bytes < ? OR (i.size_bytes = ? AND i.id < ?))`
+            : `AND i.id != ? AND (i.created_at < ? OR (i.created_at = ? AND i.id < ?))`
           : '';
 
         const likeQueryText = `
@@ -208,8 +209,8 @@ export async function listImages(
 
         const likeCursorParams = cursorImage
           ? sort === 'bytes'
-            ? [cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
-            : [cursorImage.created_at, cursorImage.created_at, cursorImage.id]
+            ? [cursorImage.id, cursorImage.size_bytes, cursorImage.size_bytes, cursorImage.id]
+            : [cursorImage.id, cursorImage.created_at, cursorImage.created_at, cursorImage.id]
           : [];
 
         const likeParams = [
@@ -296,7 +297,11 @@ export async function listImages(
     }
 
     // Cursor filtering for pagination
+    // Explicit exclusion of cursor ID to prevent duplicates
     if (cursorImage) {
+      // Always exclude the cursor image itself
+      conditions.push(sql`${images.id} != ${cursorImage.id}`);
+
       if (sort === 'bytes') {
         // Sort by size_bytes DESC, then id DESC for tie-breaking
         conditions.push(

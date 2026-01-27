@@ -12,6 +12,7 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
+  import { mergeDeduped } from '$lib/utils/array-utils';
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
@@ -117,9 +118,10 @@
         cursor: nextCursor,
       });
 
-      const newImages = [...images, ...response.data];
+      // Safely merge images, filtering out any duplicates
+      const merged = mergeDeduped(images, response.data, (img) => img.id);
       const { items: limitedImages, limitReached } = enforceMemoryLimit(
-        newImages,
+        merged,
         MAX_ITEMS_IN_MEMORY,
         false
       );

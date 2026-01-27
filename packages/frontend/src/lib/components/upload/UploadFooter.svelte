@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Loader2, Upload, FolderOpen, Plus, Ban, BrushCleaning, RotateCcw } from 'lucide-svelte';
+  import { Loader2, Upload, FolderOpen, Plus, Ban, BrushCleaning, RotateCcw, Images } from 'lucide-svelte';
+  import { tooltip } from '$lib/actions/tooltip';
+  import toast from '$lib/components/ui/Toast';
+  import type { FileMetadata } from '$lib/stores/upload.svelte';
 
   interface Props {
     uploading: boolean;
@@ -7,6 +10,7 @@
     hasErrors: boolean;
     pendingCount: number;
     albumName?: string;
+    uploadedFiles?: FileMetadata[];
     onClearCompleted: () => void;
     onRetryFailed: () => void;
     onCancel: () => void;
@@ -21,6 +25,7 @@
     hasErrors,
     pendingCount,
     albumName: _albumName,
+    uploadedFiles = [],
     onClearCompleted,
     onRetryFailed,
     onCancel,
@@ -31,6 +36,26 @@
 
   // Show "complete" state when all uploads are done (no pending files)
   const isComplete = $derived(hasUploaded && pendingCount === 0 && !uploading);
+
+  async function copyUploadedUrls() {
+    const urls = uploadedFiles
+      .filter((f) => f.uploaded && f.imageUrl)
+      .map((f) => f.imageUrl)
+      .join('\n');
+
+    if (!urls) {
+      toast.error('No uploaded images to copy');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(urls);
+      const count = urls.split('\n').length;
+      toast.success(`Copied ${count} URL${count === 1 ? '' : 's'} to clipboard`);
+    } catch {
+      toast.error('Failed to copy URLs');
+    }
+  }
 </script>
 
 <div
@@ -39,7 +64,7 @@
   <div class="mx-auto max-w-[96vw] px-4 sm:px-6 lg:px-8 py-3">
     <!-- Toolbar container -->
     <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <!-- LEFT GROUP: Clear Completed + Cancel -->
+      <!-- LEFT GROUP: Clear Completed + Copy URLs + Cancel -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         {#if !isComplete}
           <button
@@ -56,6 +81,14 @@
           <button type="button" class="btn btn-md btn-soft btn-info" onclick={onClearCompleted}>
             <BrushCleaning class="w-4 h-4" />
             Clear Completed
+          </button>
+          <button
+            type="button"
+            class="btn btn-md btn-square btn-soft"
+            onclick={copyUploadedUrls}
+            use:tooltip={{ text: 'Copy URLs', position: 'top' }}
+          >
+            <Images class="w-4 h-4" />
           </button>
         {/if}
       </div>

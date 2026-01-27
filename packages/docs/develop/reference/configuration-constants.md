@@ -137,12 +137,7 @@ Generated from [`config/src/`](https://github.com/Lissy93/pixelflare/tree/main/p
 ### `AI_SUPPORTED_FORMATS`
 
 ```typescript
-[
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-] as const
+['image/jpeg', 'image/png', 'image/avif'] as const
 ```
 
 ### `AI_PROCESSING`
