@@ -138,25 +138,64 @@ export function onWindow<K extends keyof WindowEventMap>(
 }
 
 /**
- * Import an image from a URL
+ * Import an image from a URL with timeout protection
  */
 export async function importImageFromURL(
   uppy: Uppy,
   url: string,
   { silent = false }: { silent?: boolean } = {}
 ): Promise<void> {
+  let toastId: number | undefined;
+  const abortController = new AbortController();
+  let timeoutId: number | undefined;
+
   try {
-    const res = await fetch(url);
+    if (!silent) {
+      toastId = toast.info('Fetching image from URL...', { duration: 0 });
+    }
+
+    // Set 60 second timeout for fetch
+    timeoutId = window.setTimeout(() => {
+      abortController.abort();
+    }, 60000);
+
+    const res = await fetch(url, { signal: abortController.signal });
+    clearTimeout(timeoutId);
+
     if (!res.ok) throw new Error(`Failed to fetch image: ${res.statusText}`);
+
+    // Check Content-Type header before downloading
+    const contentType = res.headers.get('content-type');
+    if (contentType && !contentType.startsWith('image/')) {
+      throw new Error('URL does not point to an image');
+    }
+
     const blob = await res.blob();
-    if (!blob.type.startsWith('image/')) throw new Error('URL does not point to an image');
+
+    // Double-check blob type after download
+    if (!blob.type.startsWith('image/')) {
+      throw new Error('URL does not point to an image');
+    }
 
     const path = new URL(url).pathname;
     const filename = path.split('/').pop() || `imported-${Date.now()}.${blob.type.split('/')[1]}`;
     addImageFile(uppy, new File([blob], filename, { type: blob.type }));
 
-    if (!silent) toast.success('Image imported successfully');
+    if (!silent && toastId !== undefined) {
+      toast.dismiss(toastId);
+      toast.success('Image imported successfully');
+    }
   } catch (err) {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (toastId !== undefined) {
+      toast.dismiss(toastId);
+    }
+
+    // Provide user-friendly timeout message
+    if (err instanceof Error && err.name === 'AbortError') {
+      toast.error('Image import timed out - URL may be too slow or unreachable');
+    }
+
     handleError(err, {
       operation: 'Import image from URL',
       component: 'UploadHelpers',
@@ -179,7 +218,8 @@ export async function importManyImages(
   if (urls.length > maxBulkImport) {
     toast.warning(`Limiting import to ${maxBulkImport} images`);
   }
-  toast.info(`Importing ${list.length} image(s)...`);
+
+  const toastId = toast.info(`Fetching ${list.length} image(s) from URLs...`, { duration: 0 });
 
   let ok = 0,
     bad = 0;
@@ -192,6 +232,8 @@ export async function importManyImages(
       bad++;
     }
   }
+
+  toast.dismiss(toastId);
 
   if (ok) toast.success(`Successfully imported ${ok} image(s)`);
   if (bad) toast.error(`Failed to import ${bad} image(s)`);

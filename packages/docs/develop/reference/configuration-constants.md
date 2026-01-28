@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**259 constants** across **26 categories**
+**260 constants** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -504,6 +504,18 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
   STRIPE: {
     // Real Stripe Price IDs (not lookup keys)
     PRICE...
+```
+
+---
+
+## Cleanup
+
+**Source:** [`config/src/cleanup.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/cleanup.ts)
+
+### `ORPHANED_UPLOAD_RETENTION_HOURS`
+
+```typescript
+24
 ```
 
 ---
@@ -1941,5 +1953,5 @@ false
 
 ---
 
-**Total Categories:** 26
-**Total Constants:** 259
+**Total Categories:** 27
+**Total Constants:** 260

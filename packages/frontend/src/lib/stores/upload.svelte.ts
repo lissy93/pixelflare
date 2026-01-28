@@ -3,9 +3,10 @@
  */
 
 import type { UppyFile, Meta } from '@uppy/core';
-import { createImage, uploadImageFile } from '$lib/api/client';
+import { createImage, uploadImageFile, completeImageUpload } from '$lib/api/client';
 import { handleError } from '$lib/utils/errors';
 import { extractUploadError } from '$lib/utils/uploadErrors';
+import { addPendingUpload, removePendingUpload } from '$lib/utils/pendingUploads';
 import toast from '$lib/components/ui/Toast';
 import { stripExtension } from '@pixflare/shared/urls';
 import BackgroundUploadToast from '$lib/components/upload/BackgroundUploadToast.svelte';
@@ -19,6 +20,8 @@ import {
   DEFAULT_EXPIRATION,
   DEFAULT_STRIP_METADATA,
   DEFAULT_PRESERVE_EXTENSION,
+  MAX_IMAGE_DIMENSION,
+  MIN_IMAGE_DIMENSION,
 } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 
@@ -26,6 +29,83 @@ import { type VisibilityKey } from '$lib/constants/visibility';
  * Number of concurrent uploads to process at once
  */
 const UPLOAD_CONCURRENCY = 5;
+
+/**
+ * Maximum number of retry attempts for transient failures
+ */
+const MAX_RETRY_ATTEMPTS = 3;
+
+/**
+ * Check if an error is retryable (transient network/server error)
+ */
+function isRetryableError(err: unknown): boolean {
+  if (!err) return false;
+
+  // Handle Error objects
+  if (err instanceof Error) {
+    const message = err.message.toLowerCase();
+    // Network errors
+    if (message.includes('network') || message.includes('fetch') || message.includes('connection')) {
+      return true;
+    }
+    // Timeout errors (but not aborts)
+    if (message.includes('timeout') && !message.includes('abort')) {
+      return true;
+    }
+  }
+
+  // Handle API errors with status codes
+  if (typeof err === 'object' && err !== null) {
+    const apiError = err as { status?: number };
+    if (apiError.status) {
+      // Retry on 5xx server errors and 429 rate limits
+      return apiError.status >= 500 || apiError.status === 429;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Execute operation with exponential backoff retry
+ */
+async function retryWithBackoff<T>(
+  operation: () => Promise<T>,
+  maxAttempts: number = MAX_RETRY_ATTEMPTS,
+  signal?: AbortSignal
+): Promise<T> {
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      // Check if aborted before attempt
+      if (signal?.aborted) {
+        throw new Error('Upload cancelled');
+      }
+
+      return await operation();
+    } catch (err) {
+      lastError = err;
+
+      // Don't retry if aborted
+      if (signal?.aborted) {
+        throw err;
+      }
+
+      // Check if error is retryable
+      const isLastAttempt = attempt === maxAttempts - 1;
+      if (!isRetryableError(err) || isLastAttempt) {
+        throw err;
+      }
+
+      // Exponential backoff: 1s, 2s, 4s
+      const delayMs = Math.pow(2, attempt) * 1000;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+
+  throw lastError;
+}
 
 export interface FileMetadata {
   id: string;
@@ -149,10 +229,10 @@ export class UploadStore {
   }
 
   /**
-   * Extract image metadata from file
+   * Extract image metadata from file with timeout protection and dimension validation
    */
   async extractImageMetadata(file: File): Promise<{ width?: number; height?: number }> {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       if (file.type === 'image/svg+xml') {
         resolve({});
         return;
@@ -160,18 +240,52 @@ export class UploadStore {
 
       const img = new Image();
       const url = URL.createObjectURL(file);
+      let timeoutId: number | null = null;
+
+      const cleanup = () => {
+        URL.revokeObjectURL(url);
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+        }
+      };
+
+      // Timeout after 10 seconds for corrupted/malformed images
+      timeoutId = window.setTimeout(() => {
+        cleanup();
+        reject(new Error('Image metadata extraction timed out - file may be corrupted'));
+      }, 10000);
 
       img.onload = () => {
-        URL.revokeObjectURL(url);
-        resolve({
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-        });
+        cleanup();
+
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+
+        // Validate dimensions
+        if (width < MIN_IMAGE_DIMENSION || height < MIN_IMAGE_DIMENSION) {
+          reject(
+            new Error(
+              `Image dimensions too small (${width}x${height}px). Minimum: ${MIN_IMAGE_DIMENSION}x${MIN_IMAGE_DIMENSION}px`
+            )
+          );
+          return;
+        }
+
+        if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+          reject(
+            new Error(
+              `Image dimensions too large (${width}x${height}px). Maximum: ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION}px`
+            )
+          );
+          return;
+        }
+
+        resolve({ width, height });
       };
 
       img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve({});
+        cleanup();
+        reject(new Error('Failed to load image - file may be corrupted or invalid'));
       };
 
       img.src = url;
@@ -186,14 +300,19 @@ export class UploadStore {
     if (fileIndex === -1) return;
 
     // Throttle progress updates to avoid excessive re-renders (max 10 updates/sec)
-    if (throttle && updates.progress !== undefined) {
+    // Never throttle 100% progress to avoid appearing stuck at 99%
+    if (throttle && updates.progress !== undefined && updates.progress !== 100) {
       const now = Date.now();
       const lastUpdate = this.progressThrottles.get(fileId) ?? 0;
       if (now - lastUpdate < 100) return;
       this.progressThrottles.set(fileId, now);
     }
 
-    this.files[fileIndex] = { ...this.files[fileIndex], ...updates };
+    // Atomic update with safety check to prevent TOCTOU race condition
+    const currentFile = this.files[fileIndex];
+    if (!currentFile) return; // Double-check file still exists
+
+    this.files[fileIndex] = { ...currentFile, ...updates };
     this.files = [...this.files];
   }
 
@@ -223,12 +342,17 @@ export class UploadStore {
       error: null,
     });
 
+    // Track imageResponse outside try block so catch block can access it
+    let imageResponse: Awaited<ReturnType<typeof createImage>> | undefined;
+
     try {
       // Check abort before expensive operations
       if (signal?.aborted) {
         throw new Error('Upload cancelled');
       }
       const fileData = uppyFile.data as File;
+
+      // Extract metadata (no retry - validation errors should fail immediately)
       const metadata = await this.extractImageMetadata(fileData);
 
       // Handle preserveExtension flag - strip extension if false
@@ -236,22 +360,28 @@ export class UploadStore {
         ? fileMetadata.filename.trim()
         : stripExtension(fileMetadata.filename.trim());
 
-      const imageResponse = await createImage({
-        filename,
-        album: album.trim(),
-        tags: fileMetadata.tags,
-        alt: fileMetadata.alt.trim() || undefined,
-        nsfw: fileMetadata.nsfw,
-        license: fileMetadata.license,
-        visibility: fileMetadata.visibility,
-        expiration: fileMetadata.expiration,
-        strip_metadata: fileMetadata.stripMetadata,
-        encrypt: fileMetadata.encrypt,
-        width: metadata.width,
-        height: metadata.height,
-        size_bytes: fileData.size,
-        content_type: fileData.type,
-      });
+      // Create image metadata with retry for transient failures
+      imageResponse = await retryWithBackoff(
+        () =>
+          createImage({
+            filename,
+            album: album.trim(),
+            tags: fileMetadata.tags,
+            alt: fileMetadata.alt.trim() || undefined,
+            nsfw: fileMetadata.nsfw,
+            license: fileMetadata.license,
+            visibility: fileMetadata.visibility,
+            expiration: fileMetadata.expiration,
+            strip_metadata: fileMetadata.stripMetadata,
+            encrypt: fileMetadata.encrypt,
+            width: metadata.width,
+            height: metadata.height,
+            size_bytes: fileData.size,
+            content_type: fileData.type,
+          }),
+        MAX_RETRY_ATTEMPTS,
+        signal
+      );
 
       // Update with image metadata
       this.updateFileState(fileId, {
@@ -261,25 +391,73 @@ export class UploadStore {
         filename: imageResponse.filename,
       });
 
+      // Upload file with retry for transient failures
       if (imageResponse.upload) {
-        await uploadImageFile(imageResponse.upload.upload_url, fileData, (progress) => {
-          this.updateFileState(
-            fileId,
-            {
-              progress: Math.round(progress * 100),
-            },
-            true // Throttle progress updates
+        const uploadUrl = imageResponse.upload.upload_url;
+        await retryWithBackoff(
+          () =>
+            uploadImageFile(
+              uploadUrl,
+              fileData,
+              (progress) => {
+                this.updateFileState(
+                  fileId,
+                  {
+                    progress: Math.round(progress * 100),
+                  },
+                  true // Throttle progress updates
+                );
+              },
+              signal // Pass abort signal to XHR
+            ),
+          MAX_RETRY_ATTEMPTS,
+          signal
+        );
+
+        // File upload succeeded - track as pending in localStorage (recovery layer)
+        // This must happen AFTER successful file upload but BEFORE /complete call
+        if (imageResponse.id) {
+          addPendingUpload(imageResponse.id);
+        }
+
+        // Call /complete endpoint to mark upload as complete and trigger variant generation
+        // Use retry logic for transient failures
+        // imageResponse must exist here because we're inside imageResponse.upload check
+        const imgId = imageResponse.id;
+        try {
+          await retryWithBackoff(
+            () => completeImageUpload(imgId),
+            MAX_RETRY_ATTEMPTS,
+            signal
           );
-        });
+
+          // Success - remove from pending uploads
+          removePendingUpload(imgId);
+        } catch (completeError) {
+          // Log but don't fail the upload - other recovery layers will handle it
+          // (localStorage recovery, cleanup job auto-heal, CDN auto-complete)
+          const logger = console;
+          logger.warn('Failed to call /complete endpoint, relying on recovery layers', {
+            imageId: imgId,
+            error: completeError instanceof Error ? completeError.message : String(completeError),
+          });
+          // Keep in pending uploads for localStorage recovery
+        }
       }
 
-      // Mark as completed
+      // Mark as completed in UI
       this.updateFileState(fileId, {
         uploaded: true,
         uploading: false,
         progress: 100,
       });
     } catch (err) {
+      // Upload failed - ensure we don't leave orphaned entries in localStorage
+      // Only remove if we have an imageId (metadata was created)
+      if (imageResponse?.id) {
+        removePendingUpload(imageResponse.id);
+      }
+
       this.updateFileState(fileId, {
         uploading: false,
         error: extractUploadError(err),

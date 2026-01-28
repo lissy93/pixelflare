@@ -1,5 +1,14 @@
 <script lang="ts">
-  import { Loader2, Upload, FolderOpen, Plus, Ban, BrushCleaning, RotateCcw, Images } from 'lucide-svelte';
+  import {
+    Loader2,
+    Upload,
+    FolderOpen,
+    Plus,
+    Ban,
+    BrushCleaning,
+    RotateCcw,
+    Images,
+  } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import toast from '$lib/components/ui/Toast';
   import type { FileMetadata } from '$lib/stores/upload.svelte';
@@ -82,6 +91,8 @@
             <BrushCleaning class="w-4 h-4" />
             Clear Completed
           </button>
+        {/if}
+        {#if isComplete && hasUploaded}
           <button
             type="button"
             class="btn btn-md btn-square btn-soft"

@@ -171,10 +171,29 @@ export async function generateVariants(
 export async function uploadImageFile(
   uploadUrl: string,
   file: File,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  signal?: AbortSignal
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+
+    // Wire abort signal to XHR
+    if (signal) {
+      if (signal.aborted) {
+        reject(new Error('Upload was aborted'));
+        return;
+      }
+
+      const abortHandler = () => {
+        xhr.abort();
+      };
+      signal.addEventListener('abort', abortHandler);
+
+      // Cleanup listener when request completes
+      xhr.addEventListener('loadend', () => {
+        signal.removeEventListener('abort', abortHandler);
+      });
+    }
 
     // Track upload progress
     if (onProgress) {

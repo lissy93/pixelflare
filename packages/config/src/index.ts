@@ -30,3 +30,4 @@ export * from './encryption.js';
 export * from './billing.js';
 export * from './usage-limits.js';
 export * from './logging.js';
+export * from './cleanup.js';

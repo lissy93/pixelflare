@@ -179,3 +179,110 @@ export async function cleanupOldDeletedImages(
 
   return deletedCount;
 }
+
+/**
+ * Find and permanently delete orphaned uploads (uploaded=0) older than the specified duration
+ * These are image records where metadata was created but file upload never completed
+ *
+ * SAFETY: This function checks R2 before deletion. If a file exists in R2 but uploaded=0,
+ * it auto-heals by marking it as uploaded instead of deleting.
+ *
+ * Returns: { deletedCount, healedCount }
+ */
+export async function cleanupOrphanedUploads(
+  db: Database,
+  r2Bucket: R2Bucket,
+  maxAgeMs: number,
+  env: Env
+): Promise<{ deletedCount: number; healedCount: number }> {
+  const cutoffTime = new Date(Date.now() - maxAgeMs).toISOString();
+
+  // Find all images where uploaded=0 and created_at is older than the cutoff time
+  const orphanedUploads = await db
+    .select()
+    .from(images)
+    .where(and(eq(images.uploaded, 0), sql`${images.created_at} < ${cutoffTime}`));
+
+  const logger = createLogger({ operation: 'cleanupOrphanedUploads' });
+  logger.info('Found potential orphaned uploads to process', {
+    count: orphanedUploads.length,
+    cutoffTime,
+  });
+
+  // Import dependencies once before the loop (performance optimization)
+  const { markImageAsUploaded } = await import('./mutations');
+  const { VARIANT_PRESETS } = await import('@pixflare/config');
+  const { enqueueVariantGenerationBatch } = await import('@/lib/queue');
+
+  let deletedCount = 0;
+  let healedCount = 0;
+
+  for (const image of orphanedUploads) {
+    try {
+      // SAFETY CHECK: Verify if file exists in R2 before deletion
+      const r2Key = buildR2Key(image.owner, image.album_slug, image.filename);
+      const fileExists = await r2Bucket.head(r2Key);
+
+      if (fileExists) {
+        // File exists in R2 but uploaded=0 - this is a successful upload that didn't complete!
+        // AUTO-HEAL: Mark as uploaded and trigger variant generation
+        logger.info('Auto-healing orphaned upload (file exists in R2)', {
+          imageId: image.id,
+          filename: image.filename,
+          owner: image.owner,
+        });
+
+        // Mark as uploaded
+        await markImageAsUploaded(db, image.id, env, image.owner);
+
+        // Enqueue variant generation
+        if (env.VARIANT_QUEUE) {
+          await enqueueVariantGenerationBatch(
+            env.VARIANT_QUEUE,
+            image.id,
+            image.owner,
+            image.album_slug,
+            image.filename,
+            [...VARIANT_PRESETS].filter((v) => v !== 'original')
+          );
+        }
+
+        healedCount++;
+        logger.info('Successfully healed orphaned upload', {
+          imageId: image.id,
+          filename: image.filename,
+        });
+      } else {
+        // File does NOT exist in R2 - truly orphaned, safe to delete
+        const success = await hardDeleteImage(
+          db,
+          r2Bucket,
+          image.owner,
+          image.id,
+          env,
+          undefined,
+          undefined,
+          undefined,
+          false // Don't require soft-deleted (these are orphaned uploads)
+        );
+        if (success) {
+          deletedCount++;
+          logger.info('Cleaned up orphaned upload (no R2 file)', {
+            imageId: image.id,
+            filename: image.filename,
+          });
+        }
+      }
+    } catch (error) {
+      logger.error('Failed to process orphaned upload', error, {
+        imageId: image.id,
+        filename: image.filename,
+      });
+      // Continue with other images even if one fails
+    }
+  }
+
+  logger.info('Orphaned upload cleanup complete', { deletedCount, healedCount });
+
+  return { deletedCount, healedCount };
+}

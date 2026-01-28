@@ -15,4 +15,4 @@ export {
   requestVariants,
   replaceImage,
 } from './mutations';
-export { hardDeleteImage, cleanupOldDeletedImages } from './cleanup';
+export { hardDeleteImage, cleanupOldDeletedImages, cleanupOrphanedUploads } from './cleanup';

@@ -255,14 +255,15 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
 
     try {
       const { getDb } = await import('@/lib/db');
-      const { cleanupOldDeletedImages } = await import('@/services/images');
+      const { cleanupOldDeletedImages, cleanupOrphanedUploads } = await import('@/services/images');
       const { softDeleteExpiredImages } = await import('@/services/images/expiration');
       const { cleanupOldAuditLogs } = await import('@/services/audit-logs/cleanup');
-      const { AUDIT_LOG } = await import('@pixflare/config');
+      const { AUDIT_LOG, ORPHANED_UPLOAD_RETENTION_HOURS } = await import('@pixflare/config');
 
       const db = getDb(env.DB);
       const r2Bucket = env.R2_BUCKET;
       const retentionMs = parseSoftDeleteRetentionMs(env.SOFT_DELETE_RETENTION_DAYS);
+      const orphanedRetentionMs = ORPHANED_UPLOAD_RETENTION_HOURS * 60 * 60 * 1000;
 
       // First, soft-delete expired images
       const expiredCount = await softDeleteExpiredImages(
@@ -275,6 +276,10 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       // Then, permanently delete old soft-deleted images
       const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs, env);
 
+      // Cleanup orphaned uploads (uploaded=0 for >24 hours)
+      // This includes auto-healing: if file exists in R2, marks as uploaded instead of deleting
+      const orphanedResult = await cleanupOrphanedUploads(db, r2Bucket, orphanedRetentionMs, env);
+
       // Finally, cleanup old audit log entries
       let auditLogsDeleted = 0;
       const auditEnabled = env.AUDIT_LOG_ENABLED !== 'false';
@@ -285,6 +290,8 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       logger.info('Cleanup job completed successfully', {
         expiredCount,
         deletedCount,
+        orphanedDeleted: orphanedResult.deletedCount,
+        orphanedHealed: orphanedResult.healedCount,
         auditLogsDeleted,
         maxAgeMs: retentionMs,
       });

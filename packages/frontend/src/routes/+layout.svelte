@@ -5,6 +5,7 @@
   import { accessibilityStore } from '$lib/stores/accessibility.svelte';
   import { settingsStore } from '$lib/stores/settings.svelte';
   import { initializeLanguage, t, m } from '$lib/utils/language';
+  import { recoverPendingUploads } from '$lib/utils/pendingUploads';
   import { Toaster } from '$lib/components/ui/Toast';
 
   const { children } = $props();
@@ -18,6 +19,12 @@
     accessibilityStore.init();
     // Load user settings from API (non-blocking, background)
     settingsStore.load();
+
+    // Recover pending uploads (fire-and-forget, non-blocking)
+    // This will attempt to complete any uploads that succeeded but didn't call /complete
+    recoverPendingUploads().catch((err) => {
+      console.error('[Layout] Failed to recover pending uploads', err);
+    });
   });
 </script>
 

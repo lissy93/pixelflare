@@ -68,7 +68,74 @@ export async function serveImage(
   }
 
   if (!image.uploaded) {
-    return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+    // AUTO-COMPLETE: Check if file exists in R2 despite uploaded=0
+    // This handles edge cases where upload succeeded but /complete endpoint wasn't called
+    // (e.g., browser closed, network failure during completion call)
+
+    // Use cache if available to avoid repeated R2 HEAD requests for same image
+    // If KV is not available, we skip caching but still perform auto-complete
+    const cacheKey = `autocomplete:${image.id}`;
+    const kvCache = c.env.KV_CACHE;
+    const cached = kvCache ? await kvCache.get(cacheKey) : null;
+
+    if (!cached) {
+      // Not in cache (or cache unavailable) - check R2
+      const originalKey = getOriginalKey(image.owner, image.album_slug, image.filename);
+      const fileExists = await bucket.head(originalKey);
+
+      if (fileExists) {
+        // File exists! Auto-complete in background (fire-and-forget)
+        const logger = getLogger(c);
+        logger.info('CDN auto-completing uploaded=0 image (file exists in R2)', {
+          imageId: image.id,
+          owner: image.owner,
+          filename: image.filename,
+        });
+
+        // Execute auto-complete in background using waitUntil
+        c.executionCtx.waitUntil(
+          (async () => {
+            try {
+              // Mark as uploaded
+              const { markImageAsUploaded } = await import('@/services/images/mutations');
+              await markImageAsUploaded(db, image.id, c.env, image.owner);
+
+              // Enqueue variant generation
+              const { VARIANT_PRESETS } = await import('@pixflare/config');
+              const { enqueueVariantGenerationBatch } = await import('@/lib/queue');
+
+              if (c.env.VARIANT_QUEUE) {
+                await enqueueVariantGenerationBatch(
+                  c.env.VARIANT_QUEUE,
+                  image.id,
+                  image.owner,
+                  image.album_slug,
+                  image.filename,
+                  [...VARIANT_PRESETS].filter((v) => v !== 'original')
+                );
+              }
+
+              logger.info('CDN auto-complete successful', { imageId: image.id });
+            } catch (err) {
+              logger.error('CDN auto-complete failed', err, { imageId: image.id });
+            }
+          })()
+        );
+
+        // Cache the fact that we've attempted auto-complete (5 minute TTL)
+        // This prevents repeated attempts for the same image
+        if (kvCache) {
+          await kvCache.put(cacheKey, '1', { expirationTtl: 300 });
+        }
+
+        // Continue serving the image (don't wait for completion)
+        // The uploaded flag will be set shortly, and variants will be generated
+      } else {
+        // File doesn't exist - truly not uploaded yet
+        return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+      }
+    }
+    // If cached, we've already attempted auto-complete - continue serving
   }
 
   if (image.is_encrypted === 1) {
