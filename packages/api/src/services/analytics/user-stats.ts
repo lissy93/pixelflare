@@ -15,6 +15,8 @@ import { extractDomain } from '@/lib/analytics-utils';
 /**
  * Get user's overall usage statistics
  * Queries D1 analytics_daily table for aggregated data
+ *
+ * @param simple If true, returns only daily arrays without country/referrer/variant breakdowns
  */
 export async function getUserUsageStats(
   env: Env,
@@ -22,7 +24,8 @@ export async function getUserUsageStats(
   rawDb: any,
   owner: string,
   days: number = 30,
-  offset: number = 0
+  offset: number = 0,
+  simple: boolean = false
 ): Promise<UsageStatsResource> {
   const enabled = isAnalyticsEnabled(env);
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
@@ -67,6 +70,23 @@ export async function getUserUsageStats(
   const by_day = dailyStats.results || [];
   const total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
   const total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
+
+  // In simple mode, skip expensive queries and return only daily arrays
+  if (simple) {
+    return {
+      enabled: true,
+      period: { start: startDate, end: endDate, days },
+      storage,
+      bandwidth: {
+        total_bytes,
+        by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
+      },
+      requests: {
+        total_count,
+        by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
+      },
+    };
+  }
 
   // Query for variant breakdown by day
   const variantStats: any = await rawDb

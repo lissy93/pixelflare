@@ -32,13 +32,21 @@ export const getUserUsageRoute = createRoute({
         .optional()
         .openapi({
           example: String(ANALYTICS_DEFAULT_DAYS),
-          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS})`,
+          description: `Number of days to include in statistics (default: ${ANALYTICS_DEFAULT_DAYS}, max: ${ANALYTICS_MAX_DAYS}, or 10000 in simple mode)`,
         }),
       offset: z.string().optional().openapi({
         example: '0',
         description:
           'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
       }),
+      simple: z
+        .string()
+        .optional()
+        .openapi({
+          example: 'false',
+          description:
+            'Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.',
+        }),
     }),
   },
   responses: {

@@ -195,7 +195,7 @@
         >
           <input
             type="checkbox"
-            class="checkbox checkbox-sm checkbox-primary mt-0.5 shrink-0 transition-transform duration-200
+            class="checkbox checkbox-sm mt-0.5 shrink-0 transition-transform duration-200
                    {isEnabled && 'scale-110'}
                    group-hover:scale-110"
             checked={isEnabled}

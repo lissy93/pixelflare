@@ -4334,12 +4334,16 @@ Returns overall usage statistics for the authenticated user including storage, b
 
 - **`days`** (query) <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:** Number of days to include in statistics (default: 30, max: 90)
+  - **Description:** Number of days to include in statistics (default: 30, max: 90, or 10000 in simple mode)
   - **Example:** `30`
 - **`offset`** (query) <span class="optional-badge">optional</span>
   - **Type:** `string`
   - **Description:** Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.
   - **Example:** `0`
+- **`simple`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.
+  - **Example:** `false`
 
 **Responses:**
 

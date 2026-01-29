@@ -58,6 +58,23 @@ export async function getUserUsageStats(
 }
 
 /**
+ * Get user's daily usage statistics in simple mode
+ * Returns only daily arrays without breakdowns, optimized for calendar heatmaps
+ * Allows much larger time ranges (up to 10000 days)
+ */
+export async function getUserUsageStatsSimple(
+  days: number = 9999,
+  offset: number = 0
+): Promise<UsageStatsResource> {
+  return apiRequest<UsageStatsResource>(
+    `/v1/analytics/usage?days=${days}&offset=${offset}&simple=true`,
+    {
+      method: 'GET',
+    }
+  );
+}
+
+/**
  * Get per-image consumption statistics
  */
 export async function getImageStats(

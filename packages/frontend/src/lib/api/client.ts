@@ -51,6 +51,7 @@ export { checkAuth, getUserInfo, type UserInfo } from './operations/auth';
 // Re-export analytics endpoints
 export {
   getUserUsageStats,
+  getUserUsageStatsSimple,
   getImageStats,
   getImageStatsBatch,
   getImageFlows,

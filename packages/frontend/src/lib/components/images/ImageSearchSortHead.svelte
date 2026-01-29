@@ -167,7 +167,7 @@
               <label class="label cursor-pointer justify-start gap-3 py-2">
                 <input
                   type="checkbox"
-                  class="checkbox checkbox-sm checkbox-primary"
+                  class="checkbox checkbox-sm"
                   checked={selectedTags.includes(tag.tag)}
                   onchange={() => toggleTag(tag.tag)}
                 />

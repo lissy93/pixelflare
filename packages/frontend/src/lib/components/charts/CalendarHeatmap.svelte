@@ -6,6 +6,7 @@
    */
 
   import { onMount, onDestroy } from 'svelte';
+  import { browser } from '$app/environment';
   import * as echarts from 'echarts/core';
   import { HeatmapChart } from 'echarts/charts';
   import {
@@ -50,11 +51,13 @@
     data,
     loading = false,
     formatter,
+    label,
     height = '200px',
   }: {
     data: Array<{ date: string; value: number }>;
     loading?: boolean;
     formatter?: (value: number) => string;
+    label?: string;
     height?: string;
   } = $props();
 
@@ -89,9 +92,12 @@
 
   function initChart() {
     if (!chartContainer || loading || !chartData || chartData.length === 0) return;
-    if (chart) return; // Already initialized
 
-    chart = echarts.init(chartContainer);
+    // Initialize chart if not already created
+    if (!chart) {
+      chart = echarts.init(chartContainer);
+    }
+
     const theme = getEChartsTheme();
 
     // Get base colors for the calendar
@@ -171,7 +177,8 @@
             year: 'numeric',
           });
           const value = formatter ? formatter(p.value[1]) : p.value[1].toLocaleString();
-          return `<strong>${formattedDate}</strong><br/>${value}`;
+          const labelText = label ? ` ${label}` : '';
+          return `<strong>${formattedDate}</strong><br/>${value}${labelText}`;
         },
         backgroundColor: oklchToHex(theme.neutral),
         borderColor: oklchToHex(theme.neutral),
@@ -233,7 +240,9 @@
     if (chart) {
       chart.dispose();
     }
-    window.removeEventListener('resize', handleResize);
+    if (browser) {
+      window.removeEventListener('resize', handleResize);
+    }
   });
 </script>
 

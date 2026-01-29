@@ -11,10 +11,11 @@
   import CalendarHeatmap from '$lib/components/charts/CalendarHeatmap.svelte';
   import StackedBarChart from '$lib/components/stats/StackedBarChart.svelte';
   import { loadUsageStats } from '$lib/utils/stats-loader';
-  import { getReferrerTimeline, getCountryTimeline } from '$lib/api/client';
+  import { getReferrerTimeline, getCountryTimeline, getUserUsageStatsSimple } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { formatBytes } from '$lib/utils/format';
+  import { requestManager } from '$lib/utils/request-utils';
 
   type HeatmapMetric = 'requests' | 'bandwidth';
   type BarDimension = 'variants' | 'countries' | 'referrers';
@@ -23,6 +24,11 @@
   let loading = $state(true);
   let loadError = $state(false);
   let stats = $state<UsageStatsResource | null>(null);
+
+  // Separate state for all-time heatmap data
+  let allTimeData = $state<UsageStatsResource | null>(null);
+  let heatmapLoading = $state(true);
+  let heatmapLoadError = $state(false);
 
   // Heatmap state
   let heatmapMetric = $state<HeatmapMetric>('requests');
@@ -33,17 +39,17 @@
   let countryTimeline = $state<CountryTimelineData[]>([]);
   let timelineLoading = $state(false);
 
-  // Heatmap data
+  // Heatmap data - uses all-time data independent of period selector
   const heatmapData = $derived.by(() => {
-    if (!stats) return [];
+    if (!allTimeData) return [];
 
     if (heatmapMetric === 'requests') {
-      return (stats.requests.by_day || []).map((d) => ({
+      return (allTimeData.requests.by_day || []).map((d) => ({
         date: d.date,
         value: d.count,
       }));
     } else {
-      return (stats.bandwidth.by_day || []).map((d) => ({
+      return (allTimeData.bandwidth.by_day || []).map((d) => ({
         date: d.date,
         value: d.bytes,
       }));
@@ -53,6 +59,8 @@
   const heatmapFormatter = $derived(
     heatmapMetric === 'requests' ? formatCompactNumber : formatBytes
   );
+
+  const heatmapLabel = $derived(heatmapMetric === 'requests' ? 'requests' : '');
 
   // Calculate dynamic height based on data range
   const heatmapHeight = $derived.by(() => {
@@ -104,6 +112,23 @@
     return titleMap[barDimension];
   });
 
+  async function loadAllTimeData() {
+    heatmapLoading = true;
+    heatmapLoadError = false;
+    try {
+      const data = await requestManager.request('usage-stats-alltime-simple', () =>
+        getUserUsageStatsSimple(9999, 0)
+      );
+      allTimeData = data;
+    } catch (err) {
+      handleError(err, { operation: 'Load all-time stats' });
+      heatmapLoadError = true;
+      allTimeData = null;
+    } finally {
+      heatmapLoading = false;
+    }
+  }
+
   async function loadData() {
     loading = true;
     loadError = false;
@@ -143,6 +168,12 @@
     }
   }
 
+  // Load all-time data once on mount for heatmap
+  $effect(() => {
+    loadAllTimeData();
+  });
+
+  // Load period-filtered data for bar chart when period changes
   $effect(() => {
     void selectedPeriod;
     untrack(() => {
@@ -177,27 +208,56 @@
 <div class="container mx-auto px-4 py-6 max-w-7xl">
   <!-- Header -->
   <div class="mb-6">
-    <div class="flex items-center justify-between flex-col md:flex-row">
-      <div>
-        <div class="flex items-center gap-3 mb-1">
-          <a href="/app/stats" class="btn btn-ghost btn-sm btn-square">
-            <ArrowLeft class="w-4 h-4" />
-          </a>
-          <h1 class="text-3xl font-bold">Request Analytics</h1>
-        </div>
-        <p class="text-base-content/60 ml-14">Historical request and bandwidth trends</p>
+    <div class="flex items-center gap-3 mb-1">
+      <a href="/app/stats" class="btn btn-ghost btn-sm btn-square">
+        <ArrowLeft class="w-4 h-4" />
+      </a>
+      <h1 class="text-3xl font-bold">Request Analytics</h1>
+    </div>
+    <p class="text-base-content/60 ml-14">Historical request and bandwidth trends</p>
+  </div>
+
+  <!-- Calendar Heatmap - Shows all-time data -->
+  <div class="card bg-base-200 shadow-sm mb-6">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="card-title">
+          <Calendar class="w-5 h-5" />
+          Daily Activity (All Time)
+        </h2>
+        <SegmentedControl options={heatmapOptions} bind:value={heatmapMetric} />
       </div>
 
-      <PeriodSelector bind:selectedPeriod />
+      {#if heatmapLoadError}
+        <EmptyState
+          icon={AlertCircle}
+          title="Failed to load calendar data"
+          description="There was an error loading the calendar heatmap. Please try again."
+          actionText="Retry"
+          actionOnClick={loadAllTimeData}
+          variant="error"
+          showCard={false}
+        />
+      {:else}
+        <CalendarHeatmap
+          data={heatmapData}
+          loading={heatmapLoading}
+          formatter={heatmapFormatter}
+          label={heatmapLabel}
+          height={heatmapHeight}
+        />
+      {/if}
     </div>
   </div>
 
+  <!-- Period Selector for Bar Chart -->
+  <div class="flex justify-end mb-4">
+    <PeriodSelector bind:selectedPeriod />
+  </div>
+
+  <!-- Stacked Bar Chart - Filtered by period -->
   {#if loading}
-    <!-- Skeleton Loading State -->
-    <div class="space-y-6">
-      <Skeleton variant="card" />
-      <Skeleton variant="card" />
-    </div>
+    <Skeleton variant="card" />
   {:else if loadError}
     <EmptyState
       icon={AlertCircle}
@@ -216,27 +276,6 @@
       showCard={true}
     />
   {:else}
-    <!-- Calendar Heatmap -->
-    <div class="card bg-base-200 shadow-sm mb-6">
-      <div class="card-body">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="card-title">
-            <Calendar class="w-5 h-5" />
-            Daily Activity
-          </h2>
-          <SegmentedControl options={heatmapOptions} bind:value={heatmapMetric} />
-        </div>
-
-        <CalendarHeatmap
-          data={heatmapData}
-          {loading}
-          formatter={heatmapFormatter}
-          height={heatmapHeight}
-        />
-      </div>
-    </div>
-
-    <!-- Stacked Bar Chart -->
     <StackedBarChart
       dimensionType={barDimension}
       variantData={barChartData.variantData}

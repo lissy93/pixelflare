@@ -47,14 +47,17 @@ analyticsRouter.use('*', requireScopes('read'));
 analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
-  const { days: daysStr, offset: offsetStr } = c.req.valid('query');
+  const { days: daysStr, offset: offsetStr, simple: simpleStr } = c.req.valid('query');
+
+  const isSimpleMode = simpleStr === 'true';
+  const maxDays = isSimpleMode ? 10000 : ANALYTICS_MAX_DAYS; // Allow much longer timeframes in simple mode
 
   const days = daysStr
-    ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
+    ? Math.min(Math.max(parseInt(daysStr, 10), 1), maxDays)
     : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
 
-  const stats = await getUserUsageStats(c.env, db, c.env.DB, auth.owner, days, offset);
+  const stats = await getUserUsageStats(c.env, db, c.env.DB, auth.owner, days, offset, isSimpleMode);
 
   return c.json(stats, 200);
 });
