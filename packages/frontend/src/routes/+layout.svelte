@@ -7,10 +7,13 @@
   import { initializeLanguage, t, m } from '$lib/utils/language';
   import { recoverPendingUploads } from '$lib/utils/pendingUploads';
   import { Toaster } from '$lib/components/ui/Toast';
+  import { browser } from '$app/environment';
+  import { logger } from '$lib/utils/logger';
+  import { handleError } from '$lib/utils/errors';
 
   const { children } = $props();
 
-  onMount(() => {
+  onMount(async () => {
     // Initialize translations for user's language
     initializeLanguage();
     // Check auth status (no redirect on public pages)
@@ -23,8 +26,58 @@
     // Recover pending uploads (fire-and-forget, non-blocking)
     // This will attempt to complete any uploads that succeeded but didn't call /complete
     recoverPendingUploads().catch((err) => {
-      console.error('[Layout] Failed to recover pending uploads', err);
+      handleError(err, {
+        operation: 'Recover pending uploads',
+        component: 'Layout',
+      });
     });
+
+    // Register service worker for PWA support (production builds only)
+    if (browser) {
+      try {
+        // Check if service worker is available
+        if ('serviceWorker' in navigator) {
+          const { registerSW } = await import('virtual:pwa-register');
+          registerSW({
+            immediate: true,
+            onNeedRefresh() {
+              logger.info('New version available - reload to update', { component: 'PWA' });
+            },
+            onOfflineReady() {
+              logger.info('App ready to work offline', { component: 'PWA' });
+            },
+            onRegistered(registration) {
+              logger.info('Service Worker registered', { component: 'PWA' });
+
+              // Check for updates every hour
+              if (registration) {
+                setInterval(
+                  () => {
+                    registration.update().catch((err) => {
+                      logger.warn('Service Worker update check failed', {
+                        component: 'PWA',
+                        error: err,
+                      });
+                    });
+                  },
+                  60 * 60 * 1000
+                );
+              }
+            },
+            onRegisterError(error) {
+              handleError(error, {
+                operation: 'Service Worker registration',
+                component: 'PWA',
+              });
+            },
+          });
+        }
+      } catch (err) {
+        // PWA not available (development mode or build failed to generate SW)
+        // This is expected in dev mode - service worker is only generated in production builds
+        logger.debug('Service Worker not available', { component: 'PWA', error: err });
+      }
+    }
   });
 </script>
 

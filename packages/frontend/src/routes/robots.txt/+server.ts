@@ -17,7 +17,10 @@ Sitemap: {ORIGIN}/sitemap.xml
 `;
 
 export const GET: RequestHandler = ({ url }) => {
-  const robotsTxt = ROBOTS_TEMPLATE.replace('{ORIGIN}', url.origin);
+  // Use production domain for sitemap, not the Pages deployment URL
+  const productionOrigin = 'https://pixflare.cc';
+  const origin = url.hostname.includes('pages.dev') ? productionOrigin : url.origin;
+  const robotsTxt = ROBOTS_TEMPLATE.replace('{ORIGIN}', origin);
 
   return new Response(robotsTxt, {
     headers: {
