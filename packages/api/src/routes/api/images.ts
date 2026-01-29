@@ -7,6 +7,7 @@
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import { VARIANT_PRESETS, type VariantPreset } from '@pixflare/config';
+import { invalidateVariantCache } from '@/lib/cache';
 import { getDb } from '@/lib/db';
 import {
   NotFoundError,
@@ -15,9 +16,12 @@ import {
   QuotaExceededError,
   ServiceUnavailableError,
 } from '@/lib/errors';
+import { enqueueVariantGeneration } from '@/lib/queue';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
+import { getVariantKey } from '@/lib/storage';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { checkUsageLimits, invalidateUsageCache } from '@/lib/usage-limits';
+import { getLogger } from '@/middleware/logging';
 import {
   listImagesRoute,
   createImageRoute,
@@ -52,10 +56,6 @@ import {
 } from '@/services/images';
 import { hardDeleteImage } from '@/services/images/cleanup';
 import { ensureUserExists } from '@/services/users';
-import { invalidateVariantCache } from '@/lib/cache';
-import { enqueueVariantGeneration } from '@/lib/queue';
-import { getVariantKey } from '@/lib/storage';
-import { getLogger } from '@/middleware/logging';
 
 export const imagesRouter = createRouter();
 
@@ -356,6 +356,7 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
       if (match) {
         const [, paramKey, paramValue] = match;
         const numValue = parseFloat(paramValue);
+        // eslint-disable-next-line security/detect-object-injection -- paramKey is validated by regex to be [a-z]+ only
         params[paramKey] = isNaN(numValue) ? paramValue : numValue;
       }
     }
@@ -414,7 +415,7 @@ function buildVariantR2Key(
   isPreset: boolean
 ): string {
   if (isPreset) {
-    return getVariantKey(owner, album, filename, variantKey as any);
+    return getVariantKey(owner, album, filename, variantKey as VariantPreset);
   } else {
     return `${owner}/${album}/${filename}-custom-${variantKey}`;
   }

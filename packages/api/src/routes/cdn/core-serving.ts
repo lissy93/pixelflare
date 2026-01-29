@@ -162,6 +162,57 @@ export async function serveImage(
     const originalObject = await getObject(bucket, originalKey);
 
     if (!originalObject) {
+      // Runtime healing: If database says uploaded=1 but R2 file is missing, mark for cleanup
+      if (image.uploaded === 1) {
+        const logger = getLogger(c);
+        logger.warn('Runtime storage inconsistency detected: uploaded=1 but R2 file missing', {
+          imageId: image.id,
+          owner,
+          album,
+          filename,
+          r2Key: originalKey,
+        });
+
+        // Mark as uploaded=0 so cleanup job can handle it (auto-heal or delete after 24h)
+        c.executionCtx.waitUntil(
+          (async () => {
+            try {
+              const { getDb } = await import('@/lib/db');
+              const { images: imagesTable } = await import('@database');
+              const { eq } = await import('drizzle-orm');
+
+              const db = getDb(c.env.DB);
+              await db
+                .update(imagesTable)
+                .set({
+                  uploaded: 0,
+                  updated_at: new Date().toISOString(),
+                })
+                .where(eq(imagesTable.id, image.id));
+
+              logger.info('Marked inconsistent image as uploaded=0 for cleanup job to process', {
+                imageId: image.id,
+                action: 'runtime_healing',
+              });
+            } catch (error) {
+              logger.error('Failed to mark inconsistent image for cleanup', error, {
+                imageId: image.id,
+              });
+            }
+          })()
+        );
+
+        // Return 503 (Service Unavailable) instead of 404 to indicate temporary issue
+        return c.json(
+          {
+            code: 'TEMPORARILY_UNAVAILABLE',
+            message:
+              'Image is temporarily unavailable. The issue has been detected and will be resolved automatically.',
+          },
+          503
+        );
+      }
+
       return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
     }
 
@@ -215,6 +266,61 @@ export async function serveImage(
     const originalObject = await getObject(bucket, originalKey);
 
     if (!originalObject) {
+      // Runtime healing: If database says uploaded=1 but R2 file is missing, mark for cleanup
+      if (image.uploaded === 1) {
+        const logger = getLogger(c);
+        logger.warn(
+          'Runtime storage inconsistency detected: uploaded=1 but R2 file missing (variant request)',
+          {
+            imageId: image.id,
+            owner,
+            album,
+            filename,
+            variant,
+            r2Key: originalKey,
+          }
+        );
+
+        // Mark as uploaded=0 so cleanup job can handle it (auto-heal or delete after 24h)
+        c.executionCtx.waitUntil(
+          (async () => {
+            try {
+              const { getDb } = await import('@/lib/db');
+              const { images: imagesTable } = await import('@database');
+              const { eq } = await import('drizzle-orm');
+
+              const db = getDb(c.env.DB);
+              await db
+                .update(imagesTable)
+                .set({
+                  uploaded: 0,
+                  updated_at: new Date().toISOString(),
+                })
+                .where(eq(imagesTable.id, image.id));
+
+              logger.info('Marked inconsistent image as uploaded=0 for cleanup job to process', {
+                imageId: image.id,
+                action: 'runtime_healing',
+              });
+            } catch (error) {
+              logger.error('Failed to mark inconsistent image for cleanup', error, {
+                imageId: image.id,
+              });
+            }
+          })()
+        );
+
+        // Return 503 (Service Unavailable) instead of 404 to indicate temporary issue
+        return c.json(
+          {
+            code: 'TEMPORARILY_UNAVAILABLE',
+            message:
+              'Image is temporarily unavailable. The issue has been detected and will be resolved automatically.',
+          },
+          503
+        );
+      }
+
       return c.json({ code: 'NOT_FOUND', message: 'Original image not found' }, 404);
     }
 

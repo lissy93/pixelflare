@@ -50,7 +50,7 @@ export async function enableEncryption(owner: string, env: Env): Promise<{ versi
   const version = 1;
   const kvKey = buildTMKKey(owner, version);
 
-  await storeTMK(owner, version, wrappedTMK, env.KV_CACHE as any);
+  await storeTMK(owner, version, wrappedTMK, env.KV_CACHE);
 
   await db
     .update(users)
@@ -94,7 +94,7 @@ export async function rotateTMK(owner: string, env: Env): Promise<{ version: num
   const wrappedTMK = await wrapTMK(tmk, env.ENCRYPTION_ROOT_KEY);
   const kvKey = buildTMKKey(owner, newVersion);
 
-  await storeTMK(owner, newVersion, wrappedTMK, env.KV_CACHE as any);
+  await storeTMK(owner, newVersion, wrappedTMK, env.KV_CACHE);
 
   await db
     .update(users)
@@ -124,7 +124,7 @@ export async function getTMKForVersion(
     throw new Error('Encryption not configured (missing ENCRYPTION_ROOT_KEY)');
   }
 
-  const tmk = await getTMK(owner, version, env.KV_CACHE as any, env.ENCRYPTION_ROOT_KEY);
+  const tmk = await getTMK(owner, version, env.KV_CACHE, env.ENCRYPTION_ROOT_KEY);
 
   if (!tmk) {
     throw new Error(`TMK v${version} not found for owner ${owner}`);

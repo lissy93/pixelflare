@@ -71,12 +71,7 @@ export async function serveEncryptedImage(
       await import('@/lib/encryption');
     const metadata = parseEncryptionMetadata(encryptedData.metadata);
 
-    const tmk = await getTMK(
-      image.owner,
-      metadata.kver,
-      c.env.KV_CACHE as any,
-      c.env.ENCRYPTION_ROOT_KEY
-    );
+    const tmk = await getTMK(image.owner, metadata.kver, c.env.KV_CACHE, c.env.ENCRYPTION_ROOT_KEY);
 
     if (!tmk) {
       logger.error('TMK not found for encrypted image', undefined, {

@@ -286,3 +286,99 @@ export async function cleanupOrphanedUploads(
 
   return { deletedCount, healedCount };
 }
+
+/**
+ * Check for storage consistency issues where uploaded=1 but R2 file is missing
+ * This is the critical gap that cleanupOrphanedUploads() doesn't handle
+ *
+ * SAFETY: This function marks inconsistent records as uploaded=0, allowing the
+ * existing orphan cleanup job to handle them (auto-heal if file reappears, or delete after 24h)
+ *
+ * Returns: { inconsistentCount, healedCount }
+ */
+export async function checkStorageConsistency(
+  db: Database,
+  r2Bucket: R2Bucket,
+  maxAgeDays: number
+): Promise<{ inconsistentCount: number; healedCount: number }> {
+  const cutoffTime = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000).toISOString();
+
+  // Find recent uploaded images (uploaded=1) within the check window
+  // We check recently uploaded images because older ones are less likely to have consistency issues
+  const uploadedImages = await db
+    .select()
+    .from(images)
+    .where(
+      and(
+        eq(images.uploaded, 1),
+        sql`${images.created_at} > ${cutoffTime}`,
+        sql`${images.deleted_at} IS NULL`
+      )
+    )
+    .limit(1000); // Process in batches to avoid overwhelming R2 API
+
+  const logger = createLogger({ operation: 'checkStorageConsistency' });
+  logger.info('Checking storage consistency for uploaded images', {
+    count: uploadedImages.length,
+    checkWindow: `${maxAgeDays} days`,
+  });
+
+  let inconsistentCount = 0;
+  let healedCount = 0;
+
+  for (const image of uploadedImages) {
+    try {
+      // Check if file actually exists in R2
+      const r2Key = buildR2Key(image.owner, image.album_slug, image.filename);
+      const fileExists = await r2Bucket.head(r2Key);
+
+      if (!fileExists) {
+        // Database says uploaded=1, but R2 file is missing! This is the critical issue.
+        logger.warn('Storage inconsistency detected: uploaded=1 but R2 file missing', {
+          imageId: image.id,
+          filename: image.filename,
+          owner: image.owner,
+          albumSlug: image.album_slug,
+          r2Key,
+          uploadedAt: image.created_at,
+        });
+
+        inconsistentCount++;
+
+        // AUTO-HEAL: Mark as uploaded=0 so orphan cleanup can handle it
+        // This is safe because:
+        // 1. If file mysteriously reappears, orphan cleanup will auto-heal it back to uploaded=1
+        // 2. If file is truly missing, orphan cleanup will delete after 24h grace period
+        await db
+          .update(images)
+          .set({
+            uploaded: 0,
+            updated_at: new Date().toISOString(),
+          })
+          .where(eq(images.id, image.id));
+
+        healedCount++;
+
+        logger.info('Marked inconsistent image as uploaded=0 for orphan cleanup to process', {
+          imageId: image.id,
+          filename: image.filename,
+          action: 'marked_as_unuploaded',
+        });
+      }
+    } catch (error) {
+      logger.error('Failed to check storage consistency for image', error, {
+        imageId: image.id,
+        filename: image.filename,
+      });
+      // Continue with other images even if one fails
+    }
+  }
+
+  logger.info('Storage consistency check complete', {
+    checkedCount: uploadedImages.length,
+    inconsistentCount,
+    healedCount,
+  });
+
+  return { inconsistentCount, healedCount };
+}

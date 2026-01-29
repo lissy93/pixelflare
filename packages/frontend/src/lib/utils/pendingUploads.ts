@@ -31,7 +31,7 @@ function getPendingUploads(): PendingUpload[] {
 
     // Filter out stale entries (>24 hours old)
     const now = Date.now();
-    const fresh = pending.filter(p => now - p.timestamp < MAX_AGE_MS);
+    const fresh = pending.filter((p) => now - p.timestamp < MAX_AGE_MS);
 
     // Update storage if we filtered anything out
     if (fresh.length !== pending.length) {
@@ -76,7 +76,7 @@ export function addPendingUpload(imageId: string): void {
   const pending = getPendingUploads();
 
   // Check if already tracked
-  if (pending.some(p => p.imageId === imageId)) {
+  if (pending.some((p) => p.imageId === imageId)) {
     return;
   }
 
@@ -93,7 +93,7 @@ export function addPendingUpload(imageId: string): void {
  */
 export function removePendingUpload(imageId: string): void {
   const pending = getPendingUploads();
-  const filtered = pending.filter(p => p.imageId !== imageId);
+  const filtered = pending.filter((p) => p.imageId !== imageId);
 
   if (filtered.length !== pending.length) {
     savePendingUploads(filtered);
@@ -109,7 +109,7 @@ export function removePendingUpload(imageId: string): void {
 export async function recoverPendingUploads(): Promise<{
   attempted: number;
   succeeded: number;
-  failed: number
+  failed: number;
 }> {
   const pending = getPendingUploads();
 
@@ -139,12 +139,16 @@ export async function recoverPendingUploads(): Promise<{
       // Check if it's a 404 (image doesn't exist) or 400 (already completed)
       // In these cases, remove from pending as recovery is not needed
       const is404or400 =
-        (err && typeof err === 'object' && 'status' in err &&
-         (err.status === 404 || err.status === 400));
+        err &&
+        typeof err === 'object' &&
+        'status' in err &&
+        (err.status === 404 || err.status === 400);
 
       if (is404or400) {
         removePendingUpload(imageId);
-        console.info(`[PendingUploads] Image ${imageId} already completed or deleted, removed from pending`);
+        console.info(
+          `[PendingUploads] Image ${imageId} already completed or deleted, removed from pending`
+        );
       } else {
         // Keep in pending for next recovery attempt
         console.warn(`[PendingUploads] Failed to recover ${imageId}, will retry later`, err);

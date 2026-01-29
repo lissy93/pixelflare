@@ -74,11 +74,11 @@ export class InjectCustomDomainScriptHandler {
  * @param mainDomain - Main domain for navigation links
  * @returns Transformed Response with rewritten HTML
  */
-export async function rewriteProfileHtml(
+export function rewriteProfileHtml(
   htmlResponse: Response,
   owner: string,
   mainDomain: string
-): Promise<Response> {
+): Response {
   // Use HTMLRewriter for safe, proper HTML parsing and transformation
   const rewriter = new HTMLRewriter()
     // Rewrite profile links

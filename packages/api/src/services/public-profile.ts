@@ -10,6 +10,7 @@ import type {
   AlbumResource,
   ImageResource,
   PaginatedResponse,
+  Image as ImageDbType,
 } from '@pixflare/shared/types';
 import { NotFoundError } from '@/lib/errors';
 import { imageToResource } from '@/services/images/utils';
@@ -271,7 +272,7 @@ export async function getPublicAlbum(
   return {
     album,
     images: {
-      data: images.map((img) => imageToResource(img as any, [], cdnHost, false)),
+      data: images.map((img) => imageToResource(img as ImageDbType, [], cdnHost, false)),
       next_cursor: hasMore ? images[images.length - 1].id : null,
     },
   };
@@ -350,7 +351,7 @@ export async function listPublicImages(
   const images = rows.slice(0, limit);
 
   return {
-    data: images.map((img) => imageToResource(img as any, [], cdnHost, false)),
+    data: images.map((img) => imageToResource(img as ImageDbType, [], cdnHost, false)),
     next_cursor: hasMore ? images[images.length - 1].id : null,
   };
 }
@@ -365,7 +366,13 @@ export async function getPublicImage(
   albumSlug: string,
   filename: string,
   cdnHost: string
-): Promise<{ image: ImageResource; album: AlbumResource }> {
+): Promise<{
+  image: ImageResource & {
+    prev_image: { id: string; filename: string } | null;
+    next_image: { id: string; filename: string } | null;
+  };
+  album: AlbumResource;
+}> {
   // Verify user profile is public
   const userCheck = await db
     .prepare('SELECT profile_visibility FROM users WHERE owner = ?')
@@ -497,7 +504,7 @@ export async function getPublicImage(
   const prevImage = currentIndex > 0 ? allImages[currentIndex - 1] : null;
   const nextImage = currentIndex < allImages.length - 1 ? allImages[currentIndex + 1] : null;
 
-  const image = imageToResource(imageData as any, [], cdnHost, false);
+  const image = imageToResource(imageData as ImageDbType, [], cdnHost, false);
 
   const album: AlbumResource = {
     album: albumData.album_slug,
@@ -514,7 +521,7 @@ export async function getPublicImage(
       ...image,
       prev_image: prevImage ? { id: prevImage.id, filename: prevImage.filename } : null,
       next_image: nextImage ? { id: nextImage.id, filename: nextImage.filename } : null,
-    } as any,
+    },
     album,
   };
 }

@@ -26,10 +26,7 @@ export interface ProcessedFileData {
   encryptionMetadata: string | null;
 }
 
-export async function validateFileSize(
-  contentLength: string | undefined,
-  imageId: string
-): Promise<void> {
+export function validateFileSize(contentLength: string | undefined, imageId: string): void {
   if (contentLength) {
     const size = parseInt(contentLength, 10);
     if (size > MAX_FILE_SIZE) {
@@ -68,7 +65,7 @@ export async function processImageData(
     const tmk = await getTMK(
       metadata.owner,
       metadata.keyVersion,
-      env.KV_CACHE as any,
+      env.KV_CACHE,
       env.ENCRYPTION_ROOT_KEY
     );
 
@@ -98,6 +95,13 @@ export async function processImageData(
   return { data: processedData, encryptionMetadata };
 }
 
+const MAX_UPLOAD_RETRIES = 3;
+const RETRY_DELAY_MS = 1000;
+
+async function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function uploadToR2(
   r2Bucket: R2Bucket,
   r2Key: string,
@@ -106,6 +110,7 @@ export async function uploadToR2(
   encryptionMetadata: string | null
 ): Promise<void> {
   const { putObject } = await import('@/lib/storage');
+  const { logger } = await import('@/lib/logger');
 
   const customMetadata: Record<string, string> = {
     imageId: metadata.imageId,
@@ -116,9 +121,73 @@ export async function uploadToR2(
     customMetadata.encryption = encryptionMetadata;
   }
 
-  await putObject(r2Bucket, r2Key, data, {
-    contentType: metadata.contentType || 'application/octet-stream',
-    customMetadata,
+  const dataLength = data.byteLength;
+  let lastError: Error | null = null;
+
+  // Retry logic for R2 uploads (handles transient failures)
+  for (let attempt = 1; attempt <= MAX_UPLOAD_RETRIES; attempt++) {
+    try {
+      // Upload to R2
+      await putObject(r2Bucket, r2Key, data, {
+        contentType: metadata.contentType || 'application/octet-stream',
+        customMetadata,
+      });
+
+      // Verify upload succeeded by checking object exists
+      const verification = await r2Bucket.head(r2Key);
+
+      if (!verification) {
+        throw new Error(`Upload verification failed: object ${r2Key} not found in R2 after upload`);
+      }
+
+      // Verify size matches (detects corruption)
+      if (verification.size !== dataLength) {
+        throw new Error(
+          `Upload size mismatch for ${r2Key}: expected ${dataLength} bytes, got ${verification.size} bytes`
+        );
+      }
+
+      // Success! Log and return
+      logger.info('R2 upload verified successfully', {
+        imageId: metadata.imageId,
+        r2Key,
+        size: dataLength,
+        attempt,
+      });
+      return;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+
+      logger.warn('R2 upload attempt failed', {
+        imageId: metadata.imageId,
+        r2Key,
+        attempt,
+        maxRetries: MAX_UPLOAD_RETRIES,
+        error: lastError.message,
+      });
+
+      // If this was the last attempt, don't sleep
+      if (attempt === MAX_UPLOAD_RETRIES) {
+        break;
+      }
+
+      // Exponential backoff: wait longer on each retry
+      await sleep(RETRY_DELAY_MS * attempt);
+    }
+  }
+
+  // All retries exhausted
+  logger.error('R2 upload failed after all retries', {
+    imageId: metadata.imageId,
+    r2Key,
+    attempts: MAX_UPLOAD_RETRIES,
+    error: lastError?.message,
+  });
+
+  throw new ValidationError('Failed to upload image to storage after multiple attempts', {
+    imageId: metadata.imageId,
+    attempts: MAX_UPLOAD_RETRIES,
+    reason: lastError?.message,
   });
 }
 

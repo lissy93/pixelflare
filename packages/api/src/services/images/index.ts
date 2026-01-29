@@ -15,4 +15,9 @@ export {
   requestVariants,
   replaceImage,
 } from './mutations';
-export { hardDeleteImage, cleanupOldDeletedImages, cleanupOrphanedUploads } from './cleanup';
+export {
+  hardDeleteImage,
+  cleanupOldDeletedImages,
+  cleanupOrphanedUploads,
+  checkStorageConsistency,
+} from './cleanup';

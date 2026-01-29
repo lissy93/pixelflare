@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**9 workspace packages** · **32 dependencies** · **35 dev dependencies**
+**9 workspace packages** · **32 dependencies** · **37 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -131,7 +131,7 @@ Internal packages in the monorepo.
 - `topojson-client` ^3.1.0
 - `tslib` ^2.8.1
 
-**Dev Dependencies (19):**
+**Dev Dependencies (22):**
 - `@cloudflare/workers-types` ^4.20241127.0
 - `@libsql/client` ^0.15.15
 - `@pixflare/tooling` workspace:*
@@ -143,6 +143,7 @@ Internal packages in the monorepo.
 - `@tailwindcss/vite` ^4.1.16
 - `@types/node` ^22.19.0
 - `@types/topojson-client` ^3.1.5
+- `@vite-pwa/sveltekit` ^1.1.0
 - `autoprefixer` ^10.4.20
 - `daisyui` ^5.4.3
 - `postcss` ^8.4.49
@@ -151,6 +152,8 @@ Internal packages in the monorepo.
 - `tailwindcss` ^4.1.16
 - `tsx` ^4.20.6
 - `vite` ^6.0.3
+- `vite-plugin-pwa` ^1.2.0
+- `workbox-window` ^7.4.0
 
 ---
 
@@ -250,6 +253,7 @@ Complete list of third-party packages.
 | `@uppy/svelte` | `^5.0.2` | prod | @pixflare/frontend |
 | `@uppy/thumbnail-generator` | `^5.0.2` | prod | @pixflare/frontend |
 | `@uppy/xhr-upload` | `^5.0.2` | prod | @pixflare/frontend |
+| `@vite-pwa/sveltekit` | `^1.1.0` | dev |  |
 | `@vite-pwa/vitepress` | `^1.1.0` | dev |  |
 | `@vitest/coverage-v8` | `2.1.9` | dev |  |
 | `@vueuse/core` | `^14.1.0` | dev |  |
@@ -286,9 +290,10 @@ Complete list of third-party packages.
 | `typescript` | `^5.7.2` | dev | @pixflare/docs, @pixflare/gateway, @pixflare/tooling |
 | `typescript-eslint` | `^8.49.0` | dev | @pixflare/tooling |
 | `vite` | `^6.0.3` | dev |  |
-| `vite-plugin-pwa` | `^1.2.0` | dev |  |
+| `vite-plugin-pwa` | `^1.2.0` | dev | @pixflare/frontend |
 | `vitepress` | `^1.5.0` | dev |  |
 | `vitest` | `^2.1.8` | dev |  |
+| `workbox-window` | `^7.4.0` | dev |  |
 | `wrangler` | `^4.45.4` | dev | @pixflare/api, @pixflare/database, @pixflare/docs... |
 | `zod` | `^4.1.12` | prod | @pixflare/api |
 

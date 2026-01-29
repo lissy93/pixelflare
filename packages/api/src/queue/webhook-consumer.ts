@@ -37,6 +37,7 @@ export async function handleWebhookQueue(
         message.ack(); // Give up after max retries
       } else {
         const delaySeconds =
+          // eslint-disable-next-line security/detect-object-injection -- retryCount is a controlled number from message attempts
           WEBHOOK_CONFIG.RETRY_DELAYS[retryCount] ||
           WEBHOOK_CONFIG.RETRY_DELAYS[WEBHOOK_CONFIG.RETRY_DELAYS.length - 1];
 

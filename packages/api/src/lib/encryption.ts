@@ -18,6 +18,7 @@ import {
   BUNDLE_KDF_HASH,
   BUNDLE_SALT_LENGTH_BYTES,
 } from '@pixflare/config';
+import type { Env } from '@pixflare/shared/types';
 
 /**
  * Encryption metadata structure stored alongside encrypted images
@@ -217,7 +218,7 @@ export async function unwrapTMK(wrappedTMK: string, rootKey: string): Promise<Ui
 export async function getTMK(
   owner: string,
   version: number,
-  kv: KVNamespace,
+  kv: Env['KV_CACHE'],
   rootKey: string
 ): Promise<Uint8Array | null> {
   const kvKey = buildTMKKey(owner, version);
@@ -237,7 +238,7 @@ export async function storeTMK(
   owner: string,
   version: number,
   wrappedTMK: string,
-  kv: KVNamespace
+  kv: Env['KV_CACHE']
 ): Promise<void> {
   const kvKey = buildTMKKey(owner, version);
   await kv.put(kvKey, wrappedTMK);

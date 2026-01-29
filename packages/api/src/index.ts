@@ -255,7 +255,8 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
 
     try {
       const { getDb } = await import('@/lib/db');
-      const { cleanupOldDeletedImages, cleanupOrphanedUploads } = await import('@/services/images');
+      const { cleanupOldDeletedImages, cleanupOrphanedUploads, checkStorageConsistency } =
+        await import('@/services/images');
       const { softDeleteExpiredImages } = await import('@/services/images/expiration');
       const { cleanupOldAuditLogs } = await import('@/services/audit-logs/cleanup');
       const { AUDIT_LOG, ORPHANED_UPLOAD_RETENTION_HOURS } = await import('@pixflare/config');
@@ -265,7 +266,11 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       const retentionMs = parseSoftDeleteRetentionMs(env.SOFT_DELETE_RETENTION_DAYS);
       const orphanedRetentionMs = ORPHANED_UPLOAD_RETENTION_HOURS * 60 * 60 * 1000;
 
-      // First, soft-delete expired images
+      // First, check for storage consistency issues (uploaded=1 but R2 file missing)
+      // This marks inconsistent records as uploaded=0 for the orphan cleanup to handle
+      const consistencyResult = await checkStorageConsistency(db, r2Bucket, 7); // Check last 7 days
+
+      // Second, soft-delete expired images
       const expiredCount = await softDeleteExpiredImages(
         db,
         env.CDN_PUBLIC_HOST,
@@ -273,10 +278,10 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
         env.CLOUDFLARE_API_TOKEN
       );
 
-      // Then, permanently delete old soft-deleted images
+      // Third, permanently delete old soft-deleted images
       const deletedCount = await cleanupOldDeletedImages(db, r2Bucket, retentionMs, env);
 
-      // Cleanup orphaned uploads (uploaded=0 for >24 hours)
+      // Fourth, cleanup orphaned uploads (uploaded=0 for >24 hours)
       // This includes auto-healing: if file exists in R2, marks as uploaded instead of deleting
       const orphanedResult = await cleanupOrphanedUploads(db, r2Bucket, orphanedRetentionMs, env);
 
@@ -288,6 +293,9 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       }
 
       logger.info('Cleanup job completed successfully', {
+        consistencyChecked: 'last 7 days',
+        consistencyInconsistent: consistencyResult.inconsistentCount,
+        consistencyHealed: consistencyResult.healedCount,
         expiredCount,
         deletedCount,
         orphanedDeleted: orphanedResult.deletedCount,

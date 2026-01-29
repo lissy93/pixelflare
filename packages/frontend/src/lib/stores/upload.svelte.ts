@@ -45,7 +45,11 @@ function isRetryableError(err: unknown): boolean {
   if (err instanceof Error) {
     const message = err.message.toLowerCase();
     // Network errors
-    if (message.includes('network') || message.includes('fetch') || message.includes('connection')) {
+    if (
+      message.includes('network') ||
+      message.includes('fetch') ||
+      message.includes('connection')
+    ) {
       return true;
     }
     // Timeout errors (but not aborts)
@@ -425,11 +429,7 @@ export class UploadStore {
         // imageResponse must exist here because we're inside imageResponse.upload check
         const imgId = imageResponse.id;
         try {
-          await retryWithBackoff(
-            () => completeImageUpload(imgId),
-            MAX_RETRY_ATTEMPTS,
-            signal
-          );
+          await retryWithBackoff(() => completeImageUpload(imgId), MAX_RETRY_ATTEMPTS, signal);
 
           // Success - remove from pending uploads
           removePendingUpload(imgId);

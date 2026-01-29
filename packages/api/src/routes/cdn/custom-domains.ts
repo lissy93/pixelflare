@@ -80,6 +80,7 @@ interface CustomDomainContext {
   env: Env;
   json: (data: unknown, status: number) => Response;
   executionCtx: ExecutionContext;
+  set: (key: string, value: unknown) => void;
 }
 
 export async function handleCustomDomainRequest(
@@ -133,7 +134,7 @@ export async function handleCustomDomainRequest(
 
     if (profileData?.profile_visibility === 'public') {
       // Mark this request as a proxied profile page (skip CSP in security middleware)
-      (c as any).set('skipCDNSecurityHeaders', true);
+      c.set('skipCDNSecurityHeaders', true);
 
       // Validate FRONTEND_HOST to prevent SSRF attacks
       validateFrontendHost(c.env.FRONTEND_HOST);
@@ -152,7 +153,7 @@ export async function handleCustomDomainRequest(
           ? c.env.CDN_PUBLIC_HOST.replace(/^https?:\/\//, '')
           : c.env.CDN_PUBLIC_HOST;
 
-        const rewrittenResponse = await rewriteProfileHtml(
+        const rewrittenResponse = rewriteProfileHtml(
           profileResponse,
           customDomainResult.owner,
           mainDomain
@@ -231,7 +232,7 @@ export async function handleCustomDomainRequest(
 
     if (profileData?.profile_visibility === 'public') {
       // Mark this request as a proxied profile page (skip CSP in security middleware)
-      (c as any).set('skipCDNSecurityHeaders', true);
+      c.set('skipCDNSecurityHeaders', true);
 
       // Validate FRONTEND_HOST to prevent SSRF attacks
       validateFrontendHost(c.env.FRONTEND_HOST);
@@ -249,7 +250,7 @@ export async function handleCustomDomainRequest(
           ? c.env.CDN_PUBLIC_HOST.replace(/^https?:\/\//, '')
           : c.env.CDN_PUBLIC_HOST;
 
-        const rewrittenResponse = await rewriteProfileHtml(
+        const rewrittenResponse = rewriteProfileHtml(
           profileResponse,
           customDomainResult.owner,
           mainDomain
