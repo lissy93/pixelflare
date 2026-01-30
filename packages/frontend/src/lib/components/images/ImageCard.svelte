@@ -90,6 +90,7 @@
   let isPendingRestore = $state(false);
   let imageLoading = $state(true);
   let imageLoaded = $state(false);
+  let useOriginalFallback = $state(false);
 
   // Supported formats for image editing
   const SUPPORTED_EDIT_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -426,6 +427,12 @@
   function handleImageError() {
     imageLoading = false;
     imageLoadError = true;
+
+    // Image loading failed, attempt fallback without variant
+    if (!useOriginalFallback) {
+      useOriginalFallback = true;
+      imageLoading = true;
+    }
   }
 
   function handleKeyDown(e: KeyboardEvent) {
@@ -480,22 +487,38 @@
         {/if}
 
         <!-- Actual image. Chooses right size based on viewport -->
-        <img
-          src={getImageUrl(image, 'w512')}
-          srcset="{getImageUrl(image, 'w256')} 256w, {getImageUrl(
-            image,
-            'w512'
-          )} 512w, {getImageUrl(image, 'w1024')} 1024w"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          alt={image.alt || image.filename}
-          class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
-            ? 'opacity-100'
-            : 'opacity-0'}"
-          loading="lazy"
-          decoding="async"
-          onload={handleImageLoad}
-          onerror={handleImageError}
-        />
+        {#if useOriginalFallback}
+          <!-- Fallback to original image without variant -->
+          <img
+            src={getImageUrl(image)}
+            alt={image.alt || image.filename}
+            class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
+              ? 'opacity-100'
+              : 'opacity-0'}"
+            loading="lazy"
+            decoding="async"
+            onload={handleImageLoad}
+            onerror={handleImageError}
+          />
+        {:else}
+          <!-- Primary attempt with variants -->
+          <img
+            src={getImageUrl(image, 'w512')}
+            srcset="{getImageUrl(image, 'w256')} 256w, {getImageUrl(
+              image,
+              'w512'
+            )} 512w, {getImageUrl(image, 'w1024')} 1024w"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            alt={image.alt || image.filename}
+            class="actual-image w-full h-full object-cover transition-all duration-200 ease-out {imageLoaded
+              ? 'opacity-100'
+              : 'opacity-0'}"
+            loading="lazy"
+            decoding="async"
+            onload={handleImageLoad}
+            onerror={handleImageError}
+          />
+        {/if}
       {/if}
     {:else}
       <div class="w-full h-full flex items-center justify-center opacity-50">
