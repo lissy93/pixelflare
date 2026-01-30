@@ -1,0 +1,11 @@
+# Global security headers for all static assets
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+
+# App pages: no caching, allow same-origin frames
+/app/*
+  X-Frame-Options: SAMEORIGIN
+  Cache-Control: no-store, max-age=0
