@@ -127,7 +127,7 @@
       <div class="text-center mb-6">
         <a href="/" class="inline-block" aria-label={t(m.login_pixelflareHome)}>
           <img
-            src="/favicon.png"
+            src="/icons/icon-192x192.png"
             alt={t(m.login_pixelflareLogo)}
             class="rounded-full w-16 h-16 mx-auto"
           />

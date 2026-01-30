@@ -11,7 +11,11 @@
   import CalendarHeatmap from '$lib/components/charts/CalendarHeatmap.svelte';
   import StackedBarChart from '$lib/components/stats/StackedBarChart.svelte';
   import { loadUsageStats } from '$lib/utils/stats-loader';
-  import { getReferrerTimeline, getCountryTimeline, getUserUsageStatsSimple } from '$lib/api/client';
+  import {
+    getReferrerTimeline,
+    getCountryTimeline,
+    getUserUsageStatsSimple,
+  } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { formatBytes } from '$lib/utils/format';

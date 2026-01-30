@@ -115,7 +115,7 @@
     <div class="flex flex-col items-center text-center justify-center gap-6 py-2 md:py-16">
       <h1 class="text-3xl font-bold opacity-30">Pixelflare</h1>
       <img
-        src="icon-512.png"
+        src="/icons/icon-512x512.png"
         alt={t(m.settings_noSections)}
         class="mx-auto mt-8 mb-4 w-32 opacity-30"
       />

@@ -439,7 +439,7 @@ export class UploadStore {
           const logger = console;
           logger.warn('Failed to call /complete endpoint, relying on recovery layers', {
             imageId: imgId,
-            error: completeError instanceof Error ? completeError.message : String(completeError),
+            error: completeError,
           });
           // Keep in pending uploads for localStorage recovery
         }

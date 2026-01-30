@@ -121,7 +121,7 @@
       {/if}
     </button>
     <a href="/" class="btn btn-ghost text-xl font-semibold gap-2">
-      <img src="/icon-192.png" alt="Pixelflare" class="w-8 h-8 rounded-lg" />
+      <img src="/icons/icon-192x192.png" alt="Pixelflare" class="w-8 h-8 rounded-lg" />
       Pixelflare
     </a>
   </div>

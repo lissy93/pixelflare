@@ -287,7 +287,7 @@
           'High-performance image delivery with on-the-fly transformations and global edge caching',
         url: 'https://pixelflare.cc/og-default.png',
         contentUrl: 'https://pixelflare.cc/og-default.png',
-        thumbnailUrl: 'https://pixelflare.cc/icon-512.png',
+        thumbnailUrl: 'https://pixelflare.cc/icons/icon-512x512.png',
         width: '1200',
         height: '630',
         encodingFormat: 'image/png',

@@ -10,10 +10,11 @@ const serviceWorkerConfig = {
   base: '/',
   includeAssets: [
     'favicon.ico',
-    'icon-*.png',
-    'apple-touch-icon.png',
+    'icons/*.png',
     'logo.png',
     'og-default.png',
+    'og-twitter.png',
+    'safari-pinned-tab.svg',
   ],
   manifest: false, // Because we already have menifest, in ./static/manifest.json
   injectRegister: 'auto',

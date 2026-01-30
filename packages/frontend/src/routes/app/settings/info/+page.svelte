@@ -130,7 +130,7 @@
         <div class="flex justify-center">
           <div class="rounded-lg overflow-hidden border border-base-300">
             <img
-              src="/icon-192.png"
+              src="/icons/icon-192x192.png"
               alt={`${SITE.title} ${t(m.common_logo)}`}
               class="w-32 h-32 rounded-full object-contain bg-base-200"
             />
