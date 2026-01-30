@@ -5,7 +5,7 @@
   🌐 <b><a href="https://pixelflare.cc">pixelflare.cc</a></b>
 </p>
 <p align="center">
-  <a href="https://pixelflare.cc"><img width="128" src="https://pixelflare.cc/alicia/images/cloud.png" /></a>
+    <a href="https://pixelflare.cc"><img width="128" src="https://pixelflare.cc/alicia/logo/pixelflare-transparent/w256" /></a>
 </p>
 
 ---
@@ -16,7 +16,7 @@
   - [Features](#features)
   - [Screenshot](#screenshot)
   - [Motivation](#motivation)
-- [Tech Overview]()
+- [Tech Overview](#tech-overview)
   - [Technical Highlights](#technical-highlights)
   - [Architecture](#architecture)
   - [Tech Stack](#tech-stack)
