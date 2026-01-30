@@ -39,14 +39,11 @@ export const getUserUsageRoute = createRoute({
         description:
           'Number of days to offset the period (default: 0). Use offset=30 for previous 30-day period.',
       }),
-      simple: z
-        .string()
-        .optional()
-        .openapi({
-          example: 'false',
-          description:
-            'Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.',
-        }),
+      simple: z.string().optional().openapi({
+        example: 'false',
+        description:
+          'Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.',
+      }),
     }),
   },
   responses: {

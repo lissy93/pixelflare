@@ -57,7 +57,15 @@ analyticsRouter.openapi(getUserUsageRoute, async (c) => {
     : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
 
-  const stats = await getUserUsageStats(c.env, db, c.env.DB, auth.owner, days, offset, isSimpleMode);
+  const stats = await getUserUsageStats(
+    c.env,
+    db,
+    c.env.DB,
+    auth.owner,
+    days,
+    offset,
+    isSimpleMode
+  );
 
   return c.json(stats, 200);
 });

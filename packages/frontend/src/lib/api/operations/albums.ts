@@ -8,9 +8,10 @@ import type { AlbumResource, CreateAlbumRequest, UpdateAlbumRequest } from '$sha
 import { apiRequest } from '../request';
 
 export async function listAlbums(
-  fetch?: typeof globalThis.fetch
+  fetch?: typeof globalThis.fetch,
+  sessionCookie?: string
 ): Promise<{ data: AlbumResource[] }> {
-  return apiRequest('/v1/albums', { errorContext: 'List albums', fetch });
+  return apiRequest('/v1/albums', { errorContext: 'List albums', fetch, sessionCookie });
 }
 
 export async function createAlbum(

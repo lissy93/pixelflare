@@ -693,6 +693,7 @@ export interface Env {
   // Environment variables
   VERSION?: string;
   ENVIRONMENT?: string;
+  DOMAIN?: string;
   CDN_PUBLIC_HOST: string;
   API_HOST: string;
   APP_HOST: string;

@@ -6,6 +6,7 @@
 
 @plugin "daisyui" {
   themes: all;
+  exclude: properties;
 }
 
 @theme {

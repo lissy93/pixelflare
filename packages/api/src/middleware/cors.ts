@@ -11,7 +11,7 @@ import { isOriginAllowedByPatterns } from '@/lib/origin-utils';
 /**
  * CORS middleware for public API routes
  * Allows requests from:
- * - App domain (APP_HOST)
+ * - App domain (APP_HOST), e.g.
  * - Root domain (DOMAIN)
  * - Cloudflare Pages domains (.pages.dev) for SSR
  * - Verified custom domains (when ENABLE_CUSTOM_DOMAINS is enabled)
@@ -64,12 +64,23 @@ export const corsPublicAPI: MiddlewareHandler = cors({
 
 /**
  * CORS middleware for authenticated API routes
- * Only allows requests from app domain with credentials
+ * Allows requests from:
+ * - App domain (APP_HOST)
+ * - Frontend Pages deployment (FRONTEND_HOST) for SSR with Auth.js
+ *
+ * During SSR with Auth.js, the server-side fetch from FRONTEND_HOST includes
+ * the session cookie in the request, so we need to allow it with credentials.
  */
 export const corsAuthenticatedAPI: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
+    const frontendHost = c.env.FRONTEND_HOST;
     const allowedPatterns = [appHost];
+
+    // Add FRONTEND_HOST if configured (for SSR)
+    if (frontendHost) {
+      allowedPatterns.push(frontendHost);
+    }
 
     // Allow localhost in development
     if (origin.startsWith('http://localhost:')) {
@@ -106,17 +117,26 @@ export const corsAuthJS: MiddlewareHandler = cors({
 
 /**
  * CORS middleware for auth check endpoint
- * Allows requests from app domain with credentials
+ * Allows requests from:
+ * - App domain (APP_HOST)
+ * - Frontend Pages deployment (FRONTEND_HOST) for SSR
  */
 export const corsAuthCheck: MiddlewareHandler = cors({
   origin: (origin, c) => {
     const appHost = c.env.APP_HOST;
+    const frontendHost = c.env.FRONTEND_HOST;
+    const allowedPatterns = [appHost];
+
+    // Add FRONTEND_HOST if configured (for SSR)
+    if (frontendHost) {
+      allowedPatterns.push(frontendHost);
+    }
 
     if (origin.startsWith('http://localhost:')) {
       return origin;
     }
 
-    return isOriginAllowedByPatterns(origin, [appHost]) ? origin : null;
+    return isOriginAllowedByPatterns(origin, allowedPatterns) ? origin : null;
   },
   credentials: true,
   allowMethods: ['GET', 'OPTIONS'],

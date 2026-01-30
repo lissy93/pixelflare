@@ -31,7 +31,8 @@ export async function removeFavourite(
 
 export async function listFavourites(
   params?: { limit?: number; cursor?: string },
-  fetch?: typeof globalThis.fetch
+  fetch?: typeof globalThis.fetch,
+  sessionCookie?: string
 ): Promise<PaginatedResponse<ImageResource>> {
   const queryParams = new URLSearchParams();
   if (params?.limit) queryParams.set('limit', params.limit.toString());
@@ -41,5 +42,6 @@ export async function listFavourites(
   return apiRequest(`/v1/favourites${query ? `?${query}` : ''}`, {
     errorContext: 'List favourites',
     fetch,
+    sessionCookie,
   });
 }

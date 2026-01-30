@@ -281,7 +281,7 @@
     const contentType = image.info?.content_type || '';
 
     if (!SUPPORTED_EDIT_FORMATS.includes(contentType.toLowerCase())) {
-      const formatName = contentType.split('/')[1]?.toUpperCase() || 'this format';
+      const formatName = (contentType.split('/')[1] || '').toUpperCase() || 'this format';
       toast.error(
         `Image editing is not supported for ${formatName} images. Only JPEG, PNG, and WebP formats are supported.`
       );
@@ -633,7 +633,7 @@
           {@const licenseInfo = LICENSES.find((l) => l.key === image.license)}
           <span class="badge badge-ghost badge-sm gap-1" title={licenseInfo?.name || image.license}>
             <Scale class="w-3 h-3" />
-            {licenseInfo?.key.toUpperCase() || image.license}
+            {(licenseInfo?.key || '').toUpperCase() || image.license}
           </span>
         {/if}
       </div>

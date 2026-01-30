@@ -32,7 +32,8 @@
   let zipInputRef = $state<HTMLInputElement>();
 
   const isMac =
-    typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    typeof navigator !== 'undefined' &&
+    (navigator.platform || '').toUpperCase().indexOf('MAC') >= 0;
 
   const pasteShortcutText = $derived(isMac ? '⌘V' : 'Ctrl+V');
 

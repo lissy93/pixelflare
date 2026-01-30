@@ -36,7 +36,7 @@
       {
         icon: FileType,
         label: 'Format',
-        value: image.info.content_type?.split('/')[1]?.toUpperCase() || null,
+        value: (image.info.content_type?.split('/')[1] || '').toUpperCase() || null,
         show: image.info.content_type,
       },
       {

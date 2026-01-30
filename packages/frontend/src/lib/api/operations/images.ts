@@ -28,7 +28,8 @@ export async function listImages(
     dateTo?: string;
     include_metadata?: boolean;
   },
-  fetch?: typeof globalThis.fetch
+  fetch?: typeof globalThis.fetch,
+  sessionCookie?: string
 ): Promise<PaginatedResponse<ImageResource>> {
   const queryParams = new URLSearchParams();
   if (params?.limit) queryParams.set('limit', params.limit.toString());
@@ -55,6 +56,7 @@ export async function listImages(
   return apiRequest(`/v1/images${query ? `?${query}` : ''}`, {
     errorContext: 'List images',
     fetch,
+    sessionCookie,
   });
 }
 

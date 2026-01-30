@@ -30,10 +30,21 @@ function getAccessJwtFromCookie(): string | null {
  */
 export async function apiRequest<T>(
   endpoint: string,
-  options: RequestInit & { errorContext?: string; timeout?: number; fetch?: typeof fetch } = {}
+  options: RequestInit & {
+    errorContext?: string;
+    timeout?: number;
+    fetch?: typeof fetch;
+    sessionCookie?: string;
+  } = {}
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  const { errorContext, timeout = DEFAULT_TIMEOUT, fetch: customFetch, ...fetchOptions } = options;
+  const {
+    errorContext,
+    timeout = DEFAULT_TIMEOUT,
+    fetch: customFetch,
+    sessionCookie,
+    ...fetchOptions
+  } = options;
 
   const headers = new Headers(fetchOptions.headers);
   headers.set('Accept', 'application/json');
@@ -47,7 +58,15 @@ export async function apiRequest<T>(
     headers.set(key, value);
   }
 
-  // Extract JWT from cookie and send as Bearer token (client-side only)
+  // Server-side: Forward Auth.js session cookie for authenticated requests
+  if (typeof window === 'undefined' && sessionCookie) {
+    // Use correct cookie name based on environment (matches authjs.ts config)
+    const isProd = import.meta.env.MODE === 'production';
+    const cookieName = isProd ? '__Secure-authjs.session-token' : 'authjs.session-token';
+    headers.set('Cookie', `${cookieName}=${sessionCookie}`);
+  }
+
+  // Client-side: Extract JWT from cookie and send as Bearer token (Cloudflare Access only)
   // This is necessary because the CF_Authorization cookie is set for app.pixelflare.cc
   // and won't be automatically sent to api.pixelflare.cc (different subdomain)
   const accessJwt = getAccessJwtFromCookie();

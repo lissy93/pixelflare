@@ -7,8 +7,11 @@
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '$shared/types';
 import { apiRequest } from '../request';
 
-export async function listTags(fetch?: typeof globalThis.fetch): Promise<{ data: TagResource[] }> {
-  return apiRequest('/v1/tags', { errorContext: 'List tags', fetch });
+export async function listTags(
+  fetch?: typeof globalThis.fetch,
+  sessionCookie?: string
+): Promise<{ data: TagResource[] }> {
+  return apiRequest('/v1/tags', { errorContext: 'List tags', fetch, sessionCookie });
 }
 
 export async function createTag(

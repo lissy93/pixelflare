@@ -21,6 +21,20 @@ import {
 const BASIC_OAUTH_SCOPES = 'openid email profile';
 const SESSION_MAX_AGE_DAYS = 7;
 
+/**
+ * Get cookie domain for cross-subdomain cookie sharing
+ * Uses DOMAIN env var directly to ensure consistency across all services
+ *
+ * @returns .{DOMAIN} in production, undefined in development
+ */
+function getCookieDomain(env: Env): string | undefined {
+  if (env.ENVIRONMENT !== 'production') return undefined;
+  if (!env.DOMAIN) return undefined;
+
+  // Prefix with dot for cross-subdomain sharing (e.g., .pixelflare.cc)
+  return `.${env.DOMAIN}`;
+}
+
 export function createAuthConfig(env: Env): AuthConfig {
   if (!env.AUTH_SECRET) {
     throw new Error('AUTH_SECRET not configured. Generate with: openssl rand -base64 32');
@@ -79,6 +93,9 @@ export function createAuthConfig(env: Env): AuthConfig {
     throw new Error('No OAuth providers configured. Please configure at least one OAuth provider.');
   }
 
+  // Get cookie domain for cross-subdomain sharing (production only)
+  const cookieDomain = getCookieDomain(env);
+
   return {
     adapter,
     secret: env.AUTH_SECRET,
@@ -99,12 +116,13 @@ export function createAuthConfig(env: Env): AuthConfig {
           sameSite: 'lax',
           path: '/',
           secure: env.ENVIRONMENT === 'production',
+          domain: cookieDomain,
         },
       },
       csrfToken: {
         name: `${env.ENVIRONMENT === 'production' ? '__Host-' : ''}authjs.csrf-token`,
         options: {
-          httpOnly: false, // Must be false so client can read it
+          httpOnly: false,
           sameSite: 'lax',
           path: '/',
           secure: env.ENVIRONMENT === 'production',

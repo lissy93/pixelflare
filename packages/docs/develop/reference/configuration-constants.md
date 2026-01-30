@@ -137,7 +137,7 @@ Generated from [`config/src/`](https://github.com/Lissy93/pixelflare/tree/main/p
 ### `AI_SUPPORTED_FORMATS`
 
 ```typescript
-['image/jpeg', 'image/png', 'image/avif'] as const
+['image/jpeg', 'image/png', 'image/avif'] as const;
 ```
 
 ### `AI_PROCESSING`
@@ -193,79 +193,79 @@ Generated from [`config/src/`](https://github.com/Lissy93/pixelflare/tree/main/p
 ### `ANALYTICS_MAX_DAYS`
 
 ```typescript
-90
+90;
 ```
 
 ### `ANALYTICS_DEFAULT_DAYS`
 
 ```typescript
-30
+30;
 ```
 
 ### `ANALYTICS_REALTIME_ENABLED_DEFAULT`
 
 ```typescript
-true
+true;
 ```
 
 ### `ANALYTICS_BATCH_ENABLED_DEFAULT`
 
 ```typescript
-true
+true;
 ```
 
 ### `ANALYTICS_AGGREGATION_CRON_DEFAULT`
 
 ```typescript
-'0 2 * * *'
+'0 2 * * *';
 ```
 
 ### `ANALYTICS_AGGREGATION_DAYS_DEFAULT`
 
 ```typescript
-1
+1;
 ```
 
 ### `ANALYTICS_DATASET_DEFAULT`
 
 ```typescript
-'pixflare_cdn_metrics'
+'pixflare_cdn_metrics';
 ```
 
 ### `ANALYTICS_DATASET`
 
 ```typescript
-ANALYTICS_DATASET_DEFAULT
+ANALYTICS_DATASET_DEFAULT;
 ```
 
 ### `ANALYTICS_RETENTION_DAYS_DEFAULT`
 
 ```typescript
-90
+90;
 ```
 
 ### `ANALYTICS_UNKNOWN_COUNTRY`
 
 ```typescript
-'XX'
+'XX';
 ```
 
 ### `ANALYTICS_REFERRER_MAX_LENGTH`
 
 ```typescript
-2048
+2048;
 ```
 
 ### `ANALYTICS_TRACK_DIRECT_REFERRER`
 
 ```typescript
-true
+true;
 ```
 
 ### `ANALYTICS_DEFAULT_REFERRER_LIMIT`
 
 ```typescript
-20
+20;
 ```
 
 ---
@@ -286,163 +286,163 @@ true
 ### `RATE_LIMIT_UPLOAD_BURST`
 
 ```typescript
-RATE_LIMITS.uploads.burst
+RATE_LIMITS.uploads.burst;
 ```
 
 ### `RATE_LIMIT_UPLOAD_WINDOW_MS`
 
 ```typescript
-RATE_LIMITS.uploads.window
+RATE_LIMITS.uploads.window;
 ```
 
 ### `RATE_LIMIT_UPLOAD_DAILY`
 
 ```typescript
-RATE_LIMITS.uploads.daily
+RATE_LIMITS.uploads.daily;
 ```
 
 ### `RATE_LIMIT_CDN_VARIANT_MISS`
 
 ```typescript
-RATE_LIMITS.cdn.variantMiss
+RATE_LIMITS.cdn.variantMiss;
 ```
 
 ### `RATE_LIMIT_PUBLIC_ENDPOINT`
 
 ```typescript
-RATE_LIMITS.publicEndpoint.limit
+RATE_LIMITS.publicEndpoint.limit;
 ```
 
 ### `RATE_LIMIT_PUBLIC_ENDPOINT_WINDOW_MS`
 
 ```typescript
-RATE_LIMITS.publicEndpoint.window
+RATE_LIMITS.publicEndpoint.window;
 ```
 
 ### `RATE_LIMIT_MIN_TTL_SECONDS`
 
 ```typescript
-RATE_LIMITS.cache.minBucketTtl
+RATE_LIMITS.cache.minBucketTtl;
 ```
 
 ### `RATE_LIMIT_MULTIPLIER_FREE`
 
 ```typescript
-RATE_LIMITS.planMultipliers.free
+RATE_LIMITS.planMultipliers.free;
 ```
 
 ### `RATE_LIMIT_MULTIPLIER_STARTER`
 
 ```typescript
-RATE_LIMITS.planMultipliers.starter
+RATE_LIMITS.planMultipliers.starter;
 ```
 
 ### `RATE_LIMIT_MULTIPLIER_PRO`
 
 ```typescript
-RATE_LIMITS.planMultipliers.pro
+RATE_LIMITS.planMultipliers.pro;
 ```
 
 ### `RATE_LIMIT_PLAN_CACHE_TTL_SECONDS`
 
 ```typescript
-RATE_LIMITS.cache.planTierTtl
+RATE_LIMITS.cache.planTierTtl;
 ```
 
 ### `RATE_LIMIT_WINDOW_MS`
 
 ```typescript
-RATE_LIMITS.cdn.window
+RATE_LIMITS.cdn.window;
 ```
 
 ### `RATE_LIMIT_CDN_MAX`
 
 ```typescript
-RATE_LIMITS.cdn.variantMiss
+RATE_LIMITS.cdn.variantMiss;
 ```
 
 ### `CUSTOM_TRANSFORM_RATE_LIMIT`
 
 ```typescript
-RATE_LIMITS.customTransform.limit
+RATE_LIMITS.customTransform.limit;
 ```
 
 ### `CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS`
 
 ```typescript
-RATE_LIMITS.customTransform.window
+RATE_LIMITS.customTransform.window;
 ```
 
 ### `MAX_CUSTOM_VARIANTS_PER_IMAGE`
 
 ```typescript
-RATE_LIMITS.customTransform.maxVariantsPerImage
+RATE_LIMITS.customTransform.maxVariantsPerImage;
 ```
 
 ### `API_KEY_PREFIX`
 
 ```typescript
-'pxf_'
+'pxf_';
 ```
 
 ### `API_KEY_LENGTH`
 
 ```typescript
-32
+32;
 ```
 
 ### `MAX_API_KEY_EXPIRATION_DAYS`
 
 ```typescript
-365
+365;
 ```
 
 ### `MAX_API_KEY_NAME_LENGTH`
 
 ```typescript
-100
+100;
 ```
 
 ### `DEFAULT_RANDOM_ID_LENGTH`
 
 ```typescript
-16
+16;
 ```
 
 ### `MS_PER_SECOND`
 
 ```typescript
-1000
+1000;
 ```
 
 ### `MS_PER_MINUTE`
 
 ```typescript
-60 * MS_PER_SECOND
+60 * MS_PER_SECOND;
 ```
 
 ### `MS_PER_HOUR`
 
 ```typescript
-60 * MS_PER_MINUTE
+60 * MS_PER_MINUTE;
 ```
 
 ### `MS_PER_DAY`
 
 ```typescript
-24 * MS_PER_HOUR
+24 * MS_PER_HOUR;
 ```
 
 ### `LOG_REQUEST_ID_LENGTH`
 
 ```typescript
-8
+8;
 ```
 
 ### `SLOW_REQUEST_THRESHOLD_MS`
 
 ```typescript
-1000
+1000;
 ```
 
 ---
@@ -469,25 +469,25 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `DEFAULT_NO_AUTH_OWNER`
 
 ```typescript
-'admin'
+'admin';
 ```
 
 ### `MAX_OWNER_USERNAME_LENGTH`
 
 ```typescript
-24
+24;
 ```
 
 ### `OWNER_USERNAME_HASH_LENGTH`
 
 ```typescript
-8
+8;
 ```
 
 ### `OWNER_USERNAME_PREFIX_LENGTH`
 
 ```typescript
-16
+16;
 ```
 
 ---
@@ -515,7 +515,7 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `ORPHANED_UPLOAD_RETENTION_HOURS`
 
 ```typescript
-24
+24;
 ```
 
 ---
@@ -527,73 +527,73 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `SUBDOMAIN_REGEX`
 
 ```typescript
-/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i
+/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 ```
 
 ### `MAX_HOSTNAME_LENGTH`
 
 ```typescript
-253
+253;
 ```
 
 ### `MIN_HOSTNAME_LENGTH`
 
 ```typescript
-3
+3;
 ```
 
 ### `MAX_LABEL_LENGTH`
 
 ```typescript
-63
+63;
 ```
 
 ### `VERIFICATION_POLL_INTERVAL_MS`
 
 ```typescript
-30_000
+30_000;
 ```
 
 ### `VERIFICATION_MAX_RETRIES`
 
 ```typescript
-40
+40;
 ```
 
 ### `VERIFICATION_TIMEOUT_MS`
 
 ```typescript
-1_200_000
+1_200_000;
 ```
 
 ### `HOSTNAME_CACHE_TTL_SECONDS`
 
 ```typescript
-3600
+3600;
 ```
 
 ### `HOSTNAME_CACHE_KEY_PREFIX`
 
 ```typescript
-'custom_domain:'
+'custom_domain:';
 ```
 
 ### `MAX_CUSTOM_DOMAINS`
 
 ```typescript
-99
+99;
 ```
 
 ### `DEFAULT_SSL_MODE`
 
 ```typescript
-'flexible' as const
+'flexible' as const;
 ```
 
 ### `VERIFICATION_METHODS`
 
 ```typescript
-['txt', 'http'] as const
+['txt', 'http'] as const;
 ```
 
 ### `FORBIDDEN_SUBDOMAINS`
@@ -647,37 +647,37 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `MAX_DIMENSION`
 
 ```typescript
-9999
+9999;
 ```
 
 ### `MIN_DIMENSION`
 
 ```typescript
-1
+1;
 ```
 
 ### `COLOR_FACTOR_MIN`
 
 ```typescript
-0.5
+0.5;
 ```
 
 ### `COLOR_FACTOR_MAX`
 
 ```typescript
-2.0
+2.0;
 ```
 
 ### `SATURATION_MIN`
 
 ```typescript
-0
+0;
 ```
 
 ### `SATURATION_MAX`
 
 ```typescript
-2.0
+2.0;
 ```
 
 ### `CUSTOM_PARAM_KEYS`
@@ -707,13 +707,13 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `DELETION_RETENTION_DAYS`
 
 ```typescript
-30
+30;
 ```
 
 ### `DELETION_CLEANUP_INTERVAL_HOURS`
 
 ```typescript
-24
+24;
 ```
 
 ---
@@ -725,127 +725,127 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `ENCRYPTION_ALGORITHM`
 
 ```typescript
-'AES-GCM' as const
+'AES-GCM' as const;
 ```
 
 ### `KEY_LENGTH_BYTES`
 
 ```typescript
-32
+32;
 ```
 
 ### `IV_LENGTH_BYTES`
 
 ```typescript
-12
+12;
 ```
 
 ### `TAG_LENGTH_BYTES`
 
 ```typescript
-16
+16;
 ```
 
 ### `TMK_KV_PREFIX`
 
 ```typescript
-'tmk' as const
+'tmk' as const;
 ```
 
 ### `DEFAULT_TMK_VERSION`
 
 ```typescript
-1
+1;
 ```
 
 ### `MAX_TMK_VERSION`
 
 ```typescript
-1000
+1000;
 ```
 
 ### `TMK_KV_EXPIRATION_SECONDS`
 
 ```typescript
-undefined
+undefined;
 ```
 
 ### `DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS`
 
 ```typescript
-3600
+3600;
 ```
 
 ### `MIN_ACCESS_TOKEN_EXPIRY_SECONDS`
 
 ```typescript
-300
+300;
 ```
 
 ### `MAX_ACCESS_TOKEN_EXPIRY_SECONDS`
 
 ```typescript
-7 * 24 * 3600
+7 * 24 * 3600;
 ```
 
 ### `ACCESS_TOKEN_ALGORITHM`
 
 ```typescript
-'HMAC' as const
+'HMAC' as const;
 ```
 
 ### `ACCESS_TOKEN_SEPARATOR`
 
 ```typescript
-'|' as const
+'|' as const;
 ```
 
 ### `BUNDLE_KDF`
 
 ```typescript
-'PBKDF2' as const
+'PBKDF2' as const;
 ```
 
 ### `BUNDLE_KDF_ITERATIONS`
 
 ```typescript
-100000
+100000;
 ```
 
 ### `BUNDLE_KDF_HASH`
 
 ```typescript
-'SHA-256' as const
+'SHA-256' as const;
 ```
 
 ### `BUNDLE_SALT_LENGTH_BYTES`
 
 ```typescript
-16
+16;
 ```
 
 ### `ENCRYPTION_METADATA_VERSION`
 
 ```typescript
-1
+1;
 ```
 
 ### `MAX_TMK_ROTATIONS_PER_HOUR`
 
 ```typescript
-5
+5;
 ```
 
 ### `MAX_BUNDLE_EXPORTS_PER_HOUR`
 
 ```typescript
-10
+10;
 ```
 
 ### `MAX_TOKEN_GENERATIONS_PER_IMAGE_PER_MINUTE`
 
 ```typescript
-20
+20;
 ```
 
 ### `CRYPTO_EVENT_TYPES`
@@ -867,91 +867,91 @@ undefined
 ### `CACHE_CONTROL_IMMUTABLE`
 
 ```typescript
-'public, max-age=31536000, immutable'
+'public, max-age=31536000, immutable';
 ```
 
 ### `CACHE_CONTROL_PRIVATE`
 
 ```typescript
-'private, no-cache, must-revalidate'
+'private, no-cache, must-revalidate';
 ```
 
 ### `CACHE_CONTROL_VARIANT_PENDING`
 
 ```typescript
-'public, max-age=3600'
+'public, max-age=3600';
 ```
 
 ### `CACHE_CONTROL_NO_STORE`
 
 ```typescript
-'no-store, no-cache, must-revalidate, proxy-revalidate'
+'no-store, no-cache, must-revalidate, proxy-revalidate';
 ```
 
 ### `CACHE_CONTROL_NOT_FOUND`
 
 ```typescript
-'public, max-age=300'
+'public, max-age=300';
 ```
 
 ### `CORS_ALLOW_ALL_ORIGINS`
 
 ```typescript
-'*'
+'*';
 ```
 
 ### `CORS_CDN_METHODS`
 
 ```typescript
-'GET, HEAD, OPTIONS'
+'GET, HEAD, OPTIONS';
 ```
 
 ### `CORS_API_METHODS`
 
 ```typescript
-'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 ```
 
 ### `CORS_ALLOWED_HEADERS`
 
 ```typescript
-'Content-Type, Authorization'
+'Content-Type, Authorization';
 ```
 
 ### `CORS_MAX_AGE`
 
 ```typescript
-'86400'
+'86400';
 ```
 
 ### `X_CONTENT_TYPE_OPTIONS`
 
 ```typescript
-'nosniff'
+'nosniff';
 ```
 
 ### `X_FRAME_OPTIONS_DENY`
 
 ```typescript
-'DENY'
+'DENY';
 ```
 
 ### `X_FRAME_OPTIONS_SAMEORIGIN`
 
 ```typescript
-'SAMEORIGIN'
+'SAMEORIGIN';
 ```
 
 ### `REFERRER_POLICY`
 
 ```typescript
-'strict-origin-when-cross-origin'
+'strict-origin-when-cross-origin';
 ```
 
 ### `PERMISSIONS_POLICY`
 
 ```typescript
-'geolocation=(), microphone=(), camera=()'
+'geolocation=(), microphone=(), camera=()';
 ```
 
 ### `STRICT_TRANSPORT_SECURITY`
@@ -963,25 +963,25 @@ undefined
 ### `CROSS_ORIGIN_RESOURCE_POLICY_CROSS_ORIGIN`
 
 ```typescript
-'cross-origin'
+'cross-origin';
 ```
 
 ### `CROSS_ORIGIN_RESOURCE_POLICY_SAME_ORIGIN`
 
 ```typescript
-'same-origin'
+'same-origin';
 ```
 
 ### `CROSS_ORIGIN_EMBEDDER_POLICY`
 
 ```typescript
-'require-corp'
+'require-corp';
 ```
 
 ### `CROSS_ORIGIN_OPENER_POLICY`
 
 ```typescript
-'same-origin'
+'same-origin';
 ```
 
 ### `CSP_API`
@@ -1011,49 +1011,49 @@ undefined
 ### `CONTENT_DISPOSITION_INLINE`
 
 ```typescript
-'inline'
+'inline';
 ```
 
 ### `CONTENT_DISPOSITION_ATTACHMENT`
 
 ```typescript
-'attachment'
+'attachment';
 ```
 
 ### `X_REQUEST_ID`
 
 ```typescript
-'X-Request-ID'
+'X-Request-ID';
 ```
 
 ### `X_MOCK_AUTH`
 
 ```typescript
-'X-Mock-Auth'
+'X-Mock-Auth';
 ```
 
 ### `X_VARIANT_STATUS`
 
 ```typescript
-'X-Variant-Status'
+'X-Variant-Status';
 ```
 
 ### `X_IMAGE_ID`
 
 ```typescript
-'X-Image-ID'
+'X-Image-ID';
 ```
 
 ### `PRAGMA_NO_CACHE`
 
 ```typescript
-'no-cache'
+'no-cache';
 ```
 
 ### `EXPIRES_IMMEDIATE`
 
 ```typescript
-'0'
+'0';
 ```
 
 ### `SECURITY_HEADERS_API`
@@ -1077,7 +1077,7 @@ undefined
 ### `SECURITY_HEADERS`
 
 ```typescript
-SECURITY_HEADERS_API
+SECURITY_HEADERS_API;
 ```
 
 ### `CORS_HEADERS_CDN`
@@ -1108,7 +1108,7 @@ SECURITY_HEADERS_API
 ### `HSTS_HEADER`
 
 ```typescript
-STRICT_TRANSPORT_SECURITY
+STRICT_TRANSPORT_SECURITY;
 ```
 
 ---
@@ -1120,20 +1120,13 @@ STRICT_TRANSPORT_SECURITY
 ### `IMAGE_FIT_MODES`
 
 ```typescript
-[
-  'scale-down',
-  'contain',
-  'cover',
-  'crop',
-  'pad',
-  'squeeze',
-] as const
+['scale-down', 'contain', 'cover', 'crop', 'pad', 'squeeze'] as const;
 ```
 
 ### `DEFAULT_FIT_MODE`
 
 ```typescript
-'scale-down'
+'scale-down';
 ```
 
 ### `IMAGE_FORMATS`
@@ -1154,27 +1147,19 @@ STRICT_TRANSPORT_SECURITY
 ### `DEFAULT_IMAGE_FORMAT`
 
 ```typescript
-undefined
+undefined;
 ```
 
 ### `IMAGE_GRAVITY_PRESETS`
 
 ```typescript
-[
-  'auto',
-  'face',
-  'left',
-  'right',
-  'top',
-  'bottom',
-  'center',
-] as const
+['auto', 'face', 'left', 'right', 'top', 'bottom', 'center'] as const;
 ```
 
 ### `DEFAULT_GRAVITY`
 
 ```typescript
-'auto'
+'auto';
 ```
 
 ### `IMAGE_QUALITY_PRESETS`
@@ -1190,73 +1175,73 @@ undefined
 ### `IMAGE_QUALITY_MIN`
 
 ```typescript
-1
+1;
 ```
 
 ### `IMAGE_QUALITY_MAX`
 
 ```typescript
-100
+100;
 ```
 
 ### `DEFAULT_IMAGE_QUALITY`
 
 ```typescript
-IMAGE_QUALITY_PRESETS.default
+IMAGE_QUALITY_PRESETS.default;
 ```
 
 ### `IMAGE_METADATA_OPTIONS`
 
 ```typescript
-['none', 'copyright', 'keep'] as const
+['none', 'copyright', 'keep'] as const;
 ```
 
 ### `DEFAULT_METADATA_OPTION`
 
 ```typescript
-'none'
+'none';
 ```
 
 ### `IMAGE_ROTATION_ANGLES`
 
 ```typescript
-[0, 90, 180, 270] as const
+[0, 90, 180, 270] as const;
 ```
 
 ### `IMAGE_FLIP_OPTIONS`
 
 ```typescript
-['h', 'v', 'hv'] as const
+['h', 'v', 'hv'] as const;
 ```
 
 ### `BLUR_MIN`
 
 ```typescript
-1
+1;
 ```
 
 ### `BLUR_MAX`
 
 ```typescript
-250
+250;
 ```
 
 ### `SHARPEN_MIN`
 
 ```typescript
-0
+0;
 ```
 
 ### `SHARPEN_MAX`
 
 ```typescript
-10
+10;
 ```
 
 ### `COLOR_FACTOR_DEFAULT`
 
 ```typescript
-1.0
+1.0;
 ```
 
 ### `IMAGE_SIZE_LIMITS`
@@ -1272,7 +1257,7 @@ IMAGE_QUALITY_PRESETS.default
 ### `DEFAULT_DPR`
 
 ```typescript
-1
+1;
 ```
 
 ### `DEFAULT_TRANSFORM_OPTIONS`
@@ -1309,7 +1294,7 @@ IMAGE_QUALITY_PRESETS.default
 ### `DEFAULT_VARIANT`
 
 ```typescript
-'original'
+'original';
 ```
 
 ### `VARIANT_CONFIG`
@@ -1346,7 +1331,7 @@ IMAGE_QUALITY_PRESETS.default
 ### `VERY_SLOW_REQUEST_THRESHOLD_MS`
 
 ```typescript
-5000
+5000;
 ```
 
 ### `LOG_SAMPLING_RATES`
@@ -1411,85 +1396,85 @@ IMAGE_QUALITY_PRESETS.default
 ### `MIME_IMAGE_JPEG`
 
 ```typescript
-'image/jpeg'
+'image/jpeg';
 ```
 
 ### `MIME_IMAGE_PNG`
 
 ```typescript
-'image/png'
+'image/png';
 ```
 
 ### `MIME_IMAGE_WEBP`
 
 ```typescript
-'image/webp'
+'image/webp';
 ```
 
 ### `MIME_IMAGE_AVIF`
 
 ```typescript
-'image/avif'
+'image/avif';
 ```
 
 ### `MIME_IMAGE_GIF`
 
 ```typescript
-'image/gif'
+'image/gif';
 ```
 
 ### `MIME_IMAGE_SVG`
 
 ```typescript
-'image/svg+xml'
+'image/svg+xml';
 ```
 
 ### `MIME_IMAGE_HEIC`
 
 ```typescript
-'image/heic'
+'image/heic';
 ```
 
 ### `MIME_IMAGE_HEIF`
 
 ```typescript
-'image/heif'
+'image/heif';
 ```
 
 ### `MIME_APPLICATION_JSON`
 
 ```typescript
-'application/json'
+'application/json';
 ```
 
 ### `MIME_APPLICATION_OCTET_STREAM`
 
 ```typescript
-'application/octet-stream'
+'application/octet-stream';
 ```
 
 ### `MIME_MULTIPART_FORM_DATA`
 
 ```typescript
-'multipart/form-data'
+'multipart/form-data';
 ```
 
 ### `MIME_APPLICATION_FORM_URLENCODED`
 
 ```typescript
-'application/x-www-form-urlencoded'
+'application/x-www-form-urlencoded';
 ```
 
 ### `DEFAULT_IMAGE_MIME_TYPE`
 
 ```typescript
-MIME_IMAGE_JPEG
+MIME_IMAGE_JPEG;
 ```
 
 ### `DEFAULT_MIME_TYPE`
 
 ```typescript
-MIME_APPLICATION_OCTET_STREAM
+MIME_APPLICATION_OCTET_STREAM;
 ```
 
 ---
@@ -1501,7 +1486,7 @@ MIME_APPLICATION_OCTET_STREAM
 ### `PAGINATION_OPTIONS`
 
 ```typescript
-[5, 10, 25, 50, 100] as const
+[5, 10, 25, 50, 100] as const;
 ```
 
 ### `PAGINATION`
@@ -1516,7 +1501,7 @@ MIME_APPLICATION_OCTET_STREAM
 ### `DB_QUERY_BATCH_SIZE`
 
 ```typescript
-90
+90;
 ```
 
 ---
@@ -1528,49 +1513,49 @@ MIME_APPLICATION_OCTET_STREAM
 ### `CLEANUP_CRON_DEFAULT`
 
 ```typescript
-'0 1 * * *'
+'0 1 * * *';
 ```
 
 ### `ANALYTICS_CRON_DEFAULT`
 
 ```typescript
-'0 2 * * *'
+'0 2 * * *';
 ```
 
 ### `BACKUP_SYNC_CRON_DEFAULT`
 
 ```typescript
-'0 3 * * *'
+'0 3 * * *';
 ```
 
 ### `CLEANUP_ENABLED_DEFAULT`
 
 ```typescript
-true
+true;
 ```
 
 ### `ANALYTICS_AGGREGATION_ENABLED_DEFAULT`
 
 ```typescript
-true
+true;
 ```
 
 ### `BACKUP_SYNC_ENABLED_DEFAULT`
 
 ```typescript
-true
+true;
 ```
 
 ### `SOFT_DELETE_RETENTION_DAYS_DEFAULT`
 
 ```typescript
-30
+30;
 ```
 
 ### `SOFT_DELETE_RETENTION_MS_DEFAULT`
 
 ```typescript
-SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
+SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000;
 ```
 
 ---
@@ -1582,13 +1567,13 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 ### `PATH_TRAVERSAL_PATTERN`
 
 ```typescript
-/\.\.|\/\.\.|\.\/|\\|%2e%2e|%252e%252e|%2f|%5c/gi
+/\.\.|\/\.\.|\.\/|\\|%2e%2e|%252e%252e|%2f|%5c/gi;
 ```
 
 ### `MAX_PATH_DEPTH`
 
 ```typescript
-5
+5;
 ```
 
 ### `BLOCKED_FILENAME_PATTERNS`
@@ -1603,19 +1588,19 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 ### `CONTENT_TYPE_DETECTION_SAMPLE_SIZE`
 
 ```typescript
-100
+100;
 ```
 
 ### `MAX_IMAGE_DIMENSION`
 
 ```typescript
-50000
+50000;
 ```
 
 ### `MIN_IMAGE_DIMENSION`
 
 ```typescript
-1
+1;
 ```
 
 ### `IMAGE_MAGIC_BYTES`
@@ -1662,7 +1647,7 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 ### `PRESIGNED_URL_EXPIRATION_SECONDS`
 
 ```typescript
-3600
+3600;
 ```
 
 ---
@@ -1674,37 +1659,37 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 ### `UI_NAVIGATION_DELAY_MS`
 
 ```typescript
-50
+50;
 ```
 
 ### `MAX_RECENT_SEARCHES`
 
 ```typescript
-10
+10;
 ```
 
 ### `MAX_ITEMS_IN_MEMORY`
 
 ```typescript
-500
+500;
 ```
 
 ### `SEARCH_DEFAULT_LIMIT`
 
 ```typescript
-100
+100;
 ```
 
 ### `MAX_SAVED_VARIANTS`
 
 ```typescript
-20
+20;
 ```
 
 ### `MAX_VARIANT_NAME_LENGTH`
 
 ```typescript
-50
+50;
 ```
 
 ---
@@ -1724,145 +1709,145 @@ SOFT_DELETE_RETENTION_DAYS_DEFAULT * 24 * 60 * 60 * 1000
 ### `DEFAULT_LICENSE`
 
 ```typescript
-'none'
+'none';
 ```
 
 ### `DEFAULT_VISIBILITY`
 
 ```typescript
-'unlisted'
+'unlisted';
 ```
 
 ### `LOCKED_VISIBILITY`
 
 ```typescript
-'public'
+'public';
 ```
 
 ### `NSFW_ALLOWED`
 
 ```typescript
-false
+false;
 ```
 
 ### `DEFAULT_NSFW`
 
 ```typescript
-false
+false;
 ```
 
 ### `MAX_FILE_SIZE`
 
 ```typescript
-100 * 1024 * 1024
+100 * 1024 * 1024;
 ```
 
 ### `MAX_FILENAME_LEN`
 
 ```typescript
-128
+128;
 ```
 
 ### `MAX_TAGS_PER_IMAGE`
 
 ```typescript
-20
+20;
 ```
 
 ### `MAX_TAG_LENGTH`
 
 ```typescript
-50
+50;
 ```
 
 ### `MAX_ALBUM_SLUG_LENGTH`
 
 ```typescript
-50
+50;
 ```
 
 ### `MAX_ALBUM_TITLE_LENGTH`
 
 ```typescript
-100
+100;
 ```
 
 ### `MAX_ALBUM_DESCRIPTION_LENGTH`
 
 ```typescript
-500
+500;
 ```
 
 ### `MAX_ALT_TEXT_LENGTH`
 
 ```typescript
-500
+500;
 ```
 
 ### `MAX_OWNER_SLUG_LENGTH`
 
 ```typescript
-50
+50;
 ```
 
 ### `MAX_IMAGE_TITLE_LENGTH`
 
 ```typescript
-255
+255;
 ```
 
 ### `MAX_TAG_DESCRIPTION_LENGTH`
 
 ```typescript
-200
+200;
 ```
 
 ### `MAX_IMAGE_TITLE_TRUNCATION`
 
 ```typescript
-128
+128;
 ```
 
 ### `SLUG_PATTERN`
 
 ```typescript
-/^[a-z0-9-_]+$/
+/^[a-z0-9-_]+$/;
 ```
 
 ### `OWNER_SLUG_PATTERN`
 
 ```typescript
-/^[a-z0-9-_]+$/
+/^[a-z0-9-_]+$/;
 ```
 
 ### `FILENAME_PATTERN`
 
 ```typescript
-/^[a-zA-Z0-9-_. ]+$/
+/^[a-zA-Z0-9-_. ]+$/;
 ```
 
 ### `SHORT_ID_LENGTH`
 
 ```typescript
-6
+6;
 ```
 
 ### `MAX_FILES`
 
 ```typescript
-100
+100;
 ```
 
 ### `MAX_BULK_IMPORT`
 
 ```typescript
-20
+20;
 ```
 
 ### `ALLOWED_FILE_TYPES`
 
 ```typescript
-['image/*'] as const
+['image/*'] as const;
 ```
 
 ### `ACCEPTED_IMAGE_TYPES`
@@ -1881,7 +1866,7 @@ false
 ### `DEFAULT_ALBUM`
 
 ```typescript
-'images'
+'images';
 ```
 
 ### `THUMBNAIL_CONFIG`
@@ -1896,43 +1881,43 @@ false
 ### `DEFAULT_STRIP_METADATA`
 
 ```typescript
-true
+true;
 ```
 
 ### `DEFAULT_PRESERVE_EXTENSION`
 
 ```typescript
-true
+true;
 ```
 
 ### `DEFAULT_ENCRYPT`
 
 ```typescript
-false
+false;
 ```
 
 ### `DEFAULT_PERMISSION`
 
 ```typescript
-'inherit' as const
+'inherit' as const;
 ```
 
 ### `DEFAULT_EXPIRATION`
 
 ```typescript
-'forever'
+'forever';
 ```
 
 ### `LOCKED_EXPIRATION`
 
 ```typescript
-'forever'
+'forever';
 ```
 
 ### `LOCKED_EXPIRATION_MESSAGE`
 
 ```typescript
-'Expiration time is currently set to Forever for all uploads on this instance.'
+'Expiration time is currently set to Forever for all uploads on this instance.';
 ```
 
 ---
