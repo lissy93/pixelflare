@@ -8,19 +8,19 @@ priority: 50
 
 Pixelflare API - Version 1.0.0
 
+
 The Pixelflare API provides full programmatic access to all features,
 so you can integrate image hosting, CDN delivery, and management into your own applications and workflows.
+
 
 <details><summary>Quick Start</summary>
 
 To upload an image via the API:
-
 1. **Authenticate**: All API endpoints require authentication (see below)
 2. **Create an Image**: POST to `/images` to get a signed upload URL
 3. **Upload File**: PUT your image to the signed URL
 
 Then, you'll be able to access your image via the CDN, with either:
-
 - `/{owner}/{album}/{filename}`
 - `/{owner}/{album}/{filename}/{variant}`
 - `/i/{image-id}`
@@ -39,7 +39,6 @@ curl 'https://pixelflare.cc/api/v1/images?limit=1' --header 'Authorization: Bear
 > Note that authentication options depend on your deployment configuration.
 
 This API uses:
-
 - **Cloudflare Access**: JWT-based authentication (if enabled)
 - **API Keys**: Bearer token authentication for programmatic access (if enabled)
 
@@ -50,11 +49,11 @@ You can generate a key in the Pixelflare app at [Settings > API Keys](https://pi
 
 </details>
 
+
 <details>
 <summary>Rate Limiting</summary>
 
 Unless otherwise specified, the following rate limits apply:
-
 - API endpoints: 100 requests/minute per user
 - CDN endpoints: 1000 requests/minute per IP (does not apply to cached content)
 
@@ -79,7 +78,7 @@ Alternatively, you can download the [OpenAPI Schema](https://pixelflare.cc/api/v
 and import it into an Swagger-compatible API client of your choice (such as Postman, Insomnia, or Hoppscotch).
 
 > [!TIP]
-> If you use Scalar,
+> If you use Scalar, 
 > [click here](https://client.scalar.com/?url=https%3A%2F%2Fpixelflare.cc%2Fapi%2Fv1%2Fopenapi.json)
 > for a pre-configured instance!
 
@@ -99,7 +98,6 @@ Support is offered to paying customers and GitHub Sponsors, who reach our via [s
 
 For all other users, please reference the [docs](https://pixelflare.cc/docs),
 [github repo](https://github.com/lissy93/pixelflare) and [community forum](https://github.com/lissy93/pixelflare/discussions).
-
 </details>
 
 <details><summary>Legal</summary>
@@ -113,9 +111,11 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 </details>
 
+
 :::info API Overview
 **61 endpoints · 15 resource groups · 41 GET · 24 POST · 7 PATCH · 11 DELETE**
 :::
+
 
 :::tip Auto-generated Documentation
 This documentation is automatically generated from the OpenAPI specification. For interactive testing, visit the [API Playground](https://pixelflare.cc/api/v1/docs).
@@ -131,36 +131,36 @@ This documentation is automatically generated from the OpenAPI specification. Fo
 
 ### Media Management
 
-- [Images](#images)
-- [Albums](#albums)
-- [Tags](#tags)
-- [Favourites](#favourites)
-- [Events](#events)
+  - [Images](#images)
+  - [Albums](#albums)
+  - [Tags](#tags)
+  - [Favourites](#favourites)
+  - [Events](#events)
 
 ### Configuration
 
-- [Settings](#settings)
-- [API Keys](#api-keys)
-- [Backup](#backup)
-- [Custom Domains](#custom-domains)
-- [Webhooks](#webhooks)
+  - [Settings](#settings)
+  - [API Keys](#api-keys)
+  - [Backup](#backup)
+  - [Custom Domains](#custom-domains)
+  - [Webhooks](#webhooks)
 
 ### Stats & Logs
 
-- [Analytics](#analytics)
-- [Audit Logs](#audit-logs)
+  - [Analytics](#analytics)
+  - [Audit Logs](#audit-logs)
 
 ### Public
 
-- [Public Profiles](#public-profiles)
+  - [Public Profiles](#public-profiles)
 
 ### CDN
 
-- [Image Serving](#image-serving)
+  - [Image Serving](#image-serving)
 
 ### Misc
 
-- [Status](#status)
+  - [Status](#status)
 
 ---
 
@@ -239,6 +239,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
   - **Description:** Cursor for next page (null if no more pages)
   - **Example:** `"img_xyz789"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -255,6 +256,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -273,6 +275,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -289,6 +292,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -307,7 +311,9 @@ Returns a paginated list of images with optional filtering by album, tags, searc
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images {#post-images}
 
@@ -448,6 +454,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -464,6 +471,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -482,6 +490,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **409:** Conflict - Resource already exists
 
 **Response 409:**
@@ -498,6 +507,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -516,6 +526,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -533,7 +544,9 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /images/{id} {#get-images-id}
 
@@ -570,6 +583,7 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -586,6 +600,7 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -604,6 +619,7 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -620,6 +636,7 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -638,7 +655,9 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /images/{id} {#patch-images-id}
 
@@ -762,6 +781,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -778,6 +798,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -796,6 +817,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -812,6 +834,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -830,6 +853,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **409:** Conflict - Resource already exists
 
 **Response 409:**
@@ -846,6 +870,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -864,6 +889,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -881,7 +907,9 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /images/{id} {#delete-images-id}
 
@@ -968,6 +996,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -984,6 +1013,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **403:** Forbidden - Insufficient permissions
 
@@ -1002,6 +1032,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -1018,6 +1049,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -1036,6 +1068,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1053,7 +1086,9 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/restore {#post-images-id-restore}
 
@@ -1140,6 +1175,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -1156,6 +1192,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **403:** Forbidden - Insufficient permissions
 
@@ -1174,6 +1211,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -1190,6 +1228,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -1208,6 +1247,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1225,7 +1265,9 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /images/{id}/permanent {#delete-images-id-permanent}
 
@@ -1262,6 +1304,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -1278,6 +1321,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **403:** Forbidden - Insufficient permissions
 
@@ -1296,6 +1340,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -1312,6 +1357,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -1330,6 +1376,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1347,7 +1394,9 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /images/{id}/variants {#get-images-id-variants}
 
@@ -1384,6 +1433,7 @@ Returns a list of all existing variants (preset and custom) for an image. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -1400,6 +1450,7 @@ Returns a list of all existing variants (preset and custom) for an image. Return
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -1418,6 +1469,7 @@ Returns a list of all existing variants (preset and custom) for an image. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1435,7 +1487,9 @@ Returns a list of all existing variants (preset and custom) for an image. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/variants {#post-images-id-variants}
 
@@ -1529,6 +1583,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -1545,6 +1600,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -1563,6 +1619,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -1579,6 +1636,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -1597,6 +1655,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -1613,6 +1672,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -1631,7 +1691,9 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /images/{id}/variants/{variantKey} {#delete-images-id-variants-variantkey}
 
@@ -1672,6 +1734,7 @@ Deletes a specific variant (preset or custom) from R2 storage and invalidates CD
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -1688,6 +1751,7 @@ Deletes a specific variant (preset or custom) from R2 storage and invalidates CD
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -1706,6 +1770,7 @@ Deletes a specific variant (preset or custom) from R2 storage and invalidates CD
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1723,7 +1788,9 @@ Deletes a specific variant (preset or custom) from R2 storage and invalidates CD
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/invalidate-cache {#post-images-id-variants-variantkey-invalidate-cache}
 
@@ -1764,6 +1831,7 @@ Purges CDN cache for a specific variant without deleting it from R2 storage. Use
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -1780,6 +1848,7 @@ Purges CDN cache for a specific variant without deleting it from R2 storage. Use
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -1798,6 +1867,7 @@ Purges CDN cache for a specific variant without deleting it from R2 storage. Use
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1815,7 +1885,9 @@ Purges CDN cache for a specific variant without deleting it from R2 storage. Use
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/regenerate {#post-images-id-variants-variantkey-regenerate}
 
@@ -1856,6 +1928,7 @@ Deletes variant from R2, invalidates cache, and triggers regeneration. For prese
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -1872,6 +1945,7 @@ Deletes variant from R2, invalidates cache, and triggers regeneration. For prese
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -1890,6 +1964,7 @@ Deletes variant from R2, invalidates cache, and triggers regeneration. For prese
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -1907,7 +1982,9 @@ Deletes variant from R2, invalidates cache, and triggers regeneration. For prese
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/complete {#post-images-id-complete}
 
@@ -1994,6 +2071,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -2010,6 +2088,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -2028,6 +2107,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -2044,6 +2124,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -2062,6 +2143,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -2078,6 +2160,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -2096,7 +2179,9 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /images/{id}/ai {#get-images-id-ai}
 
@@ -2154,6 +2239,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Description:** When the analysis was created
   - **Example:** `"2025-11-22T10:30:00Z"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -2170,6 +2256,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **403:** Forbidden - Insufficient permissions
 
@@ -2188,6 +2275,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -2204,6 +2292,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -2222,6 +2311,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -2239,7 +2329,9 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/ai/analyze {#post-images-id-ai-analyze}
 
@@ -2297,6 +2389,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Description:** When the analysis was created
   - **Example:** `"2025-11-22T10:30:00Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -2313,6 +2406,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -2331,6 +2425,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -2347,6 +2442,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -2365,6 +2461,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -2381,6 +2478,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -2399,7 +2497,9 @@ Manually trigger AI classification, caption generation, and analysis for an imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/replace {#post-images-id-replace}
 
@@ -2528,6 +2628,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -2544,6 +2645,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -2562,6 +2664,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -2578,6 +2681,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -2596,6 +2700,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -2612,6 +2717,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -2630,7 +2736,9 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /images/{id}/token {#post-images-id-token}
 
@@ -2682,6 +2790,7 @@ Generate a time-limited access token for an encrypted image. Returns 400 if imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -2698,6 +2807,7 @@ Generate a time-limited access token for an encrypted image. Returns 400 if imag
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -2716,6 +2826,7 @@ Generate a time-limited access token for an encrypted image. Returns 400 if imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -2733,7 +2844,10 @@ Generate a time-limited access token for an encrypted image. Returns 400 if imag
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Albums
 
@@ -2767,6 +2881,7 @@ Returns a list of all albums for the authenticated user. Returns 401 if unauthor
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -2783,6 +2898,7 @@ Returns a list of all albums for the authenticated user. Returns 401 if unauthor
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -2801,7 +2917,9 @@ Returns a list of all albums for the authenticated user. Returns 401 if unauthor
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /albums {#post-albums}
 
@@ -2864,6 +2982,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -2880,6 +2999,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -2898,6 +3018,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **409:** Conflict - Resource already exists
 
 **Response 409:**
@@ -2914,6 +3035,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -2932,6 +3054,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -2949,7 +3072,9 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /albums/{album} {#get-albums-album}
 
@@ -3000,6 +3125,7 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -3016,6 +3142,7 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -3034,6 +3161,7 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -3050,6 +3178,7 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -3068,7 +3197,9 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /albums/{album} {#patch-albums-album}
 
@@ -3134,6 +3265,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -3150,6 +3282,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -3168,6 +3301,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -3184,6 +3318,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3202,6 +3337,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3219,7 +3355,9 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /albums/{album} {#delete-albums-album}
 
@@ -3256,6 +3394,7 @@ Permanently deletes an album. This does not delete the images in the album, they
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -3272,6 +3411,7 @@ Permanently deletes an album. This does not delete the images in the album, they
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3290,6 +3430,7 @@ Permanently deletes an album. This does not delete the images in the album, they
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3307,7 +3448,10 @@ Permanently deletes an album. This does not delete the images in the album, they
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Tags
 
@@ -3341,6 +3485,7 @@ Returns a list of all tags for the authenticated user, sorted by usage count (de
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -3357,6 +3502,7 @@ Returns a list of all tags for the authenticated user, sorted by usage count (de
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -3375,7 +3521,9 @@ Returns a list of all tags for the authenticated user, sorted by usage count (de
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /tags {#post-tags}
 
@@ -3430,6 +3578,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -3446,6 +3595,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -3464,6 +3614,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **409:** Conflict - Resource already exists
 
 **Response 409:**
@@ -3480,6 +3631,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3498,6 +3650,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3515,7 +3668,9 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /tags/{tag} {#get-tags-tag}
 
@@ -3562,6 +3717,7 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -3578,6 +3734,7 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -3596,6 +3753,7 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -3612,6 +3770,7 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -3630,7 +3789,9 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /tags/{tag} {#patch-tags-tag}
 
@@ -3688,6 +3849,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Description:** Last update timestamp
   - **Example:** `"2025-11-10T22:00:00.000Z"`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -3704,6 +3866,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -3722,6 +3885,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -3738,6 +3902,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3756,6 +3921,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3773,7 +3939,9 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /tags/{tag} {#delete-tags-tag}
 
@@ -3810,6 +3978,7 @@ Permanently deletes a tag. This does not delete the images associated with this 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -3826,6 +3995,7 @@ Permanently deletes a tag. This does not delete the images associated with this 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3844,6 +4014,7 @@ Permanently deletes a tag. This does not delete the images associated with this 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3861,7 +4032,10 @@ Permanently deletes a tag. This does not delete the images associated with this 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Favourites
 
@@ -3902,6 +4076,7 @@ Marks an image as favourited. Returns 401 if unauthorized or 404 if image not fo
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -3918,6 +4093,7 @@ Marks an image as favourited. Returns 401 if unauthorized or 404 if image not fo
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -3936,6 +4112,7 @@ Marks an image as favourited. Returns 401 if unauthorized or 404 if image not fo
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -3953,7 +4130,9 @@ Marks an image as favourited. Returns 401 if unauthorized or 404 if image not fo
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /images/{id}/favourite {#delete-images-id-favourite}
 
@@ -3990,6 +4169,7 @@ Removes the favourite mark from an image. Returns 401 if unauthorized.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -4006,6 +4186,7 @@ Removes the favourite mark from an image. Returns 401 if unauthorized.
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -4024,6 +4205,7 @@ Removes the favourite mark from an image. Returns 401 if unauthorized.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -4041,7 +4223,9 @@ Removes the favourite mark from an image. Returns 401 if unauthorized.
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /favourites {#get-favourites}
 
@@ -4076,6 +4260,7 @@ Returns a paginated list of all favourited images for the authenticated user. Re
   - **Description:** Cursor for next page (null if no more pages)
   - **Example:** `"img_xyz789"`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -4092,6 +4277,7 @@ Returns a paginated list of all favourited images for the authenticated user. Re
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -4110,6 +4296,7 @@ Returns a paginated list of all favourited images for the authenticated user. Re
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -4127,7 +4314,10 @@ Returns a paginated list of all favourited images for the authenticated user. Re
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Analytics
 
@@ -4178,6 +4368,7 @@ Returns overall usage statistics for the authenticated user including storage, b
   - **Type:** `object`
   - **Description:** Request count statistics
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -4194,6 +4385,7 @@ Returns overall usage statistics for the authenticated user including storage, b
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -4212,6 +4404,7 @@ Returns overall usage statistics for the authenticated user including storage, b
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -4229,7 +4422,9 @@ Returns overall usage statistics for the authenticated user including storage, b
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /analytics/images/{id} {#get-analytics-images-id}
 
@@ -4274,6 +4469,7 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **403:** Forbidden - Insufficient permissions
 
 **Response 403:**
@@ -4290,6 +4486,7 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -4308,6 +4505,7 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4324,6 +4522,7 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4342,7 +4541,9 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /analytics/flows {#get-analytics-flows}
 
@@ -4387,6 +4588,7 @@ Returns image request flows data for Sankey diagram visualization, showing top i
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4403,6 +4605,7 @@ Returns image request flows data for Sankey diagram visualization, showing top i
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4421,7 +4624,9 @@ Returns image request flows data for Sankey diagram visualization, showing top i
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /analytics/referrers/timeline {#get-analytics-referrers-timeline}
 
@@ -4466,6 +4671,7 @@ Returns daily request counts for the top N referrer domains over the specified p
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4482,6 +4688,7 @@ Returns daily request counts for the top N referrer domains over the specified p
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4500,7 +4707,9 @@ Returns daily request counts for the top N referrer domains over the specified p
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /analytics/countries/timeline {#get-analytics-countries-timeline}
 
@@ -4545,6 +4754,7 @@ Returns daily request and bandwidth counts for the top N countries over the spec
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4561,6 +4771,7 @@ Returns daily request and bandwidth counts for the top N countries over the spec
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4579,7 +4790,9 @@ Returns daily request and bandwidth counts for the top N countries over the spec
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /analytics/usage-limits {#get-analytics-usage-limits}
 
@@ -4619,6 +4832,7 @@ Returns current usage and limit information for the authenticated user. Shows qu
   - **Description:** Grace buffer percentage over limit
   - **Example:** `1`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -4635,6 +4849,7 @@ Returns current usage and limit information for the authenticated user. Shows qu
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -4653,6 +4868,7 @@ Returns current usage and limit information for the authenticated user. Shows qu
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -4670,7 +4886,10 @@ Returns current usage and limit information for the authenticated user. Shows qu
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Audit Logs
 
@@ -4736,6 +4955,7 @@ Returns a paginated list of audit log entries with optional filtering by action,
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4752,6 +4972,7 @@ Returns a paginated list of audit log entries with optional filtering by action,
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4770,6 +4991,7 @@ Returns a paginated list of audit log entries with optional filtering by action,
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **503:** Service Unavailable - Service temporarily unavailable
 
 **Response 503:**
@@ -4787,7 +5009,9 @@ Returns a paginated list of audit log entries with optional filtering by action,
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /audit-logs/stats {#get-audit-logs-stats}
 
@@ -4825,6 +5049,7 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4841,6 +5066,7 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4859,6 +5085,7 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **503:** Service Unavailable - Service temporarily unavailable
 
 **Response 503:**
@@ -4876,7 +5103,9 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /audit-logs/export {#get-audit-logs-export}
 
@@ -4929,6 +5158,7 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -4945,6 +5175,7 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -4963,6 +5194,7 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **503:** Service Unavailable - Service temporarily unavailable
 
 **Response 503:**
@@ -4980,7 +5212,9 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /audit-logs/status {#get-audit-logs-status}
 
@@ -4991,6 +5225,8 @@ Returns whether audit logging is enabled on this instance. No authentication req
 **200:** Audit logging status retrieved successfully
 
 ---
+
+
 
 # API Keys
 
@@ -5026,6 +5262,7 @@ Returns a list of all API keys for the authenticated user. The key values are no
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -5042,6 +5279,7 @@ Returns a list of all API keys for the authenticated user. The key values are no
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -5060,7 +5298,9 @@ Returns a list of all API keys for the authenticated user. The key values are no
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /keys {#post-keys}
 
@@ -5130,6 +5370,7 @@ Creates a new API key with specified scopes and optional expiration. The key val
   - **Description:** IP addresses or CIDR ranges allowed to use this key (null allows all)
   - **Example:** `["192.168.1.1","10.0.0.0/24"]`
 
+
 **400:** Bad Request - Invalid input or validation error
 
 **Response 400:**
@@ -5146,6 +5387,7 @@ Creates a new API key with specified scopes and optional expiration. The key val
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **401:** Unauthorised - Authentication required
 
@@ -5164,6 +5406,7 @@ Creates a new API key with specified scopes and optional expiration. The key val
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -5180,6 +5423,7 @@ Creates a new API key with specified scopes and optional expiration. The key val
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -5198,7 +5442,9 @@ Creates a new API key with specified scopes and optional expiration. The key val
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /keys/{keyId} {#delete-keys-keyid}
 
@@ -5235,6 +5481,7 @@ Permanently revokes an API key. The key will no longer be able to authenticate. 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -5251,6 +5498,7 @@ Permanently revokes an API key. The key will no longer be able to authenticate. 
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5269,6 +5517,7 @@ Permanently revokes an API key. The key will no longer be able to authenticate. 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5286,7 +5535,10 @@ Permanently revokes an API key. The key will no longer be able to authenticate. 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Backup
 
@@ -5317,6 +5569,7 @@ Retrieve the current S3 backup configuration for the authenticated user
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -5333,6 +5586,7 @@ Retrieve the current S3 backup configuration for the authenticated user
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5351,6 +5605,7 @@ Retrieve the current S3 backup configuration for the authenticated user
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5368,7 +5623,9 @@ Retrieve the current S3 backup configuration for the authenticated user
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /backup/config {#post-backup-config}
 
@@ -5378,25 +5635,25 @@ Configure S3-compatible storage for automated image backups
 
 - **`enabled`** <span class="required-badge">required</span>
   - **Type:** `boolean`
-  - **Description:**
+  - **Description:** 
 - **`s3_endpoint`** <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_region`** <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_bucket`** <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_path_prefix`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_access_key_id`** <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_secret_access_key`** <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 
 **Responses:**
 
@@ -5421,6 +5678,7 @@ Configure S3-compatible storage for automated image backups
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -5437,6 +5695,7 @@ Configure S3-compatible storage for automated image backups
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5455,6 +5714,7 @@ Configure S3-compatible storage for automated image backups
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5472,7 +5732,9 @@ Configure S3-compatible storage for automated image backups
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /backup/config {#patch-backup-config}
 
@@ -5482,25 +5744,25 @@ Partially update S3 backup configuration fields
 
 - **`enabled`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
-  - **Description:**
+  - **Description:** 
 - **`s3_endpoint`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_region`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_bucket`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_path_prefix`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_access_key_id`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`s3_secret_access_key`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 
 **Responses:**
 
@@ -5523,6 +5785,7 @@ Partially update S3 backup configuration fields
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -5539,6 +5802,7 @@ Partially update S3 backup configuration fields
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -5557,6 +5821,7 @@ Partially update S3 backup configuration fields
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -5573,6 +5838,7 @@ Partially update S3 backup configuration fields
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -5591,7 +5857,9 @@ Partially update S3 backup configuration fields
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /backup/config {#delete-backup-config}
 
@@ -5618,6 +5886,7 @@ Remove S3 backup configuration and encrypted credentials
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -5634,6 +5903,7 @@ Remove S3 backup configuration and encrypted credentials
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5652,6 +5922,7 @@ Remove S3 backup configuration and encrypted credentials
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5669,7 +5940,9 @@ Remove S3 backup configuration and encrypted credentials
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /backup/test {#post-backup-test}
 
@@ -5696,6 +5969,7 @@ Validate S3 credentials and bucket access
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -5712,6 +5986,7 @@ Validate S3 credentials and bucket access
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5730,6 +6005,7 @@ Validate S3 credentials and bucket access
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5747,7 +6023,9 @@ Validate S3 credentials and bucket access
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /backup/sync {#post-backup-sync}
 
@@ -5774,6 +6052,7 @@ Manually trigger backup sync for pending images
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -5790,6 +6069,7 @@ Manually trigger backup sync for pending images
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -5808,6 +6088,7 @@ Manually trigger backup sync for pending images
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -5825,7 +6106,9 @@ Manually trigger backup sync for pending images
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /backup/stats {#get-backup-stats}
 
@@ -5852,6 +6135,7 @@ Retrieve backup sync statistics and status counts
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -5868,6 +6152,7 @@ Retrieve backup sync statistics and status counts
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -5886,7 +6171,10 @@ Retrieve backup sync statistics and status counts
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Settings
 
@@ -5920,6 +6208,7 @@ Returns user preferences for appearance, accessibility, and upload defaults. Ret
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -5936,6 +6225,7 @@ Returns user preferences for appearance, accessibility, and upload defaults. Ret
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -5954,7 +6244,9 @@ Returns user preferences for appearance, accessibility, and upload defaults. Ret
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /settings {#patch-settings}
 
@@ -5967,37 +6259,37 @@ Partially update user settings. Only provided fields will be updated. Returns me
 
 - **`theme`** <span class="optional-badge">optional</span>
   - **Type:** `"auto" | "light" | "dark" | "dracula" | "night" | "winter" | "synthwave" | "valentine" | "aqua" | "lofi" | "dim" | "pastel" | "business" | "nord" | "sunset" | "fantasy" | "cupcake" | "emerald"`
-  - **Description:**
+  - **Description:** 
 - **`language`** <span class="optional-badge">optional</span>
   - **Type:** `"en" | "es" | "fr" | "zh" | "hi" | "ar" | "pt" | "de" | "id" | "ru" | "ko" | "it"`
-  - **Description:**
+  - **Description:** 
 - **`accessibility`** <span class="optional-badge">optional</span>
   - **Type:** `object`
-  - **Description:**
+  - **Description:** 
 - **`upload`** <span class="optional-badge">optional</span>
   - **Type:** `object`
-  - **Description:**
+  - **Description:** 
 - **`image_view_mode`** <span class="optional-badge">optional</span>
   - **Type:** `"regular" | "expanded"`
-  - **Description:**
+  - **Description:** 
 - **`embed_url_format`** <span class="optional-badge">optional</span>
   - **Type:** `"full" | "short"`
-  - **Description:**
+  - **Description:** 
 - **`embed_use_custom_domain`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
-  - **Description:**
+  - **Description:** 
 - **`embed_enabled_formats`** <span class="optional-badge">optional</span>
   - **Type:** `string[]`
-  - **Description:**
+  - **Description:** 
 - **`saved_custom_variant`** <span class="optional-badge">optional</span>
   - **Type:** `object`
-  - **Description:**
+  - **Description:** 
 - **`delete_variant_id`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
 - **`update_variant`** <span class="optional-badge">optional</span>
   - **Type:** `object`
-  - **Description:**
+  - **Description:** 
 
 **Responses:**
 
@@ -6020,6 +6312,7 @@ Partially update user settings. Only provided fields will be updated. Returns me
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -6036,6 +6329,7 @@ Partially update user settings. Only provided fields will be updated. Returns me
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6054,6 +6348,7 @@ Partially update user settings. Only provided fields will be updated. Returns me
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6071,7 +6366,10 @@ Partially update user settings. Only provided fields will be updated. Returns me
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Custom Domains
 
@@ -6105,6 +6403,7 @@ Returns the custom domain configuration for the authenticated user. Returns 404 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** No custom domain configured
 
 **429:** Too Many Requests - Rate limit exceeded
@@ -6124,6 +6423,7 @@ Returns the custom domain configuration for the authenticated user. Returns 404 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6141,7 +6441,9 @@ Returns the custom domain configuration for the authenticated user. Returns 404 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /custom-domain {#post-custom-domain}
 
@@ -6179,6 +6481,7 @@ Configures a custom subdomain for serving images. Only one domain per user is al
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -6195,6 +6498,7 @@ Configures a custom subdomain for serving images. Only one domain per user is al
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **409:** Hostname already in use by another user
 
@@ -6215,6 +6519,7 @@ Configures a custom subdomain for serving images. Only one domain per user is al
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6232,9 +6537,11 @@ Configures a custom subdomain for serving images. Only one domain per user is al
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **503:** Custom domains feature is not enabled
 
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /custom-domain {#delete-custom-domain}
 
@@ -6264,6 +6571,7 @@ Removes the custom domain configuration for the authenticated user. The domain w
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** No custom domain configured
 
 **429:** Too Many Requests - Rate limit exceeded
@@ -6283,6 +6591,7 @@ Removes the custom domain configuration for the authenticated user. The domain w
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6300,7 +6609,9 @@ Removes the custom domain configuration for the authenticated user. The domain w
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /custom-domain/verify {#post-custom-domain-verify}
 
@@ -6330,6 +6641,7 @@ Manually triggers a verification check for the custom domain. Queries Cloudflare
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** No custom domain configured
 
 **429:** Too Many Requests - Rate limit exceeded
@@ -6349,6 +6661,7 @@ Manually triggers a verification check for the custom domain. Queries Cloudflare
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6366,7 +6679,10 @@ Manually triggers a verification check for the custom domain. Queries Cloudflare
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Webhooks
 
@@ -6417,6 +6733,7 @@ Create a new webhook to receive HTTP POST notifications when events occur. Maxim
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -6433,6 +6750,7 @@ Create a new webhook to receive HTTP POST notifications when events occur. Maxim
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6451,7 +6769,9 @@ Create a new webhook to receive HTTP POST notifications when events occur. Maxim
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /webhooks {#get-webhooks}
 
@@ -6481,6 +6801,7 @@ Get all webhooks for the authenticated user
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -6498,7 +6819,9 @@ Get all webhooks for the authenticated user
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /webhooks/{id} {#get-webhooks-id}
 
@@ -6511,7 +6834,7 @@ Get details of a specific webhook
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `wh_abc123`
 
 **Responses:**
@@ -6535,6 +6858,7 @@ Get details of a specific webhook
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -6551,6 +6875,7 @@ Get details of a specific webhook
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6569,7 +6894,9 @@ Get details of a specific webhook
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-patch">PATCH</span> /webhooks/{id} {#patch-webhooks-id}
 
@@ -6582,26 +6909,26 @@ Update webhook URL, events, description, or enabled status
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `wh_abc123`
 
 **Request Body:**
 
 - **`url`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `"https://example.com/webhooks/pixelflare-v2"`
 - **`events`** <span class="optional-badge">optional</span>
   - **Type:** `"image.uploaded" | "image.updated" | "image.deleted" | "image.permanently_deleted" | "image.restored" | "album.created" | "album.updated" | "album.deleted"[]`
-  - **Description:**
+  - **Description:** 
   - **Example:** `["image.uploaded"]`
 - **`description`** <span class="optional-badge">optional</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `"Updated webhook description"`
 - **`enabled`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
-  - **Description:**
+  - **Description:** 
   - **Example:** `true`
 
 **Responses:**
@@ -6625,6 +6952,7 @@ Update webhook URL, events, description, or enabled status
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **401:** Unauthorised - Authentication required
 
 **Response 401:**
@@ -6641,6 +6969,7 @@ Update webhook URL, events, description, or enabled status
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **404:** Not Found - Resource does not exist
 
@@ -6659,6 +6988,7 @@ Update webhook URL, events, description, or enabled status
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -6676,7 +7006,9 @@ Update webhook URL, events, description, or enabled status
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-delete">DELETE</span> /webhooks/{id} {#delete-webhooks-id}
 
@@ -6689,7 +7021,7 @@ Permanently delete a webhook
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `wh_abc123`
 
 **Responses:**
@@ -6713,6 +7045,7 @@ Permanently delete a webhook
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -6729,6 +7062,7 @@ Permanently delete a webhook
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6747,7 +7081,9 @@ Permanently delete a webhook
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-post">POST</span> /webhooks/{id}/test {#post-webhooks-id-test}
 
@@ -6760,7 +7096,7 @@ Send a test event to verify webhook is configured correctly
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `wh_abc123`
 
 **Responses:**
@@ -6784,6 +7120,7 @@ Send a test event to verify webhook is configured correctly
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -6800,6 +7137,7 @@ Send a test event to verify webhook is configured correctly
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6818,7 +7156,9 @@ Send a test event to verify webhook is configured correctly
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /webhooks/{id}/deliveries {#get-webhooks-id-deliveries}
 
@@ -6831,7 +7171,7 @@ Get recent delivery attempts for a webhook (last 100)
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:**
+  - **Description:** 
   - **Example:** `wh_abc123`
 
 **Responses:**
@@ -6855,6 +7195,7 @@ Get recent delivery attempts for a webhook (last 100)
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -6871,6 +7212,7 @@ Get recent delivery attempts for a webhook (last 100)
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -6889,7 +7231,10 @@ Get recent delivery attempts for a webhook (last 100)
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Status
 
@@ -6923,6 +7268,7 @@ Returns public system status including dependency health, feature availability, 
   - **Type:** `object`
   - **Description:** Health status of external dependencies
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -6940,7 +7286,9 @@ Returns public system status including dependency health, feature availability, 
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /status/detailed {#get-status-detailed}
 
@@ -6952,6 +7300,8 @@ Returns detailed system status including migration version, resource counts, sch
 **Responses:**
 
 **200:** Detailed status retrieved successfully
+
+
 
 **401:** Unauthorised - Authentication required
 
@@ -6970,6 +7320,7 @@ Returns detailed system status including migration version, resource counts, sch
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -6986,6 +7337,7 @@ Returns detailed system status including migration version, resource counts, sch
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -7004,7 +7356,9 @@ Returns detailed system status including migration version, resource counts, sch
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /status/stats {#get-status-stats}
 
@@ -7015,6 +7369,8 @@ Returns all-time platform statistics including total images, users, requests, an
 **200:** Global statistics
 
 ---
+
+
 
 # Public Profiles
 
@@ -7052,6 +7408,7 @@ Returns a user's public profile information and statistics. No authentication re
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -7068,6 +7425,7 @@ Returns a user's public profile information and statistics. No authentication re
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -7086,7 +7444,9 @@ Returns a user's public profile information and statistics. No authentication re
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /public/users/:owner/albums {#get-public-users-owner-albums}
 
@@ -7122,6 +7482,7 @@ Returns a paginated list of public albums for a user. No authentication required
   - **Description:** Cursor for next page (null if no more pages)
   - **Example:** `"img_xyz789"`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -7138,6 +7499,7 @@ Returns a paginated list of public albums for a user. No authentication required
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -7156,6 +7518,7 @@ Returns a paginated list of public albums for a user. No authentication required
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -7173,7 +7536,9 @@ Returns a paginated list of public albums for a user. No authentication required
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug {#get-public-users-owner-albums-slug}
 
@@ -7220,6 +7585,7 @@ Returns a public album with its images (filtered to public and inherit permissio
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -7236,6 +7602,7 @@ Returns a public album with its images (filtered to public and inherit permissio
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -7254,7 +7621,9 @@ Returns a public album with its images (filtered to public and inherit permissio
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /public/users/:owner/images {#get-public-users-owner-images}
 
@@ -7290,6 +7659,7 @@ Returns paginated list of public images for a user (includes orphan images and i
   - **Description:** Cursor for next page (null if no more pages)
   - **Example:** `"img_xyz789"`
 
+
 **404:** Not Found - Resource does not exist
 
 **Response 404:**
@@ -7306,6 +7676,7 @@ Returns paginated list of public images for a user (includes orphan images and i
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **429:** Too Many Requests - Rate limit exceeded
 
@@ -7324,6 +7695,7 @@ Returns paginated list of public images for a user (includes orphan images and i
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
@@ -7341,7 +7713,9 @@ Returns paginated list of public images for a user (includes orphan images and i
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
 
 ## <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug/images/:filename {#get-public-users-owner-albums-slug-images-filename}
 
@@ -7383,6 +7757,7 @@ Returns a single public image with album context and navigation (prev/next image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 **429:** Too Many Requests - Rate limit exceeded
 
 **Response 429:**
@@ -7399,6 +7774,7 @@ Returns a single public image with album context and navigation (prev/next image
   - **Type:** `object`
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
+
 
 **500:** Internal Server Error - Unexpected server error
 
@@ -7417,7 +7793,10 @@ Returns a single public image with album context and navigation (prev/next image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+
 ---
+
+
 
 # Image Serving
 
@@ -7432,7 +7811,6 @@ Serve an image using its short ID, with optional custom transformations.
 **Path format:** `/i/{id}`
 
 **Benefits:**
-
 - Shorter URLs (6 characters instead of full path)
 - Stable links (unaffected by renames/moves)
 - Ideal for sharing and embedding
@@ -7440,7 +7818,6 @@ Serve an image using its short ID, with optional custom transformations.
 - Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
-
 ```
 https://pixelflare.cc/i/ab12xy
 https://pixelflare.cc/i/ab12xy?w=400&h=300&fit=cover
@@ -7519,6 +7896,7 @@ https://pixelflare.cc/i/ab12xy.avif?w=800 (AVIF format + resize)
 
 ---
 
+
 ## <span class="method-badge method-get">GET</span> /i/{id}/{variant} {#get-i-id-variant}
 
 Serve a specific image variant using the short ID format, with optional custom transformations.
@@ -7526,7 +7904,6 @@ Serve a specific image variant using the short ID format, with optional custom t
 **Path format:** `/i/{id}/{variant}`
 
 **Examples:**
-
 ```
 https://pixelflare.cc/i/ab12xy/w512
 https://pixelflare.cc/i/ab12xy/w512?sharpen=5&q=90
@@ -7543,7 +7920,7 @@ This combines the benefits of short URLs with on-demand image transformation. Qu
   - **Description:** Short image ID (6 characters). Supports format conversion by appending extension (e.g., ab12xy → ab12xy.webp)
 - **`variant`** (path) <span class="required-badge">required</span>
   - **Type:** `"original" | "w128" | "w256" | "w512" | "w1024" | "w1536" | "w2048" | "thumb" | "og-image"`
-  - **Description:**
+  - **Description:** 
 - **`w`** (query) <span class="optional-badge">optional</span>
   - **Type:** `integer`
   - **Description:** Width in pixels (1-9999)
@@ -7612,6 +7989,7 @@ This combines the benefits of short URLs with on-demand image transformation. Qu
 
 ---
 
+
 ## <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename} {#get-owner-album-filename}
 
 Serve an image at its original size or apply custom transformations via query parameters.
@@ -7619,7 +7997,6 @@ Serve an image at its original size or apply custom transformations via query pa
 **Path format:** `/{owner}/{album}/{filename}`
 
 **Features:**
-
 - Global edge caching via Cloudflare CDN
 - Automatic content-type detection
 - Support for private images with authentication
@@ -7629,7 +8006,6 @@ Serve an image at its original size or apply custom transformations via query pa
 - Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
-
 ```
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg?w=800&h=600&fit=cover&q=85
@@ -7714,6 +8090,7 @@ https://pixelflare.cc/alice/vacation-2024/cloud.png.avif (convert PNG to AVIF)
 
 ---
 
+
 ## <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename}/{variant} {#get-owner-album-filename-variant}
 
 Serve a specific image variant (resized/optimized version) or apply custom transformations via query parameters.
@@ -7723,7 +8100,6 @@ Serve a specific image variant (resized/optimized version) or apply custom trans
 **Available variants:** original, w128, w256, w512, w1024, w1536, w2048, thumb, og-image
 
 **Features:**
-
 - On-demand image transformation (if variant doesn't exist)
 - Automatic format optimization (WebP when supported)
 - Smart caching (variants are cached after first generation)
@@ -7732,7 +8108,6 @@ Serve a specific image variant (resized/optimized version) or apply custom trans
 - Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
-
 ```
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024?blur=10&sharpen=5
@@ -7755,7 +8130,7 @@ When query params are provided, they override the variant preset.
   - **Description:** Image filename (with extension). Supports format conversion by changing/adding extension (e.g., sunset.jpg → sunset.webp)
 - **`variant`** (path) <span class="required-badge">required</span>
   - **Type:** `"original" | "w128" | "w256" | "w512" | "w1024" | "w1536" | "w2048" | "thumb" | "og-image"`
-  - **Description:**
+  - **Description:** 
 - **`w`** (query) <span class="optional-badge">optional</span>
   - **Type:** `integer`
   - **Description:** Width in pixels (1-9999)
@@ -7824,6 +8199,8 @@ When query params are provided, they override the variant preset.
 
 ---
 
+
+
 ---
 
 ## Additional Resources
@@ -7836,7 +8213,6 @@ When query params are provided, they override the variant preset.
 ## Support
 
 For issues or questions, visit:
-
 - [GitHub Issues](https://github.com/lissy93/pixelflare/issues)
 - [Documentation](https://pixelflare.cc/docs)
 - [Community Forum](https://github.com/lissy93/pixelflare/discussions)

@@ -113,8 +113,8 @@ enable_queues = true
 enable_custom_domains = false
 
 # Subdomain for custom domain fallback origin
-# Creates: fallback.example.com
-custom_domain_fallback_subdomain = "fallback"
+# Creates: domains.example.com
+custom_domain_fallback_subdomain = "domains"
 
 # Cloudflare credentials for custom domain management
 # IMPORTANT: Set these via environment variables for security:
