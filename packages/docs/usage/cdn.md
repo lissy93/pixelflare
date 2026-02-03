@@ -1,388 +1,266 @@
 ---
-title: CDN and Serving
-description: How images are served via the CDN, URL formats, variants, embedding, and caching
+title: CDN Usage
+description: How to request images via the Pixelflare CDN
 ---
 
-# CDN and Serving
+# CDN Usage
 
-Every uploaded image gets a permanent CDN URL. Images are served from Cloudflare's edge network with on-demand transformations and aggressive caching.
+After uploading an image, you can request it via the CDN in different sizes, formats, and with transformations.
 
-## URL Formats
+## Original Image
 
-Two URL formats are supported. Both work identically.
+By default, images are served at:
 
-### Full Path Format
-
+**Main domain:**
 ```
-https://cdn.example.com/{owner}/{album}/{filename}
-https://cdn.example.com/{owner}/{album}/{filename}/{variant}
-```
-
-Example:
-
-```
-https://cdn.example.com/alice/vacation/sunset.jpg
-https://cdn.example.com/alice/vacation/sunset.jpg/w1024
+https://pixelflare.cc/{owner}/{album}/{filename}
+https://pixelflare.cc/i/{image-id}
 ```
 
-### Short ID Format
-
+**Custom domain** (if configured):
 ```
-https://cdn.example.com/i/{id}
-https://cdn.example.com/i/{id}/{variant}
-```
-
-Example:
-
-```
-https://cdn.example.com/i/abc123
-https://cdn.example.com/i/abc123/w1024
+https://yourdomain.com/{album}/{filename}
+https://yourdomain.com/{image-id}
 ```
 
-Short IDs are 6 characters. The `/i/` prefix distinguishes them from album paths.
+When using a custom domain, the owner is inferred from the domain, and the `/i/` prefix for short IDs is optional.
 
-### Custom Domains
-
-If you have a custom domain configured, URLs are simplified:
-
+**Examples:**
 ```
-https://cdn.yourdomain.com/{album}/{filename}
-https://cdn.yourdomain.com/{id}
-```
-
-No owner prefix needed since the domain is tied to your account. See [Custom Domains](/develop/custom-domains) for setup.
-
----
-
-## Variants
-
-Variants are pre-defined transformations. Request them by appending to the URL path.
-
-### Preset Variants
-
-| Variant                                           | Description                                     |
-| ------------------------------------------------- | ----------------------------------------------- |
-| `original`                                        | No transformation (default)                     |
-| `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` | Width-constrained, height scales proportionally |
-| `thumb`                                           | 128x128 square thumbnail                        |
-| `og-image`                                        | 1200x630 social media card                      |
-
-Example:
-
-```html
-<img src="https://cdn.example.com/i/abc123/w1024" alt="Photo" />
+https://pixelflare.cc/alicia/pics/dino.jpg
+https://pixelflare.cc/i/i777nn
+http://cdn.as93.net/pics/dino.jpg
+http://cdn.as93.net/i777nn
 ```
 
-Preset variants are generated on first request and cached permanently. No rate limiting.
+## Preset Variants
 
-**Config:** [`packages/config/src/image-variants.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts)
+To request a resized image, append the variant to the URL. This saves bandwidth and speeds up your site.
 
----
+Available variants: `original`, `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048`, `thumb`, `og-image`
+
+**URL format:**
+```
+https://pixelflare.cc/{owner}/{album}/{filename}/{variant}
+https://pixelflare.cc/i/{image-id}/{variant}
+```
+
+**Examples:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg/w512
+https://pixelflare.cc/i/i777nn/thumb
+http://cdn.as93.net/pics/dino.jpg/w1024
+http://cdn.as93.net/i777nn/w128
+```
+
+### Variant Details
+
+| Variant | Dimensions | Use Case |
+|---------|------------|----------|
+| `original` | Full size | Original image |
+| `w128` | 128px width | Tiny preview |
+| `w256` | 256px width | Small thumbnail |
+| `w512` | 512px width | Medium size |
+| `w1024` | 1024px width | Large display |
+| `w1536` | 1536px width | Extra large |
+| `w2048` | 2048px width | Very large |
+| `thumb` | 128×128 | Square thumbnail (cropped) |
+| `og-image` | 1200×630 | Social media card (cropped) |
 
 ## Format Conversion
 
-Convert images to modern, efficient formats by simply changing or adding the file extension in the URL.
+Modern formats like WebP and AVIF can be significantly more efficient. Pixelflare supports on-the-fly format conversion.
 
-### How It Works
+Supported formats: `webp`, `avif`, `png`, `jpg`, `jpeg`
 
-Add or change the extension to request a different format:
+You can request a specific format by adding or changing the file extension:
 
-```html
-<!-- Original JPEG -->
-<img src="https://cdn.example.com/i/abc123" alt="Photo" />
-
-<!-- Convert to WebP -->
-<img src="https://cdn.example.com/i/abc123.webp" alt="Photo" />
-
-<!-- Convert to AVIF -->
-<img src="https://cdn.example.com/i/abc123.avif" alt="Photo" />
+**Examples:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg
+https://pixelflare.cc/alicia/pics/dino.webp
+https://pixelflare.cc/alicia/pics/dino.avif
+https://pixelflare.cc/i/i777nn.png
+http://cdn.as93.net/pics/dino.jpg
+http://cdn.as93.net/i777nn.webp
 ```
 
-Works with full paths too:
+### Combining Variants and Formats
 
-```html
-<!-- Original PNG -->
-<img src="https://cdn.example.com/alice/photos/logo.png" alt="Logo" />
+You can request both a specific size and format:
 
-<!-- Convert PNG to WebP -->
-<img src="https://cdn.example.com/alice/photos/logo.webp" alt="Logo" />
+```
+https://pixelflare.cc/alicia/pics/dino.webp/w512
+https://pixelflare.cc/i/i777nn.avif/thumb
+http://cdn.as93.net/pics/dino.png/w1024
 ```
 
-### Supported Formats
+## Advanced Transformations
 
-| Extension       | Format | Best For                          |
-| --------------- | ------ | --------------------------------- |
-| `.webp`         | WebP   | Modern browsers, good compression |
-| `.avif`         | AVIF   | Best compression, newest browsers |
-| `.png`          | PNG    | Lossless, transparency            |
-| `.jpg`, `.jpeg` | JPEG   | Universal compatibility           |
-| `.gif`          | GIF    | Animations, simple graphics       |
+For precise control, use query parameters to specify dimensions, quality, cropping, effects, and more.
 
-### Combining with Variants
-
-Format conversion works seamlessly with variants:
-
-```html
-<!-- WebP thumbnail -->
-<img src="https://cdn.example.com/i/abc123.webp/thumb" alt="Thumbnail" />
-
-<!-- AVIF at 1024px width -->
-<img src="https://cdn.example.com/alice/photos/sunset.avif/w1024" alt="Sunset" />
+**Example:**
 ```
-
-### Format Precedence
-
-If you specify format in multiple ways, query parameter takes precedence:
-
-```html
-<!-- Results in AVIF (query param wins) -->
-<img src="https://cdn.example.com/i/abc123.webp?f=avif" alt="Photo" />
-```
-
-### Limitations
-
-- Format conversion is not supported for encrypted images
-- Original format is always preserved (conversion creates a variant)
-- First request generates the variant, subsequent requests are cached
-
-### Browser-Optimized Serving
-
-For automatic format selection based on browser support, use the `?f=auto` parameter or the `<picture>` element:
-
-```html
-<picture>
-  <source srcset="https://cdn.example.com/i/abc123.avif" type="image/avif" />
-  <source srcset="https://cdn.example.com/i/abc123.webp" type="image/webp" />
-  <img src="https://cdn.example.com/i/abc123" alt="Photo" />
-</picture>
-```
-
----
-
-## Custom Transformations
-
-Beyond presets, you can apply custom transformations via query parameters.
-
-### Basic Usage
-
-```html
-<img src="https://cdn.example.com/i/abc123?w=400&h=300&fit=cover&q=85" alt="Custom" />
+https://pixelflare.cc/alicia/pics/dino.jpg?w=800&h=600&fit=cover&q=85
 ```
 
 ### Available Parameters
 
-**Dimensions:**
-| Param | Description | Range |
-|-------|-------------|-------|
-| `w` | Width in pixels | 1-9999 |
-| `h` | Height in pixels | 1-9999 |
-| `fit` | Resize mode | `scale-down`, `contain`, `cover`, `crop`, `pad` |
-
-**Quality and Format:**
-| Param | Description | Values |
-|-------|-------------|--------|
-| `q` | Quality | 1-100 (default 85) |
-| `f` | Output format | `auto`, `avif`, `webp`, `jpeg`, `png` |
-
-**Positioning:**
-| Param | Description | Values |
-|-------|-------------|--------|
-| `g` | Gravity/focus point | `auto`, `center`, `face`, `left`, `right`, `top`, `bottom` |
-
-**Effects:**
-| Param | Description | Range |
-|-------|-------------|-------|
-| `blur` | Blur radius | 1-250 |
-| `sharpen` | Sharpen amount | 1-10 |
-| `br` | Brightness | 0.5-2.0 |
-| `co` | Contrast | 0.5-2.0 |
-| `sat` | Saturation | 0-2.0 |
-| `gam` | Gamma | 0.5-2.0 |
-
-**Transformations:**
-| Param | Description | Values |
-|-------|-------------|--------|
-| `r` | Rotation | `0`, `90`, `180`, `270` |
-| `flip` | Flip | `h`, `v`, `hv` |
-| `bg` | Background color | 6-digit hex without # |
-
-### Examples
-
-Square thumbnail with blur:
-
-```html
-<img src="https://cdn.example.com/i/abc123?w=200&h=200&fit=cover&blur=10" />
+#### Format Conversion
+```
+f=webp, f=avif, f=png, f=jpg, f=jpeg, f=auto
 ```
 
-High quality WebP:
+`f=auto` enables format auto-negotiation based on the browser's Accept header.
 
-```html
-<img src="https://cdn.example.com/i/abc123?w=1200&f=webp&q=95" />
+#### Dimensions
+```
+w=<pixels>    Width (1-9999)
+h=<pixels>    Height (1-9999)
 ```
 
-Enhanced portrait:
+#### Fit Modes
 
-```html
-<img src="https://cdn.example.com/i/abc123?w=800&sharpen=5&sat=1.2&br=1.1" />
+How the image should be resized:
+
+```
+fit=scale-down    Don't enlarge, only shrink
+fit=contain       Fit inside dimensions, preserve aspect ratio
+fit=cover         Cover dimensions, crop excess
+fit=crop          Crop to exact dimensions
+fit=pad           Pad with background color
+fit=squeeze       Ignore aspect ratio
 ```
 
-### Rate Limiting
+#### Quality
+```
+q=<1-100>    JPEG/WebP quality
+```
 
-Custom transformations are rate-limited to prevent abuse:
+#### Gravity (Crop Position)
 
-- 10 new custom variants per minute per IP
-- Max 100 custom variants per image total
-- Once cached, unlimited access to that exact variant
+Where to focus when cropping:
 
-**Config:** [`packages/config/src/custom-transform-params.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/custom-transform-params.ts)
+```
+g=center, g=top, g=bottom, g=left, g=right
+g=auto, g=face
+```
 
----
+- `auto`  Smart cropping (detects important areas)
+- `face`  Focus on detected faces
 
-## Embed Codes
+#### Trim (Manual Crop)
 
-The UI generates embed codes in many formats. Go to any image and click "Embed" to get copy-paste snippets.
+Crop specific pixels from each edge:
 
-### Supported Formats
+```
+trim=top:10,left:20,right:20,bottom:10
+```
 
-| Format                | Use Case               |
-| --------------------- | ---------------------- |
-| Direct URL            | Anywhere               |
-| Markdown              | GitHub, Reddit, docs   |
-| HTML `<img>`          | Basic embedding        |
-| HTML `<picture>`      | Responsive with srcset |
-| HTML `<figure>`       | With caption           |
-| BBCode                | Forums                 |
-| JSX/React             | React apps             |
-| Next.js `<Image>`     | Next.js apps           |
-| Hugo, Jekyll          | Static site generators |
-| AMP                   | AMP pages              |
-| LaTeX                 | Documents              |
-| Confluence, MediaWiki | Wikis                  |
+Maximum: 1000 pixels per side.
 
-### Responsive Images
+#### Effects
+```
+blur=<1-250>      Blur radius
+sharpen=<0-10>    Sharpen amount
+br=<0.5-2.0>      Brightness multiplier
+co=<0.5-2.0>      Contrast multiplier
+sat=<0-2.0>       Saturation multiplier (0 = grayscale)
+gam=<0.5-2.0>     Gamma correction
+```
 
-For responsive layouts, use `srcset`:
+#### Rotation & Flip
+```
+r=0, r=90, r=180, r=270    Rotate degrees
+flip=h, flip=v, flip=hv    Horizontal, vertical, or both
+```
 
+#### Background Color
+```
+bg=<hex>    Background color (6-char hex without #)
+            Example: bg=ffffff (white)
+```
+
+#### Metadata
+```
+meta=keep         Keep all metadata
+meta=none         Strip all metadata
+meta=copyright    Keep only copyright
+```
+
+### Advanced Examples
+
+**Thumbnail with blur:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg?w=200&h=200&fit=cover&blur=5
+```
+
+**High-quality WebP:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg?w=1200&h=800&f=webp&q=90
+```
+
+**Grayscale with contrast:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg?sat=0&co=1.3
+```
+
+**Rotated and flipped:**
+```
+https://pixelflare.cc/alicia/pics/dino.jpg?r=90&flip=h
+```
+
+### Important Notes
+
+- On the public instance, custom transformations are only available to paid users
+- Maximum 100 custom transformations cached per image
+- Query parameters override preset variants and URL-specified formats
+
+## How It Works
+
+### Caching
+
+Images are cached at Cloudflare's edge with immutable cache headers (1 year). Once a variant or transformation is generated, it's cached to R2 storage for instant delivery worldwide.
+
+The first request might take a moment to generate, but subsequent requests are instant.
+
+### Cross-Extension Matching
+
+Pixelflare automatically finds images regardless of extension. If you request `logo.webp` but the database has `logo.png`, it'll find it and convert to WebP.
+
+This means you can request any supported format regardless of what was originally uploaded.
+
+### Private Images
+
+Private images require authentication (session cookie or `Authorization: Bearer <token>` header). Format conversion and variants work normally for authenticated users.
+
+### Encrypted Images
+
+Encrypted images require an access token in the URL:
+
+```
+https://pixelflare.cc/alicia/private/secret.jpg?t=ACCESS_TOKEN
+```
+
+**Note:** Format conversion is not available for encrypted images (security restriction).
+
+## Best Practices
+
+- Use preset variants (`w512`, `w1024`) instead of custom transforms when possible
+- Request WebP or AVIF for modern browsers
+- Use `q=80-85` for most use casesthe quality difference is imperceptible
+- For responsive images, use multiple variants with `srcset`
+
+**Responsive image example:**
 ```html
 <img
-  src="https://cdn.example.com/i/abc123/w800"
+  src="https://pixelflare.cc/alicia/pics/photo.jpg/w512"
   srcset="
-    https://cdn.example.com/i/abc123/w512   512w,
-    https://cdn.example.com/i/abc123/w800   800w,
-    https://cdn.example.com/i/abc123/w1600 1600w
+    https://pixelflare.cc/alicia/pics/photo.jpg/w512 512w,
+    https://pixelflare.cc/alicia/pics/photo.jpg/w1024 1024w,
+    https://pixelflare.cc/alicia/pics/photo.jpg/w2048 2048w
   "
-  sizes="(max-width: 768px) 100vw, 800px"
-  alt="Responsive image"
-  loading="lazy"
+  sizes="(max-width: 768px) 512px, 1024px"
+  alt="Photo description"
 />
 ```
-
-Or use `<picture>` for format negotiation:
-
-```html
-<picture>
-  <source type="image/avif" srcset="https://cdn.example.com/i/abc123?f=avif&w=800" />
-  <source type="image/webp" srcset="https://cdn.example.com/i/abc123?f=webp&w=800" />
-  <img src="https://cdn.example.com/i/abc123/w800" alt="Image with format fallback" />
-</picture>
-```
-
-### Custom Domain in Embeds
-
-You can configure whether embed codes use your custom domain or the default CDN host. Toggle this in Settings > Embed Preferences.
-
-**Frontend:** [`packages/frontend/src/lib/components/image-details/EmbedCodesSection.svelte`](https://github.com/lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/EmbedCodesSection.svelte)
-
----
-
-## Caching
-
-All images are cached aggressively at the edge.
-
-| Content            | Cache-Control                                  |
-| ------------------ | ---------------------------------------------- |
-| Original images    | `public, max-age=31536000, immutable` (1 year) |
-| Generated variants | `public, max-age=31536000, immutable` (1 year) |
-| Encrypted images   | `private, max-age=300` (5 minutes)             |
-| 404 responses      | `public, max-age=300` (5 minutes)              |
-
-Variants are generated on first request, stored in R2, then served from cache on subsequent requests.
-
-**Config:** [`packages/config/src/headers.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/headers.ts)
-
----
-
-## CORS
-
-The CDN allows cross-origin requests from any domain:
-
-```
-Access-Control-Allow-Origin: *
-Access-Control-Allow-Methods: GET, HEAD, OPTIONS
-Access-Control-Allow-Headers: Content-Type, Authorization
-Access-Control-Max-Age: 86400
-```
-
-This means you can embed images on any website and fetch them via JavaScript without CORS errors.
-
----
-
-## Private Images
-
-Images marked as private require authentication. The CDN checks for a valid session before serving.
-
-For programmatic access to private images, use an API token with `read` scope:
-
-```bash
-curl -H "Authorization: Bearer your-token" \
-  https://cdn.example.com/i/abc123
-```
-
----
-
-## Encrypted Images
-
-End-to-end encrypted images require an access token in the URL:
-
-```
-https://cdn.example.com/i/abc123?token=eyJ...
-```
-
-The token contains the decryption key. Without it, the server returns encrypted bytes that are useless without the key.
-
-Encrypted images are cached with `private` cache control to prevent CDN from serving decrypted content to unauthorized users.
-
-See [Encryption](/develop/encryption) for details.
-
----
-
-## SVG Handling
-
-SVG images are served as-is without transformation. Variants are ignored since SVGs are vector graphics that scale natively.
-
----
-
-## Analytics
-
-Every image serve is logged with:
-
-- Country (from CF-IPCountry header)
-- Bytes transferred
-- Variant requested
-- Timestamp
-
-View stats in the dashboard or via API. See [Analytics](/usage/ui/analytics).
-
----
-
-## File Reference
-
-| Purpose            | File                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CDN routes         | [`packages/api/src/routes/cdn.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/routes/cdn.ts)                                     |
-| Core serving logic | [`packages/api/src/routes/cdn/core-serving.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/routes/cdn/core-serving.ts)           |
-| Custom transforms  | [`packages/api/src/routes/cdn/custom-transforms.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/routes/cdn/custom-transforms.ts) |
-| Variant config     | [`packages/config/src/image-variants.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts)                       |
-| Transform params   | [`packages/config/src/custom-transform-params.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/custom-transform-params.ts)     |
-| Cache headers      | [`packages/config/src/headers.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/headers.ts)                                     |
-| Embed code utils   | [`packages/frontend/src/lib/utils/embedCodes.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/frontend/src/lib/utils/embedCodes.ts)       |
