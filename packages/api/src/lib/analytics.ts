@@ -55,6 +55,8 @@ export function isAnalyticsEnabled(env: Env): boolean {
  * - double1: bytes_transferred (response size)
  * - double2: request_count (always 1 for counting)
  * - index1: request_id (for sampling/deduplication)
+ *
+ * Note: requestedFormat is tracked in D1 only (not in Analytics Engine due to blob limits)
  */
 export async function writeDataPoint(
   env: Env,
@@ -67,6 +69,7 @@ export async function writeDataPoint(
     referrer: string | null;
     bytesTransferred: number;
     requestId: string;
+    requestedFormat?: string | null;
   }
 ): Promise<void> {
   if (!isAnalyticsEnabled(env)) {
@@ -102,6 +105,9 @@ export async function writeDataPoint(
     if (realtimeEnabled) {
       const date = getCurrentDateUTC();
       const country = data.country || UNKNOWN_COUNTRY;
+
+      // TODO: data.requestedFormat is available but not currently tracked in analytics_daily table
+      // To track format conversion metrics, add a `requested_format` column to analytics_daily schema
 
       // Update per-image stats
       await env.DB.prepare(

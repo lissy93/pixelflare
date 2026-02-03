@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**260 constants** across **27 categories**
+**262 constants** across **28 categories**
 :::
 
 :::tip Auto-generated
@@ -1113,6 +1113,29 @@ STRICT_TRANSPORT_SECURITY;
 
 ---
 
+## Image Formats
+
+**Source:** [`config/src/image-formats.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-formats.ts)
+
+### `VALID_IMAGE_FORMATS`
+
+```typescript
+['webp', 'avif', 'png', 'jpg', 'jpeg'] as const;
+```
+
+### `IMAGE_FORMAT_MIME_TYPES`
+
+```typescript
+{
+  webp: 'image/webp',
+  avif: 'image/avif',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'imag...
+```
+
+---
+
 ## Image Transforms
 
 **Source:** [`config/src/image-transforms.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-transforms.ts)
@@ -1938,5 +1961,5 @@ false;
 
 ---
 
-**Total Categories:** 27
-**Total Constants:** 260
+**Total Categories:** 28
+**Total Constants:** 262

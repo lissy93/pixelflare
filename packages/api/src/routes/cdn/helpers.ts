@@ -4,6 +4,8 @@
  */
 
 import type { R2Bucket } from '@cloudflare/workers-types';
+import type { UrlSafeImageFormat } from '@pixflare/config';
+import { normalizeImageFormat as normalizeFormatBase } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
@@ -19,6 +21,7 @@ export function trackImageServe(
     bytesTransferred: number;
     cfIpCountry: string | null;
     referrer: string | null;
+    requestedFormat?: string | null;
   }
 ): void {
   ctx.waitUntil(
@@ -30,6 +33,7 @@ export function trackImageServe(
       country: data.cfIpCountry,
       referrer: data.referrer,
       bytesTransferred: data.bytesTransferred,
+      requestedFormat: data.requestedFormat || null,
       requestId: crypto.randomUUID(),
     })
   );
@@ -106,4 +110,29 @@ export async function countCustomVariants(
   const prefix = `${owner}/${album}/${filename}-custom-`;
   const listed = await bucket.list({ prefix });
   return listed.objects.length;
+}
+
+/**
+ * Normalize and validate image format from user input
+ *
+ * This is a CDN helper wrapper around the core normalization function.
+ * Use this for all user input format normalization across CDN routes.
+ *
+ * Handles:
+ * - Case normalization (JPG → jpg)
+ * - Alias normalization (jpg → jpeg)
+ * - Validation against whitelist
+ *
+ * @param input - Raw format string from user (URL extension, query param, etc.)
+ * @returns Normalized UrlSafeImageFormat or null if invalid
+ *
+ * @example
+ * normalizeImageFormat('JPG') // 'jpeg'
+ * normalizeImageFormat('jpg') // 'jpeg'
+ * normalizeImageFormat('webp') // 'webp'
+ * normalizeImageFormat('AVIF') // 'avif'
+ * normalizeImageFormat('invalid') // null
+ */
+export function normalizeImageFormat(input: string): UrlSafeImageFormat | null {
+  return normalizeFormatBase(input);
 }

@@ -17,7 +17,10 @@ import {
   CUSTOM_TRANSFORM_RATE_LIMIT,
   CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS,
   MAX_CUSTOM_VARIANTS_PER_IMAGE,
+  VALID_IMAGE_FORMATS,
+  isValidImageFormat,
   type CustomTransformParams,
+  type UrlSafeImageFormat,
   buildCustomVariantKey,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
@@ -43,7 +46,8 @@ export async function serveImageWithCustomTransform(
   owner: string,
   album: string,
   filename: string,
-  customParams: CustomTransformParams
+  customParams: CustomTransformParams,
+  requestedFormatFromUrl?: UrlSafeImageFormat | null
 ): Promise<Response> {
   const db = getDb(c.env.DB);
   const bucket = c.env.R2_BUCKET;
@@ -60,7 +64,39 @@ export async function serveImageWithCustomTransform(
     return c.json({ code: 'GONE', message: 'Image has been deleted' }, 410);
   }
 
-  const image = lookup.image!;
+  // Explicit null check for safety
+  if (!lookup.image) {
+    return c.json({ code: 'INTERNAL_ERROR', message: 'Image data missing' }, 500);
+  }
+
+  const image = lookup.image;
+
+  // Determine final format: query param ?f= takes precedence over URL extension
+  const formatFromLookup = lookup.requestedFormat || requestedFormatFromUrl;
+  const finalFormat = customParams.f || formatFromLookup;
+
+  // Validate format is in URL whitelist (prevent json/svg injection via ?f=)
+  if (finalFormat && !isValidImageFormat(finalFormat)) {
+    return c.json(
+      {
+        code: 'INVALID_FORMAT',
+        message: 'Format not supported for URL-based conversion',
+        allowed: VALID_IMAGE_FORMATS,
+      },
+      400
+    );
+  }
+
+  // Block format conversion for encrypted images
+  if (image.is_encrypted === 1 && finalFormat) {
+    return c.json(
+      {
+        code: 'BAD_REQUEST',
+        message: 'Format conversion is not supported for encrypted images',
+      },
+      400
+    );
+  }
 
   if (image.is_private) {
     if (!authenticatedOwner || authenticatedOwner !== image.owner) {
@@ -93,12 +129,17 @@ export async function serveImageWithCustomTransform(
     return c.json({ code: 'INVALID_PARAMS', message: 'Custom parameters too complex' }, 400);
   }
 
-  const customVariantR2Key = `${owner}/${album}/${filename}-custom-${variantKey}`;
+  const customVariantR2Key = `${image.owner}/${image.album_slug}/${image.filename}-custom-${variantKey}`;
 
   const cachedVariant = await getObject(bucket, customVariantR2Key);
 
   if (!cachedVariant) {
-    const customVariantCount = await countCustomVariants(bucket, owner, album, filename);
+    const customVariantCount = await countCustomVariants(
+      bucket,
+      image.owner,
+      image.album_slug,
+      image.filename
+    );
     if (customVariantCount >= MAX_CUSTOM_VARIANTS_PER_IMAGE) {
       return c.json(
         {
@@ -127,7 +168,7 @@ export async function serveImageWithCustomTransform(
       );
     }
 
-    const originalKey = getOriginalKey(owner, album, filename);
+    const originalKey = getOriginalKey(image.owner, image.album_slug, image.filename);
     const originalObject = await getObject(bucket, originalKey);
 
     if (!originalObject) {
@@ -145,6 +186,7 @@ export async function serveImageWithCustomTransform(
         bytesTransferred,
         cfIpCountry: c.req.header('CF-IPCountry') || null,
         referrer: c.req.header('Referer') || null,
+        requestedFormat: finalFormat || null,
       });
 
       return new Response(originalObject.body, {
@@ -197,6 +239,7 @@ export async function serveImageWithCustomTransform(
             bytesTransferred,
             cfIpCountry: c.req.header('CF-IPCountry') || null,
             referrer: c.req.header('Referer') || null,
+            requestedFormat: finalFormat || null,
           });
 
           // Use short-lived cache header when transformation didn't occour
@@ -237,6 +280,7 @@ export async function serveImageWithCustomTransform(
       bytesTransferred,
       cfIpCountry: c.req.header('CF-IPCountry') || null,
       referrer: c.req.header('Referer') || null,
+      requestedFormat: finalFormat || null,
     });
 
     // Use short-lived cache when serving original as fallback,
@@ -252,6 +296,7 @@ export async function serveImageWithCustomTransform(
     });
   }
 
+  // Cached variant exists - serve it
   const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
   const logger = getLogger(c);
   db.update(images)
@@ -271,6 +316,7 @@ export async function serveImageWithCustomTransform(
     bytesTransferred,
     cfIpCountry: c.req.header('CF-IPCountry') || null,
     referrer: c.req.header('Referer') || null,
+    requestedFormat: finalFormat || null,
   });
 
   return new Response(cachedVariant.body, {

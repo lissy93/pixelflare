@@ -329,16 +329,32 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
     uploaded: string;
   }[] = [];
 
-  // Check preset variants
-  const { buildR2VariantKey } = await import('@pixflare/shared/urls');
-  for (const variant of VARIANT_PRESETS) {
-    if (variant === 'original') continue;
-    const variantKey = buildR2VariantKey(owner, album, filename, variant);
-    const exists = await bucket.head(variantKey);
-    if (exists) {
-      preset.push(variant);
+  // List all variants from __variants directory
+  const { stripExtension } = await import('@pixflare/shared/urls');
+  const baseFilename = stripExtension(filename);
+  const variantsPrefix = `${owner}/${album}/${baseFilename}/__variants/`;
+  const variantsList = await bucket.list({ prefix: variantsPrefix });
+
+  // Parse preset variants (e.g., "w256.webp" → "w256.webp")
+  const presetSet = new Set<string>();
+  for (const obj of variantsList.objects) {
+    const key = obj.key;
+    const variantWithFormat = key.substring(variantsPrefix.length); // e.g., "w256.webp"
+
+    // Check if this is a preset variant by extracting the variant name
+    const lastDotIndex = variantWithFormat.lastIndexOf('.');
+    if (lastDotIndex !== -1) {
+      const variantName = variantWithFormat.substring(0, lastDotIndex); // e.g., "w256"
+
+      // Check if this is a preset variant (not custom)
+      if (VARIANT_PRESETS.includes(variantName as any)) {
+        // Include format in the variant string for display (e.g., "w256.webp")
+        presetSet.add(variantWithFormat);
+      }
     }
   }
+
+  preset.push(...Array.from(presetSet).sort());
 
   // List custom variants
   const customPrefix = `${owner}/${album}/${filename}-custom-`;

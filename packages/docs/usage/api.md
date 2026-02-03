@@ -7437,19 +7437,22 @@ Serve an image using its short ID, with optional custom transformations.
 - Stable links (unaffected by renames/moves)
 - Ideal for sharing and embedding
 - Custom transformations via query parameters
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 
 ```
 https://pixelflare.cc/i/ab12xy
 https://pixelflare.cc/i/ab12xy?w=400&h=300&fit=cover
+https://pixelflare.cc/i/ab12xy.webp (format conversion)
+https://pixelflare.cc/i/ab12xy.avif?w=800 (AVIF format + resize)
 ```
 
 **Parameters:**
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:** Short image ID (6 characters)
+  - **Description:** Short image ID (6 characters). Supports format conversion by appending extension (e.g., ab12xy → ab12xy.webp)
 - **`w`** (query) <span class="optional-badge">optional</span>
   - **Type:** `integer`
   - **Description:** Width in pixels (1-9999)
@@ -7527,15 +7530,17 @@ Serve a specific image variant using the short ID format, with optional custom t
 ```
 https://pixelflare.cc/i/ab12xy/w512
 https://pixelflare.cc/i/ab12xy/w512?sharpen=5&q=90
+https://pixelflare.cc/i/ab12xy.webp/w512 (format conversion + resize)
+https://pixelflare.cc/i/ab12xy.avif/thumb (convert to AVIF thumbnail)
 ```
 
-This combines the benefits of short URLs with on-demand image transformation. Query params override variant preset.
+This combines the benefits of short URLs with on-demand image transformation. Query params override variant preset. Format conversion supported via extension.
 
 **Parameters:**
 
 - **`id`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:** Short image ID (6 characters)
+  - **Description:** Short image ID (6 characters). Supports format conversion by appending extension (e.g., ab12xy → ab12xy.webp)
 - **`variant`** (path) <span class="required-badge">required</span>
   - **Type:** `"original" | "w128" | "w256" | "w512" | "w1024" | "w1536" | "w2048" | "thumb" | "og-image"`
   - **Description:**
@@ -7621,12 +7626,15 @@ Serve an image at its original size or apply custom transformations via query pa
 - CORS enabled for cross-origin requests
 - ETag support for efficient caching
 - Custom transformations via query parameters (w, h, fit, q, f, g, etc.)
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 
 ```
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg?w=800&h=600&fit=cover&q=85
+https://pixelflare.cc/alice/vacation-2024/sunset.webp (format conversion)
+https://pixelflare.cc/alice/vacation-2024/cloud.png.avif (convert PNG to AVIF)
 ```
 
 **Parameters:**
@@ -7639,7 +7647,7 @@ https://pixelflare.cc/alice/vacation-2024/sunset.jpg?w=800&h=600&fit=cover&q=85
   - **Description:** Album slug
 - **`filename`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:** Image filename (with extension)
+  - **Description:** Image filename (with extension). Supports format conversion by changing/adding extension (e.g., sunset.jpg → sunset.webp)
 - **`w`** (query) <span class="optional-badge">optional</span>
   - **Type:** `integer`
   - **Description:** Width in pixels (1-9999)
@@ -7721,12 +7729,15 @@ Serve a specific image variant (resized/optimized version) or apply custom trans
 - Smart caching (variants are cached after first generation)
 - Fallback to original for unsupported formats (e.g., SVG)
 - Custom transformations via query parameters override variant preset
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 
 ```
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024?blur=10&sharpen=5
+https://pixelflare.cc/alice/vacation-2024/sunset.webp/w1024 (format conversion + resize)
+https://pixelflare.cc/alice/vacation-2024/photo.png.avif/thumb (convert to AVIF thumbnail)
 ```
 
 When query params are provided, they override the variant preset.
@@ -7741,7 +7752,7 @@ When query params are provided, they override the variant preset.
   - **Description:** Album slug
 - **`filename`** (path) <span class="required-badge">required</span>
   - **Type:** `string`
-  - **Description:** Image filename (with extension)
+  - **Description:** Image filename (with extension). Supports format conversion by changing/adding extension (e.g., sunset.jpg → sunset.webp)
 - **`variant`** (path) <span class="required-badge">required</span>
   - **Type:** `"original" | "w128" | "w256" | "w512" | "w1024" | "w1536" | "w2048" | "thumb" | "og-image"`
   - **Description:**

@@ -79,6 +79,86 @@ Preset variants are generated on first request and cached permanently. No rate l
 
 ---
 
+## Format Conversion
+
+Convert images to modern, efficient formats by simply changing or adding the file extension in the URL.
+
+### How It Works
+
+Add or change the extension to request a different format:
+
+```html
+<!-- Original JPEG -->
+<img src="https://cdn.example.com/i/abc123" alt="Photo" />
+
+<!-- Convert to WebP -->
+<img src="https://cdn.example.com/i/abc123.webp" alt="Photo" />
+
+<!-- Convert to AVIF -->
+<img src="https://cdn.example.com/i/abc123.avif" alt="Photo" />
+```
+
+Works with full paths too:
+
+```html
+<!-- Original PNG -->
+<img src="https://cdn.example.com/alice/photos/logo.png" alt="Logo" />
+
+<!-- Convert PNG to WebP -->
+<img src="https://cdn.example.com/alice/photos/logo.webp" alt="Logo" />
+```
+
+### Supported Formats
+
+| Extension       | Format | Best For                          |
+| --------------- | ------ | --------------------------------- |
+| `.webp`         | WebP   | Modern browsers, good compression |
+| `.avif`         | AVIF   | Best compression, newest browsers |
+| `.png`          | PNG    | Lossless, transparency            |
+| `.jpg`, `.jpeg` | JPEG   | Universal compatibility           |
+| `.gif`          | GIF    | Animations, simple graphics       |
+
+### Combining with Variants
+
+Format conversion works seamlessly with variants:
+
+```html
+<!-- WebP thumbnail -->
+<img src="https://cdn.example.com/i/abc123.webp/thumb" alt="Thumbnail" />
+
+<!-- AVIF at 1024px width -->
+<img src="https://cdn.example.com/alice/photos/sunset.avif/w1024" alt="Sunset" />
+```
+
+### Format Precedence
+
+If you specify format in multiple ways, query parameter takes precedence:
+
+```html
+<!-- Results in AVIF (query param wins) -->
+<img src="https://cdn.example.com/i/abc123.webp?f=avif" alt="Photo" />
+```
+
+### Limitations
+
+- Format conversion is not supported for encrypted images
+- Original format is always preserved (conversion creates a variant)
+- First request generates the variant, subsequent requests are cached
+
+### Browser-Optimized Serving
+
+For automatic format selection based on browser support, use the `?f=auto` parameter or the `<picture>` element:
+
+```html
+<picture>
+  <source srcset="https://cdn.example.com/i/abc123.avif" type="image/avif" />
+  <source srcset="https://cdn.example.com/i/abc123.webp" type="image/webp" />
+  <img src="https://cdn.example.com/i/abc123" alt="Photo" />
+</picture>
+```
+
+---
+
 ## Custom Transformations
 
 Beyond presets, you can apply custom transformations via query parameters.

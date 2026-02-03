@@ -6,14 +6,41 @@
  */
 
 import type { RequestInitCfProperties } from '@cloudflare/workers-types';
-import type { VariantPreset, ImageTransformOptions, CustomTransformParams } from '@pixflare/config';
-import { getVariantTransform, customParamsToImageTransformOptions } from '@pixflare/config';
+import type {
+  VariantPreset,
+  ImageTransformOptions,
+  CustomTransformParams,
+  UrlSafeImageFormat,
+} from '@pixflare/config';
+import {
+  getVariantTransform,
+  customParamsToImageTransformOptions,
+  mapToCloudflareFormat,
+} from '@pixflare/config';
 
 /**
  * Build Cloudflare fetch options for image transformation from preset
+ * @param variant - The variant preset to apply
+ * @param format - Optional output format override (e.g., 'webp', 'avif', 'jpg')
  */
-export function buildCfImageOptions(variant: VariantPreset): { image: ImageTransformOptions } {
-  return { image: getVariantTransform(variant) };
+export function buildCfImageOptions(
+  variant: VariantPreset,
+  format?: UrlSafeImageFormat | null
+): { image: ImageTransformOptions } {
+  const transformOptions = getVariantTransform(variant);
+
+  // If format is specified, map to Cloudflare format and override
+  if (format) {
+    const cfFormat = mapToCloudflareFormat(format);
+    return {
+      image: {
+        ...transformOptions,
+        format: cfFormat as ImageTransformOptions['format'],
+      },
+    };
+  }
+
+  return { image: transformOptions };
 }
 
 /**

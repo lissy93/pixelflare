@@ -4,6 +4,7 @@
  */
 
 import type { KVNamespace, D1Database } from '@cloudflare/workers-types';
+import { extractRequestedFormat } from '@pixflare/shared';
 import { getCustomDomainByHostname } from '../services/custom-domains/queries';
 import { getCachedOwner } from '../services/custom-domains/verification';
 
@@ -89,18 +90,25 @@ export function parseCustomDomainPath(
     return { type: 'profile' };
   }
 
-  // Check if first part is a 6-character ID (short format)
-  if (parts.length === 1 && parts[0].length === 6) {
-    return { type: 'id', imageId: parts[0] };
+  // Check if first part is a 6-character alphanumeric ID (short format)
+  // Support format extensions: "abc123" or "abc123.webp"
+  // IDs are exactly 6 alphanumeric characters (base filename without extension)
+  if (parts.length === 1) {
+    const { baseFilename } = extractRequestedFormat(parts[0]);
+    if (baseFilename.length === 6 && /^[a-zA-Z0-9]{6}$/.test(baseFilename)) {
+      return { type: 'id', imageId: parts[0] }; // Keep full imageId with extension
+    }
   }
 
   // Short format with variant: /:id/:variant
-  if (parts.length === 2 && parts[0].length === 6) {
-    return { type: 'id', imageId: parts[0], variant: parts[1] };
-  }
-
-  // Full format: /:album/:filename
+  // Support format extensions: "abc123/w1024" or "abc123.webp/w1024"
   if (parts.length === 2) {
+    const { baseFilename } = extractRequestedFormat(parts[0]);
+    if (baseFilename.length === 6 && /^[a-zA-Z0-9]{6}$/.test(baseFilename)) {
+      return { type: 'id', imageId: parts[0], variant: parts[1] }; // Keep full imageId with extension
+    }
+
+    // Not an ID, treat as album/filename
     return { type: 'album', album: parts[0], filename: parts[1] };
   }
 

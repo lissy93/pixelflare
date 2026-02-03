@@ -84,6 +84,32 @@
     return variant in VARIANT_CONFIG;
   }
 
+  /**
+   * Parse variant string to extract variant name and format
+   * Examples:
+   * - "w256" -> { name: "w256", format: null }
+   * - "w256.webp" -> { name: "w256", format: "webp" }
+   * - "thumb.jpg" -> { name: "thumb", format: "jpg" }
+   */
+  function parseVariantString(variantStr: string): { name: string; format: string | null } {
+    const lastDotIndex = variantStr.lastIndexOf('.');
+    if (lastDotIndex === -1) {
+      return { name: variantStr, format: null };
+    }
+
+    const name = variantStr.substring(0, lastDotIndex);
+    const format = variantStr.substring(lastDotIndex + 1);
+
+    // Check if this is actually a format extension or just part of the variant name
+    const validFormats = ['webp', 'avif', 'png', 'jpg', 'jpeg'];
+    if (validFormats.includes(format.toLowerCase())) {
+      return { name, format };
+    }
+
+    // Not a valid format, treat whole string as variant name
+    return { name: variantStr, format: null };
+  }
+
   const hasVariants = $derived(presetVariants.length > 0 || customVariants.length > 0);
 
   // Build CDN URL for a variant
@@ -312,15 +338,19 @@
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {#each presetVariants as variant}
+                {@const variantInfo = parseVariantString(variant)}
                 <button
                   class="btn h-auto py-1 bg-base-100 hover:bg-base-300 transition-colors justify-start flex flex-col gap-1"
-                  onclick={() => handleVariantClick(variant)}
+                  onclick={() => handleVariantClick(variantInfo.name)}
                   oncontextmenu={(e) => handleContextMenu(e, variant, 'preset')}
                   title={t(m.variants_clickToSelect)}
                 >
-                  <span class="font-mono text-xs">{variant}</span>
-                  {#if isValidVariant(variant)}
-                    <span class="text-xs opacity-60">{VARIANT_CONFIG[variant].label}</span>
+                  <span class="font-mono text-xs">
+                    {variantInfo.name}{#if variantInfo.format}
+                      - {variantInfo.format.toUpperCase()}{/if}
+                  </span>
+                  {#if isValidVariant(variantInfo.name)}
+                    <span class="text-xs opacity-60">{VARIANT_CONFIG[variantInfo.name].label}</span>
                   {/if}
                 </button>
               {/each}

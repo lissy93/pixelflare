@@ -44,20 +44,23 @@ const FilenameParam = z
     param: {
       name: 'filename',
       in: 'path',
-      description: 'Image filename (with extension)',
+      description:
+        'Image filename (with extension). Supports format conversion by changing/adding extension (e.g., sunset.jpg → sunset.webp)',
       example: 'sunset.jpg',
     },
   });
 
 const ImageIdParam = z
   .string()
-  .length(6)
-  .regex(/^[a-zA-Z0-9]+$/)
+  .min(6)
+  .max(20) // 6 chars ID + dot + up to 5 char extension (e.g., .webp, .jpeg)
+  .regex(/^[a-zA-Z0-9]{6,14}$|^[a-zA-Z0-9]{6,14}\.[a-zA-Z0-9]{1,5}$/)
   .openapi({
     param: {
       name: 'id',
       in: 'path',
-      description: 'Short image ID (6 characters)',
+      description:
+        'Short image ID (6 characters). Supports format conversion by appending extension (e.g., ab12xy → ab12xy.webp)',
       example: 'ab12xy',
     },
   });
@@ -273,11 +276,14 @@ export const serveImageOriginalRoute = createRoute({
 - CORS enabled for cross-origin requests
 - ETag support for efficient caching
 - Custom transformations via query parameters (w, h, fit, q, f, g, etc.)
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 \`\`\`
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg?w=800&h=600&fit=cover&q=85
+https://pixelflare.cc/alice/vacation-2024/sunset.webp (format conversion)
+https://pixelflare.cc/alice/vacation-2024/cloud.png.avif (convert PNG to AVIF)
 \`\`\``,
   servers: cdnServers,
   request: {
@@ -361,11 +367,14 @@ export const serveImageVariantRoute = createRoute({
 - Smart caching (variants are cached after first generation)
 - Fallback to original for unsupported formats (e.g., SVG)
 - Custom transformations via query parameters override variant preset
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 \`\`\`
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024
 https://pixelflare.cc/alice/vacation-2024/sunset.jpg/w1024?blur=10&sharpen=5
+https://pixelflare.cc/alice/vacation-2024/sunset.webp/w1024 (format conversion + resize)
+https://pixelflare.cc/alice/vacation-2024/photo.png.avif/thumb (convert to AVIF thumbnail)
 \`\`\`
 
 When query params are provided, they override the variant preset.`,
@@ -463,11 +472,14 @@ export const serveImageByIdRoute = createRoute({
 - Stable links (unaffected by renames/moves)
 - Ideal for sharing and embedding
 - Custom transformations via query parameters
+- Format conversion via extension (e.g., .webp, .avif)
 
 **Examples:**
 \`\`\`
 https://pixelflare.cc/i/ab12xy
 https://pixelflare.cc/i/ab12xy?w=400&h=300&fit=cover
+https://pixelflare.cc/i/ab12xy.webp (format conversion)
+https://pixelflare.cc/i/ab12xy.avif?w=800 (AVIF format + resize)
 \`\`\``,
   servers: cdnServers,
   request: {
@@ -529,9 +541,11 @@ export const serveImageVariantByIdRoute = createRoute({
 \`\`\`
 https://pixelflare.cc/i/ab12xy/w512
 https://pixelflare.cc/i/ab12xy/w512?sharpen=5&q=90
+https://pixelflare.cc/i/ab12xy.webp/w512 (format conversion + resize)
+https://pixelflare.cc/i/ab12xy.avif/thumb (convert to AVIF thumbnail)
 \`\`\`
 
-This combines the benefits of short URLs with on-demand image transformation. Query params override variant preset.`,
+This combines the benefits of short URLs with on-demand image transformation. Query params override variant preset. Format conversion supported via extension.`,
   servers: cdnServers,
   request: {
     params: z.object({

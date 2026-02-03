@@ -4,7 +4,11 @@
  * Helpers to construct CDN and API URLs consistently across packages.
  */
 
-import type { VariantPreset } from '@pixflare/config';
+import type { VariantPreset, UrlSafeImageFormat } from '@pixflare/config';
+import { isValidImageFormat, getExtensionFromMimeType } from '@pixflare/config';
+
+// Re-export for convenience
+export type { UrlSafeImageFormat as ImageFormat } from '@pixflare/config';
 
 /**
  * Build CDN URL for an image variant
@@ -39,24 +43,76 @@ export function buildShortUrl(cdnHost: string, imageId: string, variant?: Varian
 }
 
 /**
+ * Sanitize path component to prevent path traversal attacks
+ */
+function sanitizePathComponent(component: string, componentName: string): string {
+  if (!component || typeof component !== 'string') {
+    throw new Error(`Invalid ${componentName}: must be a non-empty string`);
+  }
+
+  // Check for path traversal sequences
+  if (component.includes('..') || component.includes('\x00') || component.includes('\n')) {
+    throw new Error(`Invalid ${componentName}: contains forbidden characters`);
+  }
+
+  // Remove leading/trailing slashes
+  const sanitized = component.replace(/^\/+|\/+$/g, '');
+
+  if (!sanitized) {
+    throw new Error(`Invalid ${componentName}: cannot be empty after sanitization`);
+  }
+
+  return sanitized;
+}
+
+/**
  * Build R2 key for original image
+ * Validates inputs to prevent path traversal attacks
  */
 export function buildR2Key(owner: string, album: string, filename: string): string {
-  return `${owner}/${album}/${filename}`;
+  const sanitizedOwner = sanitizePathComponent(owner, 'owner');
+  const sanitizedAlbum = sanitizePathComponent(album, 'album');
+  const sanitizedFilename = sanitizePathComponent(filename, 'filename');
+
+  return `${sanitizedOwner}/${sanitizedAlbum}/${sanitizedFilename}`;
 }
 
 /**
  * Build R2 key for variant image
+ *
+ * @param owner - Owner slug
+ * @param album - Album slug
+ * @param filename - Image filename (from database, not URL)
+ * @param variant - Variant preset (e.g., 'w1024', 'thumbnail')
+ * @param format - Optional format override (e.g., 'webp', 'avif')
+ * @param contentType - Optional content type for fallback extension derivation
+ * @returns R2 key in format: owner/album/baseFilename/__variants/variant.ext
  */
 export function buildR2VariantKey(
   owner: string,
   album: string,
   filename: string,
-  variant: VariantPreset
+  variant: VariantPreset,
+  format?: UrlSafeImageFormat | null,
+  contentType?: string | null
 ): string {
-  const baseFilename = stripExtension(filename);
-  const ext = getExtension(filename) || 'jpg'; // Default to jpg if no extension
-  return `${owner}/${album}/${baseFilename}/__variants/${variant}.${ext}`;
+  const sanitizedOwner = sanitizePathComponent(owner, 'owner');
+  const sanitizedAlbum = sanitizePathComponent(album, 'album');
+  const sanitizedFilename = sanitizePathComponent(filename, 'filename');
+
+  const baseFilename = stripExtension(sanitizedFilename);
+
+  // Determine extension: requested format > filename extension > content type > default
+  let ext = format || getExtension(sanitizedFilename);
+
+  if (!ext && contentType) {
+    ext = getExtensionFromMimeType(contentType);
+  }
+
+  // Final fallback to jpeg (consistent with normalizeImageFormat)
+  ext = ext || 'jpeg';
+
+  return `${sanitizedOwner}/${sanitizedAlbum}/${baseFilename}/__variants/${variant}.${ext}`;
 }
 
 /**
@@ -190,4 +246,50 @@ export function generateUniqueFilename(baseFilename: string, existingFilenames: 
   }
 
   return candidate;
+}
+
+/**
+ * Extract requested format from filename
+ *
+ * Examples:
+ * - "sunset.png.webp" -> { baseFilename: "sunset.png", requestedFormat: "webp" }
+ * - "sunset.webp" (stored as "sunset") -> { baseFilename: "sunset", requestedFormat: "webp" }
+ * - "sunset.webp" (stored as "sunset.png") -> { baseFilename: "sunset.png", requestedFormat: "webp" }
+ * - "sunset.png" -> { baseFilename: "sunset.png", requestedFormat: null }
+ * - "sunset" -> { baseFilename: "sunset", requestedFormat: null }
+ * - "sunset.txt.webp" -> { baseFilename: "sunset.txt", requestedFormat: "webp" }
+ *
+ * @param requestedFilename The filename from the URL request
+ * @returns Object with base filename and requested format (null if none or invalid)
+ */
+export function extractRequestedFormat(requestedFilename: string): {
+  baseFilename: string;
+  requestedFormat: UrlSafeImageFormat | null;
+} {
+  const ext = getExtension(requestedFilename);
+
+  // No extension at all
+  if (!ext) {
+    return { baseFilename: requestedFilename, requestedFormat: null };
+  }
+
+  // Check if the extension is a valid image format
+  if (isValidImageFormat(ext)) {
+    // Strip this extension and check if there's still a filename
+    const withoutFormat = stripExtension(requestedFilename);
+
+    // If stripping the format leaves us with nothing, it's the actual filename
+    if (!withoutFormat) {
+      return { baseFilename: requestedFilename, requestedFormat: null };
+    }
+
+    // This could be a format request
+    return {
+      baseFilename: withoutFormat,
+      requestedFormat: ext,
+    };
+  }
+
+  // Extension is not a valid format, so it's part of the filename
+  return { baseFilename: requestedFilename, requestedFormat: null };
 }

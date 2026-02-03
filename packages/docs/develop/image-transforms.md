@@ -95,6 +95,134 @@ Custom transforms have two safeguards:
 
 Once a custom variant is cached, it can be accessed unlimited times. The rate limit only applies to generating new variants.
 
+## Format Conversion via Extension
+
+Images can be converted to different formats by simply changing or adding the file extension in the URL. This provides a clean, intuitive API for format conversion.
+
+### How It Works
+
+The format extraction logic is in [`packages/shared/src/urls.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/urls.ts):
+
+```typescript
+export function extractRequestedFormat(requestedFilename: string): {
+  baseFilename: string;
+  requestedFormat: ImageFormat | null;
+};
+```
+
+This function:
+
+1. Extracts the last extension from the filename
+2. Checks if it's a valid image format (`.webp`, `.avif`, `.png`, `.jpg`, `.jpeg`, `.gif`)
+3. Returns the base filename and requested format
+
+Examples:
+
+```typescript
+extractRequestedFormat('sunset.png.webp');
+// → { baseFilename: 'sunset.png', requestedFormat: 'webp' }
+
+extractRequestedFormat('photo.avif');
+// → { baseFilename: 'photo', requestedFormat: 'avif' }
+
+extractRequestedFormat('image.jpg');
+// → { baseFilename: 'image.jpg', requestedFormat: null }
+```
+
+### Request Flow
+
+```
+1. URL received: /i/abc123.webp or /alice/photos/sunset.webp
+2. Extract format: extractRequestedFormat() → 'webp'
+3. Database lookup: Find image with base filename
+4. Check encrypted: Reject if image.is_encrypted === 1
+5. Check query params: If ?f=avif, use 'avif' (param wins)
+6. Generate variant key: Include format in R2 key
+   Example: alice/photos/sunset/__variants/w1024.webp
+7. Transform via Cloudflare: Pass format to cf.image.format
+8. Cache & serve: Store with format extension
+```
+
+### Format Precedence
+
+The final format is determined in this order:
+
+1. **Query parameter** (`?f=webp`) - highest priority
+2. **URL extension** (`.webp`) - medium priority
+3. **Auto** - lowest priority (Cloudflare negotiates)
+
+Implementation in `core-serving.ts`:
+
+```typescript
+// Query param takes precedence
+const finalFormat = customParams.f || requestedFormatFromUrl;
+```
+
+### Storage Strategy
+
+Format variants are stored separately in R2:
+
+```
+alice/photos/
+├── sunset.jpg                           # Original
+├── sunset/__variants/
+│   ├── w1024.jpg                        # Default format (same as original)
+│   ├── w1024.webp                       # WebP format variant
+│   ├── w1024.avif                       # AVIF format variant
+│   ├── thumb.jpg                        # Thumbnail (default)
+│   └── thumb.webp                       # Thumbnail (WebP)
+```
+
+This allows the same variant (e.g., `w1024`) in multiple formats.
+
+### Limitations
+
+Format conversion is **blocked for encrypted images** for security and complexity reasons:
+
+```typescript
+if (image.is_encrypted === 1 && requestedFormat) {
+  return c.json(
+    {
+      code: 'BAD_REQUEST',
+      message: 'Format conversion is not supported for encrypted images',
+    },
+    400
+  );
+}
+```
+
+### Examples
+
+```bash
+# Short URL with WebP conversion
+GET /i/abc123.webp
+
+# Full path with AVIF conversion
+GET /alice/photos/sunset.avif
+
+# Variant + format conversion
+GET /alice/photos/sunset.webp/w1024
+
+# Short URL + variant + format
+GET /i/abc123.avif/thumb
+
+# Custom transforms + format (query param wins)
+GET /i/abc123.webp?w=800&f=avif  # Results in AVIF
+```
+
+### Analytics
+
+Format requests are tracked in the analytics system via the `requestedFormat` field:
+
+```typescript
+trackImageServe(c.executionCtx, c.env, {
+  // ...
+  requestedFormat: finalFormat || null,
+});
+```
+
+This allows analyzing format conversion usage patterns, though the format is currently passed but not stored in the database (would require schema migration).
+
 ## How It Works
 
 ### Request Flow

@@ -1,3 +1,4 @@
+import { mapToCloudflareFormat, isValidImageFormat, normalizeImageFormat } from './image-formats';
 import type { ImageTransformOptions } from './image-transforms';
 import {
   IMAGE_FIT_MODES,
@@ -169,9 +170,21 @@ export function parseCustomTransformParams(
 
   const f = searchParams.f;
   if (f) {
-    if (f !== 'auto' && !IMAGE_FORMATS.includes(f as any)) return null;
-    params.f = f;
-    hasParams = true;
+    // Handle 'auto' special case
+    if (f === 'auto') {
+      params.f = 'auto';
+      hasParams = true;
+    } else {
+      // Normalize format (handles jpg -> jpeg, case normalization, etc.)
+      const normalized = normalizeImageFormat(f);
+      if (!normalized) return null; // Invalid format
+
+      // Validate against Cloudflare API formats (more permissive than URL formats)
+      if (!IMAGE_FORMATS.includes(normalized as any)) return null;
+
+      params.f = normalized;
+      hasParams = true;
+    }
   }
 
   const g = searchParams.g;
@@ -309,7 +322,19 @@ export function customParamsToImageTransformOptions(
   if (params.h !== undefined) options.height = params.h;
   if (params.fit) options.fit = params.fit as any;
   if (params.q !== undefined) options.quality = params.q;
-  if (params.f) options.format = params.f === 'auto' ? undefined : (params.f as any);
+
+  // Map format for Cloudflare compatibility (e.g., 'jpg' → 'jpeg')
+  if (params.f) {
+    if (params.f === 'auto') {
+      options.format = undefined;
+    } else if (isValidImageFormat(params.f)) {
+      options.format = mapToCloudflareFormat(params.f) as any;
+    } else {
+      // For Cloudflare-specific formats like 'baseline-jpeg', pass through
+      options.format = params.f as any;
+    }
+  }
+
   if (params.g) options.gravity = params.g as any;
   if (params.trim) options.trim = params.trim;
   if (params.blur !== undefined) options.blur = params.blur;
