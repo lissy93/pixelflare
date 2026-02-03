@@ -25,14 +25,13 @@ export const handleServeImageOriginal: RouteHandler<
 > = async (c) => {
   const { owner, album, filename } = c.req.valid('param');
 
-  // Extract requested format from filename
-  const { requestedFormat } = extractRequestedFormat(filename);
-
   const url = new URL(c.req.url);
   const searchParamsObj = Object.fromEntries(url.searchParams.entries());
   const customParams = parseCustomTransformParams(searchParamsObj);
 
   if (customParams) {
+    // For custom transforms, extract format from filename for the transform
+    const { requestedFormat } = extractRequestedFormat(filename);
     return await serveImageWithCustomTransform(
       c,
       owner,
@@ -43,7 +42,9 @@ export const handleServeImageOriginal: RouteHandler<
     );
   }
 
-  return await serveImage(c, owner, album, filename, DEFAULT_VARIANT, requestedFormat);
+  // Let serveImage and lookupImageByPath handle format extraction
+  // to properly detect exact filename matches vs format conversion requests
+  return await serveImage(c, owner, album, filename, DEFAULT_VARIANT, null);
 };
 
 export const handleServeImageVariant: RouteHandler<
@@ -52,14 +53,13 @@ export const handleServeImageVariant: RouteHandler<
 > = async (c) => {
   const { owner, album, filename, variant } = c.req.valid('param');
 
-  // Extract requested format from filename
-  const { requestedFormat } = extractRequestedFormat(filename);
-
   const url = new URL(c.req.url);
   const searchParamsObj = Object.fromEntries(url.searchParams.entries());
   const customParams = parseCustomTransformParams(searchParamsObj);
 
   if (customParams) {
+    // For custom transforms, extract format from filename for the transform
+    const { requestedFormat } = extractRequestedFormat(filename);
     return await serveImageWithCustomTransform(
       c,
       owner,
@@ -70,7 +70,9 @@ export const handleServeImageVariant: RouteHandler<
     );
   }
 
-  return await serveImage(c, owner, album, filename, variant as VariantPreset, requestedFormat);
+  // Let serveImage and lookupImageByPath handle format extraction
+  // to properly detect exact filename matches vs format conversion requests
+  return await serveImage(c, owner, album, filename, variant as VariantPreset, null);
 };
 
 export const handleServeImageById: RouteHandler<

@@ -386,14 +386,25 @@ async function applyFormatConversion(
         transformedResponse.headers.get('Content-Type') || getContentTypeForFormat(format);
       const etag = transformedResponse.headers.get('ETag') || '';
 
+      logger.debug('Format conversion succeeded', {
+        format,
+        variant: variantPreset || 'none',
+        url: r2ImageUrl,
+        resultContentType: contentType,
+        cfResized: transformedResponse.headers.get('cf-resized'),
+      });
+
       return { body, contentType, etag };
     }
 
-    logger.warn('Format conversion failed', {
+    const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
+    logger.error('Format conversion failed', new Error(`CF Image Resizing returned ${transformedResponse.status}`), {
       format,
       variant: variantPreset || 'none',
       status: transformedResponse.status,
       statusText: transformedResponse.statusText,
+      errorBody,
+      url: r2ImageUrl,
     });
   } catch (error) {
     logger.error('Format conversion error', error, {
@@ -511,7 +522,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
     }
 
     const logger = getLogger(c);
-    logger.warn('Format conversion failed for original, serving original format', {
+    logger.error('Format conversion failed for original, serving original format', new Error('Format conversion returned null'), {
       owner,
       album: ctx.album,
       filename: ctx.filename,
