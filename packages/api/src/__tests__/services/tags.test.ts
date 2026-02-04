@@ -109,6 +109,13 @@ describe('tags service', () => {
 
   describe('createTag', () => {
     it('should create a tag successfully', async () => {
+      // Mock getTag to return null (tag doesn't exist)
+      const selectChain = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([]),
+      };
+      mockDb.select = vi.fn().mockReturnValue(selectChain);
+
       (mockDb as any).insert = vi.fn().mockReturnThis();
       (mockDb as any).values = vi.fn().mockReturnThis();
       (mockDb as any).onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
@@ -125,6 +132,46 @@ describe('tags service', () => {
       expect(result.description).toBe('New Tag');
       expect(result.count).toBe(0);
       expect(mockDb.insert).toHaveBeenCalled();
+    });
+
+    it('should throw ConflictError when tag already exists', async () => {
+      // Mock user insert for onConflictDoNothing
+      (mockDb as any).insert = vi.fn().mockReturnThis();
+      (mockDb as any).values = vi.fn().mockReturnThis();
+      (mockDb as any).onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+
+      // Mock getTag to return an existing tag - first select for the tag
+      const selectChain = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([
+          {
+            tag_slug: 'existing-tag',
+            description: 'Existing',
+            color: '#FF0000',
+            created_at: '2024-01-01',
+            updated_at: '2024-01-01',
+          },
+        ]),
+      };
+
+      // Second select for the count
+      const countChain = {
+        from: vi.fn().mockReturnThis(),
+        innerJoin: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([{ count: 5 }]),
+      };
+
+      mockDb.select = vi.fn().mockReturnValueOnce(selectChain).mockReturnValueOnce(countChain);
+
+      const tagData = {
+        tag: 'existing-tag',
+        description: 'Trying to recreate',
+        color: '#00FF00',
+      };
+
+      await expect(createTag(mockDb, 'user@example.com', tagData)).rejects.toThrow(
+        "Tag 'existing-tag' already exists"
+      );
     });
   });
 

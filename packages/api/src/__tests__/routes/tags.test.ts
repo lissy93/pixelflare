@@ -115,6 +115,28 @@ describe('tagsRouter', () => {
 
       expect(res.status).toBe(201);
     });
+
+    it('should return 409 when trying to create duplicate tag', async () => {
+      const { ConflictError } = await import('@/lib/errors');
+      mockCreateTag.mockRejectedValue(new ConflictError("Tag 'duplicate-tag' already exists"));
+
+      const req = new Request('http://localhost/tags', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tag: 'duplicate-tag',
+          description: 'Test tag',
+          color: '#FF0000',
+        }),
+      });
+      const res = await app.fetch(req, mockEnv);
+
+      expect(res.status).toBe(409);
+      const data = (await res.json()) as any;
+      expect(data.success).toBe(false);
+      expect(data.error.code).toBe('CONFLICT');
+      expect(data.error.message).toContain('already exists');
+    });
   });
 
   describe('PATCH /tags/:tag', () => {

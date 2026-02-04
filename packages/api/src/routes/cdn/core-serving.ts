@@ -195,6 +195,11 @@ async function validateAndSetupImageRequest(
     return formatError;
   }
 
+  // Note: PNG is not supported as a conversion target by Cloudflare Image Resizing.
+  // When PNG conversion is requested, CF will fall back to JPEG (similar to AVIF fallback).
+  // We allow the request to proceed and let CF handle the fallback gracefully,
+  // logging the format mismatch for debugging.
+
   // Validate access permissions (with lazy authentication)
   const { error: accessError, authenticatedOwner } = await validateImageAccess(
     c,
@@ -375,6 +380,22 @@ async function applyFormatConversion(
 
   const logger = getLogger(ctx.c);
 
+  // Safety check: ensure we're not trying to fetch from a variant path for format conversion
+  // Format conversion should ALWAYS happen from the original file or a cached variant that EXISTS
+  if (r2ImageUrl.includes('/__variants/') && !variantPreset) {
+    logger.error(
+      'Invalid format conversion attempt',
+      new Error('Trying to convert from non-existent variant path'),
+      {
+        format,
+        url: r2ImageUrl,
+        imageId: ctx.image.id,
+        filename: ctx.image.filename,
+      }
+    );
+    return null;
+  }
+
   try {
     const transformedResponse = await fetch(r2ImageUrl, {
       cf: cfOptions as RequestInitCfProperties,
@@ -398,18 +419,27 @@ async function applyFormatConversion(
     }
 
     const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
-    logger.error('Format conversion failed', new Error(`CF Image Resizing returned ${transformedResponse.status}`), {
-      format,
-      variant: variantPreset || 'none',
-      status: transformedResponse.status,
-      statusText: transformedResponse.statusText,
-      errorBody,
-      url: r2ImageUrl,
-    });
+    logger.error(
+      'Format conversion failed',
+      new Error(`CF Image Resizing returned ${transformedResponse.status}`),
+      {
+        format,
+        variant: variantPreset || 'none',
+        status: transformedResponse.status,
+        statusText: transformedResponse.statusText,
+        errorBody,
+        url: r2ImageUrl,
+        imageId: ctx.image.id,
+        filename: ctx.image.filename,
+      }
+    );
   } catch (error) {
     logger.error('Format conversion error', error, {
       format,
       variant: variantPreset || 'none',
+      url: r2ImageUrl,
+      imageId: ctx.image.id,
+      filename: ctx.image.filename,
     });
   }
 
@@ -522,12 +552,16 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
     }
 
     const logger = getLogger(c);
-    logger.error('Format conversion failed for original, serving original format', new Error('Format conversion returned null'), {
-      owner,
-      album: ctx.album,
-      filename: ctx.filename,
-      requestedFormat: finalFormat,
-    });
+    logger.error(
+      'Format conversion failed for original, serving original format',
+      new Error('Format conversion returned null'),
+      {
+        owner,
+        album: ctx.album,
+        filename: ctx.filename,
+        requestedFormat: finalFormat,
+      }
+    );
   }
 
   const bytesTransferred = Number(originalObject.size || 0);
@@ -705,6 +739,16 @@ async function generateVariantOnDemand(
     const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
     const cfOptions = buildCfImageOptions(variant, finalFormat);
 
+    const logger = getLogger(c);
+    logger.debug('Generating variant on-demand', {
+      imageId: image.id,
+      variant,
+      originalKey,
+      r2ImageUrl,
+      requestedFormat: finalFormat || 'none',
+      cfOptions: JSON.stringify(cfOptions),
+    });
+
     try {
       const transformedResponse = await fetch(r2ImageUrl, {
         cf: cfOptions as RequestInitCfProperties,
@@ -720,17 +764,38 @@ async function generateVariantOnDemand(
 
           const actualContentType = transformedResponse.headers.get('Content-Type') || contentType;
 
+          logger.debug('CF Image Resizing response', {
+            imageId: image.id,
+            variant,
+            requestedFormat: finalFormat || 'none',
+            actualContentType,
+            cfResized,
+          });
+
           // Extract actual format from Content-Type to use in cache key
           // This prevents cache poisoning when CF returns different format than requested
+          // Note: HEIF is the container format for AVIF, so treat image/heif as avif
           const actualFormat = actualContentType.includes('webp')
             ? 'webp'
-            : actualContentType.includes('avif')
+            : actualContentType.includes('avif') || actualContentType.includes('heif')
               ? 'avif'
               : actualContentType.includes('png')
                 ? 'png'
                 : actualContentType.includes('jpeg')
                   ? 'jpeg'
                   : null;
+
+          // Check if CF Image Resizing returned a different format than requested
+          const formatMismatch = finalFormat && actualFormat !== finalFormat;
+          if (formatMismatch) {
+            logger.warn('CF Image Resizing returned different format than requested', {
+              imageId: image.id,
+              variant,
+              requestedFormat: finalFormat,
+              actualFormat,
+              contentType: actualContentType,
+            });
+          }
 
           // Always cache with the actual delivered format to ensure cache correctness
           const cacheKey = getVariantKey(
@@ -788,6 +853,7 @@ async function generateVariantOnDemand(
             });
           }
 
+          // Use actual Content-Type from CF Image Resizing
           const finalContentType =
             transformedResponse.headers.get('Content-Type') ||
             (finalFormat ? getContentTypeForFormat(finalFormat) : contentType);
@@ -984,16 +1050,15 @@ async function serveVariantImage(
     finalFormat,
     image.content_type
   );
-  const variantObject = await getObject(bucket, variantKey);
 
-  // If format-specific variant exists, serve it
-  if (variantObject) {
-    return await tryServeCachedVariant(ctx, variant, variantKey, variantObject);
-  }
+  // Performance optimization: when format conversion is requested,
+  // check both format-specific and base variant in parallel
+  let variantObject;
+  let baseVariantObject;
+  let baseVariantKey;
 
-  // If format-specific variant doesn't exist but format is requested, try base variant (without format)
   if (finalFormat) {
-    const baseVariantKey = getVariantKey(
+    baseVariantKey = getVariantKey(
       image.owner,
       image.album_slug,
       image.filename,
@@ -1001,22 +1066,35 @@ async function serveVariantImage(
       null,
       image.content_type
     );
-    const baseVariantObject = await getObject(bucket, baseVariantKey);
 
-    // If base variant exists, apply format conversion to it
-    if (baseVariantObject) {
-      const converted = await tryConvertBaseVariant(
-        ctx,
-        variant,
-        baseVariantKey,
-        baseVariantObject,
-        finalFormat
-      );
-      if (converted) {
-        return converted;
-      }
-      // Fall through to generate variant if conversion fails
+    // Parallel R2 lookups to reduce latency
+    [variantObject, baseVariantObject] = await Promise.all([
+      getObject(bucket, variantKey),
+      getObject(bucket, baseVariantKey),
+    ]);
+  } else {
+    // No format conversion requested, single lookup
+    variantObject = await getObject(bucket, variantKey);
+  }
+
+  // If format-specific variant exists, serve it
+  if (variantObject) {
+    return await tryServeCachedVariant(ctx, variant, variantKey, variantObject);
+  }
+
+  // If base variant exists and format was requested, apply format conversion
+  if (finalFormat && baseVariantObject) {
+    const converted = await tryConvertBaseVariant(
+      ctx,
+      variant,
+      baseVariantKey,
+      baseVariantObject,
+      finalFormat
+    );
+    if (converted) {
+      return converted;
     }
+    // Fall through to generate variant if conversion fails
   }
 
   // Variant doesn't exist - need to generate it
