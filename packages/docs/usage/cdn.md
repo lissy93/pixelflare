@@ -5,115 +5,133 @@ description: How to request images via the Pixelflare CDN
 
 # CDN Usage
 
-After uploading an image, you can request it via the CDN in different sizes, formats, and with transformations.
+Using Pixelflare is simple! After uploading an image, you'll see it's direct URL as well as embed snippets for which you can copy and use.
+
+ <figure class="screenshot-fig">
+     <img src="https://pixelflare.cc/alicia/pixelflare/image-page-summary" alt="Example of where to view embed codes">
+     <figcaption>Screenshot of the upload image page</figcaption>
+</figure>
+
+Pixelflare also supports requesting images in different sizes, formats as well as applying on-the-fly edits/custom transformations.
+The UI will help you here, letting you choose the options you want, and giving your the complete URL.
+This page documents all the options available to you.
+
+<!--
+In all the examples in this doc we reference this image: https://pixelflare.cc/alicia/pics/dino
+which can also be accessed in other ways like http://cdn.as93.net/i777nn.webp/w256
+The values are:
+
+&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+&#9474; Field           &#9474; Value         &#9474;
+&#9500;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9532;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9508;
+&#9474; Main CDN domain &#9474; pixelflare.cc &#9474;
+&#9474; Custom domain   &#9474; cdn.as93.net  &#9474;
+&#9474; Owner           &#9474; alicia        &#9474;
+&#9474; Album           &#9474; pics          &#9474;
+&#9474; Filename        &#9474; dino          &#9474;
+&#9474; Image ID        &#9474; i777nn        &#9474;
+&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+
+-->
+
+
+
+---
 
 ## Original Image
 
-By default, images are served at:
+By default, images are served at: `https://pixelflare.cc/{owner}/{album}/{filename}`<br>
+As well as a short URL of: `https://pixelflare.cc/i/{image-id}`
 
-**Main domain:**
-```
-https://pixelflare.cc/{owner}/{album}/{filename}
-https://pixelflare.cc/i/{image-id}
-```
+If you have a custom domain configured (e.g. `you.example.com`) then you can request your images from there. The only difference is that the `{owner}` (for full path) or the `/i/` (for short URL) is no longer required. So, the format will be `https://you.example.com/{album}/{filename}` or `https://you.example.com/{image-id}`
 
-**Custom domain** (if configured):
-```
-https://yourdomain.com/{album}/{filename}
-https://yourdomain.com/{image-id}
-```
+**Examples**
 
-When using a custom domain, the owner is inferred from the domain, and the `/i/` prefix for short IDs is optional.
+- Basic: https://pixelflare.cc/alicia/pics/dino
+- Short ID: https://pixelflare.cc/i/i777nn
+- Custom domain, path: http://cdn.as93.net/pics/dino
+- Custom domain, ID: http://cdn.as93.net/i777nn
 
-**Examples:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg
-https://pixelflare.cc/i/i777nn
-http://cdn.as93.net/pics/dino.jpg
-http://cdn.as93.net/i777nn
-```
+---
 
 ## Preset Variants
 
-To request a resized image, append the variant to the URL. This saves bandwidth and speeds up your site.
+Requesting a resized / smaller image saves bandwidth and speeds up your site.
+We've got a series of preset variants which you can use.
 
-Available variants: `original`, `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048`, `thumb`, `og-image`
+On the public instance, the preset variants are:
+`w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048`, `thumb`, `og-image`
 
-**URL format:**
-```
-https://pixelflare.cc/{owner}/{album}/{filename}/{variant}
-https://pixelflare.cc/i/{image-id}/{variant}
-```
+To use these, simply append the variant to the end of the image URL, such that the format would be like `https://pixelflare.cc/{owner}/{album}/{filename}/{variant}` or `https://pixelflare.cc/i/{image-id}/{variant}`
+
 
 **Examples:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg/w512
-https://pixelflare.cc/i/i777nn/thumb
-http://cdn.as93.net/pics/dino.jpg/w1024
-http://cdn.as93.net/i777nn/w128
-```
+
+- 512px width, using full image path: https://pixelflare.cc/alicia/pics/dino.jpg/w512
+- Thumbnail preview, requested via short ID: https://pixelflare.cc/i/i777nn/thumb
+- Using custom domain, for width of 1024px: http://cdn.as93.net/pics/dino.jpg/w1024
+- And, short ID on custom domain for 128px image: http://cdn.as93.net/i777nn/w128
 
 ### Variant Details
 
-| Variant | Dimensions | Use Case |
-|---------|------------|----------|
-| `original` | Full size | Original image |
-| `w128` | 128px width | Tiny preview |
-| `w256` | 256px width | Small thumbnail |
-| `w512` | 512px width | Medium size |
-| `w1024` | 1024px width | Large display |
-| `w1536` | 1536px width | Extra large |
-| `w2048` | 2048px width | Very large |
-| `thumb` | 128×128 | Square thumbnail (cropped) |
-| `og-image` | 1200×630 | Social media card (cropped) |
+| Variant    | Dimensions   | Use Case                    |
+| ---------- | ------------ | --------------------------- |
+| `original` | Full size    | Default / original image    |
+| `w128`     | 128px width  | Tiny preview                |
+| `w256`     | 256px width  | Small thumbnail             |
+| `w512`     | 512px width  | Medium size                 |
+| `w1024`    | 1024px width | Large display               |
+| `w1536`    | 1536px width | Extra large                 |
+| `w2048`    | 2048px width | Very large                  |
+| `thumb`    | 128Ã—128      | Square thumbnail (cropped)  |
+| `og-image` | 1200Ã—630     | Social media card (cropped) |
+
+---
 
 ## Format Conversion
 
 Modern formats like WebP and AVIF can be significantly more efficient. Pixelflare supports on-the-fly format conversion.
 
-Supported formats: `webp`, `avif`, `png`, `jpg`, `jpeg`
-
-You can request a specific format by adding or changing the file extension:
+Requesting an image in a specific format is easy, just add or modify it's file extension. You can use `webp`, `avif` and `jpg`
 
 **Examples:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg
-https://pixelflare.cc/alicia/pics/dino.webp
-https://pixelflare.cc/alicia/pics/dino.avif
-https://pixelflare.cc/i/i777nn.png
-http://cdn.as93.net/pics/dino.jpg
-http://cdn.as93.net/i777nn.webp
-```
+- https://pixelflare.cc/alicia/pics/dino.jpg
+- https://pixelflare.cc/i/i777nn.webp
+- http://cdn.as93.net/pics/dino.jpg
+- http://cdn.as93.net/i777nn.avif
 
-### Combining Variants and Formats
+You can also request both a specific size and format:
+- https://pixelflare.cc/alicia/pics/dino.webp/w512
+- https://pixelflare.cc/i/i777nn.avif/thumb
+- http://cdn.as93.net/pics/dino.jpg/w1024
 
-You can request both a specific size and format:
+Note that there are a few caveats, outlined in the [Limitations](#limitations) section at the end, however these will always be handled gracefully so that there won't ever be a situation where an image is never returned.
 
-```
-https://pixelflare.cc/alicia/pics/dino.webp/w512
-https://pixelflare.cc/i/i777nn.avif/thumb
-http://cdn.as93.net/pics/dino.png/w1024
-```
+---
+
 
 ## Advanced Transformations
 
-For precise control, use query parameters to specify dimensions, quality, cropping, effects, and more.
+
+The preset sizes and format conversions should cover off most use cases. But when precises control is needed, Pixelflare supports advanced transformations via URL query parameters. These enable you to request specific dimensions, quality, cropping as well as visual effects.
+
 
 **Example:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg?w=800&h=600&fit=cover&q=85
-```
+- https://pixelflare.cc/alicia/pics/dino.jpg?w=800&h=600&fit=cover&q=85
+
 
 ### Available Parameters
 
 #### Format Conversion
+
 ```
-f=webp, f=avif, f=png, f=jpg, f=jpeg, f=auto
+f=webp, f=avif, f=jpg, f=jpeg, f=auto
 ```
 
-`f=auto` enables format auto-negotiation based on the browser's Accept header.
+
 
 #### Dimensions
+
 ```
 w=<pixels>    Width (1-9999)
 h=<pixels>    Height (1-9999)
@@ -133,6 +151,7 @@ fit=squeeze       Ignore aspect ratio
 ```
 
 #### Quality
+
 ```
 q=<1-100>    JPEG/WebP quality
 ```
@@ -146,9 +165,6 @@ g=center, g=top, g=bottom, g=left, g=right
 g=auto, g=face
 ```
 
-- `auto`  Smart cropping (detects important areas)
-- `face`  Focus on detected faces
-
 #### Trim (Manual Crop)
 
 Crop specific pixels from each edge:
@@ -160,6 +176,7 @@ trim=top:10,left:20,right:20,bottom:10
 Maximum: 1000 pixels per side.
 
 #### Effects
+
 ```
 blur=<1-250>      Blur radius
 sharpen=<0-10>    Sharpen amount
@@ -170,93 +187,49 @@ gam=<0.5-2.0>     Gamma correction
 ```
 
 #### Rotation & Flip
+
 ```
 r=0, r=90, r=180, r=270    Rotate degrees
 flip=h, flip=v, flip=hv    Horizontal, vertical, or both
 ```
 
 #### Background Color
+
 ```
 bg=<hex>    Background color (6-char hex without #)
             Example: bg=ffffff (white)
 ```
 
 #### Metadata
+
 ```
 meta=keep         Keep all metadata
 meta=none         Strip all metadata
 meta=copyright    Keep only copyright
 ```
 
-### Advanced Examples
+### Tips
+- Setting the format to `f=auto` enables format auto-negotiation based on what the user's device/browser supports
+- When trimming/cropping an image, you can use `g=auto`  or `g=face` to enable smart cropping, which detects important areas or faces
+- // TODO: Add background remove, and auto quality
 
-**Thumbnail with blur:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg?w=200&h=200&fit=cover&blur=5
-```
 
-**High-quality WebP:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg?w=1200&h=800&f=webp&q=90
-```
-
-**Grayscale with contrast:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg?sat=0&co=1.3
-```
-
-**Rotated and flipped:**
-```
-https://pixelflare.cc/alicia/pics/dino.jpg?r=90&flip=h
-```
-
-### Important Notes
-
-- On the public instance, custom transformations are only available to paid users
-- Maximum 100 custom transformations cached per image
-- Query parameters override preset variants and URL-specified formats
-
-## How It Works
-
-### Caching
-
-Images are cached at Cloudflare's edge with immutable cache headers (1 year). Once a variant or transformation is generated, it's cached to R2 storage for instant delivery worldwide.
-
-The first request might take a moment to generate, but subsequent requests are instant.
-
-### Cross-Extension Matching
-
-Pixelflare automatically finds images regardless of extension. If you request `logo.webp` but the database has `logo.png`, it'll find it and convert to WebP.
-
-This means you can request any supported format regardless of what was originally uploaded.
-
-### Private Images
-
-Private images require authentication (session cookie or `Authorization: Bearer <token>` header). Format conversion and variants work normally for authenticated users.
-
-### Encrypted Images
-
-Encrypted images require an access token in the URL:
-
-```
-https://pixelflare.cc/alicia/private/secret.jpg?t=ACCESS_TOKEN
-```
-
-**Note:** Format conversion is not available for encrypted images (security restriction).
+---
 
 ## Best Practices
 
 - Use preset variants (`w512`, `w1024`) instead of custom transforms when possible
 - Request WebP or AVIF for modern browsers
-- Use `q=80-85` for most use casesthe quality difference is imperceptible
+- Use `q=80-85` for most use cases the quality difference is imperceptible
 - For responsive images, use multiple variants with `srcset`
 
 **Responsive image example:**
+
 ```html
 <img
   src="https://pixelflare.cc/alicia/pics/photo.jpg/w512"
   srcset="
-    https://pixelflare.cc/alicia/pics/photo.jpg/w512 512w,
+    https://pixelflare.cc/alicia/pics/photo.jpg/w512   512w,
     https://pixelflare.cc/alicia/pics/photo.jpg/w1024 1024w,
     https://pixelflare.cc/alicia/pics/photo.jpg/w2048 2048w
   "
@@ -264,3 +237,50 @@ https://pixelflare.cc/alicia/private/secret.jpg?t=ACCESS_TOKEN
   alt="Photo description"
 />
 ```
+
+---
+
+## How it works
+
+For a deep dive into how images are served, cached, converted and transformed, see the technical documentation.
+
+At a high-level, when you sign up for a Pixelflare account, we create you a dedicated place in our R2 bucket where your original images will be stored. We never modify the original images.
+
+We then have a gateway where all requests go through (no matter weather it's a short ID, using your custom domain or the images full path). When a request comes in, we first check if there's already a cached version of that image, and if so we respond with that cached image. Otherwise, we go and find the original image, and apply any transformations (resizing, converting, etc) and then respond with that image, while also caching it for next time.
+
+When no size, format or custom transformations are specified, we support smart negotiation, whereby we serve the most optimal supported format, size and variant based on what is supported by the end user's browser and device. So, for example, if the requested image in a WebP, but and the client doesn't support WebP, then we'll serve it in the next best supported format. Likewise if requested image is large and the end user is on a very slow connection, we respond with a lower quality version in the interim.
+If you don't want smart content negotiation, you can disable it by simply requesting a specific variant or format.
+
+---
+
+## Limitations
+
+- Converting non-PNG images into PNG format is not supported
+- Images over 1,200px (longest side) cannot be converted into AVIF
+- Large images (>12,000px or >70MB) cannot be converted or processed at all
+- GIF and WebP animations will have their total animation frames limited to 50 megapixels
+- SVG files will not be resized (there's no need!), they will just be sanitized and optimized
+- Encrypted images cannot be resized, converted or transformed (for security reasons), nor will they be cached
+- Custom transformations (using URL GET parameters) are only available to paid users, and are limited to 100 cached variants per image
+- If custom transformations AND preset size and/or file extensions is present, then the custom transformations will take precedence
+- First time requests might be slower, but once transformed, all subsequent requests will be served form an edge cache and will be fast!
+
+Note that when a format conversion, transformation or other operation fails, we serve either the original image or fallback to the most performant and compatible lossless version.
+So there should never be an instance where no image is returned at all, even if you request an impossible or unsupported transformation.
+
+<style> 
+
+figure.screenshot-fig {
+    border-radius: 8px;
+    background: var(--vp-c-brand-1);
+    border: 3px solid var(--vp-c-brand-1);
+    img {
+        margin: 0;
+    }
+    figcaption {
+        text-align: center;
+        font-style: italic;
+    }
+}
+
+</style>
