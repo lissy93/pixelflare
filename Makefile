@@ -1,7 +1,8 @@
 .PHONY: help setup dev build test check deploy update clean \
 	preflight-checks env-to-tfvars terraform-apply non-terraform-setup \
 	generate-wrangler install-dependencies build-packages migrate-database \
-	deploy-workers deploy-frontend deploy-docs set-secrets smoke-tests
+	deploy-workers deploy-frontend deploy-docs set-secrets smoke-tests \
+	e2e-setup e2e
 
 .DEFAULT_GOAL := help
 
@@ -75,6 +76,18 @@ build: ## Build all packages
 
 test: ## Run all tests
 	@pnpm test
+
+e2e: ## Run E2E tests (requires PIXFLARE_API_TOKEN)
+	@pnpm run test:e2e
+
+e2e-setup: ## Setup E2E test dependencies
+	@echo "$(CYAN)Setting up E2E tests...$(NC)"
+	@test -f packages/e2e/.env || (echo "$(YELLOW)Creating packages/e2e/.env from .env.example$(NC)" && cp packages/e2e/.env.example packages/e2e/.env && echo "$(YELLOW)⚠️  Please add your PIXFLARE_API_TOKEN to packages/e2e/.env$(NC)")
+	@pnpm --filter @pixflare/e2e-tests install
+	@echo "$(GREEN)✓ E2E dependencies installed$(NC)"
+	@echo ""
+	@echo "$(YELLOW)To run E2E tests:$(NC)"
+	@echo "  make e2e"
 
 check: ## Run type-check, lint, format-check
 	@echo "$(CYAN)Running checks...$(NC)"

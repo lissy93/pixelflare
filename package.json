@@ -8,6 +8,7 @@
     "dev": "concurrently --names api,frontend,i18n --prefix-colors blue,cyan,green,magenta,yellow \"pnpm --filter @pixflare/api dev\" \"pnpm --filter @pixflare/frontend dev\" \"pnpm --filter @pixflare/i18n dev\"",
     "build": "pnpm --recursive run build",
     "test": "pnpm --recursive run test",
+    "test:e2e": "pnpm --filter @pixflare/e2e-tests run test",
     "lint": "pnpm --recursive run lint",
     "lint:fix": "pnpm --recursive run lint:fix",
     "format": "pnpm --recursive run format",
