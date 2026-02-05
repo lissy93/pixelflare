@@ -16,6 +16,7 @@
  * The URL whitelist prevents json/svg injection attacks
  *
  * Note: GIF is excluded because Cloudflare Image Resizing doesn't support GIF output format
+ * Note: PNG is included for recognition but not for conversion (see CONVERTIBLE_IMAGE_FORMATS)
  */
 export const VALID_IMAGE_FORMATS = ['webp', 'avif', 'png', 'jpg', 'jpeg'] as const;
 
@@ -24,6 +25,46 @@ export const VALID_IMAGE_FORMATS = ['webp', 'avif', 'png', 'jpg', 'jpeg'] as con
  * This is a subset of the ImageFormat type from image-transforms.ts
  */
 export type UrlSafeImageFormat = (typeof VALID_IMAGE_FORMATS)[number];
+
+/**
+ * Formats that Cloudflare Image Resizing supports as OUTPUT formats for conversion
+ *
+ * IMPORTANT: PNG is NOT supported by Cloudflare Image Resizing as an output format
+ * for format conversion. CF will silently fall back to JPEG when PNG is requested.
+ *
+ * PNG can only be served when:
+ * - The source image is already PNG (no conversion needed)
+ * - The image is cached in PNG format from upload
+ *
+ * AVIF has size limitations:
+ * - Hard limit: 1,200px on longest dimension (1,600px when explicitly requesting format=avif)
+ * - Soft limit: 640px during high system load
+ * - Falls back to WebP or JPEG if image is too large or encoding is too slow
+ *
+ * Reference: https://developers.cloudflare.com/images/transform-images/
+ * Supported output formats: JPEG, WebP, AVIF (PNG not listed for conversion)
+ */
+export const CONVERTIBLE_IMAGE_FORMATS = ['webp', 'avif', 'jpg', 'jpeg'] as const;
+
+/**
+ * Cloudflare Image Resizing size limits for AVIF encoding
+ * AVIF encoding is significantly slower than other formats, so CF imposes size limits
+ *
+ * Reference: https://developers.cloudflare.com/images/transform-images/
+ */
+export const AVIF_SIZE_LIMITS = {
+  /** Hard limit when format=avif is explicitly requested */
+  EXPLICIT_REQUEST_MAX: 1600,
+  /** Standard hard limit for auto format negotiation */
+  STANDARD_MAX: 1200,
+  /** Soft limit during high system load (best effort, may fall back) */
+  HIGH_LOAD_MAX: 640,
+} as const;
+
+/**
+ * Type representing formats that can be used as conversion targets
+ */
+export type ConvertibleImageFormat = (typeof CONVERTIBLE_IMAGE_FORMATS)[number];
 
 /**
  * MIME type mappings for URL-safe image formats
@@ -41,6 +82,46 @@ export const IMAGE_FORMAT_MIME_TYPES: Record<UrlSafeImageFormat, string> = {
  */
 export function isValidImageFormat(ext: string): ext is UrlSafeImageFormat {
   return VALID_IMAGE_FORMATS.includes(ext.toLowerCase() as UrlSafeImageFormat);
+}
+
+/**
+ * Check if a format can be used as a conversion target
+ * (i.e., supported by Cloudflare Image Resizing as output format)
+ */
+export function isConvertibleFormat(format: UrlSafeImageFormat): format is ConvertibleImageFormat {
+  return CONVERTIBLE_IMAGE_FORMATS.includes(format as ConvertibleImageFormat);
+}
+
+/**
+ * Check if AVIF conversion is likely to succeed for given image dimensions
+ *
+ * AVIF encoding is slow, so Cloudflare falls back to WebP/JPEG for large images.
+ * This function checks if the image size is within CF's documented limits.
+ *
+ * @param width - Image width in pixels
+ * @param height - Image height in pixels
+ * @param explicitRequest - Whether format=avif was explicitly requested (allows larger size)
+ * @returns true if AVIF conversion should work, false if fallback is expected
+ */
+export function canConvertToAvif(
+  width: number,
+  height: number,
+  explicitRequest: boolean = false
+): boolean {
+  const longestDimension = Math.max(width, height);
+  const limit = explicitRequest
+    ? AVIF_SIZE_LIMITS.EXPLICIT_REQUEST_MAX
+    : AVIF_SIZE_LIMITS.STANDARD_MAX;
+  return longestDimension <= limit;
+}
+
+/**
+ * Get the expected fallback format when AVIF conversion fails
+ * CF falls back to WebP or JPEG depending on the situation
+ */
+export function getAvifFallbackFormat(): 'webp' | 'jpeg' {
+  // CF typically prefers WebP as fallback, then JPEG
+  return 'webp';
 }
 
 /**
