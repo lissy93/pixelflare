@@ -12,6 +12,7 @@
     buildImageUrl,
     type CustomTransformParams,
   } from '$lib/utils/embedCodes';
+  import { stripExtension } from '$shared/urls';
   import {
     setEmbedPreferences,
     getEnabledEmbedFormats,
@@ -48,6 +49,7 @@
   const CUSTOM_SIZE_VALUE = 'custom';
 
   let selectedSize = $state<string>('original');
+  let selectedFormat = $state<string>('');
   let embedFormat = $state('url');
   let urlFormat = $state<'full' | 'short'>('full');
   let hostSelection = $state<'default' | 'custom'>('default');
@@ -62,11 +64,36 @@
   let showSaveModal = $state(false);
   let canAccessCustomVariants = $state(true);
 
-  const sizeOptionsWithCustom = $derived<VariantSizeOption[]>([
-    { value: CUSTOM_SIZE_VALUE, label: t(m.embed_custom_build) },
-    ...savedVariants.map((v) => ({ value: `saved-${v.id}`, label: `⭐ ${v.name}` })),
-    ...SIZE_OPTIONS,
-  ]);
+  const sizeOptionsWithCustom = $derived.by<VariantSizeOption[]>(() => {
+    const dimensions = getOriginalDimensionsLabel();
+
+    const options = SIZE_OPTIONS.map((opt) => {
+      if (opt.value === 'original' && dimensions) {
+        return { ...opt, label: `Original (${dimensions})` };
+      }
+      return opt;
+    });
+
+    return [
+      { value: CUSTOM_SIZE_VALUE, label: t(m.embed_custom_build) },
+      ...savedVariants.map((v) => ({ value: `saved-${v.id}`, label: `⭐ ${v.name}` })),
+      ...options,
+    ];
+  });
+
+  const formatOptions = $derived.by(() => {
+    const format = getOriginalFormatLabel();
+    const originalLabel = format
+      ? `${t(m.image_format_original)} (${format})`
+      : t(m.image_format_original);
+
+    return [
+      { value: '', label: originalLabel },
+      { value: 'webp', label: 'WebP' },
+      { value: 'avif', label: 'AVIF' },
+      { value: 'jpg', label: 'JPG' },
+    ];
+  });
 
   const isLoading = $derived(!baseHost);
   const useCustomDomain = $derived(hostSelection === 'custom');
@@ -87,17 +114,32 @@
     selectedSize === CUSTOM_SIZE_VALUE ? customParams : tempCustomParams
   );
 
+  /** Generates the image URL, according to the selected options */
   const imageUrl = $derived.by(() => {
     if (!baseHost) return '';
 
     const variant =
       selectedSize === CUSTOM_SIZE_VALUE ? null : selectedSize === 'original' ? null : selectedSize;
 
+    // Determine the filename with format extension if selected
+    let filenameWithFormat = image.filename;
+    if (selectedFormat) {
+      // Strip any existing extension and add the new format
+      const baseName = stripExtension(image.filename);
+      filenameWithFormat = `${baseName}.${selectedFormat}`;
+    }
+
+    // Determine the imageId with format extension if selected (for short URLs)
+    let imageIdWithFormat = image.id;
+    if (selectedFormat) {
+      imageIdWithFormat = `${image.id}.${selectedFormat}`;
+    }
+
     return buildImageUrl({
       owner: image.owner,
       album: image.album,
-      filename: image.filename,
-      imageId: image.id,
+      filename: filenameWithFormat,
+      imageId: imageIdWithFormat,
       variant,
       customDomain: useCustomDomain && customDomain ? customDomain.hostname : null,
       urlFormat,
@@ -189,8 +231,11 @@
 
     try {
       aiAnalysis = await getImageAI(image.id);
-    } catch {
-      // No AI analysis available
+    } catch (err) {
+      handleError(err, {
+        operation: 'Failed to get the AI analysis for image',
+        component: 'EmbedCodesSection',
+      });
     }
 
     // Fetch saved custom variants (non-blocking)
@@ -198,8 +243,11 @@
       .then((settings) => {
         savedVariants = settings.saved_custom_variants;
       })
-      .catch(() => {
-        // Fail silently, not critical
+      .catch((err) => {
+        handleError(err, {
+          operation: "Failed to fetch user's custom variants",
+          component: 'EmbedCodesSection',
+        });
       });
   });
 
@@ -286,6 +334,42 @@
         operation: 'Failed to re-fetch user variants after adding new one',
         component: 'EmbedCodesSection',
       });
+    }
+  }
+
+  /** Get original image dimensions label (e.g., "420x69px") */
+  function getOriginalDimensionsLabel(): string {
+    try {
+      const width = image.info.width;
+      const height = image.info.height;
+      if (width && height) {
+        return `${width}x${height}px`;
+      }
+      return '';
+    } catch (err) {
+      handleError(err, {
+        operation: 'Failed to get image dimensions',
+        component: 'EmbedCodesSection',
+      });
+      return '';
+    }
+  }
+
+  /** Get original image format from content type (e.g., "image/png" -> "PNG") */
+  function getOriginalFormatLabel(): string {
+    try {
+      const contentType = image.info.content_type;
+      if (!contentType || !contentType.startsWith('image/')) {
+        return '';
+      }
+      const format = contentType.replace('image/', '').toUpperCase();
+      return format === 'JPEG' ? 'JPG' : format;
+    } catch (err) {
+      handleError(err, {
+        operation: 'Failed to get image format',
+        component: 'EmbedCodesSection',
+      });
+      return '';
     }
   }
 </script>
@@ -381,13 +465,32 @@
       {/if}
     {:else}
       {#if !simpleView}
-        <Select
-          value={selectedSize}
-          onchange={handleSizeChange}
-          options={sizeOptionsWithCustom}
-          label={t(m.embed_imageSize)}
-          id="size-select"
-        />
+        {#if showCustomBuilder}
+          <Select
+            value={selectedSize}
+            onchange={handleSizeChange}
+            options={sizeOptionsWithCustom}
+            label={t(m.embed_imageSize)}
+            id="size-select"
+          />
+        {:else}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Select
+              value={selectedSize}
+              onchange={handleSizeChange}
+              options={sizeOptionsWithCustom}
+              label={t(m.embed_imageSize)}
+              id="size-select"
+            />
+
+            <Select
+              bind:value={selectedFormat}
+              options={formatOptions}
+              label={t(m.image_format)}
+              id="format-select"
+            />
+          </div>
+        {/if}
 
         {#if showCustomBuilder}
           <div class="mt-4">

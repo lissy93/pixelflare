@@ -1286,6 +1286,8 @@
   "image_details_id": "ID",
   "image_details_size": "Size",
   "image_details_format": "Format",
+  "image_format": "Output Format",
+  "image_format_original": "Original",
   "image_variant_save": "Save as Custom Variant",
   "image_variant_name": "Variant Name",
   "image_variant_name_placeholder": "my-variant",
