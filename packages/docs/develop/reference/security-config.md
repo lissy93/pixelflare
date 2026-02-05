@@ -46,7 +46,6 @@ These constants are imported and used throughout the API and CDN to enforce cons
 -->
 
 <!-- START_security-config -->
-
 ## Input Validation
 
 ### `PATH_TRAVERSAL_PATTERN`
@@ -65,7 +64,7 @@ These constants are imported and used throughout the API and CDN to enforce cons
   /\.(exe|bat|cmd|sh|ps1|scr|com|pif)$/i, // Executable files
   /\.\./g, // Path traversal
   /__proto__|constructor|prototype/i, // Prototype pollution
-];
+]
 ```
 
 ---
@@ -117,15 +116,15 @@ For the CDN routes, allow images and inline styles only (no scripts)
 This one is just for the API docs route, as we allow Scalar assets from jsdelivr
 
 ```typescript
-"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com https://fonts.scalar.com; connect-src 'self' https://cdn.jsdelivr.net;";
+"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com https://fonts.scalar.com; connect-src 'self' https://cdn.jsdelivr.net;"
 ```
 
 ### `CSP_AUTHJS`
 
-CSP_AUTHJS Content Security Policy for Auth.js routes (/auth/\*). Allows Auth.js to function properly with: - Inline scripts for CSRF token handling - Images from authjs.dev for provider logos - Inline styles for Auth.js UI - Form actions and fetch requests
+CSP_AUTHJS  Content Security Policy for Auth.js routes (/auth/*). Allows Auth.js to function properly with: - Inline scripts for CSRF token handling - Images from authjs.dev for provider logos - Inline styles for Auth.js UI - Form actions and fetch requests
 
 ```typescript
-"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://authjs.dev; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self';";
+"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://authjs.dev; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self';"
 ```
 
 ---
@@ -198,7 +197,7 @@ To isolate current page from any pages which opened it (via js or href)
 
 ### `CORS_ALLOW_ALL_ORIGINS`
 
-This determines which origins (websites) can make requests to the CDN images. Best practice is usually to specify a list of hosts. But this public instance, I want to allow literally any site to embed images, so I use "\*" to allow all.
+This determines which origins (websites) can make requests to the CDN images. Best practice is usually to specify a list of hosts. But this public instance, I want to allow literally any site to embed images, so I use "*" to allow all.
 
 **Value:** `'*'`
 
@@ -389,6 +388,18 @@ Headers for responses that should not ever be cached
 }
 ```
 
+### `CLIENT_HINT_HEADERS`
+
+Client Hints headers for enabling browser-aware optimizations.  These headers tell browsers to send additional hints about device capabilities and network conditions, enabling Cloudflare Image Resizing to automatically optimize images based on: - Device pixel ratio (DPR) for Retina displays - Viewport dimensions for responsive sizing - Image display width for optimal sizing  NOTE: Client Hints are only sent by Chromium-based browsers and only work when the HTML page that embeds the image opts into them. Since PixelFlare is primarily an embedded image CDN, these headers are most useful when serving HTML pages (e.g., gallery views, profile pages).  For direct image embeds on third-party sites, Accept header format negotiation is more effective (handled automatically via extractSafeClientHeaders).
+
+```typescript
+{
+  'Accept-CH': 'Sec-CH-DPR, Sec-CH-Viewport-Width, Sec-CH-Width',
+  'Critical-CH': 'Sec-CH-DPR',
+  'Permissions-Policy': 'ch-dpr=(self), ch-viewport-width=(self), ch-width=(self)',
+}
+```
+
 ### `HSTS_HEADER`
 
 **Value:** `STRICT_TRANSPORT_SECURITY`
@@ -396,11 +407,10 @@ Headers for responses that should not ever be cached
 ---
 
 :::info Security Configuration
-**46 security constants** across **10 categories**
+**47 security constants** across **10 categories**
 
 Auto-generated from [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [`config/src/headers.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-02-03
+Last updated: 2026-02-05
 :::
-
 <!-- END_security-config -->

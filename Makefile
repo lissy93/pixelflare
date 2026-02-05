@@ -77,18 +77,6 @@ build: ## Build all packages
 test: ## Run all tests
 	@pnpm test
 
-e2e: ## Run E2E tests (requires PIXFLARE_API_TOKEN)
-	@pnpm run test:e2e
-
-e2e-setup: ## Setup E2E test dependencies
-	@echo "$(CYAN)Setting up E2E tests...$(NC)"
-	@test -f packages/e2e/.env || (echo "$(YELLOW)Creating packages/e2e/.env from .env.example$(NC)" && cp packages/e2e/.env.example packages/e2e/.env && echo "$(YELLOW)⚠️  Please add your PIXFLARE_API_TOKEN to packages/e2e/.env$(NC)")
-	@pnpm --filter @pixflare/e2e-tests install
-	@echo "$(GREEN)✓ E2E dependencies installed$(NC)"
-	@echo ""
-	@echo "$(YELLOW)To run E2E tests:$(NC)"
-	@echo "  make e2e"
-
 check: ## Run type-check, lint, format-check
 	@echo "$(CYAN)Running checks...$(NC)"
 	@pnpm type-check
@@ -101,6 +89,18 @@ lint: ## Run linters
 
 format: ## Format all code
 	@pnpm format
+
+e2e: ## Run E2E tests (requires PIXFLARE_API_TOKEN)
+	@pnpm run test:e2e
+
+e2e-setup: ## Setup E2E test dependencies
+	@pnpm --filter @pixflare/e2e-tests install
+	@test -f packages/e2e/.env || ( \
+		cp packages/e2e/.env.example packages/e2e/.env && \
+		echo "$(YELLOW)⚠️ Set PIXFLARE_API_TOKEN and configure packages/e2e/.env$(NC)" \
+	)
+	@echo "$(GREEN)✓ E2E deps installed$(NC)\n$(CYAN)→ Run tests:$(NC) make e2e"
+
 
 # ==============================================================================
 # Deployment

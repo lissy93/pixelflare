@@ -17,6 +17,14 @@ At a high-level, it:
 -------------------------------------------------------------------------------
 TESTS COVERED
 -------------------------------------------------------------------------------
+Phase 0: Public Endpoints (Unauthenticated)
+  ✓ Authentication rejection test (401 Unauthorized)
+  ✓ Basic health check (GET /status)
+  ✓ Detailed status endpoint (GET /status/detailed)
+  ✓ Public user profile (GET /public/users/:owner)
+  ✓ Public albums list (GET /public/users/:owner/albums)
+  ✓ Public images list (GET /public/users/:owner/images)
+
 Phase 1: Setup & Initialization
   ✓ Environment variable validation
   ✓ Sharp dependency check
@@ -94,10 +102,9 @@ Phase 12: Cleanup & Verification
 -------------------------------------------------------------------------------
 USAGE
 -------------------------------------------------------------------------------
-cd packages/e2e         # Navigate into this directory
-npm install             # Install NPM dependencies
-cp .env.example .env    # Add PIXFLARE_API_TOKEN to .env
-npm run test            # Run the tests!
+make e2e-setup          # Setup dependencies and create .env
+                        # Then add PIXFLARE_API_TOKEN to packages/e2e/.env
+make e2e                # Run the tests!
 
 -------------------------------------------------------------------------------
 PREREQUISITES

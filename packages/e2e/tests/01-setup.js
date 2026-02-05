@@ -20,7 +20,7 @@ function validateDependencies() {
     return true;
   } catch (err) {
     logger.fail(`Sharp dependency missing: ${err.message}`, true);
-    logger.error('Run: cd e2e && npm install');
+    logger.error('Run: make e2e-setup');
     testResults.addFailure('Validate Sharp dependency', err.message);
     return false;
   }

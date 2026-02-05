@@ -22,7 +22,7 @@ class HttpError extends Error {
  * Makes an HTTP request with retry logic.
  */
 async function request(method, path, options = {}) {
-  const { body, headers = {}, isUpload = false, returnBuffer = false } = options;
+  const { body, headers = {}, isUpload = false, returnBuffer = false, skipAuth = false } = options;
 
   if (!path) {
     throw new Error('Request path is required');
@@ -42,7 +42,7 @@ async function request(method, path, options = {}) {
   // Note: Upload URLs need auth even though they have a token query param
   const isCdnServing = path.startsWith('http') && !path.includes('/api/');
 
-  if (!isCdnServing && config.apiToken) {
+  if (!skipAuth && !isCdnServing && config.apiToken) {
     fetchOptions.headers['Authorization'] = `Bearer ${config.apiToken}`;
   }
 
@@ -174,4 +174,11 @@ export async function put(path, body, options = {}) {
  */
 export async function fetchImage(url) {
   return get(url, { returnBuffer: true });
+}
+
+/**
+ * Makes a GET request without authentication (for public endpoints).
+ */
+export async function getPublic(path, options = {}) {
+  return get(path, { ...options, skipAuth: true });
 }

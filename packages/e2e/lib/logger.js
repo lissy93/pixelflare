@@ -12,12 +12,12 @@ export const COLORS = {
   black: '\x1b[30m',
   red: '\x1b[31m',
   green: '\x1b[32m',
-  yellow: '\x1b[1;33m',  // Bright yellow for better visibility
+  yellow: '\x1b[1;33m', // Bright yellow for better visibility
   blue: '\x1b[34m',
   magenta: '\x1b[35m',
   cyan: '\x1b[36m',
   white: '\x1b[37m',
-  orange: '\x1b[1;33m',  // Use bright yellow instead of orange for warnings (better visibility)
+  orange: '\x1b[1;33m', // Use bright yellow instead of orange for warnings (better visibility)
 
   // Background colors
   bgRed: '\x1b[41m',
@@ -30,7 +30,7 @@ export const COLORS = {
  * Logs an informational message.
  */
 export function info(message) {
-  console.log(`${COLORS.blue}ℹ  ${COLORS.reset}${message}`);
+  console.log(`${COLORS.blue}🛈  ${COLORS.reset}${message}`);
 }
 
 /**
@@ -54,7 +54,7 @@ export function error(message, showBadge = false) {
  */
 export function warn(message, showBadge = false) {
   const badge = showBadge ? ` ${COLORS.yellow}[WARNING]${COLORS.reset}` : '';
-  console.log(`${COLORS.yellow}⚠  ${COLORS.reset}${message}${badge}`);
+  console.log(`${COLORS.yellow}♺  ${COLORS.reset}${message}${badge}`);
 }
 
 /**
@@ -106,7 +106,9 @@ export function step(message) {
  * Logs a test phase header.
  */
 export function phase(number, title) {
-  console.log(`\n${COLORS.magenta}${COLORS.bright}━━━ Phase ${number}: ${title} ━━━${COLORS.reset}`);
+  console.log(
+    `\n${COLORS.magenta}${COLORS.bright}━━━ Phase ${number}: ${title} ━━━${COLORS.reset}`
+  );
 }
 
 /**

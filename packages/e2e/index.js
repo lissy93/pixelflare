@@ -10,6 +10,7 @@ import context from './lib/test-context.js';
 import testResults from './lib/test-results.js';
 
 // Import test modules
+import * as publicEndpoints from './tests/00-public-endpoints.js';
 import * as setup from './tests/01-setup.js';
 import * as album from './tests/02-album.js';
 import * as upload from './tests/03-upload.js';
@@ -27,6 +28,7 @@ import * as cleanup from './tests/99-cleanup.js';
  * Test phases configuration.
  */
 const testPhases = [
+  { name: 'Public Endpoints', module: publicEndpoints, required: false },
   { name: 'Setup', module: setup, required: true },
   { name: 'Album', module: album, required: true },
   { name: 'Upload', module: upload, required: true },
