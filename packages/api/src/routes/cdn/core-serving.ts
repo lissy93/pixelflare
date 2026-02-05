@@ -28,6 +28,7 @@ import { serveEncryptedImage } from './encryption';
 import { getAuthenticatedOwner, trackImageServe, normalizeImageFormat } from './helpers';
 import { lookupImageByPath, type ImageRecord } from './image-lookup';
 import type { Database } from '@/lib/db';
+import { extractSafeClientHeaders } from '@/lib/request-utils';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
 import { checkCdnRateLimit } from '@/lib/rate-limit';
@@ -399,6 +400,7 @@ async function applyFormatConversion(
   try {
     const transformedResponse = await fetch(r2ImageUrl, {
       cf: cfOptions as RequestInitCfProperties,
+      headers: extractSafeClientHeaders(ctx.c),
     });
 
     if (transformedResponse.ok) {
@@ -752,6 +754,7 @@ async function generateVariantOnDemand(
     try {
       const transformedResponse = await fetch(r2ImageUrl, {
         cf: cfOptions as RequestInitCfProperties,
+        headers: extractSafeClientHeaders(ctx.c),
       });
 
       if (transformedResponse.ok) {
@@ -1083,7 +1086,7 @@ async function serveVariantImage(
   }
 
   // If base variant exists and format was requested, apply format conversion
-  if (finalFormat && baseVariantObject) {
+  if (finalFormat && baseVariantObject && baseVariantKey) {
     const converted = await tryConvertBaseVariant(
       ctx,
       variant,

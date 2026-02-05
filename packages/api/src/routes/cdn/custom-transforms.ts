@@ -28,6 +28,7 @@ import { now } from '@pixflare/shared/utils';
 import { getAuthenticatedOwner, trackImageServe, countCustomVariants } from './helpers';
 import { lookupImageByPath } from './image-lookup';
 import { getDb } from '@/lib/db';
+import { extractSafeClientHeaders } from '@/lib/request-utils';
 import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { checkCustomTransformRateLimit } from '@/lib/rate-limit';
 import { getObject, getOriginalKey } from '@/lib/storage';
@@ -209,6 +210,7 @@ export async function serveImageWithCustomTransform(
       try {
         const transformedResponse = await fetch(r2ImageUrl, {
           cf: cfOptions as RequestInitCfProperties,
+          headers: extractSafeClientHeaders(c),
         });
 
         if (transformedResponse.ok) {
