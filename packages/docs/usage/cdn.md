@@ -110,7 +110,7 @@ Note that there are a few caveats, outlined in the [Limitations](#limitations) s
 
 ## Advanced Transformations
 
-The preset sizes and format conversions should cover off most use cases. But when precises control is needed, Pixelflare supports advanced transformations via URL query parameters. These enable you to request specific dimensions, quality, cropping as well as visual effects.
+The preset sizes and format conversions should cover off most use cases. But when precises control is needed, Pixelflare supports advanced transformations via URL query parameters. These enable you to request specific dimensions, quality, cropping as well as visual effects and modifications such as removing the background and cropping out extra whitespace around a subject.
 
 **Example:**
 
@@ -118,95 +118,40 @@ The preset sizes and format conversions should cover off most use cases. But whe
 
 ### Available Parameters
 
-#### Format Conversion
-
-```
-f=webp, f=avif, f=jpg, f=jpeg, f=auto
-```
-
-#### Dimensions
-
-```
-w=<pixels>    Width (1-9999)
-h=<pixels>    Height (1-9999)
-```
-
-#### Fit Modes
-
-How the image should be resized:
-
-```
-fit=scale-down    Don't enlarge, only shrink
-fit=contain       Fit inside dimensions, preserve aspect ratio
-fit=cover         Cover dimensions, crop excess
-fit=crop          Crop to exact dimensions
-fit=pad           Pad with background color
-fit=squeeze       Ignore aspect ratio
-```
-
-#### Quality
-
-```
-q=<1-100>    JPEG/WebP quality
-```
-
-#### Gravity (Crop Position)
-
-Where to focus when cropping:
-
-```
-g=center, g=top, g=bottom, g=left, g=right
-g=auto, g=face
-```
-
-#### Trim (Manual Crop)
-
-Crop specific pixels from each edge:
-
-```
-trim=top:10,left:20,right:20,bottom:10
-```
-
-Maximum: 1000 pixels per side.
-
-#### Effects
-
-```
-blur=<1-250>      Blur radius
-sharpen=<0-10>    Sharpen amount
-br=<0.5-2.0>      Brightness multiplier
-co=<0.5-2.0>      Contrast multiplier
-sat=<0-2.0>       Saturation multiplier (0 = grayscale)
-gam=<0.5-2.0>     Gamma correction
-```
-
-#### Rotation & Flip
-
-```
-r=0, r=90, r=180, r=270    Rotate degrees
-flip=h, flip=v, flip=hv    Horizontal, vertical, or both
-```
-
-#### Background Color
-
-```
-bg=<hex>    Background color (6-char hex without #)
-            Example: bg=ffffff (white)
-```
-
-#### Metadata
-
-```
-meta=keep         Keep all metadata
-meta=none         Strip all metadata
-meta=copyright    Keep only copyright
-```
+| Parameter | Description | Values |
+|-----------|-------------|--------|
+| **Format & Quality** | | |
+| Format (`f=`) | Output image format. Auto negotiates based on browser support. | `auto`, `avif`, `webp`, `jpeg`, `baseline-jpeg`, `png` (default: **`auto`**) |
+| Quality (`q=`) | Compression quality. Higher values mean better quality but larger file size. | `1-100` (default: **`85`**) |
+| **Dimensions & Fit** | | |
+| Width (`w=`) | Target width in pixels. Omit to maintain aspect ratio. | `1-4096` (default: **original**) |
+| Height (`h=`) | Target height in pixels. Omit to maintain aspect ratio. | `1-4096` (default: **original**) |
+| Fit Mode (`fit=`) | How the image should be resized. Options: `scale-down` (shrink only, never enlarge), `contain` (fit within, may letterbox), `cover` (fill completely, may crop), `crop` (like cover with gravity), `pad` (fit with padding), `squeeze` (exact size, may distort). | `scale-down`, `contain`, `cover`, `crop`, `pad`, `squeeze` (default: **`scale-down`**) |
+| **Cropping & Position** | | |
+| Gravity (`g=`) | Focus point for cropping. Face detection automatically focuses on detected faces. | `auto`, `center`, `face`, `top`, `bottom`, `left`, `right` (default: **`auto`**) |
+| Trim (`trim=`) | Crop specific pixels from edges. Format: `top:N,left:N,right:N,bottom:N`. Max 1000px per side. | Example: `top:10,left:20,right:20,bottom:10` (default: **none**) |
+| **Color & Effects** | | |
+| Blur (`blur=`) | Apply Gaussian blur. Higher values create more blur. | `1-250` (default: **none**) |
+| Sharpen (`sharpen=`) | Sharpen the image. Higher values increase sharpness. | `0-10` (default: **`0`**) |
+| Brightness (`br=`) | Adjust brightness. 1.0 is normal, below darkens, above brightens. | `0.5-2.0` (default: **`1.0`**) |
+| Contrast (`co=`) | Adjust contrast. 1.0 is normal, below reduces, above increases. | `0.5-2.0` (default: **`1.0`**) |
+| Saturation (`sat=`) | Adjust color saturation. 0 is grayscale, 1.0 is normal, 2.0 is vivid. | `0-2.0` (default: **`1.0`**) |
+| Gamma (`gam=`) | Adjust gamma correction. Below 1.0 darkens, above 1.0 brightens midtones. | `0.5-2.0` (default: **`1.0`**) |
+| **Rotation & Flip** | | |
+| Rotation (`r=`) | Rotate the image clockwise by the specified degrees. | `0`, `90`, `180`, `270` (default: **`0`**) |
+| Flip (`flip=`) | Mirror the image. `h`=horizontal, `v`=vertical, `hv`=both. | `h`, `v`, `hv` (default: **none**) |
+| **Background & Metadata** | | |
+| Background Removal (`segment=`) | AI-powered background removal. Creates transparency (use with PNG/WebP formats). | `foreground` (default: **disabled**) |
+| Background Color (`bg=`) | Fill transparent areas or padding with this color. 6-digit hex without `#`. | Example: `ffffff` (white), `000000` (black) (default: **transparent**) |
+| Metadata (`meta=`) | Control whether EXIF metadata is preserved in the output image. | `none`, `copyright`, `keep` (default: **`none`**) |
 
 ### Tips
 
-- Setting the format to `f=auto` enables format auto-negotiation based on what the user's device/browser supports
-- When trimming/cropping an image, you can use `g=auto`  or `g=face` to enable smart cropping, which detects important areas or faces
-- // TODO: Add background remove, and auto quality
+- Set `f=auto` to enable automatic format negotiation based on browser support (serves AVIF to modern browsers, WebP as fallback)
+- Use `g=face` or `g=auto` for smart cropping that detects faces or important areas
+- Combine `segment=foreground` with `f=png` or `f=webp` for AI background removal with transparency
+- All numeric parameters are auto-clamped to their valid ranges (values outside the range are adjusted, not rejected)
+
 
 ---
 
