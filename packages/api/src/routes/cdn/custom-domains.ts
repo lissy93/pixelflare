@@ -10,6 +10,8 @@ import {
   DEFAULT_VARIANT,
   type VariantPreset,
   type UrlSafeImageFormat,
+  parseCustomTransformParams,
+  type CustomTransformParams,
 } from '@pixflare/config';
 import { extractRequestedFormat } from '@pixflare/shared';
 import type { Env } from '@pixflare/shared/types';
@@ -89,6 +91,16 @@ interface CustomDomainContext {
   set: (key: string, value: unknown) => void;
 }
 
+/**
+ * Helper to check if request has custom transform parameters
+ * Returns custom params if present, null otherwise
+ */
+function getCustomTransformParams(c: CustomDomainContext): CustomTransformParams | null {
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  return parseCustomTransformParams(searchParamsObj);
+}
+
 export async function handleCustomDomainRequest(
   c: CustomDomainContext,
   hostname: string,
@@ -99,6 +111,14 @@ export async function handleCustomDomainRequest(
     album: string,
     filename: string,
     variant: VariantPreset,
+    requestedFormatFromUrl?: UrlSafeImageFormat | null
+  ) => Promise<Response>,
+  serveImageWithCustomTransform: (
+    c: CustomDomainContext,
+    owner: string,
+    album: string,
+    filename: string,
+    customParams: CustomTransformParams,
     requestedFormatFromUrl?: UrlSafeImageFormat | null
   ) => Promise<Response>
 ): Promise<Response | null> {
@@ -318,6 +338,20 @@ export async function handleCustomDomainRequest(
     if (variantError) return variantError;
 
     const image = result[0];
+
+    // Check for custom transform parameters
+    const customParams = getCustomTransformParams(c);
+    if (customParams) {
+      return await serveImageWithCustomTransform(
+        c,
+        image.owner,
+        image.album_slug,
+        image.filename,
+        customParams,
+        requestedFormat
+      );
+    }
+
     return await serveImage(
       c,
       image.owner,
@@ -335,6 +369,19 @@ export async function handleCustomDomainRequest(
     const requestedVariant = (customPath.variant || DEFAULT_VARIANT) as VariantPreset;
     const variantError = validateVariant(requestedVariant, c.json);
     if (variantError) return variantError;
+
+    // Check for custom transform parameters
+    const customParams = getCustomTransformParams(c);
+    if (customParams) {
+      return await serveImageWithCustomTransform(
+        c,
+        customDomainResult.owner,
+        customPath.album,
+        customPath.filename,
+        customParams,
+        requestedFormat
+      );
+    }
 
     return await serveImage(
       c,

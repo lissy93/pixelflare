@@ -55,11 +55,13 @@ export async function customDomainMiddleware(c: Context<{ Bindings: Env }>, next
   // Handle custom domain requests (profile pages and CDN routes)
   const { handleCustomDomainRequest } = await import('@/routes/cdn/custom-domains');
   const { serveImage } = await import('@/routes/cdn/core-serving');
+  const { serveImageWithCustomTransform } = await import('@/routes/cdn/custom-transforms');
   const customDomainResponse = await handleCustomDomainRequest(
     c,
     url.hostname,
     url.pathname,
-    serveImage
+    serveImage,
+    serveImageWithCustomTransform
   );
   if (customDomainResponse) {
     return customDomainResponse;

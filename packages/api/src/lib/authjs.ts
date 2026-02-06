@@ -103,6 +103,11 @@ export function createAuthConfig(env: Env): AuthConfig {
     trustHost: true,
     providers,
 
+    // Use custom login page instead of Auth.js default UI
+    pages: {
+      signIn: '/login',
+    },
+
     session: {
       strategy: 'jwt',
       maxAge: SESSION_MAX_AGE_DAYS * 24 * 60 * 60, // 7 days in seconds
