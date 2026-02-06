@@ -371,6 +371,22 @@ async function applyFormatConversion(
   format: UrlSafeImageFormat,
   variantPreset?: VariantPreset
 ): Promise<{ body: ArrayBuffer; contentType: string; etag: string } | null> {
+  const { image } = ctx;
+  const logger = getLogger(ctx.c);
+
+  // Skip CF transformation if format already matches, cos no conversion needed
+  if (!variantPreset) {
+    const { formatMatches } = await import('@/lib/variants');
+    if (formatMatches(image.content_type, format)) {
+      logger.debug('Skipping format conversion - format already matches', {
+        format,
+        originalContentType: image.content_type,
+        imageId: image.id,
+      });
+      return null; // Caller will serve original
+    }
+  }
+
   const cfOptions = variantPreset
     ? buildCfImageOptions(variantPreset, format)
     : {
@@ -379,9 +395,7 @@ async function applyFormatConversion(
         },
       };
 
-  const logger = getLogger(ctx.c);
-
-  // Safety check: ensure we're not trying to fetch from a variant path for format conversion
+  // Ensure we're not trying to fetch from a variant path for format conversion
   // Format conversion should ALWAYS happen from the original file or a cached variant that EXISTS
   if (r2ImageUrl.includes('/__variants/') && !variantPreset) {
     logger.error(
@@ -401,6 +415,7 @@ async function applyFormatConversion(
     const transformedResponse = await fetch(r2ImageUrl, {
       cf: cfOptions as RequestInitCfProperties,
       headers: extractSafeClientHeaders(ctx.c),
+      signal: AbortSignal.timeout(30000),
     });
 
     if (transformedResponse.ok) {
@@ -420,10 +435,11 @@ async function applyFormatConversion(
       return { body, contentType, etag };
     }
 
+    // CF Image Resizing returned error status
     const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
     logger.error(
-      'Format conversion failed',
-      new Error(`CF Image Resizing returned ${transformedResponse.status}`),
+      'Format conversion failed - CF returned error status',
+      new Error(`CF Image Resizing HTTP ${transformedResponse.status}`),
       {
         format,
         variant: variantPreset || 'none',
@@ -436,7 +452,7 @@ async function applyFormatConversion(
       }
     );
   } catch (error) {
-    logger.error('Format conversion error', error, {
+    logger.error('Format conversion fetch failed (timeout or network error)', error, {
       format,
       variant: variantPreset || 'none',
       url: r2ImageUrl,
@@ -742,6 +758,31 @@ async function generateVariantOnDemand(
     const cfOptions = buildCfImageOptions(variant, finalFormat);
 
     const logger = getLogger(c);
+
+    // Optimization: Skip CF transformation if it wouldn't change the image
+    const { shouldSkipTransformation } = await import('@/lib/variants');
+    if (
+      shouldSkipTransformation(
+        image.width,
+        image.height,
+        image.content_type,
+        finalFormat,
+        cfOptions.image
+      )
+    ) {
+      logger.debug('Skipping CF transformation - no changes needed', {
+        imageId: image.id,
+        variant,
+        originalWidth: image.width,
+        originalHeight: image.height,
+        originalContentType: image.content_type,
+        requestedFormat: finalFormat || 'none',
+      });
+
+      // Serve original directly
+      return await tryServeCachedVariant(ctx, 'original', originalKey, originalObject);
+    }
+
     logger.debug('Generating variant on-demand', {
       imageId: image.id,
       variant,
@@ -755,9 +796,26 @@ async function generateVariantOnDemand(
       const transformedResponse = await fetch(r2ImageUrl, {
         cf: cfOptions as RequestInitCfProperties,
         headers: extractSafeClientHeaders(ctx.c),
+        signal: AbortSignal.timeout(30000), // 30s timeout for CF Image Resizing
       });
 
-      if (transformedResponse.ok) {
+      if (!transformedResponse.ok) {
+        // CF Image Resizing returned error status - log and fallback to original
+        const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
+        logger.error(
+          'CF Image Resizing returned error status',
+          new Error(`CF Image Resizing HTTP ${transformedResponse.status}`),
+          {
+            imageId: image.id,
+            variant,
+            status: transformedResponse.status,
+            statusText: transformedResponse.statusText,
+            errorBody,
+            requestedFormat: finalFormat || 'none',
+          }
+        );
+        // Fall through to serve original
+      } else if (transformedResponse.ok) {
         const cfResized = transformedResponse.headers.get('cf-resized');
         const wasTransformed = cfResized !== null;
 
@@ -889,13 +947,61 @@ async function generateVariantOnDemand(
         // - Image is already smaller than requested size
         // - Cloudflare service issues or timeouts
         // - Image format doesn't support transformation
-        //
+        const logger = getLogger(c);
+
+        // CRITICAL FIX: If format conversion was requested but dimensions caused passthrough,
+        // we still need to apply format conversion separately
+        if (finalFormat && r2CustomDomain) {
+          const { formatMatches } = await import('@/lib/variants');
+          const originalContentType =
+            transformedResponse.headers.get('Content-Type') || contentType;
+
+          if (!formatMatches(originalContentType, finalFormat)) {
+            logger.debug(
+              'Passthrough detected but format mismatch - applying format-only conversion',
+              {
+                imageId: image.id,
+                variant,
+                originalContentType,
+                requestedFormat: finalFormat,
+              }
+            );
+
+            // Apply format-only conversion on the original
+            const converted = await applyFormatConversion(ctx, r2ImageUrl, finalFormat);
+            if (converted) {
+              // Successfully converted format
+              trackImageServe(c.executionCtx, c.env, {
+                owner,
+                imageId: image.id,
+                variant: `${variant}-passthrough-converted`,
+                statusCode: 200,
+                bytesTransferred: converted.body.byteLength,
+                cfIpCountry: c.req.header('CF-IPCountry') || null,
+                referrer: c.req.header('Referer') || null,
+                requestedFormat: finalFormat,
+              });
+
+              return new Response(converted.body, {
+                headers: {
+                  'Content-Type': converted.contentType,
+                  'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+                  ETag: converted.etag,
+                  [X_VARIANT_STATUS]: 'passthrough-format-converted',
+                  ...CORS_HEADERS_CDN,
+                },
+              });
+            }
+            // Fall through if conversion failed - serve original
+          }
+        }
+
+        // No format conversion needed or conversion failed - serve passthrough original
         // CRITICAL: We MUST NOT cache this response with immutable headers,
         // as it would cache the full-size original at the variant URL forever.
         // Instead, use short-lived cache and enqueue for proper variant generation.
         const contentLength = transformedResponse.headers.get('Content-Length');
         const bytesTransferred = contentLength ? parseInt(contentLength, 10) : 0;
-        const logger = getLogger(c);
 
         if (c.env.VARIANT_QUEUE) {
           enqueueVariantGeneration(
@@ -942,12 +1048,16 @@ async function generateVariantOnDemand(
       }
     } catch (error) {
       const logger = getLogger(c);
-      logger.error('CF Image Resizing failed, falling back to original', error, {
-        owner,
-        album: ctx.album,
-        filename: ctx.filename,
-        variant,
-      });
+      logger.error(
+        'CF Image Resizing fetch failed (timeout or network error), falling back to original',
+        error,
+        {
+          owner,
+          album: ctx.album,
+          filename: ctx.filename,
+          variant,
+        }
+      );
     }
   }
 

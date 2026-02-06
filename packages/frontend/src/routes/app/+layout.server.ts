@@ -5,7 +5,7 @@
  * Ensures users are authenticated before accessing protected content.
  *
  * Auth mode handling:
- * - authjs: Validates Auth.js session cookie, redirects to /auth/signin if invalid
+ * - authjs: Validates Auth.js session cookie, redirects to /login if invalid
  * - cloudflare: SSR disabled, this code doesn't run (client-side only)
  * - none: No authentication required, allows all requests
  */
@@ -43,7 +43,7 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
       logger.debug('No session token found in cookies', { path: url.pathname });
       throw redirect(
         302,
-        `/auth/signin?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
+        `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
       );
     }
 
@@ -54,7 +54,7 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
       logger.warn('Session token validation failed', { path: url.pathname });
       throw redirect(
         302,
-        `/auth/signin?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
+        `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
       );
     }
 
@@ -70,7 +70,7 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
     logger.error('Auth guard error', { error, path: url.pathname });
     throw redirect(
       302,
-      `/auth/signin?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
+      `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
     );
   }
 };

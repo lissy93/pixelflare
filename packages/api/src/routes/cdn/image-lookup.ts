@@ -27,6 +27,8 @@ export interface ImageRecord {
   deleted_at: string | null; // ISO timestamp or null
   uploaded: number; // SQLite boolean (0 or 1)
   content_type: string | null;
+  width: number | null;
+  height: number | null;
 }
 
 /**

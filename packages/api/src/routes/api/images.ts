@@ -360,6 +360,12 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
   const customPrefix = `${owner}/${album}/${filename}-custom-`;
   const listed = await bucket.list({ prefix: customPrefix });
 
+  // Map short prefixes back to full parameter names
+  const paramKeyMap: Record<string, string> = {
+    seg: 'segment',
+    sharp: 'sharpen',
+  };
+
   for (const obj of listed.objects) {
     const key = obj.key;
     const variantKey = key.substring(customPrefix.length);
@@ -370,7 +376,10 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
     for (const part of parts) {
       const match = part.match(/^([a-z]+)(.+)$/);
       if (match) {
-        const [, paramKey, paramValue] = match;
+        const [, shortKey, paramValue] = match;
+        // Map short key to full parameter name (e.g., "seg" → "segment")
+        // eslint-disable-next-line security/detect-object-injection -- shortKey is validated by regex to be [a-z]+ only
+        const paramKey = paramKeyMap[shortKey] || shortKey;
         const numValue = parseFloat(paramValue);
         // eslint-disable-next-line security/detect-object-injection -- paramKey is validated by regex to be [a-z]+ only
         params[paramKey] = isNaN(numValue) ? paramValue : numValue;

@@ -211,9 +211,28 @@ export async function serveImageWithCustomTransform(
         const transformedResponse = await fetch(r2ImageUrl, {
           cf: cfOptions as RequestInitCfProperties,
           headers: extractSafeClientHeaders(c),
+          signal: AbortSignal.timeout(30000), // 30s timeout for CF Image Resizing
         });
 
-        if (transformedResponse.ok) {
+        if (!transformedResponse.ok) {
+          // CF Image Resizing returned error status - log and fallback to original
+          const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
+          const logger = getLogger(c);
+          logger.error(
+            'Custom transform failed - CF returned error status',
+            new Error(`CF Image Resizing HTTP ${transformedResponse.status}`),
+            {
+              owner,
+              album,
+              filename,
+              variantKey,
+              status: transformedResponse.status,
+              statusText: transformedResponse.statusText,
+              errorBody,
+            }
+          );
+          // Fall through to serve original
+        } else if (transformedResponse.ok) {
           const cfResized = transformedResponse.headers.get('cf-resized');
           const wasTransformed = cfResized !== null;
           const transformedBody = await transformedResponse.arrayBuffer();
@@ -262,7 +281,7 @@ export async function serveImageWithCustomTransform(
         }
       } catch (error) {
         const logger = getLogger(c);
-        logger.warn('Custom transform failed, falling back to original', {
+        logger.warn('Custom transform fetch failed (timeout or network error), falling back to original', {
           owner,
           album,
           filename,
