@@ -19,7 +19,7 @@ import {
 // CUSTOM_TRANSFORM_RATE_LIMIT, CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS, and MAX_CUSTOM_VARIANTS_PER_IMAGE
 // are now exported from api.ts
 
-export const MAX_DIMENSION = 9999;
+export const MAX_DIMENSION = 4096;
 export const MIN_DIMENSION = 1;
 
 export const COLOR_FACTOR_MIN = 0.5;
@@ -45,6 +45,7 @@ export const CUSTOM_PARAM_KEYS = [
   'flip',
   'bg',
   'meta',
+  'segment',
 ] as const;
 
 export type CustomParamKey = (typeof CUSTOM_PARAM_KEYS)[number];
@@ -67,6 +68,7 @@ export interface CustomTransformParams {
   flip?: string;
   bg?: string;
   meta?: string;
+  segment?: string;
 }
 
 function isValidHexColor(value: string): boolean {
@@ -279,6 +281,13 @@ export function parseCustomTransformParams(
     hasParams = true;
   }
 
+  const segment = searchParams.segment;
+  if (segment) {
+    if (segment !== 'foreground') return null;
+    params.segment = segment;
+    hasParams = true;
+  }
+
   return hasParams ? params : null;
 }
 
@@ -309,6 +318,7 @@ export function buildCustomVariantKey(params: CustomTransformParams): string {
   if (params.flip) parts.push(`flip${params.flip}`);
   if (params.bg) parts.push(`bg${params.bg}`);
   if (params.meta) parts.push(`meta${params.meta}`);
+  if (params.segment) parts.push(`seg${params.segment}`);
 
   return parts.join('-');
 }
@@ -347,6 +357,7 @@ export function customParamsToImageTransformOptions(
   if (params.flip) options.flip = params.flip as any;
   if (params.bg) options.background = `#${params.bg}`;
   if (params.meta) options.metadata = params.meta as any;
+  if (params.segment) options.segment = params.segment as any;
 
   return options;
 }

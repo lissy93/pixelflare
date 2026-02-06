@@ -34,8 +34,6 @@ The values are:
 
 -->
 
-
-
 ---
 
 ## Original Image
@@ -63,7 +61,6 @@ On the public instance, the preset variants are:
 `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048`, `thumb`, `og-image`
 
 To use these, simply append the variant to the end of the image URL, such that the format would be like `https://pixelflare.cc/{owner}/{album}/{filename}/{variant}` or `https://pixelflare.cc/i/{image-id}/{variant}`
-
 
 **Examples:**
 
@@ -95,12 +92,14 @@ Modern formats like WebP and AVIF can be significantly more efficient. Pixelflar
 Requesting an image in a specific format is easy, just add or modify it's file extension. You can use `webp`, `avif` and `jpg`
 
 **Examples:**
+
 - https://pixelflare.cc/alicia/pics/dino.jpg
 - https://pixelflare.cc/i/i777nn.webp
 - http://cdn.as93.net/pics/dino.jpg
 - http://cdn.as93.net/i777nn.avif
 
 You can also request both a specific size and format:
+
 - https://pixelflare.cc/alicia/pics/dino.webp/w512
 - https://pixelflare.cc/i/i777nn.avif/thumb
 - http://cdn.as93.net/pics/dino.jpg/w1024
@@ -109,16 +108,13 @@ Note that there are a few caveats, outlined in the [Limitations](#limitations) s
 
 ---
 
-
 ## Advanced Transformations
-
 
 The preset sizes and format conversions should cover off most use cases. But when precises control is needed, Pixelflare supports advanced transformations via URL query parameters. These enable you to request specific dimensions, quality, cropping as well as visual effects.
 
-
 **Example:**
-- https://pixelflare.cc/alicia/pics/dino.jpg?w=800&h=600&fit=cover&q=85
 
+- https://pixelflare.cc/alicia/pics/dino.jpg?w=800&h=600&fit=cover&q=85
 
 ### Available Parameters
 
@@ -127,8 +123,6 @@ The preset sizes and format conversions should cover off most use cases. But whe
 ```
 f=webp, f=avif, f=jpg, f=jpeg, f=auto
 ```
-
-
 
 #### Dimensions
 
@@ -209,10 +203,10 @@ meta=copyright    Keep only copyright
 ```
 
 ### Tips
+
 - Setting the format to `f=auto` enables format auto-negotiation based on what the user's device/browser supports
 - When trimming/cropping an image, you can use `g=auto`  or `g=face` to enable smart cropping, which detects important areas or faces
 - // TODO: Add background remove, and auto quality
-
 
 ---
 

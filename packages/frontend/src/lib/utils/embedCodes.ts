@@ -129,6 +129,7 @@ export interface CustomTransformParams {
   q?: number;
   f?: string;
   g?: string;
+  trim?: string;
   blur?: number;
   sharpen?: number;
   br?: number;
@@ -138,6 +139,8 @@ export interface CustomTransformParams {
   r?: string;
   flip?: string;
   bg?: string;
+  meta?: string;
+  segment?: string;
 }
 
 export interface BuildUrlOptions {
@@ -161,6 +164,7 @@ function buildQueryString(params: CustomTransformParams): string {
   if (params.q !== undefined) searchParams.set('q', params.q.toString());
   if (params.f) searchParams.set('f', params.f);
   if (params.g) searchParams.set('g', params.g);
+  if (params.trim) searchParams.set('trim', params.trim);
   if (params.blur !== undefined) searchParams.set('blur', params.blur.toString());
   if (params.sharpen !== undefined) searchParams.set('sharpen', params.sharpen.toString());
   if (params.br !== undefined) searchParams.set('br', params.br.toString());
@@ -170,6 +174,8 @@ function buildQueryString(params: CustomTransformParams): string {
   if (params.r) searchParams.set('r', params.r);
   if (params.flip) searchParams.set('flip', params.flip);
   if (params.bg) searchParams.set('bg', params.bg);
+  if (params.meta) searchParams.set('meta', params.meta);
+  if (params.segment) searchParams.set('segment', params.segment);
 
   const queryString = searchParams.toString();
   return queryString ? `?${queryString}` : '';

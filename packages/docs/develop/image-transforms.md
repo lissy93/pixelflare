@@ -58,25 +58,26 @@ GET /i/{shortId}?w=400&blur=10
 
 All parameters are optional. Parameter validation and parsing happens in [`packages/config/src/custom-transform-params.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/custom-transform-params.ts).
 
-| Param     | Type   | Range                                        | Description                        |
-| --------- | ------ | -------------------------------------------- | ---------------------------------- |
-| `w`       | number | 1-9999                                       | Width in pixels                    |
-| `h`       | number | 1-9999                                       | Height in pixels                   |
-| `fit`     | string | see below                                    | Resize mode                        |
-| `q`       | number | 1-100                                        | Quality (default 85)               |
-| `f`       | string | avif, webp, jpeg, png, auto                  | Output format                      |
-| `g`       | string | auto, center, face, top, bottom, left, right | Gravity/focus point                |
-| `blur`    | number | 1-250                                        | Blur radius                        |
-| `sharpen` | number | 1-10                                         | Sharpen amount                     |
-| `br`      | number | 0.5-2.0                                      | Brightness                         |
-| `co`      | number | 0.5-2.0                                      | Contrast                           |
-| `sat`     | number | 0-2.0                                        | Saturation                         |
-| `gam`     | number | 0.5-2.0                                      | Gamma                              |
-| `r`       | number | 0, 90, 180, 270                              | Rotation degrees                   |
-| `flip`    | string | h, v, hv                                     | Flip direction                     |
-| `bg`      | string | 6-digit hex                                  | Background color (no #)            |
-| `trim`    | string | top:N,left:N,...                             | Crop margins (max 1000px per side) |
-| `meta`    | string | keep, copyright, none                        | Metadata handling                  |
+| Param     | Type   | Range                                        | Description                               |
+| --------- | ------ | -------------------------------------------- | ----------------------------------------- |
+| `w`       | number | 1-4096                                       | Width in pixels                           |
+| `h`       | number | 1-4096                                       | Height in pixels                          |
+| `fit`     | string | see below                                    | Resize mode                               |
+| `q`       | number | 1-100                                        | Quality (default 85)                      |
+| `f`       | string | avif, webp, jpeg, baseline-jpeg, png, auto   | Output format                             |
+| `g`       | string | auto, center, face, top, bottom, left, right | Gravity/focus point                       |
+| `blur`    | number | 1-250                                        | Blur radius                               |
+| `sharpen` | number | 0-10                                         | Sharpen amount                            |
+| `br`      | number | 0.5-2.0                                      | Brightness                                |
+| `co`      | number | 0.5-2.0                                      | Contrast                                  |
+| `sat`     | number | 0-2.0                                        | Saturation                                |
+| `gam`     | number | 0.5-2.0                                      | Gamma                                     |
+| `r`       | number | 0, 90, 180, 270                              | Rotation degrees                          |
+| `flip`    | string | h, v, hv                                     | Flip direction                            |
+| `bg`      | string | 6-digit hex                                  | Background color (no #)                   |
+| `trim`    | string | top:N,left:N,...                             | Crop margins (max 1000px per side)        |
+| `meta`    | string | keep, copyright, none                        | Metadata handling                         |
+| `segment` | string | foreground                                   | AI background removal (requires PNG/WebP) |
 
 **Fit modes:**
 
@@ -85,6 +86,25 @@ All parameters are optional. Parameter validation and parsing happens in [`packa
 - `cover` - fill dimensions, may crop
 - `crop` - same as cover but allows gravity positioning
 - `pad` - fit within dimensions, pad with background color
+- `squeeze` - resize exactly to dimensions, ignoring aspect ratio
+
+**Background Removal (AI):**
+
+The `segment` parameter uses AI to automatically detect and isolate the subject:
+
+- `foreground` - removes background, making it transparent
+
+⚠️ **Important:** Background removal creates transparent pixels, so:
+
+- Use PNG or WebP format for best results (`?segment=foreground&f=png`)
+- JPEG does not support transparency and may show artifacts
+- Works best with images that have clear foreground subjects
+
+Example:
+
+```
+https://cdn.example.com/alice/photos/portrait.jpg?segment=foreground&f=png
+```
 
 ### Rate Limits
 

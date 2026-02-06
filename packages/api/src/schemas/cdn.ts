@@ -71,19 +71,19 @@ const CustomTransformQueryParams = z.object({
     .number()
     .int()
     .min(1)
-    .max(9999)
+    .max(4096)
     .optional()
     .openapi({
-      param: { name: 'w', in: 'query', description: 'Width in pixels (1-9999)', example: 800 },
+      param: { name: 'w', in: 'query', description: 'Width in pixels (1-4096)', example: 800 },
     }),
   h: z.coerce
     .number()
     .int()
     .min(1)
-    .max(9999)
+    .max(4096)
     .optional()
     .openapi({
-      param: { name: 'h', in: 'query', description: 'Height in pixels (1-9999)', example: 600 },
+      param: { name: 'h', in: 'query', description: 'Height in pixels (1-4096)', example: 600 },
     }),
   fit: z
     .enum(['scale-down', 'contain', 'cover', 'crop', 'pad', 'squeeze'])
@@ -101,7 +101,7 @@ const CustomTransformQueryParams = z.object({
       param: { name: 'q', in: 'query', description: 'Quality (1-100)', example: 85 },
     }),
   f: z
-    .enum(['auto', 'avif', 'webp', 'jpeg', 'png'])
+    .enum(['auto', 'avif', 'webp', 'jpeg', 'baseline-jpeg', 'png'])
     .optional()
     .openapi({
       param: { name: 'f', in: 'query', description: 'Output format', example: 'webp' },
@@ -135,11 +135,11 @@ const CustomTransformQueryParams = z.object({
   sharpen: z.coerce
     .number()
     .int()
-    .min(1)
+    .min(0)
     .max(10)
     .optional()
     .openapi({
-      param: { name: 'sharpen', in: 'query', description: 'Sharpen amount (1-10)', example: 5 },
+      param: { name: 'sharpen', in: 'query', description: 'Sharpen amount (0-10)', example: 5 },
     }),
   br: z.coerce
     .number()
@@ -212,6 +212,18 @@ const CustomTransformQueryParams = z.object({
     .optional()
     .openapi({
       param: { name: 'meta', in: 'query', description: 'Metadata handling', example: 'none' },
+    }),
+  segment: z
+    .enum(['foreground'])
+    .optional()
+    .openapi({
+      param: {
+        name: 'segment',
+        in: 'query',
+        description:
+          'AI-powered background removal. Output will have transparent background (use PNG/WebP format)',
+        example: 'foreground',
+      },
     }),
 });
 
