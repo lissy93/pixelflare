@@ -81,9 +81,7 @@
   let chart: echarts.ECharts | null = null;
 
   // Determine if we're showing bandwidth (variants, formats) or requests (others)
-  const isShowingBandwidth = $derived(
-    dimensionType === 'variants' || dimensionType === 'formats'
-  );
+  const isShowingBandwidth = $derived(dimensionType === 'variants' || dimensionType === 'formats');
 
   // Transform data for chart based on dimension type
   const chartData = $derived.by(() => {
@@ -166,6 +164,8 @@
     const formatter = isShowingBandwidth ? formatBytes : formatCompactNumber;
 
     const option: echarts.EChartsCoreOption = {
+      animationDuration: 350,
+      animationEasing: 'circularInOut',
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },

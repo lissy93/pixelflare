@@ -48,6 +48,7 @@
     externalCustomParams?: CustomTransformParams;
     encryptedTokenUrl?: string | null;
     simpleView?: boolean;
+    idOnlyMode?: boolean;
   }
 
   const {
@@ -56,6 +57,7 @@
     externalCustomParams,
     encryptedTokenUrl,
     simpleView = false,
+    idOnlyMode = false,
   }: Props = $props();
 
   // Constants
@@ -68,9 +70,16 @@
   let urlFormat = $state<'full' | 'short'>('full');
   let hostSelection = $state<'default' | 'custom'>('default');
   let customDomain = $state<CustomDomainResource | null>(null);
+
+  // Initialize urlFormat based on idOnlyMode immediately
+  $effect(() => {
+    if (idOnlyMode) {
+      urlFormat = 'short';
+      hostSelection = 'default';
+    }
+  });
   let aiAnalysis = $state<AIAnalysisResource | null>(null);
-  let baseHost = $state('');
-  let enabledFormats = $state<Set<string>>(new Set());
+  let enabledFormats = $state<Set<string>>(new Set(['url', 'html', 'markdown']));
   let customParams = $state<CustomTransformParams>({});
   let tempCustomParams = $state<CustomTransformParams>({});
   let lastCustomParamsUpdate = $state(0);
@@ -78,7 +87,17 @@
   let showSaveModal = $state(false);
   let canAccessCustomVariants = $state<boolean | null>(null);
 
-  // Helper functions (pure, no reactive dependencies)
+  // Extract baseHost from image URLs
+  const baseHost = $derived.by(() => {
+    if (hasValidImageUrls(image)) {
+      try {
+        return new URL(image.urls.default).host;
+      } catch {
+        return '';
+      }
+    }
+    return '';
+  });
 
   /** Check if size value represents custom mode */
   function isCustomSize(size: string): boolean {
@@ -252,7 +271,7 @@
     ];
   });
 
-  const isLoading = $derived(!baseHost);
+  const isLoading = $derived(!baseHost && !idOnlyMode);
   const useCustomDomain = $derived(hostSelection === 'custom');
   const availableFormats = $derived(EMBED_FORMATS.filter((f) => enabledFormats.has(f.value)));
 
@@ -497,43 +516,43 @@
       const settings = await getUserSettings();
       savedVariants = settings.saved_custom_variants || [];
     } catch (err) {
-      handleError(err, {
-        operation: 'Refresh saved variants after save',
-        component: 'EmbedCodesSection',
-      });
+      if (!isAuthError(err)) {
+        handleError(err, {
+          operation: 'Refresh saved variants after save',
+          component: 'EmbedCodesSection',
+        });
+      }
     }
   }
 
   // Lifecycle - initialization functions
+
+  /** Check if error is authentication-related (401/403) */
+  function isAuthError(err: unknown): boolean {
+    return (
+      (typeof err === 'object' &&
+        err !== null &&
+        'status' in err &&
+        (err.status === 401 || err.status === 403)) ||
+      (typeof err === 'object' &&
+        err !== null &&
+        'code' in err &&
+        (err.code === 'UNAUTHORIZED' || err.code === 'FORBIDDEN'))
+    );
+  }
 
   async function initializeBillingAccess() {
     try {
       const access = await checkPremiumFeatureAccess();
       canAccessCustomVariants = access.canAccess;
     } catch (err) {
-      handleError(err, {
-        operation: 'Check premium feature access',
-        component: 'EmbedCodesSection',
-      });
-      canAccessCustomVariants = false;
-    }
-  }
-
-  function initializeBaseHost() {
-    if (hasValidImageUrls(image)) {
-      try {
-        const url = new URL(image.urls.default);
-        baseHost = url.host;
-      } catch (err) {
+      if (!isAuthError(err)) {
         handleError(err, {
-          operation: 'Parse image URL for base host',
+          operation: 'Check premium feature access',
           component: 'EmbedCodesSection',
-          context: { url: image.urls.default },
         });
-        baseHost = window.location.host;
       }
-    } else {
-      baseHost = window.location.host;
+      canAccessCustomVariants = false;
     }
   }
 
@@ -544,10 +563,12 @@
       hostSelection = prefs.useCustomDomain ? 'custom' : 'default';
       enabledFormats = new Set(getEnabledEmbedFormats());
     } catch (err) {
-      handleError(err, {
-        operation: 'Load embed preferences',
-        component: 'EmbedCodesSection',
-      });
+      if (!isAuthError(err)) {
+        handleError(err, {
+          operation: 'Load embed preferences',
+          component: 'EmbedCodesSection',
+        });
+      }
       enabledFormats = new Set(['url', 'html', 'markdown']);
     }
   }
@@ -560,10 +581,12 @@
         hostSelection = 'default';
       }
     } catch (err) {
-      handleError(err, {
-        operation: 'Load custom domain',
-        component: 'EmbedCodesSection',
-      });
+      if (!isAuthError(err)) {
+        handleError(err, {
+          operation: 'Load custom domain',
+          component: 'EmbedCodesSection',
+        });
+      }
       customDomain = null;
       hostSelection = 'default';
     }
@@ -573,10 +596,13 @@
     try {
       aiAnalysis = await getImageAI(image.id);
     } catch (err) {
-      handleError(err, {
-        operation: 'Load AI analysis',
-        component: 'EmbedCodesSection',
-      });
+      // Silently skip - AI analysis is optional
+      if (!isAuthError(err)) {
+        handleError(err, {
+          operation: 'Load AI analysis',
+          component: 'EmbedCodesSection',
+        });
+      }
     }
   }
 
@@ -585,17 +611,18 @@
       const settings = await getUserSettings();
       savedVariants = settings.saved_custom_variants || [];
     } catch (err) {
-      handleError(err, {
-        operation: 'Load saved custom variants',
-        component: 'EmbedCodesSection',
-      });
+      if (!isAuthError(err)) {
+        handleError(err, {
+          operation: 'Load saved custom variants',
+          component: 'EmbedCodesSection',
+        });
+      }
       savedVariants = [];
     }
   }
 
   onMount(async () => {
     await initializeBillingAccess();
-    initializeBaseHost();
 
     if (simpleView) {
       enabledFormats = new Set(['url', 'html', 'markdown']);
@@ -611,7 +638,7 @@
   });
 </script>
 
-<div class="card bg-base-200 shadow-lg">
+<div class="card bg-base-200 shadow-lg" class:h-full={simpleView}>
   <div class="card-body">
     {#if !simpleView}
       <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
@@ -641,6 +668,8 @@
           </div>
         {/if}
       </div>
+    {:else if idOnlyMode}
+      <h2 class="card-title text-lg mb-3">{t(m.image_embed_codes)}</h2>
     {:else}
       <h3 class="font-semibold mb-3">{t(m.embed_embedCode)}</h3>
     {/if}
@@ -671,36 +700,34 @@
         </p>
       </div>
     {:else if isLoading}
-      {#if !simpleView}
-        <div class="space-y-4">
-          <div>
-            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_imageSize)}</div>
-            <div class="skeleton h-10 w-full rounded-lg"></div>
-          </div>
-          <div>
-            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedFormat)}</div>
-            <div class="skeleton h-10 w-full rounded-lg"></div>
-          </div>
-          <div>
-            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedCode)}</div>
-            <div class="skeleton h-20 w-full rounded-lg"></div>
-          </div>
+      <div class="space-y-4">
+        <div>
+          <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_imageSize)}</div>
+          <div class="skeleton h-10 w-full rounded-lg"></div>
         </div>
-      {:else}
-        <div class="space-y-4">
-          <div>
-            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedFormat)}</div>
-            <div class="skeleton h-10 w-full rounded-lg"></div>
-          </div>
-          <div>
-            <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedCode)}</div>
-            <div class="skeleton h-20 w-full rounded-lg"></div>
-          </div>
+        <div>
+          <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedFormat)}</div>
+          <div class="skeleton h-10 w-full rounded-lg"></div>
         </div>
-      {/if}
+        <div>
+          <div class="text-sm font-medium mb-2 opacity-70">{t(m.embed_embedCode)}</div>
+          <div class="skeleton h-20 w-full rounded-lg"></div>
+        </div>
+      </div>
     {:else}
-      {#if !simpleView}
-        {#if showCustomBuilder}
+      {#if showCustomBuilder}
+        <Select
+          value={selectedSize}
+          onchange={handleSizeChange}
+          options={sizeOptionsWithCustom}
+          label={t(m.embed_imageSize)}
+          id="size-select"
+        />
+      {:else}
+        <div
+          class="grid gap-3"
+          style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));"
+        >
           <Select
             value={selectedSize}
             onchange={handleSizeChange}
@@ -708,52 +735,39 @@
             label={t(m.embed_imageSize)}
             id="size-select"
           />
-        {:else}
-          <div
-            class="grid gap-3"
-            style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));"
-          >
-            <Select
-              value={selectedSize}
-              onchange={handleSizeChange}
-              options={sizeOptionsWithCustom}
-              label={t(m.embed_imageSize)}
-              id="size-select"
-            />
 
-            <Select
-              bind:value={selectedFormat}
-              options={formatOptions}
-              label={t(m.image_format)}
-              id="format-select"
-            />
-          </div>
+          <Select
+            bind:value={selectedFormat}
+            options={formatOptions}
+            label={t(m.image_format)}
+            id="format-select"
+          />
+        </div>
 
-          {#if hasWarnings || hasInfo}
-            <div class="text-xs text-base-content/60 -mt-1">
-              {allMessages[0]}
-              {#if allMessages.length > 1}
-                <span class="text-base-content/40">
-                  (+{allMessages.length - 1} more)
-                </span>
-              {/if}
-            </div>
-          {/if}
-        {/if}
-
-        {#if showCustomBuilder}
-          <div class="mt-4">
-            <CustomVariantBuilder
-              params={customParams}
-              onUpdate={handleCustomParamsUpdate}
-              onClear={handleCustomParamsClear}
-              onTest={handleTest}
-              testUrl={imageUrl}
-              onSave={handleOpenSaveModal}
-              canAccessFeature={canAccessCustomVariants ?? false}
-            />
+        {#if hasWarnings || hasInfo}
+          <div class="text-xs text-base-content/60 -mt-1">
+            {allMessages[0]}
+            {#if allMessages.length > 1}
+              <span class="text-base-content/40">
+                (+{allMessages.length - 1} more)
+              </span>
+            {/if}
           </div>
         {/if}
+      {/if}
+
+      {#if showCustomBuilder}
+        <div class="mt-4">
+          <CustomVariantBuilder
+            params={customParams}
+            onUpdate={handleCustomParamsUpdate}
+            onClear={handleCustomParamsClear}
+            onTest={handleTest}
+            testUrl={imageUrl}
+            onSave={handleOpenSaveModal}
+            canAccessFeature={canAccessCustomVariants ?? false}
+          />
+        </div>
       {/if}
 
       <Select
