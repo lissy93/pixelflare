@@ -138,6 +138,25 @@ export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 /**
+ * CDN serving configuration
+ */
+
+// Auto-complete lock TTL in seconds (prevents duplicate auto-complete operations)
+export const AUTO_COMPLETE_LOCK_TTL_SEC = 120;
+
+// Delay in milliseconds when waiting for lock acquisition to complete
+export const AUTO_COMPLETE_RETRY_DELAY_MS = 250;
+
+// Number of retries for metadata refresh after auto-complete
+export const METADATA_REFRESH_RETRY_COUNT = 3;
+
+// Delay in milliseconds between metadata refresh retries
+export const METADATA_REFRESH_RETRY_DELAY_MS = 50;
+
+// Throttle TTL in seconds for last_accessed_at updates (prevents excessive DB writes)
+export const LAST_ACCESSED_THROTTLE_TTL_SEC = 3600;
+
+/**
  * Logging configuration
  */
 

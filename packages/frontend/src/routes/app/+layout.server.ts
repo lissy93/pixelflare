@@ -41,10 +41,7 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
 
     if (!sessionToken) {
       logger.debug('No session token found in cookies', { path: url.pathname });
-      throw redirect(
-        302,
-        `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
-      );
+      throw redirect(302, `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`);
     }
 
     // Validate authentication server-side
@@ -52,10 +49,7 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
 
     if (!isAuthenticated) {
       logger.warn('Session token validation failed', { path: url.pathname });
-      throw redirect(
-        302,
-        `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
-      );
+      throw redirect(302, `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`);
     }
 
     // Pass session token to child pages for API requests
@@ -68,9 +62,6 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
 
     // For other errors (API down, network failure), log and redirect
     logger.error('Auth guard error', { error, path: url.pathname });
-    throw redirect(
-      302,
-      `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`
-    );
+    throw redirect(302, `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`);
   }
 };
