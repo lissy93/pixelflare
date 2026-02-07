@@ -22,7 +22,6 @@
   <SectionNav />
 
   <main>
-    <p>TEST</p>
     <HeroSection />
     <CoreFeaturesSection />
     <WebUISection />

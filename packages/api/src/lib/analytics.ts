@@ -3,6 +3,7 @@
  */
 
 import { ANALYTICS_UNKNOWN_COUNTRY, ANALYTICS_REFERRER_MAX_LENGTH } from '@pixflare/config';
+import { normalizeImageFormat } from '@pixflare/config/image-formats';
 import type { Env } from '@pixflare/shared/types';
 import { logger } from './logger';
 
@@ -34,6 +35,19 @@ function sanitizeReferrer(referrer: string | null): string {
 }
 
 /**
+ * Normalize requested format for analytics storage
+ * Returns empty string for no conversion (sentinel value), otherwise normalized format name
+ */
+function normalizeRequestedFormat(format: string | null | undefined): string {
+  if (!format) {
+    return '';
+  }
+
+  const normalized = normalizeImageFormat(format);
+  return normalized || '';
+}
+
+/**
  * Check if Analytics Engine is enabled and available
  */
 export function isAnalyticsEnabled(env: Env): boolean {
@@ -52,11 +66,10 @@ export function isAnalyticsEnabled(env: Env): boolean {
  * - blob4: status_code (200, 404, 403, etc.)
  * - blob5: country (ISO country code from CF-IPCountry)
  * - blob6: referrer (full referrer URL or 'Direct' if missing)
+ * - blob7: requested_format (webp, avif, jpeg, or empty string for no conversion)
  * - double1: bytes_transferred (response size)
  * - double2: request_count (always 1 for counting)
  * - index1: request_id (for sampling/deduplication)
- *
- * Note: requestedFormat is tracked in D1 only (not in Analytics Engine due to blob limits)
  */
 export async function writeDataPoint(
   env: Env,
@@ -81,8 +94,9 @@ export async function writeDataPoint(
     const batchEnabled = env.ANALYTICS_BATCH_ENABLED !== 'false';
     const realtimeEnabled = env.ANALYTICS_REALTIME_ENABLED !== 'false';
 
-    // Sanitize referrer to prevent DoS and injection attacks
+    // Sanitize and normalize data for storage
     const sanitizedReferrer = sanitizeReferrer(data.referrer);
+    const normalizedFormat = normalizeRequestedFormat(data.requestedFormat);
 
     // Always write to Analytics Engine (required for batch aggregation)
     if (batchEnabled) {
@@ -95,6 +109,7 @@ export async function writeDataPoint(
           String(data.statusCode),
           data.country || UNKNOWN_COUNTRY,
           sanitizedReferrer,
+          normalizedFormat,
         ],
         doubles: [data.bytesTransferred, 1],
         indexes: [data.requestId],
@@ -106,14 +121,11 @@ export async function writeDataPoint(
       const date = getCurrentDateUTC();
       const country = data.country || UNKNOWN_COUNTRY;
 
-      // TODO: data.requestedFormat is available but not currently tracked in analytics_daily table
-      // To track format conversion metrics, add a `requested_format` column to analytics_daily schema
-
       // Update per-image stats
       await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
-         VALUES (?, ?, ?, ?, ?, ?, 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, country, referrer)
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
          DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
       )
         .bind(
@@ -121,6 +133,7 @@ export async function writeDataPoint(
           date,
           data.imageId,
           data.variant,
+          normalizedFormat,
           country,
           sanitizedReferrer,
           data.bytesTransferred,
@@ -130,9 +143,9 @@ export async function writeDataPoint(
 
       // Update user totals (empty strings as aggregate sentinels)
       await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
-         VALUES (?, ?, '', '', '', '', 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, country, referrer)
+        `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+         VALUES (?, ?, '', '', '', '', '', 1, ?)
+         ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
          DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
       )
         .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)

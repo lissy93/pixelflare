@@ -60,6 +60,7 @@ async function aggregateMonthlyData(rawDb: any, yearMonth: string): Promise<numb
        WHERE date LIKE ? || '-%'
          AND image_id = ''
          AND variant = ''
+         AND requested_format = ''
          AND country = ''
          AND referrer = ''
        GROUP BY owner
@@ -160,9 +161,9 @@ export async function aggregateDailyToD1(
       // Insert per-image stats
       await rawDb
         .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, country, referrer)
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
            DO UPDATE SET
              requests = requests + excluded.requests,
              bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
@@ -172,6 +173,7 @@ export async function aggregateDailyToD1(
           date,
           row.imageId,
           row.variant,
+          row.requestedFormat,
           row.country,
           row.referrer,
           row.requests,
@@ -184,9 +186,9 @@ export async function aggregateDailyToD1(
       // Also update user totals (empty strings for aggregates)
       await rawDb
         .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, country, referrer, requests, bandwidth_bytes)
-           VALUES (?, ?, '', '', '', '', ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, country, referrer)
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, '', '', '', '', '', ?, ?)
+           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
            DO UPDATE SET
              requests = requests + excluded.requests,
              bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`

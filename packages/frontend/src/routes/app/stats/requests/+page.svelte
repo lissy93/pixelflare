@@ -22,7 +22,7 @@
   import { requestManager } from '$lib/utils/request-utils';
 
   type HeatmapMetric = 'requests' | 'bandwidth';
-  type BarDimension = 'variants' | 'countries' | 'referrers';
+  type BarDimension = 'variants' | 'formats' | 'countries' | 'referrers';
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
@@ -85,6 +85,11 @@
         variantData: stats?.bandwidth.by_variant_by_day || [],
         timelineData: undefined,
       };
+    } else if (barDimension === 'formats') {
+      return {
+        variantData: stats?.bandwidth.by_format_by_day || [],
+        timelineData: undefined,
+      };
     } else if (barDimension === 'countries') {
       return {
         variantData: undefined,
@@ -110,6 +115,7 @@
   const barChartTitle = $derived.by(() => {
     const titleMap = {
       variants: 'Bandwidth by Variant',
+      formats: 'Bandwidth by Format',
       countries: 'Requests by Country',
       referrers: 'Requests by Referrer',
     };
@@ -150,7 +156,8 @@
   }
 
   async function loadTimelineData(dimension: BarDimension) {
-    if (dimension === 'variants') return; // Variants data comes from stats directly
+    // Variants and formats data come from stats directly
+    if (dimension === 'variants' || dimension === 'formats') return;
 
     timelineLoading = true;
     try {
@@ -202,6 +209,7 @@
 
   const barDimensionOptions = [
     { value: 'variants' as const, label: 'Variants' },
+    { value: 'formats' as const, label: 'Formats' },
     { value: 'countries' as const, label: 'Countries' },
     { value: 'referrers' as const, label: 'Referrers' },
   ];

@@ -169,10 +169,12 @@ export interface UsageStatsResource {
     total_bytes: number;
     by_day?: Array<{ date: string; bytes: number }>;
     by_variant_by_day?: Array<{ date: string; variant: string; bytes: number }>;
+    by_format_by_day?: Array<{ date: string; format: string; bytes: number }>;
   };
   requests: {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
+    by_format?: Record<string, number>; // format -> request count
     by_country?: Record<string, number>; // ISO country code -> request count
     by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>; // Top referrers
   };

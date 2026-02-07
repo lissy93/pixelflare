@@ -63,6 +63,7 @@ async function fetchGlobalStatsFromDb(
        )
        AND image_id = ''
        AND variant = ''
+       AND requested_format = ''
        AND country = ''
        AND referrer = ''`
     )

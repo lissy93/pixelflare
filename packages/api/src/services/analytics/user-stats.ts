@@ -59,6 +59,7 @@ export async function getUserUsageStats(
         AND date <= ?
         AND image_id = ''
         AND variant = ''
+        AND requested_format = ''
         AND country = ''
       GROUP BY date
       ORDER BY date ASC
@@ -116,6 +117,43 @@ export async function getUserUsageStats(
     variant: row.variant,
     bytes: row.bytes,
   }));
+
+  // Query for format breakdown by day
+  const formatStats: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        date,
+        CASE
+          WHEN requested_format = '' THEN 'original'
+          ELSE requested_format
+        END as format,
+        SUM(bandwidth_bytes) as bytes,
+        SUM(requests) as count
+      FROM analytics_daily
+      WHERE owner = ?
+        AND date >= ?
+        AND date <= ?
+        AND image_id != ''
+      GROUP BY date, requested_format
+      ORDER BY date ASC, requested_format ASC
+    `
+    )
+    .bind(owner, startDate, endDate)
+    .all();
+
+  const by_format_by_day = (formatStats.results || []).map((row: any) => ({
+    date: row.date,
+    format: row.format,
+    bytes: row.bytes,
+  }));
+
+  // Aggregate format totals for requests
+  const by_format: Record<string, number> = {};
+  for (const row of (formatStats.results || []) as any[]) {
+    const format = row.format;
+    by_format[format] = (by_format[format] || 0) + row.count;
+  }
 
   // Query for country breakdown
   const countryStats: any = await rawDb
@@ -178,10 +216,12 @@ export async function getUserUsageStats(
       total_bytes,
       by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
       by_variant_by_day,
+      by_format_by_day,
     },
     requests: {
       total_count,
       by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
+      by_format,
       by_country,
       by_referrer,
     },

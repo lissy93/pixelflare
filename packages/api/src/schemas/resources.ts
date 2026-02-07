@@ -608,6 +608,21 @@ export const UsageStatsResourceSchema = z
           )
           .optional()
           .openapi({ description: 'Daily bandwidth breakdown' }),
+        by_format_by_day: z
+          .array(
+            z.object({
+              date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+              format: z
+                .string()
+                .openapi({ example: 'webp', description: 'Format (webp, avif, jpeg, or original)' }),
+              bytes: z
+                .number()
+                .int()
+                .openapi({ example: 5242880, description: 'Bandwidth in bytes for this format on this day' }),
+            })
+          )
+          .optional()
+          .openapi({ description: 'Daily bandwidth breakdown by format' }),
       })
       .openapi({ description: 'Bandwidth usage statistics' }),
     requests: z
@@ -628,6 +643,13 @@ export const UsageStatsResourceSchema = z
           )
           .optional()
           .openapi({ description: 'Daily request count breakdown' }),
+        by_format: z
+          .record(z.string(), z.number())
+          .optional()
+          .openapi({
+            example: { original: 425, webp: 892, avif: 226 },
+            description: 'Request count breakdown by format',
+          }),
       })
       .openapi({ description: 'Request count statistics' }),
   })
@@ -701,6 +723,10 @@ export const ImageStatsResourceSchema = z
           example: { thumb: 2097152, w1024: 10485760, original: 3145728 },
           description: 'Bandwidth breakdown by variant',
         }),
+        by_format: z.record(z.string(), z.number()).openapi({
+          example: { original: 5242880, webp: 8388608, avif: 2097152 },
+          description: 'Bandwidth breakdown by format',
+        }),
         by_day: z
           .array(
             z.object({
@@ -724,6 +750,10 @@ export const ImageStatsResourceSchema = z
         by_variant: z.record(z.string(), z.number()).openapi({
           example: { thumb: 45, w1024: 32, original: 12 },
           description: 'Request count breakdown by variant',
+        }),
+        by_format: z.record(z.string(), z.number()).openapi({
+          example: { original: 28, webp: 48, avif: 13 },
+          description: 'Request count breakdown by format',
         }),
         by_country: z
           .record(z.string(), z.number())

@@ -81,8 +81,8 @@ export async function getImageStats(
       enabled: false,
       image_id: imageId,
       period: { start: startDate, end: endDate, days },
-      bandwidth: { total_bytes: 0, by_variant: {} },
-      requests: { total_count: 0, by_variant: {} },
+      bandwidth: { total_bytes: 0, by_variant: {}, by_format: {} },
+      requests: { total_count: 0, by_variant: {}, by_format: {} },
     };
   }
 
@@ -93,6 +93,7 @@ export async function getImageStats(
       SELECT
         date,
         variant,
+        requested_format,
         country,
         SUM(bandwidth_bytes) as bytes,
         SUM(requests) as count
@@ -100,7 +101,7 @@ export async function getImageStats(
       WHERE image_id = ?
         AND date >= ?
         AND date <= ?
-      GROUP BY date, variant, country
+      GROUP BY date, variant, requested_format, country
       ORDER BY date ASC
     `
     )
@@ -119,6 +120,15 @@ export async function getImageStats(
   for (const row of rows as any[]) {
     by_variant_bytes[row.variant] = (by_variant_bytes[row.variant] || 0) + row.bytes;
     by_variant_count[row.variant] = (by_variant_count[row.variant] || 0) + row.count;
+  }
+
+  // Aggregate by format
+  const by_format_bytes: Record<string, number> = {};
+  const by_format_count: Record<string, number> = {};
+  for (const row of rows as any[]) {
+    const format = row.requested_format === '' ? 'original' : row.requested_format;
+    by_format_bytes[format] = (by_format_bytes[format] || 0) + row.bytes;
+    by_format_count[format] = (by_format_count[format] || 0) + row.count;
   }
 
   // Aggregate by country
@@ -175,11 +185,13 @@ export async function getImageStats(
     bandwidth: {
       total_bytes,
       by_variant: by_variant_bytes,
+      by_format: by_format_bytes,
       by_day,
     },
     requests: {
       total_count,
       by_variant: by_variant_count,
+      by_format: by_format_count,
       by_country,
       by_referrer,
       by_day: by_day.map((row) => ({ date: row.date, count: by_day_map.get(row.date)!.count })),
