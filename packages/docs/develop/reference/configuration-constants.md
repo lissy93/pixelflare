@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**260 constants** across **27 categories**
+**265 constants** across **28 categories**
 :::
 
 :::tip Auto-generated
@@ -647,7 +647,7 @@ RATE_LIMITS.customTransform.maxVariantsPerImage;
 ### `MAX_DIMENSION`
 
 ```typescript
-9999;
+4096;
 ```
 
 ### `MIN_DIMENSION`
@@ -1105,10 +1105,57 @@ SECURITY_HEADERS_API;
   Expires: EXPIRES_IMMEDIATE...
 ```
 
+### `CLIENT_HINT_HEADERS`
+
+```typescript
+{
+  'Accept-CH': 'Sec-CH-DPR, Sec-CH-Viewport-Width, Sec-CH-Width',
+  'Critical-CH': 'Sec-CH-DPR',
+ ...
+```
+
 ### `HSTS_HEADER`
 
 ```typescript
 STRICT_TRANSPORT_SECURITY;
+```
+
+---
+
+## Image Formats
+
+**Source:** [`config/src/image-formats.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/image-formats.ts)
+
+### `VALID_IMAGE_FORMATS`
+
+```typescript
+['webp', 'avif', 'png', 'jpg', 'jpeg'] as const;
+```
+
+### `CONVERTIBLE_IMAGE_FORMATS`
+
+```typescript
+['webp', 'avif', 'jpg', 'jpeg'] as const;
+```
+
+### `AVIF_SIZE_LIMITS`
+
+```typescript
+{
+  /** Hard limit when format=avif is explicitly requested */
+  EXPLICIT_REQUEST_MAX: 1600,
+  /** S...
+```
+
+### `IMAGE_FORMAT_MIME_TYPES`
+
+```typescript
+{
+  webp: 'image/webp',
+  avif: 'image/avif',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'imag...
 ```
 
 ---
@@ -1938,5 +1985,5 @@ false;
 
 ---
 
-**Total Categories:** 27
-**Total Constants:** 260
+**Total Categories:** 28
+**Total Constants:** 265

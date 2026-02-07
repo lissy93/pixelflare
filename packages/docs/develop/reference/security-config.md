@@ -389,6 +389,18 @@ Headers for responses that should not ever be cached
 }
 ```
 
+### `CLIENT_HINT_HEADERS`
+
+Client Hints headers for enabling browser-aware optimizations. These headers tell browsers to send additional hints about device capabilities and network conditions, enabling Cloudflare Image Resizing to automatically optimize images based on: - Device pixel ratio (DPR) for Retina displays - Viewport dimensions for responsive sizing - Image display width for optimal sizing NOTE: Client Hints are only sent by Chromium-based browsers and only work when the HTML page that embeds the image opts into them. Since PixelFlare is primarily an embedded image CDN, these headers are most useful when serving HTML pages (e.g., gallery views, profile pages). For direct image embeds on third-party sites, Accept header format negotiation is more effective (handled automatically via extractSafeClientHeaders).
+
+```typescript
+{
+  'Accept-CH': 'Sec-CH-DPR, Sec-CH-Viewport-Width, Sec-CH-Width',
+  'Critical-CH': 'Sec-CH-DPR',
+  'Permissions-Policy': 'ch-dpr=(self), ch-viewport-width=(self), ch-width=(self)',
+}
+```
+
 ### `HSTS_HEADER`
 
 **Value:** `STRICT_TRANSPORT_SECURITY`
@@ -396,11 +408,11 @@ Headers for responses that should not ever be cached
 ---
 
 :::info Security Configuration
-**46 security constants** across **10 categories**
+**47 security constants** across **10 categories**
 
 Auto-generated from [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [`config/src/headers.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-01-30
+Last updated: 2026-02-07
 :::
 
 <!-- END_security-config -->

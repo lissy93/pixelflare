@@ -710,8 +710,8 @@
       "learn": false
     },
     {
-      "title": "CDN and Serving",
-      "description": "How images are served via the CDN, URL formats, variants, embedding, and caching",
+      "title": "CDN Usage",
+      "description": "How to request images via the Pixelflare CDN",
       "url": "/usage/cdn",
       "section": "Usage",
       "subsection": "Cdn",
@@ -840,5 +840,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-01-30T18:00:19.783Z"
+  "generatedAt": "2026-02-07T12:58:38.628Z"
 }

@@ -329,20 +329,42 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
     uploaded: string;
   }[] = [];
 
-  // Check preset variants
-  const { buildR2VariantKey } = await import('@pixflare/shared/urls');
-  for (const variant of VARIANT_PRESETS) {
-    if (variant === 'original') continue;
-    const variantKey = buildR2VariantKey(owner, album, filename, variant);
-    const exists = await bucket.head(variantKey);
-    if (exists) {
-      preset.push(variant);
+  // List all variants from __variants directory
+  const { stripExtension } = await import('@pixflare/shared/urls');
+  const baseFilename = stripExtension(filename);
+  const variantsPrefix = `${owner}/${album}/${baseFilename}/__variants/`;
+  const variantsList = await bucket.list({ prefix: variantsPrefix });
+
+  // Parse preset variants (e.g., "w256.webp" → "w256.webp")
+  const presetSet = new Set<string>();
+  for (const obj of variantsList.objects) {
+    const key = obj.key;
+    const variantWithFormat = key.substring(variantsPrefix.length); // e.g., "w256.webp"
+
+    // Check if this is a preset variant by extracting the variant name
+    const lastDotIndex = variantWithFormat.lastIndexOf('.');
+    if (lastDotIndex !== -1) {
+      const variantName = variantWithFormat.substring(0, lastDotIndex); // e.g., "w256"
+
+      // Check if this is a preset variant (not custom)
+      if (VARIANT_PRESETS.includes(variantName as any)) {
+        // Include format in the variant string for display (e.g., "w256.webp")
+        presetSet.add(variantWithFormat);
+      }
     }
   }
+
+  preset.push(...Array.from(presetSet).sort());
 
   // List custom variants
   const customPrefix = `${owner}/${album}/${filename}-custom-`;
   const listed = await bucket.list({ prefix: customPrefix });
+
+  // Map short prefixes back to full parameter names
+  const paramKeyMap: Record<string, string> = {
+    seg: 'segment',
+    sharp: 'sharpen',
+  };
 
   for (const obj of listed.objects) {
     const key = obj.key;
@@ -354,7 +376,10 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
     for (const part of parts) {
       const match = part.match(/^([a-z]+)(.+)$/);
       if (match) {
-        const [, paramKey, paramValue] = match;
+        const [, shortKey, paramValue] = match;
+        // Map short key to full parameter name (e.g., "seg" → "segment")
+        // eslint-disable-next-line security/detect-object-injection -- shortKey is validated by regex to be [a-z]+ only
+        const paramKey = paramKeyMap[shortKey] || shortKey;
         const numValue = parseFloat(paramValue);
         // eslint-disable-next-line security/detect-object-injection -- paramKey is validated by regex to be [a-z]+ only
         params[paramKey] = isNaN(numValue) ? paramValue : numValue;

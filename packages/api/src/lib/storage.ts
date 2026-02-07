@@ -5,7 +5,7 @@
  */
 
 import type { R2Bucket } from '@cloudflare/workers-types';
-import type { VariantPreset } from '@pixflare/config';
+import type { VariantPreset, UrlSafeImageFormat } from '@pixflare/config';
 import { PRESIGNED_URL_EXPIRATION_SECONDS } from '@pixflare/config';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 
@@ -209,9 +209,11 @@ export function getVariantKey(
   owner: string,
   album: string,
   filename: string,
-  variant: VariantPreset
+  variant: VariantPreset,
+  format?: UrlSafeImageFormat | null,
+  contentType?: string | null
 ): string {
-  return buildR2VariantKey(owner, album, filename, variant);
+  return buildR2VariantKey(owner, album, filename, variant, format, contentType);
 }
 
 /**

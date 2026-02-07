@@ -296,4 +296,28 @@ export const NO_CACHE_HEADERS = {
   Expires: EXPIRES_IMMEDIATE,
 } as const;
 
+/**
+ * Client Hints headers for enabling browser-aware optimizations.
+ *
+ * These headers tell browsers to send additional hints about device capabilities
+ * and network conditions, enabling Cloudflare Image Resizing to automatically
+ * optimize images based on:
+ * - Device pixel ratio (DPR) for Retina displays
+ * - Viewport dimensions for responsive sizing
+ * - Image display width for optimal sizing
+ *
+ * NOTE: Client Hints are only sent by Chromium-based browsers and only work
+ * when the HTML page that embeds the image opts into them. Since PixelFlare
+ * is primarily an embedded image CDN, these headers are most useful when
+ * serving HTML pages (e.g., gallery views, profile pages).
+ *
+ * For direct image embeds on third-party sites, Accept header format negotiation
+ * is more effective (handled automatically via extractSafeClientHeaders).
+ */
+export const CLIENT_HINT_HEADERS = {
+  'Accept-CH': 'Sec-CH-DPR, Sec-CH-Viewport-Width, Sec-CH-Width',
+  'Critical-CH': 'Sec-CH-DPR',
+  'Permissions-Policy': 'ch-dpr=(self), ch-viewport-width=(self), ch-width=(self)',
+} as const;
+
 export const HSTS_HEADER = STRICT_TRANSPORT_SECURITY;

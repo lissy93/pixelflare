@@ -41,11 +41,9 @@ npm install -g wrangler
 2. Fill in `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `DOMAIN`
 3. Get API token from [Cloudflare Dashboard](https://dash.cloudflare.com/profile/api-tokens)
 
-
 ### In a non-interactive environment, it's necessary to set a CLOUDFLARE_API_TOKEN environment variable for wrangler to work
 
 Run `pnpm install` again
-
 
 ### Invalid API Token
 

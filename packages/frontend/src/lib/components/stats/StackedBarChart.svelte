@@ -30,11 +30,17 @@
     CanvasRenderer,
   ]);
 
-  type DimensionType = 'variants' | 'countries' | 'referrers';
+  type DimensionType = 'variants' | 'formats' | 'countries' | 'referrers';
 
   interface VariantData {
     date: string;
     variant: string;
+    bytes: number;
+  }
+
+  interface FormatData {
+    date: string;
+    format: string;
     bytes: number;
   }
 
@@ -51,7 +57,7 @@
 
   interface Props {
     dimensionType: DimensionType;
-    variantData?: VariantData[];
+    variantData?: VariantData[] | FormatData[];
     timelineData?: TimelineData[];
     loading?: boolean;
     title?: string;
@@ -74,37 +80,42 @@
   let chartContainer = $state<HTMLDivElement>();
   let chart: echarts.ECharts | null = null;
 
-  // Determine if we're showing bandwidth (variants) or requests (others)
-  const isShowingBandwidth = $derived(dimensionType === 'variants');
+  // Determine if we're showing bandwidth (variants, formats) or requests (others)
+  const isShowingBandwidth = $derived(dimensionType === 'variants' || dimensionType === 'formats');
 
   // Transform data for chart based on dimension type
   const chartData = $derived.by(() => {
-    if (dimensionType === 'variants' && variantData) {
-      // Get unique dates and variants
+    if ((dimensionType === 'variants' || dimensionType === 'formats') && variantData) {
+      // Get unique dates and dimensions (variants or formats)
       const datesSet = new Set(variantData.map((d) => d.date));
-      const variantsSet = new Set(variantData.map((d) => d.variant));
-
-      const dates = Array.from(datesSet).sort();
-      const variants = Array.from(variantsSet);
-
-      // Sort variants by total usage
-      const variantTotals = new Map<string, number>();
-      for (const item of variantData) {
-        const current = variantTotals.get(item.variant) || 0;
-        variantTotals.set(item.variant, current + item.bytes);
-      }
-      const sortedVariants = variants.sort(
-        (a, b) => (variantTotals.get(b) || 0) - (variantTotals.get(a) || 0)
+      const dimensionsSet = new Set(
+        variantData.map((d) => ('variant' in d ? d.variant : d.format))
       );
 
-      // Create series data for each variant
-      const series = sortedVariants.map((variant) => {
+      const dates = Array.from(datesSet).sort();
+      const dimensions = Array.from(dimensionsSet);
+
+      // Sort dimensions by total usage
+      const dimensionTotals = new Map<string, number>();
+      for (const item of variantData) {
+        const dimensionValue = 'variant' in item ? item.variant : item.format;
+        const current = dimensionTotals.get(dimensionValue) || 0;
+        dimensionTotals.set(dimensionValue, current + item.bytes);
+      }
+      const sortedDimensions = dimensions.sort(
+        (a, b) => (dimensionTotals.get(b) || 0) - (dimensionTotals.get(a) || 0)
+      );
+
+      // Create series data for each dimension
+      const series = sortedDimensions.map((dimension) => {
         const dataMap = new Map(
-          variantData.filter((d) => d.variant === variant).map((d) => [d.date, d.bytes])
+          variantData
+            .filter((d) => ('variant' in d ? d.variant : d.format) === dimension)
+            .map((d) => [d.date, d.bytes])
         );
 
         return {
-          name: variant,
+          name: dimension,
           data: dates.map((date) => dataMap.get(date) || 0),
         };
       });
@@ -153,6 +164,8 @@
     const formatter = isShowingBandwidth ? formatBytes : formatCompactNumber;
 
     const option: echarts.EChartsCoreOption = {
+      animationDuration: 350,
+      animationEasing: 'circularInOut',
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },

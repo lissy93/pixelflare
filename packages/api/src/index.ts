@@ -285,12 +285,16 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
       // This includes auto-healing: if file exists in R2, marks as uploaded instead of deleting
       const orphanedResult = await cleanupOrphanedUploads(db, r2Bucket, orphanedRetentionMs, env);
 
-      // Finally, cleanup old audit log entries
+      // Cleanup old audit log entries
       let auditLogsDeleted = 0;
       const auditEnabled = env.AUDIT_LOG_ENABLED !== 'false';
       if (auditEnabled) {
         auditLogsDeleted = await cleanupOldAuditLogs(db, AUDIT_LOG.RETENTION_DAYS);
       }
+
+      // Process KV fallback queue for variant generation
+      const { handleVariantQueueRecovery } = await import('@/scheduled/variant-queue-recovery');
+      const queueRecoveryResult = await handleVariantQueueRecovery(env);
 
       logger.info('Cleanup job completed successfully', {
         consistencyChecked: 'last 7 days',
@@ -301,6 +305,9 @@ const scheduled: ExportedHandlerScheduledHandler<Env> = async (event, env, _ctx)
         orphanedDeleted: orphanedResult.deletedCount,
         orphanedHealed: orphanedResult.healedCount,
         auditLogsDeleted,
+        queueRecoveryProcessed: queueRecoveryResult.processed,
+        queueRecoverySucceeded: queueRecoveryResult.succeeded,
+        queueRecoveryFailed: queueRecoveryResult.failed,
         maxAgeMs: retentionMs,
       });
     } catch (error) {

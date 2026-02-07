@@ -350,6 +350,19 @@ resource "cloudflare_workers_route" "custom_hostnames_wildcard" {
   script_name = cloudflare_workers_script.api.name
 }
 
+# Cloudflare for SaaS - Fallback Origin Configuration
+# This configures the zone-level fallback origin for all custom hostnames
+# The fallback origin must exist as a DNS record before it can be set
+resource "cloudflare_custom_hostname_fallback_origin" "main" {
+  count = var.enable_custom_domains && var.custom_domain_fallback_cname != "" ? 1 : 0
+
+  zone_id = var.zone_id
+  origin  = var.custom_domain_fallback_cname
+
+  # Ensure DNS record exists before setting as fallback origin
+  depends_on = [cloudflare_workers_route.custom_domain_fallback]
+}
+
 # Note: Queue consumer configuration is managed in wrangler.toml
 # The queue binding above connects the worker to the queue
 # Consumer settings (batch_size, max_retries, etc.) are set in wrangler.toml:

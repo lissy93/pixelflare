@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**9 workspace packages** · **32 dependencies** · **37 dev dependencies**
+**10 workspace packages** · **34 dependencies** · **37 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -109,6 +109,19 @@ Internal packages in the monorepo.
 - `vite-plugin-pwa` ^1.2.0
 - `vitepress` ^1.5.0
 - `wrangler` ^4.45.4
+
+---
+
+### @pixflare/e2e-tests
+
+**Version:** 1.0.0
+
+**Path:** [`packages/e2e`](https://github.com/Lissy93/pixelflare/tree/main/packages/e2e)
+
+**Dependencies (2):**
+
+- `dotenv` ^17.2.3
+- `sharp` ^0.33.5
 
 ---
 
@@ -274,6 +287,7 @@ Complete list of third-party packages.
 | `autoprefixer`                    | `^10.4.20`      | dev  |                                                          |
 | `concurrently`                    | `^9.1.0`        | dev  |                                                          |
 | `daisyui`                         | `^5.4.3`        | dev  |                                                          |
+| `dotenv`                          | `^17.2.3`       | prod | @pixflare/e2e-tests                                      |
 | `drizzle-kit`                     | `^0.30.1`       | dev  | @pixflare/database                                       |
 | `drizzle-orm`                     | `^0.44.5`       | prod | @pixflare/api, @pixflare/database                        |
 | `echarts`                         | `^6.0.0`        | prod | @pixflare/frontend                                       |
@@ -293,6 +307,7 @@ Complete list of third-party packages.
 | `postcss`                         | `^8.4.49`       | dev  |                                                          |
 | `prettier`                        | `^3.4.2`        | prod | @pixflare/tooling                                        |
 | `prettier-plugin-svelte`          | `^3.3.2`        | prod | @pixflare/tooling                                        |
+| `sharp`                           | `^0.33.5`       | prod | @pixflare/e2e-tests                                      |
 | `stripe`                          | `^20.1.0`       | prod | @pixflare/api                                            |
 | `svelte`                          | `^5.2.10`       | dev  |                                                          |
 | `svelte-check`                    | `^4.0.8`        | dev  |                                                          |

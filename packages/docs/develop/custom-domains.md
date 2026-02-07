@@ -84,7 +84,7 @@ All endpoints live under `/v1/custom-domain` and require authentication.
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "hostname": "cdn.example.com",
   "status": "pending",
-  "cname_target": "fallback.pixelflare.cc",
+  "cname_target": "domains.pixelflare.cc",
   "txt_name": "_acme-challenge.cdn.example.com",
   "txt_value": "abc123def456"
 }
@@ -198,7 +198,7 @@ If `profile_visibility` is not `public`, the request redirects to the main site 
 ENABLE_CUSTOM_DOMAINS='true'                          # Enable custom domains
 CLOUDFLARE_ZONE_ID='your-zone-id'                     # Cloudflare zone ID (with SaaS enabled)
 CLOUDFLARE_API_TOKEN='your-api-token'                 # API token with required permissions
-CUSTOM_DOMAIN_FALLBACK_CNAME='fallback.pixelflare.cc' # Fallback origin
+CUSTOM_DOMAIN_FALLBACK_CNAME='domains.pixelflare.cc'  # Fallback origin
 FRONTEND_HOST='app.pixelflare.cc'                     # frontend host for proxying
 ```
 

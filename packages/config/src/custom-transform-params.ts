@@ -1,3 +1,4 @@
+import { mapToCloudflareFormat, isValidImageFormat, normalizeImageFormat } from './image-formats';
 import type { ImageTransformOptions } from './image-transforms';
 import {
   IMAGE_FIT_MODES,
@@ -18,7 +19,7 @@ import {
 // CUSTOM_TRANSFORM_RATE_LIMIT, CUSTOM_TRANSFORM_RATE_LIMIT_WINDOW_MS, and MAX_CUSTOM_VARIANTS_PER_IMAGE
 // are now exported from api.ts
 
-export const MAX_DIMENSION = 9999;
+export const MAX_DIMENSION = 4096;
 export const MIN_DIMENSION = 1;
 
 export const COLOR_FACTOR_MIN = 0.5;
@@ -44,6 +45,7 @@ export const CUSTOM_PARAM_KEYS = [
   'flip',
   'bg',
   'meta',
+  'segment',
 ] as const;
 
 export type CustomParamKey = (typeof CUSTOM_PARAM_KEYS)[number];
@@ -66,6 +68,7 @@ export interface CustomTransformParams {
   flip?: string;
   bg?: string;
   meta?: string;
+  segment?: string;
 }
 
 function isValidHexColor(value: string): boolean {
@@ -169,9 +172,21 @@ export function parseCustomTransformParams(
 
   const f = searchParams.f;
   if (f) {
-    if (f !== 'auto' && !IMAGE_FORMATS.includes(f as any)) return null;
-    params.f = f;
-    hasParams = true;
+    // Handle 'auto' special case
+    if (f === 'auto') {
+      params.f = 'auto';
+      hasParams = true;
+    } else {
+      // Normalize format (handles jpg -> jpeg, case normalization, etc.)
+      const normalized = normalizeImageFormat(f);
+      if (!normalized) return null; // Invalid format
+
+      // Validate against Cloudflare API formats (more permissive than URL formats)
+      if (!IMAGE_FORMATS.includes(normalized as any)) return null;
+
+      params.f = normalized;
+      hasParams = true;
+    }
   }
 
   const g = searchParams.g;
@@ -266,6 +281,13 @@ export function parseCustomTransformParams(
     hasParams = true;
   }
 
+  const segment = searchParams.segment;
+  if (segment) {
+    if (segment !== 'foreground') return null;
+    params.segment = segment;
+    hasParams = true;
+  }
+
   return hasParams ? params : null;
 }
 
@@ -296,6 +318,7 @@ export function buildCustomVariantKey(params: CustomTransformParams): string {
   if (params.flip) parts.push(`flip${params.flip}`);
   if (params.bg) parts.push(`bg${params.bg}`);
   if (params.meta) parts.push(`meta${params.meta}`);
+  if (params.segment) parts.push(`seg${params.segment}`);
 
   return parts.join('-');
 }
@@ -309,7 +332,19 @@ export function customParamsToImageTransformOptions(
   if (params.h !== undefined) options.height = params.h;
   if (params.fit) options.fit = params.fit as any;
   if (params.q !== undefined) options.quality = params.q;
-  if (params.f) options.format = params.f === 'auto' ? undefined : (params.f as any);
+
+  // Map format for Cloudflare compatibility (e.g., 'jpg' → 'jpeg')
+  if (params.f) {
+    if (params.f === 'auto') {
+      options.format = undefined;
+    } else if (isValidImageFormat(params.f)) {
+      options.format = mapToCloudflareFormat(params.f) as any;
+    } else {
+      // For Cloudflare-specific formats like 'baseline-jpeg', pass through
+      options.format = params.f as any;
+    }
+  }
+
   if (params.g) options.gravity = params.g as any;
   if (params.trim) options.trim = params.trim;
   if (params.blur !== undefined) options.blur = params.blur;
@@ -322,6 +357,7 @@ export function customParamsToImageTransformOptions(
   if (params.flip) options.flip = params.flip as any;
   if (params.bg) options.background = `#${params.bg}`;
   if (params.meta) options.metadata = params.meta as any;
+  if (params.segment) options.segment = params.segment as any;
 
   return options;
 }

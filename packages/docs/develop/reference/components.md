@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**282 components** across **25 categories**
+**284 components** across **26 categories**
 :::
 
 :::tip Auto-generated
@@ -276,6 +276,16 @@ Top Bar
 
 ---
 
+### ErrorBoundary.svelte
+
+1 component
+
+#### ErrorBoundary
+
+**Path:** [`lib/components/ErrorBoundary.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ErrorBoundary.svelte)
+
+---
+
 ### form
 
 5 components
@@ -405,6 +415,8 @@ Caption
 #### CustomVariantBuilder
 
 **Path:** [`lib/components/image-details/CustomVariantBuilder.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/CustomVariantBuilder.svelte)
+
+Separator
 
 #### EmbedCodesSection
 
@@ -690,7 +702,7 @@ Image Preview
 
 ### Routes
 
-55 components
+56 components
 
 #### +error
 
@@ -951,6 +963,10 @@ Header
 **Path:** [`routes/docs/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/docs/+page.svelte)
 
 Sidebar
+
+#### +page
+
+**Path:** [`routes/i/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/i/+page.svelte)
 
 #### +page
 
@@ -1608,6 +1624,7 @@ Album Selection
 | `EditorToolbar`              | editor                   | `lib/components/editor`                |
 | `ImageEditorModal`           | editor                   | `lib/components/editor`                |
 | `QuickActionsPanel`          | editor                   | `lib/components/editor`                |
+| `ErrorBoundary`              | ErrorBoundary.svelte     | `lib/components`                       |
 | `ColorSelector`              | form                     | `lib/components/form`                  |
 | `Input`                      | form                     | `lib/components/form`                  |
 | `Select`                     | form                     | `lib/components/form`                  |
@@ -1728,6 +1745,7 @@ Album Selection
 | `+page`                      | Routes                   | `routes/app/tags/[tag]`                |
 | `+page`                      | Routes                   | `routes/app/upload`                    |
 | `+page`                      | Routes                   | `routes/docs`                          |
+| `+page`                      | Routes                   | `routes/i`                             |
 | `+page`                      | Routes                   | `routes/login`                         |
 | `+page`                      | Routes                   | `routes/u`                             |
 | `+page`                      | Routes                   | `routes/u/[user]`                      |

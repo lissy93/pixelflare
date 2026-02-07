@@ -5,7 +5,15 @@
 
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
-import { VARIANT_PRESETS, DEFAULT_VARIANT, type VariantPreset } from '@pixflare/config';
+import {
+  VARIANT_PRESETS,
+  DEFAULT_VARIANT,
+  type VariantPreset,
+  type UrlSafeImageFormat,
+  parseCustomTransformParams,
+  type CustomTransformParams,
+} from '@pixflare/config';
+import { extractRequestedFormat } from '@pixflare/shared';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { rewriteProfileHtml } from '@/lib/html-rewriter-handlers';
@@ -83,6 +91,16 @@ interface CustomDomainContext {
   set: (key: string, value: unknown) => void;
 }
 
+/**
+ * Helper to check if request has custom transform parameters
+ * Returns custom params if present, null otherwise
+ */
+function getCustomTransformParams(c: CustomDomainContext): CustomTransformParams | null {
+  const url = new URL(c.req.url);
+  const searchParamsObj = Object.fromEntries(url.searchParams.entries());
+  return parseCustomTransformParams(searchParamsObj);
+}
+
 export async function handleCustomDomainRequest(
   c: CustomDomainContext,
   hostname: string,
@@ -92,7 +110,16 @@ export async function handleCustomDomainRequest(
     owner: string,
     album: string,
     filename: string,
-    variant: VariantPreset
+    variant: VariantPreset,
+    requestedFormatFromUrl?: UrlSafeImageFormat | null
+  ) => Promise<Response>,
+  serveImageWithCustomTransform: (
+    c: CustomDomainContext,
+    owner: string,
+    album: string,
+    filename: string,
+    customParams: CustomTransformParams,
+    requestedFormatFromUrl?: UrlSafeImageFormat | null
   ) => Promise<Response>
 ): Promise<Response | null> {
   if (c.env.ENABLE_CUSTOM_DOMAINS !== 'true') {
@@ -277,10 +304,28 @@ export async function handleCustomDomainRequest(
   }
 
   if (customPath.type === 'id' && customPath.imageId) {
+    // Extract requested format from image ID (e.g., "abc123.webp")
+    const { baseFilename: cleanId, requestedFormat } = extractRequestedFormat(customPath.imageId);
+
     const db = getDb(c.env.DB);
-    const result = await db.select().from(images).where(eq(images.id, customPath.imageId)).limit(1);
+    const result = await db.select().from(images).where(eq(images.id, cleanId)).limit(1);
 
     if (result.length === 0 || result[0].owner !== customDomainResult.owner) {
+      // If we thought this was an ID but it doesn't exist, it might actually be an album/filename pair
+      // This handles cases where album names happen to be 6 alphanumeric characters (e.g., "images")
+      if (customPath.variant) {
+        // Retry as album/filename: first part is album, "variant" is actually the filename
+        const { requestedFormat: filenameFormat } = extractRequestedFormat(customPath.variant);
+        return await serveImage(
+          c,
+          customDomainResult.owner,
+          cleanId, // What we thought was an ID is actually the album
+          customPath.variant, // What we thought was a variant is actually the filename
+          DEFAULT_VARIANT,
+          filenameFormat
+        );
+      }
+
       return c.json({ code: 'NOT_FOUND', message: 'Image not found' }, 404);
     }
 
@@ -293,20 +338,58 @@ export async function handleCustomDomainRequest(
     if (variantError) return variantError;
 
     const image = result[0];
-    return await serveImage(c, image.owner, image.album_slug, image.filename, requestedVariant);
+
+    // Check for custom transform parameters
+    const customParams = getCustomTransformParams(c);
+    if (customParams) {
+      return await serveImageWithCustomTransform(
+        c,
+        image.owner,
+        image.album_slug,
+        image.filename,
+        customParams,
+        requestedFormat
+      );
+    }
+
+    return await serveImage(
+      c,
+      image.owner,
+      image.album_slug,
+      image.filename,
+      requestedVariant,
+      requestedFormat
+    );
   }
 
   if (customPath.type === 'album' && customPath.album && customPath.filename) {
+    // Extract requested format from filename
+    const { requestedFormat } = extractRequestedFormat(customPath.filename);
+
     const requestedVariant = (customPath.variant || DEFAULT_VARIANT) as VariantPreset;
     const variantError = validateVariant(requestedVariant, c.json);
     if (variantError) return variantError;
+
+    // Check for custom transform parameters
+    const customParams = getCustomTransformParams(c);
+    if (customParams) {
+      return await serveImageWithCustomTransform(
+        c,
+        customDomainResult.owner,
+        customPath.album,
+        customPath.filename,
+        customParams,
+        requestedFormat
+      );
+    }
 
     return await serveImage(
       c,
       customDomainResult.owner,
       customPath.album,
       customPath.filename,
-      requestedVariant
+      requestedVariant,
+      requestedFormat
     );
   }
 

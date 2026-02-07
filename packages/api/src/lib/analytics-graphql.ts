@@ -35,6 +35,7 @@ interface AnalyticsRow {
   owner: string;
   imageId: string;
   variant: string;
+  requestedFormat: string;
   country: string;
   referrer: string;
   bandwidthBytes: number;
@@ -48,7 +49,7 @@ interface AnalyticsRow {
  * @param apiToken Cloudflare API token with Analytics:Read permission
  * @param startDate Start date (YYYY-MM-DD)
  * @param endDate End date (YYYY-MM-DD)
- * @returns Aggregated analytics data grouped by owner, imageId, variant, country
+ * @returns Aggregated analytics data grouped by owner, imageId, variant, requestedFormat, country
  */
 export async function queryAnalyticsEngine(
   accountId: string,
@@ -75,6 +76,7 @@ export async function queryAnalyticsEngine(
               owner: blob1
               imageId: blob2
               variant: blob3
+              requestedFormat: blob7
               country: blob5
               referrer: blob6
               bandwidthBytes: sum_double1
@@ -131,6 +133,7 @@ export async function queryAnalyticsEngine(
       owner: row.owner || '',
       imageId: row.imageId || '',
       variant: row.variant || '',
+      requestedFormat: row.requestedFormat || '',
       country: row.country || 'XX',
       referrer: sanitizeReferrerFromAE(row.referrer),
       bandwidthBytes: Math.round(row.bandwidthBytes || 0),

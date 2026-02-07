@@ -9,7 +9,7 @@ priority: 25
 All available commands for development, building, testing, and deployment.
 
 :::info Commands Overview
-**31 Make targets** · **20 npm scripts**
+**33 Make targets** · **21 npm scripts**
 :::
 
 :::tip Auto-generated
@@ -35,6 +35,8 @@ Run with: `make <target>`
 | `check`                | Run type-check, lint, format-check               |
 | `lint`                 | Run linters                                      |
 | `format`               | Format all code                                  |
+| `e2e`                  | Run E2E tests (requires PIXFLARE_API_TOKEN)      |
+| `e2e-setup`            | Setup E2E test dependencies                      |
 | `deploy`               | Full deployment using deploy.sh (all steps)      |
 | `update`               | Update from git and prepare for redeployment     |
 | `preflight-checks`     | Pre-flight checks                                |
@@ -63,6 +65,7 @@ Run with: `pnpm <script>` or `npm run <script>`
 | `dev`              | `concurrently --names api,frontend,i18n --prefix-colors blue,cyan,green,magenta,yellow "pnpm --filter @pixflare/api dev" "pnpm --filter @pixflare/frontend dev" "pnpm --filter @pixflare/i18n dev"` |
 | `build`            | `pnpm --recursive run build`                                                                                                                                                                        |
 | `test`             | `pnpm --recursive run test`                                                                                                                                                                         |
+| `test:e2e`         | `pnpm --filter @pixflare/e2e-tests run e2e`                                                                                                                                                         |
 | `lint`             | `pnpm --recursive run lint`                                                                                                                                                                         |
 | `lint:fix`         | `pnpm --recursive run lint:fix`                                                                                                                                                                     |
 | `format`           | `pnpm --recursive run format`                                                                                                                                                                       |

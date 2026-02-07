@@ -1,0 +1,19 @@
+{
+  "name": "@pixflare/e2e-tests",
+  "version": "1.0.0",
+  "description": "Synthetic E2E test suite for Pixelflare CDN",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "e2e": "node index.js"
+  },
+  "author": "Alicia Sykes <https://aliciasykes.com>",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "sharp": "^0.33.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

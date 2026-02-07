@@ -324,9 +324,9 @@ variable "enable_custom_domains" {
 }
 
 variable "custom_domain_fallback_subdomain" {
-  description = "Subdomain for custom domain fallback origin (e.g., 'fallback' for domains.pixelflare.cc)"
+  description = "Subdomain for custom domain fallback origin (e.g., 'domains' for domains.pixelflare.cc)"
   type        = string
-  default     = "fallback"
+  default     = "domains"
 }
 
 variable "cloudflare_zone_id_for_custom_domains" {

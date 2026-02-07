@@ -8,6 +8,7 @@ import { tags, imageTags, images, users } from '@database';
 import { eq, and, sql, isNull } from 'drizzle-orm';
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/shared/types';
 import type { Database } from '@/lib/db';
+import { ConflictError } from '@/lib/errors';
 
 /**
  * List all tags for an owner with counts
@@ -101,6 +102,12 @@ export async function createTag(
       updated_at: now,
     })
     .onConflictDoNothing();
+
+  // Check if tag already exists
+  const existingTag = await getTag(db, owner, data.tag);
+  if (existingTag) {
+    throw new ConflictError(`Tag '${data.tag}' already exists`);
+  }
 
   await db.insert(tags).values({
     owner,
