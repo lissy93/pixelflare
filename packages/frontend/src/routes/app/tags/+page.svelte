@@ -28,7 +28,6 @@
   const subtitle = $derived.by(() => t(m.tags_subtitle));
   const createTagBtn = $derived.by(() => t(m.tags_create));
   const emptyTitle = $derived.by(() => t(m.tags_empty));
-  const uploadImage = $derived.by(() => t(m.common_upload));
   const deleteTitle = $derived.by(() => t(m.tags_delete_title));
   const deleteBtn = $derived.by(() => t(m.common_delete));
   const cancelBtn = $derived.by(() => t(m.common_cancel));
@@ -135,8 +134,8 @@
       icon={Tags}
       title={emptyTitle}
       description={t(m.tags_emptyDescription)}
-      actionText={uploadImage}
-      actionHref="/app/upload"
+      actionText={createTagBtn}
+      actionOnClick={() => (showCreateModal = true)}
       showCard={true}
     />
   {:else}

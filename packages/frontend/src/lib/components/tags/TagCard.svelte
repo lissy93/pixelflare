@@ -44,7 +44,7 @@
         <button
           type="button"
           onclick={onView}
-          use:tooltip={{ text: t(m.tags_viewTag), delay: 500 }}
+          use:tooltip={{ text: t(m.tags_viewTag, { tag: tag.tag }), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square hover:bg-base-content/10"
           aria-label={t(m.tags_viewTag)}
         >
@@ -54,7 +54,7 @@
         <button
           type="button"
           onclick={onEdit}
-          use:tooltip={{ text: t(m.tags_editTag), delay: 500 }}
+          use:tooltip={{ text: t(m.tags_editTag, { tag: tag.tag }), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square hover:bg-primary/10"
           aria-label={t(m.tags_editTag)}
         >
@@ -64,7 +64,7 @@
         <button
           type="button"
           onclick={onDelete}
-          use:tooltip={{ text: t(m.tags_deleteTag), delay: 500 }}
+          use:tooltip={{ text: t(m.tags_deleteTag, { tag: tag.tag }), delay: 500 }}
           class="btn btn-ghost btn-sm btn-square text-error hover:bg-error/10"
           aria-label={t(m.tags_deleteTag)}
         >
