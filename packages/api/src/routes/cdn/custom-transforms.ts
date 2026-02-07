@@ -216,7 +216,9 @@ export async function serveImageWithCustomTransform(
 
         if (!transformedResponse.ok) {
           // CF Image Resizing returned error status - log and fallback to original
-          const errorBody = await transformedResponse.text().catch(() => 'Unable to read error body');
+          const errorBody = await transformedResponse
+            .text()
+            .catch(() => 'Unable to read error body');
           const logger = getLogger(c);
           logger.error(
             'Custom transform failed - CF returned error status',
@@ -236,6 +238,83 @@ export async function serveImageWithCustomTransform(
           const cfResized = transformedResponse.headers.get('cf-resized');
           const wasTransformed = cfResized !== null;
           const transformedBody = await transformedResponse.arrayBuffer();
+
+          // PASSTHROUGH: If no transformation occurred and format requested, apply format-only conversion
+          if (!wasTransformed && finalFormat && r2CustomDomain) {
+            const { formatMatches } = await import('@/lib/variants');
+            const originalContentType =
+              transformedResponse.headers.get('Content-Type') || contentType;
+
+            if (!formatMatches(originalContentType, finalFormat as UrlSafeImageFormat)) {
+              const logger = getLogger(c);
+              logger.debug(
+                'Custom transform passthrough detected with format mismatch - applying format-only conversion',
+                {
+                  imageId: image.id,
+                  variantKey,
+                  originalContentType,
+                  requestedFormat: finalFormat,
+                }
+              );
+
+              const originalKey = getOriginalKey(image.owner, image.album_slug, image.filename);
+              const r2ImageUrl = `https://${r2CustomDomain}/${originalKey}`;
+
+              const { buildCustomCfImageOptions } = await import('@/lib/variants');
+              const formatOnlyParams = { ...customParams, f: finalFormat };
+              const cfOptions = buildCustomCfImageOptions(formatOnlyParams);
+
+              const { applyFormatConversion } = await import('@/routes/cdn/core-serving');
+              const ctx = {
+                c,
+                image,
+                db,
+                bucket,
+                owner,
+                album: image.album_slug,
+                filename: image.filename,
+                finalFormat: finalFormat as UrlSafeImageFormat,
+              } as any;
+              const converted = await applyFormatConversion(
+                ctx,
+                r2ImageUrl,
+                finalFormat as UrlSafeImageFormat,
+                undefined,
+                cfOptions as any
+              );
+
+              if (converted) {
+                c.executionCtx.waitUntil(
+                  bucket.put(customVariantR2Key, converted.body, {
+                    httpMetadata: {
+                      contentType: converted.contentType,
+                    },
+                  })
+                );
+
+                trackImageServe(c.executionCtx, c.env, {
+                  owner,
+                  imageId: image.id,
+                  variant: `custom-${variantKey}`,
+                  statusCode: 200,
+                  bytesTransferred: converted.body.byteLength,
+                  cfIpCountry: c.req.header('CF-IPCountry') || null,
+                  referrer: c.req.header('Referer') || null,
+                  requestedFormat: finalFormat,
+                });
+
+                return new Response(converted.body, {
+                  headers: {
+                    'Content-Type': converted.contentType,
+                    'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+                    ETag: converted.etag,
+                    [X_VARIANT_STATUS]: 'passthrough-format-converted',
+                    ...CORS_HEADERS_CDN,
+                  },
+                });
+              }
+            }
+          }
 
           // Only cache to R2 if transformation actually occurred
           if (wasTransformed) {
@@ -281,13 +360,16 @@ export async function serveImageWithCustomTransform(
         }
       } catch (error) {
         const logger = getLogger(c);
-        logger.warn('Custom transform fetch failed (timeout or network error), falling back to original', {
-          owner,
-          album,
-          filename,
-          variantKey,
-          error,
-        });
+        logger.warn(
+          'Custom transform fetch failed (timeout or network error), falling back to original',
+          {
+            owner,
+            album,
+            filename,
+            variantKey,
+            error,
+          }
+        );
       }
     }
 

@@ -17,6 +17,11 @@ import {
   RATE_LIMIT_CDN_MAX,
   RATE_LIMIT_WINDOW_MS,
   VALID_IMAGE_FORMATS,
+  AUTO_COMPLETE_LOCK_TTL_SEC,
+  AUTO_COMPLETE_RETRY_DELAY_MS,
+  METADATA_REFRESH_RETRY_COUNT,
+  METADATA_REFRESH_RETRY_DELAY_MS,
+  LAST_ACCESSED_THROTTLE_TTL_SEC,
   getContentTypeForFormat,
   mapToCloudflareFormat,
   type VariantPreset,
@@ -232,6 +237,27 @@ async function validateAndSetupImageRequest(
  * Handle incomplete upload auto-completion
  * Returns true if should continue serving, false if 404 should be returned
  */
+/**
+ * Acquire KV lock for auto-complete operation to prevent duplicate processing
+ */
+async function acquireAutoCompleteLock(
+  kvCache: any,
+  imageId: string,
+  ttlSeconds: number = 60
+): Promise<boolean> {
+  if (!kvCache) return true;
+
+  const lockKey = `autocomplete:lock:${imageId}`;
+  const existing = await kvCache.get(lockKey);
+
+  if (existing) {
+    return false;
+  }
+
+  await kvCache.put(lockKey, '1', { expirationTtl: ttlSeconds });
+  return true;
+}
+
 async function handleIncompleteUpload(ctx: ServingPipelineContext): Promise<boolean> {
   const { c, image, bucket } = ctx;
 
@@ -247,6 +273,17 @@ async function handleIncompleteUpload(ctx: ServingPipelineContext): Promise<bool
     const fileExists = await bucket.head(originalKey);
 
     if (fileExists) {
+      const lockAcquired = await acquireAutoCompleteLock(
+        kvCache,
+        image.id,
+        AUTO_COMPLETE_LOCK_TTL_SEC
+      );
+
+      if (!lockAcquired) {
+        await new Promise((resolve) => setTimeout(resolve, AUTO_COMPLETE_RETRY_DELAY_MS));
+        return true;
+      }
+
       const logger = getLogger(c);
       logger.info('CDN auto-completing uploaded=0 image (file exists in R2)', {
         imageId: image.id,
@@ -365,17 +402,18 @@ async function healStorageInconsistency(
  * Apply format conversion using Cloudflare Image Resizing
  * Returns converted body or null if conversion failed
  */
-async function applyFormatConversion(
+export async function applyFormatConversion(
   ctx: ServingPipelineContext,
   r2ImageUrl: string,
   format: UrlSafeImageFormat,
-  variantPreset?: VariantPreset
+  variantPreset?: VariantPreset,
+  customCfOptions?: RequestInit['cf']
 ): Promise<{ body: ArrayBuffer; contentType: string; etag: string } | null> {
   const { image } = ctx;
   const logger = getLogger(ctx.c);
 
   // Skip CF transformation if format already matches, cos no conversion needed
-  if (!variantPreset) {
+  if (!variantPreset && !customCfOptions) {
     const { formatMatches } = await import('@/lib/variants');
     if (formatMatches(image.content_type, format)) {
       logger.debug('Skipping format conversion - format already matches', {
@@ -387,13 +425,15 @@ async function applyFormatConversion(
     }
   }
 
-  const cfOptions = variantPreset
-    ? buildCfImageOptions(variantPreset, format)
-    : {
-        image: {
-          format: mapToCloudflareFormat(format),
-        },
-      };
+  const cfOptions =
+    customCfOptions ||
+    (variantPreset
+      ? buildCfImageOptions(variantPreset, format)
+      : {
+          image: {
+            format: mapToCloudflareFormat(format),
+          },
+        });
 
   // Ensure we're not trying to fetch from a variant path for format conversion
   // Format conversion should ALWAYS happen from the original file or a cached variant that EXISTS
@@ -465,19 +505,104 @@ async function applyFormatConversion(
 }
 
 /**
- * Update last accessed timestamp (fire and forget)
+ * Update last accessed timestamp (throttled to once per hour)
  */
 function updateLastAccessed(ctx: ServingPipelineContext): void {
   const { c, db, image } = ctx;
   const logger = getLogger(c);
 
-  db.update(images)
-    .set({ last_accessed_at: now() })
-    .where(eq(images.id, image.id))
-    .run()
-    .catch((error) => {
-      logger.error('Failed to update last_accessed_at', error, { imageId: image.id });
+  c.executionCtx.waitUntil(
+    (async () => {
+      try {
+        const kvCache = c.env.KV_CACHE;
+        if (kvCache) {
+          const throttleKey = `last_accessed:${image.id}`;
+          const lastUpdate = await kvCache.get(throttleKey);
+
+          if (lastUpdate) {
+            return;
+          }
+
+          await db
+            .update(images)
+            .set({ last_accessed_at: now() })
+            .where(eq(images.id, image.id))
+            .run();
+
+          await kvCache.put(throttleKey, now(), { expirationTtl: LAST_ACCESSED_THROTTLE_TTL_SEC });
+        } else {
+          await db
+            .update(images)
+            .set({ last_accessed_at: now() })
+            .where(eq(images.id, image.id))
+            .run();
+        }
+      } catch (error) {
+        logger.error('Failed to update last_accessed_at', error, { imageId: image.id });
+      }
+    })()
+  );
+}
+
+/**
+ * Enqueue variant generation with KV fallback if queue fails
+ */
+async function enqueueVariantWithFallback(
+  ctx: ServingPipelineContext,
+  variant: VariantPreset
+): Promise<void> {
+  const { c, image } = ctx;
+  const logger = getLogger(c);
+
+  if (!c.env.VARIANT_QUEUE) {
+    logger.warn('VARIANT_QUEUE not configured - variant generation skipped', {
+      imageId: image.id,
+      variant,
     });
+    return;
+  }
+
+  try {
+    await enqueueVariantGeneration(
+      c.env.VARIANT_QUEUE,
+      image.id,
+      image.owner,
+      image.album_slug,
+      image.filename,
+      variant
+    );
+  } catch (error) {
+    logger.error('Failed to enqueue variant generation - using KV fallback', error, {
+      imageId: image.id,
+      variant,
+    });
+
+    if (c.env.KV_CACHE) {
+      try {
+        const fallbackKey = `variant:pending:${image.id}:${variant}`;
+        const jobData = JSON.stringify({
+          image_id: image.id,
+          owner: image.owner,
+          album_slug: image.album_slug,
+          filename: image.filename,
+          variant,
+          queued_at: new Date().toISOString(),
+        });
+
+        await c.env.KV_CACHE.put(fallbackKey, jobData, { expirationTtl: 86400 });
+
+        logger.info('Variant generation job stored in KV fallback', {
+          imageId: image.id,
+          variant,
+        });
+      } catch (kvError) {
+        logger.error('KV fallback also failed - variant generation lost', kvError, {
+          imageId: image.id,
+          variant,
+        });
+      }
+    }
+  }
 }
 
 // ============================================================================
@@ -542,7 +667,38 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
   const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
 
   // Apply format conversion if requested
-  if (finalFormat && c.env.R2_CUSTOM_DOMAIN) {
+  if (finalFormat) {
+    if (!c.env.R2_CUSTOM_DOMAIN) {
+      const logger = getLogger(c);
+      logger.warn('Format conversion requested but R2_CUSTOM_DOMAIN not configured', {
+        imageId: image.id,
+        requestedFormat: finalFormat,
+      });
+
+      const bytesTransferred = Number(originalObject.size || 0);
+      trackImageServe(c.executionCtx, c.env, {
+        owner,
+        imageId: image.id,
+        variant: 'original',
+        statusCode: 200,
+        bytesTransferred,
+        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        referrer: c.req.header('Referer') || null,
+        requestedFormat: finalFormat,
+      });
+
+      return new Response(originalObject.body, {
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': CACHE_CONTROL_IMMUTABLE,
+          ETag: originalObject.etag || '',
+          'X-Variant-Status': 'original',
+          'X-Format-Conversion-Skipped': 'R2_CUSTOM_DOMAIN not configured',
+          ...CORS_HEADERS_CDN,
+        },
+      });
+    }
+
     const r2ImageUrl = `https://${c.env.R2_CUSTOM_DOMAIN}/${originalKey}`;
     const converted = await applyFormatConversion(ctx, r2ImageUrl, finalFormat, 'original');
 
@@ -627,7 +783,7 @@ async function tryServeCachedVariant(
   // If format conversion is requested AND R2_CUSTOM_DOMAIN is available, apply format conversion to cached variant
   if (finalFormat && c.env.R2_CUSTOM_DOMAIN) {
     const variantR2Url = `https://${c.env.R2_CUSTOM_DOMAIN}/${variantKey}`;
-    const converted = await applyFormatConversion(ctx, variantR2Url, finalFormat);
+    const converted = await applyFormatConversion(ctx, variantR2Url, finalFormat, variant);
 
     if (converted) {
       updateLastAccessed(ctx);
@@ -683,56 +839,6 @@ async function tryServeCachedVariant(
       ETag: variantObject.etag || '',
       'Content-Disposition': CONTENT_DISPOSITION_INLINE,
       [X_IMAGE_ID]: image.id,
-      ...CORS_HEADERS_CDN,
-    },
-  });
-}
-
-/**
- * Try to convert base variant to requested format
- * Returns Response if successful, null otherwise
- */
-async function tryConvertBaseVariant(
-  ctx: ServingPipelineContext,
-  variant: VariantPreset,
-  baseVariantKey: string,
-  baseVariantObject: any,
-  finalFormat: UrlSafeImageFormat
-): Promise<Response | null> {
-  const { c, image, owner } = ctx;
-
-  if (!c.env.R2_CUSTOM_DOMAIN) {
-    return null;
-  }
-
-  const baseVariantR2Url = `https://${c.env.R2_CUSTOM_DOMAIN}/${baseVariantKey}`;
-  const converted = await applyFormatConversion(ctx, baseVariantR2Url, finalFormat);
-
-  if (!converted) {
-    return null;
-  }
-
-  updateLastAccessed(ctx);
-
-  trackImageServe(c.executionCtx, c.env, {
-    owner,
-    imageId: image.id,
-    variant,
-    statusCode: 200,
-    bytesTransferred: converted.body.byteLength,
-    cfIpCountry: c.req.header('CF-IPCountry') || null,
-    referrer: c.req.header('Referer') || null,
-    requestedFormat: finalFormat,
-  });
-
-  return new Response(converted.body, {
-    headers: {
-      'Content-Type': converted.contentType,
-      'Cache-Control': CACHE_CONTROL_IMMUTABLE,
-      ETag: baseVariantObject.etag || '',
-      'Content-Disposition': CONTENT_DISPOSITION_INLINE,
-      [X_IMAGE_ID]: image.id,
-      [X_VARIANT_STATUS]: 'base-variant-format-converted',
       ...CORS_HEADERS_CDN,
     },
   });
@@ -858,6 +964,44 @@ async function generateVariantOnDemand(
             });
           }
 
+          // Validate actualFormat before using in cache key
+          if (!actualFormat) {
+            logger.error('Unable to determine format from Content-Type for caching', {
+              imageId: image.id,
+              variant,
+              contentType: actualContentType,
+              requestedFormat: finalFormat,
+            });
+
+            trackImageServe(c.executionCtx, c.env, {
+              owner,
+              imageId: image.id,
+              variant: `${variant}-format-detection-failed`,
+              statusCode: 200,
+              bytesTransferred: transformedBody.byteLength,
+              cfIpCountry: c.req.header('CF-IPCountry') || null,
+              referrer: c.req.header('Referer') || null,
+              requestedFormat: finalFormat,
+            });
+
+            logger.warn('Format detection failure - variant not cached', {
+              imageId: image.id,
+              variant,
+              contentType: actualContentType,
+              requestedFormat: finalFormat,
+              impact: 'no-cache',
+            });
+
+            return new Response(transformedBody, {
+              headers: {
+                'Content-Type': actualContentType,
+                'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
+                [X_VARIANT_STATUS]: 'transformed-uncached',
+                ...CORS_HEADERS_CDN,
+              },
+            });
+          }
+
           // Always cache with the actual delivered format to ensure cache correctness
           const cacheKey = getVariantKey(
             image.owner,
@@ -898,21 +1042,7 @@ async function generateVariantOnDemand(
             })()
           );
 
-          if (c.env.VARIANT_QUEUE) {
-            enqueueVariantGeneration(
-              c.env.VARIANT_QUEUE,
-              image.id,
-              image.owner,
-              image.album_slug,
-              image.filename,
-              variant
-            ).catch((error) => {
-              logger.error('Failed to enqueue variant generation for DB update', error, {
-                imageId: image.id,
-                variant,
-              });
-            });
-          }
+          c.executionCtx.waitUntil(enqueueVariantWithFallback(ctx, variant));
 
           // Use actual Content-Type from CF Image Resizing
           const finalContentType =
@@ -1003,21 +1133,7 @@ async function generateVariantOnDemand(
         const contentLength = transformedResponse.headers.get('Content-Length');
         const bytesTransferred = contentLength ? parseInt(contentLength, 10) : 0;
 
-        if (c.env.VARIANT_QUEUE) {
-          enqueueVariantGeneration(
-            c.env.VARIANT_QUEUE,
-            image.id,
-            image.owner,
-            image.album_slug,
-            image.filename,
-            variant
-          ).catch((error) => {
-            logger.error('Failed to enqueue variant generation (passthrough path)', error, {
-              imageId: image.id,
-              variant,
-            });
-          });
-        }
+        c.executionCtx.waitUntil(enqueueVariantWithFallback(ctx, variant));
 
         logger.info('CF Image Resizing did not transform - serving original with pending cache', {
           imageId: image.id,
@@ -1100,23 +1216,9 @@ async function generateVariantOnDemand(
 
   // Last resort fallback: serve original format
   // Enqueue variant generation for async processing
-  let variantStatus = 'original';
+  const variantStatus = c.env.VARIANT_QUEUE ? 'generating' : 'original';
   if (c.env.VARIANT_QUEUE) {
-    const logger = getLogger(c);
-    enqueueVariantGeneration(
-      c.env.VARIANT_QUEUE,
-      image.id,
-      image.owner,
-      image.album_slug,
-      image.filename,
-      variant
-    ).catch((error) => {
-      logger.error('Failed to enqueue variant generation (fallback path)', error, {
-        imageId: image.id,
-        variant,
-      });
-    });
-    variantStatus = 'generating';
+    c.executionCtx.waitUntil(enqueueVariantWithFallback(ctx, variant));
   }
 
   const bytesTransferred = Number(originalObject.size || 0);
@@ -1164,50 +1266,12 @@ async function serveVariantImage(
     image.content_type
   );
 
-  // Performance optimization: when format conversion is requested,
-  // check both format-specific and base variant in parallel
-  let variantObject;
-  let baseVariantObject;
-  let baseVariantKey;
+  // Check if variant exists (with requested format if specified)
+  const variantObject = await getObject(bucket, variantKey);
 
-  if (finalFormat) {
-    baseVariantKey = getVariantKey(
-      image.owner,
-      image.album_slug,
-      image.filename,
-      variant,
-      null,
-      image.content_type
-    );
-
-    // Parallel R2 lookups to reduce latency
-    [variantObject, baseVariantObject] = await Promise.all([
-      getObject(bucket, variantKey),
-      getObject(bucket, baseVariantKey),
-    ]);
-  } else {
-    // No format conversion requested, single lookup
-    variantObject = await getObject(bucket, variantKey);
-  }
-
-  // If format-specific variant exists, serve it
+  // If variant exists, serve it
   if (variantObject) {
     return await tryServeCachedVariant(ctx, variant, variantKey, variantObject);
-  }
-
-  // If base variant exists and format was requested, apply format conversion
-  if (finalFormat && baseVariantObject && baseVariantKey) {
-    const converted = await tryConvertBaseVariant(
-      ctx,
-      variant,
-      baseVariantKey,
-      baseVariantObject,
-      finalFormat
-    );
-    if (converted) {
-      return converted;
-    }
-    // Fall through to generate variant if conversion fails
   }
 
   // Variant doesn't exist - need to generate it
@@ -1264,6 +1328,7 @@ async function serveVariantImage(
         'Content-Type': contentType,
         'Cache-Control': CACHE_CONTROL_IMMUTABLE,
         ETag: originalObject.etag || '',
+        [X_VARIANT_STATUS]: 'passthrough',
         ...CORS_HEADERS_CDN,
       },
     });
@@ -1325,6 +1390,27 @@ export async function serveImage(
         ctx.image = freshImage[0];
       } else {
         return c.json({ code: 'NOT_FOUND', message: 'Image not yet uploaded' }, 404);
+      }
+    } else {
+      // Refresh image metadata after auto-complete to prevent using stale data
+      // Retry a few times to wait for background operation to complete
+      let retries = METADATA_REFRESH_RETRY_COUNT;
+      while (retries > 0) {
+        const freshImage = await ctx.db
+          .select()
+          .from(images)
+          .where(eq(images.id, ctx.image.id))
+          .limit(1);
+
+        if (freshImage[0]?.uploaded === 1) {
+          ctx.image = freshImage[0];
+          break;
+        }
+
+        if (retries > 1) {
+          await new Promise((resolve) => setTimeout(resolve, METADATA_REFRESH_RETRY_DELAY_MS));
+        }
+        retries--;
       }
     }
   }

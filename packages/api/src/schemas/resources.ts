@@ -612,13 +612,14 @@ export const UsageStatsResourceSchema = z
           .array(
             z.object({
               date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
-              format: z
-                .string()
-                .openapi({ example: 'webp', description: 'Format (webp, avif, jpeg, or original)' }),
-              bytes: z
-                .number()
-                .int()
-                .openapi({ example: 5242880, description: 'Bandwidth in bytes for this format on this day' }),
+              format: z.string().openapi({
+                example: 'webp',
+                description: 'Format (webp, avif, jpeg, or original)',
+              }),
+              bytes: z.number().int().openapi({
+                example: 5242880,
+                description: 'Bandwidth in bytes for this format on this day',
+              }),
             })
           )
           .optional()
