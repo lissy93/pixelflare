@@ -130,7 +130,7 @@
           spellcheck="false"
           disabled={isLoading}
           maxlength={IMAGE_ID_LENGTH}
-          pattern="[a-z0-9]{'{6}'}"
+          pattern="[a-z0-9]{6}"
           required
         />
         <label for="image-id" class="label">

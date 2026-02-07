@@ -7,7 +7,7 @@
  */
 
 import { images } from '@database';
-import { eq, and, or } from 'drizzle-orm';
+import { eq, and, or, sql } from 'drizzle-orm';
 import { VALID_IMAGE_FORMATS, type UrlSafeImageFormat } from '@pixflare/config';
 import { extractRequestedFormat } from '@pixflare/shared';
 import type { Database } from '@/lib/db';
@@ -103,6 +103,7 @@ export async function lookupImageByPath(
 
   // Single query with OR conditions for all candidates
   // Database will use (owner, album_slug, filename) composite index efficiently
+  // ORDER BY ensures exact matches are always preferred over cross-extension matches
   const result = await db
     .select()
     .from(images)
@@ -113,6 +114,7 @@ export async function lookupImageByPath(
         or(...candidates.map((candidate) => eq(images.filename, candidate)))
       )
     )
+    .orderBy(sql`CASE WHEN ${images.filename} = ${filename} THEN 0 ELSE 1 END`)
     .limit(1);
 
   if (result.length === 0) {

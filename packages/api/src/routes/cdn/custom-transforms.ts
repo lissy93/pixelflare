@@ -77,19 +77,21 @@ export async function serveImageWithCustomTransform(
   const finalFormat = customParams.f || formatFromLookup;
 
   // Validate format is in URL whitelist (prevent json/svg injection via ?f=)
-  if (finalFormat && !isValidImageFormat(finalFormat)) {
+  // Allow 'auto' as special case for format negotiation
+  if (finalFormat && finalFormat !== 'auto' && !isValidImageFormat(finalFormat)) {
     return c.json(
       {
         code: 'INVALID_FORMAT',
         message: 'Format not supported for URL-based conversion',
-        allowed: VALID_IMAGE_FORMATS,
+        allowed: [...VALID_IMAGE_FORMATS, 'auto'],
       },
       400
     );
   }
 
   // Block format conversion for encrypted images
-  if (image.is_encrypted === 1 && finalFormat) {
+  // 'auto' is not considered a forced conversion (browser decides via Accept header)
+  if (image.is_encrypted === 1 && finalFormat && finalFormat !== 'auto') {
     return c.json(
       {
         code: 'BAD_REQUEST',

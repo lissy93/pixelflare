@@ -133,7 +133,7 @@ export function extractRequestedFormat(requestedFilename: string): {
 This function:
 
 1. Extracts the last extension from the filename
-2. Checks if it's a valid image format (`.webp`, `.avif`, `.png`, `.jpg`, `.jpeg`, `.gif`)
+2. Checks if it's a valid image format (`.webp`, `.avif`, `.png`, `.jpg`, `.jpeg`)
 3. Returns the base filename and requested format
 
 Examples:
