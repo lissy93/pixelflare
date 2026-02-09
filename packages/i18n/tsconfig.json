@@ -1,7 +1,7 @@
 {
   "extends": "@pixflare/tooling/tsconfig/base.json",
   "compilerOptions": {
-    "noEmit": true,
+    "outDir": "./dist",
     "declaration": true,
     "declarationMap": true
   },

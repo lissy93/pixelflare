@@ -1,9 +1,25 @@
 {
   "name": "@pixflare/database",
   "version": "0.1.0",
+  "description": "Drizzle ORM schemas for Pixflare",
+  "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "./schema.ts",
   "types": "./schema.ts",
+  "files": [
+    "schema.ts",
+    "migrations"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/database"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "exports": {
     ".": "./schema.ts",
     "./schema": "./schema.ts"
@@ -15,17 +31,15 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore",
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.5"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260207.0",
     "@pixflare/tooling": "workspace:*",
-    "drizzle-kit": "^0.31.9",
-    "wrangler": "^4.63.0"
+    "drizzle-kit": "^0.31.9"
   }
 }

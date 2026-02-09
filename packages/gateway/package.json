@@ -1,22 +1,30 @@
 {
   "name": "@pixflare/gateway",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "API gateway for Pixflare CDN",
   "private": true,
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/gateway"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "dev": "wrangler dev --port 8788 --inspector-port 9230",
     "deploy": "wrangler deploy",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore",
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260207.0",
-    "@pixflare/tooling": "workspace:*",
-    "typescript": "^5.7.2",
-    "wrangler": "^4.63.0"
+    "@pixflare/tooling": "workspace:*"
   }
 }

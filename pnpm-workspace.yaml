@@ -1,2 +1,9 @@
+catalog:
+  '@cloudflare/workers-types': ^4.20260207.0
+  'wrangler': ^4.63.0
+  'typescript': ^5.7.2
+  'eslint': ^9.16.0
+  'prettier': ^3.4.2
+
 packages:
   - 'packages/*'

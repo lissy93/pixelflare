@@ -1,8 +1,20 @@
 {
   "name": "@pixflare/api",
   "version": "0.1.0",
+  "description": "API server for Pixflare CDN image service",
+  "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "./src/index.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/api"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "dev": "wrangler dev --config wrangler.dev.toml --port 8787",
     "deploy": "wrangler deploy --config wrangler.production.toml",
@@ -11,8 +23,8 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore",
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
@@ -33,11 +45,9 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.12.10",
-    "@cloudflare/workers-types": "^4.20260207.0",
     "@pixflare/tooling": "workspace:*",
     "@vitest/coverage-v8": "2.1.9",
     "drizzle-kit": "^0.31.9",
-    "vitest": "^2.1.8",
-    "wrangler": "^4.63.0"
+    "vitest": "^2.1.8"
   }
 }

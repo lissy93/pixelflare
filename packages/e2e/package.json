@@ -1,9 +1,15 @@
 {
   "name": "@pixflare/e2e-tests",
-  "version": "1.0.0",
+  "version": "0.1.0",
+  "private": true,
   "description": "Synthetic E2E test suite for Pixelflare CDN",
   "type": "module",
   "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/e2e"
+  },
   "scripts": {
     "e2e": "node index.js"
   },

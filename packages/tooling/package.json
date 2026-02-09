@@ -1,14 +1,25 @@
 {
   "name": "@pixflare/tooling",
   "version": "0.1.0",
+  "description": "Shared ESLint, Prettier, and TypeScript configs",
   "private": true,
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/tooling"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
-    "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore",
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "exports": {
@@ -20,14 +31,14 @@
   },
   "dependencies": {
     "@eslint/js": "^9.16.0",
-    "eslint": "^9.16.0",
+    "eslint": "catalog:",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-security": "^3.0.1",
     "eslint-plugin-svelte": "^2.46.1",
     "globals": "^15.13.0",
-    "prettier": "^3.4.2",
+    "prettier": "catalog:",
     "prettier-plugin-svelte": "^3.3.2",
-    "typescript": "^5.7.2",
+    "typescript": "catalog:",
     "typescript-eslint": "^8.18.2"
   }
 }

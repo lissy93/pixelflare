@@ -5,10 +5,9 @@
     "baseUrl": "./src",
     "paths": {
       "@/*": ["./*"],
-      "@database": ["../../database"]
-    },
-    "composite": false
+      "@database": ["../../database/schema.ts"]
+    }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../database/schema.ts"],
   "exclude": ["node_modules", "dist"]
 }

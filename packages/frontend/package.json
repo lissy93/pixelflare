@@ -1,9 +1,19 @@
 {
   "name": "@pixflare/frontend",
   "version": "0.1.0",
+  "description": "SvelteKit frontend for Pixflare CDN",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lissy93/pixflare.git",
+    "directory": "packages/frontend"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -14,8 +24,8 @@
     "type-check": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write --ignore-path ../../.prettierignore .",
-    "format:check": "prettier --check --ignore-path ../../.prettierignore .",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore",
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
