@@ -9,7 +9,7 @@
     callbackUrl?: string;
   }
 
-  let { userInfo, callbackUrl = '/app' }: Props = $props();
+  const { userInfo, callbackUrl = '/app' }: Props = $props();
 
   let loggingOut = $state(false);
 

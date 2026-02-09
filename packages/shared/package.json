@@ -25,7 +25,7 @@
     "@pixflare/database": "workspace:*"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241127.0",
+    "@cloudflare/workers-types": "^4.20260207.0",
     "@pixflare/tooling": "workspace:*"
   }
 }

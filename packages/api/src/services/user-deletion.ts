@@ -154,7 +154,7 @@ export async function deleteUserAccount(
       try {
         const stripe = (await import('stripe')).default;
         const stripeClient = new stripe(env.STRIPE_SECRET_KEY, {
-          apiVersion: '2025-12-15.clover',
+          apiVersion: '2026-01-28.clover',
         });
         await stripeClient.subscriptions.cancel(userData.stripe_subscription_id);
       } catch (error) {

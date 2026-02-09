@@ -14,9 +14,9 @@
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260207.0",
     "@pixflare/tooling": "workspace:*",
-    "@cloudflare/workers-types": "^4.20241127.0",
     "typescript": "^5.7.2",
-    "wrangler": "^4.45.4"
+    "wrangler": "^4.63.0"
   }
 }

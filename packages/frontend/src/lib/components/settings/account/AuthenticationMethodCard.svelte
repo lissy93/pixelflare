@@ -12,7 +12,7 @@
     compact?: boolean;
   }
 
-  let { userInfo: externalUserInfo, compact = false }: Props = $props();
+  const { userInfo: externalUserInfo, compact = false }: Props = $props();
 
   let internalUserInfo: UserInfo | null = $state(null);
   let loggingOut = $state(false);

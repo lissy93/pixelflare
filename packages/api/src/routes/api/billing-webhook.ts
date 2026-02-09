@@ -35,7 +35,7 @@ export async function handleStripeWebhook(c: Context<{ Bindings: Env }>) {
     // Verify webhook signature
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
-      apiVersion: '2025-12-15.clover',
+      apiVersion: '2026-01-28.clover',
     });
 
     const signature = c.req.header('stripe-signature');

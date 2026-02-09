@@ -100,7 +100,7 @@ billingRouter.get('/subscription', async (c) => {
     if (user.stripe_subscription_id && c.env.STRIPE_SECRET_KEY) {
       const Stripe = (await import('stripe')).default;
       const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
-        apiVersion: '2025-12-15.clover',
+        apiVersion: '2026-01-28.clover',
       });
 
       try {
@@ -111,7 +111,7 @@ billingRouter.get('/subscription', async (c) => {
         const priceUsd =
           billingCycle === 'annual' ? planConfig.price_annual_usd : planConfig.price_monthly_usd;
 
-        // Get timestamps from subscription items (API version 2025-12-15.clover structure)
+        // Get timestamps from subscription items (API version 2026-01-28.clover structure)
         const subscriptionItem = subscription.items?.data?.[0];
         if (
           subscriptionItem?.current_period_start &&
@@ -300,7 +300,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
     // Import Stripe
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
-      apiVersion: '2025-12-15.clover',
+      apiVersion: '2026-01-28.clover',
     });
 
     // Create or retrieve Stripe customer
@@ -416,7 +416,7 @@ billingRouter.post('/create-portal-session', async (c) => {
     // Import Stripe
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
-      apiVersion: '2025-12-15.clover',
+      apiVersion: '2026-01-28.clover',
     });
 
     const baseUrl = c.env.CDN_PUBLIC_HOST?.startsWith('http')
