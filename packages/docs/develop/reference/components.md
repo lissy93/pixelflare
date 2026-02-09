@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**284 components** across **26 categories**
+**287 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -470,6 +470,20 @@ Context Menu
 
 ---
 
+### image-embed
+
+2 components
+
+#### ImageLookupCard
+
+**Path:** [`lib/components/image-embed/ImageLookupCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-embed/ImageLookupCard.svelte)
+
+#### ImagePreview
+
+**Path:** [`lib/components/image-embed/ImagePreview.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-embed/ImagePreview.svelte)
+
+---
+
 ### image-viewer
 
 5 components
@@ -702,7 +716,7 @@ Image Preview
 
 ### Routes
 
-56 components
+57 components
 
 #### +error
 
@@ -743,6 +757,10 @@ Desktop Sidebar
 **Path:** [`routes/app/settings/+layout.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/+layout.svelte)
 
 Desktop Fixed Sidebar - Hidden on home page
+
+#### +layout
+
+**Path:** [`routes/i/+layout.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/i/+layout.svelte)
 
 #### +layout
 
@@ -1656,6 +1674,8 @@ Album Selection
 | `ImageStatusBadges`          | image-details            | `lib/components/image-details`         |
 | `SaveCustomVariantModal`     | image-details            | `lib/components/image-details`         |
 | `VariantsList`               | image-details            | `lib/components/image-details`         |
+| `ImageLookupCard`            | image-embed              | `lib/components/image-embed`           |
+| `ImagePreview`               | image-embed              | `lib/components/image-embed`           |
 | `DecryptionAnimation`        | image-viewer             | `lib/components/image-viewer`          |
 | `ImageActionToolbar`         | image-viewer             | `lib/components/image-viewer`          |
 | `ImageContainer`             | image-viewer             | `lib/components/image-viewer`          |
@@ -1703,6 +1723,7 @@ Album Selection
 | `+layout`                    | Routes                   | `routes`                               |
 | `+layout`                    | Routes                   | `routes/app`                           |
 | `+layout`                    | Routes                   | `routes/app/settings`                  |
+| `+layout`                    | Routes                   | `routes/i`                             |
 | `+layout`                    | Routes                   | `routes/u`                             |
 | `+page`                      | Routes                   | `routes`                               |
 | `+page`                      | Routes                   | `routes/about`                         |

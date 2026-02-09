@@ -1,15 +1,23 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { authStore } from '$lib/stores/auth.svelte';
-  import { API_BASE_URL } from '$lib/api/client';
+  import { page } from '$app/stores';
+  import { getUserInfo, type UserInfo, API_BASE_URL } from '$lib/api/client';
   import { t, m } from '$lib/utils/language';
   import { handleError, getUserMessage } from '$lib/utils/errors';
-  import { XCircle, AlertTriangle } from 'lucide-svelte';
+  import { XCircle, AlertTriangle, Home, CheckCircle2, RotateCcw } from 'lucide-svelte';
+  import AuthenticationMethodCard from '$lib/components/settings/account/AuthenticationMethodCard.svelte';
+  import LoginPageButtons from '$lib/components/settings/account/LoginPageButtons.svelte';
+  import LoginWelcomeInfo from '$lib/components/home/LoginWelcomeInfo.svelte';
 
+  // State management
+  type AuthState = 'loading' | 'logged-in' | 'logged-out' | 'error';
+  let authState = $state<AuthState>('loading');
+  let userInfo = $state<UserInfo | null>(null);
   let csrfToken = $state<string>('');
   let errorMessage = $state<string>('');
   let isLoading = $state<string>('');
   let enabledProviderIds = $state<Set<string>>(new Set());
+  let providersLoaded = $state(false);
 
   // All possible providers with their UI configuration
   const allProviders = [
@@ -31,13 +39,106 @@
     },
   ];
 
-  // Filter to only show enabled providers
+  // Derived states
   const providers = $derived(
     allProviders.filter((p) => enabledProviderIds.has(p.authJsId || p.id))
   );
 
+  const callbackUrl = $derived($page.url.searchParams.get('callbackUrl') || '/app');
+  const showLogoutMessage = $derived($page.url.searchParams.get('logged_out') === 'true');
+
   // Constants
   const getFormId = (providerId: string) => `oauth-form-${providerId}`;
+
+  /** Checks auth state, and if not logged in, then triggers the provider and CSRF fetch  */
+  async function checkAuthStatus() {
+    try {
+      authState = 'loading';
+      errorMessage = '';
+      const info = await getUserInfo();
+      if (info && info.authenticated) {
+        userInfo = info;
+        authState = 'logged-in';
+      } else {
+        authState = 'logged-out';
+        await fetchAuthConfiguration();
+      }
+    } catch (err) {
+      const error = handleError(err, {
+        operation: 'check authentication status',
+        component: 'login',
+      });
+      errorMessage = getUserMessage(error);
+      authState = 'error';
+    }
+  }
+
+  /** Fetches the auth providers and CSRF token */
+  async function fetchAuthConfiguration() {
+    try {
+      // Fetch both providers and CSRF token (in parallel)
+      const [providersResponse, csrfResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/auth/providers`, { credentials: 'include' }),
+        fetch(`${API_BASE_URL}/auth/csrf`, { credentials: 'include' }),
+      ]);
+
+      // Handle providers response, should be an obj with provider IDs as keys
+      if (providersResponse.ok) {
+        try {
+          const providersData = await providersResponse.json();
+          enabledProviderIds = new Set(Object.keys(providersData));
+          providersLoaded = true;
+        } catch (err) {
+          handleError(err, { operation: 'parse providers data', component: 'login' });
+          errorMessage = 'Failed to load authentication providers. Please try again.';
+          providersLoaded = true;
+          return;
+        }
+      } else {
+        handleError(new Error(`Providers endpoint returned ${providersResponse.status}`), {
+          operation: 'fetch OAuth providers',
+          component: 'login',
+        });
+        errorMessage = 'Failed to load authentication providers. Please try again.';
+        providersLoaded = true;
+        return;
+      }
+
+      // Handle CSRF token response - should be { csrfToken: string }
+      if (csrfResponse.ok) {
+        try {
+          const data = await csrfResponse.json();
+          csrfToken = data.csrfToken || '';
+          if (!csrfToken) {
+            handleError(new Error('CSRF token is empty'), {
+              operation: 'fetch CSRF token',
+              component: 'login',
+            });
+            errorMessage =
+              'Failed to initialize authentication, no token returned. Please try again.';
+          }
+        } catch (err) {
+          handleError(err, { operation: 'parse CSRF response', component: 'login' });
+          errorMessage =
+            "Failed to initialize authentication, couldn't read response. Please try again.";
+        }
+      } else {
+        handleError(new Error(`CSRF endpoint returned ${csrfResponse.status}`), {
+          operation: 'fetch CSRF token',
+          component: 'login',
+        });
+        errorMessage =
+          'Failed to initialize authentication, unable to fetch token. Please try again.';
+      }
+    } catch (err) {
+      const error = handleError(err, {
+        operation: 'fetch authentication configuration',
+        component: 'login',
+      });
+      errorMessage = getUserMessage(error);
+      throw error;
+    }
+  }
 
   async function handleSignIn(providerId: string) {
     try {
@@ -54,76 +155,24 @@
     }
   }
 
+  async function handleRetry() {
+    await checkAuthStatus();
+  }
+
   onMount(async () => {
-    if (authStore.isAuthenticated) {
-      window.location.href = '/app';
-      return;
-    }
-
-    try {
-      // Fetch providers and CSRF token in parallel for better performance
-      const [providersResponse, csrfResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/auth/providers`, { credentials: 'include' }),
-        fetch(`${API_BASE_URL}/auth/csrf`, { credentials: 'include' }),
-      ]);
-
-      // Handle providers response
-      if (providersResponse.ok) {
-        try {
-          const providersData = await providersResponse.json();
-          // providersData is an object with provider IDs as keys
-          enabledProviderIds = new Set(Object.keys(providersData));
-        } catch (err) {
-          handleError(err, { operation: 'parse providers data', component: 'login' });
-          errorMessage = 'Failed to load authentication providers. Please refresh the page.';
-          return;
-        }
-      } else {
-        handleError(new Error(`Providers endpoint returned ${providersResponse.status}`), {
-          operation: 'fetch OAuth providers',
-          component: 'login',
-        });
-        errorMessage = 'Failed to load authentication providers. Please refresh the page.';
-        return;
-      }
-
-      // Handle CSRF token response
-      if (csrfResponse.ok) {
-        try {
-          const data = await csrfResponse.json();
-          csrfToken = data.csrfToken || '';
-          if (!csrfToken) {
-            handleError(new Error('CSRF token is empty'), {
-              operation: 'fetch CSRF token',
-              component: 'login',
-            });
-            errorMessage = 'Failed to initialize authentication. Please refresh the page.';
-          }
-        } catch (err) {
-          handleError(err, { operation: 'parse CSRF response', component: 'login' });
-          errorMessage = 'Failed to initialize authentication. Please refresh the page.';
-        }
-      } else {
-        handleError(new Error(`CSRF endpoint returned ${csrfResponse.status}`), {
-          operation: 'fetch CSRF token',
-          component: 'login',
-        });
-        errorMessage = 'Failed to initialize authentication. Please refresh the page.';
-      }
-    } catch (err) {
-      const error = handleError(err, {
-        operation: 'fetch authentication configuration',
-        component: 'login',
-      });
-      errorMessage = getUserMessage(error);
-    }
+    await checkAuthStatus();
   });
 </script>
 
-<div class="min-h-screen flex items-center justify-center bg-base-200 px-4">
-  <div class="card w-full max-w-md bg-base-100 shadow-xl">
-    <div class="card-body">
-      <!-- Top part -->
+<svelte:head>
+  <title>Login - Pixelflare</title>
+  <meta name="description" content="Sign in to your Pixelflare account" />
+</svelte:head>
+
+<div class="min-h-screen flex items-center justify-center bg-base-200 px-4 py-8">
+  <div class="flex flex-col xl:flex-row items-stretch gap-4 xl:w-5xl">
+    <div class="w-full max-w-xl card bg-base-100 shadow-xl p-6">
+      <!-- Logo and Title -->
       <div class="text-center mb-6">
         <a href="/" class="inline-block" aria-label={t(m.login_pixelflareHome)}>
           <img
@@ -132,57 +181,134 @@
             class="rounded-full w-16 h-16 mx-auto"
           />
         </a>
-        <h1 class="text-3xl font-bold">Pixelflare</h1>
-        <p class="text-base-content/70 mt-2">{t(m.login_signInAccount)}</p>
+        <h1 class="text-3xl font-bold mt-4">Pixelflare</h1>
+        {#if authState === 'logged-in'}
+          <p class="text-base-content/70 mt-2">You are already signed in</p>
+        {:else}
+          <p class="text-base-content/70 mt-2">{t(m.login_signInAccount)}</p>
+        {/if}
       </div>
+
+      <!-- Logout Success Message -->
+      {#if showLogoutMessage && authState === 'logged-out'}
+        <div class="alert alert-success mb-4 shadow-lg">
+          <CheckCircle2 class="h-5 w-5 shrink-0" />
+          <span>You've been logged out successfully</span>
+        </div>
+      {/if}
 
       <!-- Error Message -->
       {#if errorMessage}
-        <div class="alert alert-error mb-4">
+        <div class="alert alert-error mb-4 shadow-lg">
           <XCircle class="h-6 w-6 shrink-0" />
-          <span>{errorMessage}</span>
+          <div class="flex-1">
+            <span>{errorMessage}</span>
+          </div>
         </div>
       {/if}
 
-      <!-- Authentication -->
-      {#if providers.length > 0}
-        <div class="space-y-3">
-          {#each providers as provider}
-            {@const authJsId = provider.authJsId || provider.id}
-            <form
-              id={getFormId(provider.id)}
-              method="POST"
-              action={`${API_BASE_URL}/auth/signin/${authJsId}`}
-            >
-              <input type="hidden" name="csrfToken" value={csrfToken} />
-              <button
-                type="button"
-                onclick={() => handleSignIn(provider.id)}
-                class="btn btn-outline w-full gap-2 hover:btn-primary"
-                disabled={!csrfToken || isLoading !== ''}
+      <!-- State: Loading -->
+      {#if authState === 'loading'}
+        <div class="flex flex-col items-center gap-4 py-8">
+          <span class="loading loading-spinner loading-lg"></span>
+          <p class="text-base-content/70">Checking authentication status...</p>
+        </div>
+      {/if}
+
+      <!-- State: Logged In -->
+      {#if authState === 'logged-in' && userInfo}
+        <AuthenticationMethodCard {userInfo} compact={true} />
+        <LoginPageButtons {userInfo} {callbackUrl} />
+      {/if}
+
+      <!-- State: Not Logged In -->
+      {#if authState === 'logged-out'}
+        <!-- Authentication Providers -->
+        {#if providersLoaded && providers.length > 0}
+          <div class="space-y-3">
+            {#each providers as provider}
+              {@const authJsId = provider.authJsId || provider.id}
+              <form
+                id={getFormId(provider.id)}
+                method="POST"
+                action={`${API_BASE_URL}/auth/signin/${authJsId}`}
               >
-                {#if isLoading === provider.id}
-                  <span class="loading loading-spinner loading-sm"></span>
-                {:else}
-                  {@html provider.icon}
+                <input type="hidden" name="csrfToken" value={csrfToken} />
+                {#if callbackUrl !== '/app'}
+                  <input type="hidden" name="callbackUrl" value={callbackUrl} />
                 {/if}
-                <span>Sign in with {provider.name}</span>
-              </button>
-            </form>
-          {/each}
-        </div>
-      {:else}
-        <div class="alert alert-warning">
-          <AlertTriangle class="h-6 w-6 shrink-0" />
-          <span>No authentication providers configured. Please contact your administrator.</span>
+                <button
+                  type="button"
+                  onclick={() => handleSignIn(provider.id)}
+                  class="btn btn-soft w-full gap-2 hover:btn-primary"
+                  disabled={!csrfToken || isLoading !== ''}
+                  aria-label="Sign in with {provider.name}"
+                >
+                  {#if isLoading === provider.id}
+                    <span class="loading loading-spinner loading-sm"></span>
+                  {:else}
+                    <!-- eslint-disable-next-line svelte/no-at-html-tags - SVG CONTENT IS KNOWN + CONTROLLED, it's chill :) -->
+                    {@html provider.icon}
+                  {/if}
+                  <span>Sign in with {provider.name}</span>
+                </button>
+              </form>
+            {/each}
+          </div>
+        {:else if providersLoaded}
+          <div class="alert alert-warning">
+            <AlertTriangle class="h-6 w-6 shrink-0" />
+            <div class="flex-1">
+              <p class="font-semibold">No authentication providers configured</p>
+              <p class="text-sm mt-1">
+                Please contact your administrator to set up authentication.
+              </p>
+            </div>
+          </div>
+        {:else}
+          <div class="flex flex-col items-center gap-4 py-8">
+            <span class="loading loading-spinner loading-lg"></span>
+            <p class="text-base-content/70">Loading authentication providers...</p>
+          </div>
+        {/if}
+
+        <div class="divider text-xs text-base-content/50">OR</div>
+
+        <div class="text-center">
+          <a href="/" class="btn btn-ghost w-full text-sm">
+            <Home class="w-4 h-4" />
+            {t(m.login_backToHome)}
+          </a>
         </div>
       {/if}
 
-      <div class="divider text-xs text-base-content/50">OR</div>
+      <!-- State: Error -->
+      {#if authState === 'error'}
+        <div class="flex flex-col items-center gap-4 py-4 bg-base-200 rounded">
+          <XCircle class="h-12 w-12 text-error" />
+          <div class="text-center">
+            <p class="font-semibold text-lg">Unable to check authentication</p>
+            <p class="text-sm text-base-content/70 mt-2">
+              There was a problem checking your authentication status. Please try again.
+            </p>
+          </div>
 
-      <div class="text-center">
-        <a href="/" class="btn btn-ghost w-full text-sm">{t(m.login_backToHome)}</a>
-      </div>
+          <div class="flex flex-col justify-center items-center mt-4 gap-2 px-4 w-full">
+            <button class="btn btn-primary w-full" onclick={handleRetry}>
+              <RotateCcw class="size-4" />
+              Retry
+            </button>
+            <a href="/" class="btn btn-soft w-full">
+              <Home class="size-4" />
+              Back to Home
+            </a>
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <div class="w-full max-w-xl card bg-base-100 shadow-xl p-6">
+      <LoginWelcomeInfo />
     </div>
   </div>
 </div>

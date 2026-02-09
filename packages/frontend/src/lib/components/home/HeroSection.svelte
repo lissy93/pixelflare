@@ -54,7 +54,7 @@
   });
 </script>
 
-<section id="hero" class="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
   <!-- Animated gradient background -->
   <div
     class="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-base-100 -z-10"
@@ -152,7 +152,7 @@
     <!-- CTA -->
     <div class="flex justify-center">
       <a
-        href="/app"
+        href={authStore.isAuthenticated ? '/app' : '/login'}
         class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
         <span class="relative z-10"

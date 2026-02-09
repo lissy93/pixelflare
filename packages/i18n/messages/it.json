@@ -500,7 +500,7 @@
   "login_pixelflareHome": "Home Pixelflare",
   "login_pixelflareLogo": "Logo Pixelflare",
   "login_signInAccount": "Accedi al tuo account",
-  "login_backToHome": "← Torna alla home",
+  "login_backToHome": "Torna alla home",
   "meta_title_default": "Pixelflare CDN",
   "meta_title_album": "{albumName}",
   "meta_desc_album": "Visualizza {imageCount} immagini nell'album {albumName}.",

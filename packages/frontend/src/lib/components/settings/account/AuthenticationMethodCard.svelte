@@ -7,13 +7,23 @@
   import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
 
-  let userInfo: UserInfo | null = $state(null);
-  let loading = $state(true);
+  interface Props {
+    userInfo?: UserInfo | null;
+    compact?: boolean;
+  }
+
+  let { userInfo: externalUserInfo, compact = false }: Props = $props();
+
+  let internalUserInfo: UserInfo | null = $state(null);
   let loggingOut = $state(false);
 
+  const userInfo = $derived(externalUserInfo ?? internalUserInfo);
+  const loading = $derived(!externalUserInfo && !internalUserInfo);
+
   onMount(async () => {
-    userInfo = await getUserInfo();
-    loading = false;
+    if (!externalUserInfo) {
+      internalUserInfo = await getUserInfo();
+    }
   });
 
   async function handleLogout() {
@@ -49,29 +59,33 @@
   });
 
   const authProvider = $derived.by(() => {
-    if (!userInfo) return 'Unknown';
+    if (!userInfo || compact) return '';
     if (userInfo.authMode === 'cloudflare-access') {
       return userInfo.provider ? `OAuth via ${userInfo.provider}` : 'OAuth Provider';
     }
     if (userInfo.authMode === 'authjs') {
       return userInfo.provider ? `OAuth via ${userInfo.provider}` : 'OAuth';
     }
-    if (userInfo.authMode === 'no-auth') {
-      return 'No Authentication';
-    }
-    if (userInfo.authMode === 'mock') {
-      return 'Mock Authentication';
-    }
+    if (userInfo.authMode === 'no-auth') return 'No Authentication';
+    if (userInfo.authMode === 'mock') return 'Mock Authentication';
     return 'Unknown';
   });
 
   const authDescription = $derived.by(() => {
     if (!userInfo) return '';
+    if (compact) {
+      if (userInfo.authMode === 'cloudflare-access')
+        return 'Authenticated with Cloudflare Zero Trust';
+      if (userInfo.authMode === 'authjs' && userInfo.provider)
+        return `Logged in via ${userInfo.provider}`;
+      if (userInfo.authMode === 'no-auth') return 'No authentication';
+      if (userInfo.authMode === 'mock') return 'Using mock authentication';
+      return 'Authenticated';
+    }
     if (userInfo.authMode === 'cloudflare-access') {
-      if (userInfo.provider) {
-        return `Secured with Cloudflare Access using ${userInfo.provider} for identity verification`;
-      }
-      return 'Secured with Cloudflare Access using OAuth for identity verification';
+      return userInfo.provider
+        ? `Secured with Cloudflare Access using ${userInfo.provider} for identity verification`
+        : 'Secured with Cloudflare Access using OAuth for identity verification';
     }
     if (userInfo.authMode === 'authjs') {
       return 'Secured with Auth.js supporting GitHub OAuth authentication';
@@ -90,37 +104,40 @@
   );
 </script>
 
-<SettingsCard
-  id="account-auth"
-  title={t(m.settings_account_authMethod)}
-  description={t(m.settings_account_authMethod_description)}
->
+{#snippet userCard()}
   {#if loading}
-    <div class="mt-4 flex items-center gap-3 p-4 bg-base-300 rounded-lg">
+    <div class="flex items-center gap-3 p-4 bg-base-300 rounded-lg">
       <span class="loading loading-spinner"></span>
       <span>{t(m.common_loading)}</span>
     </div>
   {:else if userInfo}
-    <div class="mt-4">
-      <div class="flex items-center gap-4 p-4 bg-base-300 rounded-lg">
-        {#if profileImage}
-          <div class="avatar">
-            <div
-              class="w-16 h-16 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2"
-            >
-              <img src={profileImage} alt={displayName || 'User avatar'} />
-            </div>
+    <div class="flex items-center gap-4 p-4 bg-base-300 rounded-lg">
+      {#if profileImage}
+        <div class="avatar">
+          <div class="w-16 h-16 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
+            <img src={profileImage} alt={displayName || 'User avatar'} />
+          </div>
+        </div>
+      {/if}
+
+      <div class="flex-1">
+        {#if displayName}
+          <div class="font-semibold text-lg">
+            {displayName}
+            {#if compact && (userInfo.email || userInfo.owner)}
+              <span class="font-normal text-sm opacity-70">
+                ({userInfo.email || userInfo.owner})
+              </span>
+            {/if}
           </div>
         {/if}
-
-        <div class="flex-1">
-          {#if displayName}
-            <div class="font-semibold text-lg">{displayName}</div>
-          {/if}
+        {#if !compact}
           <div class="font-medium text-base opacity-90">{authProvider}</div>
-          <div class="text-sm opacity-70 mt-1">{authDescription}</div>
-        </div>
+        {/if}
+        <div class="text-sm opacity-70 mt-1">{authDescription}</div>
+      </div>
 
+      {#if !compact}
         <div
           class="badge badge-lg"
           class:badge-success={isAuthConfigured}
@@ -128,10 +145,24 @@
         >
           {isAuthConfigured ? t(m.settings_account_secured) : t(m.settings_account_unsecured)}
         </div>
-      </div>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
+{#if compact}
+  {@render userCard()}
+{:else}
+  <SettingsCard
+    id="account-auth"
+    title={t(m.settings_account_authMethod)}
+    description={t(m.settings_account_authMethod_description)}
+  >
+    <div class="mt-4">
+      {@render userCard()}
     </div>
 
-    {#if userInfo.email || userInfo.owner}
+    {#if userInfo?.email || userInfo?.owner}
       <div class="mt-4 space-y-3">
         {#if userInfo.email}
           <div>
@@ -200,5 +231,5 @@
         </p>
       </div>
     {/if}
-  {/if}
-</SettingsCard>
+  </SettingsCard>
+{/if}

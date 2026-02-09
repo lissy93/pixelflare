@@ -1017,7 +1017,7 @@
   "login_pixelflareHome": "Pixelflare-Startseite",
   "login_pixelflareLogo": "Pixelflare-Logo",
   "login_signInAccount": "Bei Ihrem Konto anmelden",
-  "login_backToHome": "← Zurück zur Startseite",
+  "login_backToHome": "Zurück zur Startseite",
   "meta_title_album": "{albumName}",
   "meta_title_tag": "#{tagName}",
   "meta_title_image": "{imageName}",

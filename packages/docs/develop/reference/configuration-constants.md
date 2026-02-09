@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**265 constants** across **28 categories**
+**270 constants** across **28 categories**
 :::
 
 :::tip Auto-generated
@@ -431,6 +431,36 @@ RATE_LIMITS.customTransform.maxVariantsPerImage;
 
 ```typescript
 24 * MS_PER_HOUR;
+```
+
+### `AUTO_COMPLETE_LOCK_TTL_SEC`
+
+```typescript
+120;
+```
+
+### `AUTO_COMPLETE_RETRY_DELAY_MS`
+
+```typescript
+250;
+```
+
+### `METADATA_REFRESH_RETRY_COUNT`
+
+```typescript
+3;
+```
+
+### `METADATA_REFRESH_RETRY_DELAY_MS`
+
+```typescript
+50;
+```
+
+### `LAST_ACCESSED_THROTTLE_TTL_SEC`
+
+```typescript
+3600;
 ```
 
 ### `LOG_REQUEST_ID_LENGTH`
@@ -1986,4 +2016,4 @@ false;
 ---
 
 **Total Categories:** 28
-**Total Constants:** 265
+**Total Constants:** 270
