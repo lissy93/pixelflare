@@ -16,7 +16,7 @@ const categorizedFeatures = [
     category: 'Core Features',
     features: [
       {
-        icon: 'lucide:wand-2',
+        icon: 'lucide:wand',
         title: 'Built-in editor',
         desc: 'Edit images during upload (filters, crop, text, and more)',
         highlight: true,
@@ -34,7 +34,7 @@ const categorizedFeatures = [
       {
         icon: 'lucide:image-up',
         title: 'Seamless Upload',
-        desc: 'Simply paste, images, files, URLs or folders to begin resumable imports',
+        desc: 'Simply paste, images, files, URLs, folders or ZIP archives to begin resumable imports',
       },
     ],
   },
@@ -76,6 +76,18 @@ const categorizedFeatures = [
         desc: 'Integrate into your existing apps and workflows with free REST API',
         highlight: true,
       },
+      {
+        icon: 'lucide:wand-2',
+        title: 'Smart Content Negotiation',
+        desc: 'Automatically serve the optimal image format, size, and quality per user',
+        highlight: true,
+      },
+      {
+        icon: 'lucide:image-upscale',
+        title: 'Custom Variants',
+        desc: 'Configure the size, format, quality, and visual appearance of images as URL params',
+        highlight: true,
+      },
     ],
   },
   {
@@ -112,7 +124,7 @@ const categorizedFeatures = [
       {
         icon: 'lucide:trash-2',
         title: 'Recycle bin',
-        desc: 'Easily restore any accidentally deleted images for upto 30 days',
+        desc: 'Easily restore any accidentally deleted images for up to 30 days',
       },
       {
         icon: 'lucide:user',
@@ -150,6 +162,16 @@ const categorizedFeatures = [
         title: 'Predictable URLs',
         desc: 'Embed URLs can reflect the S3 location, for easy to/from migration',
       },
+      {
+        icon: 'lucide:folder-archive',
+        title: 'Easy Export',
+        desc: 'Bulk download all of your images as a ZIP archives, for easy migration or backup',
+      },
+      {
+        icon: 'lucide:unplug',
+        title: 'Integrate with Anything',
+        desc: 'Use our public REST API to securely manage your images and data via any other platform',
+      },
     ],
   },
   {
@@ -177,6 +199,17 @@ const categorizedFeatures = [
         title: 'Audit log',
         desc: 'Keep track of all changes ever made, for compliance purposes',
         highlight: true,
+      },
+      {
+        icon: 'lucide:users',
+        title: 'Understand your audience',
+        desc: 'See which countries, browsers, websites are embeding your images',
+        highlight: true,
+      },
+      {
+        icon: 'lucide:chart-no-axes-combined',
+        title: 'Optimization Metrics',
+        desc: 'Get an insight into areas for optimization, based upon your read data',
       },
     ],
   },
@@ -252,7 +285,7 @@ const categorizedFeatures = [
         desc: 'Full docs, interactive spec, and schemas',
       },
       {
-        icon: 'lucide:check-circle',
+        icon: 'lucide:test-tube-diagonal',
         title: 'Tested',
         desc: 'Automated unit, e2e, contract and integration tests for peace of mind',
       },
@@ -293,6 +326,16 @@ const categorizedFeatures = [
         icon: 'lucide:smartphone',
         title: 'Mobile-first',
         desc: 'Fully responsive, performant web UI optimized for mobile',
+      },
+      {
+        icon: 'lucide:globe-x',
+        title: 'Offline Support',
+        desc: 'Caching, resumable uploads and basic offline access for the PWA',
+      },
+      {
+        icon: 'lucide:zap',
+        title: 'Fast UI',
+        desc: 'Lightweight client applications, built for speed and performance',
       },
     ],
   },

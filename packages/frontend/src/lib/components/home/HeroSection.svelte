@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { Github, BookOpen, ArrowRight } from 'lucide-svelte';
   import { parallax } from '$lib/actions/parallax';
   import { tooltip } from '$lib/actions/tooltip';
@@ -26,6 +27,18 @@
   let currentTargetIndex = $state(0);
   let isMounted = $state(false);
   let shouldAnimate = $state(false);
+
+  /**
+   * CTA click handler
+   * If auth is known and user is not authenticated, go directly to /login
+   * Otherwise, go to /app (which handles auth redirects if needed)
+   */
+  function handleCtaClick(event: MouseEvent) {
+    if (!authStore.isChecking && !authStore.isAuthenticated) {
+      event.preventDefault();
+      goto('/login');
+    }
+  }
 
   onMount(() => {
     isMounted = true;
@@ -57,17 +70,17 @@
 <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
   <!-- Animated gradient background -->
   <div
-    class="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-base-100 -z-10"
+    class="absolute inset-0 bg-linear-to-br from-primary/10 via-accent/5 to-base-100 -z-10"
     use:parallax={{ intensity: 0.1, direction: 'down' }}
   >
     <!-- Decorative gradient orbs -->
     <div
       class="absolute top-20 right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl"
-      use:parallax={{ intensity: 0.15, direction: 'up' }}
+      use:parallax={{ intensity: 0.15, direction: 'down' }}
     ></div>
     <div
       class="absolute bottom-20 left-20 w-96 h-96 bg-accent/20 rounded-full blur-3xl"
-      use:parallax={{ intensity: 0.12, direction: 'down' }}
+      use:parallax={{ intensity: 0.12, direction: 'up' }}
     ></div>
   </div>
 
@@ -107,7 +120,7 @@
           <!-- Invisible placeholder to reserve space -->
           <span class="invisible">{speedWords[0]}</span>
           <!-- Animated words positioned absolutely on top -->
-          {#each speedWords as word, i}
+          {#each speedWords as word, i (i)}
             {#if i === currentSpeedIndex}
               <span
                 class="absolute top-0 left-0 text-primary animate-word-slide-in"
@@ -127,7 +140,7 @@
           <!-- Invisible placeholder to reserve space -->
           <span class="invisible">{targetWords[0]}</span>
           <!-- Animated words positioned absolutely on top -->
-          {#each targetWords as word, i}
+          {#each targetWords as word, i (i)}
             {#if i === currentTargetIndex}
               <span
                 class="absolute top-0 left-0 text-accent animate-word-slide-in"
@@ -152,7 +165,8 @@
     <!-- CTA -->
     <div class="flex justify-center">
       <a
-        href={authStore.isAuthenticated ? '/app' : '/login'}
+        href="/app"
+        onclick={handleCtaClick}
         class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
         <span class="relative z-10"

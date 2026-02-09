@@ -322,32 +322,8 @@ const generateStyles = () => {
 const generateMarkdown = (spec) => {
   const info = spec.info || {};
   const version = info.version || '1.0.0';
-  const description = info.description || '';
-  const servers = (spec.servers || []).map(s => `- ${s.description || s.url}: \`${s.url}\``).join('\n');
 
-  const header = `---
-title: API Reference
-description: Complete API reference for all endpoints
-priority: 50
----
-
-# API Reference
-
-${info.title || 'API'} - Version ${version}
-
-${description}
-
-${generateStats(spec)}
-
-:::tip Auto-generated Documentation
-This documentation is automatically generated from the OpenAPI specification. For interactive testing, visit the [API Playground](https://pixelflare.cc/api/v1/docs).
-:::
-
-## Base URLs
-
-${servers || 'No servers defined'}
-`;
-
+  const stats = generateStats(spec);
   const toc = generateTOC(spec);
 
   const tagSections = (spec.tags || []).map(tag =>
@@ -372,13 +348,31 @@ For issues or questions, visit:
 `;
 
   return join(
-    header,
+    `:::info API Version ${version}\n${stats.replace(/^:::info.*\n/, '').replace(/\n:::$/, '')}\n:::\n`,
     toc,
     '---\n',
     tagSections,
     notes,
     generateStyles()
   );
+};
+
+const injectIntoTemplate = (templatePath, generatedContent) => {
+  const template = fs.readFileSync(templatePath, 'utf-8');
+  const beginMarker = '<!-- START_API_DOCS -->';
+  const endMarker = '<!-- END_API_DOCS -->';
+
+  const beginIndex = template.indexOf(beginMarker);
+  const endIndex = template.indexOf(endMarker);
+
+  if (beginIndex === -1 || endIndex === -1) {
+    throw new Error('API docs markers not found in template file. Add <!-- START_API_DOCS --> and <!-- END_API_DOCS --> markers.');
+  }
+
+  const before = template.substring(0, beginIndex + beginMarker.length);
+  const after = template.substring(endIndex);
+
+  return `${before}\n\n${generatedContent}\n${after}`;
 };
 
 // Main execution
@@ -419,8 +413,9 @@ const main = async () => {
       fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    const markdown = generateMarkdown(spec);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const generatedContent = generateMarkdown(spec);
+    const finalOutput = injectIntoTemplate(config.output, generatedContent);
+    fs.writeFileSync(config.output, finalOutput, 'utf-8');
 
     const endpoints = Object.keys(spec.paths || {}).length;
     const tags = (spec.tags || []).length;
@@ -429,7 +424,7 @@ const main = async () => {
     log(`Output: ${config.output}`, 1);
     log(`Endpoints: ${endpoints}`, 1);
     log(`Resource Groups: ${tags}`, 1);
-    log(`Lines: ${markdown.split('\n').length}`, 1);
+    log(`Lines: ${finalOutput.split('\n').length}`, 1);
   } catch (error) {
     log('✗ Error generating documentation: ' + error.message);
     process.exit(1);

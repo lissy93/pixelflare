@@ -6,7 +6,7 @@ priority: 50
 
 # API Reference
 
-Pixelflare API - Version 1.0.0
+Pixelflare API - Complete reference for all API endpoints
 
 The Pixelflare API provides full programmatic access to all features,
 so you can integrate image hosting, CDN delivery, and management into your own applications and workflows.
@@ -113,19 +113,28 @@ For terms, privacy policy, and security information, please see [Legal Documents
 
 </details>
 
-:::info API Overview
+---
+
+:::tip Auto-generated Documentation
+The content below is automatically generated from the OpenAPI specification.
+For interactive API testing, visit the [API Playground](https://pixelflare.cc/api/v1/docs).
+
+Run `pnpm docs:gen:api` to regenerate this section.
+:::
+
+<!-- NOTE:
+  The following content is auto-generated from the OpenAPI spec.
+  Do not edit it manually, as it will be overwritten!
+  To update, run: pnpm docs:gen:api
+-->
+
+<!-- START_API_DOCS -->
+
+:::info API Version 1.0.0
 **61 endpoints · 15 resource groups · 41 GET · 24 POST · 7 PATCH · 11 DELETE**
 :::
 
-:::tip Auto-generated Documentation
-This documentation is automatically generated from the OpenAPI specification. For interactive testing, visit the [API Playground](https://pixelflare.cc/api/v1/docs).
 :::
-
-## Base URLs
-
-- Production API: `https://pixelflare.cc/api/v1`
-- Production API (alternate): `https://api.pixelflare.cc/v1`
-- Local Development: `http://localhost:8787/v1`
 
 ## Table of Contents
 
@@ -7914,3 +7923,5 @@ html.dark .method-badge {
   opacity: 0.9;
 }
 </style>
+
+<!-- END_API_DOCS -->

@@ -2,7 +2,7 @@
 title: Cost Analysis
 description: Detailed cost comparison showing why Pixelflare is the most cost-effective image CDN solution
 priority: 15
-featured: true
+hidden: true
 head:
   - - meta
     - name: og:title

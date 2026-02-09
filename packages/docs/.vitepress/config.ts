@@ -61,7 +61,7 @@ export default withPwa(
     },
 
     head: [
-      ['link', { rel: 'icon', href: '/favicon.ico' }],
+      ['link', { rel: 'icon', href: '/docs/favicon.ico' }],
       [
         'link',
         {

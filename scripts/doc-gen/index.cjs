@@ -79,7 +79,36 @@ const main = () => {
   const succeeded = results.filter(Boolean).length;
   const total = scripts.length;
 
-  console.log(`${succeeded}/${total} doc gen scripts completed successfully`);
+  console.log(`${succeeded}/${total} doc gen scripts completed successfully\n`);
+
+  // Format the docs package after all generators complete
+  if (succeeded === total) {
+    console.log(`${colors.purple}Formatting docs package${colors.reset}`);
+    try {
+      const output = execSync('pnpm --filter @pixflare/docs run format', {
+        cwd: PROJECT_ROOT,
+        encoding: 'utf-8',
+        stdio: ['pipe', 'pipe', 'pipe']
+      });
+
+      if (output.trim()) {
+        output.trim().split('\n').forEach(line => {
+          console.log(`${colors.grey}  ${line}${colors.reset}`);
+        });
+      }
+
+      console.log(`${colors.green}✓ Done! (Formatting)${colors.reset}\n`);
+    } catch (error) {
+      // Formatting errors are non-fatal
+      console.log(`${colors.yellow}⚠ Warning: Formatting failed${colors.reset}`);
+      if (error.stderr && error.stderr.trim()) {
+        error.stderr.trim().split('\n').forEach(line => {
+          console.log(`${colors.grey}  ${line}${colors.reset}`);
+        });
+      }
+      console.log();
+    }
+  }
 
   process.exit(succeeded === total ? 0 : 1);
 };
