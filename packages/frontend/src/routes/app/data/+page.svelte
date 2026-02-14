@@ -476,8 +476,8 @@
   <!-- Deletion Tools -->
   <DataCard title={t(m.settings_deletionTools)} icon={Shredder} loading={loadingStates.softDeleted}>
     {#snippet actions()}
-      <a href="/app/recycle-bin">
-        <button type="button" class="btn btn-sm btn-primary"> {t(m.common_recycleBin)} </button>
+      <a href="/app/settings/deletion-tools">
+        <button type="button" class="btn btn-sm btn-primary"> {t(m.common_deletionTools)} </button>
       </a>
     {/snippet}
 
@@ -485,8 +485,9 @@
       <p>
         Pixelflare provides data removal tools, to help you manage your data in accordance with
         privacy regulations. Deleted content is retained for a configurable period before permanent
-        eradication. You can view pending removals in the recycle bin, to restore or permanently
-        erase them immediately. We will never delete any data without your consent.
+        eradication. You can view pending removals in the <a href="/app/recycle-bin">recycle bin</a>,
+        to restore or permanently erase them immediately.
+        We will never delete any data without your consent.
       </p>
     {/snippet}
 

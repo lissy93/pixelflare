@@ -4,123 +4,20 @@ description: Complete API reference for all endpoints
 priority: 50
 ---
 
-# API Reference
+# API
 
-Pixelflare API - Complete reference for all API endpoints
+With Pixelflare, anything which can be done via our UI, can also be achieved programatically using the REST API.
+Enabling you to integrate into your workflows, automate tasks, and manage your media at scale.
 
-The Pixelflare API provides full programmatic access to all features,
-so you can integrate image hosting, CDN delivery, and management into your own applications and workflows.
+## Usage
 
-<details><summary>Quick Start</summary>
-
-To upload an image via the API:
-
-1. **Authenticate**: All API endpoints require authentication (see below)
-2. **Create an Image**: POST to `/images` to get a signed upload URL
-3. **Upload File**: PUT your image to the signed URL
-
-Then, you'll be able to access your image via the CDN, with either:
-
-- `/{owner}/{album}/{filename}`
-- `/{owner}/{album}/{filename}/{variant}`
-- `/i/{image-id}`
-
-Try a test request, by running:
-
-```bash
-curl 'https://pixelflare.cc/api/v1/images?limit=1' --header 'Authorization: Bearer YOUR_SECRET_TOKEN'
-```
-
-</details>
-
-<details><summary>Authentication</summary>
-
-> [!NOTE]
-> Note that authentication options depend on your deployment configuration.
-
-This API uses:
-
-- **Cloudflare Access**: JWT-based authentication (if enabled)
-- **API Keys**: Bearer token authentication for programmatic access (if enabled)
-
-You can generate a key in the Pixelflare app at [Settings > API Keys](https://pixelflare.cc/app/settings/api-keys), or use the `POST /keys` endpoint.
-
-> [!CAUTION]
-> Keep your API keys secure. They grant access to your account
-
-</details>
-
-<details>
-<summary>Rate Limiting</summary>
-
-Unless otherwise specified, the following rate limits apply:
-
-- API endpoints: 100 requests/minute per user
-- CDN endpoints: 1000 requests/minute per IP (does not apply to cached content)
-
-You will receive HTTP 429 responses, along with a message when exceeding these limits.
-
-> [!NOTE]
-> Rate limits are configurable by the server administrator, and may differ from the defaults listed here.
-
-> [!WARNING]
-> Repeatedly exceeding rate limits by a significant margin may result in temporary or permanent bans.
-
-</details>
-
-<details><summary>Using the API docs</summary>
-
-1. In the web app, [create an API token](https://pixelflare.cc/app/settings/api-keys) with your desired scopes and expiry.
-2. Then, under the "Authentication" section to the right, paste your token into the "Bearer" field
-3. Choose your desired programming language, in the Client Library section (this will give you code snippets for making requests)
-4. You will then be able to send test requests directly from the documentation interface, or copy the code snippets
-
-Alternatively, you can download the [OpenAPI Schema](https://pixelflare.cc/api/v1/openapi.json)
-and import it into an Swagger-compatible API client of your choice (such as Postman, Insomnia, or Hoppscotch).
-
-> [!TIP]
-> If you use Scalar,
-> [click here](https://client.scalar.com/?url=https%3A%2F%2Fpixelflare.cc%2Fapi%2Fv1%2Fopenapi.json)
-> for a pre-configured instance!
-
-</details>
-
-<details><summary>Links</summary>
-
-- [App](https://pixelflare.cc/app)
-- [Documentation](https://pixelflare.cc/docs)
-- [Source](https://github.com/lissy93/pixelflare)
-- [Bugs](https://github.com/lissy93/pixelflare/issues/new/choose)
-</details>
-
-<details><summary>Getting help</summary>
-
-Support is offered to paying customers and GitHub Sponsors, who reach our via [support@as93.net](mailto:support@as93.net).
-
-For all other users, please reference the [docs](https://pixelflare.cc/docs),
-[github repo](https://github.com/lissy93/pixelflare) and [community forum](https://github.com/lissy93/pixelflare/discussions).
-
-</details>
-
-<details><summary>Legal</summary>
-
-[Pixelflare](https://pixelflare.cc/) is licensed under [MIT](https://github.com/lissy93/pixelflare/blob/main/LICENSE) © [Alicia Sykes](https://aliciasykes.com/) 2025
-
-For terms, privacy policy, and security information, please see [Legal Documents](https://pixelflare.cc/docs/legal)
-
-> [!IMPORTANT]
-> The public instance does not allow for NSFW or adult content
-
-</details>
+1. Create your API key in [Settings → API Keys](https://pixelflare.cc/app/settings/api-keys), with your desired scopes, permissions, access IPs and expiration
+2. Use the API key as a Bearer token in the `Authorization` header of your requests
+3. Visit the [API Documentation](https://pixelflare.cc/api/v1/docs) for full listing of all endpoints, parameters, and responses
 
 ---
 
-:::tip Auto-generated Documentation
-The content below is automatically generated from the OpenAPI specification.
-For interactive API testing, visit the [API Playground](https://pixelflare.cc/api/v1/docs).
-
-Run `pnpm docs:gen:api` to regenerate this section.
-:::
+## API Reference
 
 <!-- NOTE:
   The following content is auto-generated from the OpenAPI spec.
@@ -130,54 +27,46 @@ Run `pnpm docs:gen:api` to regenerate this section.
 
 <!-- START_API_DOCS -->
 
-:::info API Version 1.0.0
-**61 endpoints · 15 resource groups · 41 GET · 24 POST · 7 PATCH · 11 DELETE**
+:::tip Tip
+We also have [Interactive API Documentation](https://pixelflare.cc/api/v1/docs) which is much easier to navigate.
 :::
 
+:::info Note
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Feb 2026 from version 1.0.0 of the spec. It contains all 61 endpoints, 15 resource groups and 83 (41 GET · 24 POST · 7 PATCH · 11 DELETE).
+It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 
-## Table of Contents
+**Contents**
 
-### Media Management
-
-- [Images](#images)
-- [Albums](#albums)
-- [Tags](#tags)
-- [Favourites](#favourites)
-- [Events](#events)
-
-### Configuration
-
-- [Settings](#settings)
-- [API Keys](#api-keys)
-- [Backup](#backup)
-- [Custom Domains](#custom-domains)
-- [Webhooks](#webhooks)
-
-### Stats & Logs
-
-- [Analytics](#analytics)
-- [Audit Logs](#audit-logs)
-
-### Public
-
-- [Public Profiles](#public-profiles)
-
-### CDN
-
-- [Image Serving](#image-serving)
-
-### Misc
-
-- [Status](#status)
+- **Media Management**
+  - [Images](#images)
+  - [Albums](#albums)
+  - [Tags](#tags)
+  - [Favourites](#favourites)
+  - [Events](#events)
+- **Configuration**
+  - [Settings](#settings)
+  - [API Keys](#api-keys)
+  - [Backup](#backup)
+  - [Custom Domains](#custom-domains)
+  - [Webhooks](#webhooks)
+- **Stats & Logs**
+  - [Analytics](#analytics)
+  - [Audit Logs](#audit-logs)
+- **Public**
+  - [Public Profiles](#public-profiles)
+- **CDN**
+  - [Image Serving](#image-serving)
+- **Misc**
+  - [Status](#status)
 
 ---
 
-# Images
+### Images
 
 The `/images` endpoint covers everything from uploading, retrieving, updating, deleting, and managing image variants.
 
-## <span class="method-badge method-get">GET</span> /images {#get-images}
+#### <span class="method-badge method-get">GET</span> /images {#get-images}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -318,7 +207,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images {#post-images}
+#### <span class="method-badge method-post">POST</span> /images {#post-images}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -544,7 +433,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
 
 ---
 
-## <span class="method-badge method-get">GET</span> /images/{id} {#get-images-id}
+#### <span class="method-badge method-get">GET</span> /images/{id} {#get-images-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -649,7 +538,7 @@ Returns a single image by ID. Returns 401 if unauthorized or 404 if not found.
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /images/{id} {#patch-images-id}
+#### <span class="method-badge method-patch">PATCH</span> /images/{id} {#patch-images-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -892,7 +781,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /images/{id} {#delete-images-id}
+#### <span class="method-badge method-delete">DELETE</span> /images/{id} {#delete-images-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1064,7 +953,7 @@ Soft-deletes an image (marks as deleted but keeps data for recovery). Returns 40
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/restore {#post-images-id-restore}
+#### <span class="method-badge method-post">POST</span> /images/{id}/restore {#post-images-id-restore}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1236,7 +1125,7 @@ Restores a soft-deleted image. Returns 401 if unauthorized or 404 if not found.
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /images/{id}/permanent {#delete-images-id-permanent}
+#### <span class="method-badge method-delete">DELETE</span> /images/{id}/permanent {#delete-images-id-permanent}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1358,7 +1247,7 @@ Permanently deletes an image from R2 storage and database. ONLY works on images 
 
 ---
 
-## <span class="method-badge method-get">GET</span> /images/{id}/variants {#get-images-id-variants}
+#### <span class="method-badge method-get">GET</span> /images/{id}/variants {#get-images-id-variants}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1446,7 +1335,7 @@ Returns a list of all existing variants (preset and custom) for an image. Return
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/variants {#post-images-id-variants}
+#### <span class="method-badge method-post">POST</span> /images/{id}/variants {#post-images-id-variants}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1642,7 +1531,7 @@ Triggers generation of image variants (thumbnails, optimized versions) in the ba
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /images/{id}/variants/{variantKey} {#delete-images-id-variants-variantkey}
+#### <span class="method-badge method-delete">DELETE</span> /images/{id}/variants/{variantKey} {#delete-images-id-variants-variantkey}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1734,7 +1623,7 @@ Deletes a specific variant (preset or custom) from R2 storage and invalidates CD
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/invalidate-cache {#post-images-id-variants-variantkey-invalidate-cache}
+#### <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/invalidate-cache {#post-images-id-variants-variantkey-invalidate-cache}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1826,7 +1715,7 @@ Purges CDN cache for a specific variant without deleting it from R2 storage. Use
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/regenerate {#post-images-id-variants-variantkey-regenerate}
+#### <span class="method-badge method-post">POST</span> /images/{id}/variants/{variantKey}/regenerate {#post-images-id-variants-variantkey-regenerate}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -1918,7 +1807,7 @@ Deletes variant from R2, invalidates cache, and triggers regeneration. For prese
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/complete {#post-images-id-complete}
+#### <span class="method-badge method-post">POST</span> /images/{id}/complete {#post-images-id-complete}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -2107,7 +1996,7 @@ Marks an image upload as complete after the file has been uploaded to R2. Return
 
 ---
 
-## <span class="method-badge method-get">GET</span> /images/{id}/ai {#get-images-id-ai}
+#### <span class="method-badge method-get">GET</span> /images/{id}/ai {#get-images-id-ai}
 
 Retrieve AI-generated classification, caption, and metadata for a specific image
 
@@ -2250,7 +2139,7 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/ai/analyze {#post-images-id-ai-analyze}
+#### <span class="method-badge method-post">POST</span> /images/{id}/ai/analyze {#post-images-id-ai-analyze}
 
 Manually trigger AI classification, caption generation, and analysis for an image. Useful for testing or reprocessing.
 
@@ -2410,7 +2299,7 @@ Manually trigger AI classification, caption generation, and analysis for an imag
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/replace {#post-images-id-replace}
+#### <span class="method-badge method-post">POST</span> /images/{id}/replace {#post-images-id-replace}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -2641,7 +2530,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
 
 ---
 
-## <span class="method-badge method-post">POST</span> /images/{id}/token {#post-images-id-token}
+#### <span class="method-badge method-post">POST</span> /images/{id}/token {#post-images-id-token}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -2744,11 +2633,11 @@ Generate a time-limited access token for an encrypted image. Returns 400 if imag
 
 ---
 
-# Albums
+### Albums
 
 Albums let you organise your images into folders. They relate to physical directories on-disk in the bucket, but can also have custom metadata and settings.
 
-## <span class="method-badge method-get">GET</span> /albums {#get-albums}
+#### <span class="method-badge method-get">GET</span> /albums {#get-albums}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -2812,7 +2701,7 @@ Returns a list of all albums for the authenticated user. Returns 401 if unauthor
 
 ---
 
-## <span class="method-badge method-post">POST</span> /albums {#post-albums}
+#### <span class="method-badge method-post">POST</span> /albums {#post-albums}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -2960,7 +2849,7 @@ Creates a new album for organizing images. Album slugs must be unique and contai
 
 ---
 
-## <span class="method-badge method-get">GET</span> /albums/{album} {#get-albums-album}
+#### <span class="method-badge method-get">GET</span> /albums/{album} {#get-albums-album}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3079,7 +2968,7 @@ Returns details about a specific album, including image count. Returns 401 if un
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /albums/{album} {#patch-albums-album}
+#### <span class="method-badge method-patch">PATCH</span> /albums/{album} {#patch-albums-album}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3230,7 +3119,7 @@ Updates an album's title or description. The album slug cannot be changed. Retur
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /albums/{album} {#delete-albums-album}
+#### <span class="method-badge method-delete">DELETE</span> /albums/{album} {#delete-albums-album}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3318,11 +3207,11 @@ Permanently deletes an album. This does not delete the images in the album, they
 
 ---
 
-# Tags
+### Tags
 
 Images can have zero or more tags, to make searching and organisation easier. The tags endpoint let you fetch, create, edit and delete tags, but won't affect the images themselves.
 
-## <span class="method-badge method-get">GET</span> /tags {#get-tags}
+#### <span class="method-badge method-get">GET</span> /tags {#get-tags}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3386,7 +3275,7 @@ Returns a list of all tags for the authenticated user, sorted by usage count (de
 
 ---
 
-## <span class="method-badge method-post">POST</span> /tags {#post-tags}
+#### <span class="method-badge method-post">POST</span> /tags {#post-tags}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3526,7 +3415,7 @@ Creates a new tag for organizing images. Tag names are automatically normalized 
 
 ---
 
-## <span class="method-badge method-get">GET</span> /tags/{tag} {#get-tags-tag}
+#### <span class="method-badge method-get">GET</span> /tags/{tag} {#get-tags-tag}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3641,7 +3530,7 @@ Returns details about a specific tag, including usage count. Returns 401 if unau
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /tags/{tag} {#patch-tags-tag}
+#### <span class="method-badge method-patch">PATCH</span> /tags/{tag} {#patch-tags-tag}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3784,7 +3673,7 @@ Updates a tag's description or other metadata. The tag slug cannot be changed. R
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /tags/{tag} {#delete-tags-tag}
+#### <span class="method-badge method-delete">DELETE</span> /tags/{tag} {#delete-tags-tag}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3872,11 +3761,11 @@ Permanently deletes a tag. This does not delete the images associated with this 
 
 ---
 
-# Favourites
+### Favourites
 
 Mark and retrieve your favorite images for quick access and (where supported) offline viewing.
 
-## <span class="method-badge method-post">POST</span> /images/{id}/favourite {#post-images-id-favourite}
+#### <span class="method-badge method-post">POST</span> /images/{id}/favourite {#post-images-id-favourite}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -3964,7 +3853,7 @@ Marks an image as favourited. Returns 401 if unauthorized or 404 if image not fo
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /images/{id}/favourite {#delete-images-id-favourite}
+#### <span class="method-badge method-delete">DELETE</span> /images/{id}/favourite {#delete-images-id-favourite}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4052,7 +3941,7 @@ Removes the favourite mark from an image. Returns 401 if unauthorized.
 
 ---
 
-## <span class="method-badge method-get">GET</span> /favourites {#get-favourites}
+#### <span class="method-badge method-get">GET</span> /favourites {#get-favourites}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4138,11 +4027,11 @@ Returns a paginated list of all favourited images for the authenticated user. Re
 
 ---
 
-# Analytics
+### Analytics
 
 Track CDN usage, bandwidth consumption, and image performance metrics with detailed breakdowns.
 
-## <span class="method-badge method-get">GET</span> /analytics/usage {#get-analytics-usage}
+#### <span class="method-badge method-get">GET</span> /analytics/usage {#get-analytics-usage}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4240,7 +4129,7 @@ Returns overall usage statistics for the authenticated user including storage, b
 
 ---
 
-## <span class="method-badge method-get">GET</span> /analytics/images/{id} {#get-analytics-images-id}
+#### <span class="method-badge method-get">GET</span> /analytics/images/{id} {#get-analytics-images-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4353,7 +4242,7 @@ Returns detailed consumption statistics for one or more images. Supports comma-s
 
 ---
 
-## <span class="method-badge method-get">GET</span> /analytics/flows {#get-analytics-flows}
+#### <span class="method-badge method-get">GET</span> /analytics/flows {#get-analytics-flows}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4432,7 +4321,7 @@ Returns image request flows data for Sankey diagram visualization, showing top i
 
 ---
 
-## <span class="method-badge method-get">GET</span> /analytics/referrers/timeline {#get-analytics-referrers-timeline}
+#### <span class="method-badge method-get">GET</span> /analytics/referrers/timeline {#get-analytics-referrers-timeline}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4511,7 +4400,7 @@ Returns daily request counts for the top N referrer domains over the specified p
 
 ---
 
-## <span class="method-badge method-get">GET</span> /analytics/countries/timeline {#get-analytics-countries-timeline}
+#### <span class="method-badge method-get">GET</span> /analytics/countries/timeline {#get-analytics-countries-timeline}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4590,7 +4479,7 @@ Returns daily request and bandwidth counts for the top N countries over the spec
 
 ---
 
-## <span class="method-badge method-get">GET</span> /analytics/usage-limits {#get-analytics-usage-limits}
+#### <span class="method-badge method-get">GET</span> /analytics/usage-limits {#get-analytics-usage-limits}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4681,11 +4570,11 @@ Returns current usage and limit information for the authenticated user. Shows qu
 
 ---
 
-# Audit Logs
+### Audit Logs
 
 View audit logs of all API actions and mutations. Track who did what, when, and from where.
 
-## <span class="method-badge method-get">GET</span> /audit-logs {#get-audit-logs}
+#### <span class="method-badge method-get">GET</span> /audit-logs {#get-audit-logs}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4798,7 +4687,7 @@ Returns a paginated list of audit log entries with optional filtering by action,
 
 ---
 
-## <span class="method-badge method-get">GET</span> /audit-logs/stats {#get-audit-logs-stats}
+#### <span class="method-badge method-get">GET</span> /audit-logs/stats {#get-audit-logs-stats}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4887,7 +4776,7 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
 
 ---
 
-## <span class="method-badge method-get">GET</span> /audit-logs/export {#get-audit-logs-export}
+#### <span class="method-badge method-get">GET</span> /audit-logs/export {#get-audit-logs-export}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -4991,7 +4880,7 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
 
 ---
 
-## <span class="method-badge method-get">GET</span> /audit-logs/status {#get-audit-logs-status}
+#### <span class="method-badge method-get">GET</span> /audit-logs/status {#get-audit-logs-status}
 
 Returns whether audit logging is enabled on this instance. No authentication required.
 
@@ -5001,13 +4890,13 @@ Returns whether audit logging is enabled on this instance. No authentication req
 
 ---
 
-# API Keys
+### API Keys
 
 Manage API keys for programmatic access. Supports scoped permissions and expiration.
 
 [📖 Authentication Guide](https://pixelflare.cc/docs/api/authentication)
 
-## <span class="method-badge method-get">GET</span> /keys {#get-keys}
+#### <span class="method-badge method-get">GET</span> /keys {#get-keys}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -5071,7 +4960,7 @@ Returns a list of all API keys for the authenticated user. The key values are no
 
 ---
 
-## <span class="method-badge method-post">POST</span> /keys {#post-keys}
+#### <span class="method-badge method-post">POST</span> /keys {#post-keys}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -5209,7 +5098,7 @@ Creates a new API key with specified scopes and optional expiration. The key val
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /keys/{keyId} {#delete-keys-keyid}
+#### <span class="method-badge method-delete">DELETE</span> /keys/{keyId} {#delete-keys-keyid}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -5297,11 +5186,11 @@ Permanently revokes an API key. The key will no longer be able to authenticate. 
 
 ---
 
-# Backup
+### Backup
 
 Configure S3 backup for redundancy. Supports automatic sync and encryption.
 
-## <span class="method-badge method-get">GET</span> /backup/config {#get-backup-config}
+#### <span class="method-badge method-get">GET</span> /backup/config {#get-backup-config}
 
 Retrieve the current S3 backup configuration for the authenticated user
 
@@ -5379,7 +5268,7 @@ Retrieve the current S3 backup configuration for the authenticated user
 
 ---
 
-## <span class="method-badge method-post">POST</span> /backup/config {#post-backup-config}
+#### <span class="method-badge method-post">POST</span> /backup/config {#post-backup-config}
 
 Configure S3-compatible storage for automated image backups
 
@@ -5483,7 +5372,7 @@ Configure S3-compatible storage for automated image backups
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /backup/config {#patch-backup-config}
+#### <span class="method-badge method-patch">PATCH</span> /backup/config {#patch-backup-config}
 
 Partially update S3 backup configuration fields
 
@@ -5602,7 +5491,7 @@ Partially update S3 backup configuration fields
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /backup/config {#delete-backup-config}
+#### <span class="method-badge method-delete">DELETE</span> /backup/config {#delete-backup-config}
 
 Remove S3 backup configuration and encrypted credentials
 
@@ -5680,7 +5569,7 @@ Remove S3 backup configuration and encrypted credentials
 
 ---
 
-## <span class="method-badge method-post">POST</span> /backup/test {#post-backup-test}
+#### <span class="method-badge method-post">POST</span> /backup/test {#post-backup-test}
 
 Validate S3 credentials and bucket access
 
@@ -5758,7 +5647,7 @@ Validate S3 credentials and bucket access
 
 ---
 
-## <span class="method-badge method-post">POST</span> /backup/sync {#post-backup-sync}
+#### <span class="method-badge method-post">POST</span> /backup/sync {#post-backup-sync}
 
 Manually trigger backup sync for pending images
 
@@ -5836,7 +5725,7 @@ Manually trigger backup sync for pending images
 
 ---
 
-## <span class="method-badge method-get">GET</span> /backup/stats {#get-backup-stats}
+#### <span class="method-badge method-get">GET</span> /backup/stats {#get-backup-stats}
 
 Retrieve backup sync statistics and status counts
 
@@ -5897,11 +5786,11 @@ Retrieve backup sync statistics and status counts
 
 ---
 
-# Settings
+### Settings
 
 Manage user preferences including theme, language, accessibility options, and default upload settings.
 
-## <span class="method-badge method-get">GET</span> /settings {#get-settings}
+#### <span class="method-badge method-get">GET</span> /settings {#get-settings}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -5965,7 +5854,7 @@ Returns user preferences for appearance, accessibility, and upload defaults. Ret
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /settings {#patch-settings}
+#### <span class="method-badge method-patch">PATCH</span> /settings {#patch-settings}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6082,11 +5971,11 @@ Partially update user settings. Only provided fields will be updated. Returns me
 
 ---
 
-# Custom Domains
+### Custom Domains
 
 Configure custom subdomains for serving images from your own domain (e.g., cdn.yourdomain.com).
 
-## <span class="method-badge method-get">GET</span> /custom-domain {#get-custom-domain}
+#### <span class="method-badge method-get">GET</span> /custom-domain {#get-custom-domain}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6152,7 +6041,7 @@ Returns the custom domain configuration for the authenticated user. Returns 404 
 
 ---
 
-## <span class="method-badge method-post">POST</span> /custom-domain {#post-custom-domain}
+#### <span class="method-badge method-post">POST</span> /custom-domain {#post-custom-domain}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6245,7 +6134,7 @@ Configures a custom subdomain for serving images. Only one domain per user is al
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /custom-domain {#delete-custom-domain}
+#### <span class="method-badge method-delete">DELETE</span> /custom-domain {#delete-custom-domain}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6311,7 +6200,7 @@ Removes the custom domain configuration for the authenticated user. The domain w
 
 ---
 
-## <span class="method-badge method-post">POST</span> /custom-domain/verify {#post-custom-domain-verify}
+#### <span class="method-badge method-post">POST</span> /custom-domain/verify {#post-custom-domain-verify}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6377,13 +6266,13 @@ Manually triggers a verification check for the custom domain. Queries Cloudflare
 
 ---
 
-# Webhooks
+### Webhooks
 
 Configure webhooks to receive real-time HTTP notifications when events occur (e.g., image uploaded, album created). Includes HMAC-SHA256 signatures for security.
 
 [📖 Webhook Guide](https://pixelflare.cc/docs/webhooks)
 
-## <span class="method-badge method-post">POST</span> /webhooks {#post-webhooks}
+#### <span class="method-badge method-post">POST</span> /webhooks {#post-webhooks}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6462,7 +6351,7 @@ Create a new webhook to receive HTTP POST notifications when events occur. Maxim
 
 ---
 
-## <span class="method-badge method-get">GET</span> /webhooks {#get-webhooks}
+#### <span class="method-badge method-get">GET</span> /webhooks {#get-webhooks}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6509,7 +6398,7 @@ Get all webhooks for the authenticated user
 
 ---
 
-## <span class="method-badge method-get">GET</span> /webhooks/{id} {#get-webhooks-id}
+#### <span class="method-badge method-get">GET</span> /webhooks/{id} {#get-webhooks-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6580,7 +6469,7 @@ Get details of a specific webhook
 
 ---
 
-## <span class="method-badge method-patch">PATCH</span> /webhooks/{id} {#patch-webhooks-id}
+#### <span class="method-badge method-patch">PATCH</span> /webhooks/{id} {#patch-webhooks-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6687,7 +6576,7 @@ Update webhook URL, events, description, or enabled status
 
 ---
 
-## <span class="method-badge method-delete">DELETE</span> /webhooks/{id} {#delete-webhooks-id}
+#### <span class="method-badge method-delete">DELETE</span> /webhooks/{id} {#delete-webhooks-id}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6758,7 +6647,7 @@ Permanently delete a webhook
 
 ---
 
-## <span class="method-badge method-post">POST</span> /webhooks/{id}/test {#post-webhooks-id-test}
+#### <span class="method-badge method-post">POST</span> /webhooks/{id}/test {#post-webhooks-id-test}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6829,7 +6718,7 @@ Send a test event to verify webhook is configured correctly
 
 ---
 
-## <span class="method-badge method-get">GET</span> /webhooks/{id}/deliveries {#get-webhooks-id-deliveries}
+#### <span class="method-badge method-get">GET</span> /webhooks/{id}/deliveries {#get-webhooks-id-deliveries}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -6900,11 +6789,11 @@ Get recent delivery attempts for a webhook (last 100)
 
 ---
 
-# Status
+### Status
 
 Check API health, service status, and system information.
 
-## <span class="method-badge method-get">GET</span> /status {#get-status}
+#### <span class="method-badge method-get">GET</span> /status {#get-status}
 
 Returns public system status including dependency health, feature availability, and app version. No authentication required. Use this endpoint for monitoring and health checks.
 
@@ -6951,7 +6840,7 @@ Returns public system status including dependency health, feature availability, 
 
 ---
 
-## <span class="method-badge method-get">GET</span> /status/detailed {#get-status-detailed}
+#### <span class="method-badge method-get">GET</span> /status/detailed {#get-status-detailed}
 
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
@@ -7015,7 +6904,7 @@ Returns detailed system status including migration version, resource counts, sch
 
 ---
 
-## <span class="method-badge method-get">GET</span> /status/stats {#get-status-stats}
+#### <span class="method-badge method-get">GET</span> /status/stats {#get-status-stats}
 
 Returns all-time platform statistics including total images, users, requests, and bandwidth. No authentication required. Cached for 1 hour.
 
@@ -7025,11 +6914,11 @@ Returns all-time platform statistics including total images, users, requests, an
 
 ---
 
-# Public Profiles
+### Public Profiles
 
 Public (unauthenticated) endpoints for viewing user profiles, albums, and images. No authentication required.
 
-## <span class="method-badge method-get">GET</span> /public/users/:owner {#get-public-users-owner}
+#### <span class="method-badge method-get">GET</span> /public/users/:owner {#get-public-users-owner}
 
 Returns a user's public profile information and statistics. No authentication required.
 
@@ -7097,7 +6986,7 @@ Returns a user's public profile information and statistics. No authentication re
 
 ---
 
-## <span class="method-badge method-get">GET</span> /public/users/:owner/albums {#get-public-users-owner-albums}
+#### <span class="method-badge method-get">GET</span> /public/users/:owner/albums {#get-public-users-owner-albums}
 
 Returns a paginated list of public albums for a user. No authentication required.
 
@@ -7184,7 +7073,7 @@ Returns a paginated list of public albums for a user. No authentication required
 
 ---
 
-## <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug {#get-public-users-owner-albums-slug}
+#### <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug {#get-public-users-owner-albums-slug}
 
 Returns a public album with its images (filtered to public and inherit permissions). No authentication required.
 
@@ -7265,7 +7154,7 @@ Returns a public album with its images (filtered to public and inherit permissio
 
 ---
 
-## <span class="method-badge method-get">GET</span> /public/users/:owner/images {#get-public-users-owner-images}
+#### <span class="method-badge method-get">GET</span> /public/users/:owner/images {#get-public-users-owner-images}
 
 Returns paginated list of public images for a user (includes orphan images and images in private albums that are marked public). No authentication required.
 
@@ -7352,7 +7241,7 @@ Returns paginated list of public images for a user (includes orphan images and i
 
 ---
 
-## <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug/images/:filename {#get-public-users-owner-albums-slug-images-filename}
+#### <span class="method-badge method-get">GET</span> /public/users/:owner/albums/:slug/images/:filename {#get-public-users-owner-albums-slug-images-filename}
 
 Returns a single public image with album context and navigation (prev/next images). Works regardless of album permission - only checks if the image itself is public. No authentication required.
 
@@ -7428,13 +7317,13 @@ Returns a single public image with album context and navigation (prev/next image
 
 ---
 
-# Image Serving
+### Image Serving
 
 Public CDN routes for accessing and serving images. These endpoints deliver your images globally via Cloudflare's edge network with automatic caching and image transformations.
 
 [📖 CDN Usage Guide](https://pixelflare.cc/docs/cdn)
 
-## <span class="method-badge method-get">GET</span> /i/{id} {#get-i-id}
+#### <span class="method-badge method-get">GET</span> /i/{id} {#get-i-id}
 
 Serve an image using its short ID, with optional custom transformations.
 
@@ -7531,7 +7420,7 @@ https://pixelflare.cc/i/ab12xy.avif?w=800 (AVIF format + resize)
 
 ---
 
-## <span class="method-badge method-get">GET</span> /i/{id}/{variant} {#get-i-id-variant}
+#### <span class="method-badge method-get">GET</span> /i/{id}/{variant} {#get-i-id-variant}
 
 Serve a specific image variant using the short ID format, with optional custom transformations.
 
@@ -7627,7 +7516,7 @@ This combines the benefits of short URLs with on-demand image transformation. Qu
 
 ---
 
-## <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename} {#get-owner-album-filename}
+#### <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename} {#get-owner-album-filename}
 
 Serve an image at its original size or apply custom transformations via query parameters.
 
@@ -7732,7 +7621,7 @@ https://pixelflare.cc/alice/vacation-2024/cloud.png.avif (convert PNG to AVIF)
 
 ---
 
-## <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename}/{variant} {#get-owner-album-filename-variant}
+#### <span class="method-badge method-get">GET</span> /{owner}/{album}/{filename}/{variant} {#get-owner-album-filename-variant}
 
 Serve a specific image variant (resized/optimized version) or apply custom transformations via query parameters.
 
@@ -7847,14 +7736,14 @@ When query params are provided, they override the variant preset.
 
 ---
 
-## Additional Resources
+### Additional Resources
 
 - [Interactive API Docs](https://pixelflare.cc/api/v1/docs) - Test endpoints with Scalar UI
 - [OpenAPI Spec](/api/v1/openapi.json) - Download the OpenAPI JSON specification
 - [Authentication Guide](/deploy/config/authentication) - Learn about API authentication
 - [Rate Limiting](/deploy/config/rate-limiting) - Understand rate limits
 
-## Support
+### Support
 
 For issues or questions, visit:
 

@@ -37,7 +37,7 @@
       "section": "Overview",
       "subsection": "Cost-analysis",
       "priority": 15,
-      "featured": true,
+      "featured": false,
       "learn": false
     },
     {
@@ -840,5 +840,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-02-09T17:23:46.395Z"
+  "generatedAt": "2026-02-09T22:39:20.101Z"
 }

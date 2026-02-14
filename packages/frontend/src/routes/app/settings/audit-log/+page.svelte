@@ -417,7 +417,7 @@
                     </div>
                   </td>
                   <td>
-                    <div class="max-w-xs lg:max-w-md truncate" title={log.description}>
+                    <div class="max-w-3xs xl:max-w-xs truncate" title={log.description}>
                       {log.description}
                     </div>
                   </td>
