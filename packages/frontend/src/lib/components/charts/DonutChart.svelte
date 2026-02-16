@@ -102,9 +102,6 @@
               fontSize: 16,
               fontWeight: 'bold',
             },
-            itemStyle: {
-              color: theme.accent,
-            },
           },
           labelLine: {
             show: true,

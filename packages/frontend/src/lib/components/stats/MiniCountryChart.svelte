@@ -86,7 +86,7 @@
 </script>
 
 <div class="bg-base-200 rounded-lg p-3">
-  <div class="text-xs font-semibold text-base-content/70 mb-2">{title}</div>
+  <a href="/app/stats/countries"><div class="text-xs font-semibold text-base-content/70 mb-2">{title}</div></a>
 
   {#if loading}
     <div class="h-6 skeleton rounded"></div>

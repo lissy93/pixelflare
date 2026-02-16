@@ -20,6 +20,7 @@
   import BandwidthOptimizationPanel from '$lib/components/stats/variants/BandwidthOptimizationPanel.svelte';
   import VariantBreakdownTable from '$lib/components/stats/variants/VariantBreakdownTable.svelte';
   import VariantComparisonChart from '$lib/components/stats/variants/VariantComparisonChart.svelte';
+  import FormatAnalysisSection from '$lib/components/stats/FormatAnalysisSection.svelte';
   import { loadUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
   import {
     classifyVariants,
@@ -30,6 +31,7 @@
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
+  let error = $state<string | null>(null);
   let stats = $state<UsageStatsResource | null>(null);
   let flowsData = $state<ImageFlowData[] | null>(null);
 
@@ -46,6 +48,7 @@
 
   async function loadData() {
     loading = true;
+    error = null;
     try {
       const [statsResult, flowsResult] = await Promise.all([
         loadUsageStats(selectedPeriod),
@@ -53,6 +56,9 @@
       ]);
       stats = statsResult.currentStats;
       flowsData = flowsResult.flows;
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Failed to load statistics';
+      console.error('Error loading variant stats:', err);
     } finally {
       loading = false;
     }
@@ -88,7 +94,9 @@
     </div>
   </div>
 
-  {#if !stats && !loading}
+  {#if error}
+    <EmptyState icon={CircleAlert} title="Error loading data" description={error} showCard={true} />
+  {:else if !stats && !loading}
     <EmptyState
       icon={CircleAlert}
       title="No variant data"
@@ -108,6 +116,9 @@
 
     <!-- Usage Timeline -->
     <VariantUsageTimeline stats={statsWithFlows} {loading} />
+
+    <!-- Format Analysis -->
+    <FormatAnalysisSection stats={statsWithFlows} {loading} />
 
     <!-- Preset and Dynamic Variants Side-by-Side -->
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">

@@ -13,6 +13,7 @@
   import { formatBytes } from '$lib/utils/format';
   import { classifyVariants, getVariantLabel } from '$lib/utils/variant-helpers';
   import DonutChart from '$lib/components/charts/DonutChart.svelte';
+  import { getChartColorPalette } from '$lib/utils/echarts-theme';
 
   const {
     stats,
@@ -23,6 +24,7 @@
   } = $props();
 
   const classification = $derived(classifyVariants(stats));
+  const colors = $derived(getChartColorPalette());
 
   // Build chart data: original + each preset + grouped custom variants
   const chartData = $derived.by(() => {
@@ -94,8 +96,8 @@
           <div class="flex items-center justify-between text-sm">
             <div class="flex items-center gap-2">
               <div
-                class="w-3 h-3 rounded-sm flex-shrink-0"
-                style="background-color: hsl({(index * 360) / chartData.length}, 70%, 60%)"
+                class="w-3 h-3 rounded-sm shrink-0"
+                style="background-color: {colors[index % colors.length]}"
               ></div>
               <span class="truncate">{item.name}</span>
             </div>
