@@ -151,12 +151,16 @@ export async function aggregateDailyToD1(
 
     // Insert/update rows in D1 (with deduplication via UPSERT)
     let insertedCount = 0;
+    const uniqueOwners = new Set<string>();
 
     for (const row of rows) {
       // Skip empty rows
       if (!row.owner || !row.imageId) {
         continue;
       }
+
+      // Track unique owners for storage snapshots
+      uniqueOwners.add(row.owner);
 
       // Insert per-image stats
       await rawDb
@@ -195,6 +199,47 @@ export async function aggregateDailyToD1(
         )
         .bind(row.owner, date, row.requests, row.bandwidthBytes)
         .run();
+    }
+
+    // Snapshot storage usage for ALL users with images (not just those with traffic)
+    // This ensures storage timeline is complete even for users with no requests
+    const allOwnersWithImages: any = await rawDb
+      .prepare(`SELECT DISTINCT owner FROM images WHERE uploaded = 1 AND deleted_at IS NULL`)
+      .all();
+
+    const allOwners = new Set([
+      ...uniqueOwners,
+      ...(allOwnersWithImages.results || []).map((r: any) => r.owner),
+    ]);
+
+    logger.info('Snapshotting storage for users', { uniqueOwnersCount: allOwners.size });
+
+    const { getStorageUsage } = await import('./storage');
+    for (const owner of allOwners) {
+      try {
+        const storage = await getStorageUsage(_drizzleDb, owner);
+
+        // Ensure user totals row exists, then update storage fields
+        await rawDb
+          .prepare(
+            `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes, total_images, total_bytes)
+             VALUES (?, ?, '', '', '', '', '', 0, 0, ?, ?)
+             ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+             DO UPDATE SET total_images = ?, total_bytes = ?`
+          )
+          .bind(
+            owner,
+            date,
+            storage.total_images,
+            storage.total_bytes,
+            storage.total_images,
+            storage.total_bytes
+          )
+          .run();
+      } catch (error) {
+        logger.error('Failed to snapshot storage for owner', error, { owner, date });
+        // Continue with other owners
+      }
     }
 
     // Update metadata to track last aggregation

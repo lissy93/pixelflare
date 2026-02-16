@@ -52,7 +52,9 @@ export async function getUserUsageStats(
       SELECT
         date,
         SUM(bandwidth_bytes) as bytes,
-        SUM(requests) as count
+        SUM(requests) as count,
+        MAX(total_images) as total_images,
+        MAX(total_bytes) as total_bytes
       FROM analytics_daily
       WHERE owner = ?
         AND date >= ?
@@ -72,12 +74,36 @@ export async function getUserUsageStats(
   const total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
   const total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
 
+  // Extract storage timeline from daily stats
+  // Note: Includes days with 0 values as these are valid snapshots
+  const storage_by_day = by_day.map((row: any) => ({
+    date: row.date,
+    images: row.total_images || 0,
+    bytes: row.total_bytes || 0,
+  }));
+
+  // Get latest storage snapshot from analytics or fall back to current storage
+  // Use > 0 check to ensure we don't use 0 values before aggregation runs
+  const latestStorageSnapshot =
+    storage_by_day.length > 0 ? storage_by_day[storage_by_day.length - 1] : null;
+  const storageWithTimeline = {
+    total_images:
+      latestStorageSnapshot?.images && latestStorageSnapshot.images > 0
+        ? latestStorageSnapshot.images
+        : storage.total_images,
+    total_bytes:
+      latestStorageSnapshot?.bytes && latestStorageSnapshot.bytes > 0
+        ? latestStorageSnapshot.bytes
+        : storage.total_bytes,
+    by_day: storage_by_day.length > 0 ? storage_by_day : undefined,
+  };
+
   // In simple mode, skip expensive queries and return only daily arrays
   if (simple) {
     return {
       enabled: true,
       period: { start: startDate, end: endDate, days },
-      storage,
+      storage: storageWithTimeline,
       bandwidth: {
         total_bytes,
         by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
@@ -211,7 +237,7 @@ export async function getUserUsageStats(
   return {
     enabled: true,
     period: { start: startDate, end: endDate, days },
-    storage,
+    storage: storageWithTimeline,
     bandwidth: {
       total_bytes,
       by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),

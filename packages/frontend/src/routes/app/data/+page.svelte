@@ -485,9 +485,9 @@
       <p>
         Pixelflare provides data removal tools, to help you manage your data in accordance with
         privacy regulations. Deleted content is retained for a configurable period before permanent
-        eradication. You can view pending removals in the <a href="/app/recycle-bin">recycle bin</a>,
-        to restore or permanently erase them immediately.
-        We will never delete any data without your consent.
+        eradication. You can view pending removals in the <a href="/app/recycle-bin">recycle bin</a
+        >, to restore or permanently erase them immediately. We will never delete any data without
+        your consent.
       </p>
     {/snippet}
 

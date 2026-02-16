@@ -16,7 +16,7 @@
 
   const topCountries = $derived.by(() => {
     const entries = Object.entries(data);
-    const sorted = entries.sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const sorted = entries.sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((sum, [, count]) => sum + count, 0);
 
     return sorted.map(([code, count]) => ({
@@ -95,7 +95,7 @@
   {:else}
     <div use:echartsAction={chartParams} class="h-6 w-full"></div>
     <div class="flex flex-wrap gap-2 mt-2">
-      {#each topCountries as country, index}
+      {#each topCountries.slice(0, 10) as country, index}
         {@const colors = getChartColorPalette()}
         <div class="flex items-center gap-1 text-[10px]">
           <div
@@ -105,6 +105,11 @@
           <span title={country.name}>{country.flag}</span>
         </div>
       {/each}
+      {#if topCountries.length > 10}
+        <div class="flex items-center gap-1 text-[10px] text-base-content/50">
+          <span>+{topCountries.length - 10}</span>
+        </div>
+      {/if}
     </div>
   {/if}
 </div>

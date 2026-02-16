@@ -9,7 +9,7 @@ priority: 25
 All available commands for development, building, testing, and deployment.
 
 :::info Commands Overview
-**33 Make targets** · **21 npm scripts**
+**33 Make targets** · **22 npm scripts**
 :::
 
 :::tip Auto-generated
@@ -83,6 +83,7 @@ Run with: `pnpm <script>` or `npm run <script>`
 | `ci`               | `pnpm run type-check && pnpm run lint && pnpm run test`                                                                                                                                             |
 | `clean`            | `rm -rf node_modules packages/*/node_modules packages/*/.svelte-kit packages/docs/.vitepress/dist`                                                                                                  |
 | `docs:gen`         | `node scripts/doc-gen/index.cjs`                                                                                                                                                                    |
+| `hold-my-beer`     | `pnpm lint && pnpm type-check && pnpm format && pnpm test`                                                                                                                                          |
 
 ---
 

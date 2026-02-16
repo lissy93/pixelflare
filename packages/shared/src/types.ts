@@ -164,6 +164,7 @@ export interface UsageStatsResource {
   storage: {
     total_images: number;
     total_bytes: number;
+    by_day?: Array<{ date: string; images: number; bytes: number }>;
   };
   bandwidth: {
     total_bytes: number;

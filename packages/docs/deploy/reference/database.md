@@ -883,15 +883,16 @@ pnpm migrate:d1:local
 | 0000 | [`027_sponsor_plan.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/027_sponsor_plan.sql)                               | Add support for 'sponsor' plan tier                                       | 10    |
 | 0000 | [`028_webhooks.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/028_webhooks.sql)                                       | Webhooks feature                                                          | 40    |
 | 0000 | [`029_add_format_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/029_add_format_tracking.sql)                 | Migration 029: Add format tracking to analytics_daily                     | 50    |
+| 0000 | [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql)               | Migration 030: Add storage tracking to analytics_daily                    | 51    |
 
-**Latest Migration:** [`029_add_format_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/029_add_format_tracking.sql)
+**Latest Migration:** [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql)
 
 ---
 
 :::info Documentation Statistics
-**20 tables** · **241 columns** · **33 indexes** · **3 foreign keys** · **31 migrations**
+**20 tables** · **241 columns** · **33 indexes** · **3 foreign keys** · **32 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-02-09
+Last updated: 2026-02-16
 :::

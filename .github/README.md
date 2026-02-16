@@ -34,9 +34,8 @@
 ## Overview
 
 Pixelflare is an open-source, Cloudflare-based image hosting and CDN solution.
-Optimized for performance, cost-efficiency and user control.
-
-> Deploy your own Imgur alternative on Cloudflare!
+Optimized for performance, cost-efficiency and user control.<br>
+_**Deploy your own Imgur alternative on Cloudflare!**_
 
 ### Features
 
@@ -44,23 +43,27 @@ Optimized for performance, cost-efficiency and user control.
 
 <summary>What can Pixelflare do?</summary>
 
-- 🚀 Quick, easy and free to deploy
-- 🗂️ Image can be categorized and organised into albums and tags
-- 🧠 AI-powered search, image clarification and alt descriptions
-- 🎨 Built-in image transformations (on-the-fly resizing, cropping, etc)
-- 🔗 Direct CDN URLs for embedding anywhere, in any format, size or variant
-- ⚡ Highly performant (served on edge), and cost effective (or free)
-- 💾 Automated backups and off-site imports, exports and syncing
+- 🚀 Quick, easy and free to use or deploy
 - ♾️ Images never expire, get compressed or deleted unless you say so
+- 📊 Real-time stats, see per-image analytics for location, host and more
+- ✏️ Built-in image transformations (on-the-fly resizing, cropping, conversions, etc)
+- 🖼️ Advanced edits, like background removal, face detection and visual effects
+- 🌐 Access your images from your own custom domain, using open standards
+- 💾 Automated backups to your own off-site bucket, and easy import/export/sync
+- 📡 Integrate with anything, using the REST API, webhooks and client SDKs
+- 🗂️ Powerful organizational features, categorize images into albums, tags and more
+- 🧠 AI-powered deep search, image clarification and automatic alt descriptions
+- ⚡ Highly performant, served on edge with smart caching and auto content negotiation
+- 💰 Ultra cost effective (or free), upto 12x cheaper than AWS and GCP based solutions
+- 🔗 Direct CDN URLs for embedding anywhere, in any format, size or variant
 - 👥 Multi-user support with SSO (via GitHub, Google or any OAuth provider)
-- 🔏 Privacy options: EXIF stripping, private albums, per-image controls
-- 📊 Stats, like image request counts, top referrers, popular images, cache stats
+- 🔏 Privacy options: EXIF stripping, encryption, private albums, per-image controls
+- 🛡️ Security controls, bot protection, configurable rate limits, audit logs
+- 🔼 Seamless upload process, supports copy/paste, directories, drag+drop and URL import
 - 📱 Fast web UI, mobile-first, themeable, fully-internationalized with offline support
-- 📡 Use programmatically via REST and GraphQL APIs or client SDKs
-- 🛡️ Security controls, bot protection and configurable rate limits
-- 🔧 Highly configurable, easily enable or disable just the features you want
-- 🏎️ Automated CI/CD deployment via GitHub Actions, Wrangler and Terraform
-- 🧪 Fully tested, documented and production ready!
+- 🔧 Highly configurable and extendable, easily enable just the features you need
+- 🏎️ Fully automated deployment with GitHub Actions, Wrangler and Terraform
+- 🧪 Fully tested, documented and production ready, human-written open source code!
 
 </details>
 
@@ -460,6 +463,9 @@ https://pixelflare.cc/{user}/{album}/{filename}/{variant}
 
 # Short URL via unique ID
 https://pixelflare.cc/i/{imageId}
+
+# Short URL via unique ID with variant and format
+https://pixelflare.cc/i/{imageId}.{format}/{variant}
 
 # Custom domain support
 https://images.yourdomain.com/{album}/{filename}
