@@ -17,6 +17,8 @@ export interface UsageStatsResource {
   requests: {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
+    by_variant_by_day?: Array<{ date: string; variant: string; count: number }>;
+    by_format_by_day?: Array<{ date: string; format: string; count: number }>;
     by_format?: Record<string, number>;
     by_country?: Record<string, number>;
     by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>;

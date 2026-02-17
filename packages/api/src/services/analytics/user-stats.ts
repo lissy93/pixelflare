@@ -125,7 +125,8 @@ export async function getUserUsageStats(
           WHEN variant = '' OR variant = 'original' THEN 'original'
           ELSE variant
         END as variant,
-        SUM(bandwidth_bytes) as bytes
+        SUM(bandwidth_bytes) as bytes,
+        SUM(requests) as count
       FROM analytics_daily
       WHERE owner = ?
         AND date >= ?
@@ -138,10 +139,16 @@ export async function getUserUsageStats(
     .bind(owner, startDate, endDate)
     .all();
 
-  const by_variant_by_day = (variantStats.results || []).map((row: any) => ({
+  const by_variant_by_day_bandwidth = (variantStats.results || []).map((row: any) => ({
     date: row.date,
     variant: row.variant,
     bytes: row.bytes,
+  }));
+
+  const by_variant_by_day_requests = (variantStats.results || []).map((row: any) => ({
+    date: row.date,
+    variant: row.variant,
+    count: row.count,
   }));
 
   // Query for format breakdown by day
@@ -168,10 +175,16 @@ export async function getUserUsageStats(
     .bind(owner, startDate, endDate)
     .all();
 
-  const by_format_by_day = (formatStats.results || []).map((row: any) => ({
+  const by_format_by_day_bandwidth = (formatStats.results || []).map((row: any) => ({
     date: row.date,
     format: row.format,
     bytes: row.bytes,
+  }));
+
+  const by_format_by_day_requests = (formatStats.results || []).map((row: any) => ({
+    date: row.date,
+    format: row.format,
+    count: row.count,
   }));
 
   // Aggregate format totals for requests
@@ -241,12 +254,14 @@ export async function getUserUsageStats(
     bandwidth: {
       total_bytes,
       by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
-      by_variant_by_day,
-      by_format_by_day,
+      by_variant_by_day: by_variant_by_day_bandwidth,
+      by_format_by_day: by_format_by_day_bandwidth,
     },
     requests: {
       total_count,
       by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
+      by_variant_by_day: by_variant_by_day_requests,
+      by_format_by_day: by_format_by_day_requests,
       by_format,
       by_country,
       by_referrer,

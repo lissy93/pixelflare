@@ -218,7 +218,7 @@
 
     <!-- Top Referrers and Bandwidth Efficiency -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-      <TopReferrersSection {stats} {loading} limit={5} showViewAll={true} compact={true} />
+      <TopReferrersSection {stats} {loading} limit={10} showViewAll={true} compact={true} />
       <BandwidthEfficiencyCard {stats} {loading} />
     </div>
 

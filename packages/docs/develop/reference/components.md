@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**289 components** across **27 categories**
+**295 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -410,7 +410,7 @@ Top header
 
 ### image-details
 
-12 components
+13 components
 
 #### AIAnalysisSection
 
@@ -443,6 +443,12 @@ Show full metadata details
 **Path:** [`lib/components/image-details/ExpirationSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/ExpirationSection.svelte)
 
 Time Remaining Display
+
+#### FormatUsageChart
+
+**Path:** [`lib/components/image-details/stats/FormatUsageChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/stats/FormatUsageChart.svelte)
+
+Requests Bar
 
 #### ImageDetailsSection
 
@@ -1292,7 +1298,7 @@ Profile Header Skeleton
 
 ### stats
 
-29 components
+34 components
 
 #### BandwidthEfficiency
 
@@ -1327,6 +1333,30 @@ Efficiency Metrics Grid
 **Path:** [`lib/components/stats/variants/DynamicVariantsSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/variants/DynamicVariantsSection.svelte)
 
 Problematic Variants Alert
+
+#### FormatAnalysisSection
+
+**Path:** [`lib/components/stats/FormatAnalysisSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatAnalysisSection.svelte)
+
+KPI Cards
+
+#### FormatComparisonTable
+
+**Path:** [`lib/components/stats/FormatComparisonTable.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatComparisonTable.svelte)
+
+#### FormatDistributionDonut
+
+**Path:** [`lib/components/stats/FormatDistributionDonut.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatDistributionDonut.svelte)
+
+#### FormatMetricsCards
+
+**Path:** [`lib/components/stats/FormatMetricsCards.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatMetricsCards.svelte)
+
+#### FormatSavingsCalculator
+
+**Path:** [`lib/components/stats/FormatSavingsCalculator.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatSavingsCalculator.svelte)
+
+Current Usage
 
 #### GeographicDistribution
 
@@ -1679,6 +1709,7 @@ Album Selection
 | `EncryptionSection`          | image-details            | `lib/components/image-details`         |
 | `ExifViewer`                 | image-details            | `lib/components/image-details`         |
 | `ExpirationSection`          | image-details            | `lib/components/image-details`         |
+| `FormatUsageChart`           | image-details            | `lib/components/image-details/stats`   |
 | `ImageDetailsSection`        | image-details            | `lib/components/image-details`         |
 | `ImagePreview`               | image-details            | `lib/components/image-details`         |
 | `ImageStatsSection`          | image-details            | `lib/components/image-details`         |
@@ -1844,6 +1875,11 @@ Album Selection
 | `CountryList`                | stats                    | `lib/components/stats`                 |
 | `CountryTimelineChart`       | stats                    | `lib/components/stats`                 |
 | `DynamicVariantsSection`     | stats                    | `lib/components/stats/variants`        |
+| `FormatAnalysisSection`      | stats                    | `lib/components/stats`                 |
+| `FormatComparisonTable`      | stats                    | `lib/components/stats`                 |
+| `FormatDistributionDonut`    | stats                    | `lib/components/stats`                 |
+| `FormatMetricsCards`         | stats                    | `lib/components/stats`                 |
+| `FormatSavingsCalculator`    | stats                    | `lib/components/stats`                 |
 | `GeographicDistribution`     | stats                    | `lib/components/stats`                 |
 | `MetricsOverview`            | stats                    | `lib/components/stats`                 |
 | `MiniBandwidthChart`         | stats                    | `lib/components/stats`                 |

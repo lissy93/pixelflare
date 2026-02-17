@@ -30,7 +30,8 @@
     CanvasRenderer,
   ]);
 
-  type DimensionType = 'variants' | 'formats' | 'countries' | 'referrers';
+  type DimensionType = 'totals' | 'variants' | 'formats' | 'countries' | 'referrers';
+  type MetricType = 'bandwidth' | 'requests';
 
   interface VariantData {
     date: string;
@@ -50,8 +51,8 @@
     value: number;
   }
 
-  interface SegmentedControlOption {
-    value: DimensionType;
+  interface SegmentedControlOption<T = DimensionType | MetricType> {
+    value: T;
     label: string;
   }
 
@@ -61,17 +62,23 @@
     timelineData?: TimelineData[];
     loading?: boolean;
     title?: string;
-    segmentedControl?: SegmentedControlOption[];
+    metric?: MetricType;
+    metricControl?: SegmentedControlOption<MetricType>[];
+    selectedMetric?: MetricType;
+    segmentedControl?: SegmentedControlOption<DimensionType>[];
     selectedDimension?: DimensionType;
   }
 
-  /* eslint-disable prefer-const -- selectedDimension is bindable and requires let */
+  /* eslint-disable prefer-const -- selectedDimension/selectedMetric are bindable and require let */
   let {
     dimensionType,
     variantData,
     timelineData,
     loading = false,
     title = 'Breakdown Over Time',
+    metric = 'bandwidth',
+    metricControl,
+    selectedMetric = $bindable(),
     segmentedControl,
     selectedDimension = $bindable(),
   }: Props = $props();
@@ -79,9 +86,6 @@
 
   let chartContainer = $state<HTMLDivElement>();
   let chart: echarts.ECharts | null = null;
-
-  // Determine if we're showing bandwidth (variants, formats) or requests (others)
-  const isShowingBandwidth = $derived(dimensionType === 'variants' || dimensionType === 'formats');
 
   // Transform data for chart based on dimension type
   const chartData = $derived.by(() => {
@@ -161,7 +165,7 @@
     const theme = getEChartsTheme();
     const colorPalette = getChartColorPalette();
 
-    const formatter = isShowingBandwidth ? formatBytes : formatCompactNumber;
+    const formatter = metric === 'bandwidth' ? formatBytes : formatCompactNumber;
 
     const option: echarts.EChartsCoreOption = {
       animationDuration: 350,
@@ -223,7 +227,7 @@
       },
       yAxis: {
         type: 'value',
-        name: isShowingBandwidth ? 'Bandwidth' : 'Requests',
+        name: metric === 'bandwidth' ? 'Bandwidth' : 'Requests',
         axisLabel: {
           formatter: (value: number) => formatter(value),
           color: theme.baseContent,
@@ -313,9 +317,14 @@
         <TrendingUp class="w-5 h-5" />
         {title}
       </h2>
-      {#if segmentedControl && selectedDimension !== undefined}
-        <SegmentedControl options={segmentedControl} bind:value={selectedDimension} />
-      {/if}
+      <div class="flex flex-col gap-2 sm:flex-row sm:gap-3">
+        {#if metricControl && selectedMetric !== undefined}
+          <SegmentedControl options={metricControl} bind:value={selectedMetric} />
+        {/if}
+        {#if segmentedControl && selectedDimension !== undefined}
+          <SegmentedControl options={segmentedControl} bind:value={selectedDimension} />
+        {/if}
+      </div>
     </div>
 
     {#if loading}

@@ -175,6 +175,8 @@ export interface UsageStatsResource {
   requests: {
     total_count: number;
     by_day?: Array<{ date: string; count: number }>;
+    by_variant_by_day?: Array<{ date: string; variant: string; count: number }>;
+    by_format_by_day?: Array<{ date: string; format: string; count: number }>;
     by_format?: Record<string, number>; // format -> request count
     by_country?: Record<string, number>; // ISO country code -> request count
     by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>; // Top referrers
@@ -200,11 +202,13 @@ export interface ImageStatsResource {
   bandwidth: {
     total_bytes: number;
     by_variant: Record<string, number>; // variant -> bytes
+    by_format: Record<string, number>; // format -> bytes
     by_day?: Array<{ date: string; bytes: number }>;
   };
   requests: {
     total_count: number;
     by_variant: Record<string, number>; // variant -> count
+    by_format: Record<string, number>; // format -> count
     by_country?: Record<string, number>; // country code -> count
     by_referrer?: Array<{ referrer: string; count: number; bandwidth_bytes?: number }>; // Top referrers
     by_day?: Array<{ date: string; count: number }>;

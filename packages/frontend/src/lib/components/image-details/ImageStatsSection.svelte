@@ -12,6 +12,7 @@
   import CollapsibleSection from '$lib/components/stats/CollapsibleSection.svelte';
   import CountryList from '$lib/components/stats/CountryList.svelte';
   import ReferrerDomainList from '$lib/components/stats/ReferrerDomainList.svelte';
+  import FormatUsageChart from '$lib/components/image-details/stats/FormatUsageChart.svelte';
 
   const { image }: { image: ImageResource } = $props();
 
@@ -22,6 +23,7 @@
   let topCountriesExpanded = $state(true);
   let topReferrersExpanded = $state(true);
   let variantUsageExpanded = $state(false);
+  let formatUsageExpanded = $state(false);
 
   const periods = [7, 30, 90];
 
@@ -45,6 +47,11 @@
   const numberOfVariants = $derived.by(() => {
     if (!stats?.requests.by_variant) return 0;
     return Object.keys(stats.requests.by_variant).length;
+  });
+
+  const hasFormatData = $derived.by(() => {
+    if (!stats?.requests.by_format) return false;
+    return Object.keys(stats.requests.by_format).length > 1;
   });
 
   const requestsOverTime = $derived.by(() => {
@@ -85,6 +92,7 @@
   const topCountriesLabel = $derived.by(() => t(m.stats_image_topCountries));
   const topReferrersLabel = 'Top Referrers';
   const variantUsageLabel = $derived.by(() => t(m.stats_image_variantUsage));
+  const formatUsageLabel = 'Format Usage';
 </script>
 
 <div class="card w-full bg-base-200 shadow-sm row-span-2">
@@ -174,6 +182,13 @@
               requestsByVariant={stats.requests.by_variant}
               bandwidthByVariant={stats.bandwidth.by_variant}
             />
+          </CollapsibleSection>
+        {/if}
+
+        <!-- Format Usage -->
+        {#if hasFormatData}
+          <CollapsibleSection title={formatUsageLabel} bind:expanded={formatUsageExpanded}>
+            <FormatUsageChart {stats} />
           </CollapsibleSection>
         {/if}
       </div>

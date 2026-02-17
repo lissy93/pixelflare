@@ -22,7 +22,8 @@
   import { requestManager } from '$lib/utils/request-utils';
 
   type HeatmapMetric = 'requests' | 'bandwidth';
-  type BarDimension = 'variants' | 'formats' | 'countries' | 'referrers';
+  type BarDimension = 'totals' | 'variants' | 'formats' | 'countries' | 'referrers';
+  type BarMetric = 'requests' | 'bandwidth';
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
@@ -38,7 +39,8 @@
   let heatmapMetric = $state<HeatmapMetric>('requests');
 
   // Stacked bar chart state
-  let barDimension = $state<BarDimension>('variants');
+  let barDimension = $state<BarDimension>('totals');
+  let barMetric = $state<BarMetric>('bandwidth');
   let referrerTimeline = $state<ReferrerTimelineData[]>([]);
   let countryTimeline = $state<CountryTimelineData[]>([]);
   let timelineLoading = $state(false);
@@ -78,19 +80,70 @@
     return `${Math.max(200, yearCount * 180)}px`;
   });
 
-  // Bar chart data based on selected dimension
+  // Bar chart data based on selected dimension and metric
   const barChartData = $derived.by(() => {
-    if (barDimension === 'variants') {
-      return {
-        variantData: stats?.bandwidth.by_variant_by_day || [],
-        timelineData: undefined,
-      };
+    if (barDimension === 'totals') {
+      if (barMetric === 'bandwidth') {
+        return {
+          variantData: undefined,
+          timelineData: (stats?.bandwidth.by_day || []).map((d) => ({
+            date: d.date,
+            dimension: 'Total Bandwidth',
+            value: d.bytes,
+          })),
+        };
+      } else {
+        return {
+          variantData: undefined,
+          timelineData: (stats?.requests.by_day || []).map((d) => ({
+            date: d.date,
+            dimension: 'Total Requests',
+            value: d.count,
+          })),
+        };
+      }
+    } else if (barDimension === 'variants') {
+      if (barMetric === 'bandwidth') {
+        return {
+          variantData: (stats?.bandwidth.by_variant_by_day || []).map((d) => ({
+            date: d.date,
+            variant: d.variant,
+            bytes: d.bytes,
+          })),
+          timelineData: undefined,
+        };
+      } else {
+        return {
+          variantData: (stats?.requests.by_variant_by_day || []).map((d) => ({
+            date: d.date,
+            variant: d.variant,
+            bytes: d.count,
+          })),
+          timelineData: undefined,
+        };
+      }
     } else if (barDimension === 'formats') {
-      return {
-        variantData: stats?.bandwidth.by_format_by_day || [],
-        timelineData: undefined,
-      };
+      if (barMetric === 'bandwidth') {
+        return {
+          variantData: (stats?.bandwidth.by_format_by_day || []).map((d) => ({
+            date: d.date,
+            variant: d.format,
+            bytes: d.bytes,
+          })),
+          timelineData: undefined,
+        };
+      } else {
+        return {
+          variantData: (stats?.requests.by_format_by_day || []).map((d) => ({
+            date: d.date,
+            variant: d.format,
+            bytes: d.count,
+          })),
+          timelineData: undefined,
+        };
+      }
     } else if (barDimension === 'countries') {
+      // Countries only support requests metric currently
       return {
         variantData: undefined,
         timelineData: countryTimeline.map((d) => ({
@@ -100,7 +153,7 @@
         })),
       };
     } else {
-      // referrers
+      // Referrers only support requests metric currently
       return {
         variantData: undefined,
         timelineData: referrerTimeline.map((d) => ({
@@ -113,11 +166,13 @@
   });
 
   const barChartTitle = $derived.by(() => {
+    const metricLabel = barMetric === 'bandwidth' ? 'Bandwidth' : 'Requests';
     const titleMap = {
-      variants: 'Bandwidth by Variant',
-      formats: 'Bandwidth by Format',
-      countries: 'Requests by Country',
-      referrers: 'Requests by Referrer',
+      totals: `Total ${metricLabel}`,
+      variants: `${metricLabel} by Variant`,
+      formats: `${metricLabel} by Format`,
+      countries: `${metricLabel} by Country`,
+      referrers: `${metricLabel} by Referrer`,
     };
     return titleMap[barDimension];
   });
@@ -207,7 +262,13 @@
     { value: 'bandwidth' as const, label: 'Bandwidth' },
   ];
 
+  const barMetricOptions = [
+    { value: 'bandwidth' as const, label: 'Bandwidth' },
+    { value: 'requests' as const, label: 'Requests' },
+  ];
+
   const barDimensionOptions = [
+    { value: 'totals' as const, label: 'Totals' },
     { value: 'variants' as const, label: 'Variants' },
     { value: 'formats' as const, label: 'Formats' },
     { value: 'countries' as const, label: 'Countries' },
@@ -294,6 +355,9 @@
       timelineData={barChartData.timelineData}
       loading={timelineLoading}
       title={barChartTitle}
+      metric={barMetric}
+      metricControl={barMetricOptions}
+      bind:selectedMetric={barMetric}
       segmentedControl={barDimensionOptions}
       bind:selectedDimension={barDimension}
     />

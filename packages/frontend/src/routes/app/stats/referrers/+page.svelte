@@ -22,7 +22,7 @@
     try {
       const [{ currentStats }, timelineData] = await Promise.all([
         loadUsageStats(selectedPeriod),
-        getReferrerTimeline(selectedPeriod, 0, 10).catch((err) => {
+        getReferrerTimeline(selectedPeriod, 0, 25).catch((err) => {
           handleError(err, { operation: 'Load referrer timeline' });
           return [];
         }),
@@ -78,7 +78,7 @@
       showCard={true}
     />
   {:else}
-    <TopReferrersSection {stats} {loading} />
+    <TopReferrersSection limit={25} {stats} {loading} />
 
     <!-- Referrer Timeline Chart -->
     <div class="mt-6">

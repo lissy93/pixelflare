@@ -168,7 +168,7 @@ analyticsRouter.openapi(getReferrerTimelineRoute, async (c) => {
     ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
     : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
-  const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 20) : 10;
+  const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 25) : 25;
 
   const timeline = await getReferrerTimeline(c.env.DB, auth.owner, days, offset, top);
 

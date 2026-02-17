@@ -16,7 +16,6 @@
   import FormatMetricsCards from './FormatMetricsCards.svelte';
   import FormatDistributionDonut from './FormatDistributionDonut.svelte';
   import FormatComparisonTable from './FormatComparisonTable.svelte';
-  import FormatSavingsCalculator from './FormatSavingsCalculator.svelte';
   import {
     calculateFormatMetrics,
     calculateFormatSavings,
@@ -89,11 +88,6 @@
         <h3 class="text-sm font-semibold mb-3 text-base-content/70">Format Performance</h3>
         <FormatComparisonTable metrics={formatMetrics} {loading} />
       </div>
-    </div>
-
-    <!-- Savings Calculator -->
-    <div class="mb-6">
-      <FormatSavingsCalculator savings={formatSavings} {loading} />
     </div>
 
     <!-- Recommendations -->
