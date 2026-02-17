@@ -100,8 +100,12 @@ function resolveRequestedFormat(
   }
 
   // Determine final requested format: query param > lookup > URL parameter
+  // And normalize all sources for consistent cache key construction
   const finalFormat =
-    formatFromQueryParam || lookupRequestedFormat || requestedFormatFromUrl || null;
+    formatFromQueryParam ||
+    (lookupRequestedFormat ? normalizeImageFormat(lookupRequestedFormat) : null) ||
+    (requestedFormatFromUrl ? normalizeImageFormat(requestedFormatFromUrl) : null) ||
+    null;
 
   // Validate format is in whitelist (defense in depth)
   if (finalFormat && !VALID_IMAGE_FORMATS.includes(finalFormat)) {
@@ -781,7 +785,12 @@ async function tryServeCachedVariant(
   const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
 
   // If format conversion is requested AND R2_CUSTOM_DOMAIN is available, apply format conversion to cached variant
-  if (finalFormat && c.env.R2_CUSTOM_DOMAIN) {
+  // Skip if the cached variant is already in the requested format
+  const cachedContentType = variantObject.httpMetadata?.contentType;
+  const { formatMatches } = await import('@/lib/variants');
+  const needsFormatConversion = finalFormat && (!cachedContentType || !formatMatches(cachedContentType, finalFormat));
+
+  if (needsFormatConversion && c.env.R2_CUSTOM_DOMAIN) {
     const variantR2Url = `https://${c.env.R2_CUSTOM_DOMAIN}/${variantKey}`;
     const converted = await applyFormatConversion(ctx, variantR2Url, finalFormat, variant);
 
