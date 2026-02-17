@@ -70,7 +70,7 @@ export async function getUserUsageStats(
     .bind(owner, startDate, endDate)
     .all();
 
-  const by_day = dailyStats.results || [];
+  const by_day: any[] = Array.from(dailyStats.results || []);
   const total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
   const total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
 
@@ -98,18 +98,72 @@ export async function getUserUsageStats(
     by_day: storage_by_day.length > 0 ? storage_by_day : undefined,
   };
 
-  // In simple mode, skip expensive queries and return only daily arrays
+  // In simple mode, skip expensive queries and return only daily arrays.
+  // For dates older than the ~90-day daily retention window, fill in from analytics_monthly.
   if (simple) {
+    // Find year-months that have no daily rows (cleaned up after monthly rollup)
+    const presentMonths = new Set<string>(by_day.map((row: any) => row.date.substring(0, 7)));
+    const absentMonths: string[] = [];
+    let curYear = parseInt(startDate.substring(0, 4));
+    let curMonth = parseInt(startDate.substring(5, 7));
+    const endYear = parseInt(endDate.substring(0, 4));
+    const endMonth = parseInt(endDate.substring(5, 7));
+    while (curYear < endYear || (curYear === endYear && curMonth <= endMonth)) {
+      const ym = `${curYear}-${String(curMonth).padStart(2, '0')}`;
+      if (!presentMonths.has(ym)) absentMonths.push(ym);
+      curMonth++;
+      if (curMonth > 12) {
+        curMonth = 1;
+        curYear++;
+      }
+    }
+
+    if (absentMonths.length > 0) {
+      // Fetch monthly rollup totals for months with no daily rows.
+      // Use a range query (>= / <=) instead of IN(...) to avoid D1's 100-variable limit,
+      // which would be exceeded for users with many months of history.
+      const absentSet = new Set(absentMonths);
+      const startYearMonth = startDate.substring(0, 7);
+      const endYearMonth = endDate.substring(0, 7);
+      const monthlyStats: any = await rawDb
+        .prepare(
+          `SELECT year_month, requests, bandwidth_bytes
+           FROM analytics_monthly
+           WHERE owner = ? AND year_month >= ? AND year_month <= ?
+           ORDER BY year_month ASC`
+        )
+        .bind(owner, startYearMonth, endYearMonth)
+        .all();
+
+      // Distribute each absent month's total evenly across its days as synthetic entries
+      for (const row of (monthlyStats.results || []).filter((r: any) => absentSet.has(r.year_month)) as any[]) {
+        const [y, m] = row.year_month.split('-').map(Number);
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const dailyBytes = Math.round(row.bandwidth_bytes / daysInMonth);
+        const dailyCount = Math.round(row.requests / daysInMonth);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const date = `${row.year_month}-${String(d).padStart(2, '0')}`;
+          if (date >= startDate && date <= endDate) {
+            by_day.push({ date, bytes: dailyBytes, count: dailyCount, total_images: 0, total_bytes: 0 });
+          }
+        }
+      }
+      by_day.sort((a: any, b: any) => a.date.localeCompare(b.date));
+    }
+
+    const simple_total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
+    const simple_total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
+
     return {
       enabled: true,
       period: { start: startDate, end: endDate, days },
       storage: storageWithTimeline,
       bandwidth: {
-        total_bytes,
+        total_bytes: simple_total_bytes,
         by_day: by_day.map((row: any) => ({ date: row.date, bytes: row.bytes })),
       },
       requests: {
-        total_count,
+        total_count: simple_total_count,
         by_day: by_day.map((row: any) => ({ date: row.date, count: row.count })),
       },
     };
@@ -281,7 +335,7 @@ export async function getReferrerTimeline(
   days: number = 30,
   offset: number = 0,
   topN: number = 10
-): Promise<Array<{ date: string; domain: string; requests: number }>> {
+): Promise<Array<{ date: string; domain: string; requests: number; bandwidth_bytes: number }>> {
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
   const startDate = getDateDaysAgo(days + offset - 1);
 
@@ -292,7 +346,8 @@ export async function getReferrerTimeline(
       SELECT
         date,
         referrer,
-        SUM(requests) as requests
+        SUM(requests) as requests,
+        SUM(bandwidth_bytes) as bandwidth_bytes
       FROM analytics_daily
       WHERE owner = ?
         AND date >= ?
@@ -312,13 +367,14 @@ export async function getReferrerTimeline(
   }
 
   // Group by domain and aggregate
-  const domainMap = new Map<string, Map<string, number>>();
+  const domainMap = new Map<string, Map<string, { requests: number; bandwidth_bytes: number }>>();
   const domainTotals = new Map<string, number>();
 
   for (const row of results as any[]) {
     const domain = extractDomain(row.referrer);
     const date = row.date;
     const requests = row.requests;
+    const bandwidth_bytes = row.bandwidth_bytes;
 
     if (!domainMap.has(domain)) {
       domainMap.set(domain, new Map());
@@ -326,7 +382,11 @@ export async function getReferrerTimeline(
     }
 
     const dateMap = domainMap.get(domain)!;
-    dateMap.set(date, (dateMap.get(date) || 0) + requests);
+    const existing = dateMap.get(date) || { requests: 0, bandwidth_bytes: 0 };
+    dateMap.set(date, {
+      requests: existing.requests + requests,
+      bandwidth_bytes: existing.bandwidth_bytes + bandwidth_bytes,
+    });
     domainTotals.set(domain, domainTotals.get(domain)! + requests);
   }
 
@@ -337,11 +397,11 @@ export async function getReferrerTimeline(
     .map(([domain]) => domain);
 
   // Build timeline for top domains
-  const timeline: Array<{ date: string; domain: string; requests: number }> = [];
+  const timeline: Array<{ date: string; domain: string; requests: number; bandwidth_bytes: number }> = [];
   for (const domain of topDomains) {
     const dateMap = domainMap.get(domain)!;
-    for (const [date, requests] of dateMap.entries()) {
-      timeline.push({ date, domain, requests });
+    for (const [date, data] of dateMap.entries()) {
+      timeline.push({ date, domain, requests: data.requests, bandwidth_bytes: data.bandwidth_bytes });
     }
   }
 

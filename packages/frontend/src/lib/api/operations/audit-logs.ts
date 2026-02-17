@@ -7,6 +7,7 @@
 import type {
   AuditLogResource,
   AuditLogStats,
+  AuditLogTimelineEntry,
   PaginatedResponse,
   ListAuditLogsParams,
 } from '$shared/types';
@@ -47,6 +48,19 @@ export async function getAuditLogStats(
 ): Promise<AuditLogStats> {
   return apiRequest(`/v1/audit-logs/stats?days=${days}`, {
     errorContext: 'Get audit log stats',
+    fetch,
+  });
+}
+
+/**
+ * Get audit log activity timeline (daily breakdown by action type)
+ */
+export async function getAuditLogTimeline(
+  days: number = 30,
+  fetch?: typeof globalThis.fetch
+): Promise<AuditLogTimelineEntry[]> {
+  return apiRequest(`/v1/audit-logs/timeline?days=${days}`, {
+    errorContext: 'Get audit log timeline',
     fetch,
   });
 }

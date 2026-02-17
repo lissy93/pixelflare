@@ -12,7 +12,7 @@
     days?: number;
   } = $props();
 
-  const hasEnoughData = $derived(requestsByDay.length >= 7);
+  const hasEnoughData = $derived(requestsByDay.length >= 4);
   let isMobile = $state(false);
 
   onMount(() => {

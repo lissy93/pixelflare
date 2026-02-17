@@ -969,6 +969,12 @@ export interface AuditLogStats {
   failed_operations: number; // count of 'failed' status
 }
 
+export interface AuditLogTimelineEntry {
+  date: string; // YYYY-MM-DD
+  action: string; // 'create' | 'update' | 'delete' | 'restore'
+  count: number;
+}
+
 /**
  * Parameters for listing audit logs
  */

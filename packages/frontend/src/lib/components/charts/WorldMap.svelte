@@ -18,11 +18,13 @@
     loading = false,
     height = '400px',
     formatter,
+    label = 'requests',
   }: {
     data: Array<{ name: string; value: number }>;
     loading?: boolean;
     height?: string;
     formatter?: (value: number) => string;
+    label?: string;
   } = $props();
 
   let mapReady = $state(false);
@@ -69,7 +71,7 @@
           const p = params as any;
           if (p.data && p.data.value !== undefined) {
             const value = formatter ? formatter(p.data.value) : p.data.value;
-            return `<strong>${p.name}</strong><br/>${value} requests`;
+            return `<strong>${p.name}</strong><br/>${value}${label ? ` ${label}` : ''}`;
           }
           // Country with no data
           return `<strong>${p.name}</strong><br/>No data`;

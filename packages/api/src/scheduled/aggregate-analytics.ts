@@ -11,7 +11,7 @@ import type { Env } from '@pixflare/shared/types';
 import { getDateDaysAgo } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { aggregateDailyToD1 } from '@/services/analytics';
+import { aggregateDailyToD1, snapshotStorageToD1 } from '@/services/analytics';
 
 /**
  * Scheduled handler for daily analytics aggregation
@@ -31,6 +31,14 @@ export async function handleScheduledAggregation(env: Env): Promise<{
   const yesterday = getDateDaysAgo(1);
 
   try {
+    // Snapshot storage regardless of Analytics Engine availability, so run first
+    try {
+      const snapshotted = await snapshotStorageToD1(env.DB, yesterday);
+      logger.info('Storage snapshot completed', { date: yesterday, snapshotted });
+    } catch (snapshotError) {
+      logger.error('Storage snapshot failed (non-fatal)', snapshotError, { date: yesterday });
+    }
+
     // Run daily aggregation and monthly rollup (if needed)
     const result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
     logger.info('Successfully aggregated analytics data', {

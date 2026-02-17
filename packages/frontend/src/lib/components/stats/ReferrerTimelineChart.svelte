@@ -9,6 +9,8 @@
   import { TrendingUp } from 'lucide-svelte';
   import type { ReferrerTimelineData } from '$lib/api/client';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
+  import { formatBytes } from '$lib/utils/format';
+  import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import * as echarts from 'echarts/core';
   import { BarChart } from 'echarts/charts';
   import {
@@ -28,16 +30,28 @@
     CanvasRenderer,
   ]);
 
-  const {
+  /* eslint-disable prefer-const -- metric is bindable and requires let */
+  let {
     data,
     loading = false,
+    metric = $bindable('requests'),
   }: {
     data: ReferrerTimelineData[];
     loading?: boolean;
+    metric?: 'requests' | 'bandwidth';
   } = $props();
+  /* eslint-enable prefer-const */
+
+  const metricOptions = [
+    { value: 'requests' as const, label: 'Requests' },
+    { value: 'bandwidth' as const, label: 'Bandwidth' },
+  ];
 
   let chartContainer = $state<HTMLDivElement>();
   let chart: echarts.ECharts | null = null;
+
+  const formatter = $derived(metric === 'bandwidth' ? formatBytes : formatCompactNumber);
+  const axisLabel = $derived(metric === 'bandwidth' ? 'Bandwidth' : 'Requests');
 
   // Transform data for chart
   const chartData = $derived.by(() => {
@@ -53,7 +67,9 @@
     // Create series data for each domain
     const series = domains.map((domain) => {
       const dataMap = new Map(
-        data.filter((d) => d.domain === domain).map((d) => [d.date, d.requests])
+        data
+          .filter((d) => d.domain === domain)
+          .map((d) => [d.date, metric === 'bandwidth' ? d.bandwidth_bytes : d.requests])
       );
 
       return {
@@ -67,7 +83,12 @@
 
   function initChart() {
     if (!chartContainer || loading || !chartData || chartData.dates.length === 0) return;
-    if (chart) return; // Already initialized
+
+    // Dispose existing chart so metric/data changes trigger a full re-render
+    if (chart) {
+      chart.dispose();
+      chart = null;
+    }
 
     chart = echarts.init(chartContainer);
 
@@ -88,10 +109,10 @@
           const formattedDate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
           const total = p.reduce((sum, item) => sum + item.value, 0);
 
-          let tooltip = `<b>${formattedDate}</b><br/>Total: <b>${formatCompactNumber(total)}</b><br/><br/>`;
+          let tooltip = `<b>${formattedDate}</b><br/>Total: <b>${formatter(total)}</b><br/><br/>`;
           p.forEach((item) => {
             if (item.value > 0) {
-              tooltip += `${item.marker}${item.seriesName}: <b>${formatCompactNumber(item.value)}</b><br/>`;
+              tooltip += `${item.marker}${item.seriesName}: <b>${formatter(item.value)}</b><br/>`;
             }
           });
           return tooltip;
@@ -120,9 +141,9 @@
       },
       yAxis: {
         type: 'value',
-        name: 'Requests',
+        name: axisLabel,
         axisLabel: {
-          formatter: (value: number) => formatCompactNumber(value),
+          formatter: (value: number) => formatter(value),
         },
       },
       dataZoom: [
@@ -144,27 +165,20 @@
     };
 
     chart.setOption(option);
-
-    // Handle theme changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleThemeChange = () => {
-      if (chart) {
-        chart.dispose();
-        chart = null;
-        initChart();
-      }
-    };
-    mediaQuery.addEventListener('change', handleThemeChange);
   }
 
   function handleResize() {
-    if (chart) {
-      chart.resize();
-    }
+    if (chart) chart.resize();
+  }
+
+  function handleThemeChange() {
+    if (chart) { chart.dispose(); chart = null; }
+    initChart();
   }
 
   onMount(() => {
     window.addEventListener('resize', handleResize);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleThemeChange);
   });
 
   $effect(() => {
@@ -174,19 +188,21 @@
   });
 
   onDestroy(() => {
-    if (chart) {
-      chart.dispose();
-    }
+    if (chart) chart.dispose();
     window.removeEventListener('resize', handleResize);
+    window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleThemeChange);
   });
 </script>
 
 <div class="card bg-base-200 shadow-sm">
   <div class="card-body">
-    <h2 class="card-title mb-4">
-      <TrendingUp class="w-5 h-5" />
-      Referrer Trends Over Time
-    </h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="card-title">
+        <TrendingUp class="w-5 h-5" />
+        Referrer Trends Over Time
+      </h2>
+      <SegmentedControl options={metricOptions} bind:value={metric} />
+    </div>
 
     {#if loading}
       <div class="flex items-center justify-center" style="height: 350px;">

@@ -30,7 +30,7 @@ const AuditLogResourceSchema = z.object({
     example: 'img_abc123',
     description: 'ID of the affected resource',
   }),
-  status: z.enum(['success', 'failure']).openapi({
+  status: z.enum(['success', 'failed']).openapi({
     example: 'success',
     description: 'Status of the action',
   }),
@@ -137,7 +137,7 @@ export const listAuditLogsRoute = createRoute({
         example: 'image',
         description: 'Filter by resource type',
       }),
-      status: z.enum(['success', 'failure']).optional().openapi({
+      status: z.enum(['success', 'failed']).optional().openapi({
         example: 'success',
         description: 'Filter by status',
       }),
@@ -225,7 +225,7 @@ export const exportAuditLogsRoute = createRoute({
         example: 'image',
         description: 'Filter by resource type',
       }),
-      status: z.enum(['success', 'failure']).optional().openapi({
+      status: z.enum(['success', 'failed']).optional().openapi({
         example: 'success',
         description: 'Filter by status',
       }),
@@ -255,6 +255,48 @@ export const exportAuditLogsRoute = createRoute({
           example: 'attachment; filename="audit-log-2025-12-05.csv"',
         }),
       }),
+    },
+    401: ErrorResponses[401],
+    429: ErrorResponses[429],
+    500: ErrorResponses[500],
+    503: ErrorResponses[503],
+  },
+});
+
+// ====================================================================================
+// GET /v1/audit-logs/timeline - Get daily activity breakdown by action
+// ====================================================================================
+
+const AuditLogTimelineEntrySchema = z.object({
+  date: z.string().openapi({ example: '2025-11-22', description: 'Date (YYYY-MM-DD)' }),
+  action: z.string().openapi({ example: 'create', description: 'Action type' }),
+  count: z.number().openapi({ example: 12, description: 'Number of actions on this date' }),
+});
+
+export const getAuditLogTimelineRoute = createRoute({
+  method: 'get',
+  path: '/timeline',
+  tags: ['Audit Logs'],
+  summary: 'Get audit log activity timeline',
+  description:
+    'Returns daily action counts grouped by action type for charting activity over time. Returns 503 if audit logging is disabled.',
+  security: [{ Bearer: ['read'] }],
+  request: {
+    query: z.object({
+      days: z.coerce.number().int().min(1).max(365).optional().default(30).openapi({
+        example: 30,
+        description: 'Number of days to include (1-365)',
+      }),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Audit log timeline retrieved successfully',
+      content: {
+        'application/json': {
+          schema: z.array(AuditLogTimelineEntrySchema),
+        },
+      },
     },
     401: ErrorResponses[401],
     429: ErrorResponses[429],

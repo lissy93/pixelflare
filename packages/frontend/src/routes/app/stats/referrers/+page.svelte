@@ -14,21 +14,28 @@
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
+  let loadError = $state(false);
   let stats = $state<UsageStatsResource | null>(null);
   let timeline = $state<ReferrerTimelineData[]>([]);
 
   async function loadData() {
     loading = true;
+    loadError = false;
     try {
-      const [{ currentStats }, timelineData] = await Promise.all([
+      const [{ currentStats, error }, timelineData] = await Promise.all([
         loadUsageStats(selectedPeriod),
         getReferrerTimeline(selectedPeriod, 0, 25).catch((err) => {
           handleError(err, { operation: 'Load referrer timeline' });
-          return [];
+          return [] as ReferrerTimelineData[];
         }),
       ]);
-      stats = currentStats;
-      timeline = timelineData;
+      if (error) {
+        loadError = true;
+        stats = null;
+      } else {
+        stats = currentStats;
+        timeline = timelineData;
+      }
     } finally {
       loading = false;
     }
@@ -68,6 +75,16 @@
       title="Loading referrers..."
       description="Fetching referrer statistics"
       variant="info"
+      showCard={true}
+    />
+  {:else if loadError}
+    <EmptyState
+      icon={AlertCircle}
+      title="Failed to load referrer data"
+      description="There was an error loading your referrer statistics. Please try again."
+      actionText="Retry"
+      actionOnClick={loadData}
+      variant="error"
       showCard={true}
     />
   {:else if !stats}

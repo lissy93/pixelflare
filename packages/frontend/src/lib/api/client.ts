@@ -78,6 +78,7 @@ export {
 export {
   listAuditLogs,
   getAuditLogStats,
+  getAuditLogTimeline,
   checkAuditLogStatus,
   downloadAuditLogCsv,
 } from './operations/audit-logs';

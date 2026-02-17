@@ -101,6 +101,46 @@ function shouldRunMonthlyAggregation(date: string): string | null {
 }
 
 /**
+ * Snapshot current storage usage (total_images, total_bytes) into analytics_daily for all owners.
+ * Called independently of Analytics Engine aggregation so it runs even when credentials are
+ * missing or Analytics Engine returns no data.
+ */
+export async function snapshotStorageToD1(rawDb: any, date: string): Promise<number> {
+  // Single query to get per-owner storage totals — avoids N serial round-trips
+  const storageByOwner: any = await rawDb
+    .prepare(
+      `SELECT owner, COUNT(*) as total_images, COALESCE(SUM(size_bytes), 0) as total_bytes
+       FROM images
+       WHERE uploaded = 1 AND deleted_at IS NULL
+       GROUP BY owner`
+    )
+    .all();
+
+  const rows: Array<{ owner: string; total_images: number; total_bytes: number }> =
+    storageByOwner.results || [];
+
+  if (rows.length === 0) return 0;
+
+  logger.info('Snapshotting storage for users', { count: rows.length, date });
+
+  // Batch all upserts in a single D1 batch call
+  const stmt = rawDb.prepare(
+    `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes, total_images, total_bytes)
+     VALUES (?, ?, '', '', '', '', '', 0, 0, ?, ?)
+     ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+     DO UPDATE SET total_images = ?, total_bytes = ?`
+  );
+
+  await rawDb.batch(
+    rows.map((r) =>
+      stmt.bind(r.owner, date, r.total_images, r.total_bytes, r.total_images, r.total_bytes)
+    )
+  );
+
+  return rows.length;
+}
+
+/**
  * Aggregate Analytics Engine data to D1 for a specific date
  * This is called by the scheduled worker (cron job) to persist data
  *
@@ -199,47 +239,6 @@ export async function aggregateDailyToD1(
         )
         .bind(row.owner, date, row.requests, row.bandwidthBytes)
         .run();
-    }
-
-    // Snapshot storage usage for ALL users with images (not just those with traffic)
-    // This ensures storage timeline is complete even for users with no requests
-    const allOwnersWithImages: any = await rawDb
-      .prepare(`SELECT DISTINCT owner FROM images WHERE uploaded = 1 AND deleted_at IS NULL`)
-      .all();
-
-    const allOwners = new Set([
-      ...uniqueOwners,
-      ...(allOwnersWithImages.results || []).map((r: any) => r.owner),
-    ]);
-
-    logger.info('Snapshotting storage for users', { uniqueOwnersCount: allOwners.size });
-
-    const { getStorageUsage } = await import('./storage');
-    for (const owner of allOwners) {
-      try {
-        const storage = await getStorageUsage(_drizzleDb, owner);
-
-        // Ensure user totals row exists, then update storage fields
-        await rawDb
-          .prepare(
-            `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes, total_images, total_bytes)
-             VALUES (?, ?, '', '', '', '', '', 0, 0, ?, ?)
-             ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
-             DO UPDATE SET total_images = ?, total_bytes = ?`
-          )
-          .bind(
-            owner,
-            date,
-            storage.total_images,
-            storage.total_bytes,
-            storage.total_images,
-            storage.total_bytes
-          )
-          .run();
-      } catch (error) {
-        logger.error('Failed to snapshot storage for owner', error, { owner, date });
-        // Continue with other owners
-      }
     }
 
     // Update metadata to track last aggregation

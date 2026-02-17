@@ -7,6 +7,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Skeleton from '$lib/components/ui/Skeleton.svelte';
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
+  import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import TopCountriesSection from '$lib/components/stats/TopCountriesSection.svelte';
   import CountryTimelineChart from '$lib/components/stats/CountryTimelineChart.svelte';
   import WorldMap from '$lib/components/charts/WorldMap.svelte';
@@ -14,12 +15,42 @@
   import { getCountryTimeline } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
+  import { formatBytes } from '$lib/utils/format';
+
+  type MapMetric = 'requests' | 'bandwidth';
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
   let loadError = $state(false);
   let stats = $state<UsageStatsResource | null>(null);
   let timeline = $state<CountryTimelineData[]>([]);
+  let mapMetric = $state<MapMetric>('requests');
+
+  const metricOptions = [
+    { value: 'requests' as const, label: 'Requests' },
+    { value: 'bandwidth' as const, label: 'Bandwidth' },
+  ];
+
+  // Derive map data from appropriate source based on selected metric.
+  // Requests: use the by_country aggregate from stats.
+  // Bandwidth: aggregate bandwidth_bytes from the timeline by country code.
+  const mapData = $derived.by(() => {
+    if (mapMetric === 'requests') {
+      return Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({
+        name,
+        value,
+      }));
+    }
+    // Sum bandwidth_bytes from timeline per country
+    const byCountry = new Map<string, number>();
+    for (const row of timeline) {
+      byCountry.set(row.country_code, (byCountry.get(row.country_code) || 0) + row.bandwidth_bytes);
+    }
+    return Array.from(byCountry.entries()).map(([name, value]) => ({ name, value }));
+  });
+
+  const mapFormatter = $derived(mapMetric === 'bandwidth' ? formatBytes : formatCompactNumber);
+  const mapLabel = $derived(mapMetric === 'bandwidth' ? '' : 'requests');
 
   async function loadData() {
     loading = true;
@@ -101,17 +132,18 @@
     <!-- World Map -->
     <div class="card bg-base-200 shadow-sm mb-6">
       <div class="card-body">
-        <h2 class="card-title mb-4">
-          <MapPin class="w-5 h-5" />
-          Global Distribution
-        </h2>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title">
+            <MapPin class="w-5 h-5" />
+            Global Distribution
+          </h2>
+          <SegmentedControl options={metricOptions} bind:value={mapMetric} />
+        </div>
         <WorldMap
-          data={Object.entries(stats?.requests.by_country || {}).map(([name, value]) => ({
-            name,
-            value,
-          }))}
+          data={mapData}
           {loading}
-          formatter={formatCompactNumber}
+          formatter={mapFormatter}
+          label={mapLabel}
           height="450px"
         />
       </div>
@@ -122,7 +154,7 @@
 
     <!-- Country Timeline Chart -->
     <div class="mt-6">
-      <CountryTimelineChart data={timeline} {loading} />
+      <CountryTimelineChart data={timeline} {loading} metric={mapMetric} />
     </div>
   {/if}
 </div>

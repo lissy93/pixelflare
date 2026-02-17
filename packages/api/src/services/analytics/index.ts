@@ -8,4 +8,4 @@ export type { UsageStatsResource, ImageStatsResource, ImageFlowRow } from './typ
 export { getStorageUsage } from './storage';
 export { getUserUsageStats, getReferrerTimeline, getCountryTimeline } from './user-stats';
 export { getImageFlows, getImageStats } from './image-stats';
-export { aggregateDailyToD1 } from './aggregation';
+export { aggregateDailyToD1, snapshotStorageToD1 } from './aggregation';

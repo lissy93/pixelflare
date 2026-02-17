@@ -102,8 +102,9 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
       .from(images)
       .where(inArray(images.id, ids));
 
-    // Filter to only user's images
-    const ownedImageIds = results.filter((r) => r.owner === auth.owner).map((r) => r.id);
+    // Filter to only user's images, preserving input order
+    const ownedSet = new Set(results.filter((r) => r.owner === auth.owner).map((r) => r.id));
+    const ownedImageIds = ids.filter((id) => ownedSet.has(id));
 
     // Fetch stats for all owned images in parallel
     const statsPromises = ownedImageIds.map((imageId: string) =>

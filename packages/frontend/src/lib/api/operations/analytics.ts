@@ -33,6 +33,7 @@ export interface ReferrerTimelineData {
   date: string; // YYYY-MM-DD
   domain: string;
   requests: number;
+  bandwidth_bytes: number;
 }
 
 /**

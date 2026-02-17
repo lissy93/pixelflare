@@ -30,7 +30,7 @@
   import VariantsCountriesCell from './table-cells/VariantsCountriesCell.svelte';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
   import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
-  import type { ImageResource } from '$shared/types';
+  import type { ImageResource, ImageStatsResource } from '$shared/types';
 
   interface ImageRow {
     imageId: string;
@@ -213,26 +213,36 @@
       try {
         const imageIds = itemsNeedingStats.map((item) => item.imageId);
 
-        // Use request manager for deduplication and caching
-        const statsArray = await requestManager.batchRequest(
-          imageIds,
-          (ids) => getImageStatsBatch(ids, days),
-          { skipCache: false }
+        // Fetch stats and image details in parallel
+        const [statsArray, imagesArray] = await Promise.all([
+          requestManager.batchRequest(imageIds, (ids) => getImageStatsBatch(ids, days), {
+            skipCache: false,
+          }),
+          !searchMode && !albumMode
+            ? requestManager.batchRequest(imageIds, (ids) => getImagesBatch(ids), {
+                skipCache: false,
+              })
+            : Promise.resolve(null),
+        ]);
+
+        // Build ID-based maps for safe lookup (SQL IN clause doesn't guarantee order)
+        const statsMap = new Map<string, ImageStatsResource>(
+          statsArray.map((s) => [s.image_id, s])
+        );
+        const imagesMap = new Map<string, ImageResource>(
+          (imagesArray || []).map((img) => [img.id, img])
         );
 
-        // Fetch image details if in stats mode (not album/search)
-        let imagesArray = null;
-        if (!searchMode && !albumMode) {
-          imagesArray = await requestManager.batchRequest(imageIds, (ids) => getImagesBatch(ids), {
-            skipCache: false,
-          });
-        }
-
         // Enrich items with stats
-        for (let i = 0; i < itemsNeedingStats.length; i++) {
-          const item = itemsNeedingStats[i];
-          const stats = statsArray[i];
-          const image = imagesArray?.[i];
+        for (const item of itemsNeedingStats) {
+          const stats = statsMap.get(item.imageId);
+          const image = imagesMap.get(item.imageId);
+
+          if (!stats) {
+            // Stats missing for this image (e.g. not owned); mark as loaded
+            imagesWithStats.set(item.imageId, { ...item, statsLoading: false, statsLoaded: true });
+            continue;
+          }
 
           const enrichedItem: ImageWithStats = {
             ...item,

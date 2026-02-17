@@ -8,8 +8,8 @@
   import { onMount, onDestroy } from 'svelte';
   import { TrendingUp } from 'lucide-svelte';
   import type { CountryTimelineData } from '$lib/api/client';
-  import { formatCompactNumber } from '$lib/utils/chart-helpers';
-  import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import { formatCompactNumber, getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import { formatBytes } from '$lib/utils/format';
   import * as echarts from 'echarts/core';
   import { BarChart } from 'echarts/charts';
   import {
@@ -32,13 +32,18 @@
   const {
     data,
     loading = false,
+    metric = 'requests',
   }: {
     data: CountryTimelineData[];
     loading?: boolean;
+    metric?: 'requests' | 'bandwidth';
   } = $props();
 
   let chartContainer = $state<HTMLDivElement>();
   let chart: echarts.ECharts | null = null;
+
+  const formatter = $derived(metric === 'bandwidth' ? formatBytes : formatCompactNumber);
+  const axisLabel = $derived(metric === 'bandwidth' ? 'Bandwidth' : 'Requests');
 
   // Transform data for chart
   const chartData = $derived.by(() => {
@@ -54,7 +59,9 @@
     // Create series data for each country
     const series = countries.map((countryCode) => {
       const dataMap = new Map(
-        data.filter((d) => d.country_code === countryCode).map((d) => [d.date, d.requests])
+        data
+          .filter((d) => d.country_code === countryCode)
+          .map((d) => [d.date, metric === 'bandwidth' ? d.bandwidth_bytes : d.requests])
       );
 
       return {
@@ -69,7 +76,12 @@
 
   function initChart() {
     if (!chartContainer || loading || !chartData || chartData.dates.length === 0) return;
-    if (chart) return; // Already initialized
+
+    // Dispose existing chart so metric/data changes trigger a full re-render
+    if (chart) {
+      chart.dispose();
+      chart = null;
+    }
 
     chart = echarts.init(chartContainer);
 
@@ -90,10 +102,10 @@
           const formattedDate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
           const total = p.reduce((sum, item) => sum + item.value, 0);
 
-          let tooltip = `<b>${formattedDate}</b><br/>Total: <b>${formatCompactNumber(total)}</b><br/><br/>`;
+          let tooltip = `<b>${formattedDate}</b><br/>Total: <b>${formatter(total)}</b><br/><br/>`;
           p.forEach((item) => {
             if (item.value > 0) {
-              tooltip += `${item.marker}${item.seriesName}: <b>${formatCompactNumber(item.value)}</b><br/>`;
+              tooltip += `${item.marker}${item.seriesName}: <b>${formatter(item.value)}</b><br/>`;
             }
           });
           return tooltip;
@@ -122,9 +134,9 @@
       },
       yAxis: {
         type: 'value',
-        name: 'Requests',
+        name: axisLabel,
         axisLabel: {
-          formatter: (value: number) => formatCompactNumber(value),
+          formatter: (value: number) => formatter(value),
         },
       },
       dataZoom: [
@@ -146,27 +158,20 @@
     };
 
     chart.setOption(option);
-
-    // Handle theme changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleThemeChange = () => {
-      if (chart) {
-        chart.dispose();
-        chart = null;
-        initChart();
-      }
-    };
-    mediaQuery.addEventListener('change', handleThemeChange);
   }
 
   function handleResize() {
-    if (chart) {
-      chart.resize();
-    }
+    if (chart) chart.resize();
+  }
+
+  function handleThemeChange() {
+    if (chart) { chart.dispose(); chart = null; }
+    initChart();
   }
 
   onMount(() => {
     window.addEventListener('resize', handleResize);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleThemeChange);
   });
 
   $effect(() => {
@@ -176,10 +181,9 @@
   });
 
   onDestroy(() => {
-    if (chart) {
-      chart.dispose();
-    }
+    if (chart) chart.dispose();
     window.removeEventListener('resize', handleResize);
+    window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleThemeChange);
   });
 </script>
 

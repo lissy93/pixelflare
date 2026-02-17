@@ -15,6 +15,7 @@ import type {
   PaginatedResponse,
 } from '@pixflare/shared/types';
 import { generateAuditDescription } from './utils';
+import { getDateDaysAgo } from '@/lib/analytics';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 
@@ -130,6 +131,35 @@ export async function listAuditLogs(
 }
 
 /**
+ * Get audit log activity timeline (daily breakdown by action)
+ */
+export async function getAuditLogTimeline(
+  db: Database,
+  owner: string,
+  days: number = 30
+): Promise<Array<{ date: string; action: string; count: number }>> {
+  const dateStr = getDateDaysAgo(days);
+
+  const results = await db
+    .select({
+      date: sql<string>`SUBSTR(${auditLogs.created_at}, 1, 10)`,
+      action: auditLogs.action,
+      count: sql<number>`COUNT(*)`,
+    })
+    .from(auditLogs)
+    .where(
+      and(
+        eq(auditLogs.owner, owner),
+        sql`SUBSTR(${auditLogs.created_at}, 1, 10) >= ${dateStr}`
+      )
+    )
+    .groupBy(sql`SUBSTR(${auditLogs.created_at}, 1, 10)`, auditLogs.action)
+    .orderBy(sql`SUBSTR(${auditLogs.created_at}, 1, 10) ASC`);
+
+  return results.map((r) => ({ date: r.date, action: r.action, count: r.count }));
+}
+
+/**
  * Get audit log statistics for a user
  */
 export async function getAuditLogStats(
@@ -139,10 +169,7 @@ export async function getAuditLogStats(
 ): Promise<AuditLogStats> {
   const logger = createLogger({ operation: 'getAuditLogStats', owner });
 
-  // Calculate date threshold
-  const dateThreshold = new Date();
-  dateThreshold.setDate(dateThreshold.getDate() - days);
-  const dateStr = dateThreshold.toISOString().substring(0, 10); // YYYY-MM-DD
+  const dateStr = getDateDaysAgo(days);
 
   logger.debug('Getting audit log stats', { days, dateThreshold: dateStr });
 

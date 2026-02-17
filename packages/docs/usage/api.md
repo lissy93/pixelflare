@@ -32,7 +32,7 @@ We also have [Interactive API Documentation](https://pixelflare.cc/api/v1/docs) 
 :::
 
 :::info Note
-The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Feb 2026 from version 1.0.0 of the spec. It contains all 61 endpoints, 15 resource groups and 83 (41 GET · 24 POST · 7 PATCH · 11 DELETE).
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Feb 2026 from version 1.0.0 of the spec. It contains all 62 endpoints, 15 resource groups and 84 (42 GET · 24 POST · 7 PATCH · 11 DELETE).
 It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 
@@ -4601,7 +4601,7 @@ Returns a paginated list of audit log entries with optional filtering by action,
   - **Description:** Filter by resource type
   - **Example:** `image`
 - **`status`** (query) <span class="optional-badge">optional</span>
-  - **Type:** `"success" | "failure"`
+  - **Type:** `"success" | "failed"`
   - **Description:** Filter by status
   - **Example:** `success`
 - **`date_from`** (query) <span class="optional-badge">optional</span>
@@ -4776,6 +4776,95 @@ Returns aggregated statistics about audit logs for the authenticated user. Retur
 
 ---
 
+#### <span class="method-badge method-get">GET</span> /audit-logs/timeline {#get-audit-logs-timeline}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Returns daily action counts grouped by action type for charting activity over time. Returns 503 if audit logging is disabled.
+
+**Parameters:**
+
+- **`days`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `integer`
+  - **Description:** Number of days to include (1-365)
+  - **Example:** `30`
+  - **Default:** `30`
+
+**Responses:**
+
+**200:** Audit log timeline retrieved successfully
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+**429:** Too Many Requests - Rate limit exceeded
+
+**Response 429:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+**500:** Internal Server Error - Unexpected server error
+
+**Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+**503:** Service Unavailable - Service temporarily unavailable
+
+**Response 503:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+---
+
 #### <span class="method-badge method-get">GET</span> /audit-logs/export {#get-audit-logs-export}
 
 > [!WARNING] Authentication Required
@@ -4794,7 +4883,7 @@ Exports audit logs matching the specified filters as a CSV file. Returns 503 if 
   - **Description:** Filter by resource type
   - **Example:** `image`
 - **`status`** (query) <span class="optional-badge">optional</span>
-  - **Type:** `"success" | "failure"`
+  - **Type:** `"success" | "failed"`
   - **Description:** Filter by status
   - **Example:** `success`
 - **`date_from`** (query) <span class="optional-badge">optional</span>

@@ -143,23 +143,21 @@
         };
       }
     } else if (barDimension === 'countries') {
-      // Countries only support requests metric currently
       return {
         variantData: undefined,
         timelineData: countryTimeline.map((d) => ({
           date: d.date,
           dimension: d.country_code,
-          value: d.requests,
+          value: barMetric === 'bandwidth' ? d.bandwidth_bytes : d.requests,
         })),
       };
     } else {
-      // Referrers only support requests metric currently
       return {
         variantData: undefined,
         timelineData: referrerTimeline.map((d) => ({
           date: d.date,
           dimension: d.domain,
-          value: d.requests,
+          value: barMetric === 'bandwidth' ? d.bandwidth_bytes : d.requests,
         })),
       };
     }

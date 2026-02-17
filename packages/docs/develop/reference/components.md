@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**295 components** across **27 categories**
+**298 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -728,7 +728,7 @@ Image Preview
 
 ### Routes
 
-57 components
+59 components
 
 #### +error
 
@@ -930,6 +930,12 @@ Header
 
 #### +page
 
+**Path:** [`routes/app/stats/activity/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/activity/+page.svelte)
+
+Header
+
+#### +page
+
 **Path:** [`routes/app/stats/albums/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/albums/+page.svelte)
 
 Header
@@ -961,6 +967,12 @@ Header
 #### +page
 
 **Path:** [`routes/app/stats/requests/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/requests/+page.svelte)
+
+Header
+
+#### +page
+
+**Path:** [`routes/app/stats/storage/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/storage/+page.svelte)
 
 Header
 
@@ -1298,7 +1310,11 @@ Profile Header Skeleton
 
 ### stats
 
-34 components
+35 components
+
+#### ActivityTimelineChart
+
+**Path:** [`lib/components/stats/ActivityTimelineChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/ActivityTimelineChart.svelte)
 
 #### BandwidthEfficiency
 
@@ -1351,12 +1367,6 @@ KPI Cards
 #### FormatMetricsCards
 
 **Path:** [`lib/components/stats/FormatMetricsCards.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatMetricsCards.svelte)
-
-#### FormatSavingsCalculator
-
-**Path:** [`lib/components/stats/FormatSavingsCalculator.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/FormatSavingsCalculator.svelte)
-
-Current Usage
 
 #### GeographicDistribution
 
@@ -1411,6 +1421,10 @@ Expand Button
 #### StackedBarChart
 
 **Path:** [`lib/components/stats/StackedBarChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/StackedBarChart.svelte)
+
+#### StorageGrowthChart
+
+**Path:** [`lib/components/stats/StorageGrowthChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/StorageGrowthChart.svelte)
 
 #### TopAlbumsTable
 
@@ -1797,12 +1811,14 @@ Album Selection
 | `+page`                      | Routes                   | `routes/app/settings/usage`            |
 | `+page`                      | Routes                   | `routes/app/settings/webhooks`         |
 | `+page`                      | Routes                   | `routes/app/stats`                     |
+| `+page`                      | Routes                   | `routes/app/stats/activity`            |
 | `+page`                      | Routes                   | `routes/app/stats/albums`              |
 | `+page`                      | Routes                   | `routes/app/stats/countries`           |
 | `+page`                      | Routes                   | `routes/app/stats/flows`               |
 | `+page`                      | Routes                   | `routes/app/stats/images`              |
 | `+page`                      | Routes                   | `routes/app/stats/referrers`           |
 | `+page`                      | Routes                   | `routes/app/stats/requests`            |
+| `+page`                      | Routes                   | `routes/app/stats/storage`             |
 | `+page`                      | Routes                   | `routes/app/stats/variants`            |
 | `+page`                      | Routes                   | `routes/app/tags`                      |
 | `+page`                      | Routes                   | `routes/app/tags/[tag]`                |
@@ -1868,6 +1884,7 @@ Album Selection
 | `AlbumGridSkeleton`          | skeletons                | `lib/components/skeletons`             |
 | `ImageDetailSkeleton`        | skeletons                | `lib/components/skeletons`             |
 | `ProfileSkeleton`            | skeletons                | `lib/components/skeletons`             |
+| `ActivityTimelineChart`      | stats                    | `lib/components/stats`                 |
 | `BandwidthEfficiency`        | stats                    | `lib/components/stats`                 |
 | `BandwidthEfficiencyCard`    | stats                    | `lib/components/stats`                 |
 | `BandwidthOptimizationPanel` | stats                    | `lib/components/stats/variants`        |
@@ -1879,7 +1896,6 @@ Album Selection
 | `FormatComparisonTable`      | stats                    | `lib/components/stats`                 |
 | `FormatDistributionDonut`    | stats                    | `lib/components/stats`                 |
 | `FormatMetricsCards`         | stats                    | `lib/components/stats`                 |
-| `FormatSavingsCalculator`    | stats                    | `lib/components/stats`                 |
 | `GeographicDistribution`     | stats                    | `lib/components/stats`                 |
 | `MetricsOverview`            | stats                    | `lib/components/stats`                 |
 | `MiniBandwidthChart`         | stats                    | `lib/components/stats`                 |
@@ -1892,6 +1908,7 @@ Album Selection
 | `ReferrerTimelineChart`      | stats                    | `lib/components/stats`                 |
 | `RequestsFlowDiagram`        | stats                    | `lib/components/stats`                 |
 | `StackedBarChart`            | stats                    | `lib/components/stats`                 |
+| `StorageGrowthChart`         | stats                    | `lib/components/stats`                 |
 | `TopAlbumsTable`             | stats                    | `lib/components/stats`                 |
 | `TopCountriesSection`        | stats                    | `lib/components/stats`                 |
 | `TopImagesSection`           | stats                    | `lib/components/stats`                 |

@@ -16,6 +16,7 @@
     trend,
     description,
     loading = false,
+    color = '',
   }: {
     icon: ComponentType;
     title: string;
@@ -23,6 +24,7 @@
     trend?: number;
     description?: string;
     loading?: boolean;
+    color?: string;
   } = $props();
 
   const TrendIcon = $derived(
@@ -51,11 +53,11 @@
         <div class="skeleton h-3 w-40"></div>
       </div>
     {:else}
-      <div class="stat-figure text-primary">
+      <div class="stat-figure {color}">
         <Icon class="h-8 w-8" />
       </div>
       <div class="stat-title">{title}</div>
-      <div class="stat-value">{value}</div>
+      <div class="stat-value {color}">{value}</div>
       {#if trend !== undefined}
         <div class="stat-desc flex items-center gap-1 {trendColor}">
           {#if TrendIcon}

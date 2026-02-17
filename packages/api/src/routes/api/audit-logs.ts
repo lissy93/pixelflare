@@ -10,11 +10,12 @@ import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
   listAuditLogsRoute,
   getAuditLogStatsRoute,
+  getAuditLogTimelineRoute,
   exportAuditLogsRoute,
   getAuditLogStatusRoute,
 } from '@/schemas/audit-logs';
 import { exportAuditLogsToCsv } from '@/services/audit-logs/export';
-import { listAuditLogs, getAuditLogStats } from '@/services/audit-logs/queries';
+import { listAuditLogs, getAuditLogStats, getAuditLogTimeline } from '@/services/audit-logs/queries';
 
 export const auditLogsRouter = createRouter();
 
@@ -79,6 +80,27 @@ auditLogsRouter.openapi(getAuditLogStatsRoute, async (c) => {
   const stats = await getAuditLogStats(db, auth.owner, query.days);
 
   return c.json(stats);
+});
+
+/**
+ * GET /audit-logs/timeline - Get daily activity breakdown by action
+ */
+// @ts-expect-error - Handler returns success, errors thrown by middleware
+auditLogsRouter.openapi(getAuditLogTimelineRoute, async (c) => {
+  if (c.env.AUDIT_LOG_ENABLED === 'false') {
+    return c.json(
+      { error: 'Service Unavailable', message: 'Audit logging is not enabled on this instance' },
+      503
+    );
+  }
+
+  const auth = c.get('auth');
+  const db = getDb(c.env.DB);
+  const query = c.req.valid('query');
+
+  const timeline = await getAuditLogTimeline(db, auth.owner, query.days);
+
+  return c.json(timeline);
 });
 
 /**

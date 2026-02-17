@@ -894,5 +894,5 @@ pnpm migrate:d1:local
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-02-16
+Last updated: 2026-02-17
 :::

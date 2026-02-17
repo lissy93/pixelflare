@@ -16,11 +16,7 @@
   import FormatMetricsCards from './FormatMetricsCards.svelte';
   import FormatDistributionDonut from './FormatDistributionDonut.svelte';
   import FormatComparisonTable from './FormatComparisonTable.svelte';
-  import {
-    calculateFormatMetrics,
-    calculateFormatSavings,
-    generateFormatInsights,
-  } from '$lib/utils/format-helpers';
+  import { calculateFormatMetrics, generateFormatInsights } from '$lib/utils/format-helpers';
 
   const {
     stats,
@@ -31,7 +27,6 @@
   } = $props();
 
   const formatMetrics = $derived(calculateFormatMetrics(stats));
-  const formatSavings = $derived(calculateFormatSavings(formatMetrics));
   const formatInsights = $derived(generateFormatInsights(formatMetrics));
 
   const hasData = $derived(formatMetrics.length > 0);
