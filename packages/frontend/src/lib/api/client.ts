@@ -139,3 +139,11 @@ export {
   testWebhook,
   listWebhookDeliveries,
 } from './operations/webhooks';
+
+// Re-export custom license endpoints
+export {
+  listCustomLicenses,
+  createCustomLicense,
+  updateCustomLicense,
+  deleteCustomLicense,
+} from './operations/licenses';

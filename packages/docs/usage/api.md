@@ -32,7 +32,7 @@ We also have [Interactive API Documentation](https://pixelflare.cc/api/v1/docs) 
 :::
 
 :::info Note
-The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Feb 2026 from version 1.0.0 of the spec. It contains all 62 endpoints, 15 resource groups and 84 (42 GET · 24 POST · 7 PATCH · 11 DELETE).
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Mar 2026 from version 1.0.0 of the spec. It contains all 64 endpoints, 15 resource groups and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
 It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 
@@ -256,7 +256,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Type:** `boolean`
   - **Description:** Is this image NSFW?
 - **`license`** <span class="optional-badge">optional</span>
-  - **Type:** `"all-rights-reserved" | "cc0" | "pd" | "cc-by" | "cc-by-sa" | "cc-by-nc" | "cc-by-nc-sa" | "cc-by-nd" | "cc-by-nc-nd" | "mit" | "apache-2.0" | "gpl-3.0"`
+  - **Type:** `any`
   - **Description:** License for your image
   - **Example:** `"cc-by"`
 - **`visibility`** <span class="optional-badge">optional</span>
@@ -270,6 +270,9 @@ Creates a new image resource and returns a signed upload URL. The image file sho
 - **`encrypt`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
   - **Description:** Encrypt image at rest with AES-256-GCM
+- **`embed_license`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Embed license information in file metadata (XMP/IPTC/EXIF)
 - **`turnstile_token`** <span class="optional-badge">optional</span>
   - **Type:** `string`
   - **Description:** Cloudflare Turnstile token for bot protection
@@ -574,7 +577,7 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Type:** `boolean`
   - **Description:** Change NSFW status
 - **`license`** <span class="optional-badge">optional</span>
-  - **Type:** `"all-rights-reserved" | "cc0" | "pd" | "cc-by" | "cc-by-sa" | "cc-by-nc" | "cc-by-nc-sa" | "cc-by-nd" | "cc-by-nc-nd" | "mit" | "apache-2.0" | "gpl-3.0"`
+  - **Type:** `any`
   - **Description:** Change the license
   - **Example:** `"cc-by-sa"`
 - **`visibility`** <span class="optional-badge">optional</span>
@@ -588,6 +591,9 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
 - **`is_private`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
   - **Description:** Alternative way to set privacy
+- **`embed_license`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Whether to embed license in file metadata on next upload/replace
 
 **Responses:**
 
@@ -2343,7 +2349,7 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Type:** `boolean`
   - **Description:** Update NSFW flag when replacing
 - **`license`** <span class="optional-badge">optional</span>
-  - **Type:** `"all-rights-reserved" | "cc0" | "pd" | "cc-by" | "cc-by-sa" | "cc-by-nc" | "cc-by-nc-sa" | "cc-by-nd" | "cc-by-nc-nd" | "mit" | "apache-2.0" | "gpl-3.0"`
+  - **Type:** `any`
   - **Description:** Update license when replacing
   - **Example:** `"cc-by"`
 - **`visibility`** <span class="optional-badge">optional</span>

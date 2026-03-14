@@ -172,7 +172,10 @@
   }
 
   function handleThemeChange() {
-    if (chart) { chart.dispose(); chart = null; }
+    if (chart) {
+      chart.dispose();
+      chart = null;
+    }
     initChart();
   }
 
@@ -190,7 +193,9 @@
   onDestroy(() => {
     if (chart) chart.dispose();
     window.removeEventListener('resize', handleResize);
-    window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleThemeChange);
+    window
+      .matchMedia('(prefers-color-scheme: dark)')
+      .removeEventListener('change', handleThemeChange);
   });
 </script>
 

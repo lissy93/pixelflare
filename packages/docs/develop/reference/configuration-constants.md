@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**270 constants** across **28 categories**
+**276 constants** across **28 categories**
 :::
 
 :::tip Auto-generated
@@ -1961,6 +1961,42 @@ false;
 true;
 ```
 
+### `DEFAULT_EMBED_LICENSE`
+
+```typescript
+false;
+```
+
+### `MAX_CUSTOM_LICENSES`
+
+```typescript
+20;
+```
+
+### `MAX_LICENSE_NAME_LENGTH`
+
+```typescript
+100;
+```
+
+### `MAX_COPYRIGHT_NOTICE_LENGTH`
+
+```typescript
+500;
+```
+
+### `MAX_SPDX_IDENTIFIER_LENGTH`
+
+```typescript
+100;
+```
+
+### `MAX_AUTHOR_LENGTH`
+
+```typescript
+200;
+```
+
 ### `DEFAULT_PRESERVE_EXTENSION`
 
 ```typescript
@@ -2016,4 +2052,4 @@ false;
 ---
 
 **Total Categories:** 28
-**Total Constants:** 270
+**Total Constants:** 276

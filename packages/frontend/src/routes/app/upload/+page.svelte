@@ -90,6 +90,8 @@
     if (savedDefaults.expiration) bulkSettings.bulkExpiration = savedDefaults.expiration;
     bulkSettings.bulkStripMetadata = savedDefaults.stripMetadata;
     bulkSettings.bulkPreserveExtension = savedDefaults.preserveExtension;
+    if (savedDefaults.embedLicense !== undefined)
+      bulkSettings.bulkEmbedLicense = savedDefaults.embedLicense;
 
     // Parse and apply URL defaults (can override saved defaults)
     const urlDefaults = parseUploadDefaults($page);
@@ -490,6 +492,7 @@
             bind:stripMetadata={bulkSettings.bulkStripMetadata}
             bind:preserveExtension={bulkSettings.bulkPreserveExtension}
             bind:encrypt={bulkSettings.bulkEncrypt}
+            bind:embedLicense={bulkSettings.bulkEmbedLicense}
             uploading={uploadStore.uploading}
             suggestedTags={tagsStore.tagStrings}
           />

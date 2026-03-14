@@ -159,6 +159,7 @@ erDiagram
         text backup_error
         integer is_encrypted
         integer key_version
+        integer embed_license
     }
 
     tags {
@@ -353,6 +354,21 @@ erDiagram
         integer attempt
         text delivered_at
     }
+
+    custom_licenses {
+        text id PK
+        text owner
+        text name
+        text spdx_identifier
+        text copyright_notice
+        text author
+        integer attribution_required
+        integer commercial_use
+        integer derivatives_allowed
+        integer share_alike
+        text created_at
+        text updated_at
+    }
 ```
 
 ## Table Reference
@@ -470,36 +486,37 @@ erDiagram
 
 ### images
 
-| Column             | Type & Constraints                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `id`               | `text` - **PK**, **NOT NULL**                                                         |
-| `owner`            | `text`                                                                                |
-| `filename`         | `text` - **NOT NULL**                                                                 |
-| `album_slug`       | `text` - **NOT NULL**                                                                 |
-| `content_type`     | `text`                                                                                |
-| `size_bytes`       | `integer`                                                                             |
-| `width`            | `integer`                                                                             |
-| `height`           | `integer`                                                                             |
-| `alt`              | `text`                                                                                |
-| `is_private`       | `integer` - **NOT NULL**, **DEFAULT:** `0`                                            |
-| `strip_metadata`   | `integer` - **NOT NULL**, **DEFAULT:** `0`                                            |
-| `nsfw`             | `integer` - **NOT NULL**, **DEFAULT:** `0`                                            |
-| `license`          | `text` - **NOT NULL**, **DEFAULT:** `none`                                            |
-| `visibility`       | `text` - **NOT NULL**, **DEFAULT:** `unlisted`                                        |
-| `permission`       | `text` - **NOT NULL**, **DEFAULT:** `inherit`<br/>_'public', 'private', or 'inherit'_ |
-| `expiration_date`  | `text`                                                                                |
-| `uploaded`         | `integer` - **NOT NULL**, **DEFAULT:** `0`                                            |
-| `variants_ready`   | `text` - **NOT NULL**, **DEFAULT:** `[]`                                              |
-| `deleted_at`       | `text`                                                                                |
-| `created_at`       | `text` - **NOT NULL**                                                                 |
-| `updated_at`       | `text` - **NOT NULL**                                                                 |
-| `last_accessed_at` | `text`                                                                                |
-| `backup_status`    | `text` - **DEFAULT:** `pending`                                                       |
-| `backup_synced_at` | `text`                                                                                |
-| `backup_s3_key`    | `text`                                                                                |
-| `backup_error`     | `text`                                                                                |
-| `is_encrypted`     | `integer` - **NOT NULL**, **DEFAULT:** `0`<br/>_Whether image is encrypted at rest_   |
-| `key_version`      | `integer`<br/>_TMK version used to wrap the CEK_                                      |
+| Column             | Type & Constraints                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `id`               | `text` - **PK**, **NOT NULL**                                                              |
+| `owner`            | `text`                                                                                     |
+| `filename`         | `text` - **NOT NULL**                                                                      |
+| `album_slug`       | `text` - **NOT NULL**                                                                      |
+| `content_type`     | `text`                                                                                     |
+| `size_bytes`       | `integer`                                                                                  |
+| `width`            | `integer`                                                                                  |
+| `height`           | `integer`                                                                                  |
+| `alt`              | `text`                                                                                     |
+| `is_private`       | `integer` - **NOT NULL**, **DEFAULT:** `0`                                                 |
+| `strip_metadata`   | `integer` - **NOT NULL**, **DEFAULT:** `0`                                                 |
+| `nsfw`             | `integer` - **NOT NULL**, **DEFAULT:** `0`                                                 |
+| `license`          | `text` - **NOT NULL**, **DEFAULT:** `none`                                                 |
+| `visibility`       | `text` - **NOT NULL**, **DEFAULT:** `unlisted`                                             |
+| `permission`       | `text` - **NOT NULL**, **DEFAULT:** `inherit`<br/>_'public', 'private', or 'inherit'_      |
+| `expiration_date`  | `text`                                                                                     |
+| `uploaded`         | `integer` - **NOT NULL**, **DEFAULT:** `0`                                                 |
+| `variants_ready`   | `text` - **NOT NULL**, **DEFAULT:** `[]`                                                   |
+| `deleted_at`       | `text`                                                                                     |
+| `created_at`       | `text` - **NOT NULL**                                                                      |
+| `updated_at`       | `text` - **NOT NULL**                                                                      |
+| `last_accessed_at` | `text`                                                                                     |
+| `backup_status`    | `text` - **DEFAULT:** `pending`                                                            |
+| `backup_synced_at` | `text`                                                                                     |
+| `backup_s3_key`    | `text`                                                                                     |
+| `backup_error`     | `text`                                                                                     |
+| `is_encrypted`     | `integer` - **NOT NULL**, **DEFAULT:** `0`<br/>_Whether image is encrypted at rest_        |
+| `key_version`      | `integer`<br/>_TMK version used to wrap the CEK_                                           |
+| `embed_license`    | `integer` - **NOT NULL**, **DEFAULT:** `0`<br/>_Whether to embed license in file metadata_ |
 
 **Indexes:**
 
@@ -810,6 +827,30 @@ erDiagram
 
 ---
 
+### custom_licenses
+
+| Column                 | Type & Constraints                         |
+| ---------------------- | ------------------------------------------ |
+| `id`                   | `text` - **PK**, **NOT NULL**              |
+| `owner`                | `text`                                     |
+| `name`                 | `text` - **NOT NULL**                      |
+| `spdx_identifier`      | `text`                                     |
+| `copyright_notice`     | `text`                                     |
+| `author`               | `text`                                     |
+| `attribution_required` | `integer` - **NOT NULL**, **DEFAULT:** `0` |
+| `commercial_use`       | `integer` - **NOT NULL**, **DEFAULT:** `0` |
+| `derivatives_allowed`  | `integer` - **NOT NULL**, **DEFAULT:** `0` |
+| `share_alike`          | `integer` - **NOT NULL**, **DEFAULT:** `0` |
+| `created_at`           | `text` - **NOT NULL**                      |
+| `updated_at`           | `text` - **NOT NULL**                      |
+
+**Indexes:**
+
+- `idx_custom_licenses_owner` (index) on `owner`
+- `idx_custom_licenses_owner_name` (uniqueIndex) on `owner`, `name`
+
+---
+
 ## Type Exports
 
 Drizzle ORM automatically generates TypeScript types for each table:
@@ -884,15 +925,16 @@ pnpm migrate:d1:local
 | 0000 | [`028_webhooks.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/028_webhooks.sql)                                       | Webhooks feature                                                          | 40    |
 | 0000 | [`029_add_format_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/029_add_format_tracking.sql)                 | Migration 029: Add format tracking to analytics_daily                     | 50    |
 | 0000 | [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql)               | Migration 030: Add storage tracking to analytics_daily                    | 51    |
+| 0000 | [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql)                         | Custom Licenses table for user-created license definitions                | 22    |
 
-**Latest Migration:** [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql)
+**Latest Migration:** [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql)
 
 ---
 
 :::info Documentation Statistics
-**20 tables** · **241 columns** · **33 indexes** · **3 foreign keys** · **32 migrations**
+**21 tables** · **254 columns** · **35 indexes** · **3 foreign keys** · **33 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-02-17
+Last updated: 2026-03-13
 :::

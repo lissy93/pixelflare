@@ -15,6 +15,7 @@ import {
   DEFAULT_STRIP_METADATA,
   DEFAULT_PRESERVE_EXTENSION,
   DEFAULT_ENCRYPT,
+  DEFAULT_EMBED_LICENSE,
 } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 
@@ -29,6 +30,7 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
     bulkStripMetadata: DEFAULT_STRIP_METADATA,
     bulkPreserveExtension: DEFAULT_PRESERVE_EXTENSION,
     bulkEncrypt: DEFAULT_ENCRYPT,
+    bulkEmbedLicense: DEFAULT_EMBED_LICENSE,
     previousBulkTags: [] as string[],
     previousBulkLicense: DEFAULT_LICENSE as LicenseKey,
   });
@@ -44,6 +46,7 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
       stripMetadata: state.bulkStripMetadata,
       preserveExtension: state.bulkPreserveExtension,
       encrypt: state.bulkEncrypt,
+      embedLicense: state.bulkEmbedLicense,
     };
 
     // Use untrack to read files without subscribing to file changes
@@ -60,6 +63,8 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
             if (!file.preserveExtensionManuallyModified)
               updates.preserveExtension = bulkSettings.preserveExtension;
             if (!file.encryptManuallyModified) updates.encrypt = bulkSettings.encrypt;
+            if (!file.embedLicenseManuallyModified)
+              updates.embedLicense = bulkSettings.embedLicense;
 
             // License only updates files that match the previous bulk license
             if (file.license === state.previousBulkLicense) {

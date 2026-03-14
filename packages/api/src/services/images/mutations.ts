@@ -118,6 +118,7 @@ export async function createImage(
     backup_error: null,
     is_encrypted: isEncrypted,
     key_version: keyVersion,
+    embed_license: request.embed_license ? 1 : 0,
   };
 
   await db.insert(images).values(imageRecord);
@@ -309,6 +310,11 @@ export async function updateImage(
   // Handle license
   if (request.license !== undefined) {
     updates.license = request.license;
+  }
+
+  // Handle embed_license
+  if (request.embed_license !== undefined) {
+    updates.embed_license = request.embed_license ? 1 : 0;
   }
 
   // Handle visibility

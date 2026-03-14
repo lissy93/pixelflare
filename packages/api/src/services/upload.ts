@@ -7,6 +7,7 @@ import type { R2Bucket } from '@cloudflare/workers-types';
 import type { Env } from '@pixflare/shared/types';
 import type { Database } from '@/lib/db';
 import { ValidationError } from '@/lib/errors';
+import type { LicenseMetadataInput } from '@/lib/license-metadata';
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 
@@ -19,6 +20,8 @@ export interface UploadMetadata {
   stripMetadata: number;
   isEncrypted: number;
   keyVersion: number | null;
+  embedLicense: number;
+  licenseData?: LicenseMetadataInput;
 }
 
 export interface ProcessedFileData {
@@ -54,6 +57,20 @@ export async function processImageData(
       processedData = stripJpegMetadata(fileData);
     } catch {
       // Failed to strip metadata, continue with original
+    }
+  }
+
+  // Embed license metadata if requested (runs AFTER strip to avoid being stripped)
+  if (metadata.embedLicense && metadata.licenseData && metadata.contentType) {
+    try {
+      const { embedLicenseMetadata } = await import('@/lib/license-metadata');
+      processedData = embedLicenseMetadata(
+        processedData,
+        metadata.contentType,
+        metadata.licenseData
+      );
+    } catch {
+      // Non-fatal: continue with unmodified data
     }
   }
 

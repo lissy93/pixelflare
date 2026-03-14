@@ -788,7 +788,8 @@ async function tryServeCachedVariant(
   // Skip if the cached variant is already in the requested format
   const cachedContentType = variantObject.httpMetadata?.contentType;
   const { formatMatches } = await import('@/lib/variants');
-  const needsFormatConversion = finalFormat && (!cachedContentType || !formatMatches(cachedContentType, finalFormat));
+  const needsFormatConversion =
+    finalFormat && (!cachedContentType || !formatMatches(cachedContentType, finalFormat));
 
   if (needsFormatConversion && c.env.R2_CUSTOM_DOMAIN) {
     const variantR2Url = `https://${c.env.R2_CUSTOM_DOMAIN}/${variantKey}`;

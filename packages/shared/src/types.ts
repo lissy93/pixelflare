@@ -379,6 +379,7 @@ export interface UploadDefaults {
   preserveExtension: boolean;
   visibility: VisibilityKey;
   expiration?: ExpirationKey;
+  embedLicense?: boolean;
 }
 
 export interface UserSettings {
@@ -427,6 +428,46 @@ export interface UpdateUserSettingsRequest extends Partial<UserSettingsResponse>
   };
 }
 
+// ============================================================================
+// Custom License Types
+// ============================================================================
+
+export interface CustomLicenseResource {
+  id: string;
+  name: string;
+  spdx_identifier: string | null;
+  copyright_notice: string | null;
+  author: string | null;
+  attribution_required: boolean;
+  commercial_use: boolean;
+  derivatives_allowed: boolean;
+  share_alike: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateCustomLicenseRequest {
+  name: string;
+  spdx_identifier?: string;
+  copyright_notice?: string;
+  author?: string;
+  attribution_required?: boolean;
+  commercial_use?: boolean;
+  derivatives_allowed?: boolean;
+  share_alike?: boolean;
+}
+
+export interface UpdateCustomLicenseRequest {
+  name?: string;
+  spdx_identifier?: string | null;
+  copyright_notice?: string | null;
+  author?: string | null;
+  attribution_required?: boolean;
+  commercial_use?: boolean;
+  derivatives_allowed?: boolean;
+  share_alike?: boolean;
+}
+
 // Paginated list responses
 export interface PaginatedResponse<T> {
   data: T[];
@@ -445,6 +486,7 @@ export interface CreateImageRequest {
   visibility?: 'public' | 'private' | 'unlisted';
   expiration?: string; // Expiration key from config (will be converted to expiration_date)
   encrypt?: boolean; // Whether to encrypt this image at rest
+  embed_license?: boolean; // Whether to embed license in file metadata
   turnstile_token?: string;
   // Client-provided metadata (extracted in browser)
   width?: number;
@@ -464,6 +506,7 @@ export interface UpdateImageRequest {
   visibility?: 'public' | 'private' | 'unlisted';
   expiration?: string; // Expiration key from config
   is_private?: boolean;
+  embed_license?: boolean;
 }
 
 // Image replacement request

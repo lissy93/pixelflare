@@ -24,6 +24,7 @@
   import VariantsList from '$lib/components/image-details/VariantsList.svelte';
   import EncryptionSection from '$lib/components/image-details/EncryptionSection.svelte';
   import ImageStatusBadges from '$lib/components/image-details/ImageStatusBadges.svelte';
+  import LicenseSection from '$lib/components/image-details/LicenseSection.svelte';
 
   import {
     listImages,
@@ -662,6 +663,7 @@
             <AIAnalysisSection {image} />
           {/if}
           <ExifViewer {image} />
+          <LicenseSection {image} />
         </div>
       </div>
     {:else}
@@ -746,6 +748,7 @@
         {#if !image.status.is_encrypted}
           <AIAnalysisSection {image} />
         {/if}
+        <LicenseSection {image} />
       </div>
     {/if}
   </div>

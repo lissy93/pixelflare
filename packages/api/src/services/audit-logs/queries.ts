@@ -148,10 +148,7 @@ export async function getAuditLogTimeline(
     })
     .from(auditLogs)
     .where(
-      and(
-        eq(auditLogs.owner, owner),
-        sql`SUBSTR(${auditLogs.created_at}, 1, 10) >= ${dateStr}`
-      )
+      and(eq(auditLogs.owner, owner), sql`SUBSTR(${auditLogs.created_at}, 1, 10) >= ${dateStr}`)
     )
     .groupBy(sql`SUBSTR(${auditLogs.created_at}, 1, 10)`, auditLogs.action)
     .orderBy(sql`SUBSTR(${auditLogs.created_at}, 1, 10) ASC`);

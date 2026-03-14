@@ -3,8 +3,9 @@
   import TagInput from '$lib/components/form/TagInput.svelte';
   import Textarea from '$lib/components/form/Textarea.svelte';
   import Select from '$lib/components/form/Select.svelte';
+  import LicenseSelect from '$lib/components/form/LicenseSelect.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import { LICENSES, EXPIRATION_OPTIONS, NSFW_ALLOWED } from '@pixflare/config';
+  import { EXPIRATION_OPTIONS, NSFW_ALLOWED } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, LOCKED_VISIBILITY_MESSAGE } from '$lib/constants/visibility';
   import { NSFW_LOCKED_MESSAGE } from '$lib/constants/nsfw';
   import { t, m } from '$lib/utils/language';
@@ -125,18 +126,37 @@
   </div>
 
   <!-- License -->
-  <Select
+  <LicenseSelect
     id={`license-${file.id}`}
-    label="License"
     bind:value={file.license}
-    onchange={() => (file.licenseManuallyModified = true)}
+    onchange={() => {
+      file.licenseManuallyModified = true;
+      if (file.license === 'none') file.embedLicense = false;
+    }}
     disabled={uploading}
-    tooltip="Choose a license for this image"
-  >
-    {#each LICENSES as license}
-      <option value={license.key} title={license.description}>{license.name}</option>
-    {/each}
-  </Select>
+  />
+
+  <!-- Embed License -->
+  <div class="form-control">
+    <label class="label cursor-pointer justify-start gap-3">
+      <input
+        type="checkbox"
+        checked={file.license !== 'none' && file.embedLicense}
+        onchange={(e: Event) => {
+          file.embedLicense = (e.target as HTMLInputElement).checked;
+          file.embedLicenseManuallyModified = true;
+        }}
+        disabled={uploading || file.license === 'none'}
+        class="checkbox checkbox-sm"
+      />
+      <span
+        class="label-text font-medium tooltip tooltip-right"
+        data-tip="Write license information into the image file's metadata (XMP/IPTC)"
+      >
+        Embed License in File
+      </span>
+    </label>
+  </div>
 
   <!-- Visibility -->
   <Select

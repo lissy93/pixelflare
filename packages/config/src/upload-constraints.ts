@@ -172,6 +172,24 @@ export const THUMBNAIL_CONFIG = {
 /** Whether to strip EXIF metadata from images by default */
 export const DEFAULT_STRIP_METADATA = true;
 
+/** Whether to embed license in image metadata by default */
+export const DEFAULT_EMBED_LICENSE = false;
+
+/** Maximum number of custom licenses per user */
+export const MAX_CUSTOM_LICENSES = 20;
+
+/** Maximum length for custom license name */
+export const MAX_LICENSE_NAME_LENGTH = 100;
+
+/** Maximum length for copyright notice */
+export const MAX_COPYRIGHT_NOTICE_LENGTH = 500;
+
+/** Maximum length for SPDX identifier */
+export const MAX_SPDX_IDENTIFIER_LENGTH = 100;
+
+/** Maximum length for author name */
+export const MAX_AUTHOR_LENGTH = 200;
+
 /** Whether to preserve file extensions in filenames by default */
 export const DEFAULT_PRESERVE_EXTENSION = true;
 

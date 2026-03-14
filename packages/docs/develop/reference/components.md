@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**298 components** across **27 categories**
+**301 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -288,7 +288,7 @@ Top Bar
 
 ### form
 
-5 components
+6 components
 
 #### ColorSelector
 
@@ -297,6 +297,10 @@ Top Bar
 #### Input
 
 **Path:** [`lib/components/form/Input.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/form/Input.svelte)
+
+#### LicenseSelect
+
+**Path:** [`lib/components/form/LicenseSelect.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/form/LicenseSelect.svelte)
 
 #### Select
 
@@ -410,7 +414,7 @@ Top header
 
 ### image-details
 
-13 components
+14 components
 
 #### AIAnalysisSection
 
@@ -469,6 +473,10 @@ Bandwidth and Requests
 #### ImageStatusBadges
 
 **Path:** [`lib/components/image-details/ImageStatusBadges.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/ImageStatusBadges.svelte)
+
+#### LicenseSection
+
+**Path:** [`lib/components/image-details/LicenseSection.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/image-details/LicenseSection.svelte)
 
 #### SaveCustomVariantModal
 
@@ -912,7 +920,7 @@ Header with Refresh Button
 
 **Path:** [`routes/app/settings/upload-settings/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/settings/upload-settings/+page.svelte)
 
-License
+Default Album
 
 #### +page
 
@@ -1068,7 +1076,7 @@ Sort Options
 
 ### settings
 
-47 components
+48 components
 
 #### AccessibilitySettings
 
@@ -1113,6 +1121,10 @@ URL Formats
 #### CustomDomainManager
 
 **Path:** [`lib/components/settings/CustomDomainManager.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/CustomDomainManager.svelte)
+
+#### CustomLicenseManager
+
+**Path:** [`lib/components/settings/CustomLicenseManager.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/settings/CustomLicenseManager.svelte)
 
 #### DangerZoneCard
 
@@ -1699,6 +1711,7 @@ Album Selection
 | `ErrorBoundary`              | ErrorBoundary.svelte     | `lib/components`                       |
 | `ColorSelector`              | form                     | `lib/components/form`                  |
 | `Input`                      | form                     | `lib/components/form`                  |
+| `LicenseSelect`              | form                     | `lib/components/form`                  |
 | `Select`                     | form                     | `lib/components/form`                  |
 | `TagInput`                   | form                     | `lib/components/form`                  |
 | `Textarea`                   | form                     | `lib/components/form`                  |
@@ -1728,6 +1741,7 @@ Album Selection
 | `ImagePreview`               | image-details            | `lib/components/image-details`         |
 | `ImageStatsSection`          | image-details            | `lib/components/image-details`         |
 | `ImageStatusBadges`          | image-details            | `lib/components/image-details`         |
+| `LicenseSection`             | image-details            | `lib/components/image-details`         |
 | `SaveCustomVariantModal`     | image-details            | `lib/components/image-details`         |
 | `VariantsList`               | image-details            | `lib/components/image-details`         |
 | `ImageLookupCard`            | image-embed              | `lib/components/image-embed`           |
@@ -1843,6 +1857,7 @@ Album Selection
 | `ComingSoonAlert`            | settings                 | `lib/components/settings`              |
 | `CustomDomainGuide`          | settings                 | `lib/components/settings`              |
 | `CustomDomainManager`        | settings                 | `lib/components/settings`              |
+| `CustomLicenseManager`       | settings                 | `lib/components/settings`              |
 | `DangerZoneCard`             | settings                 | `lib/components/settings/account`      |
 | `DeleteAccountCard`          | settings                 | `lib/components/settings/deletion`     |
 | `DeleteImagesCard`           | settings                 | `lib/components/settings/deletion`     |

@@ -74,7 +74,7 @@ uploadRouter.put('/:id', async (c) => {
     validateFileSize(c.req.header('content-length'), imageId);
 
     // Prepare metadata
-    const metadata = {
+    const metadata: import('@/services/upload').UploadMetadata = {
       imageId: imageRecord.id,
       owner: imageRecord.owner,
       albumSlug: imageRecord.album_slug,
@@ -83,9 +83,38 @@ uploadRouter.put('/:id', async (c) => {
       stripMetadata: imageRecord.strip_metadata,
       isEncrypted: imageRecord.is_encrypted,
       keyVersion: imageRecord.key_version,
+      embedLicense: imageRecord.embed_license ?? 0,
     };
 
-    // Process image data (encryption, metadata stripping)
+    // Resolve license data for embedding if requested
+    if (metadata.embedLicense && imageRecord.license && imageRecord.license !== 'none') {
+      try {
+        const { resolveLicenseMetadata } = await import('@/lib/license-metadata');
+        const { isCustomLicenseKey, parseCustomLicenseId } = await import('@pixflare/config');
+
+        if (isCustomLicenseKey(imageRecord.license)) {
+          const { resolveCustomLicense } = await import('@/services/licenses');
+          const customLicense = await resolveCustomLicense(
+            c.env.DB,
+            imageRecord.owner,
+            parseCustomLicenseId(imageRecord.license)
+          );
+          if (customLicense) {
+            metadata.licenseData = resolveLicenseMetadata(null, customLicense) || undefined;
+          }
+        } else {
+          metadata.licenseData = resolveLicenseMetadata(imageRecord.license) || undefined;
+        }
+      } catch (err) {
+        logger.warn('Failed to resolve license data for embedding', {
+          imageId: imageRecord.id,
+          license: imageRecord.license,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    // Process image data (encryption, metadata stripping, license embedding)
     const { data: processedData, encryptionMetadata } = await processImageData(
       fileData,
       metadata,

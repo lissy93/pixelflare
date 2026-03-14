@@ -132,6 +132,8 @@ export interface FileMetadata {
   preserveExtensionManuallyModified?: boolean;
   encrypt: boolean;
   encryptManuallyModified?: boolean;
+  embedLicense: boolean;
+  embedLicenseManuallyModified?: boolean;
   preview?: string;
   uploading: boolean;
   progress: number;
@@ -183,6 +185,7 @@ export class UploadStore {
           stripMetadata: bulkSettings?.stripMetadata ?? DEFAULT_STRIP_METADATA,
           preserveExtension: bulkSettings?.preserveExtension ?? DEFAULT_PRESERVE_EXTENSION,
           encrypt: false,
+          embedLicense: false,
           preview: file.preview,
           uploading: false,
           progress: 0,
@@ -378,6 +381,7 @@ export class UploadStore {
             expiration: fileMetadata.expiration,
             strip_metadata: fileMetadata.stripMetadata,
             encrypt: fileMetadata.encrypt,
+            embed_license: fileMetadata.embedLicense,
             width: metadata.width,
             height: metadata.height,
             size_bytes: fileData.size,

@@ -5,13 +5,10 @@
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
+  import LicenseSelect from '$lib/components/form/LicenseSelect.svelte';
+  import CustomLicenseManager from '$lib/components/settings/CustomLicenseManager.svelte';
   import { listAlbums } from '$lib/api/client';
-  import {
-    LICENSES,
-    EXPIRATION_OPTIONS,
-    type LicenseKey,
-    type ExpirationKey,
-  } from '@pixflare/config';
+  import { EXPIRATION_OPTIONS, type LicenseKey, type ExpirationKey } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
   import {
     getUploadDefaults,
@@ -28,6 +25,7 @@
   let preserveExtension = $state(true);
   let visibilityValue = $state<VisibilityKey>('public');
   let expirationValue = $state<ExpirationKey>('forever');
+  let embedLicense = $state(false);
   let albums = $state<string[]>(['images']);
 
   let isInitialLoad = $state(true);
@@ -50,6 +48,7 @@
     preserveExtension = defaults.preserveExtension;
     visibilityValue = defaults.visibility as VisibilityKey;
     expirationValue = (defaults.expiration as ExpirationKey) || 'forever';
+    embedLicense = defaults.embedLicense ?? false;
 
     // Allow auto-save after initial load
     isInitialLoad = false;
@@ -67,6 +66,7 @@
       preserveExtension,
       visibility: visibilityValue,
       expiration: expirationValue === 'forever' ? undefined : expirationValue,
+      embedLicense,
     };
 
     // Use untrack to prevent save operations from triggering this effect
@@ -96,6 +96,7 @@
     preserveExtension = true;
     visibilityValue = 'public';
     expirationValue = 'forever';
+    embedLicense = false;
     toast.success(t(m.common_reset));
   }
 </script>
@@ -119,17 +120,6 @@
   </div>
 
   <div class="space-y-6">
-    <!-- License -->
-    <SettingsSelect
-      title={t(m.settings_uploadDefaults_license)}
-      description={t(m.settings_uploadDefaults_license_description)}
-      cardId="upload-license"
-      id="default-license"
-      label={t(m.settings_uploadDefaults_license)}
-      bind:value={licenseValue}
-      options={LICENSES}
-    />
-
     <!-- Default Album -->
     <SettingsCard
       id="upload-album"
@@ -197,6 +187,55 @@
       label={t(m.settings_uploadDefaults_expiration)}
       bind:value={expirationValue}
       options={EXPIRATION_OPTIONS}
+    />
+
+    <!-- License -->
+    <SettingsCard
+      id="upload-license"
+      title={t(m.settings_uploadDefaults_license)}
+      description={t(m.settings_uploadDefaults_license_description)}
+    >
+      <div class="mt-4">
+        <LicenseSelect
+          id="default-license"
+          bind:value={licenseValue}
+          onchange={() => {
+            if (licenseValue === 'none') embedLicense = false;
+          }}
+        />
+      </div>
+    </SettingsCard>
+
+    <!-- Embed License by Default -->
+    <SettingsCard
+      id="upload-embed-license"
+      title={t(m.settings_uploadDefaults_embedLicense)}
+      description={t(m.settings_uploadDefaults_embedLicense_description)}
+    >
+      <div class="mt-4">
+        <label class="cursor-pointer">
+          <input
+            type="checkbox"
+            checked={licenseValue !== 'none' && embedLicense}
+            onchange={(e: Event) => {
+              embedLicense = (e.target as HTMLInputElement).checked;
+            }}
+            disabled={licenseValue === 'none'}
+            class="toggle toggle-primary"
+            aria-label={t(m.settings_uploadDefaults_embedLicense)}
+          />
+        </label>
+      </div>
+    </SettingsCard>
+
+    <!-- Custom Licenses -->
+    <CustomLicenseManager
+      ondelete={(deletedKey) => {
+        if (licenseValue === deletedKey) {
+          licenseValue = 'none';
+          embedLicense = false;
+        }
+      }}
     />
 
     <!-- Actions -->

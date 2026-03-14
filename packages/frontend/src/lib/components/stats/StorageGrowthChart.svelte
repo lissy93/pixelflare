@@ -42,12 +42,19 @@
         borderColor: theme.neutral,
         textStyle: { color: theme.neutralContent },
         formatter: (params: unknown) => {
-          const p = params as Array<{ axisValue: string; value: number; seriesName: string; marker: string }>;
+          const p = params as Array<{
+            axisValue: string;
+            value: number;
+            seriesName: string;
+            marker: string;
+          }>;
           if (!p || p.length === 0) return '';
           let html = `<b>${p[0].axisValue}</b><br/>`;
           for (const item of p) {
             const formatted =
-              item.seriesName === 'Images' ? formatCompactNumber(item.value) : formatBytes(item.value);
+              item.seriesName === 'Images'
+                ? formatCompactNumber(item.value)
+                : formatBytes(item.value);
             html += `${item.marker}${item.seriesName}: <b>${formatted}</b><br/>`;
           }
           return html;

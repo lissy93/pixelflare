@@ -150,6 +150,7 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 - Intelligent caching (Browser + CDN + KV)
 - Queue-based async processing
 - All modern formats supported (WebP/AVIF/AV1)
+- Device-aware resizing and progressive image delivery
 - HTTP/3 & Brotli compression
 
 </td>
@@ -170,9 +171,8 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 #### 💰 Cost Efficiency
 - Storage 35% cheaper than S3
 - Free egress (vs $90/TB on AWS)
-- Bandwidth 90% cheaper than AWS
-- Cheapest compute on the market
-- Pay only for used CPU time
+- Pay only for CPU time used
+- Adequate free tier for small users
 
 </td>
 <td width="33%" valign="top">
@@ -189,10 +189,10 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 <td width="33%" valign="top">
 
 #### 🎯 Advanced Features
-- AI-powered image classification
-- Custom domain support
-- Automated S3 backups
 - Real-time analytics dashboard
+- Automated S3 backups
+- Custom domain support
+- AI-powered image classification
 - Per-image encryption
 - Semantic image search
 
@@ -452,6 +452,7 @@ pnpm dev
 
 ### Consume
 
+> See [CDN Usage Docs](https://pixelflare.cc/docs/usage/cdn) for all options and examples.<br>
 > The web UI will help you build URLs for your images, in exact sizes, configurations, and more.
 
 ```bash
@@ -484,7 +485,7 @@ which is charged at pretty much cost price. So you won't find a better value
 image hosting solution anywhere!
 
 Oh, and you can still use your own custom domain, and sync your images to your
-own S3 bucket as well, so there's no vendor lock-in!
+own S3 bucket as well, so there's no vendor lock-in 😇
 
 ---
 

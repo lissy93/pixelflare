@@ -165,6 +165,7 @@ export const images = sqliteTable(
     backup_error: text('backup_error'),
     is_encrypted: integer('is_encrypted').notNull().default(0), // Whether image is encrypted at rest
     key_version: integer('key_version'), // TMK version used to wrap the CEK
+    embed_license: integer('embed_license').notNull().default(0), // Whether to embed license in file metadata
   },
   (table) => ({
     ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(
@@ -487,6 +488,34 @@ export const webhookDeliveries = sqliteTable(
 );
 
 // ============================================================================
+// CUSTOM LICENSES
+// ============================================================================
+
+export const customLicenses = sqliteTable(
+  'custom_licenses',
+  {
+    id: text('id').primaryKey().notNull(),
+    owner: text('owner')
+      .notNull()
+      .references(() => users.owner, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    spdx_identifier: text('spdx_identifier'),
+    copyright_notice: text('copyright_notice'),
+    author: text('author'),
+    attribution_required: integer('attribution_required').notNull().default(0),
+    commercial_use: integer('commercial_use').notNull().default(0),
+    derivatives_allowed: integer('derivatives_allowed').notNull().default(0),
+    share_alike: integer('share_alike').notNull().default(0),
+    created_at: text('created_at').notNull(),
+    updated_at: text('updated_at').notNull(),
+  },
+  (table) => ({
+    ownerIdx: index('idx_custom_licenses_owner').on(table.owner),
+    ownerNameUnique: uniqueIndex('idx_custom_licenses_owner_name').on(table.owner, table.name),
+  })
+);
+
+// ============================================================================
 // TYPE INFERENCE EXPORTS
 // ============================================================================
 
@@ -560,6 +589,10 @@ export type NewWebhook = InferInsertModel<typeof webhooks>;
 export type WebhookDelivery = InferSelectModel<typeof webhookDeliveries>;
 export type NewWebhookDelivery = InferInsertModel<typeof webhookDeliveries>;
 
+// Custom Licenses
+export type CustomLicense = InferSelectModel<typeof customLicenses>;
+export type NewCustomLicense = InferInsertModel<typeof customLicenses>;
+
 // ============================================================================
 // BOOLEAN CONVERSION HELPER TYPES
 // ============================================================================
@@ -578,5 +611,5 @@ type ConvertIntToBool<T, K extends keyof T> = Omit<T, K> & {
  */
 export type ImageWithBooleans = ConvertIntToBool<
   Image,
-  'is_private' | 'strip_metadata' | 'nsfw' | 'uploaded' | 'is_encrypted'
+  'is_private' | 'strip_metadata' | 'nsfw' | 'uploaded' | 'is_encrypted' | 'embed_license'
 >;

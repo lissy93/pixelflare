@@ -1,6 +1,16 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Activity, AlertCircle, ArrowLeft, Plus, Pencil, Trash2, RotateCcw, FileClock, ExternalLink } from 'lucide-svelte';
+  import {
+    Activity,
+    AlertCircle,
+    ArrowLeft,
+    Plus,
+    Pencil,
+    Trash2,
+    RotateCcw,
+    FileClock,
+    ExternalLink,
+  } from 'lucide-svelte';
   import type { AuditLogTimelineEntry, AuditLogStats } from '@pixflare/shared/types';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -86,10 +96,38 @@
   {:else}
     <!-- Summary stat cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <MetricCard icon={Plus} title="Creates" value={String(stats?.additions ?? 0)} description="items created" color="text-success" {loading} />
-      <MetricCard icon={Pencil} title="Updates" value={String(stats?.updates ?? 0)} description="items updated" color="text-info" {loading} />
-      <MetricCard icon={Trash2} title="Deletes" value={String(stats?.deletions ?? 0)} description="items deleted" color="text-error" {loading} />
-      <MetricCard icon={RotateCcw} title="Restores" value={String(stats?.restores ?? 0)} description="items restored" color="text-warning" {loading} />
+      <MetricCard
+        icon={Plus}
+        title="Creates"
+        value={String(stats?.additions ?? 0)}
+        description="items created"
+        color="text-success"
+        {loading}
+      />
+      <MetricCard
+        icon={Pencil}
+        title="Updates"
+        value={String(stats?.updates ?? 0)}
+        description="items updated"
+        color="text-info"
+        {loading}
+      />
+      <MetricCard
+        icon={Trash2}
+        title="Deletes"
+        value={String(stats?.deletions ?? 0)}
+        description="items deleted"
+        color="text-error"
+        {loading}
+      />
+      <MetricCard
+        icon={RotateCcw}
+        title="Restores"
+        value={String(stats?.restores ?? 0)}
+        description="items restored"
+        color="text-warning"
+        {loading}
+      />
     </div>
 
     <!-- Failed operations warning card (only shown when > 0) -->
@@ -97,8 +135,9 @@
       <div class="alert alert-warning mb-6">
         <AlertCircle class="w-5 h-5 shrink-0" />
         <span>
-          <strong>{stats.failed_operations}</strong> failed operation{stats.failed_operations === 1 ? '' : 's'} in this period.
-          Check the full audit log for details.
+          <strong>{stats.failed_operations}</strong> failed operation{stats.failed_operations === 1
+            ? ''
+            : 's'} in this period. Check the full audit log for details.
         </span>
       </div>
     {/if}
@@ -113,7 +152,9 @@
           <FileClock class="w-8 h-8 text-primary shrink-0" />
           <div>
             <p class="font-semibold">Full Audit Log</p>
-            <p class="text-sm text-base-content/60">Browse every individual event, filter by action or resource type, and export to CSV</p>
+            <p class="text-sm text-base-content/60">
+              Browse every individual event, filter by action or resource type, and export to CSV
+            </p>
           </div>
         </div>
         <a href="/app/settings/audit-log" class="btn btn-primary btn-sm shrink-0">

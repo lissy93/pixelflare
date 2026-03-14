@@ -30,6 +30,7 @@ const KEYS = {
   UPLOAD_PRESERVE_EXTENSION: `${STORAGE_PREFIX}upload:preserveExtension`,
   UPLOAD_VISIBILITY: `${STORAGE_PREFIX}upload:visibility`,
   UPLOAD_EXPIRATION: `${STORAGE_PREFIX}upload:expiration`,
+  UPLOAD_EMBED_LICENSE: `${STORAGE_PREFIX}upload:embedLicense`,
 
   // Accessibility
   A11Y_REDUCE_MOTION: `${STORAGE_PREFIX}a11y:reduceMotion`,
@@ -156,6 +157,7 @@ export function getUploadDefaults(): UploadDefaults {
   const expiration = getItem(KEYS.UPLOAD_EXPIRATION);
   const stripMetadata = getItem(KEYS.UPLOAD_STRIP_METADATA);
   const preserveExtension = getItem(KEYS.UPLOAD_PRESERVE_EXTENSION);
+  const embedLicense = getItem(KEYS.UPLOAD_EMBED_LICENSE);
 
   return {
     license: (license as LicenseKey) || undefined,
@@ -164,6 +166,7 @@ export function getUploadDefaults(): UploadDefaults {
     preserveExtension: preserveExtension !== null ? preserveExtension === 'true' : true, // Default true
     visibility: (visibility as VisibilityKey) || 'unlisted',
     expiration: (expiration as ExpirationKey) || undefined,
+    embedLicense: embedLicense !== null ? embedLicense === 'true' : false,
   };
 }
 
@@ -203,6 +206,10 @@ export function setUploadDefaults(defaults: Partial<UploadDefaults>): void {
       removeItem(KEYS.UPLOAD_EXPIRATION);
     }
   }
+
+  if (defaults.embedLicense !== undefined) {
+    setItem(KEYS.UPLOAD_EMBED_LICENSE, String(defaults.embedLicense));
+  }
 }
 
 export function clearUploadDefaults(): void {
@@ -212,6 +219,7 @@ export function clearUploadDefaults(): void {
   removeItem(KEYS.UPLOAD_PRESERVE_EXTENSION);
   removeItem(KEYS.UPLOAD_VISIBILITY);
   removeItem(KEYS.UPLOAD_EXPIRATION);
+  removeItem(KEYS.UPLOAD_EMBED_LICENSE);
 }
 
 // ============================================================================

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { formatDateTime, formatBytes } from '$lib/utils/format';
-  import { LICENSES, EXPIRATION_OPTIONS } from '@pixflare/config';
+  import { EXPIRATION_OPTIONS } from '@pixflare/config';
   import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';
+  import { licenseStore } from '$lib/stores/licenses.svelte';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -11,9 +13,12 @@
 
   const { image }: Props = $props();
 
-  // Helper functions to get friendly names
+  onMount(() => {
+    licenseStore.load();
+  });
+
   function getLicenseName(key: string): string {
-    return LICENSES.find((l) => l.key === key)?.name || key;
+    return licenseStore.getLicenseDisplayName(key);
   }
 
   function getVisibilityName(key: string): string {

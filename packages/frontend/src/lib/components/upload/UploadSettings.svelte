@@ -1,10 +1,10 @@
 <script lang="ts">
   import Select from '$lib/components/form/Select.svelte';
+  import LicenseSelect from '$lib/components/form/LicenseSelect.svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import { t, m } from '$lib/utils/language';
   import {
-    LICENSES,
     EXPIRATION_OPTIONS,
     NSFW_ALLOWED,
     type LicenseKey,
@@ -28,6 +28,7 @@
     stripMetadata: boolean;
     preserveExtension: boolean;
     encrypt: boolean;
+    embedLicense: boolean;
     uploading: boolean;
     suggestedTags?: string[];
     onAlbumsChange?: (albums: string[]) => void;
@@ -45,6 +46,7 @@
     stripMetadata = $bindable(),
     preserveExtension = $bindable(),
     encrypt = $bindable(),
+    embedLicense = $bindable(),
     uploading,
     suggestedTags = [],
     onAlbumsChange,
@@ -70,19 +72,15 @@
       />
 
       <!-- License -->
-      <Select
+      <LicenseSelect
         id="bulk-license"
-        label="License"
         bind:value={license}
         disabled={uploading}
         tooltip="Choose a license for all images"
-      >
-        {#each LICENSES as licenseOption}
-          <option value={licenseOption.key} title={licenseOption.description}
-            >{licenseOption.name}</option
-          >
-        {/each}
-      </Select>
+        onchange={() => {
+          if (license === 'none') embedLicense = false;
+        }}
+      />
 
       <!-- Visibility -->
       <Select
@@ -178,6 +176,26 @@
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Encrypt images at rest with AES-256-GCM (requires encryption to be enabled in settings)"
               >{t(m.upload_encryptAtRest)}</span
+            >
+          </label>
+        </div>
+
+        <!-- Embed License -->
+        <div class="form-control">
+          <label class="label cursor-pointer justify-start gap-3">
+            <input
+              type="checkbox"
+              checked={license !== 'none' && embedLicense}
+              onchange={(e: Event) => {
+                embedLicense = (e.target as HTMLInputElement).checked;
+              }}
+              disabled={uploading || license === 'none'}
+              class="checkbox checkbox-sm"
+            />
+            <span
+              class="label-text font-medium tooltip tooltip-right"
+              data-tip="Write license information into the image file's metadata (XMP/IPTC)"
+              >Embed License in File</span
             >
           </label>
         </div>

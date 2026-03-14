@@ -9,6 +9,7 @@
     disabled?: boolean;
     error?: string;
     hint?: string;
+    maxlength?: number;
     accept?: string;
     onchange?: (e: Event) => void;
     oninput?: (e: Event) => void;
@@ -25,6 +26,7 @@
     disabled = false,
     error,
     hint,
+    maxlength,
     accept,
     onchange,
     oninput,
@@ -60,6 +62,7 @@
       {placeholder}
       {required}
       {disabled}
+      {maxlength}
       class="input w-full transition-all duration-100 focus:outline-none focus:border-primary focus:border-2"
       class:input-error={error}
       class:animate-shake={error}

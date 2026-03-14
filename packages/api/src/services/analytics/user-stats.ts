@@ -136,7 +136,9 @@ export async function getUserUsageStats(
         .all();
 
       // Distribute each absent month's total evenly across its days as synthetic entries
-      for (const row of (monthlyStats.results || []).filter((r: any) => absentSet.has(r.year_month)) as any[]) {
+      for (const row of (monthlyStats.results || []).filter((r: any) =>
+        absentSet.has(r.year_month)
+      ) as any[]) {
         const [y, m] = row.year_month.split('-').map(Number);
         const daysInMonth = new Date(y, m, 0).getDate();
         const dailyBytes = Math.round(row.bandwidth_bytes / daysInMonth);
@@ -144,7 +146,13 @@ export async function getUserUsageStats(
         for (let d = 1; d <= daysInMonth; d++) {
           const date = `${row.year_month}-${String(d).padStart(2, '0')}`;
           if (date >= startDate && date <= endDate) {
-            by_day.push({ date, bytes: dailyBytes, count: dailyCount, total_images: 0, total_bytes: 0 });
+            by_day.push({
+              date,
+              bytes: dailyBytes,
+              count: dailyCount,
+              total_images: 0,
+              total_bytes: 0,
+            });
           }
         }
       }
@@ -397,11 +405,21 @@ export async function getReferrerTimeline(
     .map(([domain]) => domain);
 
   // Build timeline for top domains
-  const timeline: Array<{ date: string; domain: string; requests: number; bandwidth_bytes: number }> = [];
+  const timeline: Array<{
+    date: string;
+    domain: string;
+    requests: number;
+    bandwidth_bytes: number;
+  }> = [];
   for (const domain of topDomains) {
     const dateMap = domainMap.get(domain)!;
     for (const [date, data] of dateMap.entries()) {
-      timeline.push({ date, domain, requests: data.requests, bandwidth_bytes: data.bandwidth_bytes });
+      timeline.push({
+        date,
+        domain,
+        requests: data.requests,
+        bandwidth_bytes: data.bandwidth_bytes,
+      });
     }
   }
 

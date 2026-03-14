@@ -4,6 +4,7 @@
  * Image management endpoints with OpenAPI documentation
  */
 
+import type { D1Database } from '@cloudflare/workers-types';
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
 import { VARIANT_PRESETS, type VariantPreset } from '@pixflare/config';
@@ -41,6 +42,7 @@ import {
   generateImageTokenRoute,
   replaceImageRoute,
 } from '@/schemas/images';
+import { validateCustomLicenseOwnership } from '@/services/licenses';
 import { ensureDefaultAlbum } from '@/services/albums';
 import {
   listImages,
@@ -56,6 +58,23 @@ import {
 } from '@/services/images';
 import { hardDeleteImage } from '@/services/images/cleanup';
 import { ensureUserExists } from '@/services/users';
+
+/**
+ * Validate that a custom license key references a license owned by the user.
+ * Throws ValidationError if the license is a custom license that doesn't belong to the user.
+ */
+async function ensureCustomLicenseOwnership(
+  db: D1Database,
+  owner: string,
+  license: string | undefined
+): Promise<void> {
+  if (license && typeof license === 'string' && license.startsWith('custom:')) {
+    const isValid = await validateCustomLicenseOwnership(db, owner, license);
+    if (!isValid) {
+      throw new ValidationError('Custom license not found or does not belong to you');
+    }
+  }
+}
 
 export const imagesRouter = createRouter();
 
@@ -143,6 +162,9 @@ imagesRouter.openapi(createImageRoute, async (c) => {
     });
   }
 
+  // Validate custom license ownership if applicable
+  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
+
   // Ensure user exists
   await ensureUserExists(db, auth.owner, auth.email || '', auth.owner);
 
@@ -206,6 +228,9 @@ imagesRouter.openapi(updateImageRoute, async (c) => {
   const { id: imageId } = c.req.valid('param');
   const db = getDb(c.env.DB);
   const body = c.req.valid('json');
+
+  // Validate custom license ownership if applicable
+  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
 
   const image = await updateImage(db, auth.owner, imageId, body, c.env.CDN_PUBLIC_HOST, c.env);
 
@@ -770,6 +795,9 @@ imagesRouter.openapi(replaceImageRoute, async (c) => {
       plan: usageCheck.plan,
     });
   }
+
+  // Validate custom license ownership if applicable
+  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
 
   // Replace image - variants will be deleted on actual upload
   const result = await replaceImage(

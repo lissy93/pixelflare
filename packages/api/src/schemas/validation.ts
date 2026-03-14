@@ -47,6 +47,17 @@ const VALID_LICENSE_KEYS: [LicenseKey, ...LicenseKey[]] = [
   'gpl-3.0',
 ];
 
+/** License schema that accepts both preset keys and custom license references */
+const licenseSchema = z.preprocess(
+  (val) => (!val || val === 'none' ? undefined : val),
+  z
+    .union([
+      z.enum(VALID_LICENSE_KEYS),
+      z.string().regex(/^custom:[a-z0-9_-]+$/, 'Invalid custom license reference'),
+    ])
+    .optional()
+);
+
 /**
  * Validate request body against a Zod schema
  * Throws ValidationError if validation fails
@@ -235,15 +246,10 @@ export const schemas = {
         example: false,
         description: 'Is this image NSFW?',
       }),
-      license: z
-        .preprocess(
-          (val) => (!val || val === 'none' ? undefined : val),
-          z.enum(VALID_LICENSE_KEYS).optional()
-        )
-        .openapi({
-          example: 'cc-by',
-          description: 'License for your image',
-        }),
+      license: licenseSchema.openapi({
+        example: 'cc-by',
+        description: 'License for your image',
+      }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
         description:
@@ -256,6 +262,10 @@ export const schemas = {
       encrypt: z.boolean().optional().openapi({
         example: false,
         description: 'Encrypt image at rest with AES-256-GCM',
+      }),
+      embed_license: z.boolean().optional().openapi({
+        example: false,
+        description: 'Embed license information in file metadata (XMP/IPTC/EXIF)',
       }),
       turnstile_token: z.string().optional().openapi({
         example: 'eyJ...',
@@ -306,15 +316,10 @@ export const schemas = {
         example: false,
         description: 'Change NSFW status',
       }),
-      license: z
-        .preprocess(
-          (val) => (!val || val === 'none' ? undefined : val),
-          z.enum(VALID_LICENSE_KEYS).optional()
-        )
-        .openapi({
-          example: 'cc-by-sa',
-          description: 'Change the license',
-        }),
+      license: licenseSchema.openapi({
+        example: 'cc-by-sa',
+        description: 'Change the license',
+      }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'private',
         description:
@@ -327,6 +332,10 @@ export const schemas = {
       is_private: z.boolean().optional().openapi({
         example: false,
         description: 'Alternative way to set privacy',
+      }),
+      embed_license: z.boolean().optional().openapi({
+        example: false,
+        description: 'Whether to embed license in file metadata on next upload/replace',
       }),
     })
     .openapi('UpdateImageRequest'),
@@ -561,15 +570,10 @@ export const schemas = {
         example: false,
         description: 'Update NSFW flag when replacing',
       }),
-      license: z
-        .preprocess(
-          (val) => (!val || val === 'none' ? undefined : val),
-          z.enum(VALID_LICENSE_KEYS).optional()
-        )
-        .openapi({
-          example: 'cc-by',
-          description: 'Update license when replacing',
-        }),
+      license: licenseSchema.openapi({
+        example: 'cc-by',
+        description: 'Update license when replacing',
+      }),
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
         description: 'Update visibility when replacing',

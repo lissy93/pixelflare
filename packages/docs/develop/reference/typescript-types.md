@@ -9,7 +9,7 @@ priority: 32
 Shared TypeScript interfaces from [`@pixflare/shared`](https://github.com/Lissy93/pixelflare/tree/main/packages/shared).
 
 :::info Types Overview
-**23 exported interfaces**
+**24 exported interfaces**
 :::
 
 :::tip Auto-generated
@@ -291,6 +291,40 @@ interface BindingInfo {
 | `backup_queue`    | `string` | No       |
 | `analytics`       | `string` | No       |
 | `vectorize_index` | `string` | No       |
+
+---
+
+## CustomLicenseResource
+
+```typescript
+interface CustomLicenseResource {
+  id: string;
+  name: string;
+  spdx_identifier: string | null;
+  copyright_notice: string | null;
+  author: string | null;
+  attribution_required: boolean;
+  commercial_use: boolean;
+  derivatives_allowed: boolean;
+  share_alike: boolean;
+  created_at: string;
+  updated_at: string;
+}
+```
+
+| Field                  | Type      | Required |
+| ---------------------- | --------- | -------- | --- |
+| `id`                   | `string`  | Yes      |
+| `name`                 | `string`  | Yes      |
+| `spdx_identifier`      | `string   | null`    | Yes |
+| `copyright_notice`     | `string   | null`    | Yes |
+| `author`               | `string   | null`    | Yes |
+| `attribution_required` | `boolean` | Yes      |
+| `commercial_use`       | `boolean` | Yes      |
+| `derivatives_allowed`  | `boolean` | Yes      |
+| `share_alike`          | `boolean` | Yes      |
+| `created_at`           | `string`  | Yes      |
+| `updated_at`           | `string`  | Yes      |
 
 ---
 
