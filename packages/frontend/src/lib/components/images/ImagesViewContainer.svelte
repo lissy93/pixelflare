@@ -24,6 +24,7 @@
     tags = [],
     albums = [],
     fixedAlbum,
+    fixedTag,
     showAlbumFilter = false,
     showAlbumBadge = false,
     emptyStateTitle = 'No images found',
@@ -37,6 +38,7 @@
     tags?: TagResource[];
     albums?: AlbumResource[];
     fixedAlbum?: string;
+    fixedTag?: string;
     showAlbumFilter?: boolean;
     showAlbumBadge?: boolean;
     emptyStateTitle?: string;
@@ -118,6 +120,7 @@
       const response = await listImages({
         search: query,
         album: fixedAlbum || selectedAlbum || undefined,
+        tag: fixedTag || undefined,
         limit: PAGINATION.MAX_LIMIT,
       });
       searchResults = response.data;
@@ -195,7 +198,9 @@
       actionText="Upload Image"
       actionHref="/app/upload{fixedAlbum || selectedAlbum
         ? `?album=${fixedAlbum || selectedAlbum}`
-        : ''}"
+        : fixedTag
+          ? `?tag=${encodeURIComponent(fixedTag)}`
+          : ''}"
       showCard={true}
     />
   {:else if viewMode === 'grid'}

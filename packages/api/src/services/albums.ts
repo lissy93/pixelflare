@@ -6,6 +6,7 @@
 
 import { albums, images } from '@database';
 import { eq, and, sql, isNull } from 'drizzle-orm';
+import { imageIsVisible } from '@/lib/query-conditions';
 import { DEFAULT_ALBUM } from '@pixflare/config';
 import type {
   AlbumResource,
@@ -33,7 +34,7 @@ export async function listAlbums(db: Database, owner: string): Promise<AlbumReso
       count: sql<number>`count(*)`,
     })
     .from(images)
-    .where(and(eq(images.owner, owner), isNull(images.deleted_at)))
+    .where(and(eq(images.owner, owner), imageIsVisible))
     .groupBy(images.album_slug);
 
   const countsByAlbum = new Map<string, number>();
@@ -74,11 +75,11 @@ export async function getAlbum(
 
   const album = result[0];
 
-  // Get image count
+  // Get image count (only visible images — excludes soft-deleted and expired)
   const countResult = await db
     .select({ count: sql<number>`count(*)` })
     .from(images)
-    .where(and(eq(images.owner, owner), eq(images.album_slug, slug), isNull(images.deleted_at)));
+    .where(and(eq(images.owner, owner), eq(images.album_slug, slug), imageIsVisible));
 
   const count = countResult[0]?.count || 0;
 

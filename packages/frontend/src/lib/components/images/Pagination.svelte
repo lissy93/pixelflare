@@ -81,15 +81,5 @@
         Load More
       {/if}
     </button>
-    {#if autoLoadCount >= autoLoadLimit}
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <p
-        class="text-sm text-center mx-auto opacity-60 cursor-pointer hover:underline"
-        onclick={handleManualLoad}
-      >
-        Click to load more images
-      </p>
-    {/if}
   </div>
 {/if}

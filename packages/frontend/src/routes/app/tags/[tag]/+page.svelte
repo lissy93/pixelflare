@@ -1,11 +1,13 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
+  import { onMount } from 'svelte';
   import { ArrowLeft, Edit, Trash2 } from 'lucide-svelte';
-  import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
+  import { getTag, updateTag, deleteTag, listImages, listTags } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import ImageGrid from '$lib/components/images/ImageGrid.svelte';
+  import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
+  import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import TagModal from '$lib/components/tags/TagModal.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { getTagColorClass } from '$lib/constants/colors';
@@ -21,7 +23,11 @@
   let nextCursor = $state<string | null>(null);
   let loadingMore = $state(false);
   let showEditModal = $state(false);
+  let showDeleteDialog = $state(false);
   let tagDetails = $state<TagResource | null>(null);
+  let tags = $state<TagResource[]>([]);
+  let prefetchTriggered = $state(false);
+  let searchMode = $state(false);
 
   $effect(() => {
     tag = data.tag;
@@ -30,7 +36,44 @@
     loadTagDetails();
   });
 
-  const tagsMap = $derived(tagDetails ? new Map([[tagDetails.tag, tagDetails]]) : new Map());
+  $effect(() => {
+    void images;
+    prefetchTriggered = false;
+  });
+
+  onMount(() => {
+    (async () => {
+      try {
+        const tagsRes = await listTags();
+        tags = tagsRes.data;
+      } catch (err) {
+        handleError(err, {
+          operation: 'Load tags',
+          component: 'TagDetailPage',
+        });
+      }
+    })();
+
+    const handleScroll = () => {
+      if (loadingMore || !nextCursor || searchMode || prefetchTriggered) {
+        return;
+      }
+
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+
+      const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
+      if (scrollPercentage > 0.85) {
+        prefetchTriggered = true;
+        handleLoadMore();
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  });
 
   async function loadTagDetails() {
     try {
@@ -40,7 +83,6 @@
     }
   }
 
-  // Reload function for bulk operations
   async function handleDataChange() {
     await invalidate(() => true);
   }
@@ -54,7 +96,7 @@
     }
 
     if (images.length >= MAX_ITEMS_IN_MEMORY) {
-      toast.warn(`Maximum of ${MAX_ITEMS_IN_MEMORY} images loaded. Use filters to narrow results.`);
+      toast.warn(t(m.images_maxImagesLoaded, { count: MAX_ITEMS_IN_MEMORY }));
       return;
     }
 
@@ -66,7 +108,6 @@
         cursor: nextCursor,
       });
 
-      // Safely merge images, filtering out any duplicates
       const merged = mergeDeduped(images, response.data, (img) => img.id);
       const { items: limitedImages, limitReached } = enforceMemoryLimit(
         merged,
@@ -78,7 +119,7 @@
       nextCursor = limitReached ? null : response.next_cursor;
 
       if (limitReached) {
-        toast.warn(`Displaying last ${MAX_ITEMS_IN_MEMORY} images. Use filters to narrow results.`);
+        toast.warn(t(m.images_displayingLastImages, { count: MAX_ITEMS_IN_MEMORY }));
       }
     } catch (err) {
       handleError(err, {
@@ -94,7 +135,7 @@
   async function handleEdit(data: { tag: string; description?: string; color?: string }) {
     try {
       await updateTag(tag, data);
-      toast.success('Tag updated successfully');
+      toast.success(t(m.toast_tag_updated));
       await loadTagDetails();
     } catch (err) {
       handleError(err, {
@@ -107,15 +148,9 @@
   }
 
   async function handleDelete() {
-    const confirmed = confirm(
-      `Delete tag "${tag}"? This will remove the tag from all ${images.length} image(s).`
-    );
-
-    if (!confirmed) return;
-
     try {
       await deleteTag(tag);
-      toast.success(`Tag "${tag}" deleted`);
+      toast.success(t(m.toast_tag_deleted));
       goto('/app/tags');
     } catch (err) {
       handleError(err, {
@@ -129,9 +164,9 @@
 
 <PageMeta route="tag" dynamic={{ tagName: tag }} ogContext={{ tagImages: images }} />
 
-<div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto space-y-6">
   <!-- Header -->
-  <div class="mb-8">
+  <div class="mb-2">
     <div class="flex items-start gap-3 mb-4">
       <a href="/app/tags" class="btn btn-ghost btn-sm btn-circle">
         <ArrowLeft class="w-5 h-5" />
@@ -154,12 +189,16 @@
               class="btn btn-primary btn-sm gap-2"
             >
               <Edit class="w-4 h-4" />
-              Edit
+              {t(m.common_edit)}
             </button>
 
-            <button type="button" onclick={handleDelete} class="btn btn-error btn-sm gap-2">
+            <button
+              type="button"
+              onclick={() => (showDeleteDialog = true)}
+              class="btn btn-error btn-sm gap-2"
+            >
               <Trash2 class="w-4 h-4" />
-              Delete
+              {t(m.common_delete)}
             </button>
           </div>
         </div>
@@ -169,32 +208,32 @@
         {/if}
 
         <p class="opacity-70">
-          {images.length}
-          {images.length === 1 ? 'image' : 'images'} with this tag
+          {tagDetails?.count ?? images.length}
+          {(tagDetails?.count ?? images.length) === 1 ? t(m.images_image) : t(m.images_images)}
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Images Grid -->
-  <ImageGrid
-    {images}
-    {tagsMap}
+  <ImagesViewContainer
+    bind:images
+    bind:searchMode
+    {tags}
+    fixedTag={tag}
     showAlbumBadge={true}
-    emptyTitle={t(m.tags_noImagesWithTag)}
-    emptyDescription="This tag exists but has no images associated with it"
-    emptyActionText="Upload Image"
-    emptyActionHref="/app/upload?tag={encodeURIComponent(tag)}"
+    emptyStateTitle={t(m.tags_noImagesWithTag)}
+    emptyStateDescription={t(m.tags_noImagesDescription)}
     onDataChange={handleDataChange}
   />
 
-  <!-- Pagination -->
-  <Pagination
-    hasMore={!!nextCursor}
-    loading={loadingMore}
-    onLoadMore={handleLoadMore}
-    totalShown={images.length}
-  />
+  {#if !searchMode && images.length > 0}
+    <Pagination
+      hasMore={!!nextCursor}
+      loading={loadingMore}
+      onLoadMore={handleLoadMore}
+      totalShown={images.length}
+    />
+  {/if}
 </div>
 
 <!-- Edit Tag Modal -->
@@ -207,3 +246,14 @@
     onSubmit={handleEdit}
   />
 {/if}
+
+<!-- Delete Confirmation Dialog -->
+<ConfirmDialog
+  bind:isOpen={showDeleteDialog}
+  title={t(m.tags_delete_title)}
+  message={t(m.tags_delete_message, { tag, count: images.length })}
+  confirmLabel={t(m.common_delete)}
+  variant="danger"
+  onConfirm={handleDelete}
+  onCancel={() => (showDeleteDialog = false)}
+/>

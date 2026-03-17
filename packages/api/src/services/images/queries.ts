@@ -6,7 +6,7 @@
 
 import type { D1Database } from '@cloudflare/workers-types';
 import { images, imageTags, favourites } from '@database';
-import { eq, and, desc, sql, inArray, isNull, or, exists } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, or, exists } from 'drizzle-orm';
 import { PAGINATION, DB_QUERY_BATCH_SIZE } from '@pixflare/config';
 import type {
   Image,
@@ -19,6 +19,7 @@ import { getFavouriteStatuses, isFavourited } from '../favourites';
 import { buildFtsQuery, imageToResource } from './utils';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { imageIsVisible } from '@/lib/query-conditions';
 
 /**
  * List images with pagination
@@ -249,17 +250,27 @@ export async function listImages(
     const conditions = [eq(images.owner, owner)];
 
     if (!params.include_deleted) {
-      conditions.push(isNull(images.deleted_at));
-      conditions.push(
-        or(
-          isNull(images.expiration_date),
-          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
-        )!
-      );
+      conditions.push(imageIsVisible);
     }
 
     if (params.album) {
       conditions.push(eq(images.album_slug, normalizeSlug(params.album)));
+    }
+
+    // Tag filtering via EXISTS subquery (AND logic - image must have ALL specified tags)
+    if (params.tag) {
+      const tagsToFilter = Array.isArray(params.tag) ? params.tag : [params.tag];
+      for (const t of tagsToFilter) {
+        const tagSlug = normalizeSlug(t);
+        conditions.push(
+          exists(
+            db
+              .select()
+              .from(imageTags)
+              .where(and(eq(imageTags.image_id, images.id), eq(imageTags.tag_slug, tagSlug)))
+          )
+        );
+      }
     }
 
     // Date range filtering - created_at is ISO 8601 text (YYYY-MM-DDTHH:MM:SS.sssZ)
@@ -366,7 +377,10 @@ export async function listImages(
     }
   }
 
-  // Filter by tag(s) if specified
+  // Filter by tag(s) if specified.
+  // For the non-search path this is a no-op (EXISTS conditions already filter in SQL).
+  // For the FTS/LIKE search path this is still needed: the SQL uses IN (OR logic)
+  // but we want AND logic when multiple tags are specified.
   let filteredImages = imageRows;
   if (params.tag) {
     const tagsToFilter = Array.isArray(params.tag) ? params.tag : [params.tag];
@@ -400,7 +414,7 @@ export async function listImages(
 
   return {
     data: resources,
-    next_cursor: hasMore ? imageRows[imageRows.length - 1].id : null,
+    next_cursor: hasMore ? filteredImages[filteredImages.length - 1]?.id ?? null : null,
   };
 }
 
@@ -426,15 +440,7 @@ export async function getImage(
     .select()
     .from(images)
     .where(
-      and(
-        eq(images.id, imageId),
-        eq(images.owner, owner),
-        isNull(images.deleted_at),
-        or(
-          isNull(images.expiration_date),
-          sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
-        )
-      )
+      and(eq(images.id, imageId), eq(images.owner, owner), imageIsVisible)
     )
     .limit(1);
 
@@ -474,15 +480,7 @@ export async function getImagesBatch(
       .select()
       .from(images)
       .where(
-        and(
-          inArray(images.id, batch),
-          eq(images.owner, owner),
-          isNull(images.deleted_at),
-          or(
-            isNull(images.expiration_date),
-            sql`${images.expiration_date} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
-          )
-        )
+        and(inArray(images.id, batch), eq(images.owner, owner), imageIsVisible)
       );
     imagesResult.push(...batchResults);
   }

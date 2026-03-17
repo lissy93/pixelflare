@@ -5,10 +5,11 @@
  */
 
 import { tags, imageTags, images, users } from '@database';
-import { eq, and, sql, isNull } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import type { TagResource, CreateTagRequest, UpdateTagRequest } from '@pixflare/shared/types';
 import type { Database } from '@/lib/db';
 import { ConflictError } from '@/lib/errors';
+import { imageIsVisible } from '@/lib/query-conditions';
 
 /**
  * List all tags for an owner with counts
@@ -22,12 +23,7 @@ export async function listTags(db: Database, owner: string): Promise<TagResource
     })
     .from(imageTags)
     .innerJoin(images, and(eq(imageTags.image_id, images.id), eq(imageTags.owner, images.owner)))
-    .where(
-      and(
-        eq(imageTags.owner, owner)
-        // eq(images.status.deleted_at, null)
-      )
-    )
+    .where(and(eq(imageTags.owner, owner), imageIsVisible))
     .groupBy(imageTags.tag_slug);
 
   const countMap = new Map(counts.map((c) => [c.tag_slug, c.count]));
@@ -69,7 +65,11 @@ export async function getTag(
     .from(imageTags)
     .innerJoin(images, and(eq(imageTags.image_id, images.id), eq(imageTags.owner, images.owner)))
     .where(
-      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), isNull(images.deleted_at))
+      and(
+        eq(imageTags.owner, owner),
+        eq(imageTags.tag_slug, tagSlug),
+        imageIsVisible
+      )
     );
 
   return {
@@ -177,7 +177,7 @@ export async function getImagesByTag(
     .from(imageTags)
     .innerJoin(images, eq(imageTags.image_id, images.id))
     .where(
-      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), isNull(images.deleted_at))
+      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), imageIsVisible)
     );
 
   return results.map((r) => r.image_id);
