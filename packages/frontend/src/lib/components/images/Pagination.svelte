@@ -1,5 +1,6 @@
 <script lang="ts">
   import { LoaderCircle } from 'lucide-svelte';
+  import { t, m } from '$lib/utils/language';
 
   interface Props {
     hasMore: boolean;
@@ -63,8 +64,11 @@
   >
     {#if totalShown}
       <p class="text-sm opacity-70">
-        Showing {totalShown}
-        {totalAvailable ? 'of ' + totalAvailable : ''} images
+        {#if totalAvailable}
+          {t(m.pagination_showingOf, { count: totalShown, total: totalAvailable })}
+        {:else}
+          {t(m.pagination_showing, { count: totalShown })}
+        {/if}
       </p>
     {/if}
     <button
@@ -76,9 +80,9 @@
     >
       {#if loading}
         <LoaderCircle class="w-5 h-5 animate-spin" />
-        Loading...
+        {t(m.common_loading)}
       {:else}
-        Load More
+        {t(m.pagination_loadMore)}
       {/if}
     </button>
   </div>

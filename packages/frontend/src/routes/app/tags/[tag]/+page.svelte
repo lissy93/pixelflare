@@ -12,8 +12,7 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { getTagColorClass } from '$lib/constants/colors';
   import { PAGINATION } from '@pixflare/config';
-  import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import { mergeDeduped } from '$lib/utils/array-utils';
+  import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -54,25 +53,13 @@
       }
     })();
 
-    const handleScroll = () => {
-      if (loadingMore || !nextCursor || searchMode || prefetchTriggered) {
-        return;
-      }
-
-      const scrollTop = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-
-      const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
-      if (scrollPercentage > 0.85) {
+    return setupInfiniteScroll(
+      () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
+      () => {
         prefetchTriggered = true;
         handleLoadMore();
       }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    );
   });
 
   async function loadTagDetails() {
@@ -89,44 +76,17 @@
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
-
-    const warning = getMemoryWarning(images.length);
-    if (warning && images.length >= MAX_ITEMS_IN_MEMORY * 0.9) {
-      toast.warn(warning);
-    }
-
-    if (images.length >= MAX_ITEMS_IN_MEMORY) {
-      toast.warn(t(m.images_maxImagesLoaded, { count: MAX_ITEMS_IN_MEMORY }));
-      return;
-    }
-
     loadingMore = true;
     try {
-      const response = await listImages({
-        tag,
-        limit: PAGINATION.DEFAULT_LIMIT,
-        cursor: nextCursor,
-      });
-
-      const merged = mergeDeduped(images, response.data, (img) => img.id);
-      const { items: limitedImages, limitReached } = enforceMemoryLimit(
-        merged,
-        MAX_ITEMS_IN_MEMORY,
-        false
+      const result = await loadMoreImages(
+        images,
+        () => listImages({ tag, limit: PAGINATION.DEFAULT_LIMIT, cursor: nextCursor! }),
+        'TagDetailPage'
       );
-
-      images = limitedImages;
-      nextCursor = limitReached ? null : response.next_cursor;
-
-      if (limitReached) {
-        toast.warn(t(m.images_displayingLastImages, { count: MAX_ITEMS_IN_MEMORY }));
-      }
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load more images',
-        component: 'TagDetailPage',
-      });
-      toast.fromError(err);
+      images = result.images;
+      nextCursor = result.nextCursor;
+    } catch {
+      // Already handled by loadMoreImages
     } finally {
       loadingMore = false;
     }

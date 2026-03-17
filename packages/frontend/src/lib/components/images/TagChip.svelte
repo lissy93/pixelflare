@@ -48,14 +48,13 @@
   <a
     href="/app/tags/{encodeURIComponent(tag)}"
     class="badge {sizeClass} text-black {customColorClasses} hover:brightness-110 transition-all"
-    onclick={(e) => e.stopPropagation()}
   >
     <Tag class="w-3 h-4 inline-block align-text-bottom opacity-70" />
     {tag}
   </a>
 {:else}
-  <!-- <span
-    class="badge {sizeClass} {customColorClasses}">
+  <span class="badge {sizeClass} text-black {customColorClasses}">
+    <Tag class="w-3 h-4 inline-block align-text-bottom opacity-70" />
     {tag}
-  </span> -->
+  </span>
 {/if}

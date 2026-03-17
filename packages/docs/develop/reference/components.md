@@ -588,8 +588,6 @@ Search Bar and Filters
 
 **Path:** [`lib/components/images/Pagination.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/images/Pagination.svelte)
 
-svelte-ignore a11y_click_events_have_key_events
-
 #### ReplaceImageModal
 
 **Path:** [`lib/components/images/ReplaceImageModal.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/images/ReplaceImageModal.svelte)

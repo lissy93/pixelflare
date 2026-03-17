@@ -11,8 +11,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
-  import { MAX_ITEMS_IN_MEMORY, enforceMemoryLimit, getMemoryWarning } from '$lib/utils/memory';
-  import { mergeDeduped } from '$lib/utils/array-utils';
+  import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
   import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
@@ -65,25 +64,13 @@
       }
     })();
 
-    const handleScroll = () => {
-      if (loadingMore || !nextCursor || searchMode || prefetchTriggered) {
-        return;
-      }
-
-      const scrollTop = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-
-      const scrollPercentage = (scrollTop + windowHeight) / documentHeight;
-      if (scrollPercentage > 0.85) {
+    return setupInfiniteScroll(
+      () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
+      () => {
         prefetchTriggered = true;
         handleLoadMore();
       }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    );
   });
 
   $effect(() => {
@@ -97,47 +84,17 @@
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
-
-    // Check if we're approaching memory limit
-    const warning = getMemoryWarning(images.length);
-    if (warning && images.length >= MAX_ITEMS_IN_MEMORY * 0.9) {
-      toast.warn(warning);
-    }
-
-    // Prevent loading if at limit
-    if (images.length >= MAX_ITEMS_IN_MEMORY) {
-      toast.warn(t(m.images_maxImagesLoaded, { count: MAX_ITEMS_IN_MEMORY }));
-      return;
-    }
-
     loadingMore = true;
     try {
-      const response = await listImages({
-        album: album.album,
-        limit: PAGINATION.DEFAULT_LIMIT,
-        cursor: nextCursor,
-      });
-
-      // Safely merge images, filtering out any duplicates
-      const merged = mergeDeduped(images, response.data, (img) => img.id);
-      const { items: limitedImages, limitReached } = enforceMemoryLimit(
-        merged,
-        MAX_ITEMS_IN_MEMORY,
-        false
+      const result = await loadMoreImages(
+        images,
+        () => listImages({ album: album.album, limit: PAGINATION.DEFAULT_LIMIT, cursor: nextCursor! }),
+        'AlbumPage'
       );
-
-      images = limitedImages;
-      nextCursor = limitReached ? null : response.next_cursor;
-
-      if (limitReached) {
-        toast.warn(t(m.images_displayingLastImages, { count: MAX_ITEMS_IN_MEMORY }));
-      }
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load more images',
-        component: 'AlbumPage',
-      });
-      toast.fromError(err);
+      images = result.images;
+      nextCursor = result.nextCursor;
+    } catch {
+      // Already handled by loadMoreImages
     } finally {
       loadingMore = false;
     }
