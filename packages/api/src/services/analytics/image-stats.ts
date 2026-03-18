@@ -61,6 +61,70 @@ export async function getImageFlows(
 }
 
 /**
+ * Get summary stats (totals only) for multiple images in a single query.
+ * Returns total_count and total_bytes per image — no breakdowns.
+ */
+export async function getImageStatsSummaryBatch(
+  env: Env,
+  rawDb: any,
+  imageIds: string[],
+  days: number = 30,
+  offset: number = 0
+): Promise<ImageStatsResource[]> {
+  const enabled = isAnalyticsEnabled(env);
+  const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
+  const startDate = getDateDaysAgo(days + offset - 1);
+
+  if (!enabled || imageIds.length === 0) {
+    return imageIds.map((id) => ({
+      enabled: false,
+      image_id: id,
+      period: { start: startDate, end: endDate, days },
+      bandwidth: { total_bytes: 0, by_variant: {}, by_format: {} },
+      requests: { total_count: 0, by_variant: {}, by_format: {} },
+    }));
+  }
+
+  const placeholders = imageIds.map(() => '?').join(',');
+  const result: any = await rawDb
+    .prepare(
+      `
+      SELECT
+        image_id,
+        SUM(requests) as total_count,
+        SUM(bandwidth_bytes) as total_bytes
+      FROM analytics_daily
+      WHERE image_id IN (${placeholders})
+        AND date >= ?
+        AND date <= ?
+      GROUP BY image_id
+    `
+    )
+    .bind(...imageIds, startDate, endDate)
+    .all();
+
+  const rows = result.results || [];
+  const statsMap = new Map<string, { total_count: number; total_bytes: number }>();
+  for (const row of rows as any[]) {
+    statsMap.set(row.image_id, {
+      total_count: row.total_count || 0,
+      total_bytes: row.total_bytes || 0,
+    });
+  }
+
+  return imageIds.map((id) => {
+    const s = statsMap.get(id);
+    return {
+      enabled: true,
+      image_id: id,
+      period: { start: startDate, end: endDate, days },
+      bandwidth: { total_bytes: s?.total_bytes || 0, by_variant: {}, by_format: {} },
+      requests: { total_count: s?.total_count || 0, by_variant: {}, by_format: {} },
+    };
+  });
+}
+
+/**
  * Get per-image consumption statistics
  * Includes breakdown by variant and country
  */

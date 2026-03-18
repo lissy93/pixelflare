@@ -19,11 +19,13 @@ export async function listImages(
   params?: {
     limit?: number;
     cursor?: string;
+    offset?: number;
     album?: string;
     tag?: string | string[];
     include_deleted?: boolean;
+    is_favourited?: boolean;
     search?: string;
-    sort?: 'relevance' | 'recent' | 'bytes';
+    sort?: 'relevance' | 'recent' | 'bytes' | 'requests';
     dateFrom?: string;
     dateTo?: string;
     include_metadata?: boolean;
@@ -45,7 +47,9 @@ export async function listImages(
     }
   }
 
+  if (params?.offset !== undefined) queryParams.set('offset', params.offset.toString());
   if (params?.include_deleted) queryParams.set('include_deleted', 'true');
+  if (params?.is_favourited) queryParams.set('is_favourited', 'true');
   if (params?.search) queryParams.set('search', params.search);
   if (params?.sort) queryParams.set('sort', params.sort);
   if (params?.dateFrom) queryParams.set('from', params.dateFrom);

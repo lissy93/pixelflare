@@ -92,17 +92,18 @@ export async function getImageStats(
 }
 
 /**
- * Get stats for multiple images in a single request
+ * Get stats for multiple images in single request
  */
 export async function getImageStatsBatch(
   imageIds: string[],
   days: number = 30,
-  offset: number = 0
+  offset: number = 0,
+  options?: { fields?: 'summary' | 'standard' }
 ): Promise<ImageStatsResource[]> {
-  // Use comma-separated IDs in URL path
   const ids = imageIds.join(',');
+  const fieldsParam = options?.fields ? `&fields=${options.fields}` : '';
   return apiRequest<ImageStatsResource[]>(
-    `/v1/analytics/images/${ids}?days=${days}&offset=${offset}`,
+    `/v1/analytics/images/${ids}?days=${days}&offset=${offset}${fieldsParam}`,
     {
       method: 'GET',
     }

@@ -6,20 +6,8 @@
    */
 
   import TopImagesTable from '$lib/components/charts/TopImagesTable.svelte';
+  import type { ImageRow } from '$lib/components/images/ImageDetailsList.svelte';
   import { t, m } from '$lib/utils/language';
-
-  interface ImageRow {
-    imageId: string;
-    owner: string;
-    album: string;
-    filename: string;
-    tags: string[];
-    totalRequests: number;
-    totalBandwidth: number;
-    requestsByDay: Array<{ date: string; value: number }>;
-    variantBreakdown: Record<string, number>;
-    countryBreakdown: Record<string, number>;
-  }
 
   const {
     tableData,

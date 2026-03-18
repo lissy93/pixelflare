@@ -17,6 +17,7 @@ import type {
 import { normalizeSlug } from '@pixflare/shared/urls';
 import { getFavouriteStatuses, isFavourited } from '../favourites';
 import { buildFtsQuery, imageToResource } from './utils';
+import { getCurrentDateUTC, getDateDaysAgo } from '@/lib/analytics';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { imageIsVisible } from '@/lib/query-conditions';
@@ -37,7 +38,7 @@ export async function listImages(
   const logger = createLogger({ operation: 'listImages', owner });
   logger.debug('Listing images', { params });
 
-  let imageRows: Image[];
+  let imageRows: Image[] = [];
   let hasMore = false;
 
   // Fetch cursor image if provided (for pagination)
@@ -245,6 +246,74 @@ export async function listImages(
       // Return empty results instead of throwing to prevent 500 errors
       return { data: [], next_cursor: null };
     }
+  } else if (sort === 'requests' && d1) {
+    // Sort by total requests from analytics_daily (uses raw D1 + offset pagination)
+    const endDate = getCurrentDateUTC();
+    const startDate = getDateDaysAgo(30);
+    const pageOffset = params.offset || 0;
+
+    const deletedClause = params.include_deleted
+      ? '1=1'
+      : 'i.deleted_at IS NULL AND (i.expiration_date IS NULL OR i.expiration_date > strftime("%Y-%m-%dT%H:%M:%fZ", "now"))';
+
+    const albumClause = params.album ? `AND i.album_slug = ?` : '';
+    const tags = Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : [];
+    const tagJoins = tags
+      .map(
+        (_, idx) => `JOIN image_tags it${idx} ON it${idx}.image_id = i.id AND it${idx}.tag_slug = ?`
+      )
+      .join('\n');
+
+    const favJoin =
+      params.is_favourited !== undefined
+        ? `JOIN favourites f ON f.image_id = i.id AND f.owner = ?`
+        : '';
+
+    const dateFromClause = params.dateFrom ? `AND SUBSTR(i.created_at, 1, 10) >= ?` : '';
+    const dateToClause = params.dateTo ? `AND SUBSTR(i.created_at, 1, 10) <= ?` : '';
+
+    const queryText = `
+      SELECT i.*, COALESCE(a.total_requests, 0) as total_requests
+      FROM images i
+      LEFT JOIN (
+        SELECT image_id, SUM(requests) as total_requests
+        FROM analytics_daily
+        WHERE date >= ? AND date <= ?
+        GROUP BY image_id
+      ) a ON a.image_id = i.id
+      ${tagJoins}
+      ${favJoin}
+      WHERE i.owner = ?
+        AND (${deletedClause})
+        ${albumClause}
+        ${dateFromClause}
+        ${dateToClause}
+      ORDER BY total_requests DESC, i.created_at DESC
+      LIMIT ? OFFSET ?
+    `;
+
+    const queryParams = [
+      startDate,
+      endDate,
+      ...tags.map((t) => normalizeSlug(t)),
+      ...(params.is_favourited !== undefined ? [owner] : []),
+      owner,
+      ...(params.album ? [normalizeSlug(params.album)] : []),
+      ...(params.dateFrom ? [params.dateFrom] : []),
+      ...(params.dateTo ? [params.dateTo] : []),
+      limit + 1,
+      pageOffset,
+    ];
+
+    const results = await d1
+      .prepare(queryText)
+      .bind(...queryParams)
+      .all<Image>();
+
+    if (results.success && results.results) {
+      hasMore = results.results.length > limit;
+      imageRows = hasMore ? results.results.slice(0, limit) : results.results;
+    }
   } else {
     // Regular listing without FTS (no search query)
     const conditions = [eq(images.owner, owner)];
@@ -414,7 +483,7 @@ export async function listImages(
 
   return {
     data: resources,
-    next_cursor: hasMore ? filteredImages[filteredImages.length - 1]?.id ?? null : null,
+    next_cursor: hasMore ? (filteredImages[filteredImages.length - 1]?.id ?? null) : null,
   };
 }
 
@@ -439,9 +508,7 @@ export async function getImage(
   const result = await db
     .select()
     .from(images)
-    .where(
-      and(eq(images.id, imageId), eq(images.owner, owner), imageIsVisible)
-    )
+    .where(and(eq(images.id, imageId), eq(images.owner, owner), imageIsVisible))
     .limit(1);
 
   if (result.length === 0) {
@@ -479,9 +546,7 @@ export async function getImagesBatch(
     const batchResults = await db
       .select()
       .from(images)
-      .where(
-        and(inArray(images.id, batch), eq(images.owner, owner), imageIsVisible)
-      );
+      .where(and(inArray(images.id, batch), eq(images.owner, owner), imageIsVisible));
     imagesResult.push(...batchResults);
   }
 

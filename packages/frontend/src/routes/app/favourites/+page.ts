@@ -12,11 +12,7 @@ export const load: PageLoad = async ({ fetch, parent }) => {
     'sessionToken' in parentData ? (parentData.sessionToken as string | undefined) : undefined;
 
   try {
-    const response = await listFavourites(
-      { limit: PAGINATION.DEFAULT_LIMIT },
-      fetch,
-      sessionToken
-    );
+    const response = await listFavourites({ limit: PAGINATION.DEFAULT_LIMIT }, fetch, sessionToken);
     return {
       images: response.data,
       nextCursor: response.next_cursor ?? null,

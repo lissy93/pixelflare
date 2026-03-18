@@ -55,10 +55,18 @@ export const listImagesRoute = createRoute({
         example: 'sunset beach',
         description: 'Search by filename, alt text, or tags',
       }),
-      sort: z.enum(['relevance', 'recent', 'bytes']).optional().default('recent').openapi({
-        example: 'recent',
-        description:
-          'Sort order: relevance (if searching), recent (newest first), or bytes (largest first)',
+      sort: z
+        .enum(['relevance', 'recent', 'bytes', 'requests'])
+        .optional()
+        .default('recent')
+        .openapi({
+          example: 'recent',
+          description:
+            'Sort order: relevance (if searching), recent (newest first), bytes (largest first), or requests (most requested first, uses offset pagination)',
+        }),
+      offset: z.coerce.number().optional().openapi({
+        example: 0,
+        description: 'Offset for pagination (used with sort=requests instead of cursor)',
       }),
       include_deleted: z.coerce.boolean().optional().default(false).openapi({
         example: false,

@@ -64,7 +64,11 @@
         <button
           type="button"
           onclick={onDelete}
-          use:tooltip={{ text: t(m.tags_deleteTag, { tag: tag.tag }), delay: 500, position: 'left' }}
+          use:tooltip={{
+            text: t(m.tags_deleteTag, { tag: tag.tag }),
+            delay: 500,
+            position: 'left',
+          }}
           class="btn btn-ghost btn-sm btn-square text-error hover:bg-error/10"
           aria-label={t(m.tags_deleteTag)}
         >

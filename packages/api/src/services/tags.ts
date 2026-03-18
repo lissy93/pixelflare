@@ -64,13 +64,7 @@ export async function getTag(
     .select({ count: sql<number>`count(*)` })
     .from(imageTags)
     .innerJoin(images, and(eq(imageTags.image_id, images.id), eq(imageTags.owner, images.owner)))
-    .where(
-      and(
-        eq(imageTags.owner, owner),
-        eq(imageTags.tag_slug, tagSlug),
-        imageIsVisible
-      )
-    );
+    .where(and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), imageIsVisible));
 
   return {
     tag: tag.tag_slug,
@@ -176,9 +170,7 @@ export async function getImagesByTag(
     .select({ image_id: imageTags.image_id })
     .from(imageTags)
     .innerJoin(images, eq(imageTags.image_id, images.id))
-    .where(
-      and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), imageIsVisible)
-    );
+    .where(and(eq(imageTags.owner, owner), eq(imageTags.tag_slug, tagSlug), imageIsVisible));
 
   return results.map((r) => r.image_id);
 }

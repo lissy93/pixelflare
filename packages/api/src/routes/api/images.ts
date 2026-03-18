@@ -111,11 +111,13 @@ imagesRouter.openapi(listImagesRoute, async (c) => {
     {
       limit: query.limit,
       cursor: query.cursor,
+      offset: query.offset,
       album: query.album,
       tag,
       search: query.search,
       sort: query.sort,
       include_deleted: query.include_deleted,
+      is_favourited: query.is_favourited,
       dateFrom: query.from,
       dateTo: query.to,
       include_metadata: query.include_metadata,

@@ -14,7 +14,7 @@
 export function setupInfiniteScroll(
   shouldLoad: () => boolean,
   onTrigger: () => void,
-  threshold = 0.8,
+  threshold = 0.8
 ): () => void {
   const handleScroll = () => {
     if (!shouldLoad()) return;

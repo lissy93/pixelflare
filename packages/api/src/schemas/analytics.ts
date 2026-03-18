@@ -92,6 +92,11 @@ export const getImageStatsRoute = createRoute({
         example: '0',
         description: 'Number of days to offset the period (default: 0)',
       }),
+      fields: z.enum(['summary', 'standard']).optional().openapi({
+        example: 'standard',
+        description:
+          'Response detail level. "summary" returns only totals (single query, much faster for batch). "standard" returns full breakdowns (default).',
+      }),
     }),
   },
   responses: {

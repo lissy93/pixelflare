@@ -90,6 +90,7 @@
     bind:images
     bind:searchMode
     {tags}
+    fixedFavourites={true}
     emptyStateTitle={t(m.favourites_empty)}
     emptyStateDescription={t(m.favourites_emptyAction)}
     emptyStateIcon={Star}

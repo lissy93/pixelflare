@@ -88,7 +88,8 @@
     try {
       const result = await loadMoreImages(
         images,
-        () => listImages({ album: album.album, limit: PAGINATION.DEFAULT_LIMIT, cursor: nextCursor! }),
+        () =>
+          listImages({ album: album.album, limit: PAGINATION.DEFAULT_LIMIT, cursor: nextCursor! }),
         'AlbumPage'
       );
       images = result.images;

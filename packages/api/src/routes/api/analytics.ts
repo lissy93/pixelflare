@@ -25,6 +25,7 @@ import {
 import {
   getUserUsageStats,
   getImageStats,
+  getImageStatsSummaryBatch,
   getImageFlows,
   getReferrerTimeline,
   getCountryTimeline,
@@ -77,12 +78,13 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
   const { id: imageIds } = c.req.valid('param');
-  const { days: daysStr, offset: offsetStr } = c.req.valid('query');
+  const { days: daysStr, offset: offsetStr, fields } = c.req.valid('query');
 
   const days = daysStr
     ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
     : ANALYTICS_DEFAULT_DAYS;
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
+  const useSummary = fields === 'summary';
 
   // Check if comma-separated IDs (batch request)
   if (imageIds.includes(',')) {
@@ -106,7 +108,13 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
     const ownedSet = new Set(results.filter((r) => r.owner === auth.owner).map((r) => r.id));
     const ownedImageIds = ids.filter((id) => ownedSet.has(id));
 
-    // Fetch stats for all owned images in parallel
+    // Summary mode: single aggregated query (much faster)
+    if (useSummary) {
+      const stats = await getImageStatsSummaryBatch(c.env, c.env.DB, ownedImageIds, days, offset);
+      return c.json(stats, 200);
+    }
+
+    // Standard mode: full per-image stats in parallel
     const statsPromises = ownedImageIds.map((imageId: string) =>
       getImageStats(c.env, db, c.env.DB, imageId, days, offset)
     );

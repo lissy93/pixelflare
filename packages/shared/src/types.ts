@@ -664,7 +664,8 @@ export interface ListImagesParams {
   include_deleted?: boolean;
   is_favourited?: boolean;
   search?: string;
-  sort?: 'relevance' | 'recent' | 'bytes';
+  sort?: 'relevance' | 'recent' | 'bytes' | 'requests';
+  offset?: number; // Offset-based pagination (used with sort=requests)
   dateFrom?: string; // ISO date string (YYYY-MM-DD)
   dateTo?: string; // ISO date string (YYYY-MM-DD)
   include_metadata?: boolean; // If false, skip loading tags and favourite status (default: true)

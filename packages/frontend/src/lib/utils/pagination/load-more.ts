@@ -18,7 +18,6 @@ export async function loadMoreImages(
   component: string,
   sliding = false
 ): Promise<{ images: ImageResource[]; nextCursor: string | null }> {
-
   if (isApproachingLimit(currentImages.length)) {
     toast.warn(t(m.images_maxImagesLoaded, { count: MAX_ITEMS_IN_MEMORY }));
   }

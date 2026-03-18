@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import MiniDonutChart from '../MiniDonutChart.svelte';
   import CountriesCell from './CountriesCell.svelte';
 
@@ -19,24 +18,14 @@
 
   const hasVariants = $derived(Object.keys(variantBreakdown).length >= 2);
   const hasCountries = $derived(Object.keys(countryBreakdown).length > 0);
-  let isMobile = $state(false);
-
-  onMount(() => {
-    const checkMobile = () => {
-      isMobile = window.innerWidth < 768;
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  });
 </script>
 
 <td class="hidden md:table-cell">
   {#if loading}
     <div class="skeleton h-12 w-12 rounded-full"></div>
-  {:else if hasVariants && !isMobile}
+  {:else if hasVariants}
     <MiniDonutChart data={variantBreakdown} total={totalRequests} />
-  {:else if !hasVariants}
+  {:else}
     <span class="text-xs text-base-content/40">N/A</span>
   {/if}
 </td>
@@ -44,7 +33,7 @@
 <td class="hidden md:table-cell">
   {#if loading}
     <div class="skeleton h-4 w-24"></div>
-  {:else if !isMobile}
+  {:else}
     <CountriesCell {countryBreakdown} limit={topCountries} />
   {/if}
 </td>
@@ -55,16 +44,16 @@
       <div class="skeleton h-10 w-10 rounded-full"></div>
       <div class="skeleton h-6 w-24"></div>
     </div>
-  {:else if isMobile}
+  {:else if hasVariants || hasCountries}
     <div class="flex gap-4 items-center mt-2">
       {#if hasVariants}
-        <div class="flex items-center gap-2 flex-col items-baseline flex-1">
+        <div class="flex flex-col items-baseline flex-1 gap-2">
           <span class="text-xs opacity-60">Variants</span>
           <MiniDonutChart data={variantBreakdown} total={totalRequests} size={40} />
         </div>
       {/if}
       {#if hasCountries}
-        <div class="flex items-center gap-2 flex-col items-baseline flex-1">
+        <div class="flex flex-col items-baseline flex-1 gap-2">
           <span class="text-xs opacity-60">Countries</span>
           <CountriesCell {countryBreakdown} limit={3} />
         </div>
