@@ -1,13 +1,11 @@
-/**
- * Analytics Service - Type Definitions
- *
- * TypeScript interfaces for analytics data structures
- */
-
 export interface UsageStatsResource {
   enabled: boolean;
   period: { start: string; end: string; days: number };
-  storage: { total_images: number; total_bytes: number };
+  storage: {
+    total_images: number;
+    total_bytes: number;
+    by_day?: Array<{ date: string; images: number; bytes: number }>;
+  };
   bandwidth: {
     total_bytes: number;
     by_day?: Array<{ date: string; bytes: number }>;
@@ -60,4 +58,21 @@ export interface ImageFlowRow {
   image_id: string;
   variant: string;
   requests: number;
+}
+
+export interface UsageLimitCheck {
+  allowed: boolean;
+  current: number;
+  limit: number | null;
+  percentage: number;
+  plan: string;
+}
+
+export interface UsageLimitInfo {
+  enabled: boolean;
+  current: number;
+  limit: number | null;
+  percentage: number;
+  plan: string;
+  grace_percentage: number;
 }

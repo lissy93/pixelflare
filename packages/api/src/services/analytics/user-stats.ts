@@ -8,7 +8,7 @@
 
 import type { Env } from '@pixflare/shared/types';
 import { getStorageUsage } from './storage';
-import type { UsageStatsResource } from './types';
+import type { UsageStatsResource } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 import { extractDomain } from '@/lib/analytics-utils';
 
