@@ -9,7 +9,7 @@
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION, DELETION_RETENTION_DAYS } from '@pixflare/config';
   import type { ImageResource } from '$shared/types';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { t, m } from '$lib/utils/language';
 

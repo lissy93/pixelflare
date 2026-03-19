@@ -5,7 +5,7 @@
  * Automatically respects prefers-reduced-motion and accessibility settings.
  */
 
-import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
 
 interface ParallaxOptions {
   /** Movement intensity (0-1). Default: 0.15 (15% movement) */

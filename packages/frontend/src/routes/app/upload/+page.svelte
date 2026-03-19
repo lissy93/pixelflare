@@ -5,7 +5,7 @@
   import { page } from '$app/stores';
   import { Loader2, Upload } from 'lucide-svelte';
   import { handleError } from '$lib/utils/errors';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
   import toast from '$lib/components/ui/Toast';
   import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
   import FileUploadCard from '$lib/components/upload/FileUploadCard.svelte';
@@ -16,7 +16,7 @@
   import UploadProgressList from '$lib/components/upload/UploadProgressList.svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
   import { uppyStore } from '$lib/stores/uppy.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import {
     sanitizeFilename,
     createUppy,

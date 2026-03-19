@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Eye, Type, Sparkles, Link, Focus, Droplet, Hand } from 'lucide-svelte';
   import ToggleSetting from './ToggleSetting.svelte';
-  import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+  import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
   import { setAccessibilitySetting, type AccessibilitySettings } from '$lib/utils/userSettings';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { t, m } from '$lib/utils/language';
   import type { ComponentType } from 'svelte';
 

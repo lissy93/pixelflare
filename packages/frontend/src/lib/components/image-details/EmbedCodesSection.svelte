@@ -17,7 +17,7 @@
     setEmbedPreferences,
     getEnabledEmbedFormats,
     loadEmbedPreferencesFromApi,
-  } from '$lib/stores/embedPreferences';
+  } from '$lib/stores/ui-state/embedPreferences';
   import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import { getCustomDomain, getImageAI, getUserSettings } from '$lib/api/client';
   import type {

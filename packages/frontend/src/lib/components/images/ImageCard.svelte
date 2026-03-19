@@ -28,8 +28,8 @@
   import MoveImageModal from '$lib/components/image-viewer/MoveImageModal.svelte';
   import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
-  import { favouritesStore } from '$lib/stores/favourites.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
+  import { favouritesStore } from '$lib/stores/library-state/favourites.svelte';
   import {
     deleteImage,
     restoreImage,

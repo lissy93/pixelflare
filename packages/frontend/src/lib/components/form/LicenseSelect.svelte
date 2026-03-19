@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import Select from '$lib/components/form/Select.svelte';
   import { LICENSES } from '@pixflare/config';
-  import { licenseStore } from '$lib/stores/licenses.svelte';
+  import { licenseStore } from '$lib/stores/library-state/licenses.svelte';
 
   interface Props {
     value: string;

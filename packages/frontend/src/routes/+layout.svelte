@@ -2,8 +2,8 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { authStore } from '$lib/stores/auth.svelte';
-  import { accessibilityStore } from '$lib/stores/accessibility.svelte';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { initializeLanguage, t, m } from '$lib/utils/language';
   import { recoverPendingUploads } from '$lib/utils/pendingUploads';
   import { Toaster } from '$lib/components/ui/Toast';

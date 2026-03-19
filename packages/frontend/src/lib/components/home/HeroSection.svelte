@@ -4,7 +4,7 @@
   import { Github, BookOpen, ArrowRight } from 'lucide-svelte';
   import { parallax } from '$lib/actions/parallax';
   import { tooltip } from '$lib/actions/tooltip';
-  import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+  import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { t, m } from '$lib/utils/language';
 

@@ -8,8 +8,8 @@
   import { PAGINATION } from '@pixflare/config';
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import { t, m } from '$lib/utils/language';
-  import { tagsStore } from '$lib/stores/tags.svelte';
-  import { favouritesStore } from '$lib/stores/favourites.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
+  import { favouritesStore } from '$lib/stores/library-state/favourites.svelte';
 
   const { data } = $props();
   let images = $state([...data.images]);

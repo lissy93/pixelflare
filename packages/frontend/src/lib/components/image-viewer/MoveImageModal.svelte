@@ -7,7 +7,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { onMount } from 'svelte';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
 
   interface Props {
     isOpen: boolean;

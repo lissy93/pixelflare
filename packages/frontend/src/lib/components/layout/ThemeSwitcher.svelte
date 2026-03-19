@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { themeStore, THEME_CONFIGS, type Theme } from '$lib/stores/theme.svelte';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { themeStore, THEME_CONFIGS, type Theme } from '$lib/stores/ui-state/theme.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { Moon, Sun, Monitor } from 'lucide-svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { browser } from '$app/environment';

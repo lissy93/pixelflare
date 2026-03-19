@@ -25,14 +25,10 @@ import {
 } from '@pixflare/config';
 import { type VisibilityKey } from '$lib/constants/visibility';
 
-/**
- * Number of concurrent uploads to process at once
- */
+// Number of concurrent uploads to process at once
 const UPLOAD_CONCURRENCY = 5;
 
-/**
- * Maximum number of retry attempts for transient failures
- */
+// Max number of retry attempts in case of transient failures
 const MAX_RETRY_ATTEMPTS = 3;
 
 /**
@@ -41,7 +37,6 @@ const MAX_RETRY_ATTEMPTS = 3;
 function isRetryableError(err: unknown): boolean {
   if (!err) return false;
 
-  // Handle Error objects
   if (err instanceof Error) {
     const message = err.message.toLowerCase();
     // Network errors
@@ -52,13 +47,14 @@ function isRetryableError(err: unknown): boolean {
     ) {
       return true;
     }
+
     // Timeout errors (but not aborts)
     if (message.includes('timeout') && !message.includes('abort')) {
       return true;
     }
   }
 
-  // Handle API errors with status codes
+  // API errors with status codes
   if (typeof err === 'object' && err !== null) {
     const apiError = err as { status?: number };
     if (apiError.status) {

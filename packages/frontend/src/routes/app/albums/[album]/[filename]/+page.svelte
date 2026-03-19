@@ -46,7 +46,7 @@
   import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { t, m } from '$lib/utils/language';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
 
   const [send, receive] = crossfade({
     duration: 300,

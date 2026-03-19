@@ -14,8 +14,8 @@
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
-  import { albumsStore } from '$lib/stores/albums.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import type { AlbumResource, ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { tooltip } from '$lib/actions/tooltip';

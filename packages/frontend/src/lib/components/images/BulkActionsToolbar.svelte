@@ -8,7 +8,7 @@
   import toast from '$lib/components/ui/Toast';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import BulkTagsModal from '$lib/components/images/BulkTagsModal.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import { t, m } from '$lib/utils/language';
 
   onMount(() => tagsStore.fetch());

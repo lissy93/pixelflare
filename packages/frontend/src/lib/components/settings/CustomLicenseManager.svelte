@@ -3,7 +3,7 @@
   import { Plus, Pencil, Trash2, X, Check, User, BadgeInfo } from 'lucide-svelte';
   import Input from '$lib/components/form/Input.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import { licenseStore } from '$lib/stores/licenses.svelte';
+  import { licenseStore } from '$lib/stores/library-state/licenses.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import {
     MAX_LICENSE_NAME_LENGTH,

@@ -8,8 +8,8 @@
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
-  import { albumsStore } from '$lib/stores/albums.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
 
   const { data } = $props();
   let images = $state<ImageResource[]>([]);

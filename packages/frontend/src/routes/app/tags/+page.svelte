@@ -11,7 +11,7 @@
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import type { TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
 
   const { data } = $props();
   let tags = $state<TagResource[]>([]);

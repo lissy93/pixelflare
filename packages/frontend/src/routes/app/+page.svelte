@@ -12,9 +12,9 @@
   import { t, m } from '$lib/utils/language';
   import { getUsageLimits } from '$lib/api/client';
   import { isSectionVisible } from '$lib/utils/homepage-sections';
-  import { albumsStore } from '$lib/stores/albums.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
-  import { favouritesStore } from '$lib/stores/favourites.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
+  import { favouritesStore } from '$lib/stores/library-state/favourites.svelte';
 
   const { data } = $props();
 

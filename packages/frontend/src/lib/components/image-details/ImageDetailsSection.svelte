@@ -3,7 +3,7 @@
   import { formatDateTime, formatBytes } from '$lib/utils/format';
   import { EXPIRATION_OPTIONS } from '@pixflare/config';
   import { VISIBILITY_OPTIONS } from '$lib/constants/visibility';
-  import { licenseStore } from '$lib/stores/licenses.svelte';
+  import { licenseStore } from '$lib/stores/library-state/licenses.svelte';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 

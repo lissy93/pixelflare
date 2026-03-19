@@ -4,7 +4,7 @@
   import type { Snippet } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import { page } from '$app/state';
-  import { sidebarStore } from '$lib/stores/sidebar.svelte';
+  import { sidebarStore } from '$lib/stores/ui-state/sidebar.svelte';
   import { slide } from 'svelte/transition';
   import { SETTINGS_ROUTE_MAP } from '$lib/config/settings-routes';
 

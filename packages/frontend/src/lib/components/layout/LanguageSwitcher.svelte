@@ -7,9 +7,9 @@
     languageStore,
     getFlagUrl,
     type Locale,
-  } from '$lib/stores/language.svelte';
+  } from '$lib/stores/ui-state/language.svelte';
   import { switchLanguage, t, m } from '$lib/utils/language';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
 
   let dropdownOpen = $state(false);
   let dropdownRef: HTMLDetailsElement | undefined = $state();

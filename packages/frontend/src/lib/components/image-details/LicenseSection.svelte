@@ -4,7 +4,7 @@
   import { Scale, User, BadgeInfo, FileCheck } from 'lucide-svelte';
   import { LICENSES, isCustomLicenseKey, parseCustomLicenseId } from '@pixflare/config';
   import type { LicenseMetadata } from '@pixflare/config';
-  import { licenseStore } from '$lib/stores/licenses.svelte';
+  import { licenseStore } from '$lib/stores/library-state/licenses.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';

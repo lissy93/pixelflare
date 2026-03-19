@@ -4,8 +4,8 @@
     THEME_CONFIGS,
     type Theme,
     type ThemeConfig,
-  } from '$lib/stores/theme.svelte';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  } from '$lib/stores/ui-state/theme.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { Sun, Moon, Monitor } from 'lucide-svelte';
   import type { ComponentType } from 'svelte';
   import { tooltip } from '$lib/actions/tooltip';

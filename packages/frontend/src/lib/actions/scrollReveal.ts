@@ -5,7 +5,7 @@
  * Supports staggered animations for child elements.
  */
 
-import { accessibilityStore } from '$lib/stores/accessibility.svelte';
+import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
 
 interface ScrollRevealOptions {
   /** Delay before animation starts (ms). Default: 0 */

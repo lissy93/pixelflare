@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
   import { X, Loader2, Calendar, Check } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
   import type { SortOption } from '$lib/stores/search.svelte';
   import { t, m } from '$lib/utils/language';
 

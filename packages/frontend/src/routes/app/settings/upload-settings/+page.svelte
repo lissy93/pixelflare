@@ -7,7 +7,7 @@
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
   import LicenseSelect from '$lib/components/form/LicenseSelect.svelte';
   import CustomLicenseManager from '$lib/components/settings/CustomLicenseManager.svelte';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
   import { EXPIRATION_OPTIONS, type LicenseKey, type ExpirationKey } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
   import {
@@ -15,7 +15,7 @@
     setUploadDefaults,
     clearUploadDefaults,
   } from '$lib/utils/userSettings';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
 

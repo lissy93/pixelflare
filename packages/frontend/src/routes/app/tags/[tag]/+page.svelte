@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { ArrowLeft, Edit, Trash2 } from 'lucide-svelte';
   import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';

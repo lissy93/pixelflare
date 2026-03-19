@@ -3,7 +3,7 @@
   import { Image as ImageIcon } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
-  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { t, m } from '$lib/utils/language';
 

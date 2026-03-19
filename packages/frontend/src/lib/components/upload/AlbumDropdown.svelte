@@ -7,7 +7,7 @@
   import toast from '$lib/components/ui/Toast';
   import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
 
   interface Props {
     albums: string[];

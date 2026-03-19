@@ -5,7 +5,7 @@
     getEnabledEmbedFormats,
     setEnabledEmbedFormats,
     loadEmbedPreferencesFromApi,
-  } from '$lib/stores/embedPreferences';
+  } from '$lib/stores/ui-state/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
   import { logger } from '$lib/utils/logger';
   import { t, m } from '$lib/utils/language';

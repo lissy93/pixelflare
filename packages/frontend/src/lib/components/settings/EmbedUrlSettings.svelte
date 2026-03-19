@@ -6,7 +6,7 @@
     getEmbedPreferences,
     setEmbedPreferences,
     loadEmbedPreferencesFromApi,
-  } from '$lib/stores/embedPreferences';
+  } from '$lib/stores/ui-state/embedPreferences';
   import { logger } from '$lib/utils/logger';
   import { t, m } from '$lib/utils/language';
 

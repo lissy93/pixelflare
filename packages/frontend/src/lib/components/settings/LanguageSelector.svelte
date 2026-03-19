@@ -6,9 +6,9 @@
     languageStore,
     getFlagUrl,
     type Locale,
-  } from '$lib/stores/language.svelte';
+  } from '$lib/stores/ui-state/language.svelte';
   import { switchLanguage } from '$lib/utils/language';
-  import { settingsStore } from '$lib/stores/settings.svelte';
+  import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
 
   const languages = getAllLanguages();
 

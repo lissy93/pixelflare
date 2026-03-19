@@ -3,7 +3,7 @@
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
-  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
   import CollapsibleSection from './CollapsibleSection.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
