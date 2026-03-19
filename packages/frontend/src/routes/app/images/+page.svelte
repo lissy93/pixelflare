@@ -1,22 +1,20 @@
 <script lang="ts">
-  import { invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
-  import { listImages, listAlbums, listTags } from '$lib/api/client';
-  import { handleError } from '$lib/utils/errors';
+  import { listImages } from '$lib/api/client';
   import { PAGINATION } from '@pixflare/config';
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
-  import type { ImageResource, AlbumResource, TagResource } from '$shared/types';
+  import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
 
   const { data } = $props();
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
   let loadingMore = $state(false);
-  let albums = $state<AlbumResource[]>([]);
-  let tags = $state<TagResource[]>([]);
   let searchMode = $state(false);
   let selectedAlbum = $state('');
   let prefetchTriggered = $state(false);
@@ -32,18 +30,8 @@
   });
 
   onMount(() => {
-    (async () => {
-      try {
-        const [albumsRes, tagsRes] = await Promise.all([listAlbums(), listTags()]);
-        albums = albumsRes.data;
-        tags = tagsRes.data;
-      } catch (err) {
-        handleError(err, {
-          operation: 'Load filters',
-          component: 'ImagesPage',
-        });
-      }
-    })();
+    albumsStore.fetch();
+    tagsStore.fetch();
 
     return setupInfiniteScroll(
       () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
@@ -53,10 +41,6 @@
       }
     );
   });
-
-  async function handleDataChange() {
-    await invalidate(() => true);
-  }
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
@@ -90,11 +74,10 @@
     bind:images
     bind:searchMode
     bind:selectedAlbum
-    {tags}
-    {albums}
+    tags={tagsStore.tags}
+    albums={albumsStore.albums}
     showAlbumFilter={true}
     showAlbumBadge={true}
-    onDataChange={handleDataChange}
   />
 
   {#if !searchMode && images.length > 0}

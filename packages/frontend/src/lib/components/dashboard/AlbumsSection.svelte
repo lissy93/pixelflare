@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Folder } from 'lucide-svelte';
-  import { invalidate } from '$app/navigation';
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
+  import { albumsStore } from '$lib/stores/albums.svelte';
   import CollapsibleSection from './CollapsibleSection.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import AlbumCard from '$lib/components/albums/AlbumCard.svelte';
@@ -19,12 +19,12 @@
   const emptyTitle = $derived.by(() => t(m.dashboard_albums_empty));
   const emptyDescription = $derived.by(() => t(m.dashboard_albums_emptyDescription));
 
-  async function handleAlbumUpdate() {
-    await invalidate(() => true);
+  function handleAlbumUpdate() {
+    albumsStore.refresh();
   }
 
-  async function handleAlbumDelete() {
-    await invalidate(() => true);
+  function handleAlbumDelete() {
+    albumsStore.refresh();
   }
 </script>
 

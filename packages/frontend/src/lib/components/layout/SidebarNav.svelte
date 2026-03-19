@@ -17,10 +17,12 @@
   import type { ComponentType } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import { onMount } from 'svelte';
-  import { listAlbums, listFavourites, listTags } from '$lib/api/client';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import { fade } from 'svelte/transition';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { favouritesStore } from '$lib/stores/favourites.svelte';
 
   interface Props {
     onNavigate?: () => void;
@@ -39,38 +41,26 @@
 
   const isActive = (path: string) => $page.url.pathname === path;
 
-  let hasNonDefaultAlbums = $state(false);
-  let counts = $state<Record<string, number>>({});
   let profileUrl = $state<string | null>(null);
 
-  onMount(async () => {
-    try {
-      const { data: albums } = await listAlbums();
-      hasNonDefaultAlbums = albums.some((album) => album.album !== DEFAULT_ALBUM);
-      counts['/app/albums'] = albums.length;
-    } catch {
-      // Silently fail if albums can't be loaded
+  const hasNonDefaultAlbums = $derived(
+    albumsStore.albums.some((album) => album.album !== DEFAULT_ALBUM)
+  );
+
+  const counts = $derived<Record<string, number>>({
+    '/app/albums': albumsStore.count,
+    '/app/tags': tagsStore.count,
+    '/app/favourites': favouritesStore.count,
+  });
+
+  onMount(() => {
+    albumsStore.fetch();
+    tagsStore.fetch();
+    favouritesStore.fetch();
+
+    if (authStore.userInfo?.owner) {
+      profileUrl = `/u/${authStore.userInfo.owner}`;
     }
-
-    setTimeout(async () => {
-      try {
-        const [favs, tags] = await Promise.all([
-          listFavourites().catch(() => ({ data: [] })),
-          listTags().catch(() => ({ data: [] })),
-        ]);
-        counts = {
-          ...counts,
-          '/app/favourites': favs.data.length,
-          '/app/tags': tags.data.length,
-        };
-      } catch {
-        // Silently fail if counts can't be loaded
-      }
-
-      if (authStore.userInfo?.owner) {
-        profileUrl = `/u/${authStore.userInfo.owner}`;
-      }
-    }, 100);
   });
 
   const navLinks: NavLink[] = [
@@ -88,10 +78,7 @@
 
   const topLinks = $derived(
     navLinks.filter((link) => {
-      // Hide Images link if user has custom albums
-      if (link.href === '/app/images' && hasNonDefaultAlbums) {
-        return false;
-      }
+      if (link.href === '/app/images' && hasNonDefaultAlbums) return false;
       return !link.bottom;
     })
   );
@@ -122,10 +109,7 @@
           <link.icon class="w-5 h-5" />
           <span class="flex-1">{t(link.labelKey)}</span>
           {#if counts[link.href]}
-            <span
-              class="badge badge-sm badge-soft badge-primary"
-              transition:fade={{ duration: 200 }}
-            >
+            <span class="badge badge-sm badge-soft badge-primary" transition:fade={{ duration: 200 }}>
               {counts[link.href]}
             </span>
           {/if}

@@ -7,7 +7,7 @@
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';
   import LicenseSelect from '$lib/components/form/LicenseSelect.svelte';
   import CustomLicenseManager from '$lib/components/settings/CustomLicenseManager.svelte';
-  import { listAlbums } from '$lib/api/client';
+  import { albumsStore } from '$lib/stores/albums.svelte';
   import { EXPIRATION_OPTIONS, type LicenseKey, type ExpirationKey } from '@pixflare/config';
   import { VISIBILITY_OPTIONS, type VisibilityKey } from '$lib/constants/visibility';
   import {
@@ -26,19 +26,15 @@
   let visibilityValue = $state<VisibilityKey>('public');
   let expirationValue = $state<ExpirationKey>('forever');
   let embedLicense = $state(false);
-  let albums = $state<string[]>(['images']);
+  const albums = $derived(
+    albumsStore.albums.length > 0 ? albumsStore.albums.map((a) => a.album) : ['images']
+  );
 
   let isInitialLoad = $state(true);
   let saveStatus = $state<'idle' | 'saving' | 'saved'>('idle');
 
   onMount(async () => {
-    // Load albums
-    try {
-      const response = await listAlbums();
-      albums = response.data.map((a) => a.album);
-    } catch (err) {
-      console.error('Failed to load albums:', err);
-    }
+    albumsStore.fetch();
 
     // Load saved defaults
     const defaults = getUploadDefaults();
@@ -127,7 +123,7 @@
       description={t(m.settings_uploadDefaults_album_description)}
     >
       <div class="mt-4">
-        <AlbumDropdown bind:albums bind:selectedAlbum={albumValue} />
+        <AlbumDropdown {albums} bind:selectedAlbum={albumValue} />
       </div>
     </SettingsCard>
 

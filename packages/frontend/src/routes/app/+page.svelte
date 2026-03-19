@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { invalidate } from '$app/navigation';
   import QuickUploadSection from '$lib/components/dashboard/QuickUploadSection.svelte';
   import SearchSection from '$lib/components/dashboard/SearchSection.svelte';
   import RecentsSection from '$lib/components/dashboard/RecentsSection.svelte';
@@ -13,12 +12,21 @@
   import { t, m } from '$lib/utils/language';
   import { getUsageLimits } from '$lib/api/client';
   import { isSectionVisible } from '$lib/utils/homepage-sections';
+  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { favouritesStore } from '$lib/stores/favourites.svelte';
 
   const { data } = $props();
 
   let usageLimitAlert = $state<UsageLimitInfo | null>(null);
 
-  // Create a performant tags map for O(1) color lookups
+  // Seed stores with SSR data (prevents SidebarNav re-fetch)
+  $effect(() => {
+    if (data.albums.length > 0) albumsStore.seed(data.albums);
+    if (data.tags.length > 0) tagsStore.seed(data.tags);
+    if (data.favourites.length > 0) favouritesStore.seed(data.favourites);
+  });
+
   const tagsMap = $derived.by(() => {
     const map = new Map<string, TagResource>();
     for (const tag of data.tags) {
@@ -26,11 +34,6 @@
     }
     return map;
   });
-
-  // Reload function for bulk operations
-  async function handleDataChange() {
-    await invalidate(() => true);
-  }
 
   const title = $derived.by(() => t(m.dashboard_title));
   const welcome = $derived.by(() => t(m.dashboard_welcome));
@@ -92,7 +95,7 @@
 
   <!-- Recent Images -->
   {#if showRecentImages}
-    <RecentsSection images={data.images} {tagsMap} onDataChange={handleDataChange} />
+    <RecentsSection images={data.images} {tagsMap} />
   {/if}
 
   <!-- Mini Stats Overview -->
@@ -107,7 +110,7 @@
 
   <!-- Favourites -->
   {#if showFavourites}
-    <FavouritesSection images={data.favourites} {tagsMap} onDataChange={handleDataChange} />
+    <FavouritesSection images={data.favourites} {tagsMap} />
   {/if}
 
   <!-- Empty State: All sections hidden -->

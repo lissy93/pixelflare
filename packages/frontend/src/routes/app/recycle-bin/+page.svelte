@@ -4,11 +4,12 @@
   import { Search, Trash2, TriangleAlert, Clock } from 'lucide-svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
-  import { listImages, listTags, permanentlyDeleteImage } from '$lib/api/client';
+  import { listImages, permanentlyDeleteImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION, DELETION_RETENTION_DAYS } from '@pixflare/config';
-  import type { ImageResource, TagResource } from '$shared/types';
+  import type { ImageResource } from '$shared/types';
+  import { tagsStore } from '$lib/stores/tags.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { t, m } from '$lib/utils/language';
 
@@ -16,13 +17,13 @@
   let loadingMore = $state(false);
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
-  let tags = $state<TagResource[]>([]);
   let searchQuery = $state('');
   let showDeleteDialog = $state(false);
   let imageToDelete = $state<ImageResource | null>(null);
 
   onMount(async () => {
-    await Promise.all([loadDeletedImages(), loadExpiringImages(), loadTags()]);
+    tagsStore.fetch();
+    await Promise.all([loadDeletedImages(), loadExpiringImages()]);
   });
 
   async function loadDeletedImages(append = false) {
@@ -86,25 +87,9 @@
     loadDeletedImages(true);
   }
 
-  async function loadTags() {
-    try {
-      const tagsRes = await listTags();
-      tags = tagsRes.data;
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load tags',
-        component: 'RecycleBinPage',
-      });
-      // Don't show toast for tag loading failures - it's not critical
-    }
-  }
-
-  // Create a performant tags map for O(1) color lookups
   const tagsMap = $derived.by(() => {
-    const map = new Map<string, TagResource>();
-    for (const tag of tags) {
-      map.set(tag.tag, tag);
-    }
+    const map = new Map();
+    for (const tag of tagsStore.tags) map.set(tag.tag, tag);
     return map;
   });
 

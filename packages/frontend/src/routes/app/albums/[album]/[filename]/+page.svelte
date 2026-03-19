@@ -30,7 +30,6 @@
     listImages,
     deleteImage,
     updateImage,
-    listTags,
     getCustomDomain,
     generateImageToken,
     replaceImage,
@@ -47,6 +46,7 @@
   import AIAnalysisSection from '$lib/components/image-details/AIAnalysisSection.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { t, m } from '$lib/utils/language';
+  import { tagsStore } from '$lib/stores/tags.svelte';
 
   const [send, receive] = crossfade({
     duration: 300,
@@ -58,7 +58,7 @@
   let image = $state<ImageResource | null>(null);
   let notFound = $state(false);
   let retryAttempted = $state(false);
-  let tags = $state<TagResource[]>([]);
+  const tags = $derived(tagsStore.tags);
   let showDeleteDialog = $state(false);
   let showEditModal = $state(false);
   let showReplaceModal = $state(false);
@@ -144,11 +144,8 @@
       manualTokenUrl = null;
       tokenGenerationError = false;
 
-      const [imagesRes, tagsRes] = await Promise.all([
-        listImages({ album, limit: 200 }),
-        listTags(),
-      ]);
-
+      tagsStore.fetch();
+      const imagesRes = await listImages({ album, limit: 200 });
       albumImages = imagesRes.data;
       const foundIndex = albumImages.findIndex((img) => img.filename === filename);
 
@@ -164,7 +161,6 @@
 
       image = albumImages[foundIndex];
       currentImageIndex = foundIndex;
-      tags = tagsRes.data;
       lastLoadedFilename = filename;
 
       // Auto-generate token for encrypted images (5 min preview token)

@@ -4,24 +4,23 @@
   import { Star } from 'lucide-svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
-  import { listFavourites, listTags } from '$lib/api/client';
-  import { handleError } from '$lib/utils/errors';
+  import { listFavourites } from '$lib/api/client';
   import { PAGINATION } from '@pixflare/config';
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
-  import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { tagsStore } from '$lib/stores/tags.svelte';
+  import { favouritesStore } from '$lib/stores/favourites.svelte';
 
   const { data } = $props();
-  let images = $state<ImageResource[]>([]);
-  let nextCursor = $state<string | null>(null);
+  let images = $state([...data.images]);
+  let nextCursor = $state(data.nextCursor ?? null);
   let loadingMore = $state(false);
-  let tags = $state<TagResource[]>([]);
   let searchMode = $state(false);
   let prefetchTriggered = $state(false);
 
+  // Seed store with SSR data for sidebar count
   $effect(() => {
-    images = data.images;
-    nextCursor = data.nextCursor;
+    favouritesStore.seed(data.images);
   });
 
   $effect(() => {
@@ -30,17 +29,7 @@
   });
 
   onMount(() => {
-    (async () => {
-      try {
-        const tagsRes = await listTags();
-        tags = tagsRes.data;
-      } catch (err) {
-        handleError(err, {
-          operation: 'Load tags',
-          component: 'FavouritesPage',
-        });
-      }
-    })();
+    tagsStore.fetch();
 
     return setupInfiniteScroll(
       () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
@@ -89,7 +78,7 @@
   <ImagesViewContainer
     bind:images
     bind:searchMode
-    {tags}
+    tags={tagsStore.tags}
     fixedFavourites={true}
     emptyStateTitle={t(m.favourites_empty)}
     emptyStateDescription={t(m.favourites_emptyAction)}

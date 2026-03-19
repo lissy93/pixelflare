@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { invalidate } from '$app/navigation';
   import { PAGINATION } from '@pixflare/config';
   import type { UsageStatsResource, AlbumResource } from '$shared/types';
   import type { ImageFlowData } from '$lib/api/client';
@@ -13,6 +12,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
+  import { albumsStore } from '$lib/stores/albums.svelte';
 
   const { data } = $props();
 
@@ -21,6 +21,7 @@
 
   $effect(() => {
     albums = data.albums;
+    albumsStore.seed(data.albums);
   });
   let viewMode = $state<'tiles' | 'table'>('tiles');
   let usageStats = $state<UsageStatsResource | null>(null);
@@ -64,13 +65,9 @@
         permission,
       });
 
-      // Add the new album to the list immediately
       albums = [...albums, createdAlbum];
-
       toast.success(t(m.toast_album_created));
-
-      // Reload the page data to ensure consistency
-      await invalidate(() => true);
+      albumsStore.refresh();
     } catch (err) {
       handleError(err, {
         operation: 'Create album',
@@ -81,17 +78,13 @@
   }
 
   async function handleAlbumUpdate(updatedAlbum: AlbumResource) {
-    // Update local state immediately for instant UI feedback
     albums = albums.map((a) => (a.album === updatedAlbum.album ? updatedAlbum : a));
-    // Also invalidate to ensure server consistency
-    await invalidate('/app/albums');
+    albumsStore.refresh();
   }
 
   async function handleAlbumDelete(albumSlug: string) {
-    // Remove from local state immediately for instant UI feedback
     albums = albums.filter((a) => a.album !== albumSlug);
-    // Also invalidate to ensure server consistency
-    await invalidate('/app/albums');
+    albumsStore.refresh();
   }
 
   async function loadStats(period: number = selectedPeriod) {

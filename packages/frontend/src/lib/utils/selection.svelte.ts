@@ -114,9 +114,6 @@ export function createSelectionManager<T extends { id: string }>(getItems: () =>
     get selectedIds() {
       return selectedIds;
     },
-    get lastSelectedIndex() {
-      return lastSelectedIndex;
-    },
     get rangePreview() {
       return rangePreview;
     },

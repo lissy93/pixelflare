@@ -2,11 +2,12 @@
   import { Plus } from 'lucide-svelte';
   import Select from '$lib/components/form/Select.svelte';
   import CreateAlbumModal from '$lib/components/albums/CreateAlbumModal.svelte';
-  import { createAlbum, listAlbums } from '$lib/api/client';
+  import { createAlbum } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
+  import { albumsStore } from '$lib/stores/albums.svelte';
 
   interface Props {
     albums: string[];
@@ -40,18 +41,10 @@
 
       toast.success(`Album "${title}" created successfully`);
 
-      // Reload albums list
-      const response = await listAlbums();
-      const newAlbums = response.data.map((a) => a.album);
-      albums = newAlbums;
-
-      // Select the newly created album
+      await albumsStore.refresh();
+      albums = albumsStore.albums.map((a) => a.album);
       selectedAlbum = albumName;
-
-      // Notify parent if callback provided
-      if (onAlbumsChange) {
-        onAlbumsChange(newAlbums);
-      }
+      onAlbumsChange?.(albums);
     } catch (err) {
       handleError(err, {
         operation: 'Create album',

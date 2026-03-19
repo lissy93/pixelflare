@@ -1,20 +1,22 @@
 <script lang="ts">
   import { EllipsisVertical, Pencil, Trash2, Upload, Download, Globe, Share2 } from 'lucide-svelte';
-  import { goto, invalidate } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ShareModal from '$lib/components/ui/ShareModal.svelte';
-  import { updateAlbum, deleteAlbum, listTags, listImages } from '$lib/api/client';
+  import { updateAlbum, deleteAlbum, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
-  import type { AlbumResource, TagResource, ImageResource } from '$shared/types';
+  import { albumsStore } from '$lib/stores/albums.svelte';
+  import { tagsStore } from '$lib/stores/tags.svelte';
+  import type { AlbumResource, ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { tooltip } from '$lib/actions/tooltip';
 
@@ -26,7 +28,6 @@
   let images = $state<ImageResource[]>([]);
   let nextCursor = $state<string | null>(null);
   let loadingMore = $state(false);
-  let tags = $state<TagResource[]>([]);
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
   let showShareModal = $state(false);
@@ -52,17 +53,7 @@
   const isDefaultAlbum = $derived(album.album === DEFAULT_ALBUM);
 
   onMount(() => {
-    (async () => {
-      try {
-        const tagsRes = await listTags();
-        tags = tagsRes.data;
-      } catch (err) {
-        handleError(err, {
-          operation: 'Load tags',
-          component: 'AlbumPage',
-        });
-      }
-    })();
+    tagsStore.fetch();
 
     return setupInfiniteScroll(
       () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
@@ -78,9 +69,6 @@
     prefetchTriggered = false;
   });
 
-  async function handleDataChange() {
-    await invalidate(() => true);
-  }
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
@@ -126,14 +114,10 @@
         permission: editingAlbum.permission,
       });
 
-      // Update local state immediately
       album = updatedAlbum;
-
       showEditModal = false;
       toast.success(t(m.toast_album_updated));
-
-      // Reload data from server to ensure consistency
-      await invalidate(() => true);
+      albumsStore.refresh();
     } catch (err) {
       handleError(err, {
         operation: 'Update album',
@@ -153,6 +137,7 @@
     try {
       await deleteAlbum(album.album);
       toast.success(t(m.toast_album_deleted));
+      albumsStore.refresh();
       await goto('/app/albums');
     } catch (err) {
       handleError(err, {
@@ -299,11 +284,10 @@
   <ImagesViewContainer
     bind:images
     bind:searchMode
-    {tags}
+    tags={tagsStore.tags}
     fixedAlbum={album.album}
     emptyStateTitle={t(m.images_albumEmpty)}
     emptyStateDescription={t(m.images_albumEmptyDescription)}
-    onDataChange={handleDataChange}
   />
 
   {#if !searchMode && images.length > 0}

@@ -10,7 +10,7 @@
   interface Props {
     images: ImageResource[];
     tagsMap: Map<string, TagResource>;
-    onDataChange: () => Promise<void>;
+    onDataChange?: () => void | Promise<void>;
   }
 
   const { images, tagsMap, onDataChange }: Props = $props();

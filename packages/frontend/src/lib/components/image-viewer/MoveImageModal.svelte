@@ -3,10 +3,11 @@
   import { X, CircleAlert } from 'lucide-svelte';
   import type { ImageResource } from '$shared/types';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
-  import { listAlbums, updateImage } from '$lib/api/client';
+  import { updateImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import { onMount } from 'svelte';
+  import { albumsStore } from '$lib/stores/albums.svelte';
 
   interface Props {
     isOpen: boolean;
@@ -23,27 +24,18 @@
   let dialogRef = $state<HTMLDivElement>();
   let previousActiveElement: Element | null = null;
   let moving = $state(false);
-  let albums = $state<string[]>([]);
   let selectedAlbum = $state('');
 
-  // Initialize selected album to current
+  const albums = $derived(albumsStore.albums.map((a) => a.album));
+
   $effect(() => {
     if (isOpen && currentAlbum) {
       selectedAlbum = currentAlbum;
     }
   });
 
-  // Load albums on mount
-  onMount(async () => {
-    try {
-      const response = await listAlbums();
-      albums = response.data.map((a) => a.album);
-    } catch (err) {
-      handleError(err, {
-        operation: 'Load albums',
-        component: 'MoveImageModal',
-      });
-    }
+  onMount(() => {
+    albumsStore.fetch();
   });
 
   async function handleMove() {

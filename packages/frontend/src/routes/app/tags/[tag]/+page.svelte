@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { goto, invalidate } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { ArrowLeft, Edit, Trash2 } from 'lucide-svelte';
-  import { getTag, updateTag, deleteTag, listImages, listTags } from '$lib/api/client';
+  import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
+  import { tagsStore } from '$lib/stores/tags.svelte';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
@@ -24,7 +25,6 @@
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
   let tagDetails = $state<TagResource | null>(null);
-  let tags = $state<TagResource[]>([]);
   let prefetchTriggered = $state(false);
   let searchMode = $state(false);
 
@@ -41,17 +41,7 @@
   });
 
   onMount(() => {
-    (async () => {
-      try {
-        const tagsRes = await listTags();
-        tags = tagsRes.data;
-      } catch (err) {
-        handleError(err, {
-          operation: 'Load tags',
-          component: 'TagDetailPage',
-        });
-      }
-    })();
+    tagsStore.fetch();
 
     return setupInfiniteScroll(
       () => !loadingMore && !!nextCursor && !searchMode && !prefetchTriggered,
@@ -70,9 +60,6 @@
     }
   }
 
-  async function handleDataChange() {
-    await invalidate(() => true);
-  }
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
@@ -96,6 +83,7 @@
     try {
       await updateTag(tag, data);
       toast.success(t(m.toast_tag_updated));
+      tagsStore.refresh();
       await loadTagDetails();
     } catch (err) {
       handleError(err, {
@@ -111,6 +99,7 @@
     try {
       await deleteTag(tag);
       toast.success(t(m.toast_tag_deleted));
+      tagsStore.refresh();
       goto('/app/tags');
     } catch (err) {
       handleError(err, {
@@ -178,12 +167,11 @@
   <ImagesViewContainer
     bind:images
     bind:searchMode
-    {tags}
+    tags={tagsStore.tags}
     fixedTag={tag}
     showAlbumBadge={true}
     emptyStateTitle={t(m.tags_noImagesWithTag)}
     emptyStateDescription={t(m.tags_noImagesDescription)}
-    onDataChange={handleDataChange}
   />
 
   {#if !searchMode && images.length > 0}

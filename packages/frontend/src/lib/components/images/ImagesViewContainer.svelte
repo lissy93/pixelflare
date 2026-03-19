@@ -297,9 +297,6 @@
     }
   });
 
-  function handleDataChange(imageId?: string, isFavourited?: boolean) {
-    onDataChange?.(imageId, isFavourited);
-  }
 
   function handleRowContextMenu(e: MouseEvent) {
     const row = (e.target as HTMLElement).closest('tr');
@@ -356,7 +353,7 @@
       <span class="loading loading-spinner loading-lg text-primary"></span>
     </div>
   {:else if viewMode === 'grid'}
-    <ImageGrid images={sortedImages} {tagsMap} {showAlbumBadge} onDataChange={handleDataChange} />
+    <ImageGrid images={sortedImages} {tagsMap} {showAlbumBadge} {onDataChange} />
   {:else}
     {#if imageStats.size > 0}
       <div class="flex justify-end">
@@ -375,7 +372,7 @@
       <BulkActionsToolbar
         selectedImages={detailSelection.selectedItems}
         {tagsMap}
-        onDataChange={handleDataChange}
+        {onDataChange}
         onClearSelection={detailSelection.clearSelection}
         onSelectAll={detailSelection.selectAll}
         totalCount={sortedImages.length}

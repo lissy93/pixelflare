@@ -4,8 +4,8 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { Loader2, Upload } from 'lucide-svelte';
-  import { listAlbums } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
+  import { albumsStore } from '$lib/stores/albums.svelte';
   import toast from '$lib/components/ui/Toast';
   import ImageEditorModal from '$lib/components/editor/ImageEditorModal.svelte';
   import FileUploadCard from '$lib/components/upload/FileUploadCard.svelte';
@@ -33,7 +33,7 @@
 
   // State - use global uppy instance
   const uppy = $derived(uppyStore.instance);
-  let albums = $state<string[]>([]);
+  const albums = $derived(albumsStore.albums.map((a) => a.album));
   let selectedAlbum = $state('images');
   let editingFile = $state<{ id: string; file: File; name: string } | null>(null);
   let showImportModal = $state(false);
@@ -154,13 +154,7 @@
       }
     }
 
-    // Fetch albums and tags after Uppy is properly set up
-    try {
-      const response = await listAlbums();
-      albums = response.data.map((a) => a.album);
-    } catch (err) {
-      handleError(err, { operation: 'Load albums', component: 'UploadPage' });
-    }
+    albumsStore.fetch();
 
     // Fetch tags for autocomplete (silently fails if error)
     tagsStore.fetch();
@@ -437,7 +431,7 @@
             onRemove={() => removeFile(file.id)}
             bulkTags={bulkSettings.bulkTags}
             suggestedTags={tagsStore.tagStrings}
-            bind:albums
+            {albums}
             bind:selectedAlbum
             horizontal
           />
@@ -482,7 +476,7 @@
         <!-- Combined Settings & Add More Files Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
           <UploadSettings
-            bind:albums
+            {albums}
             bind:selectedAlbum
             bind:bulkTags={bulkSettings.bulkTags}
             bind:nsfw={bulkSettings.bulkNsfw}

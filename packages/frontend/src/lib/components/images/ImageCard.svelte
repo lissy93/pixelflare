@@ -29,6 +29,7 @@
   import EncryptedImagePlaceholder from '$lib/components/public-profile/EncryptedImagePlaceholder.svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
+  import { favouritesStore } from '$lib/stores/favourites.svelte';
   import {
     deleteImage,
     restoreImage,
@@ -218,12 +219,10 @@
     e.stopPropagation();
 
     if (favouriteLoading) return;
-
     favouriteLoading = true;
     const previousState = isFavourited;
-
-    // Optimistic update
-    isFavourited = !isFavourited;
+    isFavourited = !isFavourited; // Kinda hacky, but prevents a $effect revert
+    image.is_favourited = isFavourited;
 
     try {
       if (previousState) {
@@ -234,16 +233,16 @@
         toast.success('Added to favourites');
       }
 
-      // Notify parent if callback provided (for client-side data like favourites page)
       if (onFavouriteChange) {
         await onFavouriteChange(image.id, !previousState);
       } else {
-        // Only reload if no callback (for pages using SvelteKit load function)
         await invalidate(() => true);
       }
+      favouritesStore.refresh();
     } catch (err) {
-      // Revert optimistic update on error
+      // Revert both on error
       isFavourited = previousState;
+      image.is_favourited = previousState;
       handleError(err, {
         operation: 'Toggle favourite',
         component: 'ImageCard',

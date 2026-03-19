@@ -11,6 +11,7 @@
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import type { TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
+  import { tagsStore } from '$lib/stores/tags.svelte';
 
   const { data } = $props();
   let tags = $state<TagResource[]>([]);
@@ -22,6 +23,7 @@
 
   $effect(() => {
     tags = data.tags;
+    tagsStore.seed(data.tags);
   });
 
   const pageTitle = $derived.by(() => t(m.tags_title));
@@ -43,9 +45,9 @@
     try {
       await deleteTag(tagToDelete.tag);
       toast.success(t(m.toast_tag_deleted));
-      // Remove the tag from the list
       tags = tags.filter((t) => t.tag !== tagToDelete?.tag);
       tagToDelete = null;
+      tagsStore.refresh();
     } catch (err) {
       handleError(err, {
         operation: 'Delete tag',
@@ -72,8 +74,8 @@
     try {
       const newTag = await createTag(data);
       toast.success(t(m.toast_tag_created));
-      // Add the new tag to the list
       tags = [...tags, { ...newTag, count: 0 }];
+      tagsStore.refresh();
     } catch (err) {
       // Log the error once with context
       handleError(err, {
@@ -94,13 +96,13 @@
     try {
       await updateTag(tagToEdit.tag, data);
       toast.success(t(m.toast_tag_updated));
-      // Update the tag in the list
       tags = tags.map((t) =>
         t.tag === tagToEdit?.tag
           ? { ...t, tag: data.tag, description: data.description, color: data.color }
           : t
       );
       tagToEdit = null;
+      tagsStore.refresh();
     } catch (err) {
       handleError(err, {
         operation: 'Update tag',

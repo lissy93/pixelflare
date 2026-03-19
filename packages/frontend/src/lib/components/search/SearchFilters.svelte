@@ -3,8 +3,7 @@
   import { X, Loader2, Calendar, Check } from 'lucide-svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { tagsStore } from '$lib/stores/tags.svelte';
-  import { listAlbums } from '$lib/api/client';
-  import type { AlbumResource } from '$shared/types';
+  import { albumsStore } from '$lib/stores/albums.svelte';
   import type { SortOption } from '$lib/stores/search.svelte';
   import { t, m } from '$lib/utils/language';
 
@@ -16,16 +15,9 @@
 
   const { updateURL, onApply, onClear }: Props = $props();
 
-  let albums = $state<AlbumResource[]>([]);
-
-  onMount(async () => {
+  onMount(() => {
     tagsStore.fetch();
-    try {
-      const response = await listAlbums();
-      albums = response.data;
-    } catch (err) {
-      console.warn('Failed to load albums:', err);
-    }
+    albumsStore.fetch();
   });
 
   function handleSortChange(sort: SortOption) {
@@ -143,7 +135,7 @@
           disabled={searchStore.loading}
         >
           <option value="">{t(m.albums_all)}</option>
-          {#each albums as album (album.album)}
+          {#each albumsStore.albums as album (album.album)}
             <option value={album.album}>{album.title}</option>
           {/each}
         </select>
