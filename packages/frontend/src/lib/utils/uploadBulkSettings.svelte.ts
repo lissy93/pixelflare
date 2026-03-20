@@ -1,8 +1,3 @@
-/**
- * Composable for managing bulk upload settings
- * Automatically applies bulk settings to files that haven't been manually modified
- */
-
 import { untrack } from 'svelte';
 import type { UploadStore } from '$lib/stores/upload.svelte';
 import {
@@ -56,24 +51,21 @@ export function useUploadBulkSettings(uploadStore: UploadStore) {
           (file: import('$lib/stores/upload.svelte').FileMetadata) => {
             const updates: Partial<typeof file> = {};
 
-            // Checkboxes always apply to all files that haven't been manually modified
-            if (!file.nsfwManuallyModified) updates.nsfw = bulkSettings.nsfw;
-            if (!file.stripMetadataManuallyModified)
-              updates.stripMetadata = bulkSettings.stripMetadata;
-            if (!file.preserveExtensionManuallyModified)
+            const m = file.manuallyModified;
+            if (!m.has('nsfw')) updates.nsfw = bulkSettings.nsfw;
+            if (!m.has('stripMetadata')) updates.stripMetadata = bulkSettings.stripMetadata;
+            if (!m.has('preserveExtension'))
               updates.preserveExtension = bulkSettings.preserveExtension;
-            if (!file.encryptManuallyModified) updates.encrypt = bulkSettings.encrypt;
-            if (!file.embedLicenseManuallyModified)
-              updates.embedLicense = bulkSettings.embedLicense;
+            if (!m.has('encrypt')) updates.encrypt = bulkSettings.encrypt;
+            if (!m.has('embedLicense')) updates.embedLicense = bulkSettings.embedLicense;
 
             // License only updates files that match the previous bulk license
             if (file.license === state.previousBulkLicense) {
               updates.license = bulkSettings.license;
             }
 
-            // Visibility and expiration only apply if not manually modified
-            if (!file.visibilityManuallyModified) updates.visibility = bulkSettings.visibility;
-            if (!file.expirationManuallyModified) updates.expiration = bulkSettings.expiration;
+            if (!m.has('visibility')) updates.visibility = bulkSettings.visibility;
+            if (!m.has('expiration')) updates.expiration = bulkSettings.expiration;
 
             return { ...file, ...updates };
           }

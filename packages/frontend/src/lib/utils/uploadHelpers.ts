@@ -87,7 +87,7 @@ export function createUppy(
   uppy.on('files-added', () => syncFromUppy(uppy));
   uppy.on('file-removed', () => syncFromUppy(uppy));
   uppy.on('thumbnail:generated', (file, preview) => {
-    uploadStore.updateFilePreview(file.id, preview);
+    uploadStore.updateFile(file.id, { preview });
   });
 
   return uppy;

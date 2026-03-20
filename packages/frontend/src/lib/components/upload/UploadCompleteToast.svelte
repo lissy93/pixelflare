@@ -1,26 +1,21 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { CircleCheck, XCircle } from 'lucide-svelte';
-  import toast from '$lib/components/ui/Toast';
 
   interface Props {
     successCount: number;
     failCount: number;
-    toastId: number;
+    onDismiss: () => void;
   }
 
-  const { successCount, failCount, toastId }: Props = $props();
+  const { successCount, failCount, onDismiss }: Props = $props();
 
   const hasSuccess = $derived(successCount > 0);
   const hasFailures = $derived(failCount > 0);
 
   function viewResults() {
-    toast.dismiss(toastId);
+    onDismiss();
     goto('/app/upload');
-  }
-
-  function dismiss() {
-    toast.dismiss(toastId);
   }
 </script>
 
@@ -57,7 +52,7 @@
 
     <div class="flex items-center gap-2">
       <button onclick={viewResults} class="btn btn-xs btn-primary"> View results </button>
-      <button onclick={dismiss} class="btn btn-xs btn-ghost"> Dismiss </button>
+      <button onclick={onDismiss} class="btn btn-xs btn-ghost"> Dismiss </button>
     </div>
   </div>
 </div>

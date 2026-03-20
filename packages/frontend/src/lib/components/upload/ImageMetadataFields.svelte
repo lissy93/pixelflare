@@ -66,7 +66,7 @@
         <input
           type="checkbox"
           bind:checked={file.nsfw}
-          onchange={() => (file.nsfwManuallyModified = true)}
+          onchange={() => file.manuallyModified.add('nsfw')}
           disabled={!NSFW_ALLOWED || uploading}
           class="checkbox checkbox-sm"
         />
@@ -82,7 +82,7 @@
         <input
           type="checkbox"
           bind:checked={file.stripMetadata}
-          onchange={() => (file.stripMetadataManuallyModified = true)}
+          onchange={() => file.manuallyModified.add('stripMetadata')}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -98,7 +98,7 @@
         <input
           type="checkbox"
           bind:checked={file.preserveExtension}
-          onchange={() => (file.preserveExtensionManuallyModified = true)}
+          onchange={() => file.manuallyModified.add('preserveExtension')}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -114,7 +114,7 @@
         <input
           type="checkbox"
           bind:checked={file.encrypt}
-          onchange={() => (file.encryptManuallyModified = true)}
+          onchange={() => file.manuallyModified.add('encrypt')}
           disabled={uploading}
           class="checkbox checkbox-sm"
         />
@@ -130,7 +130,7 @@
     id={`license-${file.id}`}
     bind:value={file.license}
     onchange={() => {
-      file.licenseManuallyModified = true;
+      file.manuallyModified.add('license');
       if (file.license === 'none') file.embedLicense = false;
     }}
     disabled={uploading}
@@ -144,7 +144,7 @@
         checked={file.license !== 'none' && file.embedLicense}
         onchange={(e: Event) => {
           file.embedLicense = (e.target as HTMLInputElement).checked;
-          file.embedLicenseManuallyModified = true;
+          file.manuallyModified.add('embedLicense');
         }}
         disabled={uploading || file.license === 'none'}
         class="checkbox checkbox-sm"
@@ -163,7 +163,7 @@
     id={`visibility-${file.id}`}
     label="Visibility"
     bind:value={file.visibility}
-    onchange={() => (file.visibilityManuallyModified = true)}
+    onchange={() => file.manuallyModified.add('visibility')}
     tooltip={LOCKED_VISIBILITY_MESSAGE}
   >
     {#each VISIBILITY_OPTIONS as visibility}
@@ -176,7 +176,7 @@
     id={`expiration-${file.id}`}
     label="Expiration"
     bind:value={file.expiration}
-    onchange={() => (file.expirationManuallyModified = true)}
+    onchange={() => file.manuallyModified.add('expiration')}
     disabled={uploading}
     tooltip="Set when this image should automatically be deleted"
   >
