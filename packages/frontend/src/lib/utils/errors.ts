@@ -1,229 +1,115 @@
-/**
- * Robust error handling utilities
- *
- * Provides type-safe error handling with proper logging integration.
- * Designed to never throw errors itself.
- */
-
 import { logger } from './logger';
-import { dev } from '$app/environment';
 
-export interface AppError {
-  message: string;
+export class AppError extends Error {
   code?: string;
   status?: number;
   details?: Record<string, unknown>;
-  cause?: Error;
+
+  constructor(
+    message: string,
+    opts?: { code?: string; status?: number; details?: Record<string, unknown>; cause?: unknown }
+  ) {
+    super(message, { cause: opts?.cause });
+    this.name = 'PixelflareError';
+    this.code = opts?.code;
+    this.status = opts?.status;
+    this.details = opts?.details;
+  }
 }
 
-/**
- * Safely converts any value to an AppError
- * This function is designed to never throw
- */
-export function toAppError(error: unknown, defaultMessage = 'An error occurred'): AppError {
+export interface HandleErrorContext {
+  operation?: string;
+  component?: string;
+  severity?: 'error' | 'warn';
+  toast?: boolean | string;
+  meta?: Record<string, unknown>;
+}
+
+function toError(err: unknown): Error {
+  if (err instanceof Error) return err;
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const obj = err as Record<string, unknown>;
+    return new AppError(String(obj.message), {
+      code: obj.code as string | undefined,
+      status: obj.status as number | undefined,
+      details: obj.details as Record<string, unknown> | undefined,
+    });
+  }
+  if (typeof err === 'string') return new Error(err);
+  return new Error(String(err));
+}
+
+// Pluggable handlers — wired up in app init, no circular imports
+let onToast: ((message: string, level: 'error' | 'warn') => void) | null = null;
+let onReport: ((error: Error, context?: Record<string, unknown>) => void) | null = null;
+
+export function setToastHandler(handler: typeof onToast) {
+  onToast = handler;
+}
+export function setReportHandler(handler: typeof onReport) {
+  onReport = handler;
+}
+
+export function handleError(err: unknown, context?: HandleErrorContext): Error {
+  const error = toError(err);
+  const severity = context?.severity ?? 'error';
+  const { toast: toastOpt, severity: _s, ...logCtx } = context ?? {};
+
+  const message = context?.operation ? `${context.operation}: ${error.message}` : error.message;
+
+  if (severity === 'warn') {
+    logger.warn(message, logCtx);
+  } else {
+    logger.error(message, error, logCtx);
+  }
+
   try {
-    // Already an AppError
-    if (isAppError(error)) {
-      return error;
-    }
-
-    // Standard Error object
-    if (error instanceof Error) {
-      return {
-        message: error.message || defaultMessage,
-        cause: error,
-      };
-    }
-
-    // API error-like object
-    if (isErrorLike(error)) {
-      return {
-        message: error.message || defaultMessage,
-        code: error.code,
-        status: error.status,
-        details: error.details,
-      };
-    }
-
-    // String error
-    if (typeof error === 'string' && error.length > 0) {
-      return { message: error };
-    }
-
-    // Fallback for unknown error types
-    return {
-      message: defaultMessage,
-      details: { originalError: safeStringify(error) },
-    };
+    onReport?.(error, logCtx);
   } catch {
-    // Last resort if even error conversion fails
-    return { message: defaultMessage };
+    /* never break error handling */
   }
-}
 
-/**
- * Type guard for AppError
- */
-function isAppError(value: unknown): value is AppError {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'message' in value &&
-    typeof (value as AppError).message === 'string'
-  );
-}
-
-/**
- * Type guard for error-like objects
- */
-function isErrorLike(value: unknown): value is {
-  message?: string;
-  code?: string;
-  status?: number;
-  details?: Record<string, unknown>;
-} {
-  return typeof value === 'object' && value !== null && ('message' in value || 'code' in value);
-}
-
-/**
- * Safely stringify any value without throwing
- */
-function safeStringify(value: unknown): string {
-  try {
-    if (value === null) return 'null';
-    if (value === undefined) return 'undefined';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return '[Unable to stringify]';
-  }
-}
-
-/**
- * Handle error with logging and optional user message
- */
-export function handleError(
-  error: unknown,
-  context?: {
-    operation?: string;
-    component?: string;
-    url?: string;
-    [key: string]: unknown;
-  }
-): AppError {
-  try {
-    const appError = toAppError(error);
-
-    // Build context
-    const logContext = context ? { ...context } : {};
-    if (appError.code) logContext.code = appError.code;
-    if (appError.status) logContext.status = appError.status;
-    if (appError.details) logContext.details = appError.details;
-
-    // Build contextual error message
-    let logMessage = appError.message;
-    if (context?.operation) {
-      // Use operation to create more contextual message
-      logMessage = `${context.operation} failed: ${appError.message}`;
-    }
-
-    // Log the error
-    logger.error(
-      logMessage,
-      appError.cause || error,
-      Object.keys(logContext).length > 0 ? logContext : undefined
-    );
-
-    return appError;
-  } catch (err) {
-    // If error handling itself fails, log with minimal context
+  if (toastOpt) {
+    const toastMsg = typeof toastOpt === 'string' ? toastOpt : getUserMessage(error);
     try {
-      logger.error('Error in error handler', err);
+      onToast?.(toastMsg, severity);
     } catch {
-      // Absolute fallback - console.error without any processing
-      console.error('Critical: Error handler failed', err);
+      /* never break error handling */
     }
-    return { message: 'An unexpected error occurred' };
   }
+
+  return error;
 }
 
-/**
- * Wrap an async function with error handling
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function withErrorHandling<T extends (...args: any[]) => Promise<any>>(
-  fn: T,
-  options?: {
-    operation?: string;
-    onError?: (error: AppError) => void;
-  }
-): T {
-  return (async (...args: Parameters<T>) => {
-    try {
-      return await fn(...args);
-    } catch (error) {
-      const appError = handleError(error, { operation: options?.operation });
-      if (options?.onError) {
-        try {
-          options.onError(appError);
-        } catch (err) {
-          logger.error('Error in error handler callback', err);
-        }
-      }
-      throw appError;
-    }
-  }) as T;
+export function handleWarn(err: unknown, context?: HandleErrorContext): Error {
+  return handleError(err, { ...context, severity: 'warn' });
 }
 
-/**
- * Get user-friendly error message (safe for display)
- */
+const STATUS_MESSAGES: Record<number, string> = {
+  400: 'Invalid request — please check your input and try again',
+  401: 'You need to be logged in to perform this action',
+  403: 'You do not have permission to perform this action',
+  404: 'The requested resource was not found',
+  413: 'File is too large — please choose a smaller file',
+  415: 'Unsupported file type',
+  422: 'Invalid data — the file may be corrupted',
+  429: 'Too many requests — please wait a moment and try again',
+  500: 'A server error occurred — please try again later',
+  502: 'Service temporarily unavailable — please try again',
+  503: 'Service unavailable — this feature may not yet be configured on this instance',
+  504: 'Request timed out — please try again',
+};
+
 export function getUserMessage(error: unknown): string {
-  try {
-    const appError = toAppError(error);
-
-    // In development, show full message
-    if (dev) {
-      return appError.message;
-    }
-
-    // In production, sanitize sensitive info
-    if (appError.status === 401 || appError.code === 'UNAUTHORIZED') {
-      return 'You need to be logged in to perform this action';
-    }
-    if (appError.status === 403 || appError.code === 'FORBIDDEN') {
-      return 'You do not have permission to perform this action';
-    }
-    if (appError.status === 404 || appError.code === 'NOT_FOUND') {
-      return 'The requested resource was not found';
-    }
-    if (appError.status === 429 || appError.code === 'RATE_LIMITED') {
-      return 'Too many requests. Please try again later';
-    }
-    if (appError.status && appError.status === 503) {
-      return 'Service unavailable. This feature may not yet be configured on this instance.';
-    }
-    if (appError.status && appError.status >= 500) {
-      return 'A server error occurred. Please try again later';
-    }
-
-    // Return the message if it looks safe
-    if (appError.message && !appError.message.toLowerCase().includes('stack')) {
-      return appError.message;
-    }
-    return 'An error occurred. Please try again';
-  } catch {
-    return 'An error occurred when throwing the error. That is awkward.';
+  if (error instanceof AppError) {
+    if (error.status && STATUS_MESSAGES[error.status]) return STATUS_MESSAGES[error.status];
+    if (error.code === 'UNAUTHORIZED') return STATUS_MESSAGES[401];
+    if (error.code === 'FORBIDDEN') return STATUS_MESSAGES[403];
+    if (error.code === 'NOT_FOUND') return STATUS_MESSAGES[404];
+    if (error.code === 'RATE_LIMITED') return STATUS_MESSAGES[429];
+    if (error.status && error.status >= 500) return STATUS_MESSAGES[500];
   }
-}
-
-/**
- * Assert that a condition is true, throw AppError if not
- */
-export function assert(condition: unknown, message: string, code?: string): asserts condition {
-  if (!condition) {
-    const error: AppError = { message, code };
-    throw error;
-  }
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  return 'An error occurred';
 }

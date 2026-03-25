@@ -47,7 +47,6 @@
 
       return true;
     } catch (err) {
-      console.error('Failed to start camera:', err);
       const error = err as Error & { name: string };
 
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
@@ -59,8 +58,11 @@
       } else if (error.name === 'OverconstrainedError') {
         toast.error(t(m.toast_camera_notReadable));
       } else {
-        handleError(error, { operation: 'Start camera', component: 'CameraModal' });
-        toast.error(t(m.toast_camera_error));
+        handleError(error, {
+          operation: 'Start camera',
+          component: 'CameraModal',
+          toast: t(m.toast_camera_error),
+        });
       }
 
       return false;
@@ -114,14 +116,16 @@
       toast.success(t(m.toast_photo_success));
       onClose();
     } catch (err) {
-      console.error('Failed to capture photo:', err);
       const error = err as Error;
 
       if (error.message?.includes('duplicate')) {
         toast.warning(t(m.toast_photo_alreadyQueued));
       } else {
-        handleError(error, { operation: 'Capture photo', component: 'CameraModal' });
-        toast.error(t(m.toast_photo_error));
+        handleError(error, {
+          operation: 'Capture photo',
+          component: 'CameraModal',
+          toast: t(m.toast_photo_error),
+        });
       }
     } finally {
       isCapturing = false;

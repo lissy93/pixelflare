@@ -140,12 +140,28 @@ function writeToConsole(level: LogLevel, ...args: unknown[]): void {
   }
 }
 
+export type ErrorHook = (
+  level: LogLevel,
+  message: string,
+  error?: unknown,
+  context?: Record<string, unknown>
+) => void;
+
+let errorHook: ErrorHook | null = null;
+
 function log(level: LogLevel, message: string, context?: Record<string, unknown>, err?: unknown) {
   if (!shouldLog(level)) return;
   if (browser) {
     printBrowser(level, message, context, err);
   } else {
     printServer(level, message, context, err);
+  }
+  if (errorHook && ORDER[level] >= ORDER['warn']) {
+    try {
+      errorHook(level, message, err, context);
+    } catch {
+      // Never let the hook break logging
+    }
   }
 }
 
@@ -158,4 +174,8 @@ export const logger = {
   getLevel,
   setLevel,
   refreshLevel,
+  /** Register a hook for remote error reporting (Sentry, Glitchtip, etc.) */
+  onError(hook: ErrorHook | null) {
+    errorHook = hook;
+  },
 };

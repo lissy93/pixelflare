@@ -6,25 +6,35 @@
   import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { initializeLanguage, t, m } from '$lib/utils/language';
   import { recoverPendingUploads } from '$lib/utils/pendingUploads';
-  import { Toaster } from '$lib/components/ui/Toast';
+  import toast, { Toaster } from '$lib/components/ui/Toast';
   import { browser } from '$app/environment';
   import { logger } from '$lib/utils/logger';
-  import { handleError } from '$lib/utils/errors';
+  import { handleError, handleWarn, setToastHandler } from '$lib/utils/errors';
 
   const { children } = $props();
 
+  // Wire up error --> toast bridge
+  setToastHandler((message, level) => {
+    if (level === 'warn') toast.warning(message);
+    else toast.error(message, { duration: 7000 });
+  });
+
   onMount(async () => {
+    // Catch unhandled promise rejections for logging
+    window.addEventListener('unhandledrejection', (event) => {
+      handleError(event.reason, { operation: 'Unhandled promise rejection', component: 'global' });
+    });
+
     // Initialize translations for user's language
     initializeLanguage();
     // Check auth status (no redirect on public pages)
     authStore.check(false);
     // Initialize accessibility settings
     accessibilityStore.init();
-    // Load user settings from API (non-blocking, background)
+    // Load user settings from API
     settingsStore.load();
 
-    // Recover pending uploads (fire-and-forget, non-blocking)
-    // This will attempt to complete any uploads that succeeded but didn't call /complete
+    // Recover pending uploads, and complete any succeeded uploads which didn't call /complete
     recoverPendingUploads().catch((err) => {
       handleError(err, {
         operation: 'Recover pending uploads',
@@ -54,9 +64,9 @@
                 setInterval(
                   () => {
                     registration.update().catch((err) => {
-                      logger.warn('Service Worker update check failed', {
+                      handleWarn(err, {
+                        operation: 'Service Worker update check',
                         component: 'PWA',
-                        error: err,
                       });
                     });
                   },

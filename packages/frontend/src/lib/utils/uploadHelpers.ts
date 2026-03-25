@@ -89,6 +89,12 @@ export function createUppy(
   uppy.on('thumbnail:generated', (file, preview) => {
     uploadStore.updateFile(file.id, { preview });
   });
+  uppy.on('thumbnail:error', (file, error) => {
+    uploadStore.updateFile(file.id, {
+      error: 'Image could not be loaded — file may be corrupted or invalid',
+    });
+    handleError(error, { operation: 'Generate thumbnail', component: 'UploadHelpers' });
+  });
 
   return uppy;
 }
@@ -98,8 +104,11 @@ export function createUppy(
  */
 export function addImageFile(uppy: Uppy, file: File) {
   if (!uppy) {
-    console.error('Uppy not initialized');
-    toast.error('Upload system not ready');
+    handleError(new Error('Uppy not initialized'), {
+      operation: 'Add image file',
+      component: 'UploadHelpers',
+      toast: 'Upload system not ready',
+    });
     return;
   }
 
@@ -110,18 +119,15 @@ export function addImageFile(uppy: Uppy, file: File) {
       data: file,
     });
   } catch (err) {
-    console.error('Failed to add file:', err);
-
-    // Provide user-friendly error messages based on error type
-    const error = err as Error;
-    if (error.message && error.message.includes('duplicate')) {
-      toast.warning(`"${file.name}" is already in the upload queue`);
-    } else if (error.message && error.message.includes('size')) {
-      toast.error(`"${file.name}" is too large (max 100MB)`);
-    } else if (error.message && error.message.includes('type')) {
-      toast.error(`"${file.name}" has an unsupported file type`);
+    if ((err as Error & { isRestriction?: boolean }).isRestriction) {
+      // Uppy restriction errors (duplicate, size, type) have user-friendly messages
+      toast.warning((err as Error).message);
     } else {
-      toast.error(`Failed to add "${file.name}"`);
+      handleError(err, {
+        operation: 'Add image file',
+        component: 'UploadHelpers',
+        toast: `Failed to add "${file.name}"`,
+      });
     }
   }
 }
@@ -191,14 +197,18 @@ export async function importImageFromURL(
       toast.dismiss(toastId);
     }
 
-    // Provide user-friendly timeout message
-    if (err instanceof Error && err.name === 'AbortError') {
-      toast.error('Image import timed out - URL may be too slow or unreachable');
+    let toastMsg: string | boolean | undefined;
+    if (!silent) {
+      toastMsg =
+        err instanceof Error && err.name === 'AbortError'
+          ? 'Image import timed out — URL may be too slow or unreachable'
+          : true;
     }
 
     handleError(err, {
       operation: 'Import image from URL',
       component: 'UploadHelpers',
+      toast: toastMsg,
     });
     throw err;
   }
@@ -227,8 +237,7 @@ export async function importManyImages(
     try {
       await importImageFromURL(uppy, u, { silent: true });
       ok++;
-    } catch (e) {
-      console.error('Import failed', u, e);
+    } catch {
       bad++;
     }
   }
@@ -282,7 +291,11 @@ export async function handleImagePaste(e: ClipboardEvent, uppy: Uppy | null): Pr
     if (text && (!items || !Array.from(items).some((i) => i.type.startsWith('image/')))) {
       const urls = parseUrls(text);
       if (urls.length === 1) {
-        await importImageFromURL(uppy, urls[0]);
+        try {
+          await importImageFromURL(uppy, urls[0]);
+        } catch {
+          // Already logged and toasted inside importImageFromURL
+        }
       } else if (urls.length > 1) {
         await importManyImages(uppy, urls);
       } else {
@@ -293,6 +306,7 @@ export async function handleImagePaste(e: ClipboardEvent, uppy: Uppy | null): Pr
     handleError(err, {
       operation: 'Paste from clipboard',
       component: 'UploadHelpers',
+      toast: 'Failed to paste from clipboard',
     });
   }
 }

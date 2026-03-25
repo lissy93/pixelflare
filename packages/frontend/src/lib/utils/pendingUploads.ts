@@ -6,6 +6,8 @@
  */
 
 import { completeImageUpload } from '$lib/api/client';
+import { handleError, handleWarn } from '$lib/utils/errors';
+import { logger } from '$lib/utils/logger';
 
 const STORAGE_KEY = 'pixflare_pending_uploads';
 const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours - matches cleanup job grace period
@@ -65,7 +67,10 @@ function savePendingUploads(pending: PendingUpload[]): void {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
     }
   } catch (err) {
-    console.error('Failed to save pending uploads to localStorage', err);
+    handleError(err, {
+      operation: 'save pending uploads to localStorage',
+      component: 'pendingUploads',
+    });
   }
 }
 
@@ -117,7 +122,7 @@ export async function recoverPendingUploads(): Promise<{
     return { attempted: 0, succeeded: 0, failed: 0 };
   }
 
-  console.info(`[PendingUploads] Recovering ${pending.length} pending upload(s)`);
+  logger.info(`[PendingUploads] Recovering ${pending.length} pending upload(s)`);
 
   let succeeded = 0;
   let failed = 0;
@@ -132,7 +137,7 @@ export async function recoverPendingUploads(): Promise<{
       removePendingUpload(imageId);
       succeeded++;
 
-      console.info(`[PendingUploads] Successfully completed ${imageId}`);
+      logger.info(`[PendingUploads] Successfully completed ${imageId}`);
     } catch (err) {
       failed++;
 
@@ -151,12 +156,15 @@ export async function recoverPendingUploads(): Promise<{
         );
       } else {
         // Keep in pending for next recovery attempt
-        console.warn(`[PendingUploads] Failed to recover ${imageId}, will retry later`, err);
+        handleWarn(err, {
+          operation: `recover pending upload ${imageId}`,
+          component: 'pendingUploads',
+        });
       }
     }
   }
 
-  console.info(`[PendingUploads] Recovery complete: ${succeeded} succeeded, ${failed} failed`);
+  logger.info(`[PendingUploads] Recovery complete: ${succeeded} succeeded, ${failed} failed`);
 
   return { attempted: pending.length, succeeded, failed };
 }

@@ -6,6 +6,7 @@
   import { getUserUsageStats } from '$lib/api/client';
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
   import CollapsibleSection from '$lib/components/dashboard/CollapsibleSection.svelte';
@@ -22,7 +23,7 @@
       try {
         stats = await getUserUsageStats(ANALYTICS_DEFAULT_DAYS, 0);
       } catch (err) {
-        console.error('Failed to load mini stats:', err);
+        handleWarn(err, { operation: 'load mini stats', component: 'MiniStatsOverview' });
         stats = null;
       } finally {
         loading = false;

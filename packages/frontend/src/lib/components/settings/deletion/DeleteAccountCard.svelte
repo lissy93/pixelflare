@@ -44,8 +44,11 @@
       // Clear auth session and redirect
       await authStore.logout();
     } catch (err) {
-      handleError(err, { operation: 'Delete account', component: 'DeleteAccountCard' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Delete account',
+        component: 'DeleteAccountCard',
+        toast: 'Failed to delete account',
+      });
       deleting = false;
     }
   }

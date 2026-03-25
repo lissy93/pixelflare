@@ -69,7 +69,6 @@
     prefetchTriggered = false;
   });
 
-
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
     loadingMore = true;
@@ -122,8 +121,8 @@
       handleError(err, {
         operation: 'Update album',
         component: 'AlbumPage',
+        toast: 'Failed to update album',
       });
-      toast.fromError(err);
     } finally {
       updating = false;
     }
@@ -143,8 +142,8 @@
       handleError(err, {
         operation: 'Delete album',
         component: 'AlbumPage',
+        toast: 'Failed to delete album',
       });
-      toast.fromError(err);
       deleting = false;
     }
   }

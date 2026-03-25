@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Copy, Check, Share2 } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
 
   interface Props {
     isOpen?: boolean;
@@ -42,13 +43,19 @@
   }
 
   function handleCopyLink() {
-    navigator.clipboard.writeText(url);
-    copied = true;
-    toast.success('Link copied to clipboard');
-
-    setTimeout(() => {
-      copied = false;
-    }, 2000);
+    navigator.clipboard.writeText(url).then(
+      () => {
+        copied = true;
+        toast.success('Link copied to clipboard');
+        setTimeout(() => (copied = false), 2000);
+      },
+      (err) =>
+        handleError(err, {
+          operation: 'Copy link',
+          component: 'ShareModal',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   }
 </script>
 

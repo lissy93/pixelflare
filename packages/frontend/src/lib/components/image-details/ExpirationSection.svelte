@@ -86,8 +86,8 @@
       handleError(err, {
         operation: 'Update expiration',
         component: 'ExpirationSection',
+        toast: 'Failed to update expiration',
       });
-      toast.fromError(err);
     } finally {
       updating = false;
     }

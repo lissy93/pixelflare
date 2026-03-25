@@ -29,7 +29,11 @@
   const dropzoneHandlers = {
     onImportFromURL: () => (showImportModal = true),
     onActualImportFromURL: async (url: string) => {
-      if (uppy) await importImageFromURL(uppy, url);
+      try {
+        if (uppy) await importImageFromURL(uppy, url);
+      } catch {
+        // Already handled
+      }
     },
     onActualBulkImport: async (urls: string[]) => {
       if (uppy) await importManyImages(uppy, urls);

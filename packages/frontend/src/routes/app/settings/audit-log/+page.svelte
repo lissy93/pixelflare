@@ -90,8 +90,11 @@
         auditEnabled = false;
         return;
       }
-      handleError(err, { operation: 'Load audit logs', component: 'AuditLogPage' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Load audit logs',
+        component: 'AuditLogPage',
+        toast: 'Failed to load audit logs',
+      });
     } finally {
       loading = false;
       loadingMore = false;
@@ -146,8 +149,11 @@
         toast.error(t(m.settings_audit_log_disabled_title));
         return;
       }
-      handleError(err, { operation: 'Export audit log', component: 'AuditLogPage' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Export audit log',
+        component: 'AuditLogPage',
+        toast: 'Failed to export audit log',
+      });
     } finally {
       downloading = false;
     }

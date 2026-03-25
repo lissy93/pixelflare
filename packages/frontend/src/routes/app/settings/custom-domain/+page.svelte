@@ -5,8 +5,7 @@
   import CustomDomainManager from '$lib/components/settings/CustomDomainManager.svelte';
   import CustomDomainGuide from '$lib/components/settings/CustomDomainGuide.svelte';
   import { getCustomDomain } from '$lib/api/client';
-  import { logger } from '$lib/utils/logger';
-  import { getUserMessage } from '$lib/utils/errors';
+  import { handleWarn, getUserMessage } from '$lib/utils/errors';
   import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { TriangleAlert } from 'lucide-svelte';
@@ -36,7 +35,7 @@
         featureEnabled = false;
         error = getUserMessage(err);
       } else {
-        logger.error('Failed to load custom domain', err);
+        handleWarn(err, { operation: 'Load custom domain', component: 'CustomDomainPage' });
         error = getUserMessage(err);
       }
     } finally {

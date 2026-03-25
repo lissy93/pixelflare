@@ -16,7 +16,7 @@
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/ui-state/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
-  import { logger } from '$lib/utils/logger';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   let viewMode = $state<ViewMode>(getImageViewMode() || 'regular');
@@ -30,7 +30,7 @@
       embedPrefs = await loadEmbedPreferencesFromApi();
       enabledFormats = new Set(getEnabledEmbedFormats());
     } catch (err) {
-      logger.warn('Failed to load preferences from API', { error: err });
+      handleWarn(err, { operation: 'Load preferences', component: 'ImageViewEmbedSettings' });
     }
   });
 

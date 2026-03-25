@@ -4,6 +4,7 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -33,7 +34,7 @@
       const avg = measurements.reduce((a, b) => a + b, 0) / measurements.length;
       latency = Math.round(avg);
     } catch (error) {
-      console.error('Latency test failed:', error);
+      handleWarn(error, { operation: 'latency test', component: 'UserConnectionCard' });
       latency = null;
     } finally {
       testingLatency = false;

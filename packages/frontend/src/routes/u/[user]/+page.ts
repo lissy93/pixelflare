@@ -4,6 +4,7 @@
  */
 
 import { error } from '@sveltejs/kit';
+import { handleWarn } from '$lib/utils/errors';
 import { getPublicProfile, listPublicAlbums, listPublicImages } from '$lib/api/client';
 import { PAGINATION } from '@pixflare/config';
 import type { PageLoad } from './$types';
@@ -29,7 +30,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
       images: imagesResponse.data,
     };
   } catch (err) {
-    console.error('Failed to load public profile:', err);
+    handleWarn(err, { operation: 'Load public profile', component: 'PublicProfilePage' });
     throw error(404, 'User not found');
   }
 };

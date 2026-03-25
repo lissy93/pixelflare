@@ -25,8 +25,8 @@
       handleError(err, {
         operation: 'Load saved variants',
         component: 'SavedVariantsSettings',
+        toast: 'Failed to load saved variants',
       });
-      toast.fromError(err);
     } finally {
       loading = false;
     }
@@ -41,8 +41,8 @@
       handleError(err, {
         operation: 'Delete variant',
         component: 'SavedVariantsSettings',
+        toast: 'Failed to delete variant',
       });
-      toast.fromError(err);
     }
   }
 
@@ -78,8 +78,8 @@
       handleError(err, {
         operation: 'Update variant',
         component: 'SavedVariantsSettings',
+        toast: 'Failed to update variant',
       });
-      toast.fromError(err);
     }
   }
 

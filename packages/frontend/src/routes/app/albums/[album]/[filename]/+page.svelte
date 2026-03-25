@@ -184,8 +184,8 @@
       handleError(err, {
         operation: 'Load image details',
         component: 'GalleryImagePage',
+        toast: 'Failed to load image',
       });
-      toast.fromError(err);
       goto('/app/images');
     } finally {
       loading = false;
@@ -219,8 +219,8 @@
       handleError(err, {
         operation: 'Retry token generation',
         component: 'GalleryImagePage',
+        toast: 'Failed to generate access token',
       });
-      toast.fromError(err);
       tokenGenerationError = true;
     }
   }
@@ -235,8 +235,8 @@
       handleError(err, {
         operation: 'Copy URL',
         component: 'GalleryImagePage',
+        toast: 'Failed to copy URL',
       });
-      toast.fromError(err);
     }
   }
 
@@ -258,8 +258,8 @@
       handleError(err, {
         operation: 'Copy short URL',
         component: 'GalleryImagePage',
+        toast: 'Failed to copy short URL',
       });
-      toast.fromError(err);
     }
   }
 
@@ -272,8 +272,8 @@
       handleError(err, {
         operation: 'Download image',
         component: 'GalleryImagePage',
+        toast: 'Failed to download image',
       });
-      toast.fromError(err);
     }
   }
 
@@ -295,8 +295,8 @@
       handleError(err, {
         operation: 'Update image',
         component: 'GalleryImagePage',
+        toast: 'Failed to update image',
       });
-      toast.fromError(err);
       throw err;
     }
   }
@@ -311,8 +311,8 @@
       handleError(err, {
         operation: 'Delete image',
         component: 'GalleryImagePage',
+        toast: 'Failed to delete image',
       });
-      toast.fromError(err);
     }
   }
 
@@ -386,8 +386,8 @@
       handleError(err, {
         operation: 'Load image for editing',
         component: 'GalleryImagePage',
+        toast: 'Failed to load image for editing',
       });
-      toast.fromError(err);
     } finally {
       loading = false;
     }
@@ -454,8 +454,8 @@
       handleError(err, {
         operation: 'Replace image with edited version',
         component: 'GalleryImagePage',
+        toast: 'Failed to save edited image',
       });
-      toast.fromError(err);
     }
   }
 

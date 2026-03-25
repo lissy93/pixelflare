@@ -10,7 +10,7 @@ import {
   Loader as LoadingIcon,
 } from 'lucide-svelte';
 import type { IconComponent, MergedToastOptions, Toast, ToastOptions, ToastType } from './types';
-import { handleError, getUserMessage } from '$lib/utils/errors';
+import { logger } from '$lib/utils/logger';
 
 // Svelte 5 state using runes
 export const toasts = $state<Toast[]>([]);
@@ -79,9 +79,7 @@ function createToast(message: Toast['message'], type: ToastType, options?: Toast
     removeToastAfterDelay(id, mergedOptions.duration);
     return id;
   } catch (error) {
-    // Fallback if toast creation fails - log to console
-    handleError(error, { operation: 'Create toast' });
-    console.error('Failed to create toast:', message);
+    logger.error('Failed to create toast', error);
     return -1;
   }
 }
@@ -105,7 +103,7 @@ function updateToast(
       removeToastAfterDelay(id, mergedOptions.duration);
     }
   } catch (error) {
-    handleError(error, { operation: 'Update toast' });
+    logger.error('Failed to update toast', error);
   }
 }
 
@@ -153,7 +151,7 @@ export function dismiss(id: number) {
       timeouts.delete(id);
     }
   } catch (error) {
-    handleError(error, { operation: 'Dismiss toast' });
+    logger.error('Failed to dismiss toast', error);
   }
 }
 
@@ -192,22 +190,6 @@ toast.error = (message: Toast['message'], options?: ToastOptions) =>
 
 toast.warn = (message: Toast['message'], options?: ToastOptions) =>
   createToast(message, 'warning', options);
-
-/**
- * Display an error toast from an unknown error (auto-converts to user-friendly message)
- */
-toast.fromError = (error: unknown, options?: ToastOptions) => {
-  try {
-    const userMessage = getUserMessage(error);
-    return createToast(userMessage, 'error', {
-      duration: 7000, // Longer duration for errors
-      ...options,
-    });
-  } catch (err) {
-    handleError(err, { operation: 'Create error toast' });
-    return createToast('An error occurred', 'error', options);
-  }
-};
 
 /**
  * Wrap a promise to display a loading toast while the promise is pending.

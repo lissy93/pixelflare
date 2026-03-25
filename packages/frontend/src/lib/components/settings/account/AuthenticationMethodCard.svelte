@@ -5,6 +5,7 @@
   import { getUserInfo, type UserInfo } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';
   import { tooltip } from '$lib/actions/tooltip';
+  import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -31,7 +32,11 @@
     try {
       await authStore.logout();
     } catch (error) {
-      console.error('Logout failed:', error);
+      handleError(error, {
+        operation: 'logout',
+        component: 'AuthenticationMethodCard',
+        toast: 'Logout failed',
+      });
       loggingOut = false;
     }
   }

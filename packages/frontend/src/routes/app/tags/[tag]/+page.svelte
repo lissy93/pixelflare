@@ -56,10 +56,13 @@
     try {
       tagDetails = await getTag(tag);
     } catch (err) {
-      handleError(err, { operation: 'Load tag details', component: 'TagDetailPage', tag });
+      handleError(err, {
+        operation: 'Load tag details',
+        component: 'TagDetailPage',
+        meta: { tag },
+      });
     }
   }
-
 
   async function handleLoadMore() {
     if (loadingMore || !nextCursor) return;
@@ -89,8 +92,8 @@
       handleError(err, {
         operation: 'Update tag',
         component: 'TagDetailPage',
+        toast: 'Failed to update tag',
       });
-      toast.fromError(err);
       throw err;
     }
   }
@@ -105,8 +108,8 @@
       handleError(err, {
         operation: 'Delete tag',
         component: 'TagDetailPage',
+        toast: 'Failed to delete tag',
       });
-      toast.fromError(err);
     }
   }
 </script>

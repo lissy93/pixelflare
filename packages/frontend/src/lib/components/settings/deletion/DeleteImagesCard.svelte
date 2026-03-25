@@ -57,8 +57,11 @@
       // Sort albums alphabetically
       imagesByAlbum = new Map([...grouped.entries()].sort((a, b) => a[0].localeCompare(b[0])));
     } catch (err) {
-      handleError(err, { operation: 'Load images', component: 'DeleteImagesCard' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Load images',
+        component: 'DeleteImagesCard',
+        toast: 'Failed to load images',
+      });
     } finally {
       loading = false;
     }
@@ -153,8 +156,11 @@
       selectedImages = new Set();
       await loadImages();
     } catch (err) {
-      handleError(err, { operation: 'Bulk delete images', component: 'DeleteImagesCard' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Bulk delete images',
+        component: 'DeleteImagesCard',
+        toast: 'Failed to delete images',
+      });
     } finally {
       deleting = false;
     }

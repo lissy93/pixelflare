@@ -22,6 +22,7 @@
   import VariantComparisonChart from '$lib/components/stats/variants/VariantComparisonChart.svelte';
   import FormatAnalysisSection from '$lib/components/stats/FormatAnalysisSection.svelte';
   import { loadUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
+  import { handleWarn } from '$lib/utils/errors';
   import {
     classifyVariants,
     calculateVariantSummary,
@@ -58,7 +59,7 @@
       flowsData = flowsResult.flows;
     } catch (err) {
       error = err instanceof Error ? err.message : 'Failed to load statistics';
-      console.error('Error loading variant stats:', err);
+      handleWarn(err, { operation: 'Load variant stats', component: 'VariantStatsPage' });
     } finally {
       loading = false;
     }

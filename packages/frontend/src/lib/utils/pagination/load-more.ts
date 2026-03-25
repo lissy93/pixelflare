@@ -42,8 +42,11 @@ export async function loadMoreImages(
       nextCursor: limitReached && !sliding ? null : response.next_cursor,
     };
   } catch (err) {
-    handleError(err, { operation: 'Load more images', component });
-    toast.fromError(err);
+    handleError(err, {
+      operation: 'Load more images',
+      component,
+      toast: 'Failed to load more images',
+    });
     throw err;
   }
 }

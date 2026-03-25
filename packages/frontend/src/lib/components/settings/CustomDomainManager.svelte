@@ -3,7 +3,7 @@
   import { createEventDispatcher } from 'svelte';
   import { createCustomDomain, verifyCustomDomain, deleteCustomDomain } from '$lib/api/client';
   import { logger } from '$lib/utils/logger';
-  import { getUserMessage } from '$lib/utils/errors';
+  import { getUserMessage, handleError } from '$lib/utils/errors';
   import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { ShieldAlert } from 'lucide-svelte';
@@ -62,7 +62,11 @@
       dispatch('updated', data);
       logger.info('Custom domain configured', { hostname: data.hostname });
     } catch (err: unknown) {
-      logger.error('Failed to configure custom domain', err);
+      handleError(err, {
+        operation: 'Configure custom domain',
+        component: 'CustomDomainManager',
+        toast: 'Failed to configure custom domain',
+      });
       error = getUserMessage(err);
     } finally {
       isSubmitting = false;
@@ -82,7 +86,11 @@
       }
       logger.info('Verification check completed', { status: data.status });
     } catch (err: unknown) {
-      logger.error('Failed to verify custom domain', err);
+      handleError(err, {
+        operation: 'Verify custom domain',
+        component: 'CustomDomainManager',
+        toast: 'Failed to verify custom domain',
+      });
       error = getUserMessage(err);
     } finally {
       isVerifying = false;
@@ -106,7 +114,11 @@
       dispatch('deleted');
       logger.info('Custom domain deleted');
     } catch (err: unknown) {
-      logger.error('Failed to delete custom domain', err);
+      handleError(err, {
+        operation: 'Delete custom domain',
+        component: 'CustomDomainManager',
+        toast: 'Failed to delete custom domain',
+      });
       error = getUserMessage(err);
     } finally {
       isDeleting = false;

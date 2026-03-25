@@ -12,7 +12,6 @@
   import { getImageStatsBatch, listImages } from '$lib/api/client';
   import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
   import { handleError } from '$lib/utils/errors';
-  import toast from '$lib/components/ui/Toast';
   import { PAGINATION } from '@pixflare/config';
   import type {
     ImageResource,
@@ -190,8 +189,11 @@
       });
       searchResults = response.data;
     } catch (err) {
-      handleError(err, { operation: 'Search images' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Search images',
+        component: 'ImagesViewContainer',
+        toast: 'Search failed',
+      });
     } finally {
       searching = false;
     }
@@ -296,7 +298,6 @@
       detailSelection.clearSelection();
     }
   });
-
 
   function handleRowContextMenu(e: MouseEvent) {
     const row = (e.target as HTMLElement).closest('tr');

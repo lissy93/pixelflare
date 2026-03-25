@@ -12,7 +12,7 @@ import type {
   ViewMode,
 } from '@pixflare/shared/types';
 import { getUserSettings, updateUserSettings } from '$lib/api/client';
-import { logger } from '$lib/utils/logger';
+import { handleWarn } from '$lib/utils/errors';
 
 export type { AccessibilitySettings, UploadDefaults, ViewMode };
 
@@ -68,7 +68,7 @@ function getItem(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch (err) {
-    logger.warn(`Failed to read from localStorage (${key})`, { error: err, key });
+    handleWarn(err, { operation: 'Read localStorage', component: 'userSettings' });
     return null;
   }
 }
@@ -82,7 +82,7 @@ function setItem(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch (err) {
-    logger.warn(`Failed to write to localStorage (${key})`, { error: err, key });
+    handleWarn(err, { operation: 'Write localStorage', component: 'userSettings' });
   }
 }
 
@@ -95,7 +95,7 @@ function removeItem(key: string): void {
   try {
     localStorage.removeItem(key);
   } catch (err) {
-    logger.warn(`Failed to remove from localStorage (${key})`, { error: err, key });
+    handleWarn(err, { operation: 'Remove localStorage', component: 'userSettings' });
   }
 }
 
@@ -126,7 +126,7 @@ export async function loadImageViewModeFromApi(): Promise<ViewMode> {
     setItem(KEYS.IMAGE_VIEW_MODE, settings.image_view_mode);
     return settings.image_view_mode;
   } catch (err) {
-    logger.warn('Failed to load image view mode from API', { error: err });
+    handleWarn(err, { operation: 'Load image view mode', component: 'userSettings' });
     return getImageViewMode() || 'regular';
   }
 }
@@ -142,7 +142,7 @@ export function setImageViewMode(mode: ViewMode): void {
   updateUserSettings({
     image_view_mode: mode,
   }).catch((err) => {
-    logger.error('Failed to sync image view mode to API', err);
+    handleWarn(err, { operation: 'Sync image view mode', component: 'userSettings' });
   });
 }
 
@@ -281,6 +281,6 @@ export function clearAllSettings(): void {
       }
     }
   } catch (err) {
-    logger.warn('Failed to clear all settings', { error: err });
+    handleWarn(err, { operation: 'Clear all settings', component: 'userSettings' });
   }
 }

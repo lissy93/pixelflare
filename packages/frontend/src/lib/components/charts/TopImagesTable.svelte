@@ -10,6 +10,7 @@
   import { PAGINATION } from '@pixflare/config';
   import { getImageStatsBatch, getImagesBatch, listImages } from '$lib/api/client';
   import { requestManager } from '$lib/utils/request-utils';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
   import ImageDetailsList from '$lib/components/images/ImageDetailsList.svelte';
   import type {
@@ -111,7 +112,7 @@
         statsLoaded: false,
       }));
     } catch (err) {
-      console.error('Search failed:', err);
+      handleWarn(err, { operation: 'search images', component: 'TopImagesTable' });
       searchResults = [];
     } finally {
       searching = false;
@@ -186,7 +187,7 @@
         }
         imagesWithStats = new Map(imagesWithStats);
       } catch (err) {
-        console.error('Failed to fetch batch stats:', err);
+        handleWarn(err, { operation: 'fetch batch stats', component: 'TopImagesTable' });
         for (const item of itemsNeedingStats) {
           imagesWithStats.set(item.imageId, { ...item, statsLoading: false, statsLoaded: true });
         }

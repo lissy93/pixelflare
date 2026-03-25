@@ -109,7 +109,10 @@
           <link.icon class="w-5 h-5" />
           <span class="flex-1">{t(link.labelKey)}</span>
           {#if counts[link.href]}
-            <span class="badge badge-sm badge-soft badge-primary" transition:fade={{ duration: 200 }}>
+            <span
+              class="badge badge-sm badge-soft badge-primary"
+              transition:fade={{ duration: 200 }}
+            >
               {counts[link.href]}
             </span>
           {/if}

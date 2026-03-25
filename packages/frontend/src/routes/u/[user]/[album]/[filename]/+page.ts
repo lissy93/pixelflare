@@ -4,6 +4,7 @@
  */
 
 import { error } from '@sveltejs/kit';
+import { handleWarn } from '$lib/utils/errors';
 import { getPublicImage, getPublicProfile } from '$lib/api/client';
 import type { PageLoad } from './$types';
 import type { ImageResource } from '@pixflare/shared';
@@ -36,7 +37,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
       nextImage: imageWithNav.next_image || null,
     };
   } catch (err) {
-    console.error('Failed to load public image:', err);
+    handleWarn(err, { operation: 'Load public image', component: 'PublicImagePage' });
     throw error(404, 'Image not found');
   }
 };

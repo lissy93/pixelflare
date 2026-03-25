@@ -10,6 +10,7 @@
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsTheme } from '$lib/utils/echarts-theme';
   import { getCountryName } from '$lib/utils/chart-helpers';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
   import type { EChartsOption } from 'echarts';
 
@@ -37,7 +38,7 @@
       echarts.registerMap('world', worldAtlas);
       mapReady = true;
     } catch (error) {
-      console.error('Failed to load world map:', error);
+      handleWarn(error, { operation: 'load world map', component: 'WorldMap' });
       mapReady = true; // Show fallback
     }
   });

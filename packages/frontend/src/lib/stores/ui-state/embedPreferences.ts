@@ -6,7 +6,7 @@
 import { browser } from '$app/environment';
 import { getUserSettings, updateUserSettings } from '$lib/api/client';
 import type { UrlFormat } from '@pixflare/shared/types';
-import { logger } from '$lib/utils/logger';
+import { handleWarn } from '$lib/utils/errors';
 
 const STORAGE_KEY = 'pixflare_embed_preferences';
 const FORMATS_KEY = 'pixflare_embed_formats';
@@ -63,7 +63,7 @@ export async function loadEmbedPreferencesFromApi(): Promise<EmbedPreferences> {
 
     return prefs;
   } catch (err) {
-    logger.warn('Failed to load embed preferences from API', { error: err });
+    handleWarn(err, { operation: 'Load embed preferences', component: 'embedPreferences' });
     return getEmbedPreferences();
   }
 }
@@ -86,7 +86,7 @@ export function setEmbedPreferences(preferences: Partial<EmbedPreferences>): voi
       embed_url_format: updated.urlFormat,
       embed_use_custom_domain: updated.useCustomDomain,
     }).catch((err) => {
-      logger.error('Failed to sync embed preferences to API', err);
+      handleWarn(err, { operation: 'Sync embed preferences', component: 'embedPreferences' });
     });
   } catch {
     // Silently fail if localStorage is unavailable
@@ -121,7 +121,7 @@ export function setEnabledEmbedFormats(formats: string[]): void {
     updateUserSettings({
       embed_enabled_formats: formats,
     }).catch((err) => {
-      logger.error('Failed to sync embed formats to API', err);
+      handleWarn(err, { operation: 'Sync embed formats', component: 'embedPreferences' });
     });
   } catch {
     // Silently fail if localStorage is unavailable

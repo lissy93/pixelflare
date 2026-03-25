@@ -1,4 +1,5 @@
 import { listFavourites } from '$lib/api/client';
+import { handleWarn } from '$lib/utils/errors';
 import type { ImageResource } from '$shared/types';
 
 /**
@@ -21,7 +22,7 @@ class FavouritesStore {
       this.images = response.data;
       this.loaded = true;
     } catch (err) {
-      console.warn('Failed to load favourites:', err);
+      handleWarn(err, { operation: 'load favourites', component: 'FavouritesStore' });
     } finally {
       this.loading = false;
     }

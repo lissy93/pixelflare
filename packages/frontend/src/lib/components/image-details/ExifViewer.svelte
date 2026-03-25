@@ -12,6 +12,7 @@
     ScanEye,
   } from 'lucide-svelte';
   import type { ImageResource } from '$shared/types';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -43,7 +44,7 @@
         exifData = tags;
       }
     } catch (err) {
-      console.warn('Failed to extract EXIF data:', err);
+      handleWarn(err, { operation: 'extract EXIF data', component: 'ExifViewer' });
       error = 'Unable to read metadata';
     } finally {
       loading = false;

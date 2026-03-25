@@ -7,7 +7,7 @@
     setEmbedPreferences,
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/ui-state/embedPreferences';
-  import { logger } from '$lib/utils/logger';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   let embedPrefs = $state(getEmbedPreferences());
@@ -16,7 +16,7 @@
     try {
       embedPrefs = await loadEmbedPreferencesFromApi();
     } catch (err) {
-      logger.warn('Failed to load embed preferences from API', { error: err });
+      handleWarn(err, { operation: 'Load embed preferences', component: 'EmbedUrlSettings' });
     }
   });
 

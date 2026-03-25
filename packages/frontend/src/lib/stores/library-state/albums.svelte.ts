@@ -1,4 +1,5 @@
 import { listAlbums } from '$lib/api/client';
+import { handleWarn } from '$lib/utils/errors';
 import type { AlbumResource } from '$shared/types';
 
 /**
@@ -20,7 +21,7 @@ class AlbumsStore {
       this.albums = response.data;
       this.loaded = true;
     } catch (err) {
-      console.warn('Failed to load albums:', err);
+      handleWarn(err, { operation: 'load albums', component: 'AlbumsStore' });
     } finally {
       this.loading = false;
     }

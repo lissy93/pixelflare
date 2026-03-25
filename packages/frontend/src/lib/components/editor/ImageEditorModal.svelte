@@ -3,6 +3,7 @@
   import { slide } from 'svelte/transition';
   import { decode, Image } from 'image-js';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   // Import types and utilities
@@ -130,8 +131,11 @@
       imageHistory.addToHistory(img, dataUrl);
       loading = false;
     } catch (error) {
-      console.error('Failed to load image:', error);
-      toast.error('Failed to load image');
+      handleError(error, {
+        operation: 'load image',
+        component: 'ImageEditorModal',
+        toast: 'Failed to load image',
+      });
       onClose();
     }
   });
@@ -387,8 +391,11 @@
 
       toast.success(`Image cropped to ${w}×${h} at (${x},${y})`);
     } catch (err) {
-      console.error('Failed to crop image:', err);
-      toast.error('Failed to crop image');
+      handleError(err, {
+        operation: 'crop image',
+        component: 'ImageEditorModal',
+        toast: 'Failed to crop image',
+      });
     } finally {
       loading = false;
     }
@@ -471,8 +478,11 @@
       // After saving, close directly without checking for unsaved changes
       closeModal();
     } catch (error) {
-      console.error('Failed to save image:', error);
-      toast.error('Failed to save image');
+      handleError(error, {
+        operation: 'save image',
+        component: 'ImageEditorModal',
+        toast: 'Failed to save image',
+      });
     } finally {
       loading = false;
     }

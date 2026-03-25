@@ -12,6 +12,7 @@
   import CloudflareStatusCard from '$lib/components/settings/status/CloudflareStatusCard.svelte';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
+  import { handleWarn } from '$lib/utils/errors';
 
   let status = $state<DetailedStatusResponse | null>(null);
   let loading = $state(true);
@@ -26,7 +27,7 @@
       status = data;
     } catch (err) {
       error = err instanceof Error ? err.message : 'Failed to load system status';
-      console.error('Failed to load system status:', err);
+      handleWarn(err, { operation: 'Load system status', component: 'StatusPage' });
     } finally {
       loading = false;
       refreshing = false;

@@ -23,6 +23,7 @@
   import SettingsCard from '../SettingsCard.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { fadeIn } from '$lib/actions/fadeIn';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface CloudflareStatus {
@@ -107,7 +108,7 @@
       status = await response.json();
     } catch (err) {
       error = err instanceof Error ? err.message : 'Unknown error occurred';
-      console.error('Failed to fetch Cloudflare status:', err);
+      handleWarn(err, { operation: 'fetch Cloudflare status', component: 'CloudflareStatusCard' });
     } finally {
       loading = false;
     }

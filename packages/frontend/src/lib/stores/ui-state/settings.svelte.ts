@@ -16,7 +16,7 @@ import { getUploadDefaults, getAccessibilitySettings } from '$lib/utils/userSett
 import { themeStore, type Theme } from './theme.svelte';
 import { type Locale } from './language.svelte';
 import { switchLanguage, getCurrentLanguage } from '$lib/utils/language';
-import toast from '$lib/components/ui/Toast';
+import { handleWarn } from '$lib/utils/errors';
 
 // Default settings for new users
 const DEFAULT_ACCESSIBILITY: AccessibilitySettings = {
@@ -76,7 +76,7 @@ function createSettingsStore() {
       isLoaded = true;
       saveError = null;
     } catch (err) {
-      console.error('Failed to load settings from API, using localStorage:', err);
+      handleWarn(err, { operation: 'load settings from API', component: 'settingsStore' });
 
       // Fallback to localStorage
       const localA11y = getAccessibilitySettings();
@@ -128,10 +128,13 @@ function createSettingsStore() {
 
       isSaving = false;
     } catch (err) {
-      console.error('Failed to save settings to API:', err);
+      handleWarn(err, {
+        operation: 'save settings to API',
+        component: 'settingsStore',
+        toast: 'Failed to save settings to server. Changes are saved locally.',
+      });
       isSaving = false;
       saveError = 'Failed to save';
-      toast.error('Failed to save settings to server. Changes are saved locally.');
     }
   }
 

@@ -6,6 +6,7 @@
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
   import { groupReferrersByDomain } from '$lib/utils/referrer-helpers';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
   import SparkBar from '$lib/components/charts/SparkBar.svelte';
   import VariantUsageChart from '$lib/components/charts/VariantUsageChart.svelte';
@@ -67,7 +68,7 @@
     try {
       stats = await getImageStats(image.id, selectedPeriod);
     } catch (err) {
-      console.error('Failed to load image stats:', err);
+      handleWarn(err, { operation: 'load image stats', component: 'ImageStatsSection' });
       stats = null;
     } finally {
       loading = false;

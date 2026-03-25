@@ -4,6 +4,7 @@
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { getUserInfo, type UserInfo, getProfile, updateProfile } from '$lib/api/client';
   import type { ProfileResource } from '@pixflare/shared/types';
+  import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   let userInfo: UserInfo | null = $state(null);
@@ -19,7 +20,11 @@
     try {
       profile = await getProfile();
     } catch (error) {
-      console.error('Failed to load profile:', error);
+      handleError(error, {
+        operation: 'load profile',
+        component: 'PublicProfileEditor',
+        toast: 'Failed to load profile',
+      });
     } finally {
       profileLoading = false;
     }

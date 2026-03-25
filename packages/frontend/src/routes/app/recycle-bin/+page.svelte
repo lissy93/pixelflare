@@ -69,14 +69,13 @@
       } else {
         images = deletedImages;
       }
-
       nextCursor = response.next_cursor;
     } catch (err) {
       handleError(err, {
         operation: 'Load deleted images',
         component: 'RecycleBinPage',
+        toast: 'Failed to load deleted items',
       });
-      toast.fromError(err);
     } finally {
       loading = false;
       loadingMore = false;
@@ -147,8 +146,8 @@
       handleError(err, {
         operation: 'Permanently delete image',
         component: 'RecycleBinPage',
+        toast: 'Failed to permanently delete image',
       });
-      toast.fromError(err);
     }
   }
 

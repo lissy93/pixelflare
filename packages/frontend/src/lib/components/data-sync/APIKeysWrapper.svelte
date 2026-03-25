@@ -42,8 +42,8 @@
       handleError(err, {
         operation: 'Load API keys',
         component: 'APIKeysWrapper',
+        toast: 'Failed to load API keys',
       });
-      toast.fromError(err);
     } finally {
       loading = false;
     }
@@ -73,8 +73,8 @@
       handleError(err, {
         operation: 'Create API key',
         component: 'APIKeysWrapper',
+        toast: 'Failed to create API key',
       });
-      toast.fromError(err);
     } finally {
       creating = false;
     }
@@ -97,8 +97,8 @@
       handleError(err, {
         operation: 'Revoke API key',
         component: 'APIKeysWrapper',
+        toast: 'Failed to revoke API key',
       });
-      toast.fromError(err);
     } finally {
       keyToRevoke = null;
     }

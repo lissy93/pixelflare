@@ -182,7 +182,7 @@
         {#if horizontal}
           <!-- Horizontal layout: always show all fields with album selector -->
           <ImageMetadataFields
-            {file}
+            bind:file
             {uploading}
             showAlbumSelector={true}
             bind:albums
@@ -193,7 +193,7 @@
           <!-- Normal layout: collapsible details -->
           {#if showMore}
             <div transition:slide={{ duration: 300 }}>
-              <ImageMetadataFields {file} {uploading} compact {suggestedTags} />
+              <ImageMetadataFields bind:file {uploading} compact {suggestedTags} />
             </div>
           {/if}
         {/if}

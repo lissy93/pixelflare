@@ -35,8 +35,8 @@
       handleError(err, {
         operation: 'Enable encryption',
         component: 'EncryptionStatus',
+        toast: 'Failed to enable encryption',
       });
-      toast.fromError(err);
     } finally {
       enabling = false;
     }

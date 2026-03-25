@@ -1,7 +1,6 @@
 <script lang="ts">
   import { generateImageToken } from '$lib/api/client';
-  import { logger } from '$lib/utils/logger';
-  import { getUserMessage } from '$lib/utils/errors';
+  import { getUserMessage, handleError } from '$lib/utils/errors';
   import type { ImageResource } from '@pixflare/shared/types';
   import { Lock, Key, Copy, Check, Clock, Share2, ExternalLink, ChevronDown } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
@@ -62,9 +61,12 @@
 
       toast.success('Access token generated');
     } catch (err) {
-      logger.error('Failed to generate access token', err);
+      handleError(err, {
+        operation: 'Generate access token',
+        component: 'EncryptionSection',
+        toast: 'Failed to generate access token',
+      });
       error = getUserMessage(err);
-      toast.error('Failed to generate token');
     } finally {
       generating = false;
     }
@@ -82,8 +84,11 @@
         copied = false;
       }, 2000);
     } catch (err) {
-      logger.error('Failed to copy to clipboard', err);
-      toast.error('Failed to copy');
+      handleError(err, {
+        operation: 'Copy to clipboard',
+        component: 'EncryptionSection',
+        toast: 'Failed to copy to clipboard',
+      });
     }
   }
 
@@ -131,8 +136,11 @@
         copiedAccessCode = false;
       }, 2000);
     } catch (err) {
-      logger.error('Failed to copy access code', err);
-      toast.error('Failed to copy');
+      handleError(err, {
+        operation: 'Copy access code',
+        component: 'EncryptionSection',
+        toast: 'Failed to copy access code',
+      });
     }
   }
 </script>

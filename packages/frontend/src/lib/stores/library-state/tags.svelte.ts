@@ -1,4 +1,5 @@
 import { listTags } from '$lib/api/client';
+import { handleWarn } from '$lib/utils/errors';
 import type { TagResource } from '$shared/types';
 
 class TagsStore {
@@ -18,7 +19,7 @@ class TagsStore {
       this.tags = response.data;
       this.loaded = true;
     } catch (err) {
-      console.warn('Failed to load tags:', err);
+      handleWarn(err, { operation: 'load tags', component: 'TagsStore' });
     } finally {
       this.loading = false;
     }

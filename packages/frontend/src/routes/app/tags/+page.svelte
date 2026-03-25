@@ -52,8 +52,8 @@
       handleError(err, {
         operation: 'Delete tag',
         component: 'TagsPage',
+        toast: 'Failed to delete tag',
       });
-      toast.fromError(err);
     }
   }
 
@@ -81,10 +81,9 @@
       handleError(err, {
         operation: 'Create tag',
         component: 'TagsPage',
-        tag: data.tag,
+        meta: { tag: data.tag },
+        toast: 'Failed to create tag',
       });
-      // Show user-friendly toast
-      toast.fromError(err);
       // Re-throw to signal modal that operation failed (prevents modal from closing)
       throw err;
     }
@@ -107,8 +106,8 @@
       handleError(err, {
         operation: 'Update tag',
         component: 'TagsPage',
+        toast: 'Failed to rename tag',
       });
-      toast.fromError(err);
       throw err;
     }
   }

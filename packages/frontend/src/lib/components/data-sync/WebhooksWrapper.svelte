@@ -37,8 +37,8 @@
       handleError(err, {
         operation: 'Load webhooks',
         component: 'WebhooksWrapper',
+        toast: 'Failed to load webhooks',
       });
-      toast.fromError(err);
     } finally {
       loading = false;
     }
@@ -58,8 +58,8 @@
       handleError(err, {
         operation: 'Create webhook',
         component: 'WebhooksWrapper',
+        toast: 'Failed to create webhook',
       });
-      toast.fromError(err);
     } finally {
       creating = false;
     }
@@ -74,8 +74,8 @@
       handleError(err, {
         operation: 'Update webhook',
         component: 'WebhooksWrapper',
+        toast: 'Failed to update webhook',
       });
-      toast.fromError(err);
     }
   }
 
@@ -96,8 +96,8 @@
       handleError(err, {
         operation: 'Delete webhook',
         component: 'WebhooksWrapper',
+        toast: 'Failed to delete webhook',
       });
-      toast.fromError(err);
     } finally {
       webhookToDelete = null;
     }

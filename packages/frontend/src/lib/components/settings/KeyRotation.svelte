@@ -41,8 +41,8 @@
       handleError(err, {
         operation: 'Rotate encryption key',
         component: 'KeyRotation',
+        toast: 'Failed to rotate encryption key',
       });
-      toast.fromError(err);
     } finally {
       rotating = false;
     }

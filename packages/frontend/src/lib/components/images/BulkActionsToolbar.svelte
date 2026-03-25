@@ -109,8 +109,8 @@
       handleError(err, {
         operation: 'Apply tags',
         component: 'BulkActionsToolbar',
+        toast: 'Failed to apply tags',
       });
-      toast.fromError(err);
     }
   }
 
@@ -140,8 +140,8 @@
       handleError(err, {
         operation: 'Delete images',
         component: 'BulkActionsToolbar',
+        toast: 'Failed to delete images',
       });
-      toast.fromError(err);
     } finally {
       isDeleting = false;
     }
@@ -161,8 +161,11 @@
       );
       onClearSelection();
     } catch (err) {
-      handleError(err, { operation: 'Restore images', component: 'BulkActionsToolbar' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Restore images',
+        component: 'BulkActionsToolbar',
+        toast: 'Failed to restore images',
+      });
     } finally {
       isRestoring = false;
     }
@@ -178,8 +181,11 @@
       );
       onClearSelection();
     } catch (err) {
-      handleError(err, { operation: 'Permanently delete images', component: 'BulkActionsToolbar' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Permanently delete images',
+        component: 'BulkActionsToolbar',
+        toast: 'Failed to permanently delete images',
+      });
     } finally {
       isDeleting = false;
       showPermanentDeleteDialog = false;

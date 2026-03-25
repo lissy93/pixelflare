@@ -11,6 +11,7 @@ import {
   deleteCustomLicense as apiDeleteLicense,
 } from '$lib/api/client';
 import type { CreateCustomLicenseRequest, UpdateCustomLicenseRequest } from '$shared/types';
+import { handleWarn } from '$lib/utils/errors';
 
 export interface LicenseOption {
   key: string;
@@ -60,7 +61,7 @@ class LicenseStore {
       this.customLicenses = response.data;
       this.loaded = true;
     } catch (err) {
-      console.error('Failed to load custom licenses:', err);
+      handleWarn(err, { operation: 'load custom licenses', component: 'LicenseStore' });
     } finally {
       this.loading = false;
     }

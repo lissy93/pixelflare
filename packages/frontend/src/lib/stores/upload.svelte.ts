@@ -1,7 +1,6 @@
 import type { UppyFile, Meta } from '@uppy/core';
-import { createImage, uploadImageFile, completeImageUpload } from '$lib/api/client';
-import { handleError } from '$lib/utils/errors';
-import { extractUploadError } from '$lib/utils/uploadErrors';
+import { createImage, uploadImageFile, completeImageUpload, deleteImage } from '$lib/api/client';
+import { handleError, handleWarn, getUserMessage } from '$lib/utils/errors';
 import { addPendingUpload, removePendingUpload } from '$lib/utils/pendingUploads';
 import toast from '$lib/components/ui/Toast';
 import { stripExtension } from '@pixflare/shared/urls';
@@ -256,6 +255,7 @@ export class UploadStore {
   ): Promise<void> {
     const fileMetadata = this.files.find((f) => f.id === fileId);
     if (!fileMetadata || fileMetadata.uploaded) return;
+    if (fileMetadata.error) return;
 
     const uppyFile = getFile(fileId);
     if (!uppyFile) return;
@@ -280,6 +280,16 @@ export class UploadStore {
       const filename = fileMetadata.preserveExtension
         ? fileMetadata.filename.trim()
         : stripExtension(fileMetadata.filename.trim());
+
+      // On retry, clean up the orphaned server entry from the previous failed attempt
+      if (fileMetadata.imageId) {
+        try {
+          await deleteImage(fileMetadata.imageId);
+        } catch {
+          // Best-effort cleanup — server cleanup job will catch it if this fails
+        }
+        this.updateFile(fileId, { imageId: undefined, imageUrl: undefined });
+      }
 
       imageResponse = await retryWithBackoff(
         () =>
@@ -338,9 +348,10 @@ export class UploadStore {
           removePendingUpload(imgId);
         } catch (completeError) {
           // Don't fail the upload — recovery layers (localStorage, cleanup job) will handle it
-          console.warn('Failed to call /complete endpoint, relying on recovery layers', {
-            imageId: imgId,
-            error: completeError,
+          handleWarn(completeError, {
+            operation: 'Complete upload',
+            component: 'UploadStore',
+            meta: { imageId: imgId },
           });
         }
       }
@@ -357,7 +368,7 @@ export class UploadStore {
 
       this.updateFile(fileId, {
         uploading: false,
-        error: extractUploadError(err),
+        error: getUserMessage(err),
       });
 
       handleError(err, {
@@ -456,7 +467,11 @@ export class UploadStore {
   private getUploadProgress() {
     const uploadedCount = this.files.filter((f) => f.uploaded).length;
     const totalCount = this.files.length;
-    return { uploadedCount, totalCount, progress: totalCount > 0 ? (uploadedCount / totalCount) * 100 : 0 };
+    return {
+      uploadedCount,
+      totalCount,
+      progress: totalCount > 0 ? (uploadedCount / totalCount) * 100 : 0,
+    };
   }
 
   private showBackgroundUploadToast() {

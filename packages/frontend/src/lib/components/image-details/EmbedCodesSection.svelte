@@ -399,7 +399,7 @@
         handleError(new Error('Invalid externalSelectedSize'), {
           operation: 'Set external size',
           component: 'EmbedCodesSection',
-          context: { value: externalSelectedSize },
+          meta: { context: { value: externalSelectedSize } },
         });
       }
     }
@@ -416,7 +416,7 @@
         handleError(new Error('Invalid externalCustomParams'), {
           operation: 'Set external params',
           component: 'EmbedCodesSection',
-          context: { value: externalCustomParams },
+          meta: { context: { value: externalCustomParams } },
         });
       }
     }
@@ -440,7 +440,7 @@
         handleError(new Error('Saved variant not found'), {
           operation: 'Load saved variant',
           component: 'EmbedCodesSection',
-          context: { variantId },
+          meta: { context: { variantId } },
         });
         selectedSize = 'original';
         return;
@@ -450,7 +450,7 @@
         handleError(new Error('Invalid params for saved variant'), {
           operation: 'Load saved variant',
           component: 'EmbedCodesSection',
-          context: { variantId, params: variant.params },
+          meta: { context: { variantId, params: variant.params } },
         });
         selectedSize = 'original';
         return;

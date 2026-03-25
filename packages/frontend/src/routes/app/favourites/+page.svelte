@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { Star } from 'lucide-svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
@@ -12,8 +12,8 @@
   import { favouritesStore } from '$lib/stores/library-state/favourites.svelte';
 
   const { data } = $props();
-  let images = $state([...data.images]);
-  let nextCursor = $state(data.nextCursor ?? null);
+  let images = $state(untrack(() => [...data.images]));
+  let nextCursor = $state<string | null>(untrack(() => data.nextCursor ?? null));
   let loadingMore = $state(false);
   let searchMode = $state(false);
   let prefetchTriggered = $state(false);

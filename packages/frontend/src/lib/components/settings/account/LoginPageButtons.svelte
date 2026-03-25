@@ -1,6 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { handleError } from '$lib/utils/errors';
   import { Home, LogOut, CircleArrowRight } from 'lucide-svelte';
   import type { UserInfo } from '$lib/api/client';
 
@@ -23,9 +24,12 @@
       await authStore.logout();
       // authStore.logout() redirects to home, but if we reach here, something went wrong
     } catch (error) {
-      console.error('Logout failed:', error);
+      handleError(error, {
+        operation: 'logout',
+        component: 'LoginPageButtons',
+        toast: 'Logout failed',
+      });
       loggingOut = false;
-      // Reset state so user can try again
     }
   }
 

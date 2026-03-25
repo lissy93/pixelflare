@@ -10,6 +10,7 @@ import {
   type Locale,
   languageStore,
 } from '$lib/stores/ui-state/language.svelte';
+import { handleWarn } from './errors';
 import { logger } from './logger';
 
 // Re-export translation utilities from the store (must be in .svelte.ts for reactivity)
@@ -61,7 +62,7 @@ export function getSavedLanguage(): Locale | undefined {
       return saved as Locale;
     }
   } catch (error) {
-    logger.warn('Failed to read language preference from localStorage', { error });
+    handleWarn(error, { operation: 'Read language preference', component: 'language' });
   }
 
   return undefined;
@@ -79,7 +80,7 @@ export function saveLanguage(code: Locale): void {
   try {
     localStorage.setItem(STORAGE_KEY, code);
   } catch (error) {
-    logger.warn('Failed to save language preference to localStorage', { error });
+    handleWarn(error, { operation: 'Save language preference', component: 'language' });
   }
 }
 
@@ -159,6 +160,6 @@ export function clearLanguage(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (error) {
-    logger.warn('Failed to clear language preference from localStorage', { error });
+    handleWarn(error, { operation: 'Clear language preference', component: 'language' });
   }
 }

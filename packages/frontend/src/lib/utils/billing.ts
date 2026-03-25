@@ -3,7 +3,7 @@
  */
 
 import { getSubscription, getBillingPlans } from '$lib/api/client';
-import { logger } from '$lib/utils/logger';
+import { handleWarn } from '$lib/utils/errors';
 
 export interface PremiumFeatureAccess {
   canAccess: boolean;
@@ -33,9 +33,7 @@ export async function checkPremiumFeatureAccess(): Promise<PremiumFeatureAccess>
   } catch (err) {
     // If we can't determine, default to allowing access
     // The API will enforce restrictions if needed
-    logger.warn('Failed to check premium feature access, defaulting to allow', {
-      error: err,
-    });
+    handleWarn(err, { operation: 'Check premium feature access', component: 'billing' });
     return {
       canAccess: true,
       planTier: 'unknown',

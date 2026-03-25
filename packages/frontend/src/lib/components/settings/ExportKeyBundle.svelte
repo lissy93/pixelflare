@@ -46,8 +46,8 @@
       handleError(err, {
         operation: 'Export key bundle',
         component: 'ExportKeyBundle',
+        toast: 'Failed to export key bundle',
       });
-      toast.fromError(err);
     } finally {
       exporting = false;
     }

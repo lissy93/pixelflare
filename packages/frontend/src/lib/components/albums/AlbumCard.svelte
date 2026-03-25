@@ -80,8 +80,11 @@
       showEditModal = false;
       await onUpdate?.(updatedAlbum);
     } catch (err) {
-      handleError(err, { operation: 'Update album', component: 'AlbumCard' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Update album',
+        component: 'AlbumCard',
+        toast: 'Failed to update album',
+      });
     } finally {
       updating = false;
     }
@@ -98,8 +101,11 @@
       showDeleteDialog = false;
       await onDelete?.(album.album);
     } catch (err) {
-      handleError(err, { operation: 'Delete album', component: 'AlbumCard' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Delete album',
+        component: 'AlbumCard',
+        toast: 'Failed to delete album',
+      });
     }
   }
 

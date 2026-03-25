@@ -7,7 +7,7 @@ import { checkAuth, getUserInfo, type UserInfo, API_BASE_URL } from '$lib/api/cl
 import { getMockAuthHeader } from '$lib/api/config';
 import { clearAllSettings } from '$lib/utils/userSettings';
 import toast from '$lib/components/ui/Toast';
-import { handleError } from '$lib/utils/errors';
+import { handleError, handleWarn } from '$lib/utils/errors';
 
 interface MockUser {
   owner: string;
@@ -78,7 +78,7 @@ function createAuthStore() {
       try {
         mockUser = JSON.parse(mockAuthHeader);
       } catch (error) {
-        console.warn('Failed to parse mock auth header', error);
+        handleWarn(error, { operation: 'parse mock auth header', component: 'authStore' });
         mockUser = null;
       }
     } else {

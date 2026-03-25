@@ -5,6 +5,7 @@ import type { AlbumResource } from '$shared/types';
 import { downloadAlbum } from '$lib/actions/album-actions';
 import { authStore } from '$lib/stores/auth.svelte';
 import toast from '$lib/components/ui/Toast';
+import { handleError } from '$lib/utils/errors';
 
 export interface AlbumContextMenuOptions {
   album: AlbumResource;
@@ -27,8 +28,15 @@ export function getAlbumContextMenuItems(options: AlbumContextMenuOptions): Cont
     const owner = authStore.userInfo?.owner || authStore.mockUser?.owner;
     if (!owner) return;
     const publicUrl = `${window.location.origin}/u/${owner}/${album.album}`;
-    navigator.clipboard.writeText(publicUrl);
-    toast.success('Public link copied to clipboard');
+    navigator.clipboard.writeText(publicUrl).then(
+      () => toast.success('Public link copied to clipboard'),
+      (err) =>
+        handleError(err, {
+          operation: 'Copy public link',
+          component: 'AlbumContextMenu',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   };
 
   const handleDownload = () => {

@@ -6,6 +6,7 @@
   import type { ProfileResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
 
   let userInfo = $state<UserInfo | null>(null);
   let profile = $state<ProfileResource | null>(null);
@@ -18,8 +19,11 @@
       userInfo = user;
       profile = profileData;
     } catch (error) {
-      console.error('Failed to load profile:', error);
-      toast.error('Failed to load profile');
+      handleError(error, {
+        operation: 'load profile',
+        component: 'ProfileInformationCard',
+        toast: 'Failed to load profile',
+      });
     } finally {
       loading = false;
     }
@@ -46,8 +50,11 @@
 
       toast.success('Profile updated successfully');
     } catch (error) {
-      toast.error('Failed to update profile');
-      console.error(error);
+      handleError(error, {
+        operation: 'update profile',
+        component: 'ProfileInformationCard',
+        toast: 'Failed to update profile',
+      });
     } finally {
       saving = false;
     }

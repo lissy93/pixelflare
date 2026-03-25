@@ -97,7 +97,8 @@
   const SUPPORTED_EDIT_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
   $effect(() => {
-    isFavourited = image.is_favourited;
+    // Don't overwrite optimistic update while API call is in flight
+    if (!favouriteLoading) isFavourited = image.is_favourited;
   });
 
   const isDeletedOrExpired = $derived(
@@ -154,8 +155,8 @@
       handleError(err, {
         operation: 'Update image',
         component: 'ImageCard',
+        toast: 'Failed to update image',
       });
-      toast.fromError(err);
       throw err; // Re-throw so modal knows save failed
     }
   }
@@ -180,8 +181,8 @@
       handleError(err, {
         operation: 'Delete image',
         component: 'ImageCard',
+        toast: 'Failed to delete image',
       });
-      toast.fromError(err);
     }
   }
 
@@ -209,8 +210,8 @@
       handleError(err, {
         operation: 'Restore image',
         component: 'ImageCard',
+        toast: 'Failed to restore image',
       });
-      toast.fromError(err);
     }
   }
 
@@ -221,8 +222,7 @@
     if (favouriteLoading) return;
     favouriteLoading = true;
     const previousState = isFavourited;
-    isFavourited = !isFavourited; // Kinda hacky, but prevents a $effect revert
-    image.is_favourited = isFavourited;
+    isFavourited = !isFavourited;
 
     try {
       if (previousState) {
@@ -240,14 +240,12 @@
       }
       favouritesStore.refresh();
     } catch (err) {
-      // Revert both on error
       isFavourited = previousState;
-      image.is_favourited = previousState;
       handleError(err, {
         operation: 'Toggle favourite',
         component: 'ImageCard',
+        toast: 'Failed to update favourite',
       });
-      toast.fromError(err);
     } finally {
       favouriteLoading = false;
     }
@@ -310,8 +308,8 @@
       handleError(err, {
         operation: 'Load image for editing',
         component: 'ImageCard',
+        toast: 'Failed to load image for editing',
       });
-      toast.fromError(err);
     }
   }
 
@@ -371,8 +369,8 @@
       handleError(err, {
         operation: 'Save edited image',
         component: 'ImageCard',
+        toast: 'Failed to save edited image',
       });
-      toast.fromError(err);
       throw err;
     }
   }

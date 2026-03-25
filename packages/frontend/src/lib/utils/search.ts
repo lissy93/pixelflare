@@ -2,7 +2,7 @@
  * Search utilities for managing recent searches and search history
  */
 
-import { logger } from './logger';
+import { handleWarn } from './errors';
 
 const RECENT_SEARCHES_KEY = 'pixflare_recent_searches';
 const MAX_RECENT_SEARCHES = 10;
@@ -47,7 +47,7 @@ export function addRecentSearch(query: string): void {
 
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch (error) {
-    logger.warn('Failed to save recent search', { error });
+    handleWarn(error, { operation: 'Save recent search', component: 'search' });
   }
 }
 
@@ -60,7 +60,7 @@ export function clearRecentSearches(): void {
   try {
     localStorage.removeItem(RECENT_SEARCHES_KEY);
   } catch (error) {
-    logger.warn('Failed to clear recent searches', { error });
+    handleWarn(error, { operation: 'Clear recent searches', component: 'search' });
   }
 }
 
@@ -75,6 +75,6 @@ export function removeRecentSearch(query: string): void {
     const updated = recent.filter((s) => s.query !== query);
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch (error) {
-    logger.warn('Failed to remove recent search', { error });
+    handleWarn(error, { operation: 'Remove recent search', component: 'search' });
   }
 }

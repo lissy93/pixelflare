@@ -26,7 +26,6 @@
   } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';
   import { handleError } from '$lib/utils/errors';
-  import toast from '$lib/components/ui/Toast/toast.svelte';
   import { t, m } from '$lib/utils/language';
   import { isSubscriptionActive, type SubscriptionStatus } from '@pixflare/config';
 
@@ -58,8 +57,11 @@
       stats = statsData;
       limitInfo = limitsData;
     } catch (err) {
-      handleError(err, { operation: 'Load usage statistics', component: 'UsagePage' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Load usage statistics',
+        component: 'UsagePage',
+        toast: 'Failed to load usage data',
+      });
     } finally {
       loading = false;
     }
@@ -72,8 +74,11 @@
       subscription = subData;
       billingPlans = plansData;
     } catch (err) {
-      handleError(err, { operation: 'Load billing information', component: 'UsagePage' });
-      toast.fromError(err);
+      handleError(err, {
+        operation: 'Load billing information',
+        component: 'UsagePage',
+        toast: 'Failed to load billing information',
+      });
     } finally {
       billingLoading = false;
     }
@@ -102,10 +107,9 @@
       handleError(err, {
         operation: 'Create checkout session',
         component: 'UsagePage',
-        plan: plan.tier,
-        billingCycle,
+        meta: { plan: plan.tier, billingCycle },
+        toast: 'Failed to start checkout',
       });
-      toast.fromError(err);
     } finally {
       creatingCheckout = false;
     }
@@ -119,8 +123,8 @@
       handleError(err, {
         operation: 'Open billing portal',
         component: 'UsagePage',
+        toast: 'Failed to open billing portal',
       });
-      toast.fromError(err);
     }
   }
 

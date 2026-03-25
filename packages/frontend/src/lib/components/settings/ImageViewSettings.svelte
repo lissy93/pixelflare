@@ -8,7 +8,7 @@
     loadImageViewModeFromApi,
     type ViewMode,
   } from '$lib/utils/userSettings';
-  import { logger } from '$lib/utils/logger';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   let viewMode = $state<ViewMode>(getImageViewMode() || 'regular');
@@ -17,7 +17,7 @@
     try {
       viewMode = await loadImageViewModeFromApi();
     } catch (err) {
-      logger.warn('Failed to load view mode from API', { error: err });
+      handleWarn(err, { operation: 'Load view mode', component: 'ImageViewSettings' });
     }
   });
 

@@ -5,6 +5,7 @@
   import type { ProfileResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
 
   let profile = $state<ProfileResource | null>(null);
   let loading = $state(true);
@@ -14,8 +15,11 @@
     try {
       profile = await getProfile();
     } catch (error) {
-      console.error('Failed to load profile:', error);
-      toast.error('Failed to load profile');
+      handleError(error, {
+        operation: 'load profile',
+        component: 'ProfileVisibilityCard',
+        toast: 'Failed to load profile',
+      });
     } finally {
       loading = false;
     }
@@ -37,8 +41,11 @@
 
       toast.success('Profile visibility updated');
     } catch (error) {
-      toast.error('Failed to update profile visibility');
-      console.error(error);
+      handleError(error, {
+        operation: 'update profile visibility',
+        component: 'ProfileVisibilityCard',
+        toast: 'Failed to update profile visibility',
+      });
     } finally {
       saving = false;
     }

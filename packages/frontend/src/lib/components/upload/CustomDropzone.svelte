@@ -5,6 +5,7 @@
   import toast from '$lib/components/ui/Toast/toast.svelte';
   import CameraModal from './CameraModal.svelte';
   import { handleError } from '$lib/utils/errors';
+  import { addImageFile } from '$lib/utils/uploadHelpers';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -81,25 +82,8 @@
     if (!files || files.length === 0) return;
 
     Array.from(files).forEach((file) => {
-      if (isZipFile(file)) {
-        handleZipImport(file);
-      } else if (file.type.startsWith('image/')) {
-        try {
-          uppy.addFile({
-            name: file.name,
-            type: file.type,
-            data: file,
-          });
-        } catch (err) {
-          const error = err as Error;
-          console.error('Failed to add file:', error);
-          if (error.message && error.message.includes('duplicate')) {
-            toast.warning(`"${file.name}" is already in the upload queue`);
-          } else {
-            toast.error(`Failed to add "${file.name}"`);
-          }
-        }
-      }
+      if (isZipFile(file)) handleZipImport(file);
+      else if (file.type.startsWith('image/')) addImageFile(uppy, file);
     });
   }
 
@@ -111,25 +95,8 @@
     if (!files || files.length === 0) return;
 
     Array.from(files).forEach((file) => {
-      if (isZipFile(file)) {
-        handleZipImport(file);
-      } else if (file.type.startsWith('image/')) {
-        try {
-          uppy.addFile({
-            name: file.name,
-            type: file.type,
-            data: file,
-          });
-        } catch (err) {
-          const error = err as Error;
-          console.error('Failed to add file:', error);
-          if (error.message && error.message.includes('duplicate')) {
-            toast.warning(`"${file.name}" is already in the upload queue`);
-          } else {
-            toast.error(`Failed to add "${file.name}"`);
-          }
-        }
-      }
+      if (isZipFile(file)) handleZipImport(file);
+      else if (file.type.startsWith('image/')) addImageFile(uppy, file);
     });
 
     target.value = '';
@@ -224,14 +191,16 @@
       // No clipboard content found - show helpful message
       toast.warning('No images found in clipboard. Try using Ctrl+V or drag & drop files instead.');
     } catch (err) {
-      console.error('Failed to paste from clipboard:', err);
-      // If permission denied or API not supported, suggest alternatives
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
         toast.error(
           'Clipboard access denied. Please grant clipboard permissions or use Ctrl+V instead.'
         );
       } else {
-        toast.warning('Unable to access clipboard. Try using Ctrl+V or drag & drop files instead.');
+        handleError(err, {
+          operation: 'Paste from clipboard',
+          component: 'CustomDropzone',
+          toast: 'Unable to access clipboard. Try using Ctrl+V or drag & drop files instead.',
+        });
       }
     }
   }
@@ -282,8 +251,6 @@
       const error = err as Error & { name: string };
       if (error.name === 'AbortError') return;
 
-      console.error('Failed to capture screenshot:', error);
-
       if (error.name === 'NotAllowedError') {
         toast.error(t(m.toast_screenshot_permissionDenied));
       } else if (error.name === 'NotFoundError') {
@@ -291,8 +258,11 @@
       } else if (error.message?.includes('duplicate')) {
         toast.warning(t(m.toast_screenshot_alreadyQueued));
       } else {
-        handleError(error, { operation: 'Capture screenshot', component: 'CustomDropzone' });
-        toast.error(t(m.toast_screenshot_error));
+        handleError(error, {
+          operation: 'Capture screenshot',
+          component: 'CustomDropzone',
+          toast: t(m.toast_screenshot_error),
+        });
       }
     } finally {
       stream?.getTracks().forEach((track) => track.stop());
@@ -335,11 +305,13 @@
 
           addedCount++;
         } catch (err) {
-          const error = err as Error;
-          if (error.message?.includes('duplicate')) {
-            console.warn(`Skipping duplicate file: ${sanitizedFilename}`);
-          } else {
-            console.error(`Failed to add file ${sanitizedFilename}:`, error);
+          // Duplicates are expected in zips; other failures are silent per-file
+          // (summary toast below reports the aggregate count)
+          if (!(err as Error).message?.includes('duplicate')) {
+            handleError(err, {
+              operation: `Add file from ZIP: ${sanitizedFilename}`,
+              component: 'CustomDropzone',
+            });
           }
         }
       });
@@ -352,14 +324,15 @@
         toast.success(t(m.toast_zip_success, { count: addedCount }));
       }
     } catch (err) {
-      const error = err as Error;
-      console.error('Failed to process ZIP file:', error);
-
-      if (error.message?.includes('Encrypted') || error.message?.includes('password')) {
+      const msg = (err as Error).message ?? '';
+      if (msg.includes('Encrypted') || msg.includes('password')) {
         toast.error(t(m.toast_zip_corrupted));
       } else {
-        handleError(error, { operation: 'Import from ZIP', component: 'CustomDropzone' });
-        toast.error(t(m.toast_zip_error));
+        handleError(err, {
+          operation: 'Import from ZIP',
+          component: 'CustomDropzone',
+          toast: t(m.toast_zip_error),
+        });
       }
     }
   }
@@ -379,18 +352,14 @@
       Array.from(files).forEach((file) => {
         if (file.type.startsWith('image/')) {
           try {
-            uppy.addFile({
-              name: file.name,
-              type: file.type,
-              data: file,
-            });
+            uppy.addFile({ name: file.name, type: file.type, data: file });
             addedCount++;
           } catch (err) {
-            const error = err as Error;
-            if (error.message?.includes('duplicate')) {
-              console.warn(`Skipping duplicate file: ${file.name}`);
-            } else {
-              console.error(`Failed to add file ${file.name}:`, error);
+            if (!(err as Error).message?.includes('duplicate')) {
+              handleError(err, {
+                operation: `Add file: ${file.name}`,
+                component: 'CustomDropzone',
+              });
             }
           }
         }

@@ -56,7 +56,11 @@
   const dropzoneHandlers = {
     onImportFromURL: () => (showImportModal = true),
     onActualImportFromURL: async (url: string) => {
-      if (uppy) await importImageFromURL(uppy, url);
+      try {
+        if (uppy) await importImageFromURL(uppy, url);
+      } catch {
+        // Already logged and toasted inside importImageFromURL
+      }
     },
     onActualBulkImport: async (urls: string[]) => {
       if (uppy) await importManyImages(uppy, urls);
@@ -75,7 +79,7 @@
         event.message?.includes('i18n')
       ) {
         dropzoneError = true;
-        console.error('Upload component failed to load:', event.error);
+        handleError(event.error, { operation: 'Load upload component', component: 'UploadPage' });
       }
     };
     window.addEventListener('error', errorHandler);
@@ -271,8 +275,11 @@
     try {
       uppy.removeFile(fileId);
     } catch (err) {
-      console.error('Failed to remove file:', err);
-      toast.error('Failed to remove file');
+      handleError(err, {
+        operation: 'Remove file',
+        component: 'UploadPage',
+        toast: 'Failed to remove file',
+      });
     }
   }
 
@@ -304,6 +311,7 @@
       handleError(err, {
         operation: 'Save edited image',
         component: 'UploadPage',
+        toast: 'Failed to save edited image',
       });
     }
   }
@@ -315,13 +323,7 @@
     if (!files || files.length === 0) return;
 
     Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/')) {
-        try {
-          addImageFile(uppy!, file);
-        } catch (err) {
-          console.error('Failed to add file:', err);
-        }
-      }
+      if (file.type.startsWith('image/')) addImageFile(uppy!, file);
     });
 
     target.value = '';
@@ -333,19 +335,12 @@
     if (!files || files.length === 0) return;
 
     if (!uppy) {
-      alert('Upload system is initializing. Please try again in a moment.');
+      toast.error('Upload system is initializing. Please try again in a moment.');
       return;
     }
 
     Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/')) {
-        try {
-          addImageFile(uppy, file);
-        } catch (err) {
-          console.error('Failed to add file:', err);
-          alert(`Failed to add ${file.name}`);
-        }
-      }
+      if (file.type.startsWith('image/')) addImageFile(uppy, file);
     });
 
     target.value = '';

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Share2, Link as LinkIcon, Copy, Download, Code } from 'lucide-svelte';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -33,10 +34,28 @@
     }, 500);
   }
 
+  function copyPageLink() {
+    navigator.clipboard.writeText(window.location.href).then(
+      () => toast.success('Link copied to clipboard'),
+      (err) =>
+        handleError(err, {
+          operation: 'Copy link',
+          component: 'ImageActionBar',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
+  }
+
   function copyImageUrl() {
-    navigator.clipboard.writeText(imageUrl).then(() => {
-      toast.success('Image URL copied');
-    });
+    navigator.clipboard.writeText(imageUrl).then(
+      () => toast.success('Image URL copied'),
+      (err) =>
+        handleError(err, {
+          operation: 'Copy image URL',
+          component: 'ImageActionBar',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   }
 
   async function copyImage() {
@@ -45,8 +64,12 @@
       const blob = await response.blob();
       await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
       toast.success('Image copied to clipboard');
-    } catch {
-      toast.error('Failed to copy image');
+    } catch (err) {
+      handleError(err, {
+        operation: 'Copy image',
+        component: 'ImageActionBar',
+        toast: 'Failed to copy image',
+      });
     }
   }
 
@@ -63,8 +86,12 @@
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
       toast.success('Download started');
-    } catch {
-      toast.error('Failed to download image');
+    } catch (err) {
+      handleError(err, {
+        operation: 'Download image',
+        component: 'ImageActionBar',
+        toast: 'Failed to download image',
+      });
     }
   }
 
@@ -77,15 +104,11 @@
         });
       } catch (err) {
         if (err instanceof Error && err.name !== 'AbortError') {
-          navigator.clipboard.writeText(window.location.href).then(() => {
-            toast.success('Link copied to clipboard');
-          });
+          copyPageLink();
         }
       }
     } else {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        toast.success('Link copied to clipboard');
-      });
+      copyPageLink();
     }
   }
 </script>

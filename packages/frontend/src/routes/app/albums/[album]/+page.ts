@@ -34,7 +34,15 @@ export const load: PageLoad = async ({ params, fetch, parent }) => {
 
     handleError(err, { operation: 'Load album', component: 'AlbumPage' });
     return {
-      album: { album: params.album, title: params.album, description: null, count: 0, permission: 'private' as const, created_at: '', updated_at: '' },
+      album: {
+        album: params.album,
+        title: params.album,
+        description: null,
+        count: 0,
+        permission: 'private' as const,
+        created_at: '',
+        updated_at: '',
+      },
       images: [],
       nextCursor: null,
     };

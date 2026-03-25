@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Share2, Mail, Link } from 'lucide-svelte';
+  import { handleError } from '$lib/utils/errors';
 
   interface Props {
     imageUrl: string;
@@ -120,7 +121,15 @@
           if ((err as Error).name === 'AbortError') return;
         }
       }
-      await navigator.clipboard.writeText(pageUrl);
+      try {
+        await navigator.clipboard.writeText(pageUrl);
+      } catch (err) {
+        handleError(err, {
+          operation: 'Copy link',
+          component: 'ShareSection',
+          toast: 'Failed to copy to clipboard',
+        });
+      }
       return;
     }
 

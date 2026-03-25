@@ -25,7 +25,11 @@ export const load: PageLoad = async ({ params, fetch, parent }) => {
     };
   } catch (error) {
     // NEVER throw - return empty data to avoid 500 errors
-    handleError(error, { operation: 'Load images', component: 'TagDetailPage', tag: params.tag });
+    handleError(error, {
+      operation: 'Load images',
+      component: 'TagDetailPage',
+      meta: { tag: params.tag },
+    });
     return {
       tag: params.tag,
       images: [],

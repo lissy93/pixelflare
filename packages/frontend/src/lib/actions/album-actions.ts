@@ -45,10 +45,10 @@ export async function downloadAlbum(
     handleError(err, {
       operation: 'Download album',
       component: 'AlbumActions',
+      toast: 'Failed to download album',
     });
     if (toastId !== null) {
       toast.dismiss(toastId);
     }
-    toast.fromError(err);
   }
 }

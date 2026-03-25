@@ -82,7 +82,6 @@
         operation: 'Trigger AI analysis',
         component: 'AIAnalysisSection',
       });
-      toast.fromError(err);
       error = err instanceof Error ? err.message : t(m.ai_analysis_failed);
     } finally {
       analyzing = false;

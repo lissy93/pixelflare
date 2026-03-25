@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Share2, Link, Code, Download, Check } from 'lucide-svelte';
   import toast from './Toast';
+  import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -27,25 +28,45 @@
   let embedCopied = $state(false);
 
   function copyLink() {
-    navigator.clipboard.writeText(url).then(() => {
-      toast.success('Link copied to clipboard');
-    });
+    navigator.clipboard.writeText(url).then(
+      () => toast.success('Link copied to clipboard'),
+      (err) =>
+        handleError(err, {
+          operation: 'Copy link',
+          component: 'ShareButtons',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   }
 
   function copyImageUrl() {
     if (!imageUrl) return;
-    navigator.clipboard.writeText(imageUrl).then(() => {
-      toast.success('Image URL copied to clipboard');
-    });
+    navigator.clipboard.writeText(imageUrl).then(
+      () => toast.success('Image URL copied to clipboard'),
+      (err) =>
+        handleError(err, {
+          operation: 'Copy image URL',
+          component: 'ShareButtons',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   }
 
   function copyEmbedCode() {
     if (!embedCode) return;
-    navigator.clipboard.writeText(embedCode).then(() => {
-      embedCopied = true;
-      toast.success('Embed code copied to clipboard');
-      setTimeout(() => (embedCopied = false), 2000);
-    });
+    navigator.clipboard.writeText(embedCode).then(
+      () => {
+        embedCopied = true;
+        toast.success('Embed code copied to clipboard');
+        setTimeout(() => (embedCopied = false), 2000);
+      },
+      (err) =>
+        handleError(err, {
+          operation: 'Copy embed code',
+          component: 'ShareButtons',
+          toast: 'Failed to copy to clipboard',
+        })
+    );
   }
 
   function openEmbedModal() {

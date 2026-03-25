@@ -66,8 +66,8 @@
         handleError(err, {
           operation: 'Load S3 backup config',
           component: 'S3ConfigWrapper',
+          toast: 'Failed to load backup configuration',
         });
-        toast.fromError(err);
       }
     } finally {
       loading = false;
@@ -92,8 +92,8 @@
       handleError(err, {
         operation: config ? 'Update S3 backup config' : 'Create S3 backup config',
         component: 'S3ConfigWrapper',
+        toast: 'Failed to save backup configuration',
       });
-      toast.fromError(err);
     } finally {
       saving = false;
     }
@@ -117,8 +117,8 @@
       handleError(err, {
         operation: 'Test S3 connection',
         component: 'S3ConfigWrapper',
+        toast: 'Failed to test connection',
       });
-      toast.fromError(err);
     } finally {
       testing = false;
     }
@@ -136,8 +136,8 @@
       handleError(err, {
         operation: 'Trigger S3 sync',
         component: 'S3ConfigWrapper',
+        toast: 'Failed to trigger sync',
       });
-      toast.fromError(err);
     } finally {
       syncing = false;
     }
@@ -167,8 +167,8 @@
       handleError(err, {
         operation: 'Delete S3 backup config',
         component: 'S3ConfigWrapper',
+        toast: 'Failed to delete backup configuration',
       });
-      toast.fromError(err);
     }
   }
 

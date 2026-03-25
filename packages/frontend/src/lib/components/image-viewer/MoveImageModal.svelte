@@ -51,8 +51,8 @@
       handleError(err, {
         operation: 'Move image',
         component: 'MoveImageModal',
+        toast: 'Failed to move image',
       });
-      toast.fromError(err);
     } finally {
       moving = false;
     }

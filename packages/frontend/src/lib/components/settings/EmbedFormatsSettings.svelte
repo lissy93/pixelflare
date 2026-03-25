@@ -7,7 +7,7 @@
     loadEmbedPreferencesFromApi,
   } from '$lib/stores/ui-state/embedPreferences';
   import { EMBED_FORMATS } from '$lib/utils/embedCodes';
-  import { logger } from '$lib/utils/logger';
+  import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
 
   let enabledFormats = $state<Set<string>>(new Set(getEnabledEmbedFormats()));
@@ -17,7 +17,7 @@
       await loadEmbedPreferencesFromApi();
       enabledFormats = new Set(getEnabledEmbedFormats());
     } catch (err) {
-      logger.warn('Failed to load embed formats from API', { error: err });
+      handleWarn(err, { operation: 'Load embed formats', component: 'EmbedFormatsSettings' });
     }
   });
 
