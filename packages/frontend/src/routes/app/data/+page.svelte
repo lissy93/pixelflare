@@ -121,7 +121,7 @@
 
   async function loadUsageStats() {
     try {
-      const [stats, limits] = await Promise.all([getUserUsageStats(30), getUsageLimits()]);
+      const [stats, limits] = await Promise.all([getUserUsageStats(30, 0, []), getUsageLimits()]);
       usageStats = stats;
       usageLimitInfo = limits;
     } catch (error) {

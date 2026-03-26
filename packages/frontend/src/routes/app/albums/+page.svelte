@@ -93,7 +93,7 @@
     try {
       // Load stats and flows in parallel
       const [stats, flows] = await Promise.all([
-        getUserUsageStats(period, 0),
+        getUserUsageStats(period, 0, []),
         getImageFlows(period, 0, PAGINATION.MAX_LIMIT).catch((err) => {
           handleError(err, { operation: 'Load image flows', component: 'AlbumsPage' });
           return null;

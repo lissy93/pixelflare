@@ -19,7 +19,7 @@ export interface StatsState {
 }
 
 /**
- * Load main usage stats for the given period
+ * Load main usage stats for the given period (with previous period for comparison)
  */
 export async function loadUsageStats(selectedPeriod: number): Promise<{
   currentStats: UsageStatsResource | null;
@@ -44,6 +44,29 @@ export async function loadUsageStats(selectedPeriod: number): Promise<{
   } catch (err) {
     handleError(err, { operation: 'Load usage stats' });
     return { currentStats: null, prevStats: null, error: true };
+  }
+}
+
+/**
+ * Load usage stats for current period only, with optional section filtering.
+ * Use instead of loadUsageStats when previous period comparison is not needed.
+ */
+export async function loadCurrentUsageStats(
+  selectedPeriod: number,
+  include?: string[]
+): Promise<{
+  currentStats: UsageStatsResource | null;
+  error: boolean;
+}> {
+  try {
+    const cacheKey = `usage-stats-${selectedPeriod}-0-${include?.join(',') ?? 'all'}`;
+    const currentStats = await requestManager.request(cacheKey, () =>
+      getUserUsageStats(selectedPeriod, 0, include)
+    );
+    return { currentStats, error: false };
+  } catch (err) {
+    handleError(err, { operation: 'Load usage stats' });
+    return { currentStats: null, error: true };
   }
 }
 

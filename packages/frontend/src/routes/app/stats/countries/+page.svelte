@@ -11,7 +11,7 @@
   import TopCountriesSection from '$lib/components/stats/TopCountriesSection.svelte';
   import CountryTimelineChart from '$lib/components/stats/CountryTimelineChart.svelte';
   import WorldMap from '$lib/components/charts/WorldMap.svelte';
-  import { loadUsageStats } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats } from '$lib/utils/stats-loader';
   import { getCountryTimeline } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
@@ -57,7 +57,7 @@
     loadError = false;
     try {
       const [{ currentStats, error }, timelineData] = await Promise.all([
-        loadUsageStats(selectedPeriod),
+        loadCurrentUsageStats(selectedPeriod, ['country']),
         getCountryTimeline(selectedPeriod, 0, 10).catch((err) => {
           handleError(err, { operation: 'Load country timeline' });
           return [];

@@ -8,7 +8,7 @@
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
   import TopReferrersSection from '$lib/components/stats/TopReferrersSection.svelte';
   import ReferrerTimelineChart from '$lib/components/stats/ReferrerTimelineChart.svelte';
-  import { loadUsageStats } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats } from '$lib/utils/stats-loader';
   import { getReferrerTimeline } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
 
@@ -23,7 +23,7 @@
     loadError = false;
     try {
       const [{ currentStats, error }, timelineData] = await Promise.all([
-        loadUsageStats(selectedPeriod),
+        loadCurrentUsageStats(selectedPeriod, ['referrer']),
         getReferrerTimeline(selectedPeriod, 0, 25).catch((err) => {
           handleError(err, { operation: 'Load referrer timeline' });
           return [] as ReferrerTimelineData[];

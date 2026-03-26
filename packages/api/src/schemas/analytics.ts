@@ -44,6 +44,11 @@ export const getUserUsageRoute = createRoute({
         description:
           'Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.',
       }),
+      include: z.string().optional().openapi({
+        example: 'country,referrer',
+        description:
+          'Comma-separated list of breakdown sections to include: variant, format, country, referrer. When omitted, all breakdowns are included. When set to empty string, only base daily data is returned.',
+      }),
     }),
   },
   responses: {

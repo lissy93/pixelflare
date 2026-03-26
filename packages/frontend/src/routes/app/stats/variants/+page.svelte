@@ -21,7 +21,7 @@
   import VariantBreakdownTable from '$lib/components/stats/variants/VariantBreakdownTable.svelte';
   import VariantComparisonChart from '$lib/components/stats/variants/VariantComparisonChart.svelte';
   import FormatAnalysisSection from '$lib/components/stats/FormatAnalysisSection.svelte';
-  import { loadUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
   import { handleWarn } from '$lib/utils/errors';
   import {
     classifyVariants,
@@ -52,7 +52,7 @@
     error = null;
     try {
       const [statsResult, flowsResult] = await Promise.all([
-        loadUsageStats(selectedPeriod),
+        loadCurrentUsageStats(selectedPeriod, ['variant', 'format']),
         loadImageFlows(selectedPeriod),
       ]);
       stats = statsResult.currentStats;

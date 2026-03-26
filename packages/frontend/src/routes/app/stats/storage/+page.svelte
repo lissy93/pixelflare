@@ -7,7 +7,7 @@
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
   import StorageGrowthChart from '$lib/components/stats/StorageGrowthChart.svelte';
   import MetricCard from '$lib/components/charts/MetricCard.svelte';
-  import { loadUsageStats } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats } from '$lib/utils/stats-loader';
   import { formatBytes } from '$lib/utils/format';
 
   let selectedPeriod = $state(30);
@@ -19,7 +19,7 @@
     loading = true;
     loadError = false;
     try {
-      const { currentStats, error } = await loadUsageStats(selectedPeriod);
+      const { currentStats, error } = await loadCurrentUsageStats(selectedPeriod, []);
       if (error) {
         loadError = true;
         stats = null;

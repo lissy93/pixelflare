@@ -21,7 +21,7 @@
     // Delay loading to not impact initial page load
     const timer = setTimeout(async () => {
       try {
-        stats = await getUserUsageStats(ANALYTICS_DEFAULT_DAYS, 0);
+        stats = await getUserUsageStats(ANALYTICS_DEFAULT_DAYS, 0, ['country']);
       } catch (err) {
         handleWarn(err, { operation: 'load mini stats', component: 'MiniStatsOverview' });
         stats = null;

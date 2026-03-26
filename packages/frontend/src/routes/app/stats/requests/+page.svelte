@@ -10,7 +10,7 @@
   import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import CalendarHeatmap from '$lib/components/charts/CalendarHeatmap.svelte';
   import StackedBarChart from '$lib/components/stats/StackedBarChart.svelte';
-  import { loadUsageStats } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats } from '$lib/utils/stats-loader';
   import {
     getReferrerTimeline,
     getCountryTimeline,
@@ -196,7 +196,7 @@
     loading = true;
     loadError = false;
     try {
-      const { currentStats, error } = await loadUsageStats(selectedPeriod);
+      const { currentStats, error } = await loadCurrentUsageStats(selectedPeriod, ['variant', 'format']);
       if (error) {
         loadError = true;
         stats = null;

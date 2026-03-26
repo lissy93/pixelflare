@@ -51,9 +51,12 @@ export interface CountryTimelineData {
  */
 export async function getUserUsageStats(
   days: number = 30,
-  offset: number = 0
+  offset: number = 0,
+  include?: string[]
 ): Promise<UsageStatsResource> {
-  return apiRequest<UsageStatsResource>(`/v1/analytics/usage?days=${days}&offset=${offset}`, {
+  const params = new URLSearchParams({ days: String(days), offset: String(offset) });
+  if (include !== undefined) params.set('include', include.join(','));
+  return apiRequest<UsageStatsResource>(`/v1/analytics/usage?${params}`, {
     method: 'GET',
   });
 }

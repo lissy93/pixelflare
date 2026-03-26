@@ -24,7 +24,8 @@ export async function getUserUsageStats(
   owner: string,
   days: number = 30,
   offset: number = 0,
-  simple: boolean = false
+  simple: boolean = false,
+  include?: Set<string>
 ): Promise<UsageStatsResource> {
   const enabled = isAnalyticsEnabled(env);
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
@@ -176,137 +177,157 @@ export async function getUserUsageStats(
     };
   }
 
+  // When include is undefined, include everything (backward compatible)
+  // When include is a Set, only run queries for listed sections
+  const shouldInclude = (section: string) => include === undefined || include.has(section);
+
   // Query for variant breakdown by day
-  const variantStats: any = await rawDb
-    .prepare(
+  let by_variant_by_day_bandwidth: any[] = [];
+  let by_variant_by_day_requests: any[] = [];
+
+  if (shouldInclude('variant')) {
+    const variantStats: any = await rawDb
+      .prepare(
+        `
+        SELECT
+          date,
+          CASE
+            WHEN variant = '' OR variant = 'original' THEN 'original'
+            ELSE variant
+          END as variant,
+          SUM(bandwidth_bytes) as bytes,
+          SUM(requests) as count
+        FROM analytics_daily
+        WHERE owner = ?
+          AND date >= ?
+          AND date <= ?
+          AND image_id != ''
+        GROUP BY date, variant
+        ORDER BY date ASC, variant ASC
       `
-      SELECT
-        date,
-        CASE
-          WHEN variant = '' OR variant = 'original' THEN 'original'
-          ELSE variant
-        END as variant,
-        SUM(bandwidth_bytes) as bytes,
-        SUM(requests) as count
-      FROM analytics_daily
-      WHERE owner = ?
-        AND date >= ?
-        AND date <= ?
-        AND image_id != ''
-      GROUP BY date, variant
-      ORDER BY date ASC, variant ASC
-    `
-    )
-    .bind(owner, startDate, endDate)
-    .all();
+      )
+      .bind(owner, startDate, endDate)
+      .all();
 
-  const by_variant_by_day_bandwidth = (variantStats.results || []).map((row: any) => ({
-    date: row.date,
-    variant: row.variant,
-    bytes: row.bytes,
-  }));
+    by_variant_by_day_bandwidth = (variantStats.results || []).map((row: any) => ({
+      date: row.date,
+      variant: row.variant,
+      bytes: row.bytes,
+    }));
 
-  const by_variant_by_day_requests = (variantStats.results || []).map((row: any) => ({
-    date: row.date,
-    variant: row.variant,
-    count: row.count,
-  }));
+    by_variant_by_day_requests = (variantStats.results || []).map((row: any) => ({
+      date: row.date,
+      variant: row.variant,
+      count: row.count,
+    }));
+  }
 
   // Query for format breakdown by day
-  const formatStats: any = await rawDb
-    .prepare(
+  let by_format_by_day_bandwidth: any[] = [];
+  let by_format_by_day_requests: any[] = [];
+  let by_format: Record<string, number> = {};
+
+  if (shouldInclude('format')) {
+    const formatStats: any = await rawDb
+      .prepare(
+        `
+        SELECT
+          date,
+          CASE
+            WHEN requested_format = '' THEN 'original'
+            ELSE requested_format
+          END as format,
+          SUM(bandwidth_bytes) as bytes,
+          SUM(requests) as count
+        FROM analytics_daily
+        WHERE owner = ?
+          AND date >= ?
+          AND date <= ?
+          AND image_id != ''
+        GROUP BY date, requested_format
+        ORDER BY date ASC, requested_format ASC
       `
-      SELECT
-        date,
-        CASE
-          WHEN requested_format = '' THEN 'original'
-          ELSE requested_format
-        END as format,
-        SUM(bandwidth_bytes) as bytes,
-        SUM(requests) as count
-      FROM analytics_daily
-      WHERE owner = ?
-        AND date >= ?
-        AND date <= ?
-        AND image_id != ''
-      GROUP BY date, requested_format
-      ORDER BY date ASC, requested_format ASC
-    `
-    )
-    .bind(owner, startDate, endDate)
-    .all();
+      )
+      .bind(owner, startDate, endDate)
+      .all();
 
-  const by_format_by_day_bandwidth = (formatStats.results || []).map((row: any) => ({
-    date: row.date,
-    format: row.format,
-    bytes: row.bytes,
-  }));
+    by_format_by_day_bandwidth = (formatStats.results || []).map((row: any) => ({
+      date: row.date,
+      format: row.format,
+      bytes: row.bytes,
+    }));
 
-  const by_format_by_day_requests = (formatStats.results || []).map((row: any) => ({
-    date: row.date,
-    format: row.format,
-    count: row.count,
-  }));
+    by_format_by_day_requests = (formatStats.results || []).map((row: any) => ({
+      date: row.date,
+      format: row.format,
+      count: row.count,
+    }));
 
-  // Aggregate format totals for requests
-  const by_format: Record<string, number> = {};
-  for (const row of (formatStats.results || []) as any[]) {
-    const format = row.format;
-    by_format[format] = (by_format[format] || 0) + row.count;
+    for (const row of (formatStats.results || []) as any[]) {
+      const format = row.format;
+      by_format[format] = (by_format[format] || 0) + row.count;
+    }
   }
 
   // Query for country breakdown
-  const countryStats: any = await rawDb
-    .prepare(
-      `
-      SELECT
-        country,
-        SUM(requests) as count
-      FROM analytics_daily
-      WHERE owner = ?
-        AND date >= ?
-        AND date <= ?
-        AND image_id != ''
-        AND country != ''
-      GROUP BY country
-      ORDER BY count DESC
-    `
-    )
-    .bind(owner, startDate, endDate)
-    .all();
+  let by_country: Record<string, number> = {};
 
-  const by_country: Record<string, number> = {};
-  for (const row of (countryStats.results || []) as any[]) {
-    by_country[row.country] = row.count;
+  if (shouldInclude('country')) {
+    const countryStats: any = await rawDb
+      .prepare(
+        `
+        SELECT
+          country,
+          SUM(requests) as count
+        FROM analytics_daily
+        WHERE owner = ?
+          AND date >= ?
+          AND date <= ?
+          AND image_id != ''
+          AND country != ''
+        GROUP BY country
+        ORDER BY count DESC
+      `
+      )
+      .bind(owner, startDate, endDate)
+      .all();
+
+    for (const row of (countryStats.results || []) as any[]) {
+      by_country[row.country] = row.count;
+    }
   }
 
   // Query for referrer breakdown (top 50 URLs to allow for domain grouping)
-  const referrerStats: any = await rawDb
-    .prepare(
-      `
-      SELECT
-        referrer,
-        SUM(requests) as count,
-        SUM(bandwidth_bytes) as bandwidth_bytes
-      FROM analytics_daily
-      WHERE owner = ?
-        AND date >= ?
-        AND date <= ?
-        AND image_id != ''
-        AND referrer != ''
-      GROUP BY referrer
-      ORDER BY count DESC
-      LIMIT 50
-    `
-    )
-    .bind(owner, startDate, endDate)
-    .all();
+  let by_referrer: any[] = [];
 
-  const by_referrer = (referrerStats.results || []).map((row: any) => ({
-    referrer: row.referrer,
-    count: row.count,
-    bandwidth_bytes: row.bandwidth_bytes,
-  }));
+  if (shouldInclude('referrer')) {
+    const referrerStats: any = await rawDb
+      .prepare(
+        `
+        SELECT
+          referrer,
+          SUM(requests) as count,
+          SUM(bandwidth_bytes) as bandwidth_bytes
+        FROM analytics_daily
+        WHERE owner = ?
+          AND date >= ?
+          AND date <= ?
+          AND image_id != ''
+          AND referrer != ''
+        GROUP BY referrer
+        ORDER BY count DESC
+        LIMIT 50
+      `
+      )
+      .bind(owner, startDate, endDate)
+      .all();
+
+    by_referrer = (referrerStats.results || []).map((row: any) => ({
+      referrer: row.referrer,
+      count: row.count,
+      bandwidth_bytes: row.bandwidth_bytes,
+    }));
+  }
 
   return {
     enabled: true,

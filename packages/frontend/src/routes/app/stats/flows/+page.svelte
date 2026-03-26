@@ -7,7 +7,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import PeriodSelector from '$lib/components/stats/PeriodSelector.svelte';
   import RequestsFlowDiagram from '$lib/components/stats/RequestsFlowDiagram.svelte';
-  import { loadUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
+  import { loadCurrentUsageStats, loadImageFlows } from '$lib/utils/stats-loader';
 
   let selectedPeriod = $state(30);
   let loading = $state(true);
@@ -27,7 +27,7 @@
     loading = true;
     try {
       const [statsResult, flowsResult] = await Promise.all([
-        loadUsageStats(selectedPeriod),
+        loadCurrentUsageStats(selectedPeriod, []),
         loadImageFlows(selectedPeriod),
       ]);
       stats = statsResult.currentStats;
