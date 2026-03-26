@@ -15,6 +15,7 @@ import { goto } from '$app/navigation';
 import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
 import type { ImageResource } from '$shared/types';
 import toast from '$lib/components/ui/Toast';
+import { handleError } from '$lib/utils/errors';
 import { t, m } from '$lib/utils/language';
 import { downloadImage } from '$lib/utils/download';
 
@@ -57,8 +58,8 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
     try {
       await navigator.clipboard.writeText(image.urls.default);
       toast.success('Link copied to clipboard');
-    } catch {
-      toast.error('Failed to copy link');
+    } catch (err) {
+      handleError(err, { operation: 'Copy link', component: 'ImageContextMenu', toast: 'Failed to copy link' });
     }
   };
 
@@ -66,8 +67,8 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
     try {
       await downloadImage(image.urls.default, image.filename);
       toast.success('Download started');
-    } catch {
-      toast.error('Failed to download image');
+    } catch (err) {
+      handleError(err, { operation: 'Download image', component: 'ImageContextMenu', toast: 'Failed to download image' });
     }
   };
 

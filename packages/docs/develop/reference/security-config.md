@@ -411,6 +411,6 @@ Client Hints headers for enabling browser-aware optimizations.  These headers te
 
 Auto-generated from [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [`config/src/headers.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-03-18
+Last updated: 2026-03-26
 :::
 <!-- END_security-config -->

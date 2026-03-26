@@ -6,7 +6,6 @@
 
 import { albums, images } from '@database';
 import { eq, and, sql, isNull } from 'drizzle-orm';
-import { imageIsVisible } from '@/lib/query-conditions';
 import { DEFAULT_ALBUM } from '@pixflare/config';
 import type {
   AlbumResource,
@@ -18,6 +17,7 @@ import { normalizeSlug } from '@pixflare/shared/urls';
 import { now } from '@pixflare/shared/utils';
 import type { Database } from '@/lib/db';
 import { ConflictError, ValidationError } from '@/lib/errors';
+import { imageIsVisible } from '@/lib/query-conditions';
 import { triggerWebhooks } from '@/services/webhooks';
 
 /**

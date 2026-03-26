@@ -42,7 +42,6 @@ import {
   generateImageTokenRoute,
   replaceImageRoute,
 } from '@/schemas/images';
-import { validateCustomLicenseOwnership } from '@/services/licenses';
 import { ensureDefaultAlbum } from '@/services/albums';
 import {
   listImages,
@@ -57,6 +56,7 @@ import {
   replaceImage,
 } from '@/services/images';
 import { hardDeleteImage } from '@/services/images/cleanup';
+import { validateCustomLicenseOwnership } from '@/services/licenses';
 import { ensureUserExists } from '@/services/users';
 
 /**

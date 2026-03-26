@@ -84,13 +84,8 @@ export function truncate(text: string, maxLength: number): string {
 }
 
 /**
- * Copy text to clipboard
+ * Copy text to clipboard. Throws on failure.
  */
-export async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
+export async function copyToClipboard(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
 }

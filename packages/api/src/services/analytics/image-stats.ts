@@ -6,8 +6,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Analytics data is dynamically typed from D1 */
 
-import type { Env } from '@pixflare/shared/types';
-import type { ImageStatsResource, ImageFlowRow } from '@pixflare/shared/types';
+import type { Env, ImageStatsResource, ImageFlowRow } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 
 /**

@@ -2,6 +2,7 @@
   import { Copy, Check } from 'lucide-svelte';
   import { copyToClipboard } from '$lib/utils/format';
   import toast from '$lib/components/ui/Toast';
+  import { handleError } from '$lib/utils/errors';
 
   interface Props {
     value: string;
@@ -22,18 +23,13 @@
 
     copying = true;
     try {
-      const success = await copyToClipboard(value);
-      if (success) {
-        localCopied = true;
-        // Only show toast if no onCopy callback is provided (to avoid duplication)
-        if (!onCopy) {
-          toast.success('Copied to clipboard');
-        }
-        setTimeout(() => (localCopied = false), 1000);
-        onCopy?.();
-      } else {
-        toast.error('Failed to copy to clipboard');
-      }
+      await copyToClipboard(value);
+      localCopied = true;
+      if (!onCopy) toast.success('Copied to clipboard');
+      setTimeout(() => (localCopied = false), 1000);
+      onCopy?.();
+    } catch (err) {
+      handleError(err, { operation: 'Copy to clipboard', component: 'CopyInput', toast: 'Failed to copy to clipboard' });
     } finally {
       // Reset copying flag after a small delay
       setTimeout(() => (copying = false), 100);

@@ -94,8 +94,12 @@
 
   async function copyColor(color: { r: number; g: number; b: number }) {
     const rgb = `rgb(${color.r}, ${color.g}, ${color.b})`;
-    const success = await copyToClipboard(rgb);
-    if (success) toast.success(t(m.ai_color_copied, { color: rgb }));
+    try {
+      await copyToClipboard(rgb);
+      toast.success(t(m.ai_color_copied, { color: rgb }));
+    } catch (err) {
+      handleError(err, { operation: 'Copy color', component: 'AIAnalysisSection', toast: 'Failed to copy to clipboard' });
+    }
   }
 
   loadAIAnalysis();
