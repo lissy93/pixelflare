@@ -20,7 +20,7 @@ profileRouter.use('*', requireScopesByMethod());
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 profileRouter.openapi(getProfileRoute, async (c) => {
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
 
   const profile = await getProfile(db, auth.owner);
 
@@ -33,7 +33,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 profileRouter.openapi(updateProfileRoute, async (c) => {
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
   const body = c.req.valid('json') as UpdateProfileRequest;
 
   const profile = await updateProfile(db, auth.owner, body);

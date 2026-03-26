@@ -3,7 +3,6 @@
  * Validates hostname format and checks availability
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
 import {
   SUBDOMAIN_REGEX,
   MAX_HOSTNAME_LENGTH,
@@ -82,7 +81,10 @@ export function validateHostnameFormat(hostname: string): ValidationResult {
 /**
  * Validate and check hostname availability
  */
-export async function validateHostname(db: D1Database, hostname: string): Promise<void> {
+export async function validateHostname(
+  db: import('../../lib/db').Database,
+  hostname: string
+): Promise<void> {
   const formatValidation = validateHostnameFormat(hostname);
   if (!formatValidation.valid) {
     throw new ValidationError(formatValidation.error!);

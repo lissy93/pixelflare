@@ -5,7 +5,7 @@
 
 import { CORS_HEADERS_CDN, type VariantPreset } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { trackImageServe } from './helpers';
+import { trackImageServe, getSvgSecurityHeaders } from './helpers';
 import { getLogger } from '@/middleware/logging';
 
 interface EncryptedImageContext {
@@ -110,6 +110,7 @@ export async function serveEncryptedImage(
         'Cache-Control': 'private, max-age=300',
         'X-Variant-Status': variant,
         'X-Encrypted': '1',
+        ...getSvgSecurityHeaders(metadata.contentType),
         ...CORS_HEADERS_CDN,
       },
     });

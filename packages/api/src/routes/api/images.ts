@@ -4,12 +4,10 @@
  * Image management endpoints with OpenAPI documentation
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
 import { images } from '@database';
 import { eq } from 'drizzle-orm';
-import { VARIANT_PRESETS, type VariantPreset } from '@pixflare/config';
+import { VARIANT_PRESETS, MAX_BATCH_IDS, type VariantPreset } from '@pixflare/config';
 import { invalidateVariantCache } from '@/lib/cache';
-import { getDb } from '@/lib/db';
 import {
   NotFoundError,
   ValidationError,
@@ -64,7 +62,7 @@ import { ensureUserExists } from '@/services/users';
  * Throws ValidationError if the license is a custom license that doesn't belong to the user.
  */
 async function ensureCustomLicenseOwnership(
-  db: D1Database,
+  db: import('@/lib/db').Database,
   owner: string,
   license: string | undefined
 ): Promise<void> {
@@ -87,7 +85,7 @@ imagesRouter.use('*', requireScopesByMethod());
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 imagesRouter.openapi(listImagesRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const query = c.req.valid('query');
 
   // Support multiple tags via repeated query params (tag=a&tag=b) or comma-separated (tag=a,b)
@@ -134,7 +132,7 @@ imagesRouter.openapi(listImagesRoute, async (c) => {
  */
 imagesRouter.openapi(createImageRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Verify Turnstile if provided
@@ -165,7 +163,7 @@ imagesRouter.openapi(createImageRoute, async (c) => {
   }
 
   // Validate custom license ownership if applicable
-  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
+  await ensureCustomLicenseOwnership(db, auth.owner, body.license);
 
   // Ensure user exists
   await ensureUserExists(db, auth.owner, auth.email || '', auth.owner);
@@ -199,7 +197,7 @@ imagesRouter.openapi(createImageRoute, async (c) => {
 imagesRouter.openapi(getImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageIds } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Check if comma-separated IDs (batch request)
   if (imageIds.includes(',')) {
@@ -207,6 +205,11 @@ imagesRouter.openapi(getImageRoute, async (c) => {
       .split(',')
       .map((id) => id.trim())
       .filter((id) => id.length > 0);
+
+    if (ids.length > MAX_BATCH_IDS) {
+      throw new ValidationError(`Too many IDs in batch request (max ${MAX_BATCH_IDS})`);
+    }
+
     const images = await getImagesBatch(db, auth.owner, ids, c.env.CDN_PUBLIC_HOST);
     return c.json(images);
   }
@@ -228,11 +231,11 @@ imagesRouter.openapi(getImageRoute, async (c) => {
 imagesRouter.openapi(updateImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Validate custom license ownership if applicable
-  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
+  await ensureCustomLicenseOwnership(db, auth.owner, body.license);
 
   const image = await updateImage(db, auth.owner, imageId, body, c.env.CDN_PUBLIC_HOST, c.env);
 
@@ -250,7 +253,7 @@ imagesRouter.openapi(updateImageRoute, async (c) => {
 imagesRouter.openapi(deleteImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const image = await deleteImage(
     db,
@@ -281,7 +284,7 @@ imagesRouter.openapi(deleteImageRoute, async (c) => {
 imagesRouter.openapi(restoreImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const image = await restoreImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST, c.env);
 
@@ -305,7 +308,7 @@ imagesRouter.openapi(restoreImageRoute, async (c) => {
 imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const success = await hardDeleteImage(
     db,
@@ -337,7 +340,7 @@ imagesRouter.openapi(permanentDeleteImageRoute, async (c) => {
 imagesRouter.openapi(listVariantsRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const bucket = c.env.R2_BUCKET;
 
   const imageRecord = await getImageById(db, imageId);
@@ -430,7 +433,7 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
 imagesRouter.openapi(generateVariantsRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Validate variants against allowed presets
@@ -479,7 +482,7 @@ function buildVariantR2Key(
 imagesRouter.openapi(deleteVariantRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId, variantKey } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const bucket = c.env.R2_BUCKET;
   const logger = getLogger(c);
 
@@ -539,7 +542,7 @@ imagesRouter.openapi(deleteVariantRoute, async (c) => {
 imagesRouter.openapi(invalidateVariantCacheRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId, variantKey } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Get image to verify ownership
   const imageRecord = await getImageById(db, imageId);
@@ -573,7 +576,7 @@ imagesRouter.openapi(invalidateVariantCacheRoute, async (c) => {
 imagesRouter.openapi(regenerateVariantRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId, variantKey } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const bucket = c.env.R2_BUCKET;
   const logger = getLogger(c);
 
@@ -639,7 +642,7 @@ imagesRouter.openapi(regenerateVariantRoute, async (c) => {
 imagesRouter.openapi(completeUploadRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Get the image record
   const imageRecord = await getImageById(db, imageId);
@@ -696,7 +699,7 @@ imagesRouter.openapi(completeUploadRoute, async (c) => {
 imagesRouter.openapi(getImageAIRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Verify image exists and user has access
   const imageRecord = await getImageById(db, imageId);
@@ -725,7 +728,7 @@ imagesRouter.openapi(getImageAIRoute, async (c) => {
 imagesRouter.openapi(analyzeImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const { isAIEnabled } = await import('@/services/ai-classification');
   if (!isAIEnabled(c.env)) {
@@ -781,7 +784,7 @@ imagesRouter.openapi(analyzeImageRoute, async (c) => {
 imagesRouter.openapi(replaceImageRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Note: Global rate limiting is already applied in index.ts
@@ -799,7 +802,7 @@ imagesRouter.openapi(replaceImageRoute, async (c) => {
   }
 
   // Validate custom license ownership if applicable
-  await ensureCustomLicenseOwnership(c.env.DB, auth.owner, body.license);
+  await ensureCustomLicenseOwnership(db, auth.owner, body.license);
 
   // Replace image - variants will be deleted on actual upload
   const result = await replaceImage(
@@ -842,7 +845,7 @@ imagesRouter.openapi(replaceImageRoute, async (c) => {
 imagesRouter.openapi(generateImageTokenRoute, async (c) => {
   const { id: imageId } = c.req.valid('param');
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const body = (c.req.valid('json') || {}) as { variant?: string; expires_in?: number };
 

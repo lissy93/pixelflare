@@ -7,7 +7,6 @@
 
 import { authjsUsers, authjsAccounts } from '@database';
 import { eq } from 'drizzle-orm';
-import { getDb } from '@/lib/db';
 import { createRouter } from '@/lib/router';
 import { getLogger } from '@/middleware/logging';
 
@@ -83,7 +82,7 @@ authRouter.get('/me', async (c) => {
   // For Auth.js mode, fetch user info from database
   if (authMode === 'authjs') {
     try {
-      const db = getDb(c.env.DB);
+      const db = c.get('db');
 
       // Find user by email
       const userResult = await db

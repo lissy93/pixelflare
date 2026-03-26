@@ -53,7 +53,7 @@ customDomainRouter.openapi(getCustomDomainRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
 
   const domain = await getCustomDomain(db, auth.owner);
   if (!domain) {
@@ -68,7 +68,7 @@ customDomainRouter.openapi(getCustomDomainRoute, async (c) => {
  */
 customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
   const body = c.req.valid('json') as CreateCustomDomainRequest;
 
   if (c.env.ENABLE_CUSTOM_DOMAINS !== 'true') {
@@ -76,8 +76,13 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   }
 
   // Enforce plan tier - custom domains only available on paid plans (when billing is enabled)
-  const userStmt = db.prepare('SELECT plan_tier FROM users WHERE owner = ?');
-  const user = await userStmt.bind(auth.owner).first<{ plan_tier: string }>();
+  const { users } = await import('@database');
+  const { eq } = await import('drizzle-orm');
+  const user = await db
+    .select({ plan_tier: users.plan_tier })
+    .from(users)
+    .where(eq(users.owner, auth.owner))
+    .get();
 
   if (!user || !canAccessPremiumFeature(user.plan_tier, c.env)) {
     throw new ForbiddenError(getPremiumFeatureErrorMessage('Custom domains'));
@@ -129,9 +134,12 @@ customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   await validateHostname(db, hostname);
 
   if (existing) {
-    const existingRow = await c.env.DB.prepare(`SELECT cf_id FROM custom_domains WHERE owner = ?`)
-      .bind(auth.owner)
-      .first<{ cf_id: string | null }>();
+    const { customDomains: customDomainsTable } = await import('@database');
+    const existingRow = await db
+      .select({ cf_id: customDomainsTable.cf_id })
+      .from(customDomainsTable)
+      .where(eq(customDomainsTable.owner, auth.owner))
+      .get();
 
     if (existingRow?.cf_id) {
       await deleteCustomHostname(
@@ -207,7 +215,7 @@ customDomainRouter.openapi(deleteCustomDomainRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
 
   const domain = await getCustomDomain(db, auth.owner);
   if (!domain) {
@@ -245,7 +253,7 @@ customDomainRouter.openapi(verifyCustomDomainRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = c.env.DB;
+  const db = c.get('db');
 
   const domain = await getCustomDomain(db, auth.owner);
   if (!domain) {

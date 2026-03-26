@@ -5,7 +5,6 @@
  * Route: PUT /v1/upload/:id
  */
 
-import { getDb } from '@/lib/db';
 import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
 import { getLogger } from '@/middleware/logging';
@@ -37,7 +36,7 @@ uploadRouter.put('/:id', async (c) => {
     }
 
     // Get image record
-    const db = getDb(c.env.DB);
+    const db = c.get('db');
     const imageRecord = await getImageById(db, imageId);
     if (!imageRecord) {
       throw new NotFoundError('Image not found quite yet');
@@ -70,8 +69,9 @@ uploadRouter.put('/:id', async (c) => {
       markImageAsUploaded: markUploaded,
     } = await import('@/services/upload');
 
-    // Validate file size
+    // Validate file size (both header and actual body)
     validateFileSize(c.req.header('content-length'), imageId);
+    validateFileSize(String(fileData.byteLength), imageId);
 
     // Prepare metadata
     const metadata: import('@/services/upload').UploadMetadata = {
@@ -95,7 +95,7 @@ uploadRouter.put('/:id', async (c) => {
         if (isCustomLicenseKey(imageRecord.license)) {
           const { resolveCustomLicense } = await import('@/services/licenses');
           const customLicense = await resolveCustomLicense(
-            c.env.DB,
+            db,
             imageRecord.owner,
             parseCustomLicenseId(imageRecord.license)
           );
@@ -202,9 +202,6 @@ uploadRouter.put('/:id', async (c) => {
     }
 
     logger.error('Unexpected upload error', error, { imageId });
-    throw new ValidationError('Upload failed', {
-      reason: error instanceof Error ? error.message : 'Unknown error',
-      imageId,
-    });
+    throw new ValidationError('Upload failed. Please try again.', { imageId });
   }
 });

@@ -24,6 +24,20 @@ export async function hashUsername(sub: string, length: number): Promise<string>
   return toHex(hashBuffer, length);
 }
 
+export function parseMockAuthHeader(header: string): { owner: string; email: string } | null {
+  try {
+    const mockAuth = JSON.parse(header) as { owner: string; email?: string };
+    if (!mockAuth.owner || typeof mockAuth.owner !== 'string') return null;
+
+    const owner = sanitizeUsername(mockAuth.owner);
+    if (!owner) return null;
+
+    return { owner, email: mockAuth.email || `${owner}@mock.local` };
+  } catch {
+    return null;
+  }
+}
+
 export function createAuthContext(
   owner: string,
   email: string,
@@ -34,31 +48,41 @@ export function createAuthContext(
 }
 
 /**
- * Check if client IP matches allowed IPs (supports CIDR ranges)
- *
- * NOTE: CIDR implementation is simplified and uses basic prefix matching.
- * For production use with complex CIDR requirements, consider using a proper
- * CIDR library like 'ipaddr.js' or 'ip-cidr' which properly handle:
- * - Arbitrary subnet masks (e.g., /25, /27)
- * - IPv6 CIDR ranges
- * - Edge cases in IP range calculations
+ * Parse an IPv4 address string into a 32-bit unsigned integer.
+ * Returns null if the address is invalid.
+ */
+function ipv4ToInt(ip: string): number | null {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+
+  let result = 0;
+  for (const part of parts) {
+    const n = parseInt(part, 10);
+    if (isNaN(n) || n < 0 || n > 255) return null;
+    result = (result << 8) | n;
+  }
+  return result >>> 0; // Ensure unsigned
+}
+
+/**
+ * Check if client IP matches allowed IPs (supports IPv4 CIDR ranges with arbitrary masks)
  */
 export function isIpAllowed(clientIp: string | undefined, allowedIps: string[] | null): boolean {
   if (!allowedIps || allowedIps.length === 0) return true;
   if (!clientIp) return false;
 
+  const clientInt = ipv4ToInt(clientIp);
+  if (clientInt === null) return false;
+
   return allowedIps.some((allowed) => {
     if (allowed.includes('/')) {
-      const [network, bits] = allowed.split('/');
-      return (
-        clientIp === network ||
-        clientIp.startsWith(
-          network
-            .split('.')
-            .slice(0, parseInt(bits) / 8)
-            .join('.')
-        )
-      );
+      const [network, bitsStr] = allowed.split('/');
+      const networkInt = ipv4ToInt(network);
+      const bits = parseInt(bitsStr, 10);
+      if (networkInt === null || isNaN(bits) || bits < 0 || bits > 32) return false;
+
+      const mask = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0;
+      return (clientInt & mask) === (networkInt & mask);
     }
     return clientIp === allowed;
   });

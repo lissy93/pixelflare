@@ -19,7 +19,6 @@ import type {
   PortalSessionResponse,
   CreateCheckoutRequest,
 } from '@pixflare/shared/types';
-import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
 import { checkAndUpdateSponsorStatus } from '@/lib/sponsor-access';
@@ -51,7 +50,7 @@ billingRouter.get('/subscription', async (c) => {
   }
 
   try {
-    const db = getDb(c.env.DB);
+    const db = c.get('db');
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
     if (userResult.length === 0) {
@@ -205,7 +204,7 @@ billingRouter.get('/plans', async (c) => {
   }
 
   try {
-    const db = getDb(c.env.DB);
+    const db = c.get('db');
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
     // Check and update sponsor status
@@ -288,7 +287,7 @@ billingRouter.post('/create-checkout-session', async (c) => {
       });
     }
 
-    const db = getDb(c.env.DB);
+    const db = c.get('db');
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
     if (userResult.length === 0) {
@@ -398,7 +397,7 @@ billingRouter.post('/create-portal-session', async (c) => {
   }
 
   try {
-    const db = getDb(c.env.DB);
+    const db = c.get('db');
     const userResult = await db.select().from(users).where(eq(users.owner, auth.owner)).limit(1);
 
     if (userResult.length === 0) {

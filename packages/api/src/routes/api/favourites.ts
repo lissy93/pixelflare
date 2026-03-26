@@ -4,7 +4,6 @@
  * Favourites management endpoints with OpenAPI documentation
  */
 
-import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod, requireScopes } from '@/lib/router';
 import { addFavouriteRoute, removeFavouriteRoute, listFavouritesRoute } from '@/schemas/favourites';
@@ -26,7 +25,7 @@ favouritesRouter.delete('/images/:id/favourite', requireScopes('write'));
 favouritesRouter.openapi(addFavouriteRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Verify image exists and belongs to user
   const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
@@ -46,7 +45,7 @@ favouritesRouter.openapi(addFavouriteRoute, async (c) => {
 favouritesRouter.openapi(removeFavouriteRoute, async (c) => {
   const auth = c.get('auth');
   const { id: imageId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Verify image exists and belongs to user
   const image = await getImage(db, auth.owner, imageId, c.env.CDN_PUBLIC_HOST);
@@ -65,7 +64,7 @@ favouritesRouter.openapi(removeFavouriteRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 favouritesRouter.openapi(listFavouritesRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { limit, cursor } = c.req.valid('query');
 
   const result = await listImages(

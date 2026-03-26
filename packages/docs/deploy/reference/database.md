@@ -69,6 +69,7 @@ erDiagram
         text bio
         text website
         text github
+        text profile_visibility
         text created_at
         text updated_at
     }
@@ -274,13 +275,14 @@ erDiagram
         text embed_url_format
         integer embed_use_custom_domain
         text embed_enabled_formats
+        text saved_custom_variants
         text created_at
         text updated_at
         text id PK
         text owner
         text hostname UK
         text status
-        text cloudflare_id
+        text cf_id
         text verification_method
         text cname_target
         text txt_name
@@ -301,7 +303,7 @@ erDiagram
         text owner
         text hostname UK
         text status
-        text cloudflare_id
+        text cf_id
         text verification_method
         text cname_target
         text txt_name
@@ -392,6 +394,7 @@ erDiagram
 | `bio` | `text`<br/>*Public profile bio (256 chars max)* |
 | `website` | `text`<br/>*Public profile website URL* |
 | `github` | `text`<br/>*Public profile GitHub username/URL* |
+| `profile_visibility` | `text` - **DEFAULT:** `public`<br/>*'public' or 'private'* |
 | `created_at` | `text` - **NOT NULL** |
 | `updated_at` | `text` - **NOT NULL** |
 
@@ -692,13 +695,14 @@ erDiagram
 | `embed_url_format` | `text` - **NOT NULL**, **DEFAULT:** `full` |
 | `embed_use_custom_domain` | `integer` - **NOT NULL**, **DEFAULT:** `0` |
 | `embed_enabled_formats` | `text` |
+| `saved_custom_variants` | `text` - **NOT NULL**, **DEFAULT:** `[]` |
 | `created_at` | `text` - **NOT NULL** |
 | `updated_at` | `text` - **NOT NULL** |
 | `id` | `text` - **PK**, **NOT NULL** |
 | `owner` | `text` |
 | `hostname` | `text` - **UNIQUE**, **NOT NULL** |
 | `status` | `text` - **NOT NULL**, **DEFAULT:** `pending` |
-| `cloudflare_id` | `text` |
+| `cf_id` | `text` |
 | `verification_method` | `text` |
 | `cname_target` | `text` |
 | `txt_name` | `text` |
@@ -728,7 +732,7 @@ erDiagram
 | `owner` | `text` |
 | `hostname` | `text` - **UNIQUE**, **NOT NULL** |
 | `status` | `text` - **NOT NULL**, **DEFAULT:** `pending` |
-| `cloudflare_id` | `text` |
+| `cf_id` | `text` |
 | `verification_method` | `text` |
 | `cname_target` | `text` |
 | `txt_name` | `text` |
@@ -915,7 +919,7 @@ pnpm migrate:d1:local
 ---
 
 :::info Documentation Statistics
-**21 tables** · **254 columns** · **35 indexes** · **3 foreign keys** · **33 migrations**
+**21 tables** · **256 columns** · **35 indexes** · **3 foreign keys** · **33 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 

@@ -4251,6 +4251,10 @@ Returns overall usage statistics for the authenticated user including storage, b
   - **Type:** `string`
   - **Description:** Simple mode returns only daily data arrays (by_day) without country, referrer, or variant breakdowns. Allows much larger time ranges for efficient calendar heatmap rendering.
   - **Example:** `false`
+- **`include`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Comma-separated list of breakdown sections to include: variant, format, country, referrer. When omitted, all breakdowns are included. When set to empty string, only base daily data is returned.
+  - **Example:** `country,referrer`
 
 **Responses:**
 

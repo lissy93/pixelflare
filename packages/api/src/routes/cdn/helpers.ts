@@ -136,3 +136,18 @@ export async function countCustomVariants(
 export function normalizeImageFormat(input: string): UrlSafeImageFormat | null {
   return normalizeFormatBase(input);
 }
+
+/**
+ * Security headers for SVG responses to prevent XSS via embedded scripts.
+ * SVGs can contain <script>, onload handlers, and other executable content.
+ * These headers block script execution while allowing the SVG to render visually.
+ */
+export function getSvgSecurityHeaders(contentType: string): Record<string, string> {
+  if (contentType === 'image/svg+xml') {
+    return {
+      'Content-Security-Policy': "script-src 'none'",
+      'Content-Disposition': 'inline; filename="image.svg"',
+    };
+  }
+  return {};
+}

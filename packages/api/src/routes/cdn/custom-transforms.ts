@@ -25,7 +25,12 @@ import {
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
-import { getAuthenticatedOwner, trackImageServe, countCustomVariants } from './helpers';
+import {
+  getAuthenticatedOwner,
+  trackImageServe,
+  countCustomVariants,
+  getSvgSecurityHeaders,
+} from './helpers';
 import { lookupImageByPath } from './image-lookup';
 import { getDb } from '@/lib/db';
 import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
@@ -198,6 +203,7 @@ export async function serveImageWithCustomTransform(
           'Cache-Control': CACHE_CONTROL_IMMUTABLE,
           ETag: originalObject.etag || '',
           [X_VARIANT_STATUS]: 'passthrough',
+          ...getSvgSecurityHeaders(contentType),
           ...CORS_HEADERS_CDN,
         },
       });
@@ -396,6 +402,7 @@ export async function serveImageWithCustomTransform(
         'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
         ETag: originalObject.etag || '',
         [X_VARIANT_STATUS]: 'generating',
+        ...getSvgSecurityHeaders(contentType),
         ...CORS_HEADERS_CDN,
       },
     });
@@ -430,6 +437,7 @@ export async function serveImageWithCustomTransform(
       'Cache-Control': CACHE_CONTROL_IMMUTABLE,
       ETag: cachedVariant.etag || '',
       'Content-Disposition': CONTENT_DISPOSITION_INLINE,
+      ...getSvgSecurityHeaders(contentType),
       [X_IMAGE_ID]: image.id,
       ...CORS_HEADERS_CDN,
     },

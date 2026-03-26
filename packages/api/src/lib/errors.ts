@@ -1,17 +1,15 @@
 /**
  * Pixelflare CDN - Custom Error Classes
- *
- * Type-safe error hierarchy for consistent error handling across the API.
+ * Type-safe error hierarchy for consistent error handling across the API
  */
+
+import type { Context } from 'hono';
 
 export interface ErrorDetails {
   [key: string]: unknown;
 }
 
-/**
- * Base API error class
- * All custom errors extend from this
- */
+/* Base API error class. All custom errors extend from this */
 export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly code: string;
@@ -50,9 +48,7 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * 400 - Validation or bad request error
- */
+/* 400 - Validation or bad request error */
 export class ValidationError extends ApiError {
   constructor(message: string, details?: ErrorDetails) {
     super(message, 400, 'VALIDATION_ERROR', details);
@@ -60,9 +56,7 @@ export class ValidationError extends ApiError {
   }
 }
 
-/**
- * 401 - Authentication error
- */
+/* 401 - Authentication error */
 export class UnauthorizedError extends ApiError {
   constructor(message = 'Authentication required', details?: ErrorDetails) {
     super(message, 401, 'UNAUTHORIZED', details);
@@ -70,9 +64,7 @@ export class UnauthorizedError extends ApiError {
   }
 }
 
-/**
- * 403 - Permission error
- */
+/* 403 - Permission error */
 export class ForbiddenError extends ApiError {
   constructor(message = 'Insufficient permissions', details?: ErrorDetails) {
     super(message, 403, 'FORBIDDEN', details);
@@ -80,9 +72,7 @@ export class ForbiddenError extends ApiError {
   }
 }
 
-/**
- * 404 - Resource not found
- */
+/* 404 - Resource not found */
 export class NotFoundError extends ApiError {
   constructor(message = 'Resource not found', details?: ErrorDetails) {
     super(message, 404, 'NOT_FOUND', details);
@@ -90,9 +80,7 @@ export class NotFoundError extends ApiError {
   }
 }
 
-/**
- * 409 - Resource conflict (e.g., duplicate)
- */
+/* 409 - Resource conflict (e.g., duplicate) */
 export class ConflictError extends ApiError {
   constructor(message: string, details?: ErrorDetails) {
     super(message, 409, 'CONFLICT', details);
@@ -100,9 +88,7 @@ export class ConflictError extends ApiError {
   }
 }
 
-/**
- * 429 - Rate limit exceeded
- */
+/* 429 - Rate limit exceeded */
 export class RateLimitError extends ApiError {
   constructor(message = 'Rate limit exceeded', details?: ErrorDetails) {
     super(message, 429, 'RATE_LIMIT_EXCEEDED', details);
@@ -110,9 +96,7 @@ export class RateLimitError extends ApiError {
   }
 }
 
-/**
- * 402 - Quota exceeded (usage limit)
- */
+/* 402 - Quota exceeded (usage limit) */
 export class QuotaExceededError extends ApiError {
   constructor(message = 'Quota exceeded', details?: ErrorDetails) {
     super(message, 402, 'QUOTA_EXCEEDED', details);
@@ -120,9 +104,7 @@ export class QuotaExceededError extends ApiError {
   }
 }
 
-/**
- * 503 - Service unavailable
- */
+/* 503 - Service unavailable */
 export class ServiceUnavailableError extends ApiError {
   constructor(message = 'Service unavailable', details?: ErrorDetails) {
     super(message, 503, 'SERVICE_UNAVAILABLE', details);
@@ -130,9 +112,7 @@ export class ServiceUnavailableError extends ApiError {
   }
 }
 
-/**
- * 500 - Internal server error
- */
+/* 500 - Internal server error */
 export class InternalError extends ApiError {
   constructor(
     message = 'An unexpected error occurred',
@@ -150,9 +130,7 @@ export class InternalError extends ApiError {
   }
 }
 
-/**
- * Helper to check if an error is operational (expected/handled)
- */
+/* Helper to check if an error is operational (expected/handled) */
 export function isOperationalError(error: Error): boolean {
   if (error instanceof ApiError) {
     return error.isOperational;
@@ -161,8 +139,14 @@ export function isOperationalError(error: Error): boolean {
 }
 
 /**
- * Helper to convert any error to an ApiError
+ * Return a 401 response directly (for middleware that runs before the error handler)
  */
+export function unauthorized(c: Context, message: string = 'Authentication required'): Response {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return c.json({ code: 'UNAUTHORIZED', message }, 401 as any);
+}
+
+/*  Helper to convert any error to an ApiError  */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) {
     return error;

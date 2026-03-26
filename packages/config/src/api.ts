@@ -77,6 +77,11 @@ export const RATE_LIMITS = {
     window: 60_000, // 1 minute window
   },
 
+  webhookTest: {
+    limit: 5, // Maximum test webhook deliveries per window
+    window: 60_000, // 1 minute window
+  },
+
   /**
    * Cache and TTL settings
    */

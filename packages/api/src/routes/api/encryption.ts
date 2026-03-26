@@ -5,6 +5,7 @@
  */
 
 import { CRYPTO_EVENT_TYPES } from '@pixflare/config';
+import { ServiceUnavailableError, ValidationError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
   getEncryptionStatusRoute,
@@ -28,12 +29,11 @@ encryptionRouter.use('*', requireScopesByMethod());
 /**
  * GET /encryption/status - Get encryption status
  */
-// @ts-expect-error - Handler returns success, errors thrown by middleware
 encryptionRouter.openapi(getEncryptionStatusRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
+    throw new ServiceUnavailableError('Encryption not configured');
   }
 
   const status = await getEncryptionStatus(auth.owner, c.env);
@@ -49,7 +49,7 @@ encryptionRouter.openapi(enableEncryptionRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
+    throw new ServiceUnavailableError('Encryption not configured');
   }
 
   const result = await enableEncryption(auth.owner, c.env);
@@ -76,7 +76,7 @@ encryptionRouter.openapi(rotateEncryptionKeyRoute, async (c) => {
   const auth = c.get('auth');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
+    throw new ServiceUnavailableError('Encryption not configured');
   }
 
   const result = await rotateTMK(auth.owner, c.env);
@@ -104,13 +104,13 @@ encryptionRouter.openapi(exportKeyBundleRoute, async (c) => {
   const body = c.req.valid('json') as { kver?: number; passphrase: string };
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
-    return c.json({ code: 'SERVICE_UNAVAILABLE', message: 'Encryption not configured' }, 503);
+    throw new ServiceUnavailableError('Encryption not configured');
   }
 
   const kver = body.kver || (await getCurrentTMKVersion(auth.owner, c.env));
 
   if (!kver) {
-    return c.json({ code: 'VALIDATION_ERROR', message: 'Encryption not enabled' }, 400);
+    throw new ValidationError('Encryption not enabled');
   }
 
   const bundle = await exportKeyBundle(auth.owner, kver, body.passphrase, c.env);

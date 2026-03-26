@@ -3,9 +3,12 @@
  * Handles verification status checks and updates
  */
 
-import type { D1Database, KVNamespace, Queue } from '@cloudflare/workers-types';
+import type { KVNamespace, Queue } from '@cloudflare/workers-types';
+import { customDomains } from '@database';
+import { eq } from 'drizzle-orm';
 import { HOSTNAME_CACHE_KEY_PREFIX, HOSTNAME_CACHE_TTL_SECONDS } from '@pixflare/config';
 import type { Env, CustomDomainQueueMessage } from '@pixflare/shared/types';
+import type { Database } from '../../lib/db';
 import { createLogger } from '../../lib/logger';
 import { getCustomHostnameStatus } from './cloudflare-api';
 import { updateCustomDomain, getCustomDomain } from './queries';
@@ -14,7 +17,7 @@ import { updateCustomDomain, getCustomDomain } from './queries';
  * Check and update verification status for a custom domain
  */
 export async function updateVerificationStatus(
-  db: D1Database,
+  db: Database,
   env: Env,
   owner: string
 ): Promise<{ success: boolean; status?: string; error?: string }> {
@@ -35,9 +38,10 @@ export async function updateVerificationStatus(
   }
 
   const cfIdRow = await db
-    .prepare(`SELECT cf_id FROM custom_domains WHERE owner = ?`)
-    .bind(owner)
-    .first<{ cf_id: string | null }>();
+    .select({ cf_id: customDomains.cf_id })
+    .from(customDomains)
+    .where(eq(customDomains.owner, owner))
+    .get();
 
   const cfId = cfIdRow?.cf_id;
   if (!cfId) {

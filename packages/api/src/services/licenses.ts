@@ -3,7 +3,8 @@
  * Handles CRUD operations for user-defined licenses
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
+import { customLicenses, images } from '@database';
+import { eq, and, sql, ne, count } from 'drizzle-orm';
 import {
   MAX_CUSTOM_LICENSES,
   MAX_LICENSE_NAME_LENGTH,
@@ -14,26 +15,12 @@ import {
 } from '@pixflare/config';
 import type { CustomLicenseResource } from '@pixflare/shared/types';
 import { generateRandomId } from '@/lib/crypto';
+import type { Database } from '@/lib/db';
 import { NotFoundError, ValidationError, QuotaExceededError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { sanitizeText } from '@/lib/security-validation';
 
-interface CustomLicenseRow {
-  id: string;
-  owner: string;
-  name: string;
-  spdx_identifier: string | null;
-  copyright_notice: string | null;
-  author: string | null;
-  attribution_required: number;
-  commercial_use: number;
-  derivatives_allowed: number;
-  share_alike: number;
-  created_at: string;
-  updated_at: string;
-}
-
-function rowToResource(row: CustomLicenseRow): CustomLicenseResource {
+function rowToResource(row: typeof customLicenses.$inferSelect): CustomLicenseResource {
   return {
     id: row.id,
     name: row.name,
@@ -50,26 +37,28 @@ function rowToResource(row: CustomLicenseRow): CustomLicenseResource {
 }
 
 export async function listCustomLicenses(
-  db: D1Database,
+  db: Database,
   owner: string
 ): Promise<CustomLicenseResource[]> {
-  const result = await db
-    .prepare('SELECT * FROM custom_licenses WHERE owner = ? ORDER BY created_at DESC')
-    .bind(owner)
-    .all<CustomLicenseRow>();
+  const rows = await db
+    .select()
+    .from(customLicenses)
+    .where(eq(customLicenses.owner, owner))
+    .orderBy(sql`${customLicenses.created_at} DESC`);
 
-  return (result.results || []).map(rowToResource);
+  return rows.map(rowToResource);
 }
 
 export async function getCustomLicense(
-  db: D1Database,
+  db: Database,
   id: string,
   owner: string
 ): Promise<CustomLicenseResource> {
   const row = await db
-    .prepare('SELECT * FROM custom_licenses WHERE id = ? AND owner = ?')
-    .bind(id, owner)
-    .first<CustomLicenseRow>();
+    .select()
+    .from(customLicenses)
+    .where(and(eq(customLicenses.id, id), eq(customLicenses.owner, owner)))
+    .get();
 
   if (!row) {
     throw new NotFoundError('Custom license not found');
@@ -79,7 +68,7 @@ export async function getCustomLicense(
 }
 
 export async function createCustomLicense(
-  db: D1Database,
+  db: Database,
   owner: string,
   data: {
     name: string;
@@ -93,67 +82,58 @@ export async function createCustomLicense(
   }
 ): Promise<CustomLicenseResource> {
   // Check quota
-  const countResult = await db
-    .prepare('SELECT COUNT(*) as count FROM custom_licenses WHERE owner = ?')
-    .bind(owner)
-    .first<{ count: number }>();
+  const [countResult] = await db
+    .select({ value: count() })
+    .from(customLicenses)
+    .where(eq(customLicenses.owner, owner));
 
-  if (countResult && countResult.count >= MAX_CUSTOM_LICENSES) {
+  if (countResult && countResult.value >= MAX_CUSTOM_LICENSES) {
     throw new QuotaExceededError(`Maximum ${MAX_CUSTOM_LICENSES} custom licenses allowed`);
   }
 
   // Check for duplicate name
   const existing = await db
-    .prepare('SELECT id FROM custom_licenses WHERE owner = ? AND name = ?')
-    .bind(owner, data.name.trim())
-    .first();
+    .select({ id: customLicenses.id })
+    .from(customLicenses)
+    .where(and(eq(customLicenses.owner, owner), eq(customLicenses.name, data.name.trim())))
+    .get();
 
   if (existing) {
     throw new ValidationError('A custom license with this name already exists');
   }
 
-  const now = new Date().toISOString();
-  const id = `lic_${generateRandomId(12)}`;
-
   const sanitizedName = sanitizeText(data.name.trim(), MAX_LICENSE_NAME_LENGTH);
   if (!sanitizedName) {
     throw new ValidationError('License name cannot be empty');
   }
-  const sanitizedSpdx = data.spdx_identifier
-    ? sanitizeText(data.spdx_identifier.trim(), MAX_SPDX_IDENTIFIER_LENGTH)
-    : null;
-  const sanitizedCopyright = data.copyright_notice
-    ? sanitizeText(data.copyright_notice.trim(), MAX_COPYRIGHT_NOTICE_LENGTH)
-    : null;
-  const sanitizedAuthor = data.author ? sanitizeText(data.author.trim(), MAX_AUTHOR_LENGTH) : null;
 
-  await db
-    .prepare(
-      `INSERT INTO custom_licenses (id, owner, name, spdx_identifier, copyright_notice, author,
-       attribution_required, commercial_use, derivatives_allowed, share_alike, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(
-      id,
-      owner,
-      sanitizedName,
-      sanitizedSpdx,
-      sanitizedCopyright,
-      sanitizedAuthor,
-      data.attribution_required ? 1 : 0,
-      data.commercial_use ? 1 : 0,
-      data.derivatives_allowed ? 1 : 0,
-      data.share_alike ? 1 : 0,
-      now,
-      now
-    )
-    .run();
+  const now = new Date().toISOString();
+  const id = `lic_${generateRandomId(12)}`;
+
+  await db.insert(customLicenses).values({
+    id,
+    owner,
+    name: sanitizedName,
+    spdx_identifier: data.spdx_identifier
+      ? sanitizeText(data.spdx_identifier.trim(), MAX_SPDX_IDENTIFIER_LENGTH)
+      : null,
+    copyright_notice: data.copyright_notice
+      ? sanitizeText(data.copyright_notice.trim(), MAX_COPYRIGHT_NOTICE_LENGTH)
+      : null,
+    author: data.author ? sanitizeText(data.author.trim(), MAX_AUTHOR_LENGTH) : null,
+    attribution_required: data.attribution_required ? 1 : 0,
+    commercial_use: data.commercial_use ? 1 : 0,
+    derivatives_allowed: data.derivatives_allowed ? 1 : 0,
+    share_alike: data.share_alike ? 1 : 0,
+    created_at: now,
+    updated_at: now,
+  });
 
   return getCustomLicense(db, id, owner);
 }
 
 export async function updateCustomLicense(
-  db: D1Database,
+  db: Database,
   id: string,
   owner: string,
   data: {
@@ -167,103 +147,82 @@ export async function updateCustomLicense(
     share_alike?: boolean;
   }
 ): Promise<CustomLicenseResource> {
-  // Verify ownership
   const existing = await getCustomLicense(db, id, owner);
 
   // Check duplicate name if changing
   if (data.name && data.name.trim() !== existing.name) {
     const duplicate = await db
-      .prepare('SELECT id FROM custom_licenses WHERE owner = ? AND name = ? AND id != ?')
-      .bind(owner, data.name.trim(), id)
-      .first();
+      .select({ id: customLicenses.id })
+      .from(customLicenses)
+      .where(
+        and(
+          eq(customLicenses.owner, owner),
+          eq(customLicenses.name, data.name.trim()),
+          ne(customLicenses.id, id)
+        )
+      )
+      .get();
 
     if (duplicate) {
       throw new ValidationError('A custom license with this name already exists');
     }
   }
 
-  const now = new Date().toISOString();
-  const updates: string[] = [];
-  const values: (string | number | null)[] = [];
+  const set: Record<string, string | number | null> = {
+    updated_at: new Date().toISOString(),
+  };
 
   if (data.name !== undefined) {
     const sanitizedName = sanitizeText(data.name.trim(), MAX_LICENSE_NAME_LENGTH);
-    if (!sanitizedName) {
-      throw new ValidationError('License name cannot be empty');
-    }
-    updates.push('name = ?');
-    values.push(sanitizedName);
+    if (!sanitizedName) throw new ValidationError('License name cannot be empty');
+    set.name = sanitizedName;
   }
   if (data.spdx_identifier !== undefined) {
-    updates.push('spdx_identifier = ?');
-    values.push(
-      data.spdx_identifier
-        ? sanitizeText(data.spdx_identifier.trim(), MAX_SPDX_IDENTIFIER_LENGTH)
-        : null
-    );
+    set.spdx_identifier = data.spdx_identifier
+      ? sanitizeText(data.spdx_identifier.trim(), MAX_SPDX_IDENTIFIER_LENGTH)
+      : null;
   }
   if (data.copyright_notice !== undefined) {
-    updates.push('copyright_notice = ?');
-    values.push(
-      data.copyright_notice
-        ? sanitizeText(data.copyright_notice.trim(), MAX_COPYRIGHT_NOTICE_LENGTH)
-        : null
-    );
+    set.copyright_notice = data.copyright_notice
+      ? sanitizeText(data.copyright_notice.trim(), MAX_COPYRIGHT_NOTICE_LENGTH)
+      : null;
   }
   if (data.author !== undefined) {
-    updates.push('author = ?');
-    values.push(data.author ? sanitizeText(data.author.trim(), MAX_AUTHOR_LENGTH) : null);
+    set.author = data.author ? sanitizeText(data.author.trim(), MAX_AUTHOR_LENGTH) : null;
   }
-  if (data.attribution_required !== undefined) {
-    updates.push('attribution_required = ?');
-    values.push(data.attribution_required ? 1 : 0);
-  }
-  if (data.commercial_use !== undefined) {
-    updates.push('commercial_use = ?');
-    values.push(data.commercial_use ? 1 : 0);
-  }
-  if (data.derivatives_allowed !== undefined) {
-    updates.push('derivatives_allowed = ?');
-    values.push(data.derivatives_allowed ? 1 : 0);
-  }
-  if (data.share_alike !== undefined) {
-    updates.push('share_alike = ?');
-    values.push(data.share_alike ? 1 : 0);
-  }
+  if (data.attribution_required !== undefined)
+    set.attribution_required = data.attribution_required ? 1 : 0;
+  if (data.commercial_use !== undefined) set.commercial_use = data.commercial_use ? 1 : 0;
+  if (data.derivatives_allowed !== undefined)
+    set.derivatives_allowed = data.derivatives_allowed ? 1 : 0;
+  if (data.share_alike !== undefined) set.share_alike = data.share_alike ? 1 : 0;
 
-  if (updates.length === 0) {
+  // Only updated_at — nothing meaningful changed
+  if (Object.keys(set).length === 1) {
     return existing;
   }
 
-  updates.push('updated_at = ?');
-  values.push(now);
-  values.push(id);
-  values.push(owner);
-
   await db
-    .prepare(`UPDATE custom_licenses SET ${updates.join(', ')} WHERE id = ? AND owner = ?`)
-    .bind(...values)
+    .update(customLicenses)
+    .set(set)
+    .where(and(eq(customLicenses.id, id), eq(customLicenses.owner, owner)))
     .run();
 
   return getCustomLicense(db, id, owner);
 }
 
-export async function deleteCustomLicense(
-  db: D1Database,
-  id: string,
-  owner: string
-): Promise<void> {
-  // Verify ownership
+export async function deleteCustomLicense(db: Database, id: string, owner: string): Promise<void> {
   await getCustomLicense(db, id, owner);
 
   // Reset images using this license to 'none'
   const licenseKey = `custom:${id}`;
-  const resetResult = await db
-    .prepare('UPDATE images SET license = ?, updated_at = ? WHERE owner = ? AND license = ?')
-    .bind('none', new Date().toISOString(), owner, licenseKey)
+  const result = await db
+    .update(images)
+    .set({ license: 'none', updated_at: new Date().toISOString() })
+    .where(and(eq(images.owner, owner), eq(images.license, licenseKey)))
     .run();
 
-  const resetCount = resetResult.meta?.changes || 0;
+  const resetCount = result.meta?.changes || 0;
   if (resetCount > 0) {
     logger.info('Reset images from deleted custom license', {
       owner,
@@ -272,15 +231,17 @@ export async function deleteCustomLicense(
     });
   }
 
-  // Delete the license
-  await db.prepare('DELETE FROM custom_licenses WHERE id = ? AND owner = ?').bind(id, owner).run();
+  await db
+    .delete(customLicenses)
+    .where(and(eq(customLicenses.id, id), eq(customLicenses.owner, owner)))
+    .run();
 }
 
 /**
  * Resolve a custom license reference for metadata embedding
  */
 export async function resolveCustomLicense(
-  db: D1Database,
+  db: Database,
   owner: string,
   licenseId: string
 ): Promise<CustomLicenseResource | null> {
@@ -295,16 +256,17 @@ export async function resolveCustomLicense(
  * Validate that a custom license key references a license owned by the user
  */
 export async function validateCustomLicenseOwnership(
-  db: D1Database,
+  db: Database,
   owner: string,
   licenseKey: string
 ): Promise<boolean> {
   const licenseId = parseCustomLicenseId(licenseKey);
 
   const row = await db
-    .prepare('SELECT id FROM custom_licenses WHERE id = ? AND owner = ?')
-    .bind(licenseId, owner)
-    .first();
+    .select({ id: customLicenses.id })
+    .from(customLicenses)
+    .where(and(eq(customLicenses.id, licenseId), eq(customLicenses.owner, owner)))
+    .get();
 
   return row !== null;
 }

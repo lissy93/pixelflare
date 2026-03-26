@@ -3,7 +3,8 @@
  * Handles routing logic for custom domains
  */
 
-import type { KVNamespace, D1Database } from '@cloudflare/workers-types';
+import type { KVNamespace } from '@cloudflare/workers-types';
+import type { Database } from './db';
 import { extractRequestedFormat } from '@pixflare/shared';
 import { getCustomDomainByHostname } from '../services/custom-domains/queries';
 import { getCachedOwner } from '../services/custom-domains/verification';
@@ -20,7 +21,7 @@ interface CustomDomainResult {
 export async function resolveCustomDomain(
   hostname: string,
   kv: KVNamespace,
-  db: D1Database,
+  db: Database,
   defaultHosts: string[]
 ): Promise<CustomDomainResult> {
   if (defaultHosts.includes(hostname)) {

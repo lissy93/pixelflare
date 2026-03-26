@@ -131,7 +131,7 @@ export async function handleCustomDomainRequest(
   const customDomainResult = await resolveCustomDomain(
     hostname,
     c.env.KV_CACHE,
-    c.env.DB,
+    getDb(c.env.DB),
     getDefaultHosts(c.env)
   );
 

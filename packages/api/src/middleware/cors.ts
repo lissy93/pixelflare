@@ -37,11 +37,12 @@ export const corsPublicAPI: MiddlewareHandler = cors({
         const originUrl = new URL(origin);
         const { resolveCustomDomain } = await import('@/lib/custom-domain-handler');
         const { getDefaultHosts } = await import('@/routes/cdn/custom-domains');
+        const { getDb } = await import('@/lib/db');
 
         const customDomainResult = await resolveCustomDomain(
           originUrl.hostname,
           c.env.KV_CACHE,
-          c.env.DB,
+          getDb(c.env.DB),
           getDefaultHosts(c.env)
         );
 

@@ -48,7 +48,12 @@ analyticsRouter.use('*', requireScopes('read'));
 analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
-  const { days: daysStr, offset: offsetStr, simple: simpleStr, include: includeStr } = c.req.valid('query');
+  const {
+    days: daysStr,
+    offset: offsetStr,
+    simple: simpleStr,
+    include: includeStr,
+  } = c.req.valid('query');
 
   const isSimpleMode = simpleStr === 'true';
   const maxDays = isSimpleMode ? 10000 : ANALYTICS_MAX_DAYS; // Allow much longer timeframes in simple mode
@@ -59,9 +64,15 @@ analyticsRouter.openapi(getUserUsageRoute, async (c) => {
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
 
   // Parse include parameter: undefined = all, empty string = none, comma-separated = specific sections
-  const include = includeStr !== undefined
-    ? new Set(includeStr.split(',').map(s => s.trim()).filter(Boolean))
-    : undefined;
+  const include =
+    includeStr !== undefined
+      ? new Set(
+          includeStr
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        )
+      : undefined;
 
   const stats = await getUserUsageStats(
     c.env,

@@ -1,8 +1,7 @@
 /**
- * Pixelflare CDN - Structured Logging
- *
- * Production-ready structured logging for Cloudflare Workers
- * Outputs JSON logs that can be parsed by log aggregators
+ * Pixelflare's API structured logging util
+ * In dev, prints logs to the console
+ * In prod, can output JSON logs to be parsed by connected aggregators
  */
 
 import { SLOW_REQUEST_THRESHOLD_MS, LOG_REQUEST_ID_LENGTH } from '@pixflare/config';
@@ -38,9 +37,6 @@ interface LogEntry {
   };
 }
 
-/**
- * Logger class for structured logging
- */
 export class Logger {
   private context: LogContext;
   private environment?: string;
@@ -50,37 +46,27 @@ export class Logger {
     this.environment = environment;
   }
 
-  /**
-   * Create a child logger with additional context
-   */
+  /* Create a child logger with additional context */
   child(additionalContext: LogContext): Logger {
     return new Logger({ ...this.context, ...additionalContext }, this.environment);
   }
 
-  /**
-   * Log a debug message
-   */
+  /* Log a debug message */
   debug(message: string, meta?: LogContext): void {
     this.log('debug', message, meta);
   }
 
-  /**
-   * Log an info message
-   */
+  /* Log an info message */
   info(message: string, meta?: LogContext): void {
     this.log('info', message, meta);
   }
 
-  /**
-   * Log a warning message
-   */
+  /* Log a warning message */
   warn(message: string, meta?: LogContext): void {
     this.log('warn', message, meta);
   }
 
-  /**
-   * Log an error message
-   */
+  /* Log an error message */
   error(message: string, error?: Error | unknown, meta?: LogContext): void {
     const errorInfo =
       error instanceof Error
@@ -98,6 +84,7 @@ export class Logger {
 
   /**
    * Internal log method
+   * Checks the environment to determine the log level and log format to use
    */
   private log(
     level: LogLevel,
@@ -105,11 +92,9 @@ export class Logger {
     meta?: LogContext,
     error?: LogEntry['error']
   ): void {
-    // Determine environment (prefer instance environment, fall back to global)
     const environment = this.environment || globalEnvironment;
     const isProd = environment && environment !== 'development';
 
-    // Skip debug logs in production to reduce log volume and costs
     if (isProd && level === 'debug') {
       return;
     }
@@ -125,8 +110,6 @@ export class Logger {
       entry.error = error;
     }
 
-    // Use JSON format in production (wrangler dev always sets ENVIRONMENT to "development")
-    // Environment is passed from middleware which has access to c.env
     if (isProd) {
       this.formatJsonLog(entry);
     } else {
@@ -134,9 +117,7 @@ export class Logger {
     }
   }
 
-  /**
-   * Format log entry as JSON for production (structured logging)
-   */
+  /* Format log entry as JSON for production (structured logging) */
   private formatJsonLog(entry: LogEntry): void {
     // Flatten context for easier parsing
     const logData = {
@@ -158,11 +139,8 @@ export class Logger {
     this.writeToConsole(entry.level, JSON.stringify(logData));
   }
 
-  /**
-   * Write to appropriate console method based on log level
-   */
+  /* Write to appropriate console method based on log level */
   private writeToConsole(level: LogLevel, output: string): void {
-    // Call console methods directly (not pre-bound) to allow test spying
     switch (level) {
       case 'debug':
         // eslint-disable-next-line no-console
@@ -180,11 +158,8 @@ export class Logger {
     }
   }
 
-  /**
-   * Format log entry for development with colors and concise output
-   */
+  /* Format log entry for development with pretty colors */
   private formatDevLog(entry: LogEntry): void {
-    // ANSI color codes
     const colors = {
       reset: '\x1b[0m',
       gray: '\x1b[90m',
@@ -243,24 +218,19 @@ export class Logger {
 }
 
 /**
- * Create a logger instance
+ * Create a logger instance (based on env)
  * @param context - Additional context to include in logs
  * @param environment - Environment name (from c.env.ENVIRONMENT or global)
  */
 export function createLogger(context?: LogContext, environment?: string): Logger {
-  // Use provided environment, fallback to global, then default to undefined
   const env = environment || globalEnvironment;
   return new Logger(context, env);
 }
 
-/**
- * Default logger instance
- */
+/* Default logger instance  */
 export const logger = createLogger();
 
-/**
- * Helper function to measure execution time
- */
+/* Helper function to measure execution time */
 export async function measureTime<T>(
   fn: () => Promise<T>,
   logger: Logger,
@@ -270,11 +240,9 @@ export async function measureTime<T>(
   try {
     const result = await fn();
     const duration = Date.now() - start;
-
     if (duration > SLOW_REQUEST_THRESHOLD_MS) {
       logger.warn('Slow operation detected', { operation, duration });
     }
-
     return result;
   } catch (error) {
     const duration = Date.now() - start;

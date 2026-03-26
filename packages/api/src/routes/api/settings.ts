@@ -32,7 +32,7 @@ settingsRouter.use('*', requireScopesByMethod());
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 settingsRouter.openapi(getUserSettingsRoute, async (c) => {
   const auth = c.get('auth');
-  const db = c.env.DB; // Use raw D1Database from bindings
+  const db = c.get('db');
 
   const settings = await getUserSettings(db, auth.owner);
 
@@ -45,7 +45,7 @@ settingsRouter.openapi(getUserSettingsRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 settingsRouter.openapi(updateUserSettingsRoute, async (c) => {
   const auth = c.get('auth');
-  const db = c.env.DB; // Use raw D1Database from bindings
+  const db = c.get('db');
   const body = c.req.valid('json') as Partial<{
     theme: UserSettingsResponse['theme'];
     language: UserSettingsResponse['language'];

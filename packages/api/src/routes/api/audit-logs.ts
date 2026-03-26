@@ -5,7 +5,6 @@
  */
 
 import type { ListAuditLogsParams } from '@pixflare/shared/types';
-import { getDb } from '@/lib/db';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
   listAuditLogsRoute,
@@ -43,7 +42,7 @@ auditLogsRouter.openapi(listAuditLogsRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const query = c.req.valid('query');
 
   const params: ListAuditLogsParams = {
@@ -78,7 +77,7 @@ auditLogsRouter.openapi(getAuditLogStatsRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const query = c.req.valid('query');
 
   const stats = await getAuditLogStats(db, auth.owner, query.days);
@@ -99,7 +98,7 @@ auditLogsRouter.openapi(getAuditLogTimelineRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const query = c.req.valid('query');
 
   const timeline = await getAuditLogTimeline(db, auth.owner, query.days);
@@ -123,7 +122,7 @@ auditLogsRouter.openapi(exportAuditLogsRoute, async (c) => {
   }
 
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const query = c.req.valid('query');
 
   const params: ListAuditLogsParams = {

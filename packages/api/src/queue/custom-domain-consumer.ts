@@ -6,6 +6,7 @@
 
 import { VERIFICATION_MAX_RETRIES, VERIFICATION_POLL_INTERVAL_MS } from '@pixflare/config';
 import type { Env, CustomDomainQueueMessage } from '@pixflare/shared/types';
+import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
 import { updateVerificationStatus } from '@/services/custom-domains/verification';
 
@@ -38,7 +39,7 @@ async function processVerificationCheck(
 
   logger.info('Checking custom domain verification status', { owner, hostname, retry_count });
 
-  const result = await updateVerificationStatus(env.DB, env, owner);
+  const result = await updateVerificationStatus(getDb(env.DB), env, owner);
 
   if (!result.success) {
     logger.error('Verification check failed', { owner, hostname, error: result.error });

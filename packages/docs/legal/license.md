@@ -101,8 +101,6 @@ Complete list of all external dependencies with licenses.
 | [hono](https://hono.dev) | 4.11.9 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | API |
 | [image-js](https://github.com/image-js/image-js#readme) | 1.3.0 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | Frontend |
 | [jszip](https://github.com/Stuk/jszip) | 3.10.1 | (MIT OR GPL-3.0-or-later) | <span class="license-permissive">✓ Permissive</span> | Frontend |
-| [kysely](https://github.com/kysely-org/kysely) | 0.27.6 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | API |
-| [kysely-d1](https://github.com/aidenwallis/kysely-d1) | 0.4.0 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | API |
 | [lucide-svelte](https://lucide.dev) | 0.552.0 | [ISC](https://tldrlegal.com/license/isc-license) | <span class="license-permissive">✓ Permissive</span> | Frontend |
 | [postcss](https://postcss.org/) | 8.5.6 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | Frontend |
 | [prettier](https://prettier.io) | 3.7.4 | [MIT](https://tldrlegal.com/license/mit-license) | <span class="license-permissive">✓ Permissive</span> | Tooling |
@@ -128,7 +126,7 @@ Complete list of all external dependencies with licenses.
 
 ### License Summary
 
-<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B54%2C6%2C4%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
+<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B52%2C6%2C4%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
 
 <style>
 .license-permissive { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 500; white-space: nowrap; }
@@ -285,7 +283,7 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 ---
 
 :::info Generation Summary
-**10 workspace packages** · **71 external dependencies** · **9 license types**
+**10 workspace packages** · **69 external dependencies** · **9 license types**
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 

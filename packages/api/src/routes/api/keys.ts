@@ -4,7 +4,6 @@
  * API key management endpoints with OpenAPI documentation
  */
 
-import { getDb } from '@/lib/db';
 import { ForbiddenError, NotFoundError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
 import { listKeysRoute, createKeyRoute, revokeKeyRoute } from '@/schemas/keys';
@@ -27,7 +26,7 @@ keysRouter.use('*', async (c, next) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 keysRouter.openapi(listKeysRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const keys = await listApiKeys(db, auth.owner);
 
@@ -39,7 +38,7 @@ keysRouter.openapi(listKeysRoute, async (c) => {
  */
 keysRouter.openapi(createKeyRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   const key = await createApiKey(db, auth.owner, body, c.env.API_HASH_SECRET);
@@ -53,7 +52,7 @@ keysRouter.openapi(createKeyRoute, async (c) => {
 keysRouter.openapi(revokeKeyRoute, async (c) => {
   const auth = c.get('auth');
   const { keyId } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const revoked = await revokeApiKey(db, auth.owner, keyId);
 

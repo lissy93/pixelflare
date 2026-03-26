@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**10 workspace packages** · **34 dependencies** · **37 dev dependencies**
+**10 workspace packages** · **32 dependencies** · **37 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -26,7 +26,7 @@ Internal packages in the monorepo.
 
 **Path:** [`packages/api`](https://github.com/Lissy93/pixelflare/tree/main/packages/api)
 
-**Dependencies (14):**
+**Dependencies (12):**
 - `@auth/core` ^0.34.3
 - `@auth/drizzle-adapter` ^1.11.1
 - `@aws-sdk/client-s3` ^3.985.0
@@ -37,8 +37,6 @@ Internal packages in the monorepo.
 - `@scalar/hono-api-reference` ^0.9.24
 - `drizzle-orm` ^0.44.5
 - `hono` ^4.11.9
-- `kysely` ^0.28.8
-- `kysely-d1` ^0.4.0
 - `stripe` ^20.3.1
 - `zod` ^4.1.12
 
@@ -276,8 +274,6 @@ Complete list of third-party packages.
 | `hono` | `^4.11.9` | prod | @pixflare/api |
 | `image-js` | `^1.1.0` | prod | @pixflare/frontend |
 | `jszip` | `^3.10.1` | prod | @pixflare/frontend |
-| `kysely` | `^0.28.8` | prod | @pixflare/api |
-| `kysely-d1` | `^0.4.0` | prod | @pixflare/api |
 | `lucide-svelte` | `^0.552.0` | prod | @pixflare/frontend |
 | `postcss` | `^8.4.49` | dev |  |
 | `prettier` | `catalog:` | prod | @pixflare/tooling |

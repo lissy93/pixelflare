@@ -76,8 +76,8 @@ function fromBase64Url(str: string): Uint8Array {
 }
 
 /**
- * Constant-time string comparison to prevent timing attacks
  * Compares two strings byte-by-byte with consistent execution time
+ * Early return on length mismatch is fine, as HMAC should always be same length
  */
 function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) {

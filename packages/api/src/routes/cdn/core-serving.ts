@@ -30,7 +30,12 @@ import {
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
 import { serveEncryptedImage } from './encryption';
-import { getAuthenticatedOwner, trackImageServe, normalizeImageFormat } from './helpers';
+import {
+  getAuthenticatedOwner,
+  trackImageServe,
+  normalizeImageFormat,
+  getSvgSecurityHeaders,
+} from './helpers';
 import { lookupImageByPath, type ImageRecord } from './image-lookup';
 import type { Database } from '@/lib/db';
 import { getDb } from '@/lib/db';
@@ -698,6 +703,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
           ETag: originalObject.etag || '',
           'X-Variant-Status': 'original',
           'X-Format-Conversion-Skipped': 'R2_CUSTOM_DOMAIN not configured',
+          ...getSvgSecurityHeaders(contentType),
           ...CORS_HEADERS_CDN,
         },
       });
@@ -761,6 +767,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
       'Cache-Control': CACHE_CONTROL_IMMUTABLE,
       ETag: originalObject.etag || '',
       'X-Variant-Status': 'original',
+      ...getSvgSecurityHeaders(contentType),
       ...CORS_HEADERS_CDN,
     },
   });
@@ -1251,6 +1258,7 @@ async function generateVariantOnDemand(
       'Cache-Control': CACHE_CONTROL_VARIANT_PENDING,
       ETag: originalObject.etag || '',
       [X_VARIANT_STATUS]: variantStatus,
+      ...getSvgSecurityHeaders(contentType),
       ...CORS_HEADERS_CDN,
     },
   });
@@ -1339,6 +1347,7 @@ async function serveVariantImage(
         'Cache-Control': CACHE_CONTROL_IMMUTABLE,
         ETag: originalObject.etag || '',
         [X_VARIANT_STATUS]: 'passthrough',
+        ...getSvgSecurityHeaders(contentType),
         ...CORS_HEADERS_CDN,
       },
     });

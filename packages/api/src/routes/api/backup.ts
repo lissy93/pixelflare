@@ -7,7 +7,6 @@
 import { images, userBackupConfigs, users } from '@database';
 import { eq, and, sql } from 'drizzle-orm';
 import type { BackupQueueMessage } from '@pixflare/shared/types';
-import { getDb } from '@/lib/db';
 import { ValidationError, NotFoundError, ForbiddenError } from '@/lib/errors';
 import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { createRouter } from '@/lib/router';
@@ -37,7 +36,7 @@ export const backupRouter = createRouter();
 // @ts-expect-error - OpenAPIHono type inference issue with error responses
 backupRouter.openapi(getBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   if (!c.env.BACKUP_ENCRYPTION_KEY) {
     throw new ValidationError('Backup encryption key not configured');
@@ -62,7 +61,7 @@ backupRouter.openapi(getBackupConfigRoute, async (c) => {
  */
 backupRouter.openapi(upsertBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
@@ -103,7 +102,7 @@ backupRouter.openapi(upsertBackupConfigRoute, async (c) => {
 // @ts-expect-error - OpenAPIHono type inference issue with error responses
 backupRouter.openapi(updateBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Enforce plan tier - S3 backups only available on paid plans (when billing is enabled)
@@ -147,7 +146,7 @@ backupRouter.openapi(updateBackupConfigRoute, async (c) => {
  */
 backupRouter.openapi(deleteBackupConfigRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const deleted = await deleteBackupConfig(db, auth.owner, c.env.KV_CACHE as KVNamespace);
 
@@ -164,7 +163,7 @@ backupRouter.openapi(deleteBackupConfigRoute, async (c) => {
 // @ts-expect-error - OpenAPIHono type inference issue with error responses
 backupRouter.openapi(testBackupConnectionRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   if (!c.env.BACKUP_ENCRYPTION_KEY) {
     throw new ValidationError('Backup encryption key not configured');
@@ -207,7 +206,7 @@ backupRouter.openapi(testBackupConnectionRoute, async (c) => {
  */
 backupRouter.openapi(triggerBackupSyncRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const config = await db
     .select()
@@ -261,7 +260,7 @@ backupRouter.openapi(triggerBackupSyncRoute, async (c) => {
 // @ts-expect-error - OpenAPIHono type inference issue with error responses
 backupRouter.openapi(getBackupStatsRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const stats = await getBackupStats(db, auth.owner);
 

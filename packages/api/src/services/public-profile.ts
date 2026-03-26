@@ -458,51 +458,40 @@ export async function getPublicImage(
     throw new NotFoundError('Image not found');
   }
 
-  const allImagesQuery = `
-    SELECT * FROM images
-    WHERE owner = ?
-      AND album_slug = ?
-      AND deleted_at IS NULL
-      AND (
-        visibility = 'public'
-        OR (visibility = 'unlisted' AND ? = 'public')
-      )
-    ORDER BY id ASC
+  // Fetch prev/next images using targeted queries instead of loading the entire album
+  const visibilityClause = `AND (visibility = 'public' OR (visibility = 'unlisted' AND ? = 'public'))`;
+
+  const prevQuery = `
+    SELECT id, filename FROM images
+    WHERE owner = ? AND album_slug = ? AND deleted_at IS NULL
+      AND id < ? ${visibilityClause}
+    ORDER BY id DESC LIMIT 1
+  `;
+  const nextQuery = `
+    SELECT id, filename FROM images
+    WHERE owner = ? AND album_slug = ? AND deleted_at IS NULL
+      AND id > ? ${visibilityClause}
+    ORDER BY id ASC LIMIT 1
+  `;
+  const countQuery = `
+    SELECT COUNT(*) as count FROM images
+    WHERE owner = ? AND album_slug = ? AND deleted_at IS NULL ${visibilityClause}
   `;
 
-  const allImagesResults = await db
-    .prepare(allImagesQuery)
-    .bind(owner, albumSlug, albumData.permission)
-    .all<{
-      id: string;
-      owner: string;
-      filename: string;
-      album_slug: string;
-      content_type: string | null;
-      size_bytes: number | null;
-      width: number | null;
-      height: number | null;
-      alt: string | null;
-      is_private: number;
-      nsfw: number;
-      license: string;
-      visibility: string;
-      permission: string;
-      expiration_date: string | null;
-      uploaded: number;
-      variants_ready: string;
-      is_encrypted: number;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-      strip_metadata: number;
-    }>();
+  const [prevResult, nextResult, countResult] = await Promise.all([
+    db
+      .prepare(prevQuery)
+      .bind(owner, albumSlug, imageData.id, albumData.permission)
+      .first<{ id: string; filename: string }>(),
+    db
+      .prepare(nextQuery)
+      .bind(owner, albumSlug, imageData.id, albumData.permission)
+      .first<{ id: string; filename: string }>(),
+    db.prepare(countQuery).bind(owner, albumSlug, albumData.permission).first<{ count: number }>(),
+  ]);
 
-  const allImages = allImagesResults.results || [];
-  const currentIndex = allImages.findIndex((img) => img.filename === filename);
-
-  const prevImage = currentIndex > 0 ? allImages[currentIndex - 1] : null;
-  const nextImage = currentIndex < allImages.length - 1 ? allImages[currentIndex + 1] : null;
+  const prevImage = prevResult || null;
+  const nextImage = nextResult || null;
 
   const image = imageToResource(imageData as ImageDbType, [], cdnHost, false);
 
@@ -511,7 +500,7 @@ export async function getPublicImage(
     title: albumData.title,
     description: albumData.description,
     permission: albumData.permission as 'public' | 'private',
-    count: allImages.length,
+    count: countResult?.count || 0,
     created_at: albumData.created_at,
     updated_at: albumData.updated_at,
   };

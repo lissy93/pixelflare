@@ -4,7 +4,6 @@
  * Album management endpoints with OpenAPI documentation
  */
 
-import { getDb } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
@@ -28,7 +27,7 @@ albumsRouter.use('*', requireScopesByMethod());
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 albumsRouter.openapi(listAlbumsRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const albums = await listAlbums(db, auth.owner);
 
@@ -40,7 +39,7 @@ albumsRouter.openapi(listAlbumsRoute, async (c) => {
  */
 albumsRouter.openapi(createAlbumRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   // Ensure user exists before creating album
@@ -59,7 +58,7 @@ albumsRouter.openapi(createAlbumRoute, async (c) => {
 albumsRouter.openapi(getAlbumRoute, async (c) => {
   const auth = c.get('auth');
   const { album: albumSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const album = await getAlbum(db, auth.owner, albumSlug);
 
@@ -77,7 +76,7 @@ albumsRouter.openapi(getAlbumRoute, async (c) => {
 albumsRouter.openapi(updateAlbumRoute, async (c) => {
   const auth = c.get('auth');
   const { album: albumSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const body = c.req.valid('json');
 
   const album = await updateAlbum(db, auth.owner, albumSlug, body, c.env);
@@ -95,7 +94,7 @@ albumsRouter.openapi(updateAlbumRoute, async (c) => {
 albumsRouter.openapi(deleteAlbumRoute, async (c) => {
   const auth = c.get('auth');
   const { album: albumSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Delete album (will throw appropriate errors)
   const deleted = await deleteAlbum(db, auth.owner, albumSlug, c.env);

@@ -134,30 +134,6 @@ export async function objectExists(bucket: R2Bucket, key: string): Promise<boole
 }
 
 /**
- * Get object metadata from R2
- */
-export async function getObjectMetadata(
-  bucket: R2Bucket,
-  key: string
-): Promise<{
-  size: number;
-  contentType: string;
-  customMetadata?: Record<string, string>;
-} | null> {
-  const object = await bucket.head(key);
-
-  if (!object) {
-    return null;
-  }
-
-  return {
-    size: object.size,
-    contentType: object.httpMetadata?.contentType || 'application/octet-stream',
-    customMetadata: object.customMetadata,
-  };
-}
-
-/**
  * Get image from R2
  */
 export async function getObject(bucket: R2Bucket, key: string): Promise<R2ObjectBody | null> {
@@ -229,19 +205,6 @@ export async function getImageData(
   const key = buildR2Key(owner, albumSlug, filename);
   const object = await bucket.get(key);
   return object ? await object.arrayBuffer() : null;
-}
-
-/**
- * Extract image dimensions from R2 object
- * This is a simplified version - in production you'd use image parsing libraries
- */
-export function extractImageDimensions(
-  _data: ArrayBuffer
-): { width: number; height: number } | null {
-  // This is a placeholder - you'd need to implement actual image parsing
-  // using libraries like image-size or by reading image headers
-  // For now, return null to indicate dimensions not available
-  return null;
 }
 
 /**

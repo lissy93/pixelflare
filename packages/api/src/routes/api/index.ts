@@ -31,7 +31,7 @@ import { createRouter } from '@/lib/router';
 import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { authMiddleware } from '@/middleware/auth';
 import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
-import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/utils/api-docs-config';
+import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/lib/api-docs-config';
 
 export const apiRouter = createRouter();
 

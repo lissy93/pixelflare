@@ -4,7 +4,6 @@
  * User account management endpoints
  */
 
-import { getDb } from '@/lib/db';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { invalidateUsageCache } from '@/lib/usage-limits';
 import { bulkDeleteImagesRoute, deleteAccountRoute } from '@/schemas/user';
@@ -23,7 +22,7 @@ userRouter.openapi(bulkDeleteImagesRoute, async (c) => {
   const auth = c.get('auth');
   // @ts-expect-error - Type inference issue with middleware, but runtime behavior is correct
   const body = c.req.valid('json') as { image_ids: string[] };
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const result = await bulkDeleteImages(
     db,
@@ -61,7 +60,7 @@ userRouter.openapi(bulkDeleteImagesRoute, async (c) => {
  */
 userRouter.openapi(deleteAccountRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   // Create audit log before deletion
   await logAuditEntry(db, {

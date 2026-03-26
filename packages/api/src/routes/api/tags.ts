@@ -4,7 +4,6 @@
  * Tag management endpoints with OpenAPI documentation
  */
 
-import { getDb } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
@@ -27,7 +26,7 @@ tagsRouter.use('*', requireScopesByMethod());
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 tagsRouter.openapi(listTagsRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const tags = await listTags(db, auth.owner);
 
@@ -39,7 +38,7 @@ tagsRouter.openapi(listTagsRoute, async (c) => {
  */
 tagsRouter.openapi(createTagRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const data = c.req.valid('json');
 
   // Normalize tag slug
@@ -65,7 +64,7 @@ tagsRouter.openapi(createTagRoute, async (c) => {
 tagsRouter.openapi(getTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const tag = await getTag(db, auth.owner, tagSlug);
   if (!tag) {
@@ -82,7 +81,7 @@ tagsRouter.openapi(getTagRoute, async (c) => {
 tagsRouter.openapi(updateTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const data = c.req.valid('json');
 
   const tag = await updateTag(db, auth.owner, tagSlug, data);
@@ -100,7 +99,7 @@ tagsRouter.openapi(updateTagRoute, async (c) => {
 tagsRouter.openapi(deleteTagRoute, async (c) => {
   const auth = c.get('auth');
   const { tag: tagSlug } = c.req.valid('param');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   await deleteTag(db, auth.owner, tagSlug);
 

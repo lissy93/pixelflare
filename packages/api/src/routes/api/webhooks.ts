@@ -3,15 +3,16 @@
  * CRUD endpoints for webhook management
  */
 
+import { RATE_LIMITS } from '@pixflare/config';
 import type {
   WebhookResource,
   WebhookDeliveryResource,
   CreateWebhookRequest,
   UpdateWebhookRequest,
 } from '@pixflare/shared/types';
-import { getDb } from '@/lib/db';
 import { ValidationError, QuotaExceededError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
+import { createRateLimitMiddleware } from '@/middleware/rate-limiter';
 import {
   createWebhookRoute,
   listWebhooksRoute,
@@ -44,7 +45,7 @@ webhooksRouter.use('*', requireScopesByMethod());
  */
 webhooksRouter.openapi(createWebhookRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const request = c.req.valid('json') as CreateWebhookRequest;
 
   // Validate URL
@@ -84,7 +85,7 @@ webhooksRouter.openapi(createWebhookRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 webhooksRouter.openapi(listWebhooksRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
 
   const webhooks = await listWebhooks(db, auth.owner);
 
@@ -110,7 +111,7 @@ webhooksRouter.openapi(listWebhooksRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 webhooksRouter.openapi(getWebhookRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { id } = c.req.valid('param');
 
   const webhook = await getWebhook(db, id, auth.owner);
@@ -137,7 +138,7 @@ webhooksRouter.openapi(getWebhookRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 webhooksRouter.openapi(updateWebhookRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { id } = c.req.valid('param');
   const request = c.req.valid('json') as UpdateWebhookRequest;
 
@@ -170,7 +171,7 @@ webhooksRouter.openapi(updateWebhookRoute, async (c) => {
  */
 webhooksRouter.openapi(deleteWebhookRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { id } = c.req.valid('param');
 
   await deleteWebhook(db, id, auth.owner);
@@ -180,11 +181,21 @@ webhooksRouter.openapi(deleteWebhookRoute, async (c) => {
 
 /**
  * POST /webhooks/{id}/test - Test webhook
+ * Rate limited to prevent abuse as outbound HTTP amplifier
  */
+webhooksRouter.use(
+  '/:id/test',
+  createRateLimitMiddleware({
+    limit: RATE_LIMITS.webhookTest.limit,
+    windowMs: RATE_LIMITS.webhookTest.window,
+    keyPrefix: 'ratelimit:webhook-test',
+  })
+);
+
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 webhooksRouter.openapi(testWebhookRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { id } = c.req.valid('param');
 
   // Get webhook
@@ -218,7 +229,7 @@ webhooksRouter.openapi(testWebhookRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 webhooksRouter.openapi(listDeliveriesRoute, async (c) => {
   const auth = c.get('auth');
-  const db = getDb(c.env.DB);
+  const db = c.get('db');
   const { id } = c.req.valid('param');
 
   const deliveries = await getRecentDeliveries(db, id, auth.owner);

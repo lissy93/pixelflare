@@ -14,6 +14,7 @@ import {
 } from '@pixflare/i18n';
 import { getLocale } from '@pixflare/i18n/runtime';
 import * as m from '@pixflare/i18n/messages';
+import { handleError } from '$lib/utils/errors';
 
 // Re-export types and messages
 export type { Locale, LanguageConfig };
@@ -71,5 +72,17 @@ export function t(messageFn: MessageFn, params?: Record<string, unknown>): strin
   // Access currentLocale to create reactive dependency
   const _locale = languageStore.currentLocale;
   void _locale;
+  if (!messageFn) {
+    // This shouldn't ever happen.
+    // But very occasionally during development, the Paraglide language server walks into a wall
+    // which causes the messageFn to be missing, and when that happens, everything breaks
+    // If this happens, just restart the dev server, and everything will be gucci again
+    handleError(
+      'Failed to initialize translation content. '
+      + 'The i18n package likely was not compiled, try rebuilding/restarting the server.',
+      { operation: 't', component: 'language.svelte.ts' },
+    );
+    return '■';
+  }
   return messageFn(params);
 }

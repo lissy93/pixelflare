@@ -225,7 +225,7 @@ export async function getUserUsageStats(
   // Query for format breakdown by day
   let by_format_by_day_bandwidth: any[] = [];
   let by_format_by_day_requests: any[] = [];
-  let by_format: Record<string, number> = {};
+  const by_format: Record<string, number> = {};
 
   if (shouldInclude('format')) {
     const formatStats: any = await rawDb
@@ -270,7 +270,7 @@ export async function getUserUsageStats(
   }
 
   // Query for country breakdown
-  let by_country: Record<string, number> = {};
+  const by_country: Record<string, number> = {};
 
   if (shouldInclude('country')) {
     const countryStats: any = await rawDb

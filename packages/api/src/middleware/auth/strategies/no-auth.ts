@@ -1,21 +1,7 @@
 import { DEFAULT_NO_AUTH_OWNER } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { sanitizeUsername, createAuthContext } from '../common';
+import { parseMockAuthHeader, createAuthContext } from '../common';
 import type { AuthContext } from '../types';
-
-function parseMockAuthHeader(header: string): { owner: string; email: string } | null {
-  try {
-    const mockAuth = JSON.parse(header) as { owner: string; email?: string };
-    if (!mockAuth.owner || typeof mockAuth.owner !== 'string') return null;
-
-    const owner = sanitizeUsername(mockAuth.owner);
-    if (!owner) return null;
-
-    return { owner, email: mockAuth.email || `${owner}@mock.local` };
-  } catch {
-    return null;
-  }
-}
 
 export function createNoAuthContext(c: {
   req: { header: (name: string) => string | undefined };
@@ -36,7 +22,8 @@ export function getAuthMode(env: Env): 'none' | 'cloudflare' | 'authjs' {
   if (env.AUTH_MODE === 'authjs') return 'authjs';
   if (env.AUTH_MODE === 'cloudflare') return 'cloudflare';
 
-  if (!env.CF_ACCESS_AUD || env.CF_ACCESS_AUD === 'dev') return 'none';
+  if (env.ENVIRONMENT !== 'production' && (!env.CF_ACCESS_AUD || env.CF_ACCESS_AUD === 'dev'))
+    return 'none';
 
   return 'cloudflare';
 }

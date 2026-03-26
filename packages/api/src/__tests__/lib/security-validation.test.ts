@@ -7,14 +7,8 @@ import { ValidationError } from '@/lib/errors';
 import {
   validateFilename,
   validateSlug,
-  validatePathDepth,
   validateContentType,
-  validateFileSize,
-  validateImageDimensions,
-  verifyImageMagicBytes,
   sanitizeText,
-  validateURL,
-  validateEmail,
 } from '@/lib/security-validation';
 
 describe('security-validation', () => {
@@ -90,18 +84,6 @@ describe('security-validation', () => {
     });
   });
 
-  describe('validatePathDepth', () => {
-    it('should accept valid path depths', () => {
-      expect(() => validatePathDepth('a/b/c')).not.toThrow();
-      expect(() => validatePathDepth('owner/album/file')).not.toThrow();
-    });
-
-    it('should reject paths that are too deep', () => {
-      const deepPath = 'a/b/c/d/e/f/g/h/i/j';
-      expect(() => validatePathDepth(deepPath)).toThrow('too deep');
-    });
-  });
-
   describe('validateContentType', () => {
     it('should accept valid image content types', () => {
       expect(validateContentType('image/jpeg')).toBe('image/jpeg');
@@ -120,68 +102,6 @@ describe('security-validation', () => {
 
     it('should reject missing content type', () => {
       expect(() => validateContentType(undefined)).toThrow('Content-Type header is required');
-    });
-  });
-
-  describe('validateFileSize', () => {
-    it('should accept valid file sizes', () => {
-      expect(() => validateFileSize(1024)).not.toThrow();
-      expect(() => validateFileSize(50 * 1024 * 1024)).not.toThrow();
-    });
-
-    it('should reject zero or negative sizes', () => {
-      expect(() => validateFileSize(0)).toThrow('must be greater than 0');
-      expect(() => validateFileSize(-1)).toThrow('must be greater than 0');
-    });
-
-    it('should reject files that are too large', () => {
-      const tooLarge = 200 * 1024 * 1024; // 200MB
-      expect(() => validateFileSize(tooLarge)).toThrow('File too large');
-    });
-  });
-
-  describe('validateImageDimensions', () => {
-    it('should accept valid dimensions', () => {
-      expect(() => validateImageDimensions(800, 600)).not.toThrow();
-      expect(() => validateImageDimensions(4000, 3000)).not.toThrow();
-    });
-
-    it('should reject dimensions that are too small', () => {
-      expect(() => validateImageDimensions(0, 100)).toThrow('too small');
-      expect(() => validateImageDimensions(100, 0)).toThrow('too small');
-    });
-
-    it('should reject dimensions that are too large', () => {
-      expect(() => validateImageDimensions(100000, 100)).toThrow('too large');
-      expect(() => validateImageDimensions(100, 100000)).toThrow('too large');
-    });
-  });
-
-  describe('verifyImageMagicBytes', () => {
-    it('should verify JPEG magic bytes', () => {
-      const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
-      expect(verifyImageMagicBytes(jpegBytes.buffer, 'image/jpeg')).toBe(true);
-    });
-
-    it('should verify PNG magic bytes', () => {
-      const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
-      expect(verifyImageMagicBytes(pngBytes.buffer, 'image/png')).toBe(true);
-    });
-
-    it('should verify GIF magic bytes', () => {
-      const gifBytes = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
-      expect(verifyImageMagicBytes(gifBytes.buffer, 'image/gif')).toBe(true);
-    });
-
-    it('should reject incorrect magic bytes', () => {
-      const wrongBytes = new Uint8Array([0x00, 0x00, 0x00, 0x00]);
-      expect(verifyImageMagicBytes(wrongBytes.buffer, 'image/jpeg')).toBe(false);
-    });
-
-    it('should verify SVG content', () => {
-      const svgText = '<svg xmlns="http://www.w3.org/2000/svg">';
-      const svgBytes = new TextEncoder().encode(svgText);
-      expect(verifyImageMagicBytes(svgBytes.buffer, 'image/svg+xml')).toBe(true);
     });
   });
 
@@ -215,51 +135,6 @@ describe('security-validation', () => {
     it('should handle empty strings', () => {
       expect(sanitizeText('')).toBe('');
       expect(sanitizeText('   ')).toBe('');
-    });
-  });
-
-  describe('validateURL', () => {
-    it('should accept valid HTTP URLs', () => {
-      const url = validateURL('https://example.com/image.jpg');
-      expect(url.href).toContain('example.com');
-    });
-
-    it('should reject invalid URL formats', () => {
-      expect(() => validateURL('not a url')).toThrow('Invalid URL format');
-      expect(() => validateURL('ftp://example.com')).toThrow('Invalid URL protocol');
-    });
-
-    it('should reject localhost URLs (SSRF prevention)', () => {
-      expect(() => validateURL('http://localhost:3000')).toThrow('Cannot fetch from localhost');
-      expect(() => validateURL('http://127.0.0.1')).toThrow('Cannot fetch from localhost');
-    });
-
-    it('should reject private IP ranges (SSRF prevention)', () => {
-      expect(() => validateURL('http://10.0.0.1')).toThrow('private IP addresses');
-      expect(() => validateURL('http://192.168.1.1')).toThrow('private IP addresses');
-      expect(() => validateURL('http://172.16.0.1')).toThrow('private IP addresses');
-    });
-  });
-
-  describe('validateEmail', () => {
-    it('should accept valid email addresses', () => {
-      expect(validateEmail('user@example.com')).toBe('user@example.com');
-      expect(validateEmail('test.user+tag@domain.co.uk')).toBe('test.user+tag@domain.co.uk');
-    });
-
-    it('should normalize email to lowercase', () => {
-      expect(validateEmail('USER@EXAMPLE.COM')).toBe('user@example.com');
-    });
-
-    it('should reject invalid email formats', () => {
-      expect(() => validateEmail('notanemail')).toThrow('Invalid email format');
-      expect(() => validateEmail('missing@domain')).toThrow('Invalid email format');
-      expect(() => validateEmail('@domain.com')).toThrow('Invalid email format');
-    });
-
-    it('should reject emails that are too long', () => {
-      const longEmail = 'a'.repeat(250) + '@example.com';
-      expect(() => validateEmail(longEmail)).toThrow('Email too long');
     });
   });
 });

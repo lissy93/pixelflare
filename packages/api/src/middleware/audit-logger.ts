@@ -1,9 +1,7 @@
 /**
  * Audit Logger Middleware
  * Captures and logs mutations (POST/PUT/PATCH/DELETE) to audit log
- *
- * IMPORTANT: This middleware is designed to be non-blocking and fail gracefully.
- * Audit logging failures should NEVER break the main application flow.
+ * So that the user can view a history of all changes to their media
  */
 
 import { createMiddleware } from 'hono/factory';
@@ -14,23 +12,24 @@ import { getDb } from '@/lib/db';
 import type { Logger } from '@/lib/logger';
 import { logAuditEntry } from '@/services/audit-logs/create';
 
-/**
- * Map HTTP method to audit action
- */
+/* Map HTTP methods/requests to event types (like create, update, delete) */
 function getAuditAction(method: string, path: string): AuditAction | null {
   if (method === 'POST') {
     if (path.includes('/restore')) return 'restore';
-    if (path.includes('/replace')) return 'update'; // Replace is a special type of update
-    return 'create';
+    if (path.includes('/token') || path.includes('/test')) return null;
+    // POST to a collection is a create, whereas to a sub-action is update
+    const segments = path
+      .replace(/^\/v1\//, '')
+      .split('/')
+      .filter(Boolean);
+    return segments.length > 1 ? 'update' : 'create';
   }
   if (method === 'PUT' || method === 'PATCH') return 'update';
   if (method === 'DELETE') return 'delete';
   return null;
 }
 
-/**
- * Extract resource type from request path
- */
+/* Extract resource type from request path */
 function getResourceType(path: string): AuditResourceType | null {
   if (path.includes('/images')) return 'image';
   if (path.includes('/albums')) return 'album';
@@ -42,23 +41,26 @@ function getResourceType(path: string): AuditResourceType | null {
   return null;
 }
 
-/**
- * Extract resource ID from path or response
- */
+/* Extract resource ID from path or response */
 function getResourceId(path: string, responseBody?: Record<string, unknown>): string | null {
-  // Try to extract from path (e.g., /v1/images/:id)
+  // Get UUID-like segments from path, skipping some routes/resoures
   const segments = path.split('/').filter(Boolean);
-
-  // Look for UUID-like segments or specific resource identifiers
+  const knownPathPrefixes = [
+    'v1',
+    'api',
+    'images',
+    'albums',
+    'tags',
+    'keys',
+    'backup',
+    'favourite',
+  ];
+  const knownSkipActions = ['restore', 'permanent', 'test', 'sync', 'config'];
   for (const segment of segments) {
-    // Skip known path prefixes
-    if (
-      ['v1', 'api', 'images', 'albums', 'tags', 'keys', 'backup', 'favourite'].includes(segment)
-    ) {
+    if (knownPathPrefixes.includes(segment)) {
       continue;
     }
-    // If it looks like an ID (not a known action word), use it
-    if (segment && !['restore', 'permanent', 'test', 'sync', 'config'].includes(segment)) {
+    if (segment && !knownSkipActions.includes(segment)) {
       return decodeURIComponent(segment);
     }
   }
@@ -74,13 +76,10 @@ function getResourceId(path: string, responseBody?: Record<string, unknown>): st
   ) {
     return responseBody.data.id;
   }
-
   return null;
 }
 
-/**
- * Extract affected count from response (for bulk operations)
- */
+/* Extract affected count from response (for bulk operations) */
 function getAffectedCount(responseBody?: Record<string, unknown>): number {
   if (responseBody?.affected_count && typeof responseBody.affected_count === 'number')
     return responseBody.affected_count;
@@ -95,10 +94,7 @@ function getAffectedCount(responseBody?: Record<string, unknown>): number {
   return 1;
 }
 
-/**
- * Audit logger middleware
- * Logs all mutation operations to the audit log
- */
+/*  The actual middleware function. Logs all mutation operations to the audit log */
 export const auditLoggerMiddleware = createMiddleware<{
   Bindings: Env;
   Variables: { logger: Logger; auth?: AuthContext };
@@ -134,13 +130,11 @@ export const auditLoggerMiddleware = createMiddleware<{
     return await next();
   }
 
-  // Get user context
+  // Get user context, skip if no auth configured
   const auth = c.get('auth');
   if (!auth?.owner) {
-    // No authenticated user, skip audit logging
     return await next();
   }
-
   const owner = auth.owner;
   const logger = c.get('logger');
 
@@ -194,7 +188,6 @@ export const auditLoggerMiddleware = createMiddleware<{
     throw error; // Re-throw to maintain error handling chain
   } finally {
     // Log audit entry asynchronously (fire-and-forget)
-    // IMPORTANT: This must not block or throw errors
     const resourceId = getResourceId(path, responseBody ?? undefined);
     const affectedCount = status === 'success' ? getAffectedCount(responseBody ?? undefined) : 1;
 
@@ -226,7 +219,7 @@ export const auditLoggerMiddleware = createMiddleware<{
       metadata.error = errorMessage;
     }
 
-    // Optional: Add IP address
+    // Optionally add IP address
     const ip = c.req.header('CF-Connecting-IP');
     if (ip) {
       metadata.ip = ip;
@@ -245,7 +238,7 @@ export const auditLoggerMiddleware = createMiddleware<{
       affectedCount,
       metadata: Object.keys(metadata).length > 0 ? metadata : null,
     }).catch((error) => {
-      // Never let audit logging break the main flow
+      // Audit logging won't break main flow, will just log
       logger.warn('Failed to log audit entry', { error, action, resourceType });
     });
 

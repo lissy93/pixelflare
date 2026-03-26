@@ -10,7 +10,7 @@ import { createLogger } from './logger';
 
 interface GitHubSponsor {
   login: string;
-  [key: string]: unknown; // API may include other fields
+  [key: string]: unknown;
 }
 
 export interface SponsorCheckResult {

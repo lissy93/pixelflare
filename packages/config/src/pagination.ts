@@ -22,3 +22,9 @@ export const PAGINATION = {
  * additional WHERE clause parameters (owner, status, etc.)
  */
 export const DB_QUERY_BATCH_SIZE = 90;
+
+/**
+ * Maximum number of IDs allowed in a single batch fetch request
+ * (e.g., comma-separated IDs in GET /v1/images/:id)
+ */
+export const MAX_BATCH_IDS = 50;

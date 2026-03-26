@@ -1,7 +1,5 @@
 /**
- * Pixelflare CDN - Drizzle Schema
- *
- * D1 database schema definition using Drizzle ORM.
+ * Pixelflare's Drizzle schema definitions for the D1 database
  */
 
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
@@ -41,6 +39,7 @@ export const users = sqliteTable(
     bio: text('bio'), // Public profile bio (256 chars max)
     website: text('website'), // Public profile website URL
     github: text('github'), // Public profile GitHub username/URL
+    profile_visibility: text('profile_visibility').default('public'), // 'public' or 'private'
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },
@@ -390,6 +389,7 @@ export const userSettings = sqliteTable('user_settings', {
   embed_enabled_formats: text('embed_enabled_formats')
     .notNull()
     .default('["url","markdown","html","bbcode"]'),
+  saved_custom_variants: text('saved_custom_variants').notNull().default('[]'),
   created_at: text('created_at').notNull(),
   updated_at: text('updated_at').notNull(),
 });
@@ -405,7 +405,7 @@ export const customDomains = sqliteTable('custom_domains', {
     .references(() => users.owner, { onDelete: 'cascade' }),
   hostname: text('hostname').notNull().unique(),
   status: text('status').notNull().default('pending'),
-  cloudflare_id: text('cloudflare_id'),
+  cf_id: text('cf_id'),
   verification_method: text('verification_method'),
   cname_target: text('cname_target'),
   txt_name: text('txt_name'),

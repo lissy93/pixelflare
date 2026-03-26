@@ -1,5 +1,5 @@
 /**
- * Environment variable utilities with sensible fallbacks
+ * Environment variable utilities
  */
 
 import type { Env } from '@pixflare/shared/types';
@@ -16,8 +16,4 @@ export function getEnvironment(env: Env): string {
 
 export function isProduction(env: Env): boolean {
   return getEnvironment(env) === 'production';
-}
-
-export function isDevelopment(env: Env): boolean {
-  return getEnvironment(env) === 'development';
 }

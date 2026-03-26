@@ -157,36 +157,6 @@ export async function writeDataPoint(
 }
 
 /**
- * Query Analytics Engine using SQL
- * Returns empty array if analytics disabled
- */
-export function queryAnalytics<T = unknown>(env: Env, _sql: string): Promise<T[]> {
-  if (!isAnalyticsEnabled(env)) {
-    return Promise.resolve([]);
-  }
-
-  try {
-    // Note: Analytics Engine SQL API is accessed via fetch to analytics endpoint
-    // This would typically be:
-    // const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/analytics_engine/sql`, {
-    //   method: 'POST',
-    //   headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'text/plain' },
-    //   body: _sql
-    // });
-    //
-    // However, from within a Worker, we can't easily query our own Analytics Engine
-    // So we'll rely on the scheduled worker to aggregate data to D1
-    // and query D1 for dashboard data instead
-
-    logger.warn('Direct Analytics Engine queries not implemented from Worker context');
-    return Promise.resolve([]);
-  } catch (error) {
-    logger.error('Analytics query failed', error);
-    return Promise.resolve([]);
-  }
-}
-
-/**
  * Get current date in YYYY-MM-DD format (UTC)
  */
 export function getCurrentDateUTC(): string {
@@ -201,22 +171,4 @@ export function getDateDaysAgo(days: number): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() - days);
   return date.toISOString().split('T')[0];
-}
-
-/**
- * Parse variant from URL path
- * Examples:
- *   /user/album/image.jpg -> 'original'
- *   /user/album/image.jpg/w1024 -> 'w1024'
- */
-export function parseVariantFromPath(pathname: string): string {
-  const parts = pathname.split('/').filter(Boolean);
-  const lastPart = parts[parts.length - 1];
-
-  // Check if last part is a known variant format
-  if (lastPart && (lastPart.startsWith('w') || lastPart === 'thumb' || lastPart === 'og-image')) {
-    return lastPart;
-  }
-
-  return 'original';
 }

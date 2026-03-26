@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { ValidationError } from '@/lib/errors';
-import { schemas, validateBody } from '@/lib/validation';
+import { schemas, validateBody } from '@/schemas/validation';
 
 describe('schemas.createImage', () => {
   it('should validate valid image creation data', () => {

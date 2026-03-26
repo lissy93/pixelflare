@@ -32,7 +32,7 @@ licensesRouter.openapi(createCustomLicenseRoute, async (c) => {
   const auth = c.get('auth');
   const request = c.req.valid('json') as CreateCustomLicenseRequest;
 
-  const license = await createCustomLicense(c.env.DB, auth.owner, request);
+  const license = await createCustomLicense(c.get('db'), auth.owner, request);
 
   return c.json(license, 201);
 });
@@ -44,7 +44,7 @@ licensesRouter.openapi(createCustomLicenseRoute, async (c) => {
 licensesRouter.openapi(listCustomLicensesRoute, async (c) => {
   const auth = c.get('auth');
 
-  const licenses = await listCustomLicenses(c.env.DB, auth.owner);
+  const licenses = await listCustomLicenses(c.get('db'), auth.owner);
 
   return c.json({ data: licenses });
 });
@@ -58,7 +58,7 @@ licensesRouter.openapi(updateCustomLicenseRoute, async (c) => {
   const { id } = c.req.valid('param');
   const request = c.req.valid('json') as UpdateCustomLicenseRequest;
 
-  const license = await updateCustomLicense(c.env.DB, id, auth.owner, request);
+  const license = await updateCustomLicense(c.get('db'), id, auth.owner, request);
 
   return c.json(license);
 });
@@ -70,7 +70,7 @@ licensesRouter.openapi(deleteCustomLicenseRoute, async (c) => {
   const auth = c.get('auth');
   const { id } = c.req.valid('param');
 
-  await deleteCustomLicense(c.env.DB, id, auth.owner);
+  await deleteCustomLicense(c.get('db'), id, auth.owner);
 
   return c.body(null, 204);
 });
