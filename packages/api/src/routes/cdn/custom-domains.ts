@@ -84,7 +84,7 @@ function validateFrontendHost(frontendHost: string): void {
 }
 
 interface CustomDomainContext {
-  req: { header: (name: string) => string | undefined; url: string };
+  req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
   executionCtx: ExecutionContext;

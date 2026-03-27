@@ -5,11 +5,11 @@
 
 import { CORS_HEADERS_CDN, type VariantPreset } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { trackImageServe, getSvgSecurityHeaders } from './helpers';
+import { getCountry, trackImageServe, getSvgSecurityHeaders } from './helpers';
 import { getLogger } from '@/middleware/logging';
 
 interface EncryptedImageContext {
-  req: { header: (name: string) => string | undefined; url: string };
+  req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
   executionCtx: ExecutionContext;
@@ -99,7 +99,7 @@ export async function serveEncryptedImage(
       variant,
       statusCode: 200,
       bytesTransferred: plainBytes.byteLength,
-      cfIpCountry: c.req.header('CF-IPCountry') || null,
+      cfIpCountry: getCountry(c),
       referrer: c.req.header('Referer') || null,
       requestedFormat: null,
     });

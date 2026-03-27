@@ -32,6 +32,7 @@ import { now } from '@pixflare/shared/utils';
 import { serveEncryptedImage } from './encryption';
 import {
   getAuthenticatedOwner,
+  getCountry,
   trackImageServe,
   normalizeImageFormat,
   getSvgSecurityHeaders,
@@ -47,7 +48,7 @@ import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
 
 export interface CoreServingContext {
-  req: { header: (name: string) => string | undefined; url: string };
+  req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
   executionCtx: ExecutionContext;
@@ -691,7 +692,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
         variant: 'original',
         statusCode: 200,
         bytesTransferred,
-        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        cfIpCountry: getCountry(c),
         referrer: c.req.header('Referer') || null,
         requestedFormat: finalFormat,
       });
@@ -719,7 +720,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
         variant: 'original',
         statusCode: 200,
         bytesTransferred: converted.body.byteLength,
-        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        cfIpCountry: getCountry(c),
         referrer: c.req.header('Referer') || null,
         requestedFormat: finalFormat,
       });
@@ -756,7 +757,7 @@ async function serveOriginalImage(ctx: ServingPipelineContext): Promise<Response
     variant: 'original',
     statusCode: 200,
     bytesTransferred,
-    cfIpCountry: c.req.header('CF-IPCountry') || null,
+    cfIpCountry: getCountry(c),
     referrer: c.req.header('Referer') || null,
     requestedFormat: finalFormat || null,
   });
@@ -811,7 +812,7 @@ async function tryServeCachedVariant(
         variant,
         statusCode: 200,
         bytesTransferred: converted.body.byteLength,
-        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        cfIpCountry: getCountry(c),
         referrer: c.req.header('Referer') || null,
         requestedFormat: finalFormat,
       });
@@ -841,7 +842,7 @@ async function tryServeCachedVariant(
     variant,
     statusCode: 200,
     bytesTransferred,
-    cfIpCountry: c.req.header('CF-IPCountry') || null,
+    cfIpCountry: getCountry(c),
     referrer: c.req.header('Referer') || null,
     requestedFormat: finalFormat || null,
   });
@@ -996,7 +997,7 @@ async function generateVariantOnDemand(
               variant: `${variant}-format-detection-failed`,
               statusCode: 200,
               bytesTransferred: transformedBody.byteLength,
-              cfIpCountry: c.req.header('CF-IPCountry') || null,
+              cfIpCountry: getCountry(c),
               referrer: c.req.header('Referer') || null,
               requestedFormat: finalFormat,
             });
@@ -1072,7 +1073,7 @@ async function generateVariantOnDemand(
             variant,
             statusCode: 200,
             bytesTransferred: transformedBody.byteLength,
-            cfIpCountry: c.req.header('CF-IPCountry') || null,
+            cfIpCountry: getCountry(c),
             referrer: c.req.header('Referer') || null,
             requestedFormat: finalFormat || null,
           });
@@ -1124,7 +1125,7 @@ async function generateVariantOnDemand(
                 variant: `${variant}-passthrough-converted`,
                 statusCode: 200,
                 bytesTransferred: converted.body.byteLength,
-                cfIpCountry: c.req.header('CF-IPCountry') || null,
+                cfIpCountry: getCountry(c),
                 referrer: c.req.header('Referer') || null,
                 requestedFormat: finalFormat,
               });
@@ -1164,7 +1165,7 @@ async function generateVariantOnDemand(
           variant: `${variant}-passthrough`,
           statusCode: 200,
           bytesTransferred,
-          cfIpCountry: c.req.header('CF-IPCountry') || null,
+          cfIpCountry: getCountry(c),
           referrer: c.req.header('Referer') || null,
           requestedFormat: finalFormat || null,
         });
@@ -1206,7 +1207,7 @@ async function generateVariantOnDemand(
         variant,
         statusCode: 200,
         bytesTransferred: converted.body.byteLength,
-        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        cfIpCountry: getCountry(c),
         referrer: c.req.header('Referer') || null,
         requestedFormat: finalFormat,
       });
@@ -1245,7 +1246,7 @@ async function generateVariantOnDemand(
     variant: `${variant}-fallback`,
     statusCode: 200,
     bytesTransferred,
-    cfIpCountry: c.req.header('CF-IPCountry') || null,
+    cfIpCountry: getCountry(c),
     referrer: c.req.header('Referer') || null,
     requestedFormat: finalFormat || null,
   });
@@ -1336,7 +1337,7 @@ async function serveVariantImage(
       variant: `${variant}-no-generation`,
       statusCode: 200,
       bytesTransferred,
-      cfIpCountry: c.req.header('CF-IPCountry') || null,
+      cfIpCountry: getCountry(c),
       referrer: c.req.header('Referer') || null,
       requestedFormat: finalFormat || null,
     });

@@ -27,6 +27,7 @@ import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
 import {
   getAuthenticatedOwner,
+  getCountry,
   trackImageServe,
   countCustomVariants,
   getSvgSecurityHeaders,
@@ -41,7 +42,7 @@ import { buildCustomCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
 
 interface CustomTransformContext {
-  req: { header: (name: string) => string | undefined; url: string };
+  req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
   executionCtx: ExecutionContext;
@@ -192,7 +193,7 @@ export async function serveImageWithCustomTransform(
         variant: `custom-${variantKey}`,
         statusCode: 200,
         bytesTransferred,
-        cfIpCountry: c.req.header('CF-IPCountry') || null,
+        cfIpCountry: getCountry(c),
         referrer: c.req.header('Referer') || null,
         requestedFormat: finalFormat || null,
       });
@@ -306,7 +307,7 @@ export async function serveImageWithCustomTransform(
                   variant: `custom-${variantKey}`,
                   statusCode: 200,
                   bytesTransferred: converted.body.byteLength,
-                  cfIpCountry: c.req.header('CF-IPCountry') || null,
+                  cfIpCountry: getCountry(c),
                   referrer: c.req.header('Referer') || null,
                   requestedFormat: finalFormat,
                 });
@@ -345,7 +346,7 @@ export async function serveImageWithCustomTransform(
             variant: `custom-${variantKey}`,
             statusCode: 200,
             bytesTransferred,
-            cfIpCountry: c.req.header('CF-IPCountry') || null,
+            cfIpCountry: getCountry(c),
             referrer: c.req.header('Referer') || null,
             requestedFormat: finalFormat || null,
           });
@@ -389,7 +390,7 @@ export async function serveImageWithCustomTransform(
       variant: `custom-${variantKey}`,
       statusCode: 200,
       bytesTransferred,
-      cfIpCountry: c.req.header('CF-IPCountry') || null,
+      cfIpCountry: getCountry(c),
       referrer: c.req.header('Referer') || null,
       requestedFormat: finalFormat || null,
     });
@@ -426,7 +427,7 @@ export async function serveImageWithCustomTransform(
     variant: `custom-${variantKey}`,
     statusCode: 200,
     bytesTransferred,
-    cfIpCountry: c.req.header('CF-IPCountry') || null,
+    cfIpCountry: getCountry(c),
     referrer: c.req.header('Referer') || null,
     requestedFormat: finalFormat || null,
   });

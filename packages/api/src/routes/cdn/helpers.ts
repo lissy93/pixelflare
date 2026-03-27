@@ -10,6 +10,16 @@ import type { Env } from '@pixflare/shared/types';
 import { writeDataPoint } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 
+/** Extract country code from CF-IPCountry header, falling back to request.cf.country */
+export function getCountry(c: {
+  req: { header: (name: string) => string | undefined; raw: { cf?: unknown } };
+}): string | null {
+  const fromHeader = c.req.header('CF-IPCountry');
+  if (fromHeader) return fromHeader;
+  const cf = c.req.raw.cf as Record<string, unknown> | undefined;
+  return (cf?.country as string) || null;
+}
+
 export function trackImageServe(
   ctx: ExecutionContext,
   env: Env,
