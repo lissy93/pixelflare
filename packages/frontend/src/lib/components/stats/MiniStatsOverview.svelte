@@ -11,7 +11,7 @@
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
   import CollapsibleSection from '$lib/components/dashboard/CollapsibleSection.svelte';
   import MiniStatCard from './MiniStatCard.svelte';
-  import MiniBandwidthChart from './MiniBandwidthChart.svelte';
+  import MiniRequestsChart from './MiniRequestsChart.svelte';
   import MiniCountryChart from './MiniCountryChart.svelte';
 
   let loading = $state(true);
@@ -81,7 +81,7 @@
 
         <!-- Charts Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-          <MiniBandwidthChart data={stats?.bandwidth.by_day || []} {loading} />
+          <MiniRequestsChart data={stats?.requests.by_day || []} {loading} />
           <MiniCountryChart data={stats?.requests.by_country || {}} {loading} />
         </div>
       </div>

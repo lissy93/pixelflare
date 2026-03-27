@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { invalidate } from '$app/navigation';
   import { Tags, Link, Trash2, X, CheckSquare, Download, Undo2, Trash } from 'lucide-svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { updateImage, deleteImage, restoreImage, permanentlyDeleteImage } from '$lib/api/client';
@@ -19,7 +20,6 @@
     onClearSelection: () => void;
     onSelectAll: () => void;
     totalCount: number;
-    onDataChange?: () => void | Promise<void>;
     variant?: 'default' | 'recycle-bin';
   }
 
@@ -29,7 +29,6 @@
     onClearSelection,
     onSelectAll,
     totalCount,
-    onDataChange,
     variant = 'default',
   }: Props = $props();
 
@@ -94,10 +93,7 @@
 
       await Promise.all(promises);
 
-      // Reload data (works for all pages via callback)
-      if (onDataChange) {
-        await onDataChange();
-      }
+      await invalidate(() => true);
 
       toast.success(
         `Applied tags to ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
@@ -125,10 +121,7 @@
       const promises = selectedImages.map((img) => deleteImage(img.id));
       await Promise.all(promises);
 
-      // Reload data (works for all pages via callback)
-      if (onDataChange) {
-        await onDataChange();
-      }
+      await invalidate(() => true);
 
       toast.success(
         `Deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
@@ -155,7 +148,7 @@
     isRestoring = true;
     try {
       await Promise.all(selectedImages.map((img) => restoreImage(img.id)));
-      if (onDataChange) await onDataChange();
+      await invalidate(() => true);
       toast.success(
         `Restored ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
       );
@@ -175,7 +168,7 @@
     isDeleting = true;
     try {
       await Promise.all(selectedImages.map((img) => permanentlyDeleteImage(img.id)));
-      if (onDataChange) await onDataChange();
+      await invalidate(() => true);
       toast.success(
         `Permanently deleted ${selectedImages.length} image${selectedImages.length > 1 ? 's' : ''}`
       );

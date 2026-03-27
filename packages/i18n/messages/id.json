@@ -348,6 +348,7 @@
   "stats_mini_images": "Gambar",
   "stats_mini_storage": "Penyimpanan",
   "stats_mini_bandwidth30days": "Bandwidth (30 hari)",
+  "stats_mini_requests30days": "Permintaan (30 hari)",
   "stats_mini_topCountries": "Negara Teratas",
   "stats_empty_noData": "Tidak ada data",
   "stats_empty_noAlbumData": "Tidak ada data album tersedia",

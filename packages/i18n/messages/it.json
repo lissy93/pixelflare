@@ -963,6 +963,7 @@
   "stats_mini_images": "Immagini",
   "stats_mini_storage": "Storage",
   "stats_mini_bandwidth30days": "Larghezza di banda (30 giorni)",
+  "stats_mini_requests30days": "Richieste (30 giorni)",
   "stats_mini_topCountries": "Paesi principali",
   "stats_empty_noData": "Nessun dato",
   "stats_empty_noAlbumData": "Nessun dato album disponibile",

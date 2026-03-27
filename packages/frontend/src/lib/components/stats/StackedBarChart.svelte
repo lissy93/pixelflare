@@ -8,7 +8,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { TrendingUp } from 'lucide-svelte';
   import { formatCompactNumber, getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
-  import { formatBytes } from '$lib/utils/format';
+  import { formatBytes, formatDate } from '$lib/utils/format';
   import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';
   import * as echarts from 'echarts/core';
   import { BarChart } from 'echarts/charts';
@@ -187,8 +187,7 @@
           }>;
           if (!p || p.length === 0) return '';
 
-          const date = new Date(p[0].axisValue);
-          const formattedDate = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+          const formattedDate = formatDate(p[0].axisValue);
           const total = p.reduce((sum, item) => sum + item.value, 0);
 
           let tooltip = `<b>${formattedDate}</b><br/>Total: <b>${formatter(total)}</b><br/><br/>`;

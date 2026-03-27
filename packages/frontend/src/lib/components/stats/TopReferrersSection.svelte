@@ -32,7 +32,7 @@
     return limit ? domains.slice(0, limit) : domains;
   });
 
-  const maxCount = $derived(groupedDomains.length > 0 ? groupedDomains[0].total_count : 1);
+  const totalCount = $derived(groupedDomains.reduce((sum, d) => sum + d.total_count, 0) || 1);
 
   // Track which domains are expanded
   let expandedDomains = $state<Set<string>>(new Set());
@@ -93,7 +93,7 @@
           </thead>
           <tbody>
             {#each groupedDomains as domain, index}
-              {@const percentage = (domain.total_count / maxCount) * 100}
+              {@const percentage = (domain.total_count / totalCount) * 100}
               {@const isExpanded = expandedDomains.has(domain.domain)}
               {@const hasMultipleUrls = domain.urls.length > 1}
 
@@ -120,21 +120,23 @@
                 <td>
                   <div class="flex items-center gap-2">
                     {#if domain.is_direct}
-                      <Globe class="w-4 h-4 text-base-content/50 flex-shrink-0" />
+                      <Globe class="w-4 h-4 text-success/80 shrink-0" />
+                    {:else if domain.display_name === 'localhost'}
+                      <Globe class="w-4 h-4 text-info/80 shrink-0" />
                     {:else if domain.favicon_url}
                       <img
                         src={domain.favicon_url}
                         alt=""
-                        class="w-4 h-4 rounded-xs flex-shrink-0"
+                        class="w-4 h-4 rounded-xs shrink-0"
                         onerror={(e) => {
                           const img = e.currentTarget as HTMLImageElement;
                           img.style.display = 'none';
                           img.nextElementSibling?.classList.remove('hidden');
                         }}
                       />
-                      <Globe class="hidden w-4 h-4 text-base-content/50 flex-shrink-0" />
+                      <Globe class="hidden w-4 h-4 text-warning/80 shrink-0" />
                     {:else}
-                      <Globe class="w-4 h-4 text-base-content/50 flex-shrink-0" />
+                      <Globe class="w-4 h-4 text-primary/80 shrink-0" />
                     {/if}
                     <span class="truncate">{domain.display_name}</span>
                     {#if hasMultipleUrls}
@@ -204,7 +206,7 @@
       <!-- Mobile: Cards -->
       <div class="md:hidden space-y-3">
         {#each groupedDomains as domain, index}
-          {@const percentage = (domain.total_count / maxCount) * 100}
+          {@const percentage = (domain.total_count / totalCount) * 100}
           {@const isExpanded = expandedDomains.has(domain.domain)}
           {@const hasMultipleUrls = domain.urls.length > 1}
 

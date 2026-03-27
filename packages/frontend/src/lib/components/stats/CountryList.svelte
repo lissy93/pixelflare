@@ -10,12 +10,12 @@
 
   const { countries }: { countries: CountryData[] } = $props();
 
-  const maxCount = $derived(countries.length > 0 ? countries[0].value : 1);
+  const totalCount = $derived(countries.reduce((sum, c) => sum + c.value, 0) || 1);
 </script>
 
 <div class="space-y-2">
   {#each countries as country}
-    {@const percentage = (country.value / maxCount) * 100}
+    {@const percentage = (country.value / totalCount) * 100}
     <div class="flex items-center gap-2">
       <div class="w-24 truncate" title={country.name}>
         <img

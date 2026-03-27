@@ -764,6 +764,7 @@
   "stats_mini_images": "图片",
   "stats_mini_storage": "存储",
   "stats_mini_bandwidth30days": "带宽（30 天）",
+  "stats_mini_requests30days": "请求（30 天）",
   "stats_mini_topCountries": "热门国家",
   "stats_empty_noData": "无数据",
   "stats_empty_noAlbumData": "无可用相册数据",

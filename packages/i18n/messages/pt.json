@@ -690,6 +690,7 @@
   "stats_efficiency_saved": "Largura de Banda Economizada",
   "stats_efficiency_score": "Pontuação de Eficiência",
   "stats_efficiency_scoreDescription": "Largura de banda economizada vs todo-original",
+  "stats_mini_requests30days": "Solicitações (30 dias)",
   "stats_empty_noAlbumData": "Nenhum dado de álbum disponível",
   "stats_empty_noBandwidthData": "Nenhum dado de largura de banda disponível",
   "stats_empty_noData": "Nenhum dado",

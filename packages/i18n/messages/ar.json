@@ -1391,6 +1391,7 @@
   "stats_metrics_totalRequests": "إجمالي الطلبات",
   "stats_mini_bandwidth": "النطاق الترددي",
   "stats_mini_bandwidth30days": "النطاق الترددي (30 يوم)",
+  "stats_mini_requests30days": "الطلبات (30 يوم)",
   "stats_mini_images": "الصور",
   "stats_mini_requests": "الطلبات",
   "stats_mini_storage": "التخزين",

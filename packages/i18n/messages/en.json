@@ -498,6 +498,7 @@
   "stats_mini_images": "Images",
   "stats_mini_storage": "Storage",
   "stats_mini_bandwidth30days": "Bandwidth (30 days)",
+  "stats_mini_requests30days": "Requests (30 days)",
   "stats_mini_topCountries": "Top Countries",
   "stats_empty_noData": "No data",
   "stats_empty_noAlbumData": "No album data available",

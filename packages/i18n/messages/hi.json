@@ -1087,6 +1087,7 @@
   "stats_efficiency_recommendation_title": "सिफारिश",
   "stats_efficiency_recommendation_description": "मूल के बजाय वेरिएंट URL (जैसे, {example}) का उपयोग करें। कुल संभावित बचत:",
   "stats_mini_bandwidth30days": "बैंडविड्थ (30 दिन)",
+  "stats_mini_requests30days": "अनुरोध (30 दिन)",
   "stats_mini_topCountries": "शीर्ष देश",
   "stats_empty_noData": "कोई डेटा नहीं",
   "stats_empty_noAlbumData": "कोई एल्बम डेटा उपलब्ध नहीं",

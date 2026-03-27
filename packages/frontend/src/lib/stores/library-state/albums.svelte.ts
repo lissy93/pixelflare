@@ -27,9 +27,8 @@ class AlbumsStore {
     }
   }
 
-  /** Seed store with SSR data to avoid a client-side re-fetch */
+  /** Seed store with data from page load functions */
   seed(albums: AlbumResource[]) {
-    if (this.loaded) return;
     this.albums = albums;
     this.loaded = true;
   }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { goto, invalidate } from '$app/navigation';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { Tags, Plus } from 'lucide-svelte';
   import { createTag, updateTag, deleteTag } from '$lib/api/client';
@@ -45,9 +45,8 @@
     try {
       await deleteTag(tagToDelete.tag);
       toast.success(t(m.toast_tag_deleted));
-      tags = tags.filter((t) => t.tag !== tagToDelete?.tag);
       tagToDelete = null;
-      tagsStore.refresh();
+      await invalidate(() => true);
     } catch (err) {
       handleError(err, {
         operation: 'Delete tag',
@@ -72,10 +71,9 @@
 
   async function handleCreate(data: { tag: string; description?: string; color?: string }) {
     try {
-      const newTag = await createTag(data);
+      await createTag(data);
       toast.success(t(m.toast_tag_created));
-      tags = [...tags, { ...newTag, count: 0 }];
-      tagsStore.refresh();
+      await invalidate(() => true);
     } catch (err) {
       // Log the error once with context
       handleError(err, {
@@ -95,13 +93,8 @@
     try {
       await updateTag(tagToEdit.tag, data);
       toast.success(t(m.toast_tag_updated));
-      tags = tags.map((t) =>
-        t.tag === tagToEdit?.tag
-          ? { ...t, tag: data.tag, description: data.description, color: data.color }
-          : t
-      );
       tagToEdit = null;
-      tagsStore.refresh();
+      await invalidate(() => true);
     } catch (err) {
       handleError(err, {
         operation: 'Update tag',

@@ -373,7 +373,6 @@
       <BulkActionsToolbar
         selectedImages={detailSelection.selectedItems}
         {tagsMap}
-        {onDataChange}
         onClearSelection={detailSelection.clearSelection}
         onSelectAll={detailSelection.selectAll}
         totalCount={sortedImages.length}

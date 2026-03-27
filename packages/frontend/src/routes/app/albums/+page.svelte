@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { invalidate } from '$app/navigation';
   import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { PAGINATION } from '@pixflare/config';
@@ -46,11 +47,6 @@
     };
   });
 
-  // Sync albums when data changes
-  $effect(() => {
-    albums = data.albums;
-  });
-
   async function handleSaveAlbum(
     albumName: string,
     title: string,
@@ -58,16 +54,15 @@
     permission: 'public' | 'private'
   ) {
     try {
-      const createdAlbum = await createAlbum({
+      await createAlbum({
         album: albumName,
         title: title,
         description: description || undefined,
         permission,
       });
 
-      albums = [...albums, createdAlbum];
       toast.success(t(m.toast_album_created));
-      albumsStore.refresh();
+      await invalidate(() => true);
     } catch (err) {
       handleError(err, {
         operation: 'Create album',
@@ -77,14 +72,12 @@
     }
   }
 
-  async function handleAlbumUpdate(updatedAlbum: AlbumResource) {
-    albums = albums.map((a) => (a.album === updatedAlbum.album ? updatedAlbum : a));
-    albumsStore.refresh();
+  async function handleAlbumUpdate(_updatedAlbum: AlbumResource) {
+    await invalidate(() => true);
   }
 
-  async function handleAlbumDelete(albumSlug: string) {
-    albums = albums.filter((a) => a.album !== albumSlug);
-    albumsStore.refresh();
+  async function handleAlbumDelete(_albumSlug: string) {
+    await invalidate(() => true);
   }
 
   async function loadStats(period: number = selectedPeriod) {

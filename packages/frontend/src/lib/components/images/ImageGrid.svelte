@@ -58,7 +58,6 @@
       <BulkActionsToolbar
         selectedImages={selection.selectedItems}
         {tagsMap}
-        {onDataChange}
         {variant}
         onClearSelection={selection.clearSelection}
         onSelectAll={selection.selectAll}

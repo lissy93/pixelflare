@@ -87,15 +87,12 @@ export function getReferrerFavicon(url: string): string | null {
   if (isDirectReferrer(url)) {
     return null;
   }
-
   const domain = getReferrerDomain(url);
 
   if (domain === 'Direct') {
     return null;
   }
-
-  // Use Google's favicon service (32x32 size for better quality)
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+  return `https://favicon.im/${encodeURIComponent(domain)}?throw-error-on-404=true `;
 }
 
 /**
@@ -218,14 +215,21 @@ export function groupReferrersByDomain(referrers: ReferrerItem[]): GroupedReferr
     group.total_count += ref.count;
     group.total_bandwidth += ref.bandwidth_bytes || 0;
 
-    // Add URL details
-    group.urls.push({
-      url: ref.referrer,
-      path: details.path || '/',
-      count: ref.count,
-      bandwidth_bytes: ref.bandwidth_bytes || 0,
-      percentage: 0, // Will calculate after grouping
-    });
+    // Add or merge URL details (deduplicate by path)
+    const path = details.path || '/';
+    const existing = group.urls.find((u) => u.path === path);
+    if (existing) {
+      existing.count += ref.count;
+      existing.bandwidth_bytes += ref.bandwidth_bytes || 0;
+    } else {
+      group.urls.push({
+        url: ref.referrer,
+        path,
+        count: ref.count,
+        bandwidth_bytes: ref.bandwidth_bytes || 0,
+        percentage: 0, // Will calculate after grouping
+      });
+    }
   }
 
   // Convert to array and sort by total count

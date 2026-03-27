@@ -745,6 +745,7 @@
   "stats_efficiency_saved": "Сэкономленная пропускная способность",
   "stats_efficiency_score": "Оценка эффективности",
   "stats_efficiency_scoreDescription": "Сэкономленная пропускная способность против все-оригинал",
+  "stats_mini_requests30days": "Запросы (30 дней)",
   "stats_empty_noAlbumData": "Нет данных об альбомах",
   "stats_empty_noBandwidthData": "Нет данных о пропускной способности",
   "stats_empty_noData": "Нет данных",

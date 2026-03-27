@@ -1177,6 +1177,7 @@
   "stats_efficiency_saved": "절약된 대역폭",
   "stats_efficiency_score": "효율성 점수",
   "stats_efficiency_scoreDescription": "원본 대비 절약된 대역폭",
+  "stats_mini_requests30days": "요청 (30일)",
   "stats_empty_noAlbumData": "사용 가능한 앨범 데이터 없음",
   "stats_empty_noBandwidthData": "사용 가능한 대역폭 데이터 없음",
   "stats_empty_noData": "데이터 없음",
