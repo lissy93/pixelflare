@@ -169,4 +169,4 @@ export const LAST_ACCESSED_THROTTLE_TTL_SEC = 3600;
 export const LOG_REQUEST_ID_LENGTH = 8;
 
 // Threshold for slow request warning in milliseconds
-export const SLOW_REQUEST_THRESHOLD_MS = 1000;
+export const SLOW_REQUEST_THRESHOLD_MS = 1500;

@@ -960,7 +960,7 @@ async function generateVariantOnDemand(
           // Extract actual format from Content-Type to use in cache key
           // This prevents cache poisoning when CF returns different format than requested
           // Note: HEIF is the container format for AVIF, so treat image/heif as avif
-          const actualFormat = actualContentType.includes('webp')
+          const actualFormat: string | null = actualContentType.includes('webp')
             ? 'webp'
             : actualContentType.includes('avif') || actualContentType.includes('heif')
               ? 'avif'
@@ -968,7 +968,9 @@ async function generateVariantOnDemand(
                 ? 'png'
                 : actualContentType.includes('jpeg')
                   ? 'jpeg'
-                  : null;
+                  : actualContentType.includes('gif')
+                    ? 'gif'
+                    : null;
 
           // Check if CF Image Resizing returned a different format than requested
           const formatMismatch = finalFormat && actualFormat !== finalFormat;
@@ -1026,7 +1028,7 @@ async function generateVariantOnDemand(
             image.album_slug,
             image.filename,
             variant,
-            actualFormat,
+            actualFormat as UrlSafeImageFormat,
             image.content_type
           );
 

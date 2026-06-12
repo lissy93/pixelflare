@@ -210,6 +210,8 @@ export function getExtensionFromMimeType(mimeType: string): string | null {
     case 'image/jpeg':
     case 'image/jpg':
       return 'jpeg'; // Consistent with normalizeImageFormat
+    case 'image/gif':
+      return 'gif';
     default:
       return null;
   }

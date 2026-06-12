@@ -87,14 +87,19 @@
     }
   }
 
-  async function handleEdit(data: { tag: string; description?: string; color?: string }) {
+  async function handleEdit(editData: { tag: string; description?: string; color?: string }) {
     if (!tagToEdit) return;
 
     try {
-      await updateTag(tagToEdit.tag, data);
+      await updateTag(tagToEdit.tag, editData);
       toast.success(t(m.toast_tag_updated));
+      tags = tags.map((t) =>
+        t.tag === tagToEdit!.tag
+          ? { ...t, description: editData.description, color: editData.color }
+          : t,
+      );
+      tagsStore.seed(tags);
       tagToEdit = null;
-      await invalidate(() => true);
     } catch (err) {
       handleError(err, {
         operation: 'Update tag',
