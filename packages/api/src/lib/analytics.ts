@@ -121,14 +121,14 @@ export async function writeDataPoint(
       const date = getCurrentDateUTC();
       const country = data.country || UNKNOWN_COUNTRY;
 
-      // Update per-image stats
-      await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
-         DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
-      )
-        .bind(
+      /* Bump per-image and per-user counts together in one atomic write */
+      await env.DB.batch([
+        env.DB.prepare(
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+           DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+        ).bind(
           data.owner,
           date,
           data.imageId,
@@ -138,27 +138,21 @@ export async function writeDataPoint(
           sanitizedReferrer,
           data.bytesTransferred,
           data.bytesTransferred
-        )
-        .run();
-
-      // Update user totals (empty strings as aggregate sentinels)
-      await env.DB.prepare(
-        `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
-         VALUES (?, ?, '', '', '', '', '', 1, ?)
-         ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
-         DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
-      )
-        .bind(data.owner, date, data.bytesTransferred, data.bytesTransferred)
-        .run();
+        ),
+        env.DB.prepare(
+          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+           VALUES (?, ?, '', '', '', '', '', 1, ?)
+           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+           DO UPDATE SET requests = requests + 1, bandwidth_bytes = bandwidth_bytes + ?`
+        ).bind(data.owner, date, data.bytesTransferred, data.bytesTransferred),
+      ]);
     }
   } catch (error) {
     logger.error('Analytics write failed', error, { owner: data.owner, imageId: data.imageId });
   }
 }
 
-/**
- * Get current date in YYYY-MM-DD format (UTC)
- */
+/* Get current UTC date in YYYY-MM-DD format */
 export function getCurrentDateUTC(): string {
   const now = new Date();
   return now.toISOString().split('T')[0];

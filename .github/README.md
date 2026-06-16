@@ -169,10 +169,11 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 <td width="33%" valign="top">
 
 #### 💰 Cost Efficiency
-- Storage 35% cheaper than S3
-- Free egress (vs $90/TB on AWS)
-- Pay only for CPU time used
-- Adequate free tier for small users
+- R2 storage ~35% cheaper than S3
+- Zero egress fees (vs $90/TB on AWS)
+- Pay only for CPU time used, scales to zero
+- On-demand variant generation, no wasted processing
+- Generous free tier for small projects
 
 </td>
 <td width="33%" valign="top">
@@ -192,8 +193,8 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 - Real-time analytics dashboard
 - Automated S3 backups
 - Custom domain support
+- Per-image encryption and controls
 - AI-powered image classification
-- Per-image encryption
 - Semantic image search
 
 </td>

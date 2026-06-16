@@ -16,7 +16,7 @@ export const BackupConfigResourceSchema = z.object({
   s3_endpoint: z.string().url(),
   s3_region: z.string().min(1),
   s3_bucket: z.string().min(1),
-  s3_path_prefix: z.string(),
+  s3_path_prefix: z.string().max(500),
   s3_access_key_id: z.string(),
   last_tested_at: z.string().datetime().nullable(),
   test_status: z.enum(['success', 'failed']).nullable(),

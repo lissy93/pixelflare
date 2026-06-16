@@ -2,6 +2,7 @@ name = "pixflare-production-gateway"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 # compatibility_flags = ["nodejs_compat"]
+logpush = true
 
 # Service binding to API Worker
 [[services]]
@@ -15,3 +16,12 @@ ENVIRONMENT = "production"
 
 # Route configuration - will be managed by Terraform
 # routes = [{ pattern = "pixelflare.cc/*", zone_name = "pixelflare.cc" }]
+
+# Same logging setup as the API worker
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 0.1

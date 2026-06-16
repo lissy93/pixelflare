@@ -10,7 +10,11 @@ import type { Context } from 'hono';
  * Uses Cloudflare's CF-Connecting-IP header with fallback to X-Forwarded-For
  */
 export function getClientIp(c: Context): string {
-  return c.req.header('CF-Connecting-IP') || c.req.header('X-Forwarded-For') || 'unknown';
+  return (
+    c.req.header('CF-Connecting-IP') ||
+    c.req.header('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'unknown'
+  );
 }
 
 /**

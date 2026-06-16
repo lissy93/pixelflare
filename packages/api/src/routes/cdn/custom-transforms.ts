@@ -412,13 +412,16 @@ export async function serveImageWithCustomTransform(
   // Cached variant exists - serve it
   const contentType = image.content_type || DEFAULT_IMAGE_MIME_TYPE;
   const logger = getLogger(c);
-  db.update(images)
-    .set({ last_accessed_at: now() })
-    .where(eq(images.id, image.id))
-    .run()
-    .catch((error) => {
-      logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
-    });
+  c.executionCtx.waitUntil(
+    db
+      .update(images)
+      .set({ last_accessed_at: now() })
+      .where(eq(images.id, image.id))
+      .run()
+      .catch((error) => {
+        logger.warn('Failed to update last_accessed_at', { imageId: image.id, error });
+      })
+  );
 
   const bytesTransferred = Number(cachedVariant.size || 0);
   trackImageServe(c.executionCtx, c.env, {

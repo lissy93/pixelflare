@@ -172,6 +172,11 @@ export const images = sqliteTable(
       table.filename
     ),
     permissionIdx: index('idx_images_permission').on(table.owner, table.permission),
+    ownerListingIdx: index('idx_images_owner_deleted_created').on(
+      table.owner,
+      table.deleted_at,
+      table.created_at
+    ),
   })
 );
 
