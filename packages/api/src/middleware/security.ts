@@ -78,10 +78,13 @@ export async function securityHeadersCDN(c: Context, next: Next) {
     c.res.headers.set('Strict-Transport-Security', STRICT_TRANSPORT_SECURITY);
   }
 
-  // Add cache control headers for CDN responses
-  if (c.res.status === 200) {
-    c.res.headers.set('Cache-Control', CACHE_CONTROL_IMMUTABLE);
-  } else if (c.res.status === 404) {
-    c.res.headers.set('Cache-Control', CACHE_CONTROL_NOT_FOUND);
+  // Default cache headers, but never stomp what the handler set
+  // (variant-pending fallbacks and private/encrypted responses manage their own)
+  if (!c.res.headers.has('Cache-Control')) {
+    if (c.res.status === 200) {
+      c.res.headers.set('Cache-Control', CACHE_CONTROL_IMMUTABLE);
+    } else if (c.res.status === 404) {
+      c.res.headers.set('Cache-Control', CACHE_CONTROL_NOT_FOUND);
+    }
   }
 }

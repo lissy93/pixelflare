@@ -99,6 +99,18 @@ describe('security middleware', () => {
       expect(res.headers.get('Cache-Control')).toBe('public, max-age=300');
     });
 
+    it('should not override cache headers set by the handler', async () => {
+      app.use('*', securityHeadersCDN);
+      app.get('/test', (c) => {
+        c.header('Cache-Control', 'private, max-age=300');
+        return c.text('decrypted image data', 200);
+      });
+
+      const res = await app.request('http://localhost/test');
+
+      expect(res.headers.get('Cache-Control')).toBe('private, max-age=300');
+    });
+
     it('should not add cache headers for other status codes', async () => {
       app.use('*', securityHeadersCDN);
       app.get('/test', (c) => c.text('Server error', 500));
