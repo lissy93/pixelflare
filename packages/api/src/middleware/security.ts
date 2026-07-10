@@ -78,8 +78,7 @@ export async function securityHeadersCDN(c: Context, next: Next) {
     c.res.headers.set('Strict-Transport-Security', STRICT_TRANSPORT_SECURITY);
   }
 
-  // Default cache headers, but never stomp what the handler set
-  // (variant-pending fallbacks and private/encrypted responses manage their own)
+  // default cache headers, unless the handler set its own
   if (!c.res.headers.has('Cache-Control')) {
     if (c.res.status === 200) {
       c.res.headers.set('Cache-Control', CACHE_CONTROL_IMMUTABLE);

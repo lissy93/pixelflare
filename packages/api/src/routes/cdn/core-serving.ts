@@ -37,7 +37,7 @@ import {
   normalizeImageFormat,
   getSvgSecurityHeaders,
 } from './helpers';
-import { lookupImageByPath, type ImageRecord } from './image-lookup';
+import { lookupImageByPath, isPrivateImage, type ImageRecord } from './image-lookup';
 import type { Database } from '@/lib/db';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
@@ -156,7 +156,7 @@ async function validateImageAccess(
 
   // Lazy authentication - only check auth for private images
   let authenticatedOwner: string | null = null;
-  if (image.is_private) {
+  if (isPrivateImage(image)) {
     authenticatedOwner = await getAuthenticatedOwner(c);
     if (!authenticatedOwner || authenticatedOwner !== image.owner) {
       return {

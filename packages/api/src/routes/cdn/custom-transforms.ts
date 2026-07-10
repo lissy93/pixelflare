@@ -32,7 +32,7 @@ import {
   countCustomVariants,
   getSvgSecurityHeaders,
 } from './helpers';
-import { lookupImageByPath } from './image-lookup';
+import { lookupImageByPath, isPrivateImage } from './image-lookup';
 import { getDb } from '@/lib/db';
 import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { checkCustomTransformRateLimit } from '@/lib/rate-limit';
@@ -107,7 +107,7 @@ export async function serveImageWithCustomTransform(
     );
   }
 
-  if (image.is_private) {
+  if (isPrivateImage(image)) {
     if (!authenticatedOwner || authenticatedOwner !== image.owner) {
       return c.json({ code: 'FORBIDDEN', message: 'Image is private' }, 403);
     }

@@ -451,6 +451,88 @@ describe('images service', () => {
 
       expect(result).toBeNull();
     });
+
+    it('should copy R2 object and variants when renaming', async () => {
+      const mockImage = {
+        id: 'img123',
+        owner: 'user@example.com',
+        filename: 'photo.jpg',
+        album_slug: 'test',
+        uploaded: 1,
+        deleted_at: null,
+        variants_ready: '[]',
+        visibility: 'public',
+        is_private: 0,
+        nsfw: 0,
+        is_encrypted: 0,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      const imageSelect = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([mockImage]),
+      };
+      const tagsSelect = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([]),
+      };
+      const emptySelect = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([]),
+      };
+      const filenamesSelect = {
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([{ filename: 'photo.jpg' }]),
+      };
+
+      // getImage (1-3), filename uniqueness check (4), final getImage (5-7)
+      let selectCallCount = 0;
+      mockDb.select.mockImplementation(() => {
+        selectCallCount++;
+        if (selectCallCount === 1 || selectCallCount === 5) return imageSelect;
+        if (selectCallCount === 2 || selectCallCount === 6) return tagsSelect;
+        if (selectCallCount === 4) return filenamesSelect;
+        return emptySelect;
+      });
+
+      const r2Object = { body: 'data', httpMetadata: {}, customMetadata: {} };
+      mockEnv.R2_BUCKET = {
+        get: vi.fn().mockResolvedValue(r2Object),
+        put: vi.fn().mockResolvedValue(undefined),
+        list: vi.fn().mockResolvedValue({
+          objects: [{ key: 'user@example.com/test/photo/__variants/w512.webp' }],
+        }),
+      };
+
+      await updateImage(
+        mockDb,
+        'user@example.com',
+        'img123',
+        { filename: 'renamed.jpg' },
+        'cdn.example.com',
+        mockEnv
+      );
+
+      expect(mockEnv.R2_BUCKET.get).toHaveBeenCalledWith('user@example.com/test/photo.jpg');
+      expect(mockEnv.R2_BUCKET.put).toHaveBeenCalledWith(
+        'user@example.com/test/renamed.jpg',
+        'data',
+        expect.any(Object)
+      );
+      expect(mockEnv.R2_BUCKET.list).toHaveBeenCalledWith({
+        prefix: 'user@example.com/test/photo/__variants/',
+      });
+      expect(mockEnv.R2_BUCKET.put).toHaveBeenCalledWith(
+        'user@example.com/test/renamed/__variants/w512.webp',
+        'data',
+        expect.any(Object)
+      );
+      expect(mockDb.insert).toHaveBeenCalled();
+      expect(mockDb.update).toHaveBeenCalled();
+    });
   });
 
   describe('deleteImage', () => {

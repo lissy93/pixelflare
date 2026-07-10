@@ -60,8 +60,7 @@
     ])
   );
 
-  // Safe to use @html here: JSON.stringify() escapes all dangerous characters
-  // JSON-LD context cannot execute scripts, only contains structured data
+  // escaped in schemaToHtml, safe for @html
   const structuredDataHtml = $derived(schemasToHtml([profilePageSchema, breadcrumbSchema]));
 </script>
 

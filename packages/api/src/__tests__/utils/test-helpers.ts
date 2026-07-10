@@ -23,6 +23,7 @@ export function createMockDb() {
     insert: vi.fn(),
     values: vi.fn(),
     onConflictDoNothing: vi.fn(),
+    onConflictDoUpdate: vi.fn(),
     update: vi.fn(),
     set: vi.fn(),
     delete: vi.fn(),

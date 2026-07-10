@@ -27,19 +27,16 @@ import {
   generateUniqueFilename,
   normalizeSlug,
   buildR2Key,
-  buildR2VariantKey,
+  stripExtension,
 } from '@pixflare/shared/urls';
 import { generateShortId, now } from '@pixflare/shared/utils';
 import { getImage } from './queries';
 import { imageToResource } from './utils';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
-import { createLogger } from '@/lib/logger';
 import { generateSignedUploadUrl } from '@/lib/storage';
 import { enableEncryption } from '@/services/encryption';
 import { triggerWebhooks } from '@/services/webhooks';
-
-const logger = createLogger();
 
 /**
  * Create a new image record
@@ -209,92 +206,71 @@ export async function updateImage(
     updated_at: timestamp,
   };
 
-  // Handle filename change (create alias for old URL)
+  // Handle filename change
   if (request.filename && request.filename !== existing.filename) {
     const existingImages = await db
       .select({ filename: images.filename })
       .from(images)
-      .where(and(eq(images.owner, owner), eq(images.id, imageId)));
+      .where(eq(images.owner, owner));
 
     const existingFilenames = existingImages
       .map((img) => img.filename)
       .filter((f) => f !== existing.filename);
 
-    const uniqueFilename = generateUniqueFilename(request.filename, existingFilenames);
-    updates.filename = uniqueFilename;
-
-    // Create alias
-    await db.insert(imageAliases).values({
-      alias_owner: owner,
-      alias_album_slug: existing.album,
-      alias_filename: existing.filename,
-      image_id: imageId,
-      created_at: timestamp,
-    });
+    updates.filename = generateUniqueFilename(request.filename, existingFilenames);
   }
 
   // Handle album change
   if (request.album && normalizeSlug(request.album) !== existing.album) {
-    const newAlbumSlug = normalizeSlug(request.album);
-    updates.album_slug = newAlbumSlug;
+    updates.album_slug = normalizeSlug(request.album);
+  }
 
-    // Move file in R2 to new album path
+  // filename or album changed, copy R2 objects to the new location
+  if (updates.filename || updates.album_slug) {
+    const newAlbum = updates.album_slug ?? existing.album;
+    const newFilename = updates.filename ?? existing.filename;
+
     const oldKey = buildR2Key(owner, existing.album, existing.filename);
-    const newKey = buildR2Key(owner, newAlbumSlug, existing.filename);
-
-    try {
-      // Copy object to new location
-      const object = await env.R2_BUCKET.get(oldKey);
-      if (object) {
-        await env.R2_BUCKET.put(newKey, object.body, {
-          httpMetadata: object.httpMetadata,
-          customMetadata: object.customMetadata,
-        });
-
-        // Also copy all variant files
-        const variants = existing.status.variants_ready;
-        for (const variant of variants) {
-          const oldVariantKey = buildR2VariantKey(
-            owner,
-            existing.album,
-            existing.filename,
-            variant
-          );
-          const newVariantKey = buildR2VariantKey(owner, newAlbumSlug, existing.filename, variant);
-          const variantObject = await env.R2_BUCKET.get(oldVariantKey);
-          if (variantObject) {
-            await env.R2_BUCKET.put(newVariantKey, variantObject.body, {
-              httpMetadata: variantObject.httpMetadata,
-              customMetadata: variantObject.customMetadata,
-            });
-          }
-        }
-
-        // Delete old files (optional - could keep for alias support)
-        // await env.R2_BUCKET.delete(oldKey);
-        // for (const variant of variants) {
-        //   const oldVariantKey = buildR2VariantKey(owner, existing.album, existing.filename, variant);
-        //   await env.R2_BUCKET.delete(oldVariantKey);
-        // }
-      }
-    } catch (error) {
-      // Log error but don't fail the operation - alias will still work
-      logger.error('Failed to move file in R2', {
-        error,
-        imageId,
-        oldAlbum: existing.album,
-        newAlbum: newAlbumSlug,
+    const object = await env.R2_BUCKET.get(oldKey);
+    if (object) {
+      await env.R2_BUCKET.put(buildR2Key(owner, newAlbum, newFilename), object.body, {
+        httpMetadata: object.httpMetadata,
+        customMetadata: object.customMetadata,
       });
+
+      // variants too
+      const oldPrefix = `${owner}/${existing.album}/${stripExtension(existing.filename)}/__variants/`;
+      const newPrefix = `${owner}/${newAlbum}/${stripExtension(newFilename)}/__variants/`;
+      const variants = await env.R2_BUCKET.list({ prefix: oldPrefix });
+      for (const obj of variants.objects) {
+        const variantObject = await env.R2_BUCKET.get(obj.key);
+        if (variantObject) {
+          await env.R2_BUCKET.put(newPrefix + obj.key.slice(oldPrefix.length), variantObject.body, {
+            httpMetadata: variantObject.httpMetadata,
+            customMetadata: variantObject.customMetadata,
+          });
+        }
+      }
     }
 
-    // Create alias for old location
-    await db.insert(imageAliases).values({
-      alias_owner: owner,
-      alias_album_slug: existing.album,
-      alias_filename: existing.filename,
-      image_id: imageId,
-      created_at: timestamp,
-    });
+    // old files stay put, alias remembers the old URL
+    await db
+      .insert(imageAliases)
+      .values({
+        alias_owner: owner,
+        alias_album_slug: existing.album,
+        alias_filename: existing.filename,
+        image_id: imageId,
+        created_at: timestamp,
+      })
+      .onConflictDoUpdate({
+        target: [
+          imageAliases.alias_owner,
+          imageAliases.alias_album_slug,
+          imageAliases.alias_filename,
+        ],
+        set: { image_id: imageId, created_at: timestamp },
+      });
   }
 
   // Handle alt text

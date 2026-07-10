@@ -22,6 +22,7 @@ export interface ImageRecord {
   album_slug: string;
   filename: string;
   is_private: number; // SQLite boolean (0 or 1)
+  visibility: string; // 'public' | 'unlisted' | 'private'
   is_encrypted: number; // SQLite boolean (0 or 1)
   key_version: number | null;
   deleted_at: string | null; // ISO timestamp or null
@@ -166,6 +167,13 @@ export async function lookupImageById(
 }
 
 /**
+ * Check if an image is private, via either the legacy flag or visibility
+ */
+export function isPrivateImage(image: ImageRecord): boolean {
+  return image.is_private === 1 || image.visibility === 'private';
+}
+
+/**
  * Check if authenticated user can access a private image
  *
  * @param image - Image record to check
@@ -173,7 +181,7 @@ export async function lookupImageById(
  * @returns True if image is public OR user is the owner
  */
 export function checkImagePrivacy(image: ImageRecord, authenticatedOwner: string | null): boolean {
-  if (!image.is_private) {
+  if (!isPrivateImage(image)) {
     return true; // Public images accessible to all
   }
   return authenticatedOwner === image.owner;

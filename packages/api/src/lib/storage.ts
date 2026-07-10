@@ -217,7 +217,7 @@ export async function deleteAllVariants(
   album: string,
   filename: string
 ): Promise<number> {
-  // Presets live under baseFilename/__variants/, customs under filename-custom-
+  // presets live under __variants/, customs under filename-custom-
   const prefixes = [
     `${owner}/${album}/${stripExtension(filename)}/__variants/`,
     `${owner}/${album}/${filename}-custom-`,
