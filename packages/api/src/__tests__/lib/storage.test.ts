@@ -9,6 +9,7 @@ import {
   getOriginalKey,
   objectExists,
   generateSignedUploadUrl,
+  deleteAllVariants,
 } from '@/lib/storage';
 
 describe('storage utilities', () => {
@@ -152,6 +153,48 @@ describe('storage utilities', () => {
       mockR2.head.mockRejectedValue(new Error('R2 error'));
 
       await expect(objectExists(mockR2, 'test-key')).rejects.toThrow('R2 error');
+    });
+  });
+
+  describe('deleteAllVariants', () => {
+    let mockR2: any;
+
+    beforeEach(() => {
+      mockR2 = {
+        list: vi.fn().mockResolvedValue({ objects: [] }),
+        delete: vi.fn(),
+      };
+    });
+
+    it('should delete preset and custom variants using correct prefixes', async () => {
+      mockR2.list
+        .mockResolvedValueOnce({
+          objects: [
+            { key: 'user/album/test/__variants/w512.jpg' },
+            { key: 'user/album/test/__variants/thumb.webp' },
+          ],
+        })
+        .mockResolvedValueOnce({
+          objects: [{ key: 'user/album/test.jpg-custom-abc123' }],
+        });
+
+      const count = await deleteAllVariants(mockR2, 'user', 'album', 'test.jpg');
+
+      expect(count).toBe(3);
+      expect(mockR2.list).toHaveBeenCalledWith({ prefix: 'user/album/test/__variants/' });
+      expect(mockR2.list).toHaveBeenCalledWith({ prefix: 'user/album/test.jpg-custom-' });
+      expect(mockR2.delete).toHaveBeenCalledWith([
+        'user/album/test/__variants/w512.jpg',
+        'user/album/test/__variants/thumb.webp',
+      ]);
+      expect(mockR2.delete).toHaveBeenCalledWith(['user/album/test.jpg-custom-abc123']);
+    });
+
+    it('should delete nothing when no variants exist', async () => {
+      const count = await deleteAllVariants(mockR2, 'user', 'album', 'test.jpg');
+
+      expect(count).toBe(0);
+      expect(mockR2.delete).not.toHaveBeenCalled();
     });
   });
 });

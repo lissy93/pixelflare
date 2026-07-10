@@ -7,7 +7,7 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
 import type { VariantPreset, UrlSafeImageFormat } from '@pixflare/config';
 import { PRESIGNED_URL_EXPIRATION_SECONDS } from '@pixflare/config';
-import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
+import { buildR2Key, buildR2VariantKey, stripExtension } from '@pixflare/shared/urls';
 
 /**
  * Generate a signed PUT URL for R2 upload
@@ -217,21 +217,20 @@ export async function deleteAllVariants(
   album: string,
   filename: string
 ): Promise<number> {
+  // Presets live under baseFilename/__variants/, customs under filename-custom-
+  const prefixes = [
+    `${owner}/${album}/${stripExtension(filename)}/__variants/`,
+    `${owner}/${album}/${filename}-custom-`,
+  ];
+
   let deletedCount = 0;
-
-  // List all objects with the filename prefix (includes variants)
-  const prefix = `${owner}/${album}/${filename}`;
-  const listed = await bucket.list({ prefix });
-
-  for (const obj of listed.objects) {
-    // Skip the original file (no variant suffix)
-    if (obj.key === `${prefix}`) {
-      continue;
+  for (const prefix of prefixes) {
+    const listed = await bucket.list({ prefix });
+    const keys = listed.objects.map((obj) => obj.key);
+    if (keys.length > 0) {
+      await bucket.delete(keys);
+      deletedCount += keys.length;
     }
-
-    // Delete variant (has suffix like -w800, -thumb, -custom-*, etc.)
-    await bucket.delete(obj.key);
-    deletedCount++;
   }
 
   return deletedCount;
