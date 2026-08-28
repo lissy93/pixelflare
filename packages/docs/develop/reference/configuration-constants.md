@@ -472,7 +472,7 @@ RATE_LIMITS.customTransform.maxVariantsPerImage
 ### `SLOW_REQUEST_THRESHOLD_MS`
 
 ```typescript
-1000
+1500
 ```
 
 ---

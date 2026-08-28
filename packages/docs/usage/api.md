@@ -32,7 +32,7 @@ Enabling you to integrate into your workflows, automate tasks, and manage your m
 :::
 
 :::info Note
-The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Mar 2026 from version 1.0.0 of the spec. It contains all 64 endpoints,  15 resource groups  and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Aug 2026 from version 1.0.0 of the spec. It contains all 64 endpoints,  15 resource groups  and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
 It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 

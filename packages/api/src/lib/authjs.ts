@@ -19,6 +19,7 @@ import {
 
 // Constants
 const BASIC_OAUTH_SCOPES = 'openid email profile';
+const GITHUB_ISSUER = 'https://github.com/login/oauth';
 const SESSION_MAX_AGE_DAYS = 7;
 
 /**
@@ -65,6 +66,7 @@ export function createAuthConfig(env: Env): AuthConfig {
       GitHub({
         clientId: env.GITHUB_OAUTH_CLIENT_ID,
         clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET,
+        issuer: GITHUB_ISSUER,
       })
     );
   }

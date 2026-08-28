@@ -519,6 +519,7 @@ erDiagram
 **Indexes:**
 - `images_owner_filename_unique` (uniqueIndex) on `owner`, `filename`
 - `idx_images_permission` (index) on `owner`, `permission`
+- `idx_images_owner_deleted_created` (index) on `owner`, `deleted_at`, `created_at`
 
 ---
 
@@ -912,16 +913,17 @@ pnpm migrate:d1:local
 | 0000 | [`029_add_format_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/029_add_format_tracking.sql) | Migration 029: Add format tracking to analytics_daily | 50 |
 | 0000 | [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql) | Migration 030: Add storage tracking to analytics_daily | 51 |
 | 0000 | [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql) | Custom Licenses table for user-created license definitions | 22 |
+| 0000 | [`032_images_listing_index.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/032_images_listing_index.sql) | Index for owner-scoped image listings sorted by newest first | 3 |
 
-**Latest Migration:** [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql)
+**Latest Migration:** [`032_images_listing_index.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/032_images_listing_index.sql)
 
 
 ---
 
 :::info Documentation Statistics
-**21 tables** · **256 columns** · **35 indexes** · **3 foreign keys** · **33 migrations**
+**21 tables** · **256 columns** · **36 indexes** · **3 foreign keys** · **34 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-03-26
+Last updated: 2026-08-28
 :::

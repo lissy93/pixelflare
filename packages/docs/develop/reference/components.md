@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**302 components** across **27 categories**
+**303 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -1326,7 +1326,7 @@ Profile Header Skeleton
 
 ### stats
 
-35 components
+36 components
 
 #### ActivityTimelineChart
 
@@ -1399,6 +1399,10 @@ KPI Cards
 #### MiniCountryChart
 
 **Path:** [`lib/components/stats/MiniCountryChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/MiniCountryChart.svelte)
+
+#### MiniRequestsChart
+
+**Path:** [`lib/components/stats/MiniRequestsChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/MiniRequestsChart.svelte)
 
 #### MiniStatCard
 
@@ -1920,6 +1924,7 @@ Album Selection
 | `MetricsOverview` | stats | `lib/components/stats` |
 | `MiniBandwidthChart` | stats | `lib/components/stats` |
 | `MiniCountryChart` | stats | `lib/components/stats` |
+| `MiniRequestsChart` | stats | `lib/components/stats` |
 | `MiniStatCard` | stats | `lib/components/stats` |
 | `MiniStatsOverview` | stats | `lib/components/stats` |
 | `PeriodSelector` | stats | `lib/components/stats` |
