@@ -7,7 +7,7 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
 import type { VariantPreset, UrlSafeImageFormat } from '@pixflare/config';
 import { PRESIGNED_URL_EXPIRATION_SECONDS } from '@pixflare/config';
-import { buildR2Key, buildR2VariantKey, stripExtension } from '@pixflare/shared/urls';
+import { buildR2Key, buildR2VariantKey, buildR2VariantPrefix } from '@pixflare/shared/urls';
 
 /**
  * Generate a signed PUT URL for R2 upload
@@ -219,18 +219,22 @@ export async function deleteAllVariants(
 ): Promise<number> {
   // presets live under __variants/, customs under filename-custom-
   const prefixes = [
-    `${owner}/${album}/${stripExtension(filename)}/__variants/`,
+    buildR2VariantPrefix(owner, album, filename),
     `${owner}/${album}/${filename}-custom-`,
   ];
 
   let deletedCount = 0;
   for (const prefix of prefixes) {
-    const listed = await bucket.list({ prefix });
-    const keys = listed.objects.map((obj) => obj.key);
-    if (keys.length > 0) {
-      await bucket.delete(keys);
-      deletedCount += keys.length;
-    }
+    let cursor: string | undefined;
+    do {
+      const listed = await bucket.list({ prefix, cursor });
+      const keys = listed.objects.map((obj) => obj.key);
+      if (keys.length > 0) {
+        await bucket.delete(keys);
+        deletedCount += keys.length;
+      }
+      cursor = listed.truncated ? listed.cursor : undefined;
+    } while (cursor);
   }
 
   return deletedCount;

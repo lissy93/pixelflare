@@ -27,7 +27,7 @@ import {
   generateUniqueFilename,
   normalizeSlug,
   buildR2Key,
-  stripExtension,
+  buildR2VariantPrefix,
 } from '@pixflare/shared/urls';
 import { generateShortId, now } from '@pixflare/shared/utils';
 import { getImage } from './queries';
@@ -239,8 +239,8 @@ export async function updateImage(
       });
 
       // variants too
-      const oldPrefix = `${owner}/${existing.album}/${stripExtension(existing.filename)}/__variants/`;
-      const newPrefix = `${owner}/${newAlbum}/${stripExtension(newFilename)}/__variants/`;
+      const oldPrefix = buildR2VariantPrefix(owner, existing.album, existing.filename);
+      const newPrefix = buildR2VariantPrefix(owner, newAlbum, newFilename);
       const variants = await env.R2_BUCKET.list({ prefix: oldPrefix });
       for (const obj of variants.objects) {
         const variantObject = await env.R2_BUCKET.get(obj.key);

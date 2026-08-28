@@ -503,7 +503,7 @@ describe('images service', () => {
         get: vi.fn().mockResolvedValue(r2Object),
         put: vi.fn().mockResolvedValue(undefined),
         list: vi.fn().mockResolvedValue({
-          objects: [{ key: 'user@example.com/test/photo/__variants/w512.webp' }],
+          objects: [{ key: 'user@example.com/test/photo.jpg/__variants/w512.webp' }],
         }),
       };
 
@@ -523,10 +523,10 @@ describe('images service', () => {
         expect.any(Object)
       );
       expect(mockEnv.R2_BUCKET.list).toHaveBeenCalledWith({
-        prefix: 'user@example.com/test/photo/__variants/',
+        prefix: 'user@example.com/test/photo.jpg/__variants/',
       });
       expect(mockEnv.R2_BUCKET.put).toHaveBeenCalledWith(
-        'user@example.com/test/renamed/__variants/w512.webp',
+        'user@example.com/test/renamed.jpg/__variants/w512.webp',
         'data',
         expect.any(Object)
       );

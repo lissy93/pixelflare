@@ -89,7 +89,7 @@ describe('storage utilities', () => {
     it('should generate correct variant key', () => {
       const key = getVariantKey('user', 'album', 'test.jpg', 'w512');
 
-      expect(key).toBe('user/album/test/__variants/w512.jpg');
+      expect(key).toBe('user/album/test.jpg/__variants/w512.jpg');
       expect(key).toContain('user');
       expect(key).toContain('album');
       expect(key).toContain('__variants');
@@ -170,8 +170,8 @@ describe('storage utilities', () => {
       mockR2.list
         .mockResolvedValueOnce({
           objects: [
-            { key: 'user/album/test/__variants/w512.jpg' },
-            { key: 'user/album/test/__variants/thumb.webp' },
+            { key: 'user/album/test.jpg/__variants/w512.jpg' },
+            { key: 'user/album/test.jpg/__variants/thumb.webp' },
           ],
         })
         .mockResolvedValueOnce({
@@ -181,11 +181,17 @@ describe('storage utilities', () => {
       const count = await deleteAllVariants(mockR2, 'user', 'album', 'test.jpg');
 
       expect(count).toBe(3);
-      expect(mockR2.list).toHaveBeenCalledWith({ prefix: 'user/album/test/__variants/' });
-      expect(mockR2.list).toHaveBeenCalledWith({ prefix: 'user/album/test.jpg-custom-' });
+      expect(mockR2.list).toHaveBeenCalledWith({
+        prefix: 'user/album/test.jpg/__variants/',
+        cursor: undefined,
+      });
+      expect(mockR2.list).toHaveBeenCalledWith({
+        prefix: 'user/album/test.jpg-custom-',
+        cursor: undefined,
+      });
       expect(mockR2.delete).toHaveBeenCalledWith([
-        'user/album/test/__variants/w512.jpg',
-        'user/album/test/__variants/thumb.webp',
+        'user/album/test.jpg/__variants/w512.jpg',
+        'user/album/test.jpg/__variants/thumb.webp',
       ]);
       expect(mockR2.delete).toHaveBeenCalledWith(['user/album/test.jpg-custom-abc123']);
     });

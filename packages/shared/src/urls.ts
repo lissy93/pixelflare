@@ -78,6 +78,14 @@ export function buildR2Key(owner: string, album: string, filename: string): stri
 }
 
 /**
+ * Build R2 key prefix for an image's variants directory
+ * Keyed by full filename so photo.jpg and photo.png never share variants
+ */
+export function buildR2VariantPrefix(owner: string, album: string, filename: string): string {
+  return `${buildR2Key(owner, album, filename)}/__variants/`;
+}
+
+/**
  * Build R2 key for variant image
  *
  * @param owner - Owner slug
@@ -86,7 +94,7 @@ export function buildR2Key(owner: string, album: string, filename: string): stri
  * @param variant - Variant preset (e.g., 'w1024', 'thumbnail')
  * @param format - Optional format override (e.g., 'webp', 'avif')
  * @param contentType - Optional content type for fallback extension derivation
- * @returns R2 key in format: owner/album/baseFilename/__variants/variant.ext
+ * @returns R2 key in format: owner/album/filename/__variants/variant.ext
  */
 export function buildR2VariantKey(
   owner: string,
@@ -96,14 +104,8 @@ export function buildR2VariantKey(
   format?: UrlSafeImageFormat | null,
   contentType?: string | null
 ): string {
-  const sanitizedOwner = sanitizePathComponent(owner, 'owner');
-  const sanitizedAlbum = sanitizePathComponent(album, 'album');
-  const sanitizedFilename = sanitizePathComponent(filename, 'filename');
-
-  const baseFilename = stripExtension(sanitizedFilename);
-
   // Determine extension: requested format > filename extension > content type > default
-  let ext = format || getExtension(sanitizedFilename);
+  let ext = format || getExtension(filename);
 
   if (!ext && contentType) {
     ext = getExtensionFromMimeType(contentType);
@@ -112,7 +114,7 @@ export function buildR2VariantKey(
   // Final fallback to jpeg (consistent with normalizeImageFormat)
   ext = ext || 'jpeg';
 
-  return `${sanitizedOwner}/${sanitizedAlbum}/${baseFilename}/__variants/${variant}.${ext}`;
+  return `${buildR2VariantPrefix(owner, album, filename)}${variant}.${ext}`;
 }
 
 /**

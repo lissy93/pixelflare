@@ -360,9 +360,8 @@ imagesRouter.openapi(listVariantsRoute, async (c) => {
   }[] = [];
 
   // List all variants from __variants directory
-  const { stripExtension } = await import('@pixflare/shared/urls');
-  const baseFilename = stripExtension(filename);
-  const variantsPrefix = `${owner}/${album}/${baseFilename}/__variants/`;
+  const { buildR2VariantPrefix } = await import('@pixflare/shared/urls');
+  const variantsPrefix = buildR2VariantPrefix(owner, album, filename);
   const variantsList = await bucket.list({ prefix: variantsPrefix });
 
   // Parse preset variants (e.g., "w256.webp" → "w256.webp")
