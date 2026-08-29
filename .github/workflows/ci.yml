@@ -1,418 +1,331 @@
-name: CI
+# Quality gates for every pull request and push to main.
+#
+# Path filters apply to pull requests only, so a docs-only PR skips the heavy
+# jobs. Pushes to main always run everything. The Summary job aggregates the
+# rest and is the one to mark as required in branch protection.
+name: 🚦 CI
 
 on:
   pull_request:
-    branches:
-      - '**'
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
-env:
-  NODE_VERSION: '22.13.0'
-  PNPM_VERSION: '9.15.0'
-  CODECOV_ENABLED: ${{ secrets.CODECOV_TOKEN != '' }}
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TERRAFORM_VERSION: '1.15.8'
+
 jobs:
-  # ============================================================================
-  # Dependency Review: Check for vulnerable dependencies in PRs
-  # ============================================================================
-  dependency-review:
-    name: Dependency Review
+  changes:
+    name: 🔎 Detect Changes
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: read
+    outputs:
+      code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      i18n: ${{ github.event_name != 'pull_request' || steps.filter.outputs.i18n == 'true' }}
+      terraform: ${{ github.event_name != 'pull_request' || steps.filter.outputs.terraform == 'true' }}
+      shell: ${{ github.event_name != 'pull_request' || steps.filter.outputs.shell == 'true' }}
+      workflows: ${{ github.event_name != 'pull_request' || steps.filter.outputs.workflows == 'true' }}
+      deps: ${{ github.event_name != 'pull_request' || steps.filter.outputs.deps == 'true' }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Dependency Review
-        id: dependency-review
-        continue-on-error: true
-        uses: actions/dependency-review-action@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          warn-only: true
+          persist-credentials: false
 
-      - name: Check if dependency review is supported
-        if: steps.dependency-review.outcome == 'failure'
-        run: |
-          echo "⚠️ Dependency Review is not available for this repository."
-          exit 0
+      - name: Filter paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            code:
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig.json'
+              - '.nvmrc'
+              - '.npmrc'
+              - '.prettierrc.js'
+              - '.prettierignore'
+            i18n:
+              - 'packages/i18n/**'
+              - 'packages/frontend/**'
+            terraform:
+              - 'terraform/**'
+            shell:
+              - 'scripts/**'
+              - 'Makefile'
+            workflows:
+              - '.github/**'
+            deps:
+              - 'pnpm-lock.yaml'
 
-  # ============================================================================
-  # Setup: Install dependencies and cache for all subsequent jobs
-  # ============================================================================
-  setup:
-    name: Setup & Install Dependencies
+  quality:
+    name: ${{ matrix.emoji }} ${{ matrix.label }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - uses: actions/cache@v4
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: ${{ runner.os }}-pnpm-store-
-
-      - run: pnpm install --frozen-lockfile
-
-      - uses: actions/cache/save@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-
-  # ============================================================================
-  # Build: Compile packages that need building
-  # ============================================================================
-  build:
-    name: Build Packages
-    runs-on: ubuntu-latest
-    needs: setup
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
-
-      - run: pnpm run build
-
-      - uses: actions/cache/save@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/i18n/src/paraglide
-            packages/shared/docs-manifest.json
-          key: ${{ runner.os }}-build-${{ github.sha }}
-
-      - uses: codecov/codecov-action@v4
-        if: env.CODECOV_ENABLED == 'true'
-        continue-on-error: true
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: bundle-size
-          fail_ci_if_error: false
-          directory: ./packages/frontend/.svelte-kit/output/client/_app/immutable
-
-  # ============================================================================
-  # TypeCheck: Validate TypeScript types across all packages
-  # ============================================================================
-  typecheck:
-    name: TypeCheck (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      contents: read
     strategy:
       fail-fast: false
       matrix:
-        package:
-          [
-            '@pixflare/api',
-            '@pixflare/frontend',
-            '@pixflare/gateway',
-            '@pixflare/i18n',
-            '@pixflare/shared',
-            '@pixflare/config',
-            '@pixflare/database',
-            '@pixflare/tooling',
-            '@pixflare/docs',
-          ]
+        include:
+          - { emoji: '🧹', label: 'Lint', script: 'lint', fix: 'pnpm lint:fix' }
+          - { emoji: '💅', label: 'Format', script: 'format:check', fix: 'pnpm format' }
+          - { emoji: '🔤', label: 'Types', script: 'type-check', fix: 'pnpm type-check' }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
+          persist-credentials: false
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
+      - name: Setup
+        uses: ./.github/actions/setup
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/i18n/src/paraglide
-            packages/shared/docs-manifest.json
-          key: ${{ runner.os }}-build-${{ github.sha }}
-          fail-on-cache-miss: true
+      # --no-bail so every package is reported, not just the first to fail
+      - name: Check all packages
+        env:
+          SCRIPT: ${{ matrix.script }}
+        run: pnpm --recursive --no-bail run "$SCRIPT"
 
-      - run: |
-          if [ "${{ matrix.package }}" = "@pixflare/frontend" ]; then
-            pnpm --filter ${{ matrix.package }} run check
-          else
-            pnpm --filter ${{ matrix.package }} run type-check
-          fi
+      - name: Suggest a fix
+        if: failure()
+        env:
+          LABEL: ${{ matrix.label }}
+          FIX: ${{ matrix.fix }}
+        run: echo "::error::$LABEL failed. Run '$FIX' locally to reproduce and fix."
 
-      - if: failure()
-        run: |
-          echo "### ❌ Type Check Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "Type checking failed for \`${{ matrix.package }}\`. Please review the errors above." >> $GITHUB_STEP_SUMMARY
-
-  # ============================================================================
-  # Lint: Run ESLint across all packages
-  # ============================================================================
-  lint:
-    name: Lint (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    needs: setup
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          [
-            '@pixflare/api',
-            '@pixflare/frontend',
-            '@pixflare/gateway',
-            '@pixflare/i18n',
-            '@pixflare/shared',
-            '@pixflare/config',
-            '@pixflare/database',
-            '@pixflare/tooling',
-            '@pixflare/docs',
-          ]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
-
-      - run: pnpm --filter ${{ matrix.package }} run lint
-
-      - if: failure()
-        run: |
-          echo "### ❌ Lint Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run lint:fix\`" >> $GITHUB_STEP_SUMMARY
-
-  # ============================================================================
-  # Format Check: Verify code formatting across all packages
-  # ============================================================================
-  format:
-    name: Format Check (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    needs: setup
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          [
-            '@pixflare/api',
-            '@pixflare/frontend',
-            '@pixflare/gateway',
-            '@pixflare/i18n',
-            '@pixflare/shared',
-            '@pixflare/config',
-            '@pixflare/database',
-            '@pixflare/tooling',
-            '@pixflare/docs',
-          ]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
-
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
-
-      - run: pnpm --filter ${{ matrix.package }} run format:check
-
-      - if: failure()
-        run: |
-          echo "### ❌ Format Check Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "💡 **Fix:** Run \`pnpm --filter ${{ matrix.package }} run format\`" >> $GITHUB_STEP_SUMMARY
-
-  # ============================================================================
-  # Tests: Run test suites for packages that have tests
-  # ============================================================================
   test:
-    name: Tests (${{ matrix.package }})
+    name: 🧪 Test
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ['@pixflare/api'] # Add more as tests are added
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Run tests
+        run: pnpm --recursive --no-bail run test
+
+  build:
+    name: 🏗️ Build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
+          persist-credentials: false
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
+      - name: Setup
+        uses: ./.github/actions/setup
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            packages/*/dist
-            packages/i18n/src/paraglide
-            packages/shared/docs-manifest.json
-          key: ${{ runner.os }}-build-${{ github.sha }}
-          fail-on-cache-miss: true
+      - name: Build packages
+        run: pnpm --recursive run build
 
-      - run: |
-          if [ "${{ env.CODECOV_ENABLED }}" = "true" ]; then
-            pnpm --filter ${{ matrix.package }} run test:coverage
-          else
-            pnpm --filter ${{ matrix.package }} run test
-          fi
-
-      - uses: codecov/codecov-action@v4
-        if: env.CODECOV_ENABLED == 'true'
-        continue-on-error: true
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./packages/${{ matrix.package }}/coverage/coverage-final.json
-          flags: ${{ matrix.package }}
-          fail_ci_if_error: false
-
-      - if: failure()
+      - name: Verify build output
         run: |
-          echo "### ❌ Tests Failed: ${{ matrix.package }}" >> $GITHUB_STEP_SUMMARY
-          echo "Please review the test failures above." >> $GITHUB_STEP_SUMMARY
+          for artifact in \
+            packages/frontend/.svelte-kit/cloudflare/_worker.js \
+            packages/docs/.vitepress/dist/index.html \
+            packages/i18n/src/paraglide/messages.js
+          do
+            [ -e "$artifact" ] || { echo "::error::Missing build output: $artifact"; exit 1; }
+          done
 
-  # ============================================================================
-  # i18n Checks: Special validation for internationalization (warnings only)
-  # ============================================================================
-  i18n-checks:
-    name: i18n Validation
+  i18n:
+    name: 🌐 Translations
+    needs: changes
+    if: needs.changes.outputs.i18n == 'true'
     runs-on: ubuntu-latest
-    needs: setup
-    permissions:
-      contents: read
-    continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-          run_install: false
+          persist-credentials: false
 
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            node_modules
-            packages/*/node_modules
-          key: ${{ runner.os }}-node-modules-${{ github.sha }}
-          fail-on-cache-miss: true
+      - name: Setup
+        uses: ./.github/actions/setup
 
-      - run: |
-          cd packages/i18n
-          node scripts/stats.js --markdown >> $GITHUB_STEP_SUMMARY
+      # The stricter `run check` gate also fails on unused keys, which needs
+      # the 10 currently-unused keys in en.json resolving first
+      - name: Validate messages
+        run: pnpm --filter @pixflare/i18n run check:all
 
-  # ============================================================================
-  # CI Summary: Overall status check
-  # ============================================================================
-  ci-summary:
-    name: CI Summary
+      - name: Report coverage
+        if: always()
+        working-directory: packages/i18n
+        run: node scripts/stats.js --markdown >> "$GITHUB_STEP_SUMMARY"
+
+  terraform:
+    name: 🏔️ Terraform
+    needs: changes
+    if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-latest
-    needs: [build, typecheck, lint, test, format, i18n-checks]
-    permissions:
-      contents: read
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff
+
+      # -backend=false keeps this credential free, so it works on fork PRs
+      - name: Initialise
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate -no-color
+
+  shell:
+    name: 🐚 Shell
+    needs: changes
+    if: needs.changes.outputs.shell == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run shellcheck
+        run: |
+          shellcheck --severity=warning --external-sources \
+            scripts/*.sh scripts/lib/*.sh scripts/tasks/*.sh
+
+  workflows:
+    name: 🤖 Workflows
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
+
+      # advanced-security is off as code scanning uploads need GHAS on private repos
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v0.6.2
+        with:
+          inputs: .github/
+          advanced-security: false
+
+  secrets:
+    name: 🔑 Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan history for leaked credentials
+        uses: trufflesecurity/trufflehog@20652fbbdefffcdaa493a5bf57ab2ac6b1db715b # v3.97.1
+        with:
+          extra_args: --only-verified --no-update
+
+  dependencies:
+    name: 🔒 Dependencies
+    needs: changes
+    # Dependency review needs GitHub Advanced Security while the repo is private
+    if: >-
+      needs.changes.outputs.deps == 'true'
+      && github.event_name == 'pull_request'
+      && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: moderate
+
+  summary:
+    name: 📋 Summary
+    needs:
+      - quality
+      - test
+      - build
+      - i18n
+      - terraform
+      - shell
+      - workflows
+      - secrets
+      - dependencies
     if: always()
+    runs-on: ubuntu-latest
     steps:
-      - run: |
-          # Required checks
-          PASS=true
-          [ "${{ needs.build.result }}" != "success" ] && PASS=false
-          [ "${{ needs.typecheck.result }}" != "success" ] && PASS=false
-          [ "${{ needs.lint.result }}" != "success" ] && PASS=false
-          [ "${{ needs.format.result }}" != "success" ] && PASS=false
-          [ "${{ needs.test.result }}" != "success" ] && PASS=false
+      - name: Report results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          label() {
+            case "$1" in
+              quality)      echo '🧹 Lint / 💅 Format / 🔤 Types' ;;
+              test)         echo '🧪 Test' ;;
+              build)        echo '🏗️ Build' ;;
+              i18n)         echo '🌐 Translations' ;;
+              terraform)    echo '🏔️ Terraform' ;;
+              shell)        echo '🐚 Shell' ;;
+              workflows)    echo '🤖 Workflows' ;;
+              secrets)      echo '🔑 Secrets' ;;
+              dependencies) echo '🔒 Dependencies' ;;
+              *)            echo "$1" ;;
+            esac
+          }
 
-          [ "$PASS" = "true" ] && echo "🎉 **All checks passed!**" >> $GITHUB_STEP_SUMMARY || echo "⛔ **Some checks failed**" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Build | ${{ needs.build.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Type Checks (9 packages) | ${{ needs.typecheck.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Lint (9 packages) | ${{ needs.lint.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Format (9 packages) | ${{ needs.format.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Tests | ${{ needs.test.result == 'success' && '✅' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| i18n Checks | ${{ needs.i18n-checks.result == 'success' && '✅' || '⚠️' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          [ "$PASS" = "true" ] && echo "![yay](https://pixelflare.cc/alicia/gif/dino-party-popper/w128)" >> $GITHUB_STEP_SUMMARY || echo "![doh](https://pixelflare.cc/alicia/gif/sad-penguin/w128)" >> $GITHUB_STEP_SUMMARY
-          [ "$PASS" = "false" ] && exit 1 || exit 0
+          failed=0
+          rows=''
+          while read -r job result; do
+            case "$result" in
+              success)   icon='✅ Passed' ;;
+              skipped)   icon='⏭️ Skipped' ;;
+              cancelled) icon='🚫 Cancelled' ;;
+              *)         icon='❌ Failed'; failed=1 ;;
+            esac
+            rows="$rows| $(label "$job") | $icon |"$'\n'
+          done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<< "$NEEDS")
+
+          {
+            [ "$failed" -eq 0 ] && echo '## 🎉 All checks passed' || echo '## ⛔ Some checks failed'
+            echo
+            echo '| Check | Result |'
+            echo '|-------|--------|'
+            printf '%s' "$rows"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$failed"
