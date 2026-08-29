@@ -28,6 +28,7 @@
   },
   "scripts": {
     "build": "node scripts/generate-settings.js && npx paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
+    "prepare": "pnpm run build",
     "dev": "node scripts/watch.js",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
