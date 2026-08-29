@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Shared color definitions with terminal detection
+# FORCE_COLOR keeps the output readable in CI, where stdout is a pipe
 
-if [[ -t 1 ]]; then
+if [[ -t 1 || -n "${FORCE_COLOR:-}" ]]; then
   export RED='\033[0;31m'
   export GREEN='\033[0;32m'
   export YELLOW='\033[1;33m'

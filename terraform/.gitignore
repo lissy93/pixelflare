@@ -5,7 +5,10 @@
 
 # Terraform directory
 .terraform/
-.terraform.lock.hcl
+
+# Root lock file is committed so CI resolves identical providers,
+# the per-environment example configs are not used by the deploy
+environments/**/.terraform.lock.hcl
 
 # Crash logs
 crash.log

@@ -42,7 +42,11 @@ resource "cloudflare_workers_script" "gateway" {
   }
 
   lifecycle {
-    ignore_changes = [content]
+    ignore_changes = [
+      content,
+      plain_text_binding,
+      service_binding,
+    ]
   }
 }
 

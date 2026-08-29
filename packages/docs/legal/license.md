@@ -287,6 +287,6 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 
-Last updated: 2026-08-28
+Last updated: 2026-08-29
 :::
 <!-- END_license-info -->

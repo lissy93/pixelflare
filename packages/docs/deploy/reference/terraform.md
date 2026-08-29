@@ -37,7 +37,7 @@ For a complete deployment example, see the [Manual Deployment Guide](/deploy/man
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.0 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_cloudflare"></a> [cloudflare](#requirement\_cloudflare) | ~> 4.49 |
 | <a name="requirement_random"></a> [random](#requirement\_random) | ~> 3.6 |
 

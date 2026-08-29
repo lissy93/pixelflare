@@ -316,7 +316,12 @@ resource "cloudflare_workers_script" "api" {
 
   # Lifecycle: Ignore content changes (managed by Wrangler)
   lifecycle {
-    ignore_changes = [content]
+    ignore_changes = [
+      content,
+      plain_text_binding,
+      secret_text_binding,
+      queue_binding,
+    ]
   }
 }
 

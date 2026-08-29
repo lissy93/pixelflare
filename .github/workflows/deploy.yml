@@ -1,118 +1,157 @@
+# E2E deployment workflow
+#
+# Everything is configured via the documented environmental variables
+# which need to be set as GitHub secrets in the "production" environment
 name: 🚀 Deploy to Production
 
 on:
   push:
     branches:
       - main
+    # tags:
+    #   - 'v*'
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 env:
   NODE_VERSION: '22.13.0'
-  TERRAFORM_VERSION: '1.9.0'
+  PNPM_VERSION: '9.15.0'
+  TERRAFORM_VERSION: '1.15.8'
+  ENV: production
 
 jobs:
   deploy:
     name: Deploy Pixelflare CDN
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://pixelflare.cc
+
     permissions:
       contents: read
-      id-token: write
-    
+
+    env:
+      # wrangler (deploy, pages, d1, secret put) and the preflight curl checks
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # terraform s3 backend -> R2, see terraform/backend.tf
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL_S3: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      TF_INPUT: '0'
+      TF_IN_AUTOMATION: '1'
+      FORCE_COLOR: '1'
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
+          version: ${{ env.PNPM_VERSION }}
           run_install: false
-      
+
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
+          # The wrapper swallows stdout into outputs, we want it in the log
           terraform_wrapper: false
-      
+
       - name: Get pnpm store directory
         shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-      
-      - name: Setup pnpm cache
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Cache pnpm store
         uses: actions/cache@v4
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
-      
-      - name: Cache Terraform plugins
+
+      - name: Cache Terraform providers
         uses: actions/cache@v4
         with:
-          path: |
-            terraform/.terraform
-            terraform/.terraform.lock.hcl
-          key: ${{ runner.os }}-terraform-${{ hashFiles('terraform/**/*.tf') }}
-          restore-keys: |
-            ${{ runner.os }}-terraform-
-      
-      - name: Generate .env file from secrets
+          path: terraform/.terraform/providers
+          key: ${{ runner.os }}-terraform-${{ hashFiles('terraform/.terraform.lock.hcl') }}
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          # preflight and set-secrets call `wrangler` bare, not via pnpm
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Generate .env from secrets
         env:
-          # Pass all secrets as JSON to the generator script
-          # GitHub Actions automatically masks all secret values in logs
           SECRETS_JSON: ${{ toJson(secrets) }}
+          GITHUB_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+          GITHUB_SPONSORS_CHECK_ENABLED: ${{ secrets.GH_SPONSORS_CHECK_ENABLED }}
         run: node scripts/lib/generate-env-from-secrets.cjs .env
-      
+
       - name: 01 - Pre-flight checks
         run: make preflight-checks
-      
+
       - name: 02 - Generate Terraform variables
         run: make env-to-tfvars
-      
-      - name: 03 - Apply Terraform changes
+
+      - name: 03 - Terraform init, plan and apply
         run: make terraform-apply
-        env:
-          TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }} # If using Terraform Cloud
-      
+
       - name: 04 - Setup non-Terraform resources
         run: make non-terraform-setup
-      
+
       - name: 05 - Generate Wrangler configuration
-        run: make generate-wrangler ENV=prod
-      
-      - name: 06 - Install dependencies
+        run: make generate-wrangler ENV="$ENV"
+
+      - name: 06 - Install dependencies and type check
         run: make install-dependencies
-      
-      - name: 07 - Build packages
+
+      - name: 07 - Run tests
+        run: pnpm test
+
+      - name: 08 - Build packages
         run: make build-packages
-      
-      - name: 08 - Run database migrations
-        run: make migrate-database ENV=production
-      
-      - name: 09 - Deploy Workers
-        run: make deploy-workers ENV=production
-      
-      - name: 10 - Deploy frontend
+
+      - name: 09 - Run D1 migrations
+        run: make migrate-database ENV="$ENV"
+
+      - name: 10 - Deploy Workers
+        run: make deploy-workers ENV="$ENV"
+
+      - name: 11 - Deploy frontend
         run: make deploy-frontend
 
-      - name: 11 - Deploy docs
+      - name: 12 - Deploy docs
         run: make deploy-docs
 
-      - name: 12 - Set Worker secrets
-        run: make set-secrets ENV=production
+      - name: 13 - Set Worker secrets
+        run: make set-secrets ENV="$ENV"
 
-      - name: 13 - Run smoke tests
-        run: make smoke-tests ENV=production
-      
+      - name: 14 - Smoke tests
+        run: |
+          echo "Waiting 10s for the deploy to propagate..."
+          sleep 10
+          make smoke-tests ENV="$ENV"
+
       - name: Deployment summary
         if: always()
         run: |
-          echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
-          echo "- **Environment:** production" >> $GITHUB_STEP_SUMMARY
-          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Deployment Summary"
+            echo "- **Environment:** $ENV"
+            echo "- **Commit:** ${{ github.sha }}"
+            echo "- **Ref:** ${{ github.ref_name }}"
+            echo "- **Status:** ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"

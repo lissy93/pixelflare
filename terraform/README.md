@@ -4,18 +4,11 @@ Infrastructure as Code for deploying Pixelflare CDN to Cloudflare.
 
 
 ## Running the Terraform Configuration
-1. Ensure you have [Terraform installed](https://developer.hashicorp.com/terraform/install) (version >= 1.5.0)
+1. Ensure you have [Terraform installed](https://developer.hashicorp.com/terraform/install) (version >= 1.11.0, needed for state locking)
 2. Run `terraform init` to initialize the configuration
 3. Run `terraform plan` to preview changes
   - Set: `cloudflare_account_id`, `cloudflare_api_token`, `domain`, and any other variables in `terraform.tfvars`
 4. Run `terraform apply` to create resources
-
-
-
-
-
-
-
 
 ----
 
@@ -69,6 +62,8 @@ vim terraform.tfvars
 ```
 
 ### 3. Initialize and Apply
+
+State is stored remotely in R2, so set up the backend first, see [State Management](#state-management)
 
 ```bash
 # Initialize Terraform
@@ -201,30 +196,64 @@ Key outputs for your application:
 
 ## State Management
 
-For production, use remote state:
+State lives in a Cloudflare R2 bucket, configured in `backend.tf`.
 
-```hcl
-# backend.tf
-terraform {
-  backend "s3" {
-    bucket = "your-terraform-state"
-    key    = "pixflare/terraform.tfstate"
-    region = "us-east-1"
-  }
-}
+> [!NOTE]
+> Since the TF state holds the Terraform-generated secrets and every resource id, running against empty state would mint new keys and try to recreate the live D1, R2, KV and queue resources. So don't run against empty state once you're setup!
+
+### One-time setup
+
+#### 1. Create the bucket
+
+   ```bash
+   npx wrangler r2 bucket create pixflare-terraform-state
+   ```
+Keep it private (never give it a custom domain)
+
+
+#### 2. Create the S3 credentials
+
+In you're Cloudflare Dash, go to R2 Object Storage --> Manage API Tokens --> Account API Tokens --> Add New.
+Give it Object Read & Write and scope it to the single `pixflare-terraform-state` bucket only.
+
+Then copy the Access Key ID and Secret Access Key, and set these as env vars like:
+
+```bash
+AWS_ACCESS_KEY_ID='<r2 access key id>'
+AWS_SECRET_ACCESS_KEY='<r2 secret access key>'
+AWS_ENDPOINT_URL_S3='https://<cloudflare_account_id>.r2.cloudflarestorage.com'
 ```
 
-Or Terraform Cloud:
+Even though we're using R2, we need to use the standard Terraform S3 backend naming, so the env vars you need look like this
 
-```hcl
-terraform {
-  cloud {
-    organization = "your-org"
-    workspaces {
-      name = "pixflare-production"
-    }
-  }
-}
+In GitHub these can be set as `TF_STATE_ACCESS_KEY_ID` and `TF_STATE_SECRET_ACCESS_KEY` as secrets, much easier.
+
+#### 3. Copy any local state over (optional)
+If you had local state, copy it over
+
+```bash
+set -a; source .env; set +a    # from the repo root
+cd terraform
+terraform init -migrate-state  # answer yes to copy local state to R2
+```
+
+Then confirm, by checking that plan shows no changes
+```bash
+terraform state list | wc -l   # expect the same count as before migrating
+terraform plan                 # must report "No changes"
+```
+
+### Locking
+
+`use_lockfile = true` writes a `.tflock` object using a conditional request, so two applies cannot start at once.
+R2 supports the conditional write this relies on, but it is best effort rather than
+a hard guarantee, which is why the deploy workflow also serialises runs with a `concurrency` group.
+If a run ever fails writing the lock object, set `use_lockfile = false` in `backend.tf` and rely on that serialisation.
+
+A crashed run can leave the lock behind. Release it with the lock id from the error message:
+
+```bash
+terraform force-unlock <lock-id>
 ```
 
 ## Security Best Practices
@@ -255,5 +284,3 @@ terraform destroy -target=module.access
 # Import existing resource
 terraform import <resource_address> <resource_id>
 ```
-
-
