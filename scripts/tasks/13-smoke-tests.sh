@@ -44,49 +44,57 @@ run_test() {
 }
 
 test_api_health() {
-  local response=$(http_get "https://$DOMAIN/api/health")
-  local status=$(get_status "$response")
+  local response status
+  response=$(http_get "https://$DOMAIN/api/health")
+  status=$(get_status "$response")
   [[ "$status" == "200" ]] && json_check "$(get_body "$response")" '.status == "ok"' "$HAS_JQ"
 }
 
 test_gateway_health() {
-  local response=$(http_get "https://$DOMAIN/_gateway/health")
-  local status=$(get_status "$response")
+  local response status
+  response=$(http_get "https://$DOMAIN/_gateway/health")
+  status=$(get_status "$response")
   [[ "$status" == "200" ]] && json_check "$(get_body "$response")" '.status == "ok"' "$HAS_JQ"
 }
 
 test_frontend() {
   local url="https://$DOMAIN"
   [[ "$ENV" == "local" ]] && url="http://localhost:5173"
-  local status=$(get_status "$(http_get "$url")")
+  local status
+  status=$(get_status "$(http_get "$url")")
   [[ "$status" == "200" || "$status" == "302" || "$status" == "303" ]]
 }
 
 test_api_docs() {
-  local status=$(get_status "$(http_get "https://$DOMAIN/api/v1/docs")")
+  local status
+  status=$(get_status "$(http_get "https://$DOMAIN/api/v1/docs")")
   [[ "$status" == "200" ]]
 }
 
 test_openapi_spec() {
-  local response=$(http_get "https://$DOMAIN/api/v1/openapi.json")
-  local status=$(get_status "$response")
+  local response status
+  response=$(http_get "https://$DOMAIN/api/v1/openapi.json")
+  status=$(get_status "$response")
   [[ "$status" == "200" ]] && json_check "$(get_body "$response")" '.openapi' "$HAS_JQ"
 }
 
 test_auth_endpoint() {
-  local status=$(get_status "$(http_get "https://$DOMAIN/_auth-check")")
+  local status
+  status=$(get_status "$(http_get "https://$DOMAIN/_auth-check")")
   [[ "$status" == "401" || "$status" == "204" || "$status" == "302" ]]
 }
 
 test_cors_headers() {
-  local response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null | grep -i "access-control-allow")
+  local response
+  response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null | grep -i "access-control-allow")
   [[ -n "$response" ]]
 }
 
 test_cdn_endpoint() {
-  local response=$(http_get "https://$DOMAIN/smoke-test/test-album/test-image.jpg")
-  local body=$(get_body "$response")
-  local status=$(get_status "$response")
+  local response body status
+  response=$(http_get "https://$DOMAIN/smoke-test/test-album/test-image.jpg")
+  body=$(get_body "$response")
+  status=$(get_status "$response")
 
   if [[ "$status" == "404" || "$status" == "200" ]]; then
     if [[ "$HAS_JQ" == "true" ]]; then
@@ -101,32 +109,37 @@ test_cdn_endpoint() {
 
 test_public_api() {
   # Test public API with a non-existent user (should return 404, not 500)
-  local response=$(http_get "https://$DOMAIN/api/v1/public/users/smoke-test-user")
-  local status=$(get_status "$response")
+  local response status
+  response=$(http_get "https://$DOMAIN/api/v1/public/users/smoke-test-user")
+  status=$(get_status "$response")
   [[ "$status" == "404" || "$status" == "200" ]]
 }
 
 test_database_connectivity() {
   # Test that API can query database (audit log status endpoint doesn't require auth)
-  local response=$(http_get "https://$DOMAIN/api/v1/audit-logs/status")
-  local status=$(get_status "$response")
+  local response status
+  response=$(http_get "https://$DOMAIN/api/v1/audit-logs/status")
+  status=$(get_status "$response")
   [[ "$status" == "200" || "$status" == "401" || "$status" == "503" ]]
 }
 
 test_security_headers() {
-  local response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null | grep -i "x-frame-options")
+  local response
+  response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null | grep -i "x-frame-options")
   [[ -n "$response" ]]
 }
 
 test_rate_limiting_headers() {
-  local response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null)
+  local response
+  response=$(curl -s -I "https://$DOMAIN/api/v1/health" 2>/dev/null)
   echo "$response" | grep -qi "cache-control"
 }
 
 test_docs_site() {
   local url="https://$DOMAIN/docs"
   [[ "$ENV" == "local" ]] && return 0  # Skip for local
-  local status=$(get_status "$(http_get "$url")")
+  local status
+  status=$(get_status "$(http_get "$url")")
   [[ "$status" == "200" || "$status" == "302" ]]
 }
 

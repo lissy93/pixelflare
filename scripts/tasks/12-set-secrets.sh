@@ -12,10 +12,8 @@ source "$LIB_DIR/string-utils.sh"
 source "$LIB_DIR/config-utils.sh"
 
 ENV_NAME=$(normalize_env "${1:-production}")
-MODE="${2:-terraform}"
 
 WRANGLER_CONFIG=$(get_wrangler_config_path "$ENV_NAME" "$ROOT_DIR")
-WORKER_NAME=$(get_worker_name "$ENV_NAME")
 
 # Load worker secrets from env-schema (auto-generated)
 eval "$("$LIB_DIR/get-worker-secrets.cjs")"
