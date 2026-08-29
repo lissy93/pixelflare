@@ -21,7 +21,7 @@
     "deploy": "vite build && wrangler pages deploy .svelte-kit/cloudflare --project-name pixflare-production-frontend",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "type-check": "svelte-check --tsconfig ./tsconfig.json",
+    "type-check": "pnpm run check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write . --ignore-path ../../.prettierignore",
