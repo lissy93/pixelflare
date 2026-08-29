@@ -14,9 +14,9 @@
 
 locals {
   # Filter out empty strings from destination lists
-  valid_emails     = [for id in var.notification_emails : id if id != ""]
-  valid_webhooks   = [for id in var.notification_webhook_ids : id if id != ""]
-  valid_pagerduty  = [for id in var.pagerduty_integration_ids : id if id != ""]
+  valid_emails    = [for id in var.notification_emails : id if id != ""]
+  valid_webhooks  = [for id in var.notification_webhook_ids : id if id != ""]
+  valid_pagerduty = [for id in var.pagerduty_integration_ids : id if id != ""]
 
   # Check if at least one valid notification destination is configured
   has_destinations = (
@@ -34,9 +34,9 @@ locals {
 resource "cloudflare_healthcheck" "api_status" {
   count = var.enable_health_checks ? 1 : 0
 
-  zone_id = var.zone_id
-  name    = "${var.name_prefix}-api-health"
-  address = "https://${var.api_domain}/v1/status"
+  zone_id     = var.zone_id
+  name        = "${var.name_prefix}-api-health"
+  address     = "https://${var.api_domain}/v1/status"
   description = "Monitors Pixelflare API health endpoint"
 
   # Check every 60 seconds
@@ -58,7 +58,7 @@ resource "cloudflare_healthcheck" "api_status" {
   follow_redirects = false
 
   # Alert on 3 consecutive failures
-  consecutive_fails = 3
+  consecutive_fails     = 3
   consecutive_successes = 2
 
   # Headers for the health check
