@@ -1,8 +1,26 @@
-# Quality gates for every pull request and push to main.
+# CI workflow, to run all pre-merge checks, quality gates and tests
 #
-# Path filters apply to pull requests only, so a docs-only PR skips the heavy
-# jobs. Pushes to main always run everything. The Summary job aggregates the
-# rest and is the one to mark as required in branch protection.
+# Triggered by any PR, merge to main or manual dispatch
+# Only runs the checks needed based on what files changed
+# Each task runs as a separate job/status check and gets summarized at the end
+# No secrets nor permissions needed, so fine for external contributors or forks
+#
+# The following jobs get run:
+# - Detect changes: Determines which jobs to run, based on which files have changed
+# - Quality: Runs the lint, format, type checking and quality checks for each package
+# - Test: Executes all unit and e2e tests
+# - Build: Does a build check and verifies output
+# - i18n: Runs translation validation and coverage gates
+# - Docs: Checks the docs remain up-to-date
+# - Workers: Confirms that all the Cloudflare workers build ok
+# - Migrations: Ensure no prior migration files modified out of order
+# - Terraform: Validates and format checks the terraform
+# - Shell: Runs shell check across all the bash scripts
+# - Workflows: Runs zizmor security and actionlint over the GitHub Actions workflows
+# - Secrets: Confirms no naughty secrets committed
+# - Dependencies: Audits dependencies for known security issues
+# - Summary: Prints a pretty summary
+
 name: 🚦 CI
 
 on:
@@ -20,20 +38,26 @@ concurrency:
 
 env:
   TERRAFORM_VERSION: '1.15.8'
+  TFDOCS_VERSION: 'v0.21.0'
 
 jobs:
+  # Determines which jobs to run, based on which files have changed
   changes:
     name: 🔎 Detect Changes
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
     outputs:
       code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      src: ${{ github.event_name != 'pull_request' || steps.filter.outputs.src == 'true' }}
+      docs: ${{ github.event_name != 'pull_request' || steps.filter.outputs.docs == 'true' }}
       i18n: ${{ github.event_name != 'pull_request' || steps.filter.outputs.i18n == 'true' }}
       terraform: ${{ github.event_name != 'pull_request' || steps.filter.outputs.terraform == 'true' }}
       shell: ${{ github.event_name != 'pull_request' || steps.filter.outputs.shell == 'true' }}
       workflows: ${{ github.event_name != 'pull_request' || steps.filter.outputs.workflows == 'true' }}
+      migrations: ${{ github.event_name != 'pull_request' || steps.filter.outputs.migrations == 'true' }}
       deps: ${{ github.event_name != 'pull_request' || steps.filter.outputs.deps == 'true' }}
     steps:
       - name: Checkout
@@ -46,7 +70,9 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          predicate-quantifier: some-with-excludes
           filters: |
+            # anything eslint, prettier or tsc reads
             code:
               - 'packages/**'
               - 'package.json'
@@ -55,26 +81,52 @@ jobs:
               - 'tsconfig.json'
               - '.nvmrc'
               - '.npmrc'
+              - '.editorconfig'
               - '.prettierrc.js'
               - '.prettierignore'
+            # worker source, frontend and docs are leaves that nothing imports
+            src:
+              - 'packages/**'
+              - '!packages/frontend/**'
+              - '!packages/docs/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig.json'
+            # every generator input, see the Inputs headers in scripts/doc-gen
+            docs:
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'scripts/doc-gen/**'
+              - 'scripts/lib/env-schema.cjs'
+              - 'terraform/**'
+              - 'Makefile'
             i18n:
               - 'packages/i18n/**'
               - 'packages/frontend/**'
             terraform:
               - 'terraform/**'
             shell:
-              - 'scripts/**'
+              - '**/*.sh'
               - 'Makefile'
             workflows:
-              - '.github/**'
+              - '.github/workflows/**'
+              - '.github/actions/**'
+              - '.github/dependabot.yml'
+            migrations:
+              - 'packages/database/migrations/**'
             deps:
               - 'pnpm-lock.yaml'
+              - '**/package.json'
 
+  # Runs the lint, format, type checking and quality checks for each package
   quality:
     name: ${{ matrix.emoji }} ${{ matrix.label }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -91,7 +143,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # --no-bail so every package is reported, not just the first to fail
       - name: Check all packages
         env:
           SCRIPT: ${{ matrix.script }}
@@ -104,11 +155,13 @@ jobs:
           FIX: ${{ matrix.fix }}
         run: echo "::error::$LABEL failed. Run '$FIX' locally to reproduce and fix."
 
+  # Executes all unit and e2e tests
   test:
     name: 🧪 Test
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.src == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,11 +174,13 @@ jobs:
       - name: Run tests
         run: pnpm --recursive --no-bail run test
 
+  # Does a build check and verifies output
   build:
     name: 🏗️ Build
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,11 +203,13 @@ jobs:
             [ -e "$artifact" ] || { echo "::error::Missing build output: $artifact"; exit 1; }
           done
 
+  # Runs translation validation and coverage gates
   i18n:
     name: 🌐 Translations
     needs: changes
     if: needs.changes.outputs.i18n == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,8 +219,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # The stricter `run check` gate also fails on unused keys, which needs
-      # the 10 currently-unused keys in en.json resolving first
       - name: Validate messages
         run: pnpm --filter @pixflare/i18n run check:all
 
@@ -172,11 +227,94 @@ jobs:
         working-directory: packages/i18n
         run: node scripts/stats.js --markdown >> "$GITHUB_STEP_SUMMARY"
 
+  # Checks the docs remain up-to-date
+  docs:
+    name: 📄 Docs
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Install terraform-docs
+        run: |
+          curl -fsSL -o /tmp/tfdocs.tar.gz \
+            "https://github.com/terraform-docs/terraform-docs/releases/download/$TFDOCS_VERSION/terraform-docs-$TFDOCS_VERSION-linux-amd64.tar.gz"
+          tar -xzf /tmp/tfdocs.tar.gz -C /tmp terraform-docs
+          sudo install /tmp/terraform-docs /usr/local/bin/
+
+      - name: Regenerate documentation
+        run: pnpm docs:gen
+
+      - name: Check the committed docs are up to date
+        run: |
+          if [ -n "$(git status --porcelain -- packages/docs)" ]; then
+            echo "::error::Generated docs are stale. Run 'pnpm docs:gen' and commit the result."
+            git status --short -- packages/docs
+            exit 1
+          fi
+
+  # Confirms that all the Cloudflare workers build ok
+  workers:
+    name: ☁️ Workers
+    needs: changes
+    if: needs.changes.outputs.src == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build api worker
+        run: pnpm exec wrangler deploy --dry-run --outdir /tmp/api --config packages/api/wrangler.dev.toml
+
+      - name: Build gateway worker
+        run: pnpm exec wrangler deploy --dry-run --outdir /tmp/gateway --config packages/gateway/wrangler.toml
+
+  # Ensure no prior migration files modified out of order
+  migrations:
+    name: 🧬 Migrations
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check migrations are append only
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          touched=$(git diff --name-only --diff-filter=MDR "$BASE"...HEAD -- packages/database/migrations)
+          if [ -n "$touched" ]; then
+            echo "::error::Committed migrations were modified, renamed or deleted. Add a new migration instead."
+            echo "$touched"
+            exit 1
+          fi
+
+  # Validates and format checks the terraform
   terraform:
     name: 🏔️ Terraform
     needs: changes
     if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: terraform
@@ -195,18 +333,19 @@ jobs:
       - name: Check formatting
         run: terraform fmt -check -recursive -diff
 
-      # -backend=false keeps this credential free, so it works on fork PRs
       - name: Initialise
         run: terraform init -backend=false -input=false
 
       - name: Validate
         run: terraform validate -no-color
 
+  # Runs shell check across all the bash scripts
   shell:
     name: 🐚 Shell
     needs: changes
     if: needs.changes.outputs.shell == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -215,14 +354,16 @@ jobs:
 
       - name: Run shellcheck
         run: |
-          shellcheck --severity=warning --external-sources \
-            scripts/*.sh scripts/lib/*.sh scripts/tasks/*.sh
+          git ls-files -z '*.sh' \
+            | xargs -0 -r shellcheck --severity=warning --external-sources
 
+  # Runs zizmor security and actionlint over the GitHub Actions workflows
   workflows:
     name: 🤖 Workflows
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -232,16 +373,17 @@ jobs:
       - name: Run actionlint
         uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
 
-      # advanced-security is off as code scanning uploads need GHAS on private repos
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v0.6.2
         with:
           inputs: .github/
-          advanced-security: false
+          advanced-security: false # TODO: turn on.
 
+  # Confirms no naughty secrets committed
   secrets:
     name: 🔑 Secrets
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -252,17 +394,19 @@ jobs:
       - name: Scan history for leaked credentials
         uses: trufflesecurity/trufflehog@20652fbbdefffcdaa493a5bf57ab2ac6b1db715b # v3.97.1
         with:
-          extra_args: --only-verified --no-update
+          version: 3.97.1
+          extra_args: --only-verified
 
+  # Audits dependencies for known security issues
   dependencies:
     name: 🔒 Dependencies
     needs: changes
-    # Dependency review needs GitHub Advanced Security while the repo is private
     if: >-
       needs.changes.outputs.deps == 'true'
       && github.event_name == 'pull_request'
       && github.event.repository.private == false
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -274,13 +418,17 @@ jobs:
         with:
           fail-on-severity: moderate
 
+  # Prints a pretty summary
   summary:
-    name: 📋 Summary
+    name: 🤘 Final Verdict
     needs:
       - quality
       - test
       - build
       - i18n
+      - docs
+      - workers
+      - migrations
       - terraform
       - shell
       - workflows
@@ -288,6 +436,7 @@ jobs:
       - dependencies
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Report results
         env:
@@ -295,10 +444,13 @@ jobs:
         run: |
           label() {
             case "$1" in
-              quality)      echo '🧹 Lint / 💅 Format / 🔤 Types' ;;
+              quality)      echo '🧹 Code Quality' ;;
               test)         echo '🧪 Test' ;;
               build)        echo '🏗️ Build' ;;
               i18n)         echo '🌐 Translations' ;;
+              docs)         echo '📄 Docs' ;;
+              workers)      echo '☁️ Workers' ;;
+              migrations)   echo '🧬 Migrations' ;;
               terraform)    echo '🏔️ Terraform' ;;
               shell)        echo '🐚 Shell' ;;
               workflows)    echo '🤖 Workflows' ;;
@@ -308,24 +460,30 @@ jobs:
             esac
           }
 
-          failed=0
-          rows=''
+          passed=0 failed=0 skipped=0 rows=''
           while read -r job result; do
+            name=$(label "$job")
             case "$result" in
-              success)   icon='✅ Passed' ;;
-              skipped)   icon='⏭️ Skipped' ;;
+              success)   icon='✅ Passed';  passed=$((passed + 1)) ;;
+              skipped)   icon='⏭️ Skipped'; skipped=$((skipped + 1)) ;;
               cancelled) icon='🚫 Cancelled' ;;
-              *)         icon='❌ Failed'; failed=1 ;;
+              *)         icon='❌ Failed';  failed=$((failed + 1)) ;;
             esac
-            rows="$rows| $(label "$job") | $icon |"$'\n'
+            rows="$rows| $name | $icon |"$'\n'
           done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<< "$NEEDS")
 
           {
-            [ "$failed" -eq 0 ] && echo '## 🎉 All checks passed' || echo '## ⛔ Some checks failed'
+            if [ "$failed" -eq 0 ]; then
+              echo '## 🎉 All checks passed'
+            else
+              echo "## ❌ $failed Check(s) Failed"
+            fi
+            echo
+            echo "\`$passed passed\` · \`$failed failed\` · \`$skipped skipped\`"
             echo
             echo '| Check | Result |'
             echo '|-------|--------|'
             printf '%s' "$rows"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          exit "$failed"
+          [ "$failed" -eq 0 ] || exit 1

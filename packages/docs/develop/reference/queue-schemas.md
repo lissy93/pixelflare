@@ -13,30 +13,8 @@ TypeScript interfaces for Cloudflare Queue messages.
 :::
 
 :::tip Auto-generated
-Generated from [`shared/src/types.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types.ts). Run `pnpm docs:gen` to update.
+Generated from [`shared/src/types`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types). Run `pnpm docs:gen` to update.
 :::
-
-## VariantQueueMessage
-
-```typescript
-interface VariantQueueMessage {
-  image_id: string;
-  owner: string;
-  album_slug: string;
-  filename: string;
-  variant: VariantPreset;
-}
-```
-
-| Field        | Type            | Description |
-| ------------ | --------------- | ----------- |
-| `image_id`   | `string`        | -           |
-| `owner`      | `string`        | -           |
-| `album_slug` | `string`        | -           |
-| `filename`   | `string`        | -           |
-| `variant`    | `VariantPreset` | -           |
-
----
 
 ## BackupQueueMessage
 
@@ -70,6 +48,28 @@ interface CustomDomainQueueMessage {
 
 ---
 
+## VariantQueueMessage
+
+```typescript
+interface VariantQueueMessage {
+  image_id: string;
+  owner: string;
+  album_slug: string;
+  filename: string;
+  variant: VariantPreset;
+}
+```
+
+| Field        | Type            | Description |
+| ------------ | --------------- | ----------- |
+| `image_id`   | `string`        | -           |
+| `owner`      | `string`        | -           |
+| `album_slug` | `string`        | -           |
+| `filename`   | `string`        | -           |
+| `variant`    | `VariantPreset` | -           |
+
+---
+
 ## WebhookQueueMessage
 
 ```typescript
@@ -92,4 +92,4 @@ interface WebhookQueueMessage {
 
 ---
 
-**Source:** [`shared/src/types.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types.ts)
+**Source:** [`shared/src/types`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types)
