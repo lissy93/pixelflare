@@ -196,7 +196,10 @@
     loading = true;
     loadError = false;
     try {
-      const { currentStats, error } = await loadCurrentUsageStats(selectedPeriod, ['variant', 'format']);
+      const { currentStats, error } = await loadCurrentUsageStats(selectedPeriod, [
+        'variant',
+        'format',
+      ]);
       if (error) {
         loadError = true;
         stats = null;

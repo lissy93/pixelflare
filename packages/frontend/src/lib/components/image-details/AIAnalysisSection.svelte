@@ -98,7 +98,11 @@
       await copyToClipboard(rgb);
       toast.success(t(m.ai_color_copied, { color: rgb }));
     } catch (err) {
-      handleError(err, { operation: 'Copy color', component: 'AIAnalysisSection', toast: 'Failed to copy to clipboard' });
+      handleError(err, {
+        operation: 'Copy color',
+        component: 'AIAnalysisSection',
+        toast: 'Failed to copy to clipboard',
+      });
     }
   }
 
