@@ -107,9 +107,19 @@ export const StatusResponseSchema = z
           example: 'production',
           description: 'Deployment environment (production, development, staging)',
         }),
+        commit: z.string().openapi({
+          example: '8ba1357f0c2e4d1a9b3f5e7c8d0a2b4c6e8f0a1b',
+          description:
+            'Git commit the running bundle was built from, suffixed "-dirty" if built from an unclean tree',
+        }),
+        bundle_sha256: z.string().openapi({
+          example: '517306de157ef8b0a9de0c8a680b6244f9ed5ccab2c33da0dc8c2ffb89f3a451',
+          description:
+            'SHA-256 of the running Worker bundle, matching checksums.txt on the GitHub release for this version',
+        }),
       })
       .openapi({
-        description: 'Application metadata',
+        description: 'Application and build metadata',
       }),
     features: z
       .object({
@@ -175,6 +185,24 @@ export const StatusResponseSchema = z
   .openapi('StatusResponse');
 
 export const DetailedStatusResponseSchema = StatusResponseSchema.extend({
+  deployment: z
+    .object({
+      id: z.string().openapi({
+        example: 'bcf48806-b317-4351-9ee7-36e2d4a26dda',
+        description: 'Cloudflare Worker version ID currently serving traffic',
+      }),
+      tag: z.string().openapi({
+        example: 'v0.2.0',
+        description: 'Cloudflare Worker version tag, empty unless set at upload',
+      }),
+      timestamp: z.string().openapi({
+        example: '2026-08-29T15:28:26.542Z',
+        description: 'When the running Worker version was uploaded',
+      }),
+    })
+    .openapi({
+      description: 'Cloudflare deployment metadata (authenticated only)',
+    }),
   system: z
     .object({
       migration_version: z.string().openapi({

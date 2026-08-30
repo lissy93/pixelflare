@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -111,7 +112,7 @@ pnpm docs:gen   # Generate documentation
   return md;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating CLI commands documentation...');
 
@@ -119,15 +120,10 @@ const main = () => {
     const makeTargets = parseMakefile(config.makefile);
     const npmScripts = parsePackageJson(config.packageJson);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(makeTargets, npmScripts);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Make targets: ${makeTargets.length}`, 1);
     log(`npm scripts: ${npmScripts.length}`, 1);

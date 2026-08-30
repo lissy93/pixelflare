@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -319,26 +320,25 @@ This documentation is automatically generated from the environment schema. See \
 log('Generating environment variable documentation...');
 log(`Input: ${config.input}`, 1);
 
-try {
-  if (!fs.existsSync(config.input)) {
-    throw new Error(`Input file not found: ${config.input}`);
+const main = async () => {
+  try {
+    if (!fs.existsSync(config.input)) {
+      throw new Error(`Input file not found: ${config.input}`);
+    }
+
+    const markdown = generateMarkdown();
+    const changed = await writeDoc(config.output, markdown);
+
+    const all = Object.values(ENV_SCHEMA).flat();
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
+    log(`Output: ${config.output}`, 1);
+    log(`Variables: ${all.length} (${getRequiredVars().length} required)`, 1);
+    log(`Categories: ${Object.keys(ENV_SCHEMA).length}`, 1);
+    log(`Lines: ${markdown.split('\n').length}`, 1);
+  } catch (error) {
+    log('✗ Error: ' + error.message);
+    process.exit(1);
   }
+};
 
-  const outputDir = path.dirname(config.output);
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-  }
-
-  const markdown = generateMarkdown();
-  fs.writeFileSync(config.output, markdown, 'utf-8');
-
-  const all = Object.values(ENV_SCHEMA).flat();
-  log('✓ Documentation generated successfully');
-  log(`Output: ${config.output}`, 1);
-  log(`Variables: ${all.length} (${getRequiredVars().length} required)`, 1);
-  log(`Categories: ${Object.keys(ENV_SCHEMA).length}`, 1);
-  log(`Lines: ${markdown.split('\n').length}`, 1);
-} catch (error) {
-  log('✗ Error: ' + error.message);
-  process.exit(1);
-}
+main();

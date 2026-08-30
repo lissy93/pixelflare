@@ -96,7 +96,7 @@
       tags = tags.map((t) =>
         t.tag === tagToEdit!.tag
           ? { ...t, description: editData.description, color: editData.color }
-          : t,
+          : t
       );
       tagsStore.seed(tags);
       tagToEdit = null;

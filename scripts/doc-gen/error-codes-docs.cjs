@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -138,7 +139,7 @@ const injectIntoTemplate = (templatePath, generatedContent) => {
   return `${before}\n${generatedContent}${after}`;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating error codes documentation...');
   log(`Input: ${config.input}`, 1);
@@ -150,16 +151,11 @@ const main = () => {
 
     const errors = parseErrors(config.input);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const generatedContent = generateMarkdown(errors);
     const finalContent = injectIntoTemplate(config.output, generatedContent);
-    fs.writeFileSync(config.output, finalContent, 'utf-8');
+    const changed = await writeDoc(config.output, finalContent);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Error types: ${errors.length}`, 1);
     log(`Lines: ${finalContent.split('\n').length}`, 1);

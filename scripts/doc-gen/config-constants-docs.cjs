@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -132,7 +133,7 @@ Generated from [\`config/src/\`](https://github.com/Lissy93/pixelflare/tree/main
   return md;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating configuration constants documentation...');
   log(`Input: ${config.input}`, 1);
@@ -144,15 +145,10 @@ const main = () => {
 
     const data = parseAllConfigs(config.input);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(data);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Categories: ${Object.keys(data.byCategory).length}`, 1);
     log(`Constants: ${data.allConstants.length}`, 1);

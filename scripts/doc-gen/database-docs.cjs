@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -365,7 +366,7 @@ Last updated: ${new Date().toISOString().split('T')[0]}
 };
 
 // Main execution
-const main = () => {
+const main = async () => {
   const config = parseArgs();
 
   log('Generating database schema documentation...');
@@ -380,18 +381,13 @@ const main = () => {
     const migrationsDir = path.resolve(PROJECT_ROOT, 'packages/database/migrations');
     const migrations = parseMigrations(migrationsDir);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(tables, migrations);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
     const totalColumns = tables.reduce((sum, t) => sum + t.columns.length, 0);
     const totalIndexes = tables.reduce((sum, t) => sum + t.indexes.length, 0);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Tables: ${tables.length}`, 1);
     log(`Columns: ${totalColumns}`, 1);

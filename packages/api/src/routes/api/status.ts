@@ -6,8 +6,8 @@
  * GET /v1/status/stats - Public global statistics
  */
 
-import type { StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
-import { getVersion, getEnvironment } from '@/lib/env';
+import type { Env, StatusResponse, DetailedStatusResponse } from '@pixflare/shared/types';
+import { getVersion, getEnvironment, getCommit, getBundleSha, getDeploymentInfo } from '@/lib/env';
 import { createRouter } from '@/lib/router';
 import {
   checkDependencyHealth,
@@ -22,6 +22,17 @@ import { getStatsRoute, statsRouteHandler } from '@/routes/api/status-stats';
 import { getStatusRoute, getDetailedStatusRoute } from '@/schemas/status';
 
 export const statusRouter = createRouter();
+
+/** Shared by both status handlers */
+function getAppInfo(env: Env): StatusResponse['app'] {
+  return {
+    name: 'Pixelflare API',
+    version: getVersion(env),
+    environment: getEnvironment(env),
+    commit: getCommit(env),
+    bundle_sha256: getBundleSha(env),
+  };
+}
 
 /**
  * GET /v1/status - Public system status
@@ -43,11 +54,7 @@ statusRouter.openapi(getStatusRoute, async (c) => {
   const response: StatusResponse = {
     status,
     timestamp: new Date().toISOString(),
-    app: {
-      name: 'Pixelflare API',
-      version: getVersion(env),
-      environment: getEnvironment(env),
-    },
+    app: getAppInfo(env),
     features,
     dependencies,
   };
@@ -89,13 +96,10 @@ statusRouter.openapi(getDetailedStatusRoute, async (c) => {
   const response: DetailedStatusResponse = {
     status,
     timestamp: new Date().toISOString(),
-    app: {
-      name: 'Pixelflare API',
-      version: getVersion(env),
-      environment: getEnvironment(env),
-    },
+    app: getAppInfo(env),
     features,
     dependencies,
+    deployment: getDeploymentInfo(env),
     system: {
       migration_version: migrationVersion,
       resource_counts: resourceCounts,

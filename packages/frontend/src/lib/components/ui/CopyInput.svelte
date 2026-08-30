@@ -29,7 +29,11 @@
       setTimeout(() => (localCopied = false), 1000);
       onCopy?.();
     } catch (err) {
-      handleError(err, { operation: 'Copy to clipboard', component: 'CopyInput', toast: 'Failed to copy to clipboard' });
+      handleError(err, {
+        operation: 'Copy to clipboard',
+        component: 'CopyInput',
+        toast: 'Failed to copy to clipboard',
+      });
     } finally {
       // Reset copying flag after a small delay
       setTimeout(() => (copying = false), 100);

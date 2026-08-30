@@ -78,9 +78,9 @@ export function t(messageFn: MessageFn, params?: Record<string, unknown>): strin
     // which causes the messageFn to be missing, and when that happens, everything breaks
     // If this happens, just restart the dev server, and everything will be gucci again
     handleError(
-      'Failed to initialize translation content. '
-      + 'The i18n package likely was not compiled, try rebuilding/restarting the server.',
-      { operation: 't', component: 'language.svelte.ts' },
+      'Failed to initialize translation content. ' +
+        'The i18n package likely was not compiled, try rebuilding/restarting the server.',
+      { operation: 't', component: 'language.svelte.ts' }
     );
     return '■';
   }

@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -272,7 +273,7 @@ const injectIntoTemplate = (templatePath, generatedContent) => {
   return `${before}\n${generatedContent}${after}`;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating license documentation...');
 
@@ -286,9 +287,9 @@ const main = () => {
     const generatedContent = generateMarkdown(packages, allDeps, licenses);
     const finalContent = injectIntoTemplate(config.output, generatedContent);
 
-    fs.writeFileSync(config.output, finalContent, 'utf-8');
+    const changed = await writeDoc(config.output, finalContent);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Workspace packages: ${packages.filter(p => p.name && p.name.startsWith('@pixflare/')).length}`, 1);
     log(`External dependencies: ${licenses.byPackage.size}`, 1);

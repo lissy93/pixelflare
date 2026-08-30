@@ -2,12 +2,13 @@
 /**
  * TypeScript Types Docs Generator
  * > Generates documentation for shared TypeScript types, interfaces, and enums.
- * Inputs: packages/shared/src/types.ts
+ * Inputs: packages/shared/src/types/
  * Outputs: packages/docs/develop/reference/typescript-types.md
  */
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -15,7 +16,7 @@ const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
 const parseArgs = () => {
   const args = process.argv.slice(2);
   const config = {
-    input: path.resolve(PROJECT_ROOT, 'packages/shared/src/types.ts'),
+    input: path.resolve(PROJECT_ROOT, 'packages/shared/src/types'),
     output: path.resolve(PROJECT_ROOT, 'packages/docs/develop/reference/typescript-types.md'),
   };
 
@@ -32,8 +33,12 @@ const parseArgs = () => {
 
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
-const parseTypes = (filePath) => {
-  const content = fs.readFileSync(filePath, 'utf-8');
+const parseTypes = (dirPath) => {
+  const content = fs
+    .readdirSync(dirPath)
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => fs.readFileSync(path.join(dirPath, f), 'utf-8'))
+    .join('\n');
   const types = [];
 
   // Find exported interfaces (excluding QueueMessage ones)
@@ -83,7 +88,7 @@ Shared TypeScript interfaces from [\`@pixflare/shared\`](https://github.com/Liss
 :::
 
 :::tip Auto-generated
-Generated from [\`shared/src/types.ts\`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types.ts). Run \`pnpm docs:gen\` to update.
+Generated from [\`shared/src/types\`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types). Run \`pnpm docs:gen\` to update.
 :::
 
 `;
@@ -113,32 +118,27 @@ Generated from [\`shared/src/types.ts\`](https://github.com/Lissy93/pixelflare/b
   });
 
   md += `**Import from:** \`@pixflare/shared/types\`\n\n`;
-  md += `**Source:** [\`shared/src/types.ts\`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types.ts)`;
+  md += `**Source:** [\`shared/src/types\`](https://github.com/Lissy93/pixelflare/blob/main/packages/shared/src/types)`;
 
   return md;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating TypeScript types documentation...');
   log(`Input: ${config.input}`, 1);
 
   try {
     if (!fs.existsSync(config.input)) {
-      throw new Error(`Types file not found: ${config.input}`);
+      throw new Error(`Types directory not found: ${config.input}`);
     }
 
     const types = parseTypes(config.input);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(types);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Types: ${types.length}`, 1);
     log(`Lines: ${markdown.split('\n').length}`, 1);

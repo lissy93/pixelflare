@@ -32,7 +32,8 @@ extract_tfvar() {
 read_secret_from_terraform() {
   local secret_name="$1"
   local terraform_dir="${2:-terraform}"
-  local tf_output_name=$(echo "$secret_name" | tr '[:upper:]' '[:lower:]')
+  local tf_output_name
+  tf_output_name=$(echo "$secret_name" | tr '[:upper:]' '[:lower:]')
 
   extract_tf_output "$tf_output_name" "$terraform_dir"
 }

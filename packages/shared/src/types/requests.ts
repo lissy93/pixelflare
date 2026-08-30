@@ -169,6 +169,8 @@ export interface StatusResponse {
     name: string;
     version: string;
     environment: string;
+    commit: string;
+    bundle_sha256: string;
   };
   features: {
     ai_classification: boolean;
@@ -195,7 +197,14 @@ export interface StatusResponse {
   };
 }
 
+export interface DeploymentInfo {
+  id: string;
+  tag: string;
+  timestamp: string;
+}
+
 export interface DetailedStatusResponse extends StatusResponse {
+  deployment: DeploymentInfo;
   system: {
     migration_version: string;
     resource_counts: {

@@ -59,7 +59,11 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
       await navigator.clipboard.writeText(image.urls.default);
       toast.success('Link copied to clipboard');
     } catch (err) {
-      handleError(err, { operation: 'Copy link', component: 'ImageContextMenu', toast: 'Failed to copy link' });
+      handleError(err, {
+        operation: 'Copy link',
+        component: 'ImageContextMenu',
+        toast: 'Failed to copy link',
+      });
     }
   };
 
@@ -68,7 +72,11 @@ export function getImageContextMenuItems(options: ImageContextMenuOptions): Cont
       await downloadImage(image.urls.default, image.filename);
       toast.success('Download started');
     } catch (err) {
-      handleError(err, { operation: 'Download image', component: 'ImageContextMenu', toast: 'Failed to download image' });
+      handleError(err, {
+        operation: 'Download image',
+        component: 'ImageContextMenu',
+        toast: 'Failed to download image',
+      });
     }
   };
 

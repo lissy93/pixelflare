@@ -100,7 +100,7 @@ module "access" {
   source = "./modules/access"
   # Only enable Cloudflare Access when auth_mode is "cloudflare"
   # When auth_mode is "authjs" or "none", Cloudflare Access is disabled
-  count  = var.auth_mode == "cloudflare" ? 1 : 0
+  count = var.auth_mode == "cloudflare" ? 1 : 0
 
   account_id  = var.cloudflare_account_id
   team_domain = var.access_team_domain
@@ -184,8 +184,8 @@ module "workers" {
   # Without gateway: CDN URLs use subdomain (cdn.pixelflare.cc/user/album/file)
   cdn_public_host = var.enable_gateway ? var.domain : local.cdn_domain
   # API_HOST includes /api path when gateway is enabled (for upload URLs)
-  api_host = var.enable_gateway ? "${var.domain}/api" : local.api_domain
-  app_host = var.enable_gateway ? var.domain : local.app_domain
+  api_host      = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+  app_host      = var.enable_gateway ? var.domain : local.app_domain
   frontend_host = var.frontend_pages_host != "" ? var.frontend_pages_host : "${local.name_prefix}-frontend.pages.dev"
 
   # Auth configuration
@@ -194,13 +194,13 @@ module "workers" {
   cf_access_aud       = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].app_aud_tag : ""
   cf_access_certs_url = var.auth_mode == "cloudflare" && length(module.access) > 0 ? module.access[0].certs_url : ""
   # Auth.js secrets
-  auth_secret                    = var.auth_secret
-  github_oauth_client_id         = var.github_oauth_client_id
-  github_oauth_client_secret     = var.github_oauth_client_secret
-  google_oauth_client_id         = var.google_oauth_client_id
-  google_oauth_client_secret     = var.google_oauth_client_secret
-  microsoft_oauth_client_id      = var.microsoft_oauth_client_id
-  microsoft_oauth_client_secret  = var.microsoft_oauth_client_secret
+  auth_secret                   = var.auth_secret
+  github_oauth_client_id        = var.github_oauth_client_id
+  github_oauth_client_secret    = var.github_oauth_client_secret
+  google_oauth_client_id        = var.google_oauth_client_id
+  google_oauth_client_secret    = var.google_oauth_client_secret
+  microsoft_oauth_client_id     = var.microsoft_oauth_client_id
+  microsoft_oauth_client_secret = var.microsoft_oauth_client_secret
 
   # Security
   api_hash_secret       = var.api_hash_secret != "" ? var.api_hash_secret : random_password.api_hash_secret[0].result
@@ -232,18 +232,18 @@ module "workers" {
   stripe_enabled                = var.stripe_enabled
   github_sponsors_check_enabled = var.github_sponsors_check_enabled
   stripe_publishable_key        = var.stripe_publishable_key
-  stripe_secret_key      = var.stripe_secret_key
-  stripe_webhook_secret  = var.stripe_webhook_secret
+  stripe_secret_key             = var.stripe_secret_key
+  stripe_webhook_secret         = var.stripe_webhook_secret
 
   # Worker custom domain routes
   enable_worker_routes = var.enable_worker_routes
   custom_domains       = var.enable_worker_routes ? [local.api_domain, local.cdn_domain] : []
 
   # Custom domains feature (Cloudflare for SaaS)
-  enable_custom_domains         = var.enable_custom_domains
-  custom_domain_fallback_cname  = var.enable_custom_domains ? "${var.custom_domain_fallback_subdomain}.${var.domain}" : ""
-  cloudflare_zone_id            = var.enable_custom_domains ? (var.cloudflare_zone_id_for_custom_domains != "" ? var.cloudflare_zone_id_for_custom_domains : data.cloudflare_zone.main.id) : ""
-  cloudflare_api_token          = var.cloudflare_api_token_for_custom_domains
+  enable_custom_domains        = var.enable_custom_domains
+  custom_domain_fallback_cname = var.enable_custom_domains ? "${var.custom_domain_fallback_subdomain}.${var.domain}" : ""
+  cloudflare_zone_id           = var.enable_custom_domains ? (var.cloudflare_zone_id_for_custom_domains != "" ? var.cloudflare_zone_id_for_custom_domains : data.cloudflare_zone.main.id) : ""
+  cloudflare_api_token         = var.cloudflare_api_token_for_custom_domains
 
   # R2 custom domain for image resizing
   r2_custom_domain = module.storage.r2_custom_domain
@@ -335,7 +335,7 @@ module "monitoring" {
   zone_id     = data.cloudflare_zone.main.id
   name_prefix = local.name_prefix
   # Use gateway path if enabled, otherwise use subdomain
-  api_domain  = var.enable_gateway ? "${var.domain}/api" : local.api_domain
+  api_domain = var.enable_gateway ? "${var.domain}/api" : local.api_domain
 
   # Feature flags
   enable_health_checks = var.enable_health_checks

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress';
-import { writeFileSync, readdirSync, readFileSync, statSync } from 'fs';
+import { writeFileSync, readdirSync, readFileSync, statSync, existsSync } from 'fs';
 import { resolve, join } from 'path';
 import type { DocManifest, DocPage } from '@pixflare/shared';
 import matter from 'gray-matter';
@@ -295,14 +295,17 @@ export default withPwa(
         return a.title.localeCompare(b.title);
       });
 
-      const manifest: DocManifest = {
-        pages,
-        generatedAt: new Date().toISOString(),
-      };
-
       const outputPath = resolve(__dirname, '../../shared/docs-manifest.json');
-      writeFileSync(outputPath, JSON.stringify(manifest, null, 2), 'utf-8');
-      console.log(`Documentation manifest generated at: ${outputPath}`);
+      const previous: DocManifest | null = existsSync(outputPath)
+        ? JSON.parse(readFileSync(outputPath, 'utf-8'))
+        : null;
+
+      // Only rewrite when the pages changed
+      if (!previous || JSON.stringify(previous.pages) !== JSON.stringify(pages)) {
+        const manifest: DocManifest = { pages, generatedAt: new Date().toISOString() };
+        writeFileSync(outputPath, JSON.stringify(manifest, null, 2), 'utf-8');
+        console.log(`Documentation manifest generated at: ${outputPath}`);
+      }
 
       // Generate RSS feed
       const baseUrl = 'https://pixelflare.cc/docs';

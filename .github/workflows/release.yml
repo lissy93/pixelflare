@@ -1,0 +1,211 @@
+# Drafts a GitHub release from a tag
+#
+# Only minor tags (v*.*.0) get a release. Patch tags still deploy, they
+# just don't get release notes.
+#
+# Attaches the source archive plus the two worker bundles, which are
+# reproducible, so anyone can rebuild the tag and compare digests against
+# what /v1/status reports as running
+
+name: 🚀 Release
+
+on:
+  push:
+    tags: ['v*.*.0']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing git tag to release (e.g. v0.2.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: 🚀 Draft Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          # Full history, the previous tag lookup needs every tag
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - name: Setup Node.js
+        # No `cache:` input, nothing gets restored into a published build
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0 # zizmor: ignore[cache-poisoning]
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Package source archive
+        id: package
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          NAME="pixelflare-${TAG}.tar.gz"
+          git archive --format=tar.gz --prefix="pixelflare-${TAG}/" -o "release-assets/$NAME" "refs/tags/$TAG"
+          {
+            echo "name=$NAME"
+            echo "size=$(du -h "release-assets/$NAME" | cut -f1)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build worker bundles
+        id: bundles
+        run: |
+          set -euo pipefail
+          # Production runs without nodejs_compat and the flag changes the bundle,
+          # so strip it to match what actually gets deployed
+          sed '/^compatibility_flags/d' packages/api/wrangler.dev.toml > packages/api/wrangler.release.toml
+          pnpm exec wrangler deploy --dry-run --outdir build/api \
+            --config packages/api/wrangler.release.toml > /dev/null
+          pnpm exec wrangler deploy --dry-run --outdir build/gateway \
+            --config packages/gateway/wrangler.toml > /dev/null
+          rm packages/api/wrangler.release.toml
+          cp build/api/index.js "release-assets/pixelflare-api-${TAG}.js"
+          cp build/gateway/index.js "release-assets/pixelflare-gateway-${TAG}.js"
+          {
+            echo "api=$(sha256sum "release-assets/pixelflare-api-${TAG}.js" | cut -d' ' -f1)"
+            echo "gateway=$(sha256sum "release-assets/pixelflare-gateway-${TAG}.js" | cut -d' ' -f1)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        with:
+          # The lockfile, not the tree, so the tarball and node_modules aren't rescanned
+          file: pnpm-lock.yaml
+          format: cyclonedx-json
+          output-file: release-assets/pixelflare-${{ env.TAG }}.sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Write checksums
+        run: |
+          set -euo pipefail
+          # Built outside the directory, so the file can't hash itself
+          (cd release-assets && sha256sum -- *) > checksums.txt
+          mv checksums.txt release-assets/
+
+      - name: Attest build provenance
+        id: attest
+        # Attestations need a public repo, or GitHub Enterprise on a private one
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release-assets/pixelflare-${{ env.TAG }}.tar.gz
+            release-assets/pixelflare-api-${{ env.TAG }}.js
+            release-assets/pixelflare-gateway-${{ env.TAG }}.js
+          show-summary: false
+
+      - name: Attest SBOM
+        id: attest_sbom
+        if: github.event.repository.private == false
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: release-assets/pixelflare-${{ env.TAG }}.tar.gz
+          sbom-path: release-assets/pixelflare-${{ env.TAG }}.sbom.cdx.json
+          show-summary: false
+
+      - name: Add attestations to assets
+        if: steps.attest.outcome == 'success' || steps.attest_sbom.outcome == 'success'
+        env:
+          PROVENANCE: ${{ steps.attest.outputs.bundle-path }}
+          SBOM_BUNDLE: ${{ steps.attest_sbom.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PROVENANCE" ]; then
+            cp "$PROVENANCE" "release-assets/pixelflare-${TAG}.provenance.jsonl"
+          fi
+          if [ -n "$SBOM_BUNDLE" ]; then
+            cp "$SBOM_BUNDLE" "release-assets/pixelflare-${TAG}.sbom.jsonl"
+          fi
+
+      - name: Find previous release tag
+        id: previous
+        run: |
+          set -euo pipefail
+          PREVIOUS=$({ echo "$TAG"; git tag --list 'v*.*.0'; } \
+            | sort -uV \
+            | awk -v current="$TAG" '$0 == current { print last; exit } { last = $0 }')
+          echo "tag=$PREVIOUS" >> "$GITHUB_OUTPUT"
+
+      - name: Create draft release
+        id: draft
+        # Kept over `gh release create` for generate_release_notes and previous_tag
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2 # zizmor: ignore[superfluous-actions]
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Pixelflare ${{ env.TAG }}
+          draft: true
+          generate_release_notes: true
+          previous_tag: ${{ steps.previous.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: release-assets/*
+          token: ${{ secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        if: always()
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          PREVIOUS: ${{ steps.previous.outputs.tag }}
+          NAME: ${{ steps.package.outputs.name }}
+          SIZE: ${{ steps.package.outputs.size }}
+          API_SHA: ${{ steps.bundles.outputs.api }}
+          GATEWAY_SHA: ${{ steps.bundles.outputs.gateway }}
+          ATTEST_URL: ${{ steps.attest.outputs.attestation-url }}
+          ATTEST_OUTCOME: ${{ steps.attest.outcome }}
+          DRAFT_URL: ${{ steps.draft.outputs.url }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## 🚀 Release $TAG"
+            echo
+            echo '| Item | Value |'
+            echo '|------|-------|'
+            echo "| Tag | [\`$TAG\`]($REPO_URL/releases/tag/$TAG) |"
+            if [ -n "$PREVIOUS" ]; then
+              echo "| Previous | [\`$PREVIOUS\`]($REPO_URL/releases/tag/$PREVIOUS) |"
+              echo "| Changes | [\`$PREVIOUS...$TAG\`]($REPO_URL/compare/$PREVIOUS...$TAG) |"
+            else
+              echo '| Previous | First release |'
+            fi
+            [ -n "$NAME" ] && echo "| Source | \`$NAME\` ($SIZE) |"
+            [ -n "$API_SHA" ] && echo "| API bundle | \`$API_SHA\` |"
+            [ -n "$GATEWAY_SHA" ] && echo "| Gateway bundle | \`$GATEWAY_SHA\` |"
+            if [ -n "$ATTEST_URL" ]; then
+              echo "| Attestation | ✅ [View]($ATTEST_URL) |"
+            elif [ "$ATTEST_OUTCOME" = 'skipped' ]; then
+              echo '| Attestation | ⏭️ Skipped, needs a public repo |'
+            else
+              echo '| Attestation | ❌ Failed |'
+            fi
+            if [ -n "$DRAFT_URL" ]; then
+              echo "| Draft | ✅ [Review and publish]($DRAFT_URL) |"
+            else
+              echo '| Draft | ❌ Failed |'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

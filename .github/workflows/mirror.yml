@@ -1,14 +1,17 @@
-name: Mirror
+name: 🪞 Mirror
 on:
   schedule: [{ cron: '30 01 * * 0' }]
   push: { tags: ['v*'] }
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
-      - uses: lissy93/repo-mirror-action@main
+      - uses: lissy93/repo-mirror-action@abc23f7156083e8101cfbfe34a33159d3ce2e1d2 # main
         with:
           ssh_key: ${{ secrets.MIRROR_SSH }}
           host: git@codeberg.org

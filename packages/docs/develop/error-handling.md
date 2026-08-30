@@ -177,13 +177,14 @@ All API errors follow this structure:
 -->
 
 <!-- START_error-code-listing -->
+
 ## Error Code Reference
 
 Complete reference of all API error codes.
 
 ### HTTP Status Codes
 
-#### <span class="status-400">400</span> 
+#### <span class="status-400">400</span>
 
 **Error Code:** `VALIDATION_ERROR`
 
@@ -192,6 +193,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "VALIDATION_ERROR",
@@ -201,7 +203,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-401">401</span> 
+#### <span class="status-401">401</span>
 
 **Error Code:** `UNAUTHORIZED`
 
@@ -210,6 +212,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "UNAUTHORIZED",
@@ -219,7 +222,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-402">402</span> 
+#### <span class="status-402">402</span>
 
 **Error Code:** `QUOTA_EXCEEDED`
 
@@ -228,6 +231,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "QUOTA_EXCEEDED",
@@ -237,7 +241,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-403">403</span> 
+#### <span class="status-403">403</span>
 
 **Error Code:** `FORBIDDEN`
 
@@ -246,6 +250,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "FORBIDDEN",
@@ -255,7 +260,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-404">404</span> 
+#### <span class="status-404">404</span>
 
 **Error Code:** `NOT_FOUND`
 
@@ -264,6 +269,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "NOT_FOUND",
@@ -273,7 +279,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-409">409</span> 
+#### <span class="status-409">409</span>
 
 **Error Code:** `CONFLICT`
 
@@ -282,6 +288,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "CONFLICT",
@@ -291,7 +298,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-429">429</span> 
+#### <span class="status-429">429</span>
 
 **Error Code:** `RATE_LIMIT_EXCEEDED`
 
@@ -300,6 +307,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "RATE_LIMIT_EXCEEDED",
@@ -309,7 +317,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-500">500</span> 
+#### <span class="status-500">500</span>
 
 **Error Code:** `INTERNAL_ERROR`
 
@@ -318,6 +326,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "INTERNAL_ERROR",
@@ -327,7 +336,7 @@ Complete reference of all API error codes.
 
 ---
 
-#### <span class="status-503">503</span> 
+#### <span class="status-503">503</span>
 
 **Error Code:** `SERVICE_UNAVAILABLE`
 
@@ -336,6 +345,7 @@ Complete reference of all API error codes.
 **Default Message:** "message"
 
 **Example Response:**
+
 ```json
 {
   "code": "SERVICE_UNAVAILABLE",
@@ -347,17 +357,17 @@ Complete reference of all API error codes.
 
 ### Quick Reference
 
-| Status | Code | Description |
-|--------|------|-------------|
-| <span class="status-400">400</span> | `VALIDATION_ERROR` |  |
-| <span class="status-401">401</span> | `UNAUTHORIZED` |  |
-| <span class="status-402">402</span> | `QUOTA_EXCEEDED` |  |
-| <span class="status-403">403</span> | `FORBIDDEN` |  |
-| <span class="status-404">404</span> | `NOT_FOUND` |  |
-| <span class="status-409">409</span> | `CONFLICT` |  |
-| <span class="status-429">429</span> | `RATE_LIMIT_EXCEEDED` |  |
-| <span class="status-500">500</span> | `INTERNAL_ERROR` |  |
-| <span class="status-503">503</span> | `SERVICE_UNAVAILABLE` |  |
+| Status                              | Code                  | Description |
+| ----------------------------------- | --------------------- | ----------- |
+| <span class="status-400">400</span> | `VALIDATION_ERROR`    |             |
+| <span class="status-401">401</span> | `UNAUTHORIZED`        |             |
+| <span class="status-402">402</span> | `QUOTA_EXCEEDED`      |             |
+| <span class="status-403">403</span> | `FORBIDDEN`           |             |
+| <span class="status-404">404</span> | `NOT_FOUND`           |             |
+| <span class="status-409">409</span> | `CONFLICT`            |             |
+| <span class="status-429">429</span> | `RATE_LIMIT_EXCEEDED` |             |
+| <span class="status-500">500</span> | `INTERNAL_ERROR`      |             |
+| <span class="status-503">503</span> | `SERVICE_UNAVAILABLE` |             |
 
 ---
 
@@ -380,4 +390,5 @@ html.dark .status-500, html.dark .status-503 { color: #f87171; }
 
 Auto-generated from [`api/src/lib/errors.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/errors.ts). Run `pnpm docs:gen` to update.
 :::
+
 <!-- END_error-code-listing -->

@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -462,19 +463,15 @@ const main = async () => {
   }
 
   try {
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
 
     const generatedContent = generateMarkdown(spec);
     const finalOutput = injectIntoTemplate(config.output, generatedContent);
-    fs.writeFileSync(config.output, finalOutput, 'utf-8');
+    const changed = await writeDoc(config.output, finalOutput);
 
     const endpoints = Object.keys(spec.paths || {}).length;
     const tags = (spec.tags || []).length;
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Endpoints: ${endpoints}`, 1);
     log(`Resource Groups: ${tags}`, 1);
