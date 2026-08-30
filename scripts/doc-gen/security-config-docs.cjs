@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -155,7 +156,7 @@ const injectIntoTemplate = (templatePath, generatedContent) => {
   return `${before}\n${generatedContent}${after}`;
 };
 
-const main = () => {
+const main = async () => {
   const securityInput = path.resolve(PROJECT_ROOT, 'packages/config/src/security.ts');
   const headersInput = path.resolve(PROJECT_ROOT, 'packages/config/src/headers.ts');
   const output = path.resolve(PROJECT_ROOT, 'packages/docs/develop/reference/security-config.md');
@@ -171,9 +172,9 @@ const main = () => {
     const generatedContent = generateMarkdown(categories, allConstants.length);
     const finalContent = injectIntoTemplate(output, generatedContent);
 
-    fs.writeFileSync(output, finalContent, 'utf-8');
+    const changed = await writeDoc(output, finalContent);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${output}`, 1);
     log(`Constants: ${allConstants.length}`, 1);
     log(`Categories: ${Object.keys(categories).length}`, 1);

@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -125,7 +126,7 @@ Generated from [\`shared/src/types\`](https://github.com/Lissy93/pixelflare/blob
   return md;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating queue schemas documentation...');
   log(`Input: ${config.input}`, 1);
@@ -137,15 +138,10 @@ const main = () => {
 
     const schemas = parseQueueSchemas(config.input);
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(schemas);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Schemas: ${schemas.length}`, 1);
     log(`Lines: ${markdown.split('\n').length}`, 1);

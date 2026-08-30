@@ -5,6 +5,7 @@ import type {
   Queue,
   Ai,
   VectorizeIndex,
+  WorkerVersionMetadata,
 } from '@cloudflare/workers-types';
 import type { VariantPreset } from '@pixflare/config';
 
@@ -23,8 +24,12 @@ export interface Env {
   ANALYTICS?: AnalyticsEngineDataset;
   AI?: Ai;
   VECTORIZE?: VectorizeIndex;
+  CF_VERSION_METADATA?: WorkerVersionMetadata;
 
+  // Build metadata, injected at deploy time by scripts/tasks/09-deploy-workers.sh
   VERSION?: string;
+  GIT_COMMIT?: string;
+  BUNDLE_SHA256?: string;
   ENVIRONMENT?: string;
   DOMAIN?: string;
   CDN_PUBLIC_HOST: string;

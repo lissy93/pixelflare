@@ -9,7 +9,7 @@ priority: 32
 Shared TypeScript interfaces from [`@pixflare/shared`](https://github.com/Lissy93/pixelflare/tree/main/packages/shared).
 
 :::info Types Overview
-**24 exported interfaces**
+**25 exported interfaces**
 :::
 
 :::tip Auto-generated
@@ -399,6 +399,24 @@ interface BindingInfo {
 | `backup_queue`    | `string` | No       |
 | `analytics`       | `string` | No       |
 | `vectorize_index` | `string` | No       |
+
+---
+
+## DeploymentInfo
+
+```typescript
+interface DeploymentInfo {
+  id: string;
+  tag: string;
+  timestamp: string;
+}
+```
+
+| Field       | Type     | Required |
+| ----------- | -------- | -------- |
+| `id`        | `string` | Yes      |
+| `tag`       | `string` | Yes      |
+| `timestamp` | `string` | Yes      |
 
 ---
 

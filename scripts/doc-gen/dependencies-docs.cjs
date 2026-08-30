@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -181,7 +182,7 @@ Internal packages in the monorepo.
   return md;
 };
 
-const main = () => {
+const main = async () => {
   const config = parseArgs();
   log('Generating dependencies documentation...');
 
@@ -190,15 +191,10 @@ const main = () => {
 
     const packages = packageJsonFiles.map(file => parsePackageJson(file));
 
-    const outputDir = path.dirname(config.output);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
-    }
-
     const markdown = generateMarkdown(packages);
-    fs.writeFileSync(config.output, markdown, 'utf-8');
+    const changed = await writeDoc(config.output, markdown);
 
-    log('✓ Documentation generated successfully');
+    log(changed ? '✓ Documentation updated' : '○ Documentation already up to date');
     log(`Output: ${config.output}`, 1);
     log(`Packages: ${packages.length}`, 1);
     log(`Lines: ${markdown.split('\n').length}`, 1);

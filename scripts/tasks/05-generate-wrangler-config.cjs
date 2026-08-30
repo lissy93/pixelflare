@@ -31,6 +31,9 @@ if (fs.existsSync(envPath)) {
   });
 }
 
+// Build metadata, stamped in by 09-deploy-workers.sh with `wrangler deploy --var`
+const DEPLOY_INJECTED_VARS = new Set(['VERSION', 'GIT_COMMIT', 'BUNDLE_SHA256']);
+
 const QUEUE_CONFIG = {
   variant: { batch: 5, timeout: 30, retries: 3 },
   backup: { batch: 10, timeout: 60, retries: 3 },
@@ -116,6 +119,9 @@ function generateWranglerConfig(config, environment) {
     lines.push(`index_name = "${config.vectorize_index_name}"`, '');
   }
 
+  // Worker version metadata, populated by Cloudflare at deploy
+  lines.push('[version_metadata]', 'binding = "CF_VERSION_METADATA"', '');
+
   // Environment Variables - dynamically generated from schema
   lines.push('[vars]');
 
@@ -134,6 +140,10 @@ function generateWranglerConfig(config, environment) {
   for (const varDef of wranglerVars) {
     const wranglerKey = varDef.wranglerVar || varDef.name;
     const terraformKey = varDef.terraformVar;
+
+    if (DEPLOY_INJECTED_VARS.has(wranglerKey)) {
+      continue;
+    }
 
     // Special case: ENVIRONMENT - check .env first, then use detected environment
     let value;

@@ -1127,11 +1127,36 @@ const ENV_SCHEMA = {
       type: 'string',
       category: 'development',
       required: false,
-      default: '0.1.0',
-      description: 'Application version',
+      description: 'Application version, taken from the root package.json',
       usedIn: ['wrangler'],
       wranglerVar: 'VERSION',
       example: '0.1.0',
+      notes:
+        'Build metadata, not configuration. Injected by scripts/tasks/09-deploy-workers.sh via `wrangler deploy --var`, so it is not written into the generated wrangler config. Reported by GET /v1/status.',
+    },
+    {
+      name: 'GIT_COMMIT',
+      type: 'string',
+      category: 'development',
+      required: false,
+      description: 'Git commit SHA the deployed Worker was built from',
+      usedIn: ['wrangler'],
+      wranglerVar: 'GIT_COMMIT',
+      example: '8ba1357f0c2e4d1a9b3f5e7c8d0a2b4c6e8f0a1b',
+      notes:
+        'Injected at deploy time like VERSION. Suffixed with `-dirty` when built from an uncommitted working tree. Reported by GET /v1/status.',
+    },
+    {
+      name: 'BUNDLE_SHA256',
+      type: 'string',
+      category: 'development',
+      required: false,
+      description: 'SHA-256 of the built Worker bundle',
+      usedIn: ['wrangler'],
+      wranglerVar: 'BUNDLE_SHA256',
+      example: '517306de157ef8b0a9de0c8a680b6244f9ed5ccab2c33da0dc8c2ffb89f3a451',
+      notes:
+        'Injected at deploy time like VERSION. Vars are runtime metadata rather than bundled code, so this does not alter the hash it describes. Matches the entry in the GitHub release checksums.txt.',
     },
   ],
 };

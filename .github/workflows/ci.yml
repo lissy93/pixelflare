@@ -257,7 +257,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain -- packages/docs)" ]; then
             echo "::error::Generated docs are stale. Run 'pnpm docs:gen' and commit the result."
-            git status --short -- packages/docs
+            git --no-pager diff -- packages/docs
             exit 1
           fi
 

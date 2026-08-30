@@ -9,7 +9,7 @@ priority: 61
 This page provides a complete reference for all environment variables used in Pixelflare.
 
 :::info Summary
-**93 total variables · 9 required · 84 optional · 14 sensitive · 1 deprecated**
+**95 total variables · 9 required · 86 optional · 14 sensitive · 1 deprecated**
 :::
 
 :::tip Auto-generated Documentation
@@ -172,6 +172,8 @@ Jump to any environment variable:
 - [`VITE_AUTH_MODE`](#vite-auth-mode)
 - [`VITE_DISABLE_SSR`](#vite-disable-ssr)
 - [`VERSION`](#version)
+- [`GIT_COMMIT`](#git-commit)
+- [`BUNDLE_SHA256`](#bundle-sha256)
 
 ## Usage Guide
 
@@ -1462,14 +1464,42 @@ Disable server-side rendering for auth compatibility
 
 ### `VERSION`
 
-Application version
+Application version, taken from the root package.json
 
-- **Type:** `string` <span class="default-value">(default: "0.1.0")</span>
+- **Type:** `string`
 - **Required:** <span class="optional-badge">optional</span>
-- **Default:** `"0.1.0"`
 - **Used in:** <span class="usage-badge">Wrangler Config</span>
 - **Example:** `0.1.0`
 - **Wrangler:** `VERSION`
+
+> [!TIP]
+> Build metadata, not configuration. Injected by scripts/tasks/09-deploy-workers.sh via `wrangler deploy --var`, so it is not written into the generated wrangler config. Reported by GET /v1/status.
+
+### `GIT_COMMIT`
+
+Git commit SHA the deployed Worker was built from
+
+- **Type:** `string`
+- **Required:** <span class="optional-badge">optional</span>
+- **Used in:** <span class="usage-badge">Wrangler Config</span>
+- **Example:** `8ba1357f0c2e4d1a9b3f5e7c8d0a2b4c6e8f0a1b`
+- **Wrangler:** `GIT_COMMIT`
+
+> [!TIP]
+> Injected at deploy time like VERSION. Suffixed with `-dirty` when built from an uncommitted working tree. Reported by GET /v1/status.
+
+### `BUNDLE_SHA256`
+
+SHA-256 of the built Worker bundle
+
+- **Type:** `string`
+- **Required:** <span class="optional-badge">optional</span>
+- **Used in:** <span class="usage-badge">Wrangler Config</span>
+- **Example:** `517306de157ef8b0a9de0c8a680b6244f9ed5ccab2c33da0dc8c2ffb89f3a451`
+- **Wrangler:** `BUNDLE_SHA256`
+
+> [!TIP]
+> Injected at deploy time like VERSION. Vars are runtime metadata rather than bundled code, so this does not alter the hash it describes. Matches the entry in the GitHub release checksums.txt.
 
 ---
 
@@ -1786,8 +1816,14 @@ KV_CACHE=
 # Disable server-side rendering for auth compatibility
 # VITE_DISABLE_SSR=
 
-# Application version
+# Application version, taken from the root package.json
 # VERSION=0.1.0
+
+# Git commit SHA the deployed Worker was built from
+# GIT_COMMIT=8ba1357f0c2e4d1a9b3f5e7c8d0a2b4c6e8f0a1b
+
+# SHA-256 of the built Worker bundle
+# BUNDLE_SHA256=517306de157ef8b0a9de0c8a680b6244f9ed5ccab2c33da0dc8c2ffb89f3a451
 
 ```
 
