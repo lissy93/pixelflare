@@ -46,8 +46,7 @@
     class="textarea textarea-bordered w-full transition-all duration-100 focus:border-primary focus:border-2 focus:outline-none"
     class:textarea-error={error}
     class:animate-shake={error}
-    {oninput}
-  ></textarea>
+    {oninput}></textarea>
 
   {#if error}
     <div class="label animate-fade-in flex-col items-start">

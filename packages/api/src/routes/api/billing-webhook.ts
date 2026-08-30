@@ -10,7 +10,7 @@ import { users } from '@database';
 import { eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type Stripe from 'stripe';
-import { BILLING, getPlanTierFromPriceId, type PlanTier } from '@pixflare/config';
+import { BILLING, getPlanTierFromPriceId } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
@@ -35,7 +35,7 @@ export async function handleStripeWebhook(c: Context<{ Bindings: Env }>) {
     // Verify webhook signature
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(c.env.STRIPE_SECRET_KEY, {
-      apiVersion: '2026-01-28.clover',
+      apiVersion: BILLING.STRIPE.API_VERSION,
     });
 
     const signature = c.req.header('stripe-signature');
@@ -166,7 +166,7 @@ async function handleSubscriptionUpdate(
         stripe_subscription_id: subscriptionId,
         subscription_status: status,
         subscription_current_period_end: currentPeriodEnd,
-        plan_tier: planTier as PlanTier,
+        plan_tier: planTier,
         billing_cycle: normalizedCycle,
         cancel_at_period_end: cancelAtPeriodEnd,
         updated_at: new Date().toISOString(),

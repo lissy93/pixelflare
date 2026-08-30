@@ -23,7 +23,7 @@ describe('triggerWebhooks', () => {
     mockEnv.WEBHOOK_QUEUE = {
       send: vi.fn().mockResolvedValue(undefined),
       sendBatch: vi.fn().mockResolvedValue(undefined),
-    } as any;
+    } as unknown as typeof mockEnv.WEBHOOK_QUEUE;
     vi.clearAllMocks();
   });
 
@@ -105,7 +105,7 @@ describe('triggerWebhooks', () => {
   });
 
   it('should gracefully handle missing WEBHOOK_QUEUE', async () => {
-    mockEnv.WEBHOOK_QUEUE = undefined as any;
+    mockEnv.WEBHOOK_QUEUE = undefined;
 
     // Should not throw
     await expect(

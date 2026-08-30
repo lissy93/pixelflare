@@ -86,8 +86,8 @@
                         >{t(
                           m[step.titleKey as keyof typeof m] as (
                             inputs?: Record<string, unknown>,
-                            options?: Record<string, unknown>,
-                          ) => string,
+                            options?: Record<string, unknown>
+                          ) => string
                         )}</span
                       >
                     </div>
@@ -95,8 +95,8 @@
                       {t(
                         m[step.descriptionKey as keyof typeof m] as (
                           inputs?: Record<string, unknown>,
-                          options?: Record<string, unknown>,
-                        ) => string,
+                          options?: Record<string, unknown>
+                        ) => string
                       )}
                     </p>
                   </div>

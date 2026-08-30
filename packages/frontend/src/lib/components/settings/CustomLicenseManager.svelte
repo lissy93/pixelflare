@@ -274,8 +274,7 @@
             placeholder={t(m.settings_customLicenses_copyrightPlaceholder)}
             rows="2"
             class="textarea textarea-bordered w-full focus:textarea-primary focus:outline-none transition-colors duration-200"
-            maxlength={MAX_COPYRIGHT_NOTICE_LENGTH}
-          ></textarea>
+            maxlength={MAX_COPYRIGHT_NOTICE_LENGTH}></textarea>
           <label for="license-copyright" class="label">
             <span class="label-text-alt opacity-70"
               >Optional. Max {MAX_COPYRIGHT_NOTICE_LENGTH} characters</span

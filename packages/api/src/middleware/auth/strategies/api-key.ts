@@ -1,10 +1,10 @@
 import { apiKeys } from '@database';
 import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
-import { isIpAllowed } from '../common';
 import { hashApiKey } from '@/lib/crypto';
 import { getDb } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { isIpAllowed } from '../common';
 
 export async function verifyApiKey(
   key: string,

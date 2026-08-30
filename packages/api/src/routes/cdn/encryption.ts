@@ -5,14 +5,19 @@
 
 import { CORS_HEADERS_CDN, type VariantPreset } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { getCountry, trackImageServe, getSvgSecurityHeaders } from './helpers';
 import { getLogger } from '@/middleware/logging';
+import {
+  getCountry,
+  trackImageServe,
+  getSvgSecurityHeaders,
+  type WaitUntilContext,
+} from './helpers';
 
 interface EncryptedImageContext {
   req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
-  executionCtx: ExecutionContext;
+  executionCtx: WaitUntilContext;
 }
 
 interface ImageMetadata {

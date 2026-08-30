@@ -2,12 +2,12 @@ import { decode } from '@auth/core/jwt';
 import { users } from '@database';
 import { eq } from 'drizzle-orm';
 import type { Env } from '@pixflare/shared/types';
-import { createAuthContext } from '../common';
-import { generateOwnerIdForAuthJS } from '../owner-generation/authjs';
-import type { AuthContext } from '../types';
 import { getDb } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { ensureUserExists } from '@/services/users';
+import { createAuthContext } from '../common';
+import { generateOwnerIdForAuthJS } from '../owner-generation/authjs';
+import type { AuthContext } from '../types';
 
 export async function authenticateWithAuthJS(c: {
   req: { header: (name: string) => string | undefined };

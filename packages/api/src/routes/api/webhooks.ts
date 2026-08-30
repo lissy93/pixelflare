@@ -4,12 +4,7 @@
  */
 
 import { RATE_LIMITS } from '@pixflare/config';
-import type {
-  WebhookResource,
-  WebhookDeliveryResource,
-  CreateWebhookRequest,
-  UpdateWebhookRequest,
-} from '@pixflare/shared/types';
+import type { WebhookResource, WebhookDeliveryResource } from '@pixflare/shared/types';
 import { ValidationError, QuotaExceededError } from '@/lib/errors';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { createRateLimitMiddleware } from '@/middleware/rate-limiter';
@@ -46,7 +41,7 @@ webhooksRouter.use('*', requireScopesByMethod());
 webhooksRouter.openapi(createWebhookRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
-  const request = c.req.valid('json') as CreateWebhookRequest;
+  const request = c.req.valid('json');
 
   // Validate URL
   validateWebhookUrl(request.url);
@@ -140,7 +135,7 @@ webhooksRouter.openapi(updateWebhookRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
   const { id } = c.req.valid('param');
-  const request = c.req.valid('json') as UpdateWebhookRequest;
+  const request = c.req.valid('json');
 
   // Validate URL if provided
   if (request.url) {

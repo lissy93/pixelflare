@@ -14,10 +14,10 @@ import type {
   ListAuditLogsParams,
   PaginatedResponse,
 } from '@pixflare/shared/types';
-import { generateAuditDescription } from './utils';
 import { getDateDaysAgo } from '@/lib/analytics';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { generateAuditDescription } from './utils';
 
 /**
  * Convert database AuditLog to AuditLogResource for API response

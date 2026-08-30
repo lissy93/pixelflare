@@ -69,6 +69,13 @@ export default ts.config(
       ],
       'svelte/no-unused-svelte-ignore': 'warn',
 
+      // New in eslint-plugin-svelte 3, warn until the existing violations are cleared
+      'svelte/no-navigation-without-resolve': 'warn',
+      'svelte/require-each-key': 'warn',
+      'svelte/prefer-svelte-reactivity': 'warn',
+      'svelte/prefer-writable-derived': 'warn',
+      'svelte/no-useless-children-snippet': 'warn',
+
       // General
       'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
       'prefer-const': 'error',

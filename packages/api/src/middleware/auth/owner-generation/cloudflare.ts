@@ -5,9 +5,9 @@ import {
   OWNER_USERNAME_HASH_LENGTH,
   OWNER_USERNAME_PREFIX_LENGTH,
 } from '@pixflare/config';
+import type { Database } from '@/lib/db';
 import { sanitizeUsername, hashUsername } from '../common';
 import type { AccessJwtClaims } from '../types';
-import type { Database } from '@/lib/db';
 
 async function findExistingUser(db: Database, claims: AccessJwtClaims): Promise<string | null> {
   try {

@@ -177,8 +177,7 @@
             rows="4"
             readonly
             value={embedCode}
-            onclick={(e) => e.currentTarget.select()}
-          ></textarea>
+            onclick={(e) => e.currentTarget.select()}></textarea>
         </div>
       </div>
 

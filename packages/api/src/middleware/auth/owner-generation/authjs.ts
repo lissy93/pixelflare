@@ -1,8 +1,8 @@
 import { users } from '@database';
 import { eq } from 'drizzle-orm';
 import { MAX_OWNER_USERNAME_LENGTH } from '@pixflare/config';
-import { sanitizeUsername, hashUsername } from '../common';
 import type { Database } from '@/lib/db';
+import { sanitizeUsername, hashUsername } from '../common';
 
 /**
  * Generate owner ID for Auth.js authentication

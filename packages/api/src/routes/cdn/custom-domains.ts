@@ -17,6 +17,7 @@ import { extractRequestedFormat } from '@pixflare/shared';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { rewriteProfileHtml } from '@/lib/html-rewriter-handlers';
+import type { WaitUntilContext } from './helpers';
 
 /**
  * Extract default hostnames from environment
@@ -87,7 +88,7 @@ interface CustomDomainContext {
   req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
-  executionCtx: ExecutionContext;
+  executionCtx: WaitUntilContext;
   set: (key: string, value: unknown) => void;
 }
 

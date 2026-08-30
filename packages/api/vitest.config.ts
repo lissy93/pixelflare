@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    include: ['src/**/*.test.ts'],
     // Suppress console output during tests for cleaner output
     silent: false,
     // Only show errors and warnings, suppress info/debug logs

@@ -7,9 +7,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Analytics data is dynamically typed from D1 */
 
 import type { Env, UsageStatsResource } from '@pixflare/shared/types';
-import { getStorageUsage } from './storage';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 import { extractDomain } from '@/lib/analytics-utils';
+import { getStorageUsage } from './storage';
 
 /**
  * Get user's overall usage statistics

@@ -20,8 +20,11 @@ export function getCountry(c: {
   return (cf?.country as string) || null;
 }
 
+// Only the bit of ExecutionContext we use, Hono and workers-types disagree on the rest
+export type WaitUntilContext = { waitUntil: (promise: Promise<unknown>) => void };
+
 export function trackImageServe(
-  ctx: ExecutionContext,
+  ctx: WaitUntilContext,
   env: Env,
   data: {
     owner: string;

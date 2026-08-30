@@ -184,8 +184,7 @@
             placeholder={t(m.image_altText_placeholder)}
             class="textarea textarea-bordered w-full h-20 resize-none
                    focus:textarea-primary focus:outline-none transition-colors duration-200"
-            maxlength="500"
-          ></textarea>
+            maxlength="500"></textarea>
           <label for="edit-alt" class="label">
             <span class="label-text-alt opacity-70">
               {editAlt.length}/500 characters

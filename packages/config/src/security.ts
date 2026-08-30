@@ -3,9 +3,6 @@
  * Note: HTTP headers moved to ./headers.ts
  */
 
-// Re-export security headers for backwards compatibility
-export { SECURITY_HEADERS, CSP_API, CSP_CDN, CSP_AUTHJS, HSTS_HEADER } from './headers.js';
-
 /**
  * Rate limiting configuration moved to api.ts for centralization
  * These constants are re-exported from api.ts for backward compatibility

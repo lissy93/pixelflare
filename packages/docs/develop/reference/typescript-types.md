@@ -34,7 +34,7 @@ interface AIAnalysisResource {
 ```
 
 | Field                | Type         | Required |
-| -------------------- | ------------ | -------- | --- |
+| -------------------- | ------------ | -------- |
 | `image_id`           | `string`     | Yes      |
 | `labels`             | `string[]`   | Yes      |
 | `label_scores`       | `number[]`   | Yes      |
@@ -96,7 +96,7 @@ interface UsageLimitInfo {
 ```
 
 | Field              | Type      | Required |
-| ------------------ | --------- | -------- | --- |
+| ------------------ | --------- | -------- |
 | `enabled`          | `boolean` | Yes      |
 | `current`          | `number`  | Yes      |
 | `limit`            | `number   | null`    | Yes |
@@ -122,7 +122,7 @@ interface AuditLogResource {
 ```
 
 | Field            | Type     | Required |
-| ---------------- | -------- | -------- | --- |
+| ---------------- | -------- | -------- |
 | `id`             | `string` | Yes      |
 | `created_at`     | `string` | Yes      |
 | `action`         | `string` | Yes      |
@@ -153,7 +153,7 @@ interface BackupConfigResource {
 ```
 
 | Field              | Type       | Required |
-| ------------------ | ---------- | -------- | ----- | --- |
+| ------------------ | ---------- | -------- |
 | `enabled`          | `boolean`  | Yes      |
 | `s3_endpoint`      | `string`   | Yes      |
 | `s3_region`        | `string`   | Yes      |
@@ -182,7 +182,7 @@ interface BackupStatsResource {
 ```
 
 | Field          | Type     | Required |
-| -------------- | -------- | -------- | --- |
+| -------------- | -------- | -------- |
 | `total_images` | `number` | Yes      |
 | `pending`      | `number` | Yes      |
 | `syncing`      | `number` | Yes      |
@@ -207,7 +207,7 @@ interface InvoiceInfo {
 ```
 
 | Field                | Type     | Required |
-| -------------------- | -------- | -------- | --- |
+| -------------------- | -------- | -------- |
 | `id`                 | `string` | Yes      |
 | `amount_paid`        | `number` | Yes      |
 | `amount_due`         | `number` | Yes      |
@@ -259,7 +259,7 @@ interface SubscriptionInfo {
 ```
 
 | Field                  | Type               | Required |
-| ---------------------- | ------------------ | -------- | ----- | --- |
+| ---------------------- | ------------------ | -------- |
 | `plan_tier`            | `string`           | Yes      |
 | `status`               | `string            | null`    | Yes   |
 | `current_period_start` | `string            | null`    | Yes   |
@@ -466,7 +466,7 @@ interface AlbumResource {
 ```
 
 | Field         | Type      | Required   |
-| ------------- | --------- | ---------- | --- |
+| ------------- | --------- | ---------- |
 | `album`       | `string`  | Yes        |
 | `title`       | `string`  | Yes        |
 | `description` | `string   | null`      | Yes |
@@ -492,7 +492,7 @@ interface TagResource {
 ```
 
 | Field         | Type     | Required |
-| ------------- | -------- | -------- | --- |
+| ------------- | -------- | -------- |
 | `tag`         | `string` | Yes      |
 | `description` | `string  | null`    | No  |
 | `color`       | `string  | null`    | No  |
@@ -517,7 +517,7 @@ interface ProfileResource {
 ```
 
 | Field                | Type      | Required   |
-| -------------------- | --------- | ---------- | --- |
+| -------------------- | --------- | ---------- |
 | `owner`              | `string`  | Yes        |
 | `name`               | `string   | null`      | Yes |
 | `profile_picture`    | `string   | null`      | Yes |
@@ -544,7 +544,7 @@ interface PublicProfileResource {
 ```
 
 | Field                 | Type     | Required |
-| --------------------- | -------- | -------- | --- |
+| --------------------- | -------- | -------- |
 | `owner`               | `string` | Yes      |
 | `name`                | `string  | null`    | Yes |
 | `profile_picture`     | `string  | null`    | Yes |
@@ -573,7 +573,7 @@ interface ApiKeyResource {
 ```
 
 | Field          | Type       | Required |
-| -------------- | ---------- | -------- | --- |
+| -------------- | ---------- | -------- |
 | `key_id`       | `string`   | Yes      |
 | `key`          | `string`   | No       |
 | `name`         | `string    | null`    | Yes |
@@ -605,7 +605,7 @@ interface CustomLicenseResource {
 ```
 
 | Field                  | Type      | Required |
-| ---------------------- | --------- | -------- | --- |
+| ---------------------- | --------- | -------- |
 | `id`                   | `string`  | Yes      |
 | `name`                 | `string`  | Yes      |
 | `spdx_identifier`      | `string   | null`    | Yes |
@@ -638,7 +638,7 @@ interface WebhookResource {
 ```
 
 | Field               | Type             | Required |
-| ------------------- | ---------------- | -------- | --- |
+| ------------------- | ---------------- | -------- |
 | `id`                | `string`         | Yes      |
 | `url`               | `string`         | Yes      |
 | `events`            | `WebhookEvent[]` | Yes      |
@@ -666,7 +666,7 @@ interface WebhookDeliveryResource {
 ```
 
 | Field          | Type     | Required |
-| -------------- | -------- | -------- | --- |
+| -------------- | -------- | -------- |
 | `id`           | `string` | Yes      |
 | `event_type`   | `string` | Yes      |
 | `status`       | `number` | Yes      |

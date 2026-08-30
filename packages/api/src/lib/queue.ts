@@ -48,7 +48,7 @@ export async function enqueueVariantGenerationBatch(
       album_slug: albumSlug,
       filename,
       variant,
-    } as VariantQueueMessage,
+    },
   }));
 
   await queue.sendBatch(messages);

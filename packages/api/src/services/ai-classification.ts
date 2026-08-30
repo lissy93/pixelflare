@@ -96,7 +96,7 @@ async function runClassification(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- DETR model not in Cloudflare AI type definitions yet
     const result = (await ai.run(AI_MODELS.CLASSIFIER as any, {
       image: Array.from(new Uint8Array(imageData)),
-    })) as Array<{ label: string; score: number }>;
+    })) as unknown as Array<{ label: string; score: number }>;
 
     if (!result || result.length === 0) {
       return { labels: [], scores: [] };

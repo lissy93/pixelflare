@@ -4,7 +4,6 @@
  * Custom domain management endpoints with OpenAPI documentation
  */
 
-import type { CreateCustomDomainRequest } from '@pixflare/shared/types';
 import {
   ForbiddenError,
   NotFoundError,
@@ -69,7 +68,7 @@ customDomainRouter.openapi(getCustomDomainRoute, async (c) => {
 customDomainRouter.openapi(createCustomDomainRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
-  const body = c.req.valid('json') as CreateCustomDomainRequest;
+  const body = c.req.valid('json');
 
   if (c.env.ENABLE_CUSTOM_DOMAINS !== 'true') {
     throw new ServiceUnavailableError('Custom domains feature is not enabled');

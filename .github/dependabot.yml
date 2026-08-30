@@ -35,3 +35,7 @@ updates:
       default-days: 7
     commit-message:
       prefix: infra
+    ignore:
+      # Cloudflare v5 is a rewrite, needs a state migration not a version bump
+      - dependency-name: cloudflare/cloudflare
+        update-types: ['version-update:semver-major']

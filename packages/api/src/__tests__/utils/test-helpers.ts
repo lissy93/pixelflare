@@ -2,7 +2,7 @@
  * Test utilities and helpers
  */
 
-import { vi } from 'vitest';
+import { vi, type Mock } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
 import type { Database } from '@/lib/db';
 
@@ -162,7 +162,14 @@ export function createMockAuth(overrides: Partial<any> = {}) {
 /**
  * Create mock logger
  */
-export function createMockLogger() {
+type MockLogger = Record<
+  'debug' | 'info' | 'warn' | 'error' | 'child' | 'log' | 'formatDevLog',
+  Mock
+> & {
+  context: object;
+};
+
+export function createMockLogger(): MockLogger {
   const logger = {
     debug: vi.fn(),
     info: vi.fn(),

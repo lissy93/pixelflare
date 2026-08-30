@@ -7,7 +7,7 @@ import js from '@eslint/js';
 import ts from 'typescript-eslint';
 import globals from 'globals';
 import security from 'eslint-plugin-security';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 
 export default ts.config(
   // Base recommended rules
@@ -57,7 +57,7 @@ export default ts.config(
       'security/detect-unsafe-regex': 'error',
 
       // Import Management
-      'import/order': [
+      'import-x/order': [
         'warn',
         {
           groups: [
@@ -69,11 +69,8 @@ export default ts.config(
             'index', // Index imports
           ],
           pathGroups: [
-            {
-              pattern: '@pixflare/**',
-              group: 'internal',
-              position: 'after',
-            },
+            { pattern: '@pixflare/**', group: 'internal', position: 'before' },
+            { pattern: '@/**', group: 'internal', position: 'after' },
           ],
           pathGroupsExcludedImportTypes: ['builtin'],
           alphabetize: {
@@ -83,9 +80,9 @@ export default ts.config(
           'newlines-between': 'never',
         },
       ],
-      'import/no-unused-modules': 'off', // Can be too noisy in dev
-      'import/no-duplicates': 'error',
-      'import/no-unresolved': 'off', // TypeScript handles this
+      'import-x/no-unused-modules': 'off', // Can be too noisy in dev
+      'import-x/no-duplicates': 'error',
+      'import-x/no-unresolved': 'off', // TypeScript handles this
 
       // General
       'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],

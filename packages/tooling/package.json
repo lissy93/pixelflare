@@ -30,15 +30,16 @@
     "./tsconfig/lib.json": "./tsconfig/lib.json"
   },
   "dependencies": {
-    "@eslint/js": "^9.16.0",
+    "@eslint/js": "^10.0.1",
     "eslint": "catalog:",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-security": "^3.0.1",
-    "eslint-plugin-svelte": "^2.46.1",
-    "globals": "^15.13.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-security": "^4.0.1",
+    "eslint-plugin-svelte": "^3.23.0",
+    "globals": "^17.11.0",
     "prettier": "catalog:",
-    "prettier-plugin-svelte": "^3.3.2",
+    "prettier-plugin-svelte": "^4.1.1",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.18.2"
+    "typescript-eslint": "^8.68.0"
   }
 }

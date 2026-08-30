@@ -172,11 +172,25 @@
             <!-- Value -->
             <div class="text-3xl md:text-4xl font-bold text-primary mb-2">
               {#if spec.animate}
-                {animatedValue.toFixed(
-                  1
-                )}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: never, options?: never) => string) : ''}
+                {animatedValue.toFixed(1)}{spec.suffixKey
+                  ? t(
+                      m[spec.suffixKey as keyof typeof m] as (
+                        inputs?: never,
+                        options?: never
+                      ) => string
+                    )
+                  : ''}
               {:else}
-                {t(m[spec.valueKey as keyof typeof m] as (inputs?: never, options?: never) => string)}{spec.suffixKey ? t(m[spec.suffixKey as keyof typeof m] as (inputs?: never, options?: never) => string) : ''}
+                {t(
+                  m[spec.valueKey as keyof typeof m] as (inputs?: never, options?: never) => string
+                )}{spec.suffixKey
+                  ? t(
+                      m[spec.suffixKey as keyof typeof m] as (
+                        inputs?: never,
+                        options?: never
+                      ) => string
+                    )
+                  : ''}
               {/if}
             </div>
 
@@ -209,11 +223,21 @@
                   <Icon size={20} />
                 </div>
                 <h4 class="card-title text-lg">
-                  {t(m[integration.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
+                  {t(
+                    m[integration.nameKey as keyof typeof m] as (
+                      inputs?: never,
+                      options?: never
+                    ) => string
+                  )}
                 </h4>
               </div>
               <p class="text-sm text-base-content/70">
-                {t(m[integration.descriptionKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
+                {t(
+                  m[integration.descriptionKey as keyof typeof m] as (
+                    inputs?: never,
+                    options?: never
+                  ) => string
+                )}
               </p>
             </div>
           </div>

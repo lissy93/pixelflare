@@ -38,14 +38,7 @@ export type AuditAction = 'create' | 'update' | 'delete' | 'restore';
  * Resource types that can be audited
  */
 export type AuditResourceType =
-  | 'image'
-  | 'album'
-  | 'tag'
-  | 'api_key'
-  | 'backup_config'
-  | 'favourite'
-  | 'user'
-  | 'encryption';
+  'image' | 'album' | 'tag' | 'api_key' | 'backup_config' | 'favourite' | 'user' | 'encryption';
 
 /**
  * Audit log entry status

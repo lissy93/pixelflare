@@ -21,18 +21,7 @@ export type ThemeSetting =
   | 'emerald';
 
 export type LanguageSetting =
-  | 'en'
-  | 'es'
-  | 'fr'
-  | 'zh'
-  | 'hi'
-  | 'ar'
-  | 'pt'
-  | 'de'
-  | 'id'
-  | 'ru'
-  | 'ko'
-  | 'it';
+  'en' | 'es' | 'fr' | 'zh' | 'hi' | 'ar' | 'pt' | 'de' | 'id' | 'ru' | 'ko' | 'it';
 
 export type ViewMode = 'regular' | 'expanded';
 export type UrlFormat = 'full' | 'short';

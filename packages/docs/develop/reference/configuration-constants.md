@@ -532,8 +532,7 @@ RATE_LIMITS.customTransform.maxVariantsPerImage;
 {
   // Stripe product/price IDs
   STRIPE: {
-    // Real Stripe Price IDs (not lookup keys)
-    PRICE...
+    // Pinned Stripe API version, bump alongside the str...
 ```
 
 ---

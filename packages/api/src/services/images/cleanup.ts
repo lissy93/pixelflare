@@ -10,11 +10,11 @@ import { eq, and, sql } from 'drizzle-orm';
 import type { VariantPreset, Env } from '@pixflare/shared/types';
 import { buildR2Key, buildR2VariantKey } from '@pixflare/shared/urls';
 import { parseJsonSafe } from '@pixflare/shared/utils';
-import { getImageById } from './queries';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { triggerWebhooks } from '@/services/webhooks';
+import { getImageById } from './queries';
 
 /**
  * Permanently delete an image (hard delete)

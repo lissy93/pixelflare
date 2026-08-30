@@ -62,7 +62,7 @@ export async function cleanupOldDeliveries(db: Database): Promise<number> {
 
     return totalDeleted;
   } catch (error) {
-    logger.error('Webhook delivery cleanup failed', error as Error);
+    logger.error('Webhook delivery cleanup failed', error);
     throw error;
   }
 }

@@ -140,7 +140,7 @@ async function getCachedPlanTier(
 
     // Cache the result (fail silently if KV write fails)
     try {
-      await kv.put(cacheKey, JSON.stringify({ planTier, cachedAt: Date.now() } as CachedPlanData), {
+      await kv.put(cacheKey, JSON.stringify({ planTier, cachedAt: Date.now() }), {
         expirationTtl: RATE_LIMITS.cache.planTierTtl,
       });
       logger.debug('Plan tier cached', { planTier });

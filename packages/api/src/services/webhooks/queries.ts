@@ -11,11 +11,11 @@ import type {
   UpdateWebhookRequest,
 } from '@pixflare/shared/types';
 import { generateShortId, now } from '@pixflare/shared/utils';
+import type { Database } from '@/lib/db';
+import { NotFoundError } from '@/lib/errors';
 import type { WebhookWithEvents } from './types';
 import { WEBHOOK_CONFIG } from './types';
 import { generateWebhookSecret } from './validation';
-import type { Database } from '@/lib/db';
-import { NotFoundError } from '@/lib/errors';
 
 /**
  * List all webhooks for a user
