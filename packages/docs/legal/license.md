@@ -166,6 +166,140 @@ Internal packages in the monorepo.
 
 ## License Definitions
 
+### MIT License
+
+A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
+
+<details>
+<summary>Details</summary>
+
+**Permissions:**
+
+- <span class="green">✓</span> Commercial Use
+- <span class="green">✓</span> Modifications
+- <span class="green">✓</span> Distribution
+- <span class="green">✓</span> Private Use
+
+**Conditions:**
+
+- <span class="blue">ⓘ</span> Include Copyright
+
+**Limitations:**
+
+- <span class="red">✗</span> Liability
+- <span class="red">✗</span> Warranty
+
+You can read the full license text [here](http://choosealicense.com/licenses/mit/).
+
+</details>
+
+### Apache License 2.0
+
+A permissive license whose main conditions require preservation of copyright and license notices. Contributors provide an express grant of patent rights. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
+
+<details>
+<summary>Details</summary>
+
+**Permissions:**
+
+- <span class="green">✓</span> Commercial Use
+- <span class="green">✓</span> Modifications
+- <span class="green">✓</span> Distribution
+- <span class="green">✓</span> Patent Use
+- <span class="green">✓</span> Private Use
+
+**Conditions:**
+
+- <span class="blue">ⓘ</span> Include Copyright
+- <span class="blue">ⓘ</span> Document Changes
+
+**Limitations:**
+
+- <span class="red">✗</span> Trademark Use
+- <span class="red">✗</span> Liability
+- <span class="red">✗</span> Warranty
+
+You can read the full license text [here](http://choosealicense.com/licenses/apache-2.0/).
+
+</details>
+
+### ISC License
+
+A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the <a href="/licenses/bsd-2-clause/">BSD 2-Clause</a> and <a href="/licenses/mit/">MIT</a> licenses, removing some language that is no longer necessary.
+
+<details>
+<summary>Details</summary>
+
+**Permissions:**
+
+- <span class="green">✓</span> Commercial Use
+- <span class="green">✓</span> Distribution
+- <span class="green">✓</span> Modifications
+- <span class="green">✓</span> Private Use
+
+**Conditions:**
+
+- <span class="blue">ⓘ</span> Include Copyright
+
+**Limitations:**
+
+- <span class="red">✗</span> Liability
+- <span class="red">✗</span> Warranty
+
+You can read the full license text [here](http://choosealicense.com/licenses/isc/).
+
+</details>
+
+### BSD 2-Clause "Simplified" License
+
+A permissive license that comes in two variants, the <a href="/licenses/bsd-2-clause/">BSD 2-Clause</a> and <a href="/licenses/bsd-3-clause/">BSD 3-Clause</a>. Both have very minute differences to the MIT license.
+
+<details>
+<summary>Details</summary>
+
+**Permissions:**
+
+- <span class="green">✓</span> Commercial Use
+- <span class="green">✓</span> Modifications
+- <span class="green">✓</span> Distribution
+- <span class="green">✓</span> Private Use
+
+**Conditions:**
+
+- <span class="blue">ⓘ</span> Include Copyright
+
+**Limitations:**
+
+- <span class="red">✗</span> Liability
+- <span class="red">✗</span> Warranty
+
+You can read the full license text [here](http://choosealicense.com/licenses/bsd-2-clause/).
+
+</details>
+
+### BSD Zero Clause License
+
+The BSD Zero Clause license goes further than the BSD 2-Clause license to allow you unlimited freedom with the software without requirements to include the copyright notice, license text, or disclaimer in either source or binary forms.
+
+<details>
+<summary>Details</summary>
+
+**Permissions:**
+
+- <span class="green">✓</span> Commercial Use
+- <span class="green">✓</span> Distribution
+- <span class="green">✓</span> Modifications
+- <span class="green">✓</span> Private Use
+
+**Limitations:**
+
+- <span class="red">✗</span> Liability
+- <span class="red">✗</span> Warranty
+
+You can read the full license text [here](http://choosealicense.com/licenses/0bsd/).
+
+</details>
+
 ---
 
 :::info Generation Summary

@@ -167,24 +167,56 @@ const getPackageUrl = (pkg, info) => {
   return `https://www.npmjs.com/package/${pkg}`;
 };
 
-const fetchLicenseInfo = (licenseKey) => {
-  const { execSync } = require('child_process');
-  const keyMap = {
-    'MIT': 'mit', 'Apache-2.0': 'apache-2.0', 'ISC': 'isc',
-    'BSD-2-Clause': 'bsd-2-clause', 'BSD-3-Clause': 'bsd-3-clause', '0BSD': '0bsd',
-    'GPL-3.0': 'gpl-3.0', 'LGPL-3.0': 'lgpl-3.0', 'MPL-2.0': 'mpl-2.0'
-  };
-  const key = keyMap[licenseKey];
-  if (!key) return null;
-
-  try {
-    const token = process.env.GITHUB_TOKEN;
-    const headers = token ? `-H "Authorization: token ${token}"` : '';
-    const response = execSync(`curl -s ${headers} https://api.github.com/licenses/${key}`, { encoding: 'utf-8' });
-    return JSON.parse(response);
-  } catch (e) {
-    return null;
-  }
+// Static license metadata, previously fetched from the GitHub API on every run
+const LICENSE_INFO = {
+  'MIT': {
+    name: "MIT License",
+    description: "A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code.",
+    permissions: ["commercial-use", "modifications", "distribution", "private-use"],
+    conditions: ["include-copyright"],
+    limitations: ["liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/mit/",
+  },
+  'Apache-2.0': {
+    name: "Apache License 2.0",
+    description: "A permissive license whose main conditions require preservation of copyright and license notices. Contributors provide an express grant of patent rights. Licensed works, modifications, and larger works may be distributed under different terms and without source code.",
+    permissions: ["commercial-use", "modifications", "distribution", "patent-use", "private-use"],
+    conditions: ["include-copyright", "document-changes"],
+    limitations: ["trademark-use", "liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/apache-2.0/",
+  },
+  'ISC': {
+    name: "ISC License",
+    description: "A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the <a href=\"/licenses/bsd-2-clause/\">BSD 2-Clause</a> and <a href=\"/licenses/mit/\">MIT</a> licenses, removing some language that is no longer necessary.",
+    permissions: ["commercial-use", "distribution", "modifications", "private-use"],
+    conditions: ["include-copyright"],
+    limitations: ["liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/isc/",
+  },
+  'BSD-2-Clause': {
+    name: "BSD 2-Clause \"Simplified\" License",
+    description: "A permissive license that comes in two variants, the <a href=\"/licenses/bsd-2-clause/\">BSD 2-Clause</a> and <a href=\"/licenses/bsd-3-clause/\">BSD 3-Clause</a>. Both have very minute differences to the MIT license.",
+    permissions: ["commercial-use", "modifications", "distribution", "private-use"],
+    conditions: ["include-copyright"],
+    limitations: ["liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/bsd-2-clause/",
+  },
+  'BSD-3-Clause': {
+    name: "BSD 3-Clause \"New\" or \"Revised\" License",
+    description: "A permissive license similar to the <a href=\"/licenses/bsd-2-clause/\">BSD 2-Clause License</a>, but with a 3rd clause that prohibits others from using the name of the copyright holder or its contributors to promote derived products without written consent.",
+    permissions: ["commercial-use", "modifications", "distribution", "private-use"],
+    conditions: ["include-copyright"],
+    limitations: ["liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/bsd-3-clause/",
+  },
+  '0BSD': {
+    name: "BSD Zero Clause License",
+    description: "The BSD Zero Clause license goes further than the BSD 2-Clause license to allow you unlimited freedom with the software without requirements to include the copyright notice, license text, or disclaimer in either source or binary forms.",
+    permissions: ["commercial-use", "distribution", "modifications", "private-use"],
+    conditions: [],
+    limitations: ["liability", "warranty"],
+    html_url: "http://choosealicense.com/licenses/0bsd/",
+  },
 };
 
 const generateChartUrl = (licenses) => {
@@ -242,9 +274,9 @@ html.dark .license-unknown { background: #374151; color: #e5e7eb; }
 
   md += `## License Definitions\n\n`;
   const capitalize = s => s.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  [...new Set(Array.from(licenses.byLicense.keys()).filter(l => ['MIT', 'Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD'].includes(l)))].forEach(key => {
-    const info = fetchLicenseInfo(key);
-    if (!info?.name) return;
+  [...new Set(Array.from(licenses.byLicense.keys()))].forEach(key => {
+    const info = LICENSE_INFO[key];
+    if (!info) return;
     md += `### ${info.name}\n\n${info.description}\n\n<details>\n<summary>Details</summary>\n\n`;
     if (info.permissions?.length) md += `**Permissions:**\n${info.permissions.map(p => `- <span class="green">✓</span> ${capitalize(p)}`).join('\n')}\n\n`;
     if (info.conditions?.length) md += `**Conditions:**\n${info.conditions.map(c => `- <span class="blue">ⓘ</span> ${capitalize(c)}`).join('\n')}\n\n`;
