@@ -336,7 +336,7 @@ export async function syncImageToS3(
       new PutObjectCommand({
         Bucket: config.s3_bucket,
         Key: s3Key,
-        Body: imageData.body as ReadableStream,
+        Body: imageData.body as unknown as ReadableStream,
         ContentType: image.content_type ?? undefined,
       })
     );
