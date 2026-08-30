@@ -65,21 +65,29 @@ const parsePackageJson = (filePath) => {
   };
 };
 
-const findPackageInNodeModules = (packageName, nodeModulesPath) => {
-  const regularPath = path.join(nodeModulesPath, packageName, 'package.json');
-  if (fs.existsSync(regularPath)) return regularPath;
+// Resolve from the package that declares the dep, the shared store can hold stale versions
+const findPackageInNodeModules = (packageName, nodeModulesPath, declaredBy) => {
+  const candidates = [];
+  if (declaredBy) {
+    candidates.push(path.resolve(PROJECT_ROOT, declaredBy, 'node_modules', packageName, 'package.json'));
+  }
+  candidates.push(path.join(nodeModulesPath, packageName, 'package.json'));
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
 
   const pnpmPath = path.join(nodeModulesPath, '.pnpm');
   if (!fs.existsSync(pnpmPath)) return null;
 
   try {
-    const searchPrefix = packageName.replace('/', '+');
-    const entries = fs.readdirSync(pnpmPath).sort();
+    const searchPrefix = packageName.replace('/', '+') + '@';
+    const entries = fs
+      .readdirSync(pnpmPath)
+      .filter((entry) => entry.startsWith(searchPrefix))
+      .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
     for (const entry of entries) {
-      if (entry.startsWith(searchPrefix + '@')) {
-        const pkgPath = path.join(pnpmPath, entry, 'node_modules', packageName, 'package.json');
-        if (fs.existsSync(pkgPath)) return pkgPath;
-      }
+      const pkgPath = path.join(pnpmPath, entry, 'node_modules', packageName, 'package.json');
+      if (fs.existsSync(pkgPath)) return pkgPath;
     }
   } catch (e) {}
   return null;
@@ -90,7 +98,8 @@ const collectAllDependencies = (packages) => {
   packages.forEach(pkg => {
     [...Object.entries(pkg.dependencies), ...Object.entries(pkg.devDependencies)].forEach(([name, version]) => {
       if (version.startsWith('workspace:') || name.startsWith('@pixflare/')) return;
-      if (!allDeps.has(name)) allDeps.set(name, { version, usedBy: [] });
+      if (!allDeps.has(name))
+        allDeps.set(name, { version, usedBy: [], declaredBy: path.dirname(pkg.path) });
       if (pkg.name) allDeps.get(name).usedBy.push(pkg.name);
     });
   });
@@ -105,7 +114,7 @@ const collectDependencyLicenses = (allDeps) => {
   const byPackage = new Map();
 
   allDeps.forEach((depInfo, packageName) => {
-    const pkgPath = findPackageInNodeModules(packageName, nodeModulesPath);
+    const pkgPath = findPackageInNodeModules(packageName, nodeModulesPath, depInfo.declaredBy);
     if (!pkgPath) {
       byPackage.set(packageName, { license: 'Not found', version: depInfo.version, usedBy: depInfo.usedBy, homepage: null, repository: null });
       return;

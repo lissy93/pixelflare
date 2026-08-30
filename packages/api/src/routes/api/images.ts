@@ -509,7 +509,7 @@ imagesRouter.openapi(deleteVariantRoute, async (c) => {
     logger.info('Variant deleted from R2', { imageId, variantKey, r2Key });
   } catch (error) {
     logger.error('Failed to delete variant from R2', error, { imageId, variantKey, r2Key });
-    throw new Error('Failed to delete variant from storage');
+    throw new Error('Failed to delete variant from storage', { cause: error });
   }
 
   // Invalidate CDN cache
@@ -602,7 +602,7 @@ imagesRouter.openapi(regenerateVariantRoute, async (c) => {
     logger.info('Variant deleted from R2 for regeneration', { imageId, variantKey, r2Key });
   } catch (error) {
     logger.error('Failed to delete variant from R2', error, { imageId, variantKey, r2Key });
-    throw new Error('Failed to delete variant from storage');
+    throw new Error('Failed to delete variant from storage', { cause: error });
   }
 
   // Invalidate CDN cache

@@ -125,8 +125,7 @@
           placeholder={t(m.profile_description)}
           class="textarea textarea-bordered w-full"
           rows="3"
-          maxlength="256"
-        ></textarea>
+          maxlength="256"></textarea>
       </div>
 
       <div>

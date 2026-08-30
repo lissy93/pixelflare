@@ -101,7 +101,7 @@ encryptionRouter.openapi(rotateEncryptionKeyRoute, async (c) => {
 // @ts-expect-error - Handler returns success, errors thrown by middleware
 encryptionRouter.openapi(exportKeyBundleRoute, async (c) => {
   const auth = c.get('auth');
-  const body = c.req.valid('json') as { kver?: number; passphrase: string };
+  const body = c.req.valid('json');
 
   if (!c.env.ENCRYPTION_ROOT_KEY) {
     throw new ServiceUnavailableError('Encryption not configured');

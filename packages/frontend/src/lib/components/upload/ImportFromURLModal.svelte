@@ -268,8 +268,7 @@
               class="textarea textarea-bordered w-full resize-none
                      focus:textarea-primary focus:outline-none transition-colors duration-200"
               class:textarea-error={error}
-              required
-            ></textarea>
+              required></textarea>
             {#if error}
               <label for="bulk-urls" class="label">
                 <span class="label-text-alt text-error">{error}</span>

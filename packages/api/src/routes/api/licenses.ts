@@ -3,10 +3,6 @@
  * CRUD endpoints for user-defined license management
  */
 
-import type {
-  CreateCustomLicenseRequest,
-  UpdateCustomLicenseRequest,
-} from '@pixflare/shared/types';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import {
   createCustomLicenseRoute,
@@ -30,7 +26,7 @@ licensesRouter.use('*', requireScopesByMethod());
  */
 licensesRouter.openapi(createCustomLicenseRoute, async (c) => {
   const auth = c.get('auth');
-  const request = c.req.valid('json') as CreateCustomLicenseRequest;
+  const request = c.req.valid('json');
 
   const license = await createCustomLicense(c.get('db'), auth.owner, request);
 
@@ -56,7 +52,7 @@ licensesRouter.openapi(listCustomLicensesRoute, async (c) => {
 licensesRouter.openapi(updateCustomLicenseRoute, async (c) => {
   const auth = c.get('auth');
   const { id } = c.req.valid('param');
-  const request = c.req.valid('json') as UpdateCustomLicenseRequest;
+  const request = c.req.valid('json');
 
   const license = await updateCustomLicense(c.get('db'), id, auth.owner, request);
 

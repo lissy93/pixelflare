@@ -16,7 +16,6 @@ import type {
   CustomDomainQueueMessage,
   WebhookQueueMessage,
 } from '@pixflare/shared/types';
-import { createAuthConfig } from './lib/authjs';
 import { createLogger, setGlobalEnvironment, type Logger } from '@/lib/logger';
 import { corsPublicAPI, corsAuthenticatedAPI, corsAuthJS, corsAuthCheck } from '@/middleware/cors';
 import { customDomainMiddleware } from '@/middleware/custom-domain';
@@ -29,6 +28,7 @@ import { handleWebhookQueue } from '@/queue/webhook-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
 import { rootRouter } from '@/routes/root';
+import { createAuthConfig } from './lib/authjs';
 
 const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
 

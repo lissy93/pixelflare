@@ -210,8 +210,7 @@
             placeholder={t(m.api_keys_allowed_ips_placeholder)}
             rows="2"
             bind:value={allowedIpsText}
-            disabled={creating}
-          ></textarea>
+            disabled={creating}></textarea>
           <span class="label-text-alt opacity-70 mt-1">{t(m.api_keys_allowed_ips_hint)}</span>
         </div>
 

@@ -831,7 +831,7 @@ Workers AI binding
 - **Used in:** <span class="usage-badge">Worker Binding</span>
 
 > [!TIP]
-> Cloudflare AI binding (configured by Terraform if ENABLE*AI*\*=true)
+> Cloudflare AI binding (configured by Terraform if ENABLE_AI_*=true)
 
 ### `VECTORIZE`
 
@@ -1150,7 +1150,7 @@ Number of days to retain soft-deleted images
 
 Cron schedule for cleanup job (daily at 1 AM UTC)
 
-- **Type:** `string` <span class="default-value">(default: "0 1 \* \* \*")</span>
+- **Type:** `string` <span class="default-value">(default: "0 1 * * *")</span>
 - **Required:** <span class="optional-badge">optional</span>
 - **Default:** `"0 1 * * *"`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
@@ -1162,7 +1162,7 @@ Cron schedule for cleanup job (daily at 1 AM UTC)
 
 Cron schedule for analytics aggregation (daily at 2 AM UTC)
 
-- **Type:** `string` <span class="default-value">(default: "0 2 \* \* \*")</span>
+- **Type:** `string` <span class="default-value">(default: "0 2 * * *")</span>
 - **Required:** <span class="optional-badge">optional</span>
 - **Default:** `"0 2 * * *"`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
@@ -1174,7 +1174,7 @@ Cron schedule for analytics aggregation (daily at 2 AM UTC)
 
 Cron schedule for backup sync (daily at 3 AM UTC)
 
-- **Type:** `string` <span class="default-value">(default: "0 3 \* \* \*")</span>
+- **Type:** `string` <span class="default-value">(default: "0 3 * * *")</span>
 - **Required:** <span class="optional-badge">optional</span>
 - **Default:** `"0 3 * * *"`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>

@@ -6,6 +6,9 @@
 export const BILLING = {
   // Stripe product/price IDs
   STRIPE: {
+    // Pinned Stripe API version, bump alongside the stripe package
+    API_VERSION: '2026-08-26.dahlia',
+
     // Real Stripe Price IDs (not lookup keys)
     PRICES: {
       STARTER_MONTHLY: 'price_1Sg72uGhjQljVLzv8lLWAKEN',

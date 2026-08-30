@@ -25,7 +25,7 @@ package-lock.json
 pnpm-lock.yaml
 *.tsbuildinfo
 packages/i18n/src/paraglide/
-packages/i18n/project.inlang/settings.json
+packages/i18n/project.inlang/
 packages/shared/docs-manifest.json
 
 # VitePress

@@ -23,6 +23,7 @@ import {
   authjsSessions,
 } from '@database';
 import { eq } from 'drizzle-orm';
+import { BILLING } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import type { Database } from '@/lib/db';
 import { ValidationError, NotFoundError } from '@/lib/errors';
@@ -154,7 +155,7 @@ export async function deleteUserAccount(
       try {
         const stripe = (await import('stripe')).default;
         const stripeClient = new stripe(env.STRIPE_SECRET_KEY, {
-          apiVersion: '2026-01-28.clover',
+          apiVersion: BILLING.STRIPE.API_VERSION,
         });
         await stripeClient.subscriptions.cancel(userData.stripe_subscription_id);
       } catch (error) {

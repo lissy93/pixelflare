@@ -167,7 +167,7 @@ export function normalizeImageFormat(input: string): UrlSafeImageFormat | null {
     return 'jpeg';
   }
 
-  return normalized as UrlSafeImageFormat;
+  return normalized;
 }
 
 /**

@@ -25,14 +25,6 @@ import {
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
-import {
-  getAuthenticatedOwner,
-  getCountry,
-  trackImageServe,
-  countCustomVariants,
-  getSvgSecurityHeaders,
-} from './helpers';
-import { lookupImageByPath, isPrivateImage } from './image-lookup';
 import { getDb } from '@/lib/db';
 import { canAccessPremiumFeature, getPremiumFeatureErrorMessage } from '@/lib/feature-access';
 import { checkCustomTransformRateLimit } from '@/lib/rate-limit';
@@ -40,12 +32,21 @@ import { extractSafeClientHeaders } from '@/lib/request-utils';
 import { getObject, getOriginalKey } from '@/lib/storage';
 import { buildCustomCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
+import {
+  getAuthenticatedOwner,
+  getCountry,
+  trackImageServe,
+  countCustomVariants,
+  getSvgSecurityHeaders,
+  type WaitUntilContext,
+} from './helpers';
+import { lookupImageByPath, isPrivateImage } from './image-lookup';
 
 interface CustomTransformContext {
   req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
-  executionCtx: ExecutionContext;
+  executionCtx: WaitUntilContext;
 }
 
 export async function serveImageWithCustomTransform(

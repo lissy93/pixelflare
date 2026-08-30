@@ -29,15 +29,6 @@ import {
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
-import { serveEncryptedImage } from './encryption';
-import {
-  getAuthenticatedOwner,
-  getCountry,
-  trackImageServe,
-  normalizeImageFormat,
-  getSvgSecurityHeaders,
-} from './helpers';
-import { lookupImageByPath, isPrivateImage, type ImageRecord } from './image-lookup';
 import type { Database } from '@/lib/db';
 import { getDb } from '@/lib/db';
 import { enqueueVariantGeneration } from '@/lib/queue';
@@ -46,12 +37,22 @@ import { extractSafeClientHeaders } from '@/lib/request-utils';
 import { getObject, getVariantKey, getOriginalKey } from '@/lib/storage';
 import { shouldGenerateVariant, buildCfImageOptions } from '@/lib/variants';
 import { getLogger } from '@/middleware/logging';
+import { serveEncryptedImage } from './encryption';
+import {
+  getAuthenticatedOwner,
+  getCountry,
+  trackImageServe,
+  normalizeImageFormat,
+  getSvgSecurityHeaders,
+  type WaitUntilContext,
+} from './helpers';
+import { lookupImageByPath, isPrivateImage, type ImageRecord } from './image-lookup';
 
 export interface CoreServingContext {
   req: { header: (name: string) => string | undefined; url: string; raw: { cf?: unknown } };
   env: Env;
   json: (data: unknown, status: number) => Response;
-  executionCtx: ExecutionContext;
+  executionCtx: WaitUntilContext;
 }
 
 /**

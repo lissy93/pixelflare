@@ -7,9 +7,9 @@ import { auditLogs, type AuditLog } from '@database';
 import { and, eq, sql } from 'drizzle-orm';
 import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import type { ListAuditLogsParams } from '@pixflare/shared/types';
-import { generateAuditDescription } from './utils';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { generateAuditDescription } from './utils';
 
 /**
  * Escape a CSV field value

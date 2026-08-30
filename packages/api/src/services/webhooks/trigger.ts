@@ -5,9 +5,9 @@
 
 import type { Env, WebhookEvent, WebhookQueueMessage } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
-import { getWebhooksForEvent, updateLastTriggered } from './queries';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
+import { getWebhooksForEvent, updateLastTriggered } from './queries';
 
 const logger = createLogger({ service: 'webhooks' });
 

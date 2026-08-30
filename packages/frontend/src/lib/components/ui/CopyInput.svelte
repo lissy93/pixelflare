@@ -68,8 +68,7 @@
                whitespace-pre overflow-x-auto"
         style="tab-size: 2;"
         aria-label={label || 'Copy input'}
-        onclick={(e) => e.currentTarget.select()}
-      ></textarea>
+        onclick={(e) => e.currentTarget.select()}></textarea>
     {:else}
       <input
         type="text"

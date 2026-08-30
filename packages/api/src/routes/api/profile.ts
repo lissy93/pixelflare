@@ -4,7 +4,6 @@
  * User profile management endpoints with OpenAPI documentation
  */
 
-import type { UpdateProfileRequest } from '@pixflare/shared/types';
 import { createRouter, requireScopesByMethod } from '@/lib/router';
 import { getProfileRoute, updateProfileRoute } from '@/schemas/profile';
 import { getProfile, updateProfile } from '@/services/profile';
@@ -34,7 +33,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 profileRouter.openapi(updateProfileRoute, async (c) => {
   const auth = c.get('auth');
   const db = c.get('db');
-  const body = c.req.valid('json') as UpdateProfileRequest;
+  const body = c.req.valid('json');
 
   const profile = await updateProfile(db, auth.owner, body);
 

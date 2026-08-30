@@ -390,5 +390,4 @@ html.dark .status-500, html.dark .status-503 { color: #f87171; }
 
 Auto-generated from [`api/src/lib/errors.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/api/src/lib/errors.ts). Run `pnpm docs:gen` to update.
 :::
-
 <!-- END_error-code-listing -->

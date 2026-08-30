@@ -7,10 +7,10 @@
 import { createMiddleware } from 'hono/factory';
 import type { AuditAction, AuditResourceType, AuditStatus } from '@pixflare/config';
 import type { Env, AuditLogMetadata } from '@pixflare/shared/types';
-import type { AuthContext } from './auth';
 import { getDb } from '@/lib/db';
 import type { Logger } from '@/lib/logger';
 import { logAuditEntry } from '@/services/audit-logs/create';
+import type { AuthContext } from './auth';
 
 /* Map HTTP methods/requests to event types (like create, update, delete) */
 function getAuditAction(method: string, path: string): AuditAction | null {

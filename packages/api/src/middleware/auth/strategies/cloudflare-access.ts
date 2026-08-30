@@ -1,6 +1,6 @@
+import { createLogger } from '@/lib/logger';
 import { base64UrlDecode } from '../common';
 import type { AccessJwtClaims, JwkWithKid } from '../types';
-import { createLogger } from '@/lib/logger';
 
 const CERTS_CACHE_TTL_MS = 60 * 60 * 1000;
 const JWT_CLOCK_SKEW_SECONDS = 60;

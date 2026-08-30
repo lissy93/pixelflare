@@ -185,8 +185,7 @@
               class="textarea textarea-bordered w-full resize-none
                      focus:textarea-primary focus:outline-none transition-colors duration-200"
               rows="3"
-              disabled={saving}
-            ></textarea>
+              disabled={saving}></textarea>
           </div>
 
           <!-- Permission -->

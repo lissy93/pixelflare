@@ -1,5 +1,9 @@
 import { createMiddleware } from 'hono/factory';
 import type { Env } from '@pixflare/shared/types';
+import { getDb } from '@/lib/db';
+import { unauthorized } from '@/lib/errors';
+import { createLogger } from '@/lib/logger';
+import { ensureUserExists } from '@/services/users';
 import { createAuthContext } from './common';
 import { extractOwnerFromClaims } from './owner-generation/cloudflare';
 import { verifyApiKey } from './strategies/api-key';
@@ -8,10 +12,6 @@ import { extractJwtFromRequest, authenticateWithJwt } from './strategies/cloudfl
 import { checkMockAuth } from './strategies/mock';
 import { getAuthMode, isAuthDisabled, createNoAuthContext } from './strategies/no-auth';
 import type { AuthContext } from './types';
-import { getDb } from '@/lib/db';
-import { unauthorized } from '@/lib/errors';
-import { createLogger } from '@/lib/logger';
-import { ensureUserExists } from '@/services/users';
 
 export async function tryAuthenticate(c: {
   req: { header: (name: string) => string | undefined; raw: Request };

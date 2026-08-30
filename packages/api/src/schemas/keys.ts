@@ -5,9 +5,9 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
-import { ErrorResponses } from './resources';
 import { ApiKeyResourceSchema } from '@/lib/openapi-schemas';
 import { schemas } from '@/schemas/validation';
+import { ErrorResponses } from './resources';
 
 // ====================================================================================
 // GET /v1/keys - List API keys

@@ -150,11 +150,9 @@ describe('deliverWebhook', () => {
   });
 
   it('should handle timeout (AbortError)', async () => {
-    mockFetch.mockImplementation(() => {
-      const error = new Error('The operation was aborted');
-      error.name = 'AbortError';
-      return Promise.reject(error);
-    });
+    const error = new Error('The operation was aborted');
+    error.name = 'AbortError';
+    mockFetch.mockRejectedValue(error);
 
     const result = await deliverWebhook(mockDb, mockWebhook, 'image.uploaded', {
       image_id: 'img_123',

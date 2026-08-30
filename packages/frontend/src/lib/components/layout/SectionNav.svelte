@@ -203,12 +203,22 @@
     {#key `${section.id}-${activeSection}`}
       <button
         onclick={() => scrollToSection(section.id)}
-        use:tooltip={{ text: t(m[section.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string), position: 'left', delay: 200 }}
+        use:tooltip={{
+          text: t(
+            m[section.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string
+          ),
+          position: 'left',
+          delay: 200,
+        }}
         class="w-3 h-3 rounded-full border-2 transition-all duration-300 hover:scale-150 focus-visible:scale-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 {section.color} {section.ringColor} {activeSection ===
         section.id
           ? section.fillColor
           : 'bg-transparent'}"
-        aria-label={t(m.section_nav_navigate_to, { section: t(m[section.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string) })}
+        aria-label={t(m.section_nav_navigate_to, {
+          section: t(
+            m[section.nameKey as keyof typeof m] as (inputs?: never, options?: never) => string
+          ),
+        })}
         aria-current={activeSection === section.id ? 'true' : 'false'}
       ></button>
     {/key}

@@ -12,17 +12,17 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { CORS_HEADERS_CDN } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import {
-  handleServeImageOriginal,
-  handleServeImageVariant,
-  handleServeImageById,
-  handleServeImageVariantById,
-} from './cdn/handlers';
-import {
   serveImageOriginalRoute,
   serveImageVariantRoute,
   serveImageByIdRoute,
   serveImageVariantByIdRoute,
 } from '@/schemas/cdn';
+import {
+  handleServeImageOriginal,
+  handleServeImageVariant,
+  handleServeImageById,
+  handleServeImageVariantById,
+} from './cdn/handlers';
 
 export const cdnRouter = new OpenAPIHono<{ Bindings: Env }>();
 

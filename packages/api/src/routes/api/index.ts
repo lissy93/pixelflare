@@ -6,6 +6,11 @@
  */
 
 import { apiReference } from '@scalar/hono-api-reference';
+import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/lib/api-docs-config';
+import { createRouter } from '@/lib/router';
+import { auditLoggerMiddleware } from '@/middleware/audit-logger';
+import { authMiddleware } from '@/middleware/auth';
+import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
 import { cdnRouter } from '../cdn';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
@@ -27,11 +32,6 @@ import { tagsRouter } from './tags';
 import { uploadRouter } from './upload';
 import { userRouter } from './user';
 import { webhooksRouter } from './webhooks';
-import { createRouter } from '@/lib/router';
-import { auditLoggerMiddleware } from '@/middleware/audit-logger';
-import { authMiddleware } from '@/middleware/auth';
-import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
-import { registerSecurityScheme, openApiConfig, scalarConfig } from '@/lib/api-docs-config';
 
 export const apiRouter = createRouter();
 

@@ -151,10 +151,20 @@
                   </div>
                   <div class="flex-1 text-left">
                     <div class="font-semibold text-sm mb-0.5">
-                      {t(m[feature.titleKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
+                      {t(
+                        m[feature.titleKey as keyof typeof m] as (
+                          inputs?: never,
+                          options?: never
+                        ) => string
+                      )}
                     </div>
                     <p class="text-xs text-base-content/60">
-                      {t(m[feature.descriptionKey as keyof typeof m] as (inputs?: never, options?: never) => string)}
+                      {t(
+                        m[feature.descriptionKey as keyof typeof m] as (
+                          inputs?: never,
+                          options?: never
+                        ) => string
+                      )}
                     </p>
                   </div>
                 </button>

@@ -30,13 +30,13 @@ import {
   buildR2VariantPrefix,
 } from '@pixflare/shared/urls';
 import { generateShortId, now } from '@pixflare/shared/utils';
-import { getImage } from './queries';
-import { imageToResource } from './utils';
 import { invalidateImageCache } from '@/lib/cache';
 import type { Database } from '@/lib/db';
 import { generateSignedUploadUrl } from '@/lib/storage';
 import { enableEncryption } from '@/services/encryption';
 import { triggerWebhooks } from '@/services/webhooks';
+import { getImage } from './queries';
+import { imageToResource } from './utils';
 
 /**
  * Create a new image record

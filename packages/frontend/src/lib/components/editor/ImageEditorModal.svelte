@@ -934,9 +934,7 @@
                         value={pixelAlgorithm}
                         onchange={(e) => {
                           pixelAlgorithm = (e.target as HTMLSelectElement).value as
-                            | 'center'
-                            | 'mean'
-                            | 'median';
+                            'center' | 'mean' | 'median';
                           updateFilterPreview();
                         }}
                       >

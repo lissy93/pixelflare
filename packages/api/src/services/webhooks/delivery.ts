@@ -5,12 +5,12 @@
 
 import type { WebhookEvent } from '@pixflare/shared/types';
 import { now } from '@pixflare/shared/utils';
+import type { Database } from '@/lib/db';
+import { createLogger } from '@/lib/logger';
 import { incrementFailureCount, resetFailureCount, disableWebhook, logDelivery } from './queries';
 import { signPayload } from './signing';
 import type { WebhookWithEvents, DeliveryResult } from './types';
 import { WEBHOOK_CONFIG } from './types';
-import type { Database } from '@/lib/db';
-import { createLogger } from '@/lib/logger';
 
 const logger = createLogger({ service: 'webhooks' });
 

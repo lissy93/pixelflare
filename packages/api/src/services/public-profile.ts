@@ -214,7 +214,7 @@ export async function getPublicAlbum(
     album: albumData.album_slug,
     title: albumData.title,
     description: albumData.description,
-    permission: albumData.permission as 'public' | 'private',
+    permission: albumData.permission,
     count: albumData.count,
     created_at: albumData.created_at,
     updated_at: albumData.updated_at,
