@@ -2,10 +2,9 @@
   "extends": "@pixflare/tooling/tsconfig/lib.json",
   "compilerOptions": {
     "types": ["@cloudflare/workers-types"],
-    "baseUrl": "./src",
     "paths": {
-      "@/*": ["./*"],
-      "@database": ["../../database/schema.ts"]
+      "@/*": ["./src/*"],
+      "@database": ["../database/schema.ts"]
     }
   },
   "include": ["src/**/*", "scripts/**/*", "../database/schema.ts"],

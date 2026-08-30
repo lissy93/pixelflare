@@ -9,7 +9,7 @@
 import { users } from '@database';
 import { eq } from 'drizzle-orm';
 import type { Context } from 'hono';
-import type Stripe from 'stripe';
+import type { Stripe } from 'stripe';
 import { BILLING, getPlanTierFromPriceId } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
