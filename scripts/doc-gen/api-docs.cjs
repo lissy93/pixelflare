@@ -2,7 +2,7 @@
 /**
  * API Docs Generator
  * > Generates the API endpoint docs from the OpenAPI spec.
- * Inputs: openapi.json
+ * Inputs: the API route definitions, or --source for a running server
  * Outputs: packages/docs/usage/api.md
  */
 
@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const { execFileSync } = require('child_process');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
@@ -18,7 +19,7 @@ const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
 const parseArgs = () => {
   const args = process.argv.slice(2);
   const config = {
-    source: 'http://localhost:8787/v1/openapi.json', // Default to local dev server
+    source: null, // Generated from source unless a URL is given
     output: path.resolve(PROJECT_ROOT, 'packages/docs/usage/api.md'),
   };
 
@@ -31,7 +32,7 @@ API Documentation Generator
 Usage: node api-docs.cjs [options]
 
 Options:
-  -s, --source <url>   URL to OpenAPI JSON spec (default: http://localhost:8787/v1/openapi.json)
+  -s, --source <url>   Fetch the spec from a URL instead of generating it from source
   -o, --output <path>  Path to output markdown file (default: packages/docs/usage/api.md)
   -h, --help           Show this help message
 
@@ -430,36 +431,30 @@ const injectIntoTemplate = (templatePath, generatedContent) => {
   return `${before}\n\n${generatedContent}\n${after}`;
 };
 
+// Build the spec from the route definitions, so the docs match this checkout
+const generateSpec = () => {
+  const args = ['--filter', '@pixflare/api', 'exec', 'tsx', 'scripts/dump-openapi.ts'];
+  const json = execFileSync('pnpm', args, {
+    cwd: PROJECT_ROOT,
+    encoding: 'utf-8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return JSON.parse(json);
+};
+
 // Main execution
 const main = async () => {
   const config = parseArgs();
-  const isDefaultLocal = config.source === 'http://localhost:8787/v1/openapi.json';
-  const fallbackUrl = 'https://pixelflare.cc/api/v1/openapi.json';
 
   log('Generating API documentation...');
-  log(`Source: ${config.source}`, 1);
+  log(`Source: ${config.source || 'packages/api route definitions'}`, 1);
 
   let spec;
   try {
-    spec = await fetchOpenAPISpec(config.source);
+    spec = config.source ? await fetchOpenAPISpec(config.source) : generateSpec();
   } catch (error) {
-    // If local server fails and we're using the default local URL, try production fallback
-    if (isDefaultLocal) {
-      log('⚠ Local server not running, trying production fallback...', 1);
-      log(`Source: ${fallbackUrl}`, 1);
-      try {
-        spec = await fetchOpenAPISpec(fallbackUrl);
-      } catch (fallbackError) {
-        log('✗ Error: Both local and production sources failed');
-        log(`Local: ${error.message}`, 1);
-        log(`Production: ${fallbackError.message}`, 1);
-        process.exit(1);
-      }
-    } else {
-      // User specified a custom URL that failed
-      log('✗ Error: ' + error.message);
-      process.exit(1);
-    }
+    log('✗ Error: ' + error.message);
+    process.exit(1);
   }
 
   try {

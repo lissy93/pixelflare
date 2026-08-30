@@ -6919,7 +6919,7 @@ Returns public system status including dependency health, feature availability, 
   - **Example:** `"2025-12-01T14:30:00.123Z"`
 - **`app`** <span class="required-badge">required</span>
   - **Type:** `object`
-  - **Description:** Application metadata
+  - **Description:** Application and build metadata
 - **`features`** <span class="required-badge">required</span>
   - **Type:** `object`
   - **Description:** Available features and capabilities

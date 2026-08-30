@@ -33,21 +33,6 @@ For a complete deployment example, see the [Manual Deployment Guide](/deploy/man
 
 ---
 
-## Requirements
-
-| Name                                                                        | Version   |
-| --------------------------------------------------------------------------- | --------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement_terraform)    | >= 1.11.0 |
-| <a name="requirement_cloudflare"></a> [cloudflare](#requirement_cloudflare) | ~> 4.49   |
-| <a name="requirement_random"></a> [random](#requirement_random)             | ~> 3.6    |
-
-## Providers
-
-| Name                                                                  | Version |
-| --------------------------------------------------------------------- | ------- |
-| <a name="provider_cloudflare"></a> [cloudflare](#provider_cloudflare) | 4.52.5  |
-| <a name="provider_random"></a> [random](#provider_random)             | 3.7.2   |
-
 ## Modules
 
 | Name                                                              | Source               | Version |

@@ -28,26 +28,27 @@ Internal packages in the monorepo.
 
 **Dependencies (12):**
 
-- `@auth/core` ^0.34.3
-- `@auth/drizzle-adapter` ^1.11.1
-- `@aws-sdk/client-s3` ^3.985.0
-- `@hono/auth-js` ^1.1.0
-- `@hono/zod-openapi` ^1.1.4
-- `@pixflare/config` workspace:\*
-- `@pixflare/shared` workspace:\*
-- `@scalar/hono-api-reference` ^0.9.24
-- `drizzle-orm` ^0.44.5
-- `hono` ^4.11.9
-- `stripe` ^20.3.1
-- `zod` ^4.1.12
+- `@auth/core`
+- `@auth/drizzle-adapter`
+- `@aws-sdk/client-s3`
+- `@hono/auth-js`
+- `@hono/zod-openapi`
+- `@pixflare/config`
+- `@pixflare/shared`
+- `@scalar/hono-api-reference`
+- `drizzle-orm`
+- `hono`
+- `stripe`
+- `zod`
 
-**Dev Dependencies (5):**
+**Dev Dependencies (6):**
 
-- `@cloudflare/vitest-pool-workers` ^0.12.10
-- `@pixflare/tooling` workspace:\*
-- `@vitest/coverage-v8` 2.1.9
-- `drizzle-kit` ^0.31.9
-- `vitest` ^2.1.8
+- `@cloudflare/vitest-pool-workers`
+- `@pixflare/tooling`
+- `@vitest/coverage-v8`
+- `drizzle-kit`
+- `tsx`
+- `vitest`
 
 ---
 
@@ -59,7 +60,7 @@ Internal packages in the monorepo.
 
 **Dev Dependencies (1):**
 
-- `@pixflare/tooling` workspace:\*
+- `@pixflare/tooling`
 
 ---
 
@@ -71,12 +72,12 @@ Internal packages in the monorepo.
 
 **Dependencies (1):**
 
-- `drizzle-orm` ^0.44.5
+- `drizzle-orm`
 
 **Dev Dependencies (2):**
 
-- `@pixflare/tooling` workspace:\*
-- `drizzle-kit` ^0.31.9
+- `@pixflare/tooling`
+- `drizzle-kit`
 
 ---
 
@@ -88,19 +89,19 @@ Internal packages in the monorepo.
 
 **Dev Dependencies (13):**
 
-- `@eslint/js` ^9.39.1
-- `@iconify/vue` ^5.0.0
-- `@pixflare/shared` workspace:\*
-- `@pixflare/tooling` workspace:\*
-- `@types/node` ^22.19.0
-- `@vite-pwa/vitepress` ^1.1.0
-- `@vueuse/core` ^14.1.0
-- `eslint` ^9.39.1
-- `globals` ^15.15.0
-- `gray-matter` ^4.0.3
-- `typescript-eslint` ^8.49.0
-- `vite-plugin-pwa` ^1.2.0
-- `vitepress` ^1.6.4
+- `@eslint/js`
+- `@iconify/vue`
+- `@pixflare/shared`
+- `@pixflare/tooling`
+- `@types/node`
+- `@vite-pwa/vitepress`
+- `@vueuse/core`
+- `eslint`
+- `globals`
+- `gray-matter`
+- `typescript-eslint`
+- `vite-plugin-pwa`
+- `vitepress`
 
 ---
 
@@ -112,8 +113,8 @@ Internal packages in the monorepo.
 
 **Dependencies (2):**
 
-- `dotenv` ^17.2.3
-- `sharp` ^0.33.5
+- `dotenv`
+- `sharp`
 
 ---
 
@@ -125,48 +126,48 @@ Internal packages in the monorepo.
 
 **Dependencies (17):**
 
-- `@pixflare/config` workspace:\*
-- `@pixflare/i18n` workspace:\*
-- `@pixflare/shared` workspace:\*
-- `@uppy/core` ^5.2.0
-- `@uppy/dashboard` ^5.1.1
-- `@uppy/drag-drop` ^5.1.0
-- `@uppy/svelte` ^5.2.0
-- `@uppy/thumbnail-generator` ^5.1.0
-- `@uppy/xhr-upload` ^5.1.1
-- `echarts` ^6.0.0
-- `exifreader` ^4.32.0
-- `image-js` ^1.1.0
-- `jszip` ^3.10.1
-- `lucide-svelte` ^0.552.0
-- `svelte-virtual` ^0.6.3
-- `topojson-client` ^3.1.0
-- `tslib` ^2.8.1
+- `@pixflare/config`
+- `@pixflare/i18n`
+- `@pixflare/shared`
+- `@uppy/core`
+- `@uppy/dashboard`
+- `@uppy/drag-drop`
+- `@uppy/svelte`
+- `@uppy/thumbnail-generator`
+- `@uppy/xhr-upload`
+- `echarts`
+- `exifreader`
+- `image-js`
+- `jszip`
+- `lucide-svelte`
+- `svelte-virtual`
+- `topojson-client`
+- `tslib`
 
 **Dev Dependencies (22):**
 
-- `@cloudflare/workers-types` ^4.20260207.0
-- `@libsql/client` ^0.15.15
-- `@pixflare/tooling` workspace:\*
-- `@sveltejs/adapter-cloudflare` ^4.7.4
-- `@sveltejs/kit` ^2.50.2
-- `@sveltejs/vite-plugin-svelte` ^6.0.0
-- `@tailwindcss/forms` ^0.5.9
-- `@tailwindcss/typography` ^0.5.15
-- `@tailwindcss/vite` ^4.1.16
-- `@types/node` ^22.19.0
-- `@types/topojson-client` ^3.1.5
-- `@vite-pwa/sveltekit` ^1.1.0
-- `autoprefixer` ^10.4.20
-- `daisyui` ^5.4.3
-- `postcss` ^8.4.49
-- `svelte` ^5.50.0
-- `svelte-check` ^4.0.8
-- `tailwindcss` ^4.1.16
-- `tsx` ^4.20.6
-- `vite` ^6.4.1
-- `vite-plugin-pwa` ^1.2.0
-- `workbox-window` ^7.4.0
+- `@cloudflare/workers-types`
+- `@libsql/client`
+- `@pixflare/tooling`
+- `@sveltejs/adapter-cloudflare`
+- `@sveltejs/kit`
+- `@sveltejs/vite-plugin-svelte`
+- `@tailwindcss/forms`
+- `@tailwindcss/typography`
+- `@tailwindcss/vite`
+- `@types/node`
+- `@types/topojson-client`
+- `@vite-pwa/sveltekit`
+- `autoprefixer`
+- `daisyui`
+- `postcss`
+- `svelte`
+- `svelte-check`
+- `tailwindcss`
+- `tsx`
+- `vite`
+- `vite-plugin-pwa`
+- `workbox-window`
 
 ---
 
@@ -178,7 +179,7 @@ Internal packages in the monorepo.
 
 **Dev Dependencies (1):**
 
-- `@pixflare/tooling` workspace:\*
+- `@pixflare/tooling`
 
 ---
 
@@ -190,11 +191,11 @@ Internal packages in the monorepo.
 
 **Dependencies (1):**
 
-- `@inlang/paraglide-js` ^2.5.0
+- `@inlang/paraglide-js`
 
 **Dev Dependencies (1):**
 
-- `@pixflare/tooling` workspace:\*
+- `@pixflare/tooling`
 
 ---
 
@@ -206,12 +207,12 @@ Internal packages in the monorepo.
 
 **Dependencies (2):**
 
-- `@pixflare/config` workspace:\*
-- `@pixflare/database` workspace:\*
+- `@pixflare/config`
+- `@pixflare/database`
 
 **Dev Dependencies (1):**
 
-- `@pixflare/tooling` workspace:\*
+- `@pixflare/tooling`
 
 ---
 
@@ -223,16 +224,16 @@ Internal packages in the monorepo.
 
 **Dependencies (10):**
 
-- `@eslint/js` ^9.16.0
-- `eslint` catalog:
-- `eslint-plugin-import` ^2.32.0
-- `eslint-plugin-security` ^3.0.1
-- `eslint-plugin-svelte` ^2.46.1
-- `globals` ^15.13.0
-- `prettier` catalog:
-- `prettier-plugin-svelte` ^3.3.2
-- `typescript` catalog:
-- `typescript-eslint` ^8.18.2
+- `@eslint/js`
+- `eslint`
+- `eslint-plugin-import`
+- `eslint-plugin-security`
+- `eslint-plugin-svelte`
+- `globals`
+- `prettier`
+- `prettier-plugin-svelte`
+- `typescript`
+- `typescript-eslint`
 
 ---
 
@@ -240,77 +241,77 @@ Internal packages in the monorepo.
 
 Complete list of third-party packages.
 
-| Package                           | Version    | Type | Used By                           |
-| --------------------------------- | ---------- | ---- | --------------------------------- |
-| `@auth/core`                      | `^0.34.3`  | prod | @pixflare/api                     |
-| `@auth/drizzle-adapter`           | `^1.11.1`  | prod | @pixflare/api                     |
-| `@aws-sdk/client-s3`              | `^3.985.0` | prod | @pixflare/api                     |
-| `@cloudflare/vitest-pool-workers` | `^0.12.10` | dev  |                                   |
-| `@cloudflare/workers-types`       | `catalog:` | dev  | @pixflare/frontend                |
-| `@eslint/js`                      | `^9.39.1`  | dev  | @pixflare/tooling                 |
-| `@hono/auth-js`                   | `^1.1.0`   | prod | @pixflare/api                     |
-| `@hono/zod-openapi`               | `^1.1.4`   | prod | @pixflare/api                     |
-| `@iconify/vue`                    | `^5.0.0`   | dev  |                                   |
-| `@inlang/paraglide-js`            | `^2.5.0`   | prod | @pixflare/i18n                    |
-| `@libsql/client`                  | `^0.15.15` | dev  |                                   |
-| `@scalar/hono-api-reference`      | `^0.9.24`  | prod | @pixflare/api                     |
-| `@sveltejs/adapter-cloudflare`    | `^4.7.4`   | dev  |                                   |
-| `@sveltejs/kit`                   | `^2.50.2`  | dev  |                                   |
-| `@sveltejs/vite-plugin-svelte`    | `^6.0.0`   | dev  |                                   |
-| `@tailwindcss/forms`              | `^0.5.9`   | dev  |                                   |
-| `@tailwindcss/typography`         | `^0.5.15`  | dev  |                                   |
-| `@tailwindcss/vite`               | `^4.1.16`  | dev  |                                   |
-| `@types/node`                     | `^22.19.0` | dev  | @pixflare/frontend                |
-| `@types/topojson-client`          | `^3.1.5`   | dev  |                                   |
-| `@uppy/core`                      | `^5.2.0`   | prod | @pixflare/frontend                |
-| `@uppy/dashboard`                 | `^5.1.1`   | prod | @pixflare/frontend                |
-| `@uppy/drag-drop`                 | `^5.1.0`   | prod | @pixflare/frontend                |
-| `@uppy/svelte`                    | `^5.2.0`   | prod | @pixflare/frontend                |
-| `@uppy/thumbnail-generator`       | `^5.1.0`   | prod | @pixflare/frontend                |
-| `@uppy/xhr-upload`                | `^5.1.1`   | prod | @pixflare/frontend                |
-| `@vite-pwa/sveltekit`             | `^1.1.0`   | dev  |                                   |
-| `@vite-pwa/vitepress`             | `^1.1.0`   | dev  |                                   |
-| `@vitest/coverage-v8`             | `2.1.9`    | dev  |                                   |
-| `@vueuse/core`                    | `^14.1.0`  | dev  |                                   |
-| `autoprefixer`                    | `^10.4.20` | dev  |                                   |
-| `concurrently`                    | `^9.1.0`   | dev  |                                   |
-| `daisyui`                         | `^5.4.3`   | dev  |                                   |
-| `dotenv`                          | `^17.2.3`  | prod | @pixflare/e2e-tests               |
-| `drizzle-kit`                     | `^0.31.9`  | dev  | @pixflare/database                |
-| `drizzle-orm`                     | `^0.44.5`  | prod | @pixflare/api, @pixflare/database |
-| `echarts`                         | `^6.0.0`   | prod | @pixflare/frontend                |
-| `eslint`                          | `^9.39.1`  | dev  | @pixflare/tooling                 |
-| `eslint-plugin-import`            | `^2.32.0`  | prod | @pixflare/tooling                 |
-| `eslint-plugin-security`          | `^3.0.1`   | prod | @pixflare/tooling                 |
-| `eslint-plugin-svelte`            | `^2.46.1`  | prod | @pixflare/tooling                 |
-| `exifreader`                      | `^4.32.0`  | prod | @pixflare/frontend                |
-| `globals`                         | `^15.15.0` | dev  | @pixflare/tooling                 |
-| `gray-matter`                     | `^4.0.3`   | dev  |                                   |
-| `hono`                            | `^4.11.9`  | prod | @pixflare/api                     |
-| `image-js`                        | `^1.1.0`   | prod | @pixflare/frontend                |
-| `jszip`                           | `^3.10.1`  | prod | @pixflare/frontend                |
-| `lucide-svelte`                   | `^0.552.0` | prod | @pixflare/frontend                |
-| `postcss`                         | `^8.4.49`  | dev  |                                   |
-| `prettier`                        | `catalog:` | prod | @pixflare/tooling                 |
-| `prettier-plugin-svelte`          | `^3.3.2`   | prod | @pixflare/tooling                 |
-| `sharp`                           | `^0.33.5`  | prod | @pixflare/e2e-tests               |
-| `stripe`                          | `^20.3.1`  | prod | @pixflare/api                     |
-| `svelte`                          | `^5.50.0`  | dev  |                                   |
-| `svelte-check`                    | `^4.0.8`   | dev  |                                   |
-| `svelte-virtual`                  | `^0.6.3`   | prod | @pixflare/frontend                |
-| `tailwindcss`                     | `^4.1.16`  | dev  |                                   |
-| `topojson-client`                 | `^3.1.0`   | prod | @pixflare/frontend                |
-| `tslib`                           | `^2.8.1`   | prod | @pixflare/frontend                |
-| `tsx`                             | `^4.20.6`  | dev  |                                   |
-| `typescript`                      | `catalog:` | dev  | @pixflare/tooling                 |
-| `typescript-eslint`               | `^8.49.0`  | dev  | @pixflare/tooling                 |
-| `vite`                            | `^6.4.1`   | dev  |                                   |
-| `vite-plugin-pwa`                 | `^1.2.0`   | dev  | @pixflare/frontend                |
-| `vitepress`                       | `^1.6.4`   | dev  |                                   |
-| `vitest`                          | `^2.1.8`   | dev  |                                   |
-| `workbox-window`                  | `^7.4.0`   | dev  |                                   |
-| `wrangler`                        | `catalog:` | dev  |                                   |
-| `zod`                             | `^4.1.12`  | prod | @pixflare/api                     |
+| Package                           | Type | Used By                           |
+| --------------------------------- | ---- | --------------------------------- |
+| `@auth/core`                      | prod | @pixflare/api                     |
+| `@auth/drizzle-adapter`           | prod | @pixflare/api                     |
+| `@aws-sdk/client-s3`              | prod | @pixflare/api                     |
+| `@cloudflare/vitest-pool-workers` | dev  |                                   |
+| `@cloudflare/workers-types`       | dev  | @pixflare/frontend                |
+| `@eslint/js`                      | dev  | @pixflare/tooling                 |
+| `@hono/auth-js`                   | prod | @pixflare/api                     |
+| `@hono/zod-openapi`               | prod | @pixflare/api                     |
+| `@iconify/vue`                    | dev  |                                   |
+| `@inlang/paraglide-js`            | prod | @pixflare/i18n                    |
+| `@libsql/client`                  | dev  |                                   |
+| `@scalar/hono-api-reference`      | prod | @pixflare/api                     |
+| `@sveltejs/adapter-cloudflare`    | dev  |                                   |
+| `@sveltejs/kit`                   | dev  |                                   |
+| `@sveltejs/vite-plugin-svelte`    | dev  |                                   |
+| `@tailwindcss/forms`              | dev  |                                   |
+| `@tailwindcss/typography`         | dev  |                                   |
+| `@tailwindcss/vite`               | dev  |                                   |
+| `@types/node`                     | dev  | @pixflare/frontend                |
+| `@types/topojson-client`          | dev  |                                   |
+| `@uppy/core`                      | prod | @pixflare/frontend                |
+| `@uppy/dashboard`                 | prod | @pixflare/frontend                |
+| `@uppy/drag-drop`                 | prod | @pixflare/frontend                |
+| `@uppy/svelte`                    | prod | @pixflare/frontend                |
+| `@uppy/thumbnail-generator`       | prod | @pixflare/frontend                |
+| `@uppy/xhr-upload`                | prod | @pixflare/frontend                |
+| `@vite-pwa/sveltekit`             | dev  |                                   |
+| `@vite-pwa/vitepress`             | dev  |                                   |
+| `@vitest/coverage-v8`             | dev  |                                   |
+| `@vueuse/core`                    | dev  |                                   |
+| `autoprefixer`                    | dev  |                                   |
+| `concurrently`                    | dev  |                                   |
+| `daisyui`                         | dev  |                                   |
+| `dotenv`                          | prod | @pixflare/e2e-tests               |
+| `drizzle-kit`                     | dev  | @pixflare/database                |
+| `drizzle-orm`                     | prod | @pixflare/api, @pixflare/database |
+| `echarts`                         | prod | @pixflare/frontend                |
+| `eslint`                          | dev  | @pixflare/tooling                 |
+| `eslint-plugin-import`            | prod | @pixflare/tooling                 |
+| `eslint-plugin-security`          | prod | @pixflare/tooling                 |
+| `eslint-plugin-svelte`            | prod | @pixflare/tooling                 |
+| `exifreader`                      | prod | @pixflare/frontend                |
+| `globals`                         | dev  | @pixflare/tooling                 |
+| `gray-matter`                     | dev  |                                   |
+| `hono`                            | prod | @pixflare/api                     |
+| `image-js`                        | prod | @pixflare/frontend                |
+| `jszip`                           | prod | @pixflare/frontend                |
+| `lucide-svelte`                   | prod | @pixflare/frontend                |
+| `postcss`                         | dev  |                                   |
+| `prettier`                        | prod | @pixflare/tooling                 |
+| `prettier-plugin-svelte`          | prod | @pixflare/tooling                 |
+| `sharp`                           | prod | @pixflare/e2e-tests               |
+| `stripe`                          | prod | @pixflare/api                     |
+| `svelte`                          | dev  |                                   |
+| `svelte-check`                    | dev  |                                   |
+| `svelte-virtual`                  | prod | @pixflare/frontend                |
+| `tailwindcss`                     | dev  |                                   |
+| `topojson-client`                 | prod | @pixflare/frontend                |
+| `tslib`                           | prod | @pixflare/frontend                |
+| `tsx`                             | dev  | @pixflare/frontend                |
+| `typescript`                      | dev  | @pixflare/tooling                 |
+| `typescript-eslint`               | dev  | @pixflare/tooling                 |
+| `vite`                            | dev  |                                   |
+| `vite-plugin-pwa`                 | dev  | @pixflare/frontend                |
+| `vitepress`                       | dev  |                                   |
+| `vitest`                          | dev  |                                   |
+| `workbox-window`                  | dev  |                                   |
+| `wrangler`                        | dev  |                                   |
+| `zod`                             | prod | @pixflare/api                     |
 
 ## Engine Requirements
 

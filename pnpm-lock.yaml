@@ -93,6 +93,9 @@ importers:
       drizzle-kit:
         specifier: ^0.31.9
         version: 0.31.9
+      tsx:
+        specifier: ^4.20.6
+        version: 4.21.0
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.19.2)(lightningcss@1.30.2)(terser@5.46.0)
@@ -5105,6 +5108,7 @@ packages:
 
   lucide-svelte@0.552.0:
     resolution: {integrity: sha512-zynJ64KOsuQG3I4tSqfvvl7Kc9x4mWkppbxsuyrbegQwma9HFhBp4aE6HuQNF4c3pS0AHWHki5CAMs5m3QXA5w==}
+    deprecated: Package deprecated. Please use @lucide/svelte instead.
     peerDependencies:
       svelte: ^3 || ^4 || ^5.0.0-next.42
 

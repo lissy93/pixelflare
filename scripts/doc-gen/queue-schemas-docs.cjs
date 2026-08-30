@@ -36,6 +36,7 @@ const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 const parseQueueSchemas = (dirPath) => {
   const content = fs
     .readdirSync(dirPath)
+    .sort()
     .filter((f) => f.endsWith('.ts'))
     .map((f) => fs.readFileSync(path.join(dirPath, f), 'utf-8'))
     .join('\n');

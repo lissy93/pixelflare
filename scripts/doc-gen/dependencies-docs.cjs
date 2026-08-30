@@ -33,7 +33,9 @@ const parseArgs = () => {
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
 const findPackageJsonFiles = (dir, files = []) => {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const entries = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => (a.name > b.name ? 1 : -1));
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
@@ -137,8 +139,7 @@ Internal packages in the monorepo.
     if (deps.length > 0) {
       md += `**Dependencies (${deps.length}):**\n`;
       deps.forEach(dep => {
-        const version = pkg.dependencies[dep];
-        md += `- \`${dep}\` ${version}\n`;
+        md += `- \`${dep}\`\n`;
       });
       md += `\n`;
     }
@@ -146,8 +147,7 @@ Internal packages in the monorepo.
     if (devDeps.length > 0) {
       md += `**Dev Dependencies (${devDeps.length}):**\n`;
       devDeps.forEach(dep => {
-        const version = pkg.devDependencies[dep];
-        md += `- \`${dep}\` ${version}\n`;
+        md += `- \`${dep}\`\n`;
       });
       md += `\n`;
     }
@@ -157,15 +157,15 @@ Internal packages in the monorepo.
 
   md += `## All External Dependencies\n\nComplete list of third-party packages.\n\n`;
 
-  md += `| Package | Version | Type | Used By |\n`;
-  md += `|---------|---------|------|--------|\n`;
+  md += `| Package | Type | Used By |\n`;
+  md += `|---------|------|--------|\n`;
 
   externalDeps.forEach(dep => {
     const type = dep.type === 'dependency' ? 'prod' : 'dev';
     const usedBy = dep.usedBy.length > 3
       ? `${dep.usedBy.slice(0, 3).join(', ')}...`
       : dep.usedBy.join(', ');
-    md += `| \`${dep.name}\` | \`${dep.version}\` | ${type} | ${usedBy} |\n`;
+    md += `| \`${dep.name}\` | ${type} | ${usedBy} |\n`;
   });
 
   if (rootPackage && rootPackage.engines) {

@@ -11,10 +11,9 @@ recursive:
   include-main: true
 
 sections:
+  # No requirements/providers, their versions churn on every Dependabot bump
   show:
     - header
-    - requirements
-    - providers
     - modules
     - resources
     - data-sources
