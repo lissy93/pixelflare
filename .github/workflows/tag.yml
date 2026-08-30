@@ -1,0 +1,226 @@
+# Bumps the version and creates a git tag, once a PR is merged
+#
+# Everything in packages/ deploys together and none of it is published, so
+# the monorepo shares a single version, held in the root package.json
+#
+# On PR merge:
+# - Skips entirely unless the PR touched something that actually ships
+# - If the PR already bumped the root version we use it, otherwise patch bump
+# - Commits the bump and pushes it to main
+# - Creates and pushes a v-prefixed tag, which drives Deploy, Release and Mirror
+#
+# On manual dispatch:
+# - Uses the version given, or auto-increments patch if left blank
+# - Same commit and tag flow as above
+
+name: 🔖 Tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to tag (e.g. 0.2.0). Leave blank to auto-increment patch.'
+        required: false
+        type: string
+  # Only ever checks out main after the merge, never the PR head
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types: [closed]
+    branches: [main]
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IS_MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  tag:
+    name: 🔖 Version & Tag
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+      pull-requests: read
+
+    steps:
+      - name: Validate manual dispatch
+        if: env.IS_MANUAL == 'true'
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          DISPATCH_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$DISPATCH_REF" != "refs/heads/main" ]; then
+            echo "::error::Manual dispatch is only allowed from main (got $DISPATCH_REF)"
+            exit 1
+          fi
+          if [ -n "$INPUT_VERSION" ] && ! printf '%s' "$INPUT_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Invalid version '$INPUT_VERSION', must be semver (e.g. 0.2.0)"
+            exit 1
+          fi
+
+      - name: Check merged PR for shippable changes
+        id: check
+        if: env.IS_MANUAL != 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const shipping = [/^packages\//, /^terraform\//, /^scripts\//, /^Makefile$/, /^pnpm-lock\.yaml$/];
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number });
+            const shipped = files.some((f) => shipping.some((p) => p.test(f.filename)));
+            const manifestChanged = files.some((f) => f.filename === 'package.json');
+
+            if (!shipped && !manifestChanged) {
+              core.info('Nothing shippable changed, skipping');
+              return core.setOutput('tag', 'false');
+            }
+
+            let bumped = false;
+            if (manifestChanged) {
+              const sha = context.payload.pull_request.merge_commit_sha;
+              const { data: merge } = await github.rest.git.getCommit({ owner, repo, commit_sha: sha });
+              const read = async (ref) => {
+                const { data } = await github.rest.repos.getContent({ owner, repo, path: 'package.json', ref });
+                return JSON.parse(Buffer.from(data.content, 'base64').toString()).version;
+              };
+              const [before, after] = await Promise.all([read(merge.parents[0].sha), read(sha)]);
+              bumped = before !== after;
+              core.info(`Root version: ${before} -> ${after}`);
+            }
+
+            core.info(`Shipped: ${shipped}, already bumped: ${bumped}`);
+            core.setOutput('tag', String(shipped || bumped));
+            core.setOutput('bump', String(shipped && !bumped));
+
+      - name: Checkout main
+        if: env.IS_MANUAL == 'true' || steps.check.outputs.tag == 'true'
+        # Credentials stay persisted, the bump commit and tag get pushed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+        with:
+          ref: main
+          token: ${{ secrets.BOT_TOKEN }}
+
+      - name: Bump version
+        id: version
+        if: env.IS_MANUAL == 'true' || steps.check.outputs.tag == 'true'
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          NEEDS_BUMP: ${{ steps.check.outputs.bump }}
+        run: |
+          set -euo pipefail
+          if [ "$IS_MANUAL" = 'true' ] && [ -n "$INPUT_VERSION" ]; then
+            npm version "$INPUT_VERSION" --no-git-tag-version --allow-same-version
+          elif [ "$IS_MANUAL" = 'true' ] || [ "$NEEDS_BUMP" = 'true' ]; then
+            npm version patch --no-git-tag-version
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Commit version change
+        id: commit
+        if: env.IS_MANUAL == 'true' || steps.check.outputs.tag == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name 'Liss-Bot'
+          git config user.email 'liss-bot@d0h.co'
+          git add package.json
+          if git diff --cached --quiet; then
+            echo "Already at $VERSION, nothing to commit"
+            exit 0
+          fi
+          # never add [skip ci], it would swallow the tag push below too
+          git commit -m "Bump version to $VERSION"
+          git pull --rebase --autostash origin main
+          git push origin main
+          {
+            echo "committed=true"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create and push tag
+        id: tag
+        if: env.IS_MANUAL == 'true' || steps.check.outputs.tag == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login || github.actor }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          git fetch --tags --force
+          if git rev-parse "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::warning::Tag $TAG already exists, skipping"
+            echo "result=existed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            printf 'Pixelflare %s\n\n' "$TAG"
+            if [ -n "$PR_NUMBER" ]; then
+              printf 'PR: #%s - %s\n' "$PR_NUMBER" "$PR_TITLE"
+            else
+              printf 'Manual release by @%s\n' "$AUTHOR"
+            fi
+            printf 'Author: @%s\n' "$AUTHOR"
+          } > tag-message.txt
+          git tag -a "$TAG" -F tag-message.txt
+          git push origin "$TAG"
+          echo "result=created" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        if: always()
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login || github.actor }}
+          NEEDS_TAG: ${{ steps.check.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMITTED: ${{ steps.commit.outputs.committed }}
+          COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+          TAG_RESULT: ${{ steps.tag.outputs.result }}
+          TAG_OUTCOME: ${{ steps.tag.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            if [ "$TAG_RESULT" = 'created' ]; then
+              echo "## 🔖 Tagged v$VERSION"
+            elif [ "$NEEDS_TAG" = 'false' ]; then
+              echo '## ⏭️ Nothing to tag'
+            else
+              echo '## 🔖 Tag'
+            fi
+            echo
+            echo '| Step | Result |'
+            echo '|------|--------|'
+            if [ "$IS_MANUAL" = 'true' ]; then
+              echo "| Trigger | Manual dispatch by [@$AUTHOR]($GITHUB_SERVER_URL/$AUTHOR) |"
+            else
+              echo "| Trigger | [#$PR_NUMBER]($REPO_URL/pull/$PR_NUMBER) $PR_TITLE |"
+              echo "| Author | [@$AUTHOR]($GITHUB_SERVER_URL/$AUTHOR) |"
+            fi
+            if [ "$NEEDS_TAG" = 'false' ]; then
+              echo '| Result | ⏭️ No shippable changes in this PR |'
+            elif [ "$COMMITTED" = 'true' ]; then
+              echo "| Version | ✅ \`$VERSION\` ([\`${COMMIT_SHA:0:7}\`]($REPO_URL/commit/$COMMIT_SHA)) |"
+            else
+              echo "| Version | ⏭️ Already at \`$VERSION\` |"
+            fi
+            case "${TAG_RESULT:-${TAG_OUTCOME}}" in
+              created) echo "| Tag | ✅ [\`v$VERSION\`]($REPO_URL/releases/tag/v$VERSION) |" ;;
+              existed) echo "| Tag | ⏭️ \`v$VERSION\` already exists |" ;;
+              failure) echo '| Tag | ❌ Failed |' ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"

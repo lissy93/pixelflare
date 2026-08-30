@@ -5,11 +5,10 @@
 name: 🚀 Deploy
 
 on:
+  # Tags come from the Tag workflow, so this deploys the tagged commit
   push:
-    branches:
-      - main
-    # tags:
-    #   - 'v*'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 concurrency:
@@ -51,7 +50,8 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        # No `cache:` input, nothing gets restored into a production build
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0 # zizmor: ignore[cache-poisoning]
         with:
           node-version-file: .nvmrc
 
@@ -64,24 +64,6 @@ jobs:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           # The wrapper swallows stdout into outputs, we want it in the log
           terraform_wrapper: false
-
-      - name: Get pnpm store directory
-        shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
-
-      - name: Cache pnpm store
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Cache Terraform providers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: terraform/.terraform/providers
-          key: ${{ runner.os }}-terraform-${{ hashFiles('terraform/.terraform.lock.hcl') }}
 
       - name: Install dependencies
         run: |

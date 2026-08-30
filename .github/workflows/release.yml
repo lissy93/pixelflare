@@ -1,0 +1,146 @@
+# Drafts a GitHub release from a tag
+#
+# Only minor tags (v*.*.0) get a release. Patch tags still deploy, they
+# just don't get release notes.
+#
+# Packages the source at that tag, checksums it, attests its provenance and
+# opens a draft release with auto-generated notes for you to review and publish
+
+name: 🚀 Release
+
+on:
+  push:
+    tags: ['v*.*.0']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing git tag to release (e.g. v0.2.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: 🚀 Draft Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          # Full history, the previous tag lookup needs every tag
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Package source archive
+        id: package
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          NAME="pixelflare-${TAG}.tar.gz"
+          git archive --format=tar.gz --prefix="pixelflare-${TAG}/" -o "release-assets/$NAME" "refs/tags/$TAG"
+          (cd release-assets && sha256sum "$NAME" > "$NAME.sha256")
+          {
+            echo "tarball=release-assets/$NAME"
+            echo "name=$NAME"
+            echo "size=$(du -h "release-assets/$NAME" | cut -f1)"
+            echo "sha256=$(cut -d' ' -f1 "release-assets/$NAME.sha256")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        id: attest
+        # Attestations need a public repo, or GitHub Enterprise on a private one
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+          show-summary: false
+
+      - name: Add attestation to assets
+        if: steps.attest.outcome == 'success'
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          TARBALL: ${{ steps.package.outputs.tarball }}
+        run: cp "$BUNDLE" "${TARBALL}.intoto.jsonl"
+
+      - name: Find previous release tag
+        id: previous
+        run: |
+          set -euo pipefail
+          PREVIOUS=$({ echo "$TAG"; git tag --list 'v*.*.0'; } \
+            | sort -uV \
+            | awk -v current="$TAG" '$0 == current { print last; exit } { last = $0 }')
+          echo "tag=$PREVIOUS" >> "$GITHUB_OUTPUT"
+
+      - name: Create draft release
+        id: draft
+        # Kept over `gh release create` for generate_release_notes and previous_tag
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2 # zizmor: ignore[superfluous-actions]
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Pixelflare ${{ env.TAG }}
+          draft: true
+          generate_release_notes: true
+          previous_tag: ${{ steps.previous.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: release-assets/*
+          token: ${{ secrets.BOT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        if: always()
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          PREVIOUS: ${{ steps.previous.outputs.tag }}
+          NAME: ${{ steps.package.outputs.name }}
+          SIZE: ${{ steps.package.outputs.size }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+          ATTEST_URL: ${{ steps.attest.outputs.attestation-url }}
+          ATTEST_OUTCOME: ${{ steps.attest.outcome }}
+          DRAFT_URL: ${{ steps.draft.outputs.url }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## 🚀 Release $TAG"
+            echo
+            echo '| Item | Value |'
+            echo '|------|-------|'
+            echo "| Tag | [\`$TAG\`]($REPO_URL/releases/tag/$TAG) |"
+            if [ -n "$PREVIOUS" ]; then
+              echo "| Previous | [\`$PREVIOUS\`]($REPO_URL/releases/tag/$PREVIOUS) |"
+              echo "| Changes | [\`$PREVIOUS...$TAG\`]($REPO_URL/compare/$PREVIOUS...$TAG) |"
+            else
+              echo '| Previous | First release |'
+            fi
+            if [ -n "$NAME" ]; then
+              echo "| Archive | \`$NAME\` ($SIZE) |"
+              echo "| SHA256 | \`$SHA256\` |"
+            fi
+            if [ -n "$ATTEST_URL" ]; then
+              echo "| Attestation | ✅ [View]($ATTEST_URL) |"
+            elif [ "$ATTEST_OUTCOME" = 'skipped' ]; then
+              echo '| Attestation | ⏭️ Skipped, needs a public repo |'
+            else
+              echo '| Attestation | ❌ Failed |'
+            fi
+            if [ -n "$DRAFT_URL" ]; then
+              echo "| Draft | ✅ [Review and publish]($DRAFT_URL) |"
+            else
+              echo '| Draft | ❌ Failed |'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
