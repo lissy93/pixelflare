@@ -8,6 +8,6 @@
       "@database": ["../../database/schema.ts"]
     }
   },
-  "include": ["src/**/*", "../database/schema.ts"],
+  "include": ["src/**/*", "scripts/**/*", "../database/schema.ts"],
   "exclude": ["node_modules", "dist"]
 }

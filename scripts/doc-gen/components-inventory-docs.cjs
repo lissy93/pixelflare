@@ -34,7 +34,9 @@ const parseArgs = () => {
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
 const findSvelteFiles = (dir, files = []) => {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const entries = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => (a.name > b.name ? 1 : -1));
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);

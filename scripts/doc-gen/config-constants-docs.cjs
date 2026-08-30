@@ -61,7 +61,7 @@ const parseConfigFile = (filePath) => {
 };
 
 const parseAllConfigs = (configDir) => {
-  const files = fs.readdirSync(configDir)
+  const files = fs.readdirSync(configDir).sort()
     .filter(f => f.endsWith('.ts') && f !== 'index.ts')
     .map(f => path.join(configDir, f));
 

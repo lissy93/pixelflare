@@ -33,7 +33,9 @@ const parseArgs = () => {
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
 const findPackageJsonFiles = (dir, files = []) => {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const entries = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => (a.name > b.name ? 1 : -1));
   const skip = ['node_modules', '.svelte-kit', 'dist'];
 
   for (const entry of entries) {
@@ -72,7 +74,7 @@ const findPackageInNodeModules = (packageName, nodeModulesPath) => {
 
   try {
     const searchPrefix = packageName.replace('/', '+');
-    const entries = fs.readdirSync(pnpmPath);
+    const entries = fs.readdirSync(pnpmPath).sort();
     for (const entry of entries) {
       if (entry.startsWith(searchPrefix + '@')) {
         const pkgPath = path.join(pnpmPath, entry, 'node_modules', packageName, 'package.json');
@@ -206,13 +208,13 @@ const generateMarkdown = (packages, allDeps, licenses) => {
   md += `We carefully review all dependency licenses to ensure they're compatible with our project's goals and distribution requirements. `;
   md += `All dependencies listed below have been audited for license compliance.\n\n`;
   md += `### Dependency Licenses\n\nComplete list of all external dependencies with licenses.\n\n`;
-  md += `| Package | Version | License | Status | Used In |\n|---------|---------|---------|--------|--------|\n`;
+  md += `| Package | License | Status | Used In |\n|---------|---------|--------|--------|\n`;
 
   Array.from(licenses.byPackage.entries()).sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, info]) => {
     const status = getLicenseStatus(info.license);
     const licUrl = getLicenseUrl(info.license);
     const usedIn = info.usedBy?.length > 0 ? info.usedBy.slice(0, 2).map(humanizePackageName).join(', ') + (info.usedBy.length > 2 ? '...' : '') : '-';
-    md += `| [${name}](${getPackageUrl(name, info)}) | ${info.version} | ${licUrl ? `[${info.license}](${licUrl})` : info.license} | <span class="license-${status.color}">${status.icon} ${status.label}</span> | ${usedIn} |\n`;
+    md += `| [${name}](${getPackageUrl(name, info)}) | ${licUrl ? `[${info.license}](${licUrl})` : info.license} | <span class="license-${status.color}">${status.icon} ${status.label}</span> | ${usedIn} |\n`;
   });
 
   md += `\n### License Summary\n\n<img src="${generateChartUrl(licenses)}" alt="License Distribution" />\n\n`;

@@ -53,77 +53,77 @@ Understanding and complying with open-source licenses is crucial for legal and e
 
 Complete list of all external dependencies with licenses.
 
-| Package                                                                                                                    | Version      | License                                                                        | Status                                                     | Used In             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------- |
-| [@auth/core](https://authjs.dev)                                                                                           | 0.34.3       | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@auth/drizzle-adapter](https://authjs.dev)                                                                                | 1.11.1       | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@aws-sdk/client-s3](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-s3)                                     | 3.985.0      | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@cloudflare/vitest-pool-workers](https://github.com/cloudflare/workers-sdk/tree/main/packages/vitest-pool-workers#readme) | 0.12.10      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@cloudflare/workers-types](https://github.com/cloudflare/workerd)                                                         | 4.20260207.0 | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Frontend  |
-| [@eslint/js](https://eslint.org)                                                                                           | 9.39.1       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
-| [@hono/auth-js](https://github.com/honojs/middleware)                                                                      | 1.1.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@hono/zod-openapi](https://github.com/honojs/middleware)                                                                  | 1.1.5        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@iconify/vue](https://iconify.design/)                                                                                    | 5.0.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
-| [@inlang/paraglide-js](https://inlang.com/m/gerre34r/library-inlang-paraglideJs)                                           | 2.6.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | i18n                |
-| [@libsql/client](https://github.com/libsql/libsql-client-ts)                                                               | 0.15.15      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@scalar/hono-api-reference](https://github.com/scalar/scalar)                                                             | 0.9.27       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@sveltejs/adapter-cloudflare](https://svelte.dev)                                                                         | 4.9.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@sveltejs/kit](https://svelte.dev)                                                                                        | 2.50.2       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@sveltejs/vite-plugin-svelte](https://github.com/sveltejs/vite-plugin-svelte#readme)                                      | 6.2.1        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@tailwindcss/forms](https://github.com/tailwindlabs/tailwindcss-forms)                                                    | 0.5.10       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@tailwindcss/typography](https://github.com/tailwindlabs/tailwindcss-typography)                                          | 0.5.19       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@tailwindcss/vite](https://tailwindcss.com)                                                                               | 4.1.17       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node)                                   | 22.19.2      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
-| [@types/topojson-client](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/topojson-client)             | 3.1.5        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@uppy/core](https://uppy.io)                                                                                              | 5.2.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@uppy/dashboard](https://uppy.io)                                                                                         | 5.1.1        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@uppy/drag-drop](https://uppy.io)                                                                                         | 5.1.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@uppy/svelte](https://uppy.io)                                                                                            | 5.2.0        | Unknown                                                                        | <span class="license-unknown">ⓘ Unknown</span>             | Frontend            |
-| [@uppy/thumbnail-generator](https://uppy.io)                                                                               | 5.1.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@uppy/xhr-upload](https://uppy.io)                                                                                        | 5.1.1        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@vite-pwa/sveltekit](https://github.com/vite-pwa/sveltekit#readme)                                                        | 1.1.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@vite-pwa/vitepress](https://github.com/vite-pwa/vitepress#readme)                                                        | 1.1.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
-| [@vitest/coverage-v8](https://github.com/vitest-dev/vitest/tree/main/packages/coverage-v8#readme)                          | 2.1.9        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [@vueuse/core](https://github.com/vueuse/vueuse#readme)                                                                    | 12.8.2       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
-| [autoprefixer](https://www.npmjs.com/package/autoprefixer)                                                                 | 10.4.22      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [concurrently](https://github.com/open-cli-tools/concurrently)                                                             | 9.2.1        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
-| [daisyui](https://daisyui.com)                                                                                             | 5.5.8        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [dotenv](https://github.com/motdotla/dotenv#readme)                                                                        | 17.2.3       | [BSD-2-Clause](<https://tldrlegal.com/license/bsd-2-clause-license-(freebsd)>) | <span class="license-permissive">✓ Permissive</span>       | @pixflare/e2e-tests |
-| [drizzle-kit](https://orm.drizzle.team)                                                                                    | 0.31.9       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API, Database       |
-| [drizzle-orm](https://orm.drizzle.team)                                                                                    | 0.44.7       | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | API, Database       |
-| [echarts](https://echarts.apache.org)                                                                                      | 6.0.0        | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [eslint](https://eslint.org)                                                                                               | 9.39.1       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
-| [eslint-plugin-import](https://github.com/import-js/eslint-plugin-import)                                                  | 2.32.0       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
-| [eslint-plugin-security](https://github.com/eslint-community/eslint-plugin-security#readme)                                | 3.0.1        | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
-| [eslint-plugin-svelte](https://sveltejs.github.io/eslint-plugin-svelte)                                                    | 2.46.1       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
-| [exifreader](https://github.com/mattiasw/ExifReader)                                                                       | 4.33.1       | [MPL-2.0](<https://tldrlegal.com/license/mozilla-public-license-2.0-(mpl-2)>)  | <span class="license-weak-copyleft">! Weak Copyleft</span> | Frontend            |
-| [globals](https://www.npmjs.com/package/globals)                                                                           | 14.0.0       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
-| [gray-matter](https://github.com/jonschlinkert/gray-matter)                                                                | 4.0.3        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
-| [hono](https://hono.dev)                                                                                                   | 4.11.9       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [image-js](https://github.com/image-js/image-js#readme)                                                                    | 1.3.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [jszip](https://github.com/Stuk/jszip)                                                                                     | 3.10.1       | (MIT OR GPL-3.0-or-later)                                                      | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [lucide-svelte](https://lucide.dev)                                                                                        | 0.552.0      | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [postcss](https://postcss.org/)                                                                                            | 8.5.6        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [prettier](https://prettier.io)                                                                                            | 3.7.4        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
-| [prettier-plugin-svelte](https://github.com/sveltejs/prettier-plugin-svelte#readme)                                        | 3.4.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
-| [sharp](https://sharp.pixelplumbing.com)                                                                                   | 0.33.5       | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | @pixflare/e2e-tests |
-| [stripe](https://github.com/stripe/stripe-node)                                                                            | 20.3.1       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [svelte](https://svelte.dev)                                                                                               | 5.50.0       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [svelte-check](https://github.com/sveltejs/language-tools#readme)                                                          | 4.3.4        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [svelte-virtual](https://www.npmjs.com/package/svelte-virtual)                                                             | 0.6.3        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [tailwindcss](https://tailwindcss.com)                                                                                     | 4.1.17       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [topojson-client](https://github.com/topojson/topojson-client)                                                             | 3.1.0        | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [tslib](https://www.typescriptlang.org/)                                                                                   | 2.3.0        | [0BSD](https://tldrlegal.com/license/0-bsd)                                    | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [tsx](https://tsx.is)                                                                                                      | 4.21.0       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [typescript](https://www.typescriptlang.org/)                                                                              | 5.9.3        | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Tooling   |
-| [typescript-eslint](https://typescript-eslint.io/packages/typescript-eslint)                                               | 8.49.0       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
-| [vite](https://vite.dev)                                                                                                   | 5.4.21       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                                      | 1.2.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
-| [vitepress](https://vitepress.dev/)                                                                                        | 1.6.4        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
-| [vitest](https://github.com/vitest-dev/vitest#readme)                                                                      | 2.1.9        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [workbox-window](https://github.com/GoogleChrome/workbox)                                                                  | 7.4.0        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [wrangler](https://github.com/cloudflare/workers-sdk#readme)                                                               | 4.63.0       | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
-| [zod](https://zod.dev)                                                                                                     | 4.1.11       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| Package                                                                                                                    | License                                                                        | Status                                                     | Used In             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------- |
+| [@auth/core](https://authjs.dev)                                                                                           | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@auth/drizzle-adapter](https://authjs.dev)                                                                                | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@aws-sdk/client-s3](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-s3)                                     | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@cloudflare/vitest-pool-workers](https://github.com/cloudflare/workers-sdk/tree/main/packages/vitest-pool-workers#readme) | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@cloudflare/workers-types](https://github.com/cloudflare/workerd)                                                         | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Frontend  |
+| [@eslint/js](https://eslint.org)                                                                                           | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
+| [@hono/auth-js](https://github.com/honojs/middleware)                                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@hono/zod-openapi](https://github.com/honojs/middleware)                                                                  | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@iconify/vue](https://iconify.design/)                                                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
+| [@inlang/paraglide-js](https://inlang.com/m/gerre34r/library-inlang-paraglideJs)                                           | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | i18n                |
+| [@libsql/client](https://github.com/libsql/libsql-client-ts)                                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@scalar/hono-api-reference](https://github.com/scalar/scalar)                                                             | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@sveltejs/adapter-cloudflare](https://svelte.dev)                                                                         | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@sveltejs/kit](https://svelte.dev)                                                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@sveltejs/vite-plugin-svelte](https://github.com/sveltejs/vite-plugin-svelte#readme)                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@tailwindcss/forms](https://github.com/tailwindlabs/tailwindcss-forms)                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@tailwindcss/typography](https://github.com/tailwindlabs/tailwindcss-typography)                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@tailwindcss/vite](https://tailwindcss.com)                                                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node)                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
+| [@types/topojson-client](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/topojson-client)             | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@uppy/core](https://uppy.io)                                                                                              | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@uppy/dashboard](https://uppy.io)                                                                                         | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@uppy/drag-drop](https://uppy.io)                                                                                         | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@uppy/svelte](https://uppy.io)                                                                                            | Unknown                                                                        | <span class="license-unknown">ⓘ Unknown</span>             | Frontend            |
+| [@uppy/thumbnail-generator](https://uppy.io)                                                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@uppy/xhr-upload](https://uppy.io)                                                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@vite-pwa/sveltekit](https://github.com/vite-pwa/sveltekit#readme)                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [@vite-pwa/vitepress](https://github.com/vite-pwa/vitepress#readme)                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
+| [@vitest/coverage-v8](https://github.com/vitest-dev/vitest/tree/main/packages/coverage-v8#readme)                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [@vueuse/core](https://github.com/vueuse/vueuse#readme)                                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
+| [autoprefixer](https://www.npmjs.com/package/autoprefixer)                                                                 | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [concurrently](https://github.com/open-cli-tools/concurrently)                                                             | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
+| [daisyui](https://daisyui.com)                                                                                             | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [dotenv](https://github.com/motdotla/dotenv#readme)                                                                        | [BSD-2-Clause](<https://tldrlegal.com/license/bsd-2-clause-license-(freebsd)>) | <span class="license-permissive">✓ Permissive</span>       | @pixflare/e2e-tests |
+| [drizzle-kit](https://orm.drizzle.team)                                                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API, Database       |
+| [drizzle-orm](https://orm.drizzle.team)                                                                                    | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | API, Database       |
+| [echarts](https://echarts.apache.org)                                                                                      | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [eslint](https://eslint.org)                                                                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
+| [eslint-plugin-import](https://github.com/import-js/eslint-plugin-import)                                                  | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
+| [eslint-plugin-security](https://github.com/eslint-community/eslint-plugin-security#readme)                                | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
+| [eslint-plugin-svelte](https://sveltejs.github.io/eslint-plugin-svelte)                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
+| [exifreader](https://github.com/mattiasw/ExifReader)                                                                       | [MPL-2.0](<https://tldrlegal.com/license/mozilla-public-license-2.0-(mpl-2)>)  | <span class="license-weak-copyleft">! Weak Copyleft</span> | Frontend            |
+| [globals](https://www.npmjs.com/package/globals)                                                                           | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
+| [gray-matter](https://github.com/jonschlinkert/gray-matter)                                                                | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
+| [hono](https://hono.dev)                                                                                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [image-js](https://github.com/image-js/image-js#readme)                                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [jszip](https://github.com/Stuk/jszip)                                                                                     | (MIT OR GPL-3.0-or-later)                                                      | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [lucide-svelte](https://lucide.dev)                                                                                        | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [postcss](https://postcss.org/)                                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [prettier](https://prettier.io)                                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
+| [prettier-plugin-svelte](https://github.com/sveltejs/prettier-plugin-svelte#readme)                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Tooling             |
+| [sharp](https://sharp.pixelplumbing.com)                                                                                   | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | @pixflare/e2e-tests |
+| [stripe](https://github.com/stripe/stripe-node)                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [svelte](https://svelte.dev)                                                                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [svelte-check](https://github.com/sveltejs/language-tools#readme)                                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [svelte-virtual](https://www.npmjs.com/package/svelte-virtual)                                                             | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [tailwindcss](https://tailwindcss.com)                                                                                     | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [topojson-client](https://github.com/topojson/topojson-client)                                                             | [ISC](https://tldrlegal.com/license/isc-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [tslib](https://www.typescriptlang.org/)                                                                                   | [0BSD](https://tldrlegal.com/license/0-bsd)                                    | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [tsx](https://tsx.is)                                                                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API, Frontend       |
+| [typescript](https://www.typescriptlang.org/)                                                                              | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Tooling   |
+| [typescript-eslint](https://typescript-eslint.io/packages/typescript-eslint)                                               | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
+| [vite](https://vite.dev)                                                                                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
+| [vitepress](https://vitepress.dev/)                                                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
+| [vitest](https://github.com/vitest-dev/vitest#readme)                                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [workbox-window](https://github.com/GoogleChrome/workbox)                                                                  | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [wrangler](https://github.com/cloudflare/workers-sdk#readme)                                                               | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
+| [zod](https://zod.dev)                                                                                                     | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
 
 ### License Summary
 
@@ -166,140 +166,6 @@ Internal packages in the monorepo.
 
 ## License Definitions
 
-### MIT License
-
-A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
-
-<details>
-<summary>Details</summary>
-
-**Permissions:**
-
-- <span class="green">✓</span> Commercial Use
-- <span class="green">✓</span> Modifications
-- <span class="green">✓</span> Distribution
-- <span class="green">✓</span> Private Use
-
-**Conditions:**
-
-- <span class="blue">ⓘ</span> Include Copyright
-
-**Limitations:**
-
-- <span class="red">✗</span> Liability
-- <span class="red">✗</span> Warranty
-
-You can read the full license text [here](http://choosealicense.com/licenses/mit/).
-
-</details>
-
-### Apache License 2.0
-
-A permissive license whose main conditions require preservation of copyright and license notices. Contributors provide an express grant of patent rights. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
-
-<details>
-<summary>Details</summary>
-
-**Permissions:**
-
-- <span class="green">✓</span> Commercial Use
-- <span class="green">✓</span> Modifications
-- <span class="green">✓</span> Distribution
-- <span class="green">✓</span> Patent Use
-- <span class="green">✓</span> Private Use
-
-**Conditions:**
-
-- <span class="blue">ⓘ</span> Include Copyright
-- <span class="blue">ⓘ</span> Document Changes
-
-**Limitations:**
-
-- <span class="red">✗</span> Trademark Use
-- <span class="red">✗</span> Liability
-- <span class="red">✗</span> Warranty
-
-You can read the full license text [here](http://choosealicense.com/licenses/apache-2.0/).
-
-</details>
-
-### ISC License
-
-A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the <a href="/licenses/bsd-2-clause/">BSD 2-Clause</a> and <a href="/licenses/mit/">MIT</a> licenses, removing some language that is no longer necessary.
-
-<details>
-<summary>Details</summary>
-
-**Permissions:**
-
-- <span class="green">✓</span> Commercial Use
-- <span class="green">✓</span> Distribution
-- <span class="green">✓</span> Modifications
-- <span class="green">✓</span> Private Use
-
-**Conditions:**
-
-- <span class="blue">ⓘ</span> Include Copyright
-
-**Limitations:**
-
-- <span class="red">✗</span> Liability
-- <span class="red">✗</span> Warranty
-
-You can read the full license text [here](http://choosealicense.com/licenses/isc/).
-
-</details>
-
-### BSD 2-Clause "Simplified" License
-
-A permissive license that comes in two variants, the <a href="/licenses/bsd-2-clause/">BSD 2-Clause</a> and <a href="/licenses/bsd-3-clause/">BSD 3-Clause</a>. Both have very minute differences to the MIT license.
-
-<details>
-<summary>Details</summary>
-
-**Permissions:**
-
-- <span class="green">✓</span> Commercial Use
-- <span class="green">✓</span> Modifications
-- <span class="green">✓</span> Distribution
-- <span class="green">✓</span> Private Use
-
-**Conditions:**
-
-- <span class="blue">ⓘ</span> Include Copyright
-
-**Limitations:**
-
-- <span class="red">✗</span> Liability
-- <span class="red">✗</span> Warranty
-
-You can read the full license text [here](http://choosealicense.com/licenses/bsd-2-clause/).
-
-</details>
-
-### BSD Zero Clause License
-
-The BSD Zero Clause license goes further than the BSD 2-Clause license to allow you unlimited freedom with the software without requirements to include the copyright notice, license text, or disclaimer in either source or binary forms.
-
-<details>
-<summary>Details</summary>
-
-**Permissions:**
-
-- <span class="green">✓</span> Commercial Use
-- <span class="green">✓</span> Distribution
-- <span class="green">✓</span> Modifications
-- <span class="green">✓</span> Private Use
-
-**Limitations:**
-
-- <span class="red">✗</span> Liability
-- <span class="red">✗</span> Warranty
-
-You can read the full license text [here](http://choosealicense.com/licenses/0bsd/).
-
-</details>
-
 ---
 
 :::info Generation Summary
@@ -307,7 +173,7 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 
-Last updated: 2026-08-29
+Last updated: 2026-08-30
 :::
 
 <!-- END_license-info -->
