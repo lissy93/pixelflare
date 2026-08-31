@@ -74,6 +74,30 @@ const run = (script) => {
   }
 };
 
+// List the files what changed, so we know to commit them
+const reportChanges = () => {
+  let changed;
+  try {
+    changed = execSync('git status --porcelain -- packages/docs', {
+      cwd: PROJECT_ROOT,
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe']
+    }).trimEnd();
+  } catch {
+    return;
+  }
+
+  if (!changed) {
+    console.log(`${colors.green}Docs are up to date, nothing to commit${colors.reset}\n`);
+    return;
+  }
+
+  const files = changed.split('\n').map(line => line.slice(3));
+  console.log(`${colors.yellow}${files.length} doc(s) changed, commit them:${colors.reset}`);
+  files.forEach(file => console.log(`${colors.grey}  ${file}${colors.reset}`));
+  console.log();
+};
+
 const main = () => {
   const results = scripts.map(run);
   const succeeded = results.filter(Boolean).length;
@@ -109,6 +133,8 @@ const main = () => {
       console.log();
     }
   }
+
+  reportChanges();
 
   process.exit(succeeded === total ? 0 : 1);
 };

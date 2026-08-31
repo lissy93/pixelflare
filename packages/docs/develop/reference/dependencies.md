@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**10 workspace packages** · **33 dependencies** · **36 dev dependencies**
+**10 workspace packages** · **33 dependencies** · **37 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -86,7 +86,7 @@ Internal packages in the monorepo.
 
 **Path:** [`packages/docs`](https://github.com/Lissy93/pixelflare/tree/main/packages/docs)
 
-**Dev Dependencies (13):**
+**Dev Dependencies (14):**
 
 - `@eslint/js`
 - `@iconify/vue`
@@ -101,6 +101,7 @@ Internal packages in the monorepo.
 - `typescript-eslint`
 - `vite-plugin-pwa`
 - `vitepress`
+- `workbox-build`
 
 ---
 
@@ -143,7 +144,7 @@ Internal packages in the monorepo.
 - `topojson-client`
 - `tslib`
 
-**Dev Dependencies (22):**
+**Dev Dependencies (23):**
 
 - `@cloudflare/workers-types`
 - `@libsql/client`
@@ -166,6 +167,7 @@ Internal packages in the monorepo.
 - `tsx`
 - `vite`
 - `vite-plugin-pwa`
+- `workbox-build`
 - `workbox-window`
 
 ---
@@ -309,6 +311,7 @@ Complete list of third-party packages.
 | `vite-plugin-pwa`                   | dev  | @pixflare/frontend                |
 | `vitepress`                         | dev  |                                   |
 | `vitest`                            | dev  |                                   |
+| `workbox-build`                     | dev  | @pixflare/frontend                |
 | `workbox-window`                    | dev  |                                   |
 | `wrangler`                          | dev  |                                   |
 | `zod`                               | prod | @pixflare/api                     |

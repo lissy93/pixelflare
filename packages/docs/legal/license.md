@@ -121,13 +121,14 @@ Complete list of all external dependencies with licenses.
 | [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
 | [vitepress](https://vitepress.dev/)                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [vitest](https://vitest.dev)                                                                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
+| [workbox-build](https://github.com/GoogleChrome/workbox)                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
 | [workbox-window](https://github.com/GoogleChrome/workbox)                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
 | [wrangler](https://github.com/cloudflare/workers-sdk#readme)                                                   | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
 | [zod](https://zod.dev)                                                                                         | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
 
 ### License Summary
 
-<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B51%2C6%2C5%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
+<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B52%2C6%2C5%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
 
 <style>
 .license-permissive { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 500; white-space: nowrap; }
@@ -298,10 +299,10 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 ---
 
 :::info Generation Summary
-**10 workspace packages** · **69 external dependencies** · **9 license types**
+**10 workspace packages** · **70 external dependencies** · **9 license types**
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 
-Last updated: 2026-08-30
+Last updated: 2026-08-31
 :::
 <!-- END_license-info -->
