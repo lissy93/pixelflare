@@ -123,7 +123,7 @@ Generated from [`config/src/`](https://github.com/Lissy93/pixelflare/tree/main/p
 ```typescript
 {
  *   CLASSIFIER: '@cf/microsoft/resnet-50',  // Change this
- *   CAPTIONER: '@cf/unum/uform-gen2-q...
+ *   CAPTIONER: '@cf/llava-hf/llava-1....
 ```
 
 ### `AI_MODELS`

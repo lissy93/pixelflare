@@ -23,6 +23,7 @@ import type { Env, AIClassificationResult, RGBColor } from '@pixflare/shared/typ
 import { parseJsonSafe, toBoolean } from '@pixflare/shared/utils';
 import { extractDominantColors } from '@/lib/ai-image-processing';
 import type { Database } from '@/lib/db';
+import { ServiceUnavailableError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 
 /**
@@ -51,19 +52,22 @@ export async function analyzeImage(
 
   const startTime = Date.now();
 
-  const [classificationResult, captionResult] = await Promise.all([
+  const [classification, captioning] = await Promise.all([
     runClassification(env.AI, imageData),
     runCaptioning(env.AI, imageData),
   ]);
 
-  const colorsResult = AI_FEATURES.COLOR_EXTRACTION
+  // Don't store a partial result, it would stamp analyzed_at and lock the image behind the cooldown
+  if (classification.failed || captioning.failed) {
+    throw new ServiceUnavailableError(AI_ERROR_MESSAGES.ANALYSIS_INCOMPLETE);
+  }
+
+  const labels = classification.labels;
+  const labelScores = classification.scores;
+  const caption = captioning.caption;
+  const colors = AI_FEATURES.COLOR_EXTRACTION
     ? runColorExtraction(imageData, imageMetadata.width, imageMetadata.height)
     : [];
-
-  const labels = classificationResult.labels;
-  const labelScores = classificationResult.scores;
-  const caption = captionResult;
-  const colors = colorsResult;
 
   const processingTimeMs = Date.now() - startTime;
 
@@ -87,7 +91,7 @@ export async function analyzeImage(
 async function runClassification(
   ai: Env['AI'],
   imageData: ArrayBuffer
-): Promise<{ labels: string[]; scores: number[] }> {
+): Promise<{ labels: string[]; scores: number[]; failed: boolean }> {
   if (!ai) {
     throw new Error(AI_ERROR_MESSAGES.AI_BINDING_MISSING);
   }
@@ -99,7 +103,7 @@ async function runClassification(
     })) as unknown as Array<{ label: string; score: number }>;
 
     if (!result || result.length === 0) {
-      return { labels: [], scores: [] };
+      return { labels: [], scores: [], failed: false };
     }
 
     // Remove duplicates by keeping highest score for each label
@@ -115,32 +119,41 @@ async function runClassification(
     const scores = Array.from(labelMap.values());
 
     const filtered = filterLabelsByScore(labels, scores);
-    return { labels: filtered.labels, scores: filtered.scores };
+    return { labels: filtered.labels, scores: filtered.scores, failed: false };
   } catch (error) {
-    logger.error(AI_ERROR_MESSAGES.CLASSIFICATION_FAILED, error);
-    return { labels: [], scores: [] };
+    logger.warn(AI_ERROR_MESSAGES.CLASSIFICATION_FAILED, {
+      model: AI_MODELS.CLASSIFIER,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return { labels: [], scores: [], failed: true };
   }
 }
 
 /**
- * Generate image caption using UForm
+ * Generate image caption using a vision model
  */
-async function runCaptioning(ai: Env['AI'], imageData: ArrayBuffer): Promise<string | null> {
+async function runCaptioning(
+  ai: Env['AI'],
+  imageData: ArrayBuffer
+): Promise<{ caption: string | null; failed: boolean }> {
   if (!ai) {
     throw new Error(AI_ERROR_MESSAGES.AI_BINDING_MISSING);
   }
 
   try {
-    const result = (await ai.run(AI_MODELS.CAPTIONER, {
+    const result = await ai.run(AI_MODELS.CAPTIONER, {
       image: Array.from(new Uint8Array(imageData)),
       prompt: AI_PROCESSING.CAPTION_PROMPT,
       max_tokens: AI_PROCESSING.CAPTION_MAX_TOKENS,
-    })) as { description: string };
+    });
 
-    return result.description || null;
+    return { caption: result.description?.trim() || null, failed: false };
   } catch (error) {
-    logger.error(AI_ERROR_MESSAGES.CAPTIONING_FAILED, error);
-    return null;
+    logger.warn(AI_ERROR_MESSAGES.CAPTIONING_FAILED, {
+      model: AI_MODELS.CAPTIONER,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return { caption: null, failed: true };
   }
 }
 

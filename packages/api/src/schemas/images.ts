@@ -675,6 +675,7 @@ export const getImageAIRoute = createRoute({
     404: ErrorResponses[404],
     429: ErrorResponses[429],
     500: ErrorResponses[500],
+    503: ErrorResponses[503],
   },
 });
 
@@ -712,6 +713,7 @@ export const analyzeImageRoute = createRoute({
     404: ErrorResponses[404],
     429: ErrorResponses[429],
     500: ErrorResponses[500],
+    503: ErrorResponses[503],
   },
 });
 
