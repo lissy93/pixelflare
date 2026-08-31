@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Clock, TriangleAlert } from 'lucide-svelte';
+  import { Clock, TriangleAlert } from '@lucide/svelte';
   import { EXPIRATION_OPTIONS, type ExpirationKey } from '@pixflare/config';
   import { updateImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';

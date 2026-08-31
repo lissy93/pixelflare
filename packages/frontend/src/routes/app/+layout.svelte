@@ -4,7 +4,7 @@
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import ThemeSwitcher from '$lib/components/layout/ThemeSwitcher.svelte';
   import LanguageSwitcher from '$lib/components/layout/LanguageSwitcher.svelte';
-  import { Menu, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { Menu, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { sidebarStore } from '$lib/stores/ui-state/sidebar.svelte';
   import { browser } from '$app/environment';

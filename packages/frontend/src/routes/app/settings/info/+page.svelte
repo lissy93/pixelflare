@@ -2,18 +2,10 @@
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
-  import {
-    ExternalLink,
-    Book,
-    Github,
-    Heart,
-    HeadphonesIcon,
-    Laugh,
-    Mail,
-    Bug,
-  } from 'lucide-svelte';
+  import { ExternalLink, Book, Heart, HeadphonesIcon, Laugh, Mail, Bug } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import {
     SITE,
@@ -30,7 +22,12 @@
 
   const links = [
     { label: t(m.settings_info_docs), href: LINKS.docs, icon: Book, class: 'btn-primary' },
-    { label: t(m.settings_info_github), href: LINKS.github, icon: Github, class: 'btn-secondary' },
+    {
+      label: t(m.settings_info_github),
+      href: LINKS.github,
+      icon: GithubIcon,
+      class: 'btn-secondary',
+    },
   ];
 
   onMount(async () => {
@@ -77,7 +74,7 @@
   description: string,
   buttonLabel: string,
   href: string,
-  icon: ComponentType,
+  icon: Component,
   color: keyof typeof colorMap,
   hide: boolean = false
 )}
@@ -101,7 +98,7 @@
 {#snippet multiButtonCta(
   title: string,
   description: string,
-  buttons: { label: string; href: string; icon: ComponentType }[],
+  buttons: { label: string; href: string; icon: Component }[],
   color: keyof typeof colorMap
 )}
   {@const colors = colorMap[color]}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Folder } from 'lucide-svelte';
+  import { Folder } from '@lucide/svelte';
   import type { AlbumResource } from '@pixflare/shared/types';
 
   interface Props {

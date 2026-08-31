@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Package, Server, Clock, XCircle, Database, MapPin, FileKey } from 'lucide-svelte';
+  import { Package, Server, Clock, XCircle, Database, MapPin, FileKey } from '@lucide/svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';

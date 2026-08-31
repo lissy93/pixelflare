@@ -6,7 +6,7 @@
   import { getUserMessage, handleError } from '$lib/utils/errors';
   import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
-  import { ShieldAlert } from 'lucide-svelte';
+  import { ShieldAlert } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import FeatureLockedNotice from '$lib/components/common/FeatureLockedNotice.svelte';
 

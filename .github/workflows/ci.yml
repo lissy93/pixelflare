@@ -255,8 +255,10 @@ jobs:
 
       - name: Check the committed docs are up to date
         run: |
-          if [ -n "$(git status --porcelain -- packages/docs)" ]; then
-            echo "::error::Generated docs are stale. Run 'pnpm docs:gen' and commit the result."
+          stale=$(git status --porcelain -- packages/docs | cut -c4- | paste -sd ' ')
+          if [ -n "$stale" ]; then
+            echo "::error::Stale docs: $stale. Run 'pnpm docs:gen' and commit the result."
+            git --no-pager diff --stat -- packages/docs
             git --no-pager diff -- packages/docs
             exit 1
           fi

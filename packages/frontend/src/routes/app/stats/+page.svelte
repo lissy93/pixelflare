@@ -10,7 +10,7 @@
     GitBranch,
     ChevronDown,
     ChevronRight,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { ImageFlowData } from '$lib/api/client';
   import {

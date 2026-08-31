@@ -5,7 +5,7 @@
    * Time-series chart showing variant usage over time
    */
 
-  import { BarChart3 } from 'lucide-svelte';
+  import { BarChart3 } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { echartsAction } from '$lib/actions/echarts';
   import {

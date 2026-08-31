@@ -6,7 +6,7 @@
  *
  * Auth mode handling:
  * - authjs: Validates Auth.js session cookie, redirects to /login if invalid
- * - cloudflare: SSR disabled, this code doesn't run (client-side only)
+ * - cloudflare: Nothing to validate here, the API enforces auth on every request
  * - none: No authentication required, allows all requests
  */
 
@@ -24,9 +24,9 @@ export const load: ServerLoad = async ({ cookies, url, fetch }) => {
     return { sessionToken: undefined };
   }
 
-  // Cloudflare Access mode: SSR should be disabled, but handle gracefully
+  // Cloudflare Access mode: no session cookie to check, the API guards each request
   if (AUTH_MODE === 'cloudflare') {
-    logger.warn('SSR enabled with Cloudflare Access mode - this should not happen', {
+    logger.debug('Cloudflare Access mode, skipping server-side session check', {
       path: url.pathname,
     });
     return { sessionToken: undefined };

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, X, LoaderCircle, Clock } from 'lucide-svelte';
+  import { Check, X, LoaderCircle, Clock } from '@lucide/svelte';
   import type { FileMetadata } from '$lib/stores/upload.svelte';
   import CopyInput from '$lib/components/ui/CopyInput.svelte';
   import Select from '$lib/components/ui/Select.svelte';

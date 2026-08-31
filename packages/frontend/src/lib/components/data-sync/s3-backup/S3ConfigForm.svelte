@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Database, HardDrive, KeyRound, Globe, FolderTree, ShieldCheck } from 'lucide-svelte';
+  import { Database, HardDrive, KeyRound, Globe, FolderTree, ShieldCheck } from '@lucide/svelte';
   import type { BackupConfigResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 

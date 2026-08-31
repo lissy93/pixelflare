@@ -18,13 +18,16 @@ import { logger } from '$lib/utils/logger';
  */
 const { VITE_API_URL, VITE_DOMAIN, DEV } = import.meta.env;
 
+/* Returns path to the API, for the frontend to make requests to */
 function resolveApiBaseUrl(): string {
-  if (VITE_API_URL) {
-    return VITE_API_URL;
-  }
-
+  // When in dev mode, just use localhost
   if (DEV) {
     return 'http://localhost:8787';
+  }
+
+  // Has specific API URL set explicitly
+  if (VITE_API_URL) {
+    return VITE_API_URL;
   }
 
   // SSR

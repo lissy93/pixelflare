@@ -14,7 +14,7 @@
     FileClock,
     Lock,
     Shredder,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { API_BASE_URL } from '$lib/api/config';
   import {
     listApiKeys,

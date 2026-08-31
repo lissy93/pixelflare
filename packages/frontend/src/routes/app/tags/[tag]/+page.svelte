@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { ArrowLeft, Edit, Trash2 } from 'lucide-svelte';
+  import { ArrowLeft, Edit, Trash2 } from '@lucide/svelte';
   import { getTag, updateTag, deleteTag, listImages } from '$lib/api/client';
   import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import { handleError } from '$lib/utils/errors';

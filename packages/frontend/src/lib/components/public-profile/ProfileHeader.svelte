@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { User, Folder, Image, Globe, Github } from 'lucide-svelte';
+  import { User, Folder, Image, Globe } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import type { PublicProfileResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
 
@@ -67,7 +68,7 @@
                 rel="noopener noreferrer"
                 class="btn btn-sm btn-soft gap-2"
               >
-                <Github class="w-4 h-4" />
+                <GithubIcon class="w-4 h-4" />
                 GitHub
               </a>
             {/if}

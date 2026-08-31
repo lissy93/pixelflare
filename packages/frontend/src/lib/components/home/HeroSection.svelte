@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { Github, BookOpen, ArrowRight } from 'lucide-svelte';
+  import { BookOpen, ArrowRight } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import { parallax } from '$lib/actions/parallax';
   import { tooltip } from '$lib/actions/tooltip';
   import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
@@ -106,7 +107,7 @@
       aria-label={t(m.home_hero_github_aria)}
       use:tooltip={{ text: t(m.home_hero_github_tooltip), delay: 300, position: 'left' }}
     >
-      <Github size={20} />
+      <GithubIcon size={20} />
     </a>
   </div>
 

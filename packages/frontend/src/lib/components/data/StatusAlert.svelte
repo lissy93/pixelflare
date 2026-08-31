@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Check, Info } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  import { Check, Info } from '@lucide/svelte';
+  import type { Component } from 'svelte';
 
   interface Props {
     type: 'success' | 'info' | 'warning' | 'error';
-    icon?: ComponentType;
+    icon?: Component;
     message: string;
   }
 

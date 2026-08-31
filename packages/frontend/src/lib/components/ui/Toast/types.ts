@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 
-// Type for Svelte 5 components - more permissive to handle lucide-svelte icons
+// Type for Svelte 5 components, permissive enough for lucide icons
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type IconComponent = Component<any, any> | ((props: any) => any);
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { CircleCheckBig, RotateCcw, UserCheck } from 'lucide-svelte';
+  import { CircleCheckBig, RotateCcw, UserCheck } from '@lucide/svelte';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import SettingsSelect from '$lib/components/settings/SettingsSelect.svelte';

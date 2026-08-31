@@ -8,7 +8,7 @@
   import { getEncryptionStatus } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
-  import { TriangleAlert } from 'lucide-svelte';
+  import { TriangleAlert } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   let encryptionStatus = $state<EncryptionStatusResponse | null>(null);

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { AlertCircle, ArrowLeft, Image as ImageIcon, HardDrive, Scale } from 'lucide-svelte';
+  import { AlertCircle, ArrowLeft, Image as ImageIcon, HardDrive, Scale } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';

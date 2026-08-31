@@ -5,7 +5,7 @@
    * Visual grid showcasing all preset variants with usage stats
    */
 
-  import { Image, Sparkles } from 'lucide-svelte';
+  import { Image, Sparkles } from '@lucide/svelte';
   import type { VariantMetrics } from '$lib/utils/variant-helpers';
   import { formatBytes, formatNumber } from '$lib/utils/format';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Edit, Trash2, TestTube2, CircleCheck, CircleX } from 'lucide-svelte';
+  import { Edit, Trash2, TestTube2, CircleCheck, CircleX } from '@lucide/svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import FeatureLockedNotice from '$lib/components/common/FeatureLockedNotice.svelte';

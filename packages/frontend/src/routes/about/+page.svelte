@@ -4,7 +4,6 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import {
     Rocket,
-    Github,
     FileCode,
     BookOpen,
     ListChecks,
@@ -15,7 +14,8 @@
     BookMarked,
     HeadphonesIcon,
     Grid3x3,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import { t, m } from '$lib/utils/language';
 
   const links = [
@@ -23,7 +23,7 @@
     {
       href: 'https://github.com/lissy93/pixelflare',
       label: 'GitHub',
-      icon: Github,
+      icon: GithubIcon,
       external: true,
     },
     { href: '/about/features', label: 'Features', icon: ListChecks },

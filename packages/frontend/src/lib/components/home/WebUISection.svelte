@@ -8,7 +8,7 @@
     BarChart2,
     ShieldCheck,
     Monitor,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 

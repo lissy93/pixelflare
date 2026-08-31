@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RotateCw, Maximize2, Crop, Sparkles, FileDown, SlidersHorizontal } from 'lucide-svelte';
+  import { RotateCw, Maximize2, Crop, Sparkles, FileDown, SlidersHorizontal } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { Tool } from './imageEditorTypes';
 

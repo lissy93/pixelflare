@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { User, Settings, LayoutDashboard, UserPen } from 'lucide-svelte';
+  import { User, Settings, LayoutDashboard, UserPen } from '@lucide/svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import CopyInput from '../ui/CopyInput.svelte';
   import { t, m } from '$lib/utils/language';

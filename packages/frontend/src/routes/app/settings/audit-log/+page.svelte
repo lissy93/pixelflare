@@ -10,7 +10,7 @@
     Download,
     Filter,
     RotateCcw,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import {
     listAuditLogs,
     getAuditLogStats,

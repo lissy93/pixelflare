@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**303 components** across **27 categories**
+**304 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -1522,7 +1522,7 @@ Server Error Alert
 
 ### ui
 
-16 components
+17 components
 
 #### Breadcrumb
 
@@ -1545,6 +1545,10 @@ Backdrop
 #### EmptyState
 
 **Path:** [`lib/components/ui/EmptyState.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/EmptyState.svelte)
+
+#### GithubIcon
+
+**Path:** [`lib/components/ui/GithubIcon.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/GithubIcon.svelte)
 
 #### InlineAlert
 
@@ -1951,6 +1955,7 @@ Album Selection
 | `ContextMenu`                | ui                       | `lib/components/ui`                    |
 | `CopyInput`                  | ui                       | `lib/components/ui`                    |
 | `EmptyState`                 | ui                       | `lib/components/ui`                    |
+| `GithubIcon`                 | ui                       | `lib/components/ui`                    |
 | `InlineAlert`                | ui                       | `lib/components/ui`                    |
 | `LoadingSpinner`             | ui                       | `lib/components/ui`                    |
 | `Modal`                      | ui                       | `lib/components/ui`                    |

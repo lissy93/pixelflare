@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Heart } from 'lucide-svelte';
+  import { Heart } from '@lucide/svelte';
 
   interface Props {
     isSponsor: boolean;

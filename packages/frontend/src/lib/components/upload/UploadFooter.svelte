@@ -8,7 +8,7 @@
     BrushCleaning,
     RotateCcw,
     Images,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import toast from '$lib/components/ui/Toast';
   import type { FileMetadata } from '$lib/stores/upload.svelte';

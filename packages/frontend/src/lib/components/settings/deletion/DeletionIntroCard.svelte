@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Info, Trash2 } from 'lucide-svelte';
+  import { Info, Trash2 } from '@lucide/svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
 </script>
 

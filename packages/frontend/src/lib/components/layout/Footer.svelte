@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { DocManifest } from '@pixflare/shared';
   import docsManifestRaw from '@pixflare/shared/docs-manifest.json';
-  import { HandMetal, Heart } from 'lucide-svelte';
+  import { HandMetal, Heart } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   const docsManifest = docsManifestRaw as DocManifest;

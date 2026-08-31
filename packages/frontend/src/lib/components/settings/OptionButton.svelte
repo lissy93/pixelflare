@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType, Snippet } from 'svelte';
+  import type { Component, Snippet } from 'svelte';
   import { scale, fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { t, m } from '$lib/utils/language';
@@ -7,7 +7,7 @@
   interface Props {
     label?: string;
     description?: string;
-    icon?: ComponentType | Snippet;
+    icon?: Component | Snippet;
     isActive: boolean;
     onClick: () => void;
     disabled?: boolean;
@@ -16,7 +16,7 @@
   const { label, description, icon, isActive, onClick, disabled = false }: Props = $props();
 
   // Check if icon is a Svelte component or a snippet
-  function isComponent(val: unknown): val is ComponentType {
+  function isComponent(val: unknown): val is Component {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return typeof val === 'function' && (val.prototype || (val as any).$$render);
   }

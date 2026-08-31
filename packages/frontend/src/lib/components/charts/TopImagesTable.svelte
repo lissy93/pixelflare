@@ -6,7 +6,7 @@
    * and lazy stats loading around the ImageDetailsList renderer.
    */
 
-  import { Image as ImageIcon, Compass, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { Image as ImageIcon, Compass, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { PAGINATION } from '@pixflare/config';
   import { getImageStatsBatch, getImagesBatch, listImages } from '$lib/api/client';
   import { requestManager } from '$lib/utils/request-utils';

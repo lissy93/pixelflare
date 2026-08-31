@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Image } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  import { Image } from '@lucide/svelte';
+  import type { Component } from 'svelte';
   import ImageGrid from './ImageGrid.svelte';
   import ImageSearchSortHead from './ImageSearchSortHead.svelte';
   import ImageDetailsList from './ImageDetailsList.svelte';
@@ -49,7 +49,7 @@
     showAlbumBadge?: boolean;
     emptyStateTitle?: string;
     emptyStateDescription?: string;
-    emptyStateIcon?: ComponentType;
+    emptyStateIcon?: Component;
     onDataChange?: (imageId?: string, isFavourited?: boolean) => void;
   } = $props();
   /* eslint-enable prefer-const */

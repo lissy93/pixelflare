@@ -10,7 +10,7 @@
    * - Efficiency score (stars rating)
    */
 
-  import { Star, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-svelte';
+  import { Star, ArrowUpDown, ArrowUp, ArrowDown } from '@lucide/svelte';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { formatBytes } from '$lib/utils/format';
   import { getFormatLabel, getFormatColor } from '$lib/utils/format-helpers';

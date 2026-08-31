@@ -2146,6 +2146,23 @@ Retrieve AI-generated classification, caption, and metadata for a specific image
   - **Description:** Additional error details (field-specific validation errors)
   - **Example:** `{"filename":"Filename is required"}`
 
+**503:** Service Unavailable - Service temporarily unavailable
+
+**Response 503:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
 ---
 
 #### <span class="method-badge method-post">POST</span> /images/{id}/ai/analyze {#post-images-id-ai-analyze}
@@ -2292,6 +2309,23 @@ Manually trigger AI classification, caption generation, and analysis for an imag
 **500:** Internal Server Error - Unexpected server error
 
 **Response 500:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
+
+**503:** Service Unavailable - Service temporarily unavailable
+
+**Response 503:**
 
 - **`code`** <span class="required-badge">required</span>
   - **Type:** `string`

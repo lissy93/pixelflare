@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { ArrowRight, Check, Github, BookOpen, Code2 } from 'lucide-svelte';
+  import { ArrowRight, Check, BookOpen, Code2 } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { parallax } from '$lib/actions/parallax';
   import { t, m } from '$lib/utils/language';
 
   const links = [
     {
-      icon: Github,
+      icon: GithubIcon,
       label: 'Get source on GitHub',
       href: 'https://github.com/lissy93/pixelflare',
       external: true,

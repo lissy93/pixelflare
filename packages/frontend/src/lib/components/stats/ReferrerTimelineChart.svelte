@@ -6,7 +6,7 @@
    */
 
   import { onMount, onDestroy } from 'svelte';
-  import { TrendingUp } from 'lucide-svelte';
+  import { TrendingUp } from '@lucide/svelte';
   import type { ReferrerTimelineData } from '$lib/api/client';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { formatBytes } from '$lib/utils/format';

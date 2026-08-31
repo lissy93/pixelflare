@@ -6,7 +6,7 @@
    * broken down by action type (create, update, delete, restore).
    */
 
-  import { Activity } from 'lucide-svelte';
+  import { Activity } from '@lucide/svelte';
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsBaseOptions, getEChartsTheme } from '$lib/utils/echarts-theme';
   import { formatChartDate } from '$lib/utils/chart-helpers';

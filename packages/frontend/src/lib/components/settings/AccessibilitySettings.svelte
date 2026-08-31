@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { Eye, Type, Sparkles, Link, Focus, Droplet, Hand } from 'lucide-svelte';
+  import { Eye, Type, Sparkles, Link, Focus, Droplet, Hand } from '@lucide/svelte';
   import ToggleSetting from './ToggleSetting.svelte';
   import { accessibilityStore } from '$lib/stores/ui-state/accessibility.svelte';
   import { setAccessibilitySetting, type AccessibilitySettings } from '$lib/utils/userSettings';
   import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { t, m } from '$lib/utils/language';
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
 
   const settings = $derived(accessibilityStore.settings);
 
@@ -18,7 +18,7 @@
 
   type AccessibilityOption = {
     key: keyof AccessibilitySettings;
-    icon: ComponentType;
+    icon: Component;
     titleKey: () => string;
     descriptionKey: () => string;
   };

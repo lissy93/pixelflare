@@ -6,7 +6,7 @@
    * Shows: Total Requests, Total Bandwidth, Images Served, Storage Used, Avg Request Size
    */
 
-  import { Activity, TrendingUp, Image as ImageIcon, Database } from 'lucide-svelte';
+  import { Activity, TrendingUp, Image as ImageIcon, Database } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber, calculatePercentageChange } from '$lib/utils/chart-helpers';

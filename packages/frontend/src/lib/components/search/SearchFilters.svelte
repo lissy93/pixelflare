@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { X, Loader2, Calendar, Check } from 'lucide-svelte';
+  import { X, Loader2, Calendar, Check } from '@lucide/svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { tagsStore } from '$lib/stores/library-state/tags.svelte';
   import { albumsStore } from '$lib/stores/library-state/albums.svelte';

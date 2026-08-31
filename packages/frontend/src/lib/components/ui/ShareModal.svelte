@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, Check, Share2 } from 'lucide-svelte';
+  import { Copy, Check, Share2 } from '@lucide/svelte';
   import toast from '$lib/components/ui/Toast';
   import { handleError } from '$lib/utils/errors';
 

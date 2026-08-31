@@ -83,7 +83,7 @@ Run with: `pnpm <script>` or `npm run <script>`
 | `ci`               | `pnpm run type-check && pnpm run lint && pnpm run test`                                                                                                                                             |
 | `clean`            | `rm -rf node_modules packages/*/node_modules packages/*/.svelte-kit packages/docs/.vitepress/dist`                                                                                                  |
 | `docs:gen`         | `node scripts/doc-gen/index.cjs`                                                                                                                                                                    |
-| `hold-my-beer`     | `pnpm lint && pnpm type-check && pnpm format && pnpm test`                                                                                                                                          |
+| `hold-my-beer`     | `pnpm docs:gen && pnpm lint && pnpm type-check && pnpm format && pnpm test`                                                                                                                         |
 
 ---
 

@@ -9,7 +9,7 @@
     ChevronDown,
     ImagePlus,
     FolderInput,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {

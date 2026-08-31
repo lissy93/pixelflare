@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { CircleCheck, XCircle } from 'lucide-svelte';
+  import { CircleCheck, XCircle } from '@lucide/svelte';
 
   interface Props {
     successCount: number;

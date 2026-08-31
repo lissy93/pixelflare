@@ -7,7 +7,7 @@
     getChartColorPalette,
   } from '$lib/utils/echarts-theme';
   import { formatBytes, formatNumber } from '$lib/utils/format';
-  import { Lightbulb } from 'lucide-svelte';
+  import { Lightbulb } from '@lucide/svelte';
   import type { EChartsOption } from 'echarts';
 
   const {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { User, House, UserRoundSearch } from 'lucide-svelte';
+  import { User, House, UserRoundSearch } from '@lucide/svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';

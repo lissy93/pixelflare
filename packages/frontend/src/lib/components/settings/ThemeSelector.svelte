@@ -6,8 +6,8 @@
     type ThemeConfig,
   } from '$lib/stores/ui-state/theme.svelte';
   import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
-  import { Sun, Moon, Monitor } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  import { Sun, Moon, Monitor } from '@lucide/svelte';
+  import type { Component } from 'svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
 
@@ -16,7 +16,7 @@
     settingsStore.updateTheme(theme); // Save to API (debounced)
   }
 
-  function getIcon(theme: ThemeConfig): ComponentType {
+  function getIcon(theme: ThemeConfig): Component {
     if (theme.value === 'auto') return Monitor;
     return theme.isDark ? Moon : Sun;
   }

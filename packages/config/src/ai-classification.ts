@@ -7,7 +7,7 @@
  *
  * ## Supported Features
  * - Object/scene classification (ResNet-50)
- * - Auto-generated captions (UForm Gen2)
+ * - Auto-generated captions (LLaVA 1.5)
  * - Semantic search via embeddings (BGE Base)
  * - Dominant color extraction
  * - NSFW detection (not implemented - see guide below)
@@ -20,14 +20,14 @@
  * ```typescript
  * export const AI_MODELS = {
  *   CLASSIFIER: '@cf/microsoft/resnet-50',  // Change this
- *   CAPTIONER: '@cf/unum/uform-gen2-qwen-500m',  // Or this
+ *   CAPTIONER: '@cf/llava-hf/llava-1.5-7b-hf',  // Or this
  *   EMBEDDER: '@cf/baai/bge-base-en-v1.5',
  * }
  * ```
  *
  * Available Cloudflare Workers AI models:
  * - Classification: @cf/microsoft/resnet-50
- * - Captioning: @cf/unum/uform-gen2-qwen-500m, @cf/llava-hf/llava-1.5-7b-hf (beta)
+ * - Captioning: @cf/llava-hf/llava-1.5-7b-hf, @cf/moondream/moondream3.1-9B-A2B
  * - Embeddings: @cf/baai/bge-base-en-v1.5, @cf/baai/bge-small-en-v1.5
  *
  * ### Adding External NSFW Detection (e.g., Sightengine)
@@ -95,8 +95,8 @@ export const AI_MODELS = {
   /** Image classification model - ResNet-50 */
   // Other options: @cf/facebook/detr-resnet-50, @cf/microsoft/resnet-50,  @cf/meta/llama-3.2-11b-vision-instruct
   CLASSIFIER: '@cf/facebook/detr-resnet-50' as const,
-  /** Image captioning model - UForm Gen2 Qwen */
-  CAPTIONER: '@cf/unum/uform-gen2-qwen-500m' as const,
+  /** Image captioning model - LLaVA 1.5 */
+  CAPTIONER: '@cf/llava-hf/llava-1.5-7b-hf' as const,
   /** Text embedding model - BGE Base (768 dimensions) */
   EMBEDDER: '@cf/baai/bge-base-en-v1.5' as const,
 } as const;
@@ -106,7 +106,7 @@ export const AI_MODELS = {
 // ============================================================================
 
 /**
- * Image formats supported by AI models (DETR ResNet-50, UForm Gen2 Qwen)
+ * Image formats supported by AI models (DETR ResNet-50, LLaVA 1.5)
  *
  * Neural networks require raster image data. The following formats are NOT supported:
  * - GIF: Animated/multi-frame images cannot be properly analyzed
@@ -202,6 +202,7 @@ export const AI_ERROR_MESSAGES = {
   WORKERS_AI_MISSING: 'Workers AI binding not available',
   CLASSIFICATION_FAILED: 'AI classification failed',
   CAPTIONING_FAILED: 'AI caption generation failed',
+  ANALYSIS_INCOMPLETE: 'AI analysis is temporarily unavailable, please try again later',
   EMBEDDING_FAILED: 'AI embedding generation failed',
   COLOR_EXTRACTION_FAILED: 'Color extraction failed',
 } as const;

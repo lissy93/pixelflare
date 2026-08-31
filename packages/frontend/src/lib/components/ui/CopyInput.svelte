@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Copy, Check } from 'lucide-svelte';
+  import { Copy, Check } from '@lucide/svelte';
   import { copyToClipboard } from '$lib/utils/format';
   import toast from '$lib/components/ui/Toast';
   import { handleError } from '$lib/utils/errors';

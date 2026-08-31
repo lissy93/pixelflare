@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { UsageLimitInfo } from '@pixflare/shared/types';
-  import { TriangleAlert, CheckCircle } from 'lucide-svelte';
+  import { TriangleAlert, CheckCircle } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import { formatNumber } from '$lib/utils/format';
 

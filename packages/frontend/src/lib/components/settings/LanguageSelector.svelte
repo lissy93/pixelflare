@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Globe } from 'lucide-svelte';
+  import { Globe } from '@lucide/svelte';
   import OptionButton from './OptionButton.svelte';
   import {
     getAllLanguages,

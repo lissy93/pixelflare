@@ -8,7 +8,7 @@
   import { handleWarn, getUserMessage } from '$lib/utils/errors';
   import { checkPremiumFeatureAccess } from '$lib/utils/billing';
   import type { CustomDomainResource } from '@pixflare/shared/types';
-  import { TriangleAlert } from 'lucide-svelte';
+  import { TriangleAlert } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   let customDomain = $state<CustomDomainResource | null>(null);

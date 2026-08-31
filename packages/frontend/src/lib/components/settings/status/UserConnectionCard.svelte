@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Wifi, Globe, Shield, Zap, Hash, ExternalLink, Network, Building2 } from 'lucide-svelte';
+  import { Wifi, Globe, Shield, Zap, Hash, ExternalLink, Network, Building2 } from '@lucide/svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { fadeIn } from '$lib/actions/fadeIn';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';

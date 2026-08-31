@@ -19,10 +19,9 @@ import {
   Shield,
   Trash2,
   Webhook,
-  type Icon,
-} from 'lucide-svelte';
+  type LucideIcon,
+} from '@lucide/svelte';
 import { m } from '$lib/utils/language';
-import type { ComponentType } from 'svelte';
 
 export interface SettingsSubsection {
   id: string;
@@ -35,7 +34,7 @@ export interface SettingsRoute {
   href: string;
   titleKey: () => string;
   descriptionKey: () => string;
-  icon: ComponentType<Icon>;
+  icon: LucideIcon;
   subsections?: SettingsSubsection[];
 }
 

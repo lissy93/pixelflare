@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, Clock, Globe } from 'lucide-svelte';
+  import { Trash2, Clock, Globe } from '@lucide/svelte';
   import { formatDateTime } from '$lib/utils/format';
   import { t, m } from '$lib/utils/language';
   import type { ApiKeyResource } from '$shared/types';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { Expand, Minimize2, ChevronLeft, ChevronRight, Lock, AlertCircle } from 'lucide-svelte';
+  import { Expand, Minimize2, ChevronLeft, ChevronRight, Lock, AlertCircle } from '@lucide/svelte';
   import type { ImageResource } from '$shared/types';
   import type { Snippet } from 'svelte';
   import { t, m } from '$lib/utils/language';

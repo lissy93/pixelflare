@@ -3,7 +3,7 @@
   import { updateUserSettings } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import { Save, X } from 'lucide-svelte';
+  import { Save, X } from '@lucide/svelte';
   import type { CustomTransformParams } from '$lib/utils/embedCodes';
   import { t, m } from '$lib/utils/language';
 

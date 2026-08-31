@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleAlert } from 'lucide-svelte';
+  import { CircleAlert } from '@lucide/svelte';
   import { parseAccessCodeInput, isTokenExpired } from '$lib/utils/access-code';
   import { t, m } from '$lib/utils/language';
 

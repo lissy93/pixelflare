@@ -6,7 +6,7 @@
    * Grouped by domain with expandable URLs
    */
 
-  import { Globe, ChevronDown, ChevronRight, ArrowRight } from 'lucide-svelte';
+  import { Globe, ChevronDown, ChevronRight, ArrowRight } from '@lucide/svelte';
   import { slide } from 'svelte/transition';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatNumber, formatBytes } from '$lib/utils/format';

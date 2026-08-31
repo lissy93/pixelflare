@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { CheckCircle2, XCircle, Clock, HardDrive, RefreshCw, TriangleAlert } from 'lucide-svelte';
+  import {
+    CheckCircle2,
+    XCircle,
+    Clock,
+    HardDrive,
+    RefreshCw,
+    TriangleAlert,
+  } from '@lucide/svelte';
   import type { BackupStatsResource, BackupConfigResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
 

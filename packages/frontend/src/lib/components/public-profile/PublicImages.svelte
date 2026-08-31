@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Image } from 'lucide-svelte';
+  import { Image } from '@lucide/svelte';
   import PublicImageCard from './PublicImageCard.svelte';
   import type { ImageResource } from '@pixflare/shared/types';
 

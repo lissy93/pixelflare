@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Plus, Pencil, Trash2, X, Check, User, BadgeInfo } from 'lucide-svelte';
+  import { Plus, Pencil, Trash2, X, Check, User, BadgeInfo } from '@lucide/svelte';
   import Input from '$lib/components/form/Input.svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { licenseStore } from '$lib/stores/library-state/licenses.svelte';

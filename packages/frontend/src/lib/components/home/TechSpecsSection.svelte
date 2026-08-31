@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Zap, FileImage, Upload, Shield, Globe2, Workflow } from 'lucide-svelte';
+  import { Zap, FileImage, Upload, Shield, Globe2, Workflow } from '@lucide/svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { parallax } from '$lib/actions/parallax';
   import { t, m } from '$lib/utils/language';

@@ -31,7 +31,7 @@
 </script>
 
 <script lang="ts">
-  import { ArrowUpDown, ArrowUp, ArrowDown, Compass } from 'lucide-svelte';
+  import { ArrowUpDown, ArrowUp, ArrowDown, Compass } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import { formatRelativeTime, formatBytes } from '$lib/utils/format';
   import ImageInfoCell from '../charts/table-cells/ImageInfoCell.svelte';

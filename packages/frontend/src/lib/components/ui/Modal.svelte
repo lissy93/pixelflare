@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from 'lucide-svelte';
+  import { X } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import { fly, fade } from 'svelte/transition';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { UserX, TriangleAlert } from 'lucide-svelte';
+  import { UserX, TriangleAlert } from '@lucide/svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { deleteAccount } from '$lib/api/client';
   import toast from '$lib/components/ui/Toast';

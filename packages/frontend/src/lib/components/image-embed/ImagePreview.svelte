@@ -3,7 +3,7 @@
   import { getCdnHost } from '$lib/utils/cdn';
   import { formatBytes } from '$lib/utils/format';
   import type { ImageResource } from '@pixflare/shared/types';
-  import { ImageOff } from 'lucide-svelte';
+  import { ImageOff } from '@lucide/svelte';
 
   interface Props {
     image: ImageResource | null;

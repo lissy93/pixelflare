@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleCheck, ShieldEllipsis, Copy, Check } from 'lucide-svelte';
+  import { CircleCheck, ShieldEllipsis, Copy, Check } from '@lucide/svelte';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
   import type { ApiKeyScope } from '$shared/types';

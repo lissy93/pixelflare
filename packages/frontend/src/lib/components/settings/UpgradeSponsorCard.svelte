@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Sparkles, Heart } from 'lucide-svelte';
+  import { Sparkles, Heart } from '@lucide/svelte';
   import { getSubscription, getBillingPlans } from '$lib/api/client';
   import { logger } from '$lib/utils/logger';
 

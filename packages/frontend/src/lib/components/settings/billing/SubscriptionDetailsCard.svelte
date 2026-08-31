@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SubscriptionInfo } from '@pixflare/shared/types';
-  import { ChevronDown } from 'lucide-svelte';
+  import { ChevronDown } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import { formatBillingDate } from '$lib/utils/format';
   import { slide } from 'svelte/transition';

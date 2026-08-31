@@ -5,7 +5,7 @@
    * Comprehensive sortable table showing all variant metrics
    */
 
-  import { Table, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-svelte';
+  import { Table, ArrowUpDown, ArrowUp, ArrowDown } from '@lucide/svelte';
   import type { VariantMetrics } from '$lib/utils/variant-helpers';
   import { formatBytes, formatNumber } from '$lib/utils/format';
 

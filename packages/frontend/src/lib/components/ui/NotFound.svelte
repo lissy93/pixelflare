@@ -1,18 +1,18 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
-  import { Image } from 'lucide-svelte';
+  import type { Component } from 'svelte';
+  import { Image } from '@lucide/svelte';
 
   interface Action {
     label: string;
     href: string;
-    icon?: ComponentType;
+    icon?: Component;
     variant?: 'primary' | 'ghost' | 'soft';
   }
 
   interface Props {
     title?: string;
     message: string;
-    icon?: ComponentType;
+    icon?: Component;
     actions?: Action[];
   }
 

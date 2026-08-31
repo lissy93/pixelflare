@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { Image as ImageIcon, Folder, User } from 'lucide-svelte';
+  import { Image as ImageIcon, Folder, User } from '@lucide/svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import { t, m } from '$lib/utils/language';
 

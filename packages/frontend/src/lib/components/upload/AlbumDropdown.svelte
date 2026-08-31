@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Plus } from 'lucide-svelte';
+  import { Plus } from '@lucide/svelte';
   import Select from '$lib/components/form/Select.svelte';
   import CreateAlbumModal from '$lib/components/albums/CreateAlbumModal.svelte';
   import { createAlbum } from '$lib/api/client';

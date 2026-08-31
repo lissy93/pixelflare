@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import { AlertCircle, ArrowLeft } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { ReferrerTimelineData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';

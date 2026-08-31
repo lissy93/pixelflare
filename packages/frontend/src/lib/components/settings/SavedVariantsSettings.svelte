@@ -4,7 +4,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { SavedCustomVariant } from '$shared/types';
-  import { Trash2, Edit2, X, Check, Sparkles } from 'lucide-svelte';
+  import { Trash2, Edit2, X, Check, Sparkles } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   let variants = $state<SavedCustomVariant[]>([]);

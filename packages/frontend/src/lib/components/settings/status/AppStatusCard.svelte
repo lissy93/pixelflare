@@ -14,12 +14,11 @@
     FileCode,
     Ban,
     Timer,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import { DEPENDENCY_SERVICES } from '@pixflare/config';
   import type { StatusResponse } from '@pixflare/shared/types';
-  import type { ComponentType } from 'svelte';
-  import type { Icon } from 'lucide-svelte';
+  import type { LucideIcon } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {
@@ -30,8 +29,8 @@
 
   const { status, loading = false, error = null }: Props = $props();
 
-  // Icon mapping for lucide-svelte
-  const iconMap: Record<string, ComponentType<Icon>> = {
+  // Icon mapping for lucide icons
+  const iconMap: Record<string, LucideIcon> = {
     Database,
     HardDrive,
     Zap,

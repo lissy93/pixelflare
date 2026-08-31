@@ -11,7 +11,7 @@
    * - Actionable recommendations
    */
 
-  import { ImageIcon, Lightbulb } from 'lucide-svelte';
+  import { ImageIcon, Lightbulb } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import FormatMetricsCards from './FormatMetricsCards.svelte';
   import FormatDistributionDonut from './FormatDistributionDonut.svelte';

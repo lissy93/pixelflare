@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { Home, ArrowLeft, Search, AlertCircle } from 'lucide-svelte';
+  import { Home, ArrowLeft, Search, AlertCircle } from '@lucide/svelte';
   import Navbar from '$lib/components/layout/Navbar.svelte';
   import Footer from '$lib/components/layout/Footer.svelte';
   import { t, m } from '$lib/utils/language';

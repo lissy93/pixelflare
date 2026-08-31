@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { Quote, Star } from 'lucide-svelte';
+  import { Quote, Star } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 

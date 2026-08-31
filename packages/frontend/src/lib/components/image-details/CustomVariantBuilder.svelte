@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CUSTOM_TRANSFORM_FIELDS } from '@pixflare/config';
   import type { CustomTransformParams } from '$lib/utils/embedCodes';
-  import { Play, RotateCcw, Save, Zap, FlipHorizontal2, FlipVertical2, Info } from 'lucide-svelte';
+  import { Play, RotateCcw, Save, Zap, FlipHorizontal2, FlipVertical2, Info } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { CustomTransformField, CustomTransformFieldOrSeparator } from '@pixflare/config';
 

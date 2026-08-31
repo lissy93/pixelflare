@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Languages, Globe } from 'lucide-svelte';
+  import { Languages, Globe } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { browser } from '$app/environment';
   import {

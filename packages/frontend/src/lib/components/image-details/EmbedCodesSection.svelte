@@ -26,7 +26,7 @@
     AIAnalysisResource,
     SavedCustomVariant,
   } from '$shared/types';
-  import { Settings2, GlobeLock } from 'lucide-svelte';
+  import { Settings2, GlobeLock } from '@lucide/svelte';
   import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
   import InlineAlert from '$lib/components/ui/InlineAlert.svelte';

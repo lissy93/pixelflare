@@ -19,7 +19,7 @@
     ChevronDown,
     ChevronUp,
     Wrench,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import { fadeIn } from '$lib/actions/fadeIn';

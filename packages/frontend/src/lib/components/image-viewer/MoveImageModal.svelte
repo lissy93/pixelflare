@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
-  import { X, CircleAlert } from 'lucide-svelte';
+  import { X, CircleAlert } from '@lucide/svelte';
   import type { ImageResource } from '$shared/types';
   import AlbumDropdown from '$lib/components/upload/AlbumDropdown.svelte';
   import { updateImage } from '$lib/api/client';

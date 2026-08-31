@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, TriangleAlert, ArrowRight } from 'lucide-svelte';
+  import { Trash2, TriangleAlert, ArrowRight } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 </script>
 

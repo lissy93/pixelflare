@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { Globe, ShieldCheck, Sparkles, TrendingUp, Zap, Shield, Layers } from 'lucide-svelte';
+  import { Globe, ShieldCheck, Sparkles, TrendingUp, Zap, Shield, Layers } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 

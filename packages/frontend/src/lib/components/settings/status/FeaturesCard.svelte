@@ -12,7 +12,7 @@
     Activity,
     Archive,
     ShieldCheck,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import type { StatusResponse } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';

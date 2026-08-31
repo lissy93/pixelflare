@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { Upload } from 'lucide-svelte';
+  import { Upload } from '@lucide/svelte';
   import { uploadStore } from '$lib/stores/upload.svelte';
 
   interface Props {

@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { EllipsisVertical, Pencil, Trash2, Upload, Download, Globe, Share2 } from 'lucide-svelte';
+  import {
+    EllipsisVertical,
+    Pencil,
+    Trash2,
+    Upload,
+    Download,
+    Globe,
+    Share2,
+  } from '@lucide/svelte';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
