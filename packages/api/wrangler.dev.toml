@@ -115,6 +115,9 @@ DEFAULT_VARIANT = "w1024"
 #                 Then use X-Mock-Auth header: {"owner":"alice","email":"alice@test.com"}
 # Real auth mode: Set CF_ACCESS_AUD to your Cloudflare Access audience tag
 #
+# Auth.js mode: Set AUTH_MODE="authjs" plus AUTH_SECRET and OAuth creds in .dev.vars
+#               Note this logs you in as a different owner, not DEFAULT_OWNER
+#
 # Current: No-auth mode (CF_ACCESS_AUD="dev")
 CF_ACCESS_AUD = "dev"
 CF_ACCESS_CERTS_URL = "https://dev.local/certs"
