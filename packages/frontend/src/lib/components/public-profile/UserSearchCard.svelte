@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { User, ArrowRight, CircleAlert } from 'lucide-svelte';
+  import { User, ArrowRight, CircleAlert } from '@lucide/svelte';
   import { getPublicProfile } from '$lib/api/client';
   import { handleError, getUserMessage } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';

@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { fade, fly, crossfade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
-  import { Album, Cat, ChevronLeft, ChevronRight } from 'lucide-svelte';
+  import { Album, Cat, ChevronLeft, ChevronRight } from '@lucide/svelte';
 
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';

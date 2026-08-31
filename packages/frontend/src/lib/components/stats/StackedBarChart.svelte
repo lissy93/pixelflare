@@ -6,7 +6,7 @@
    */
 
   import { onMount, onDestroy } from 'svelte';
-  import { TrendingUp } from 'lucide-svelte';
+  import { TrendingUp } from '@lucide/svelte';
   import { formatCompactNumber, getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
   import { formatBytes, formatDate } from '$lib/utils/format';
   import SegmentedControl from '$lib/components/ui/SegmentedControl.svelte';

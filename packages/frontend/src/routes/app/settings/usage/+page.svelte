@@ -9,7 +9,7 @@
   import PlanCard from '$lib/components/settings/billing/PlanCard.svelte';
   import QuotaCard from '$lib/components/settings/billing/QuotaCard.svelte';
   import SponsorBanner from '$lib/components/settings/billing/SponsorBanner.svelte';
-  import { BarChart3, HardDrive, Image, TrendingUp, Info } from 'lucide-svelte';
+  import { BarChart3, HardDrive, Image, TrendingUp, Info } from '@lucide/svelte';
   import type {
     UsageStatsResource,
     UsageLimitInfo,

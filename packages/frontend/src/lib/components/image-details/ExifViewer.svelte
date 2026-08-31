@@ -10,7 +10,7 @@
     ShieldAlert,
     Aperture,
     ScanEye,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { ImageResource } from '$shared/types';
   import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import { AlertCircle, ArrowLeft } from '@lucide/svelte';
   import type { ImageFlowData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';

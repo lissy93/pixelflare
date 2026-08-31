@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
-  import { X } from 'lucide-svelte';
+  import { X } from '@lucide/svelte';
   import TagInput from '$lib/components/form/TagInput.svelte';
   import type { ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';

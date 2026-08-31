@@ -125,6 +125,7 @@ Internal packages in the monorepo.
 
 **Dependencies (17):**
 
+- `@lucide/svelte`
 - `@pixflare/config`
 - `@pixflare/i18n`
 - `@pixflare/shared`
@@ -138,7 +139,6 @@ Internal packages in the monorepo.
 - `exifreader`
 - `image-js`
 - `jszip`
-- `lucide-svelte`
 - `svelte-virtual`
 - `topojson-client`
 - `tslib`
@@ -253,6 +253,7 @@ Complete list of third-party packages.
 | `@iconify/vue`                      | dev  |                                   |
 | `@inlang/paraglide-js`              | prod | @pixflare/i18n                    |
 | `@libsql/client`                    | dev  |                                   |
+| `@lucide/svelte`                    | prod | @pixflare/frontend                |
 | `@scalar/hono-api-reference`        | prod | @pixflare/api                     |
 | `@sveltejs/adapter-cloudflare`      | dev  |                                   |
 | `@sveltejs/kit`                     | dev  |                                   |
@@ -290,7 +291,6 @@ Complete list of third-party packages.
 | `hono`                              | prod | @pixflare/api                     |
 | `image-js`                          | prod | @pixflare/frontend                |
 | `jszip`                             | prod | @pixflare/frontend                |
-| `lucide-svelte`                     | prod | @pixflare/frontend                |
 | `postcss`                           | dev  |                                   |
 | `prettier`                          | prod | @pixflare/tooling                 |
 | `prettier-plugin-svelte`            | prod | @pixflare/tooling                 |

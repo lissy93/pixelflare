@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
 
   const {
     icon: Icon,
@@ -7,7 +7,7 @@
     value,
     loading = false,
   }: {
-    icon: ComponentType;
+    icon: Component;
     label: string;
     value: string;
     loading?: boolean;

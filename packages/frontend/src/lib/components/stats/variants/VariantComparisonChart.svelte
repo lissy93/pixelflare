@@ -5,7 +5,7 @@
    * Side-by-side comparison of selected variants
    */
 
-  import { GitCompareArrows, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { GitCompareArrows, ChevronDown, ChevronUp } from '@lucide/svelte';
   import type { VariantMetrics } from '$lib/utils/variant-helpers';
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsBaseOptions, getEChartsTheme } from '$lib/utils/echarts-theme';

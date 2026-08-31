@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Maximize2, Grid, Link2, Globe, Code } from 'lucide-svelte';
+  import { Maximize2, Grid, Link2, Globe, Code } from '@lucide/svelte';
   import OptionButton from './OptionButton.svelte';
   import {
     getImageViewMode,

@@ -4,7 +4,7 @@
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
-  import { ImageOff } from 'lucide-svelte';
+  import { ImageOff } from '@lucide/svelte';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
 
   interface Props {

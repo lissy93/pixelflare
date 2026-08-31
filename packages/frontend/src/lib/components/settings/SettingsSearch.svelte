@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search, ChevronRight } from 'lucide-svelte';
+  import { Search, ChevronRight } from '@lucide/svelte';
   import { SETTINGS_ROUTES } from '$lib/config/settings-routes';
   import { goto } from '$app/navigation';
   import type { SettingsRoute, SettingsSubsection } from '$lib/config/settings-routes';

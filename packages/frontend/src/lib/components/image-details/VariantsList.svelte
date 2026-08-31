@@ -8,7 +8,7 @@
   } from '$lib/api/client';
   import { formatBytes, formatDate } from '$lib/utils/format';
   import { VARIANT_CONFIG, type VariantPreset } from '@pixflare/config';
-  import { Image, Rocket, Eye, Copy, Download, RefreshCw, RotateCcw, Trash2 } from 'lucide-svelte';
+  import { Image, Rocket, Eye, Copy, Download, RefreshCw, RotateCcw, Trash2 } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
   import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';

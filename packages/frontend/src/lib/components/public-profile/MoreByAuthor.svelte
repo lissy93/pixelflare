@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { User, BookImage, Telescope } from 'lucide-svelte';
+  import { User, BookImage, Telescope } from '@lucide/svelte';
 
   interface Props {
     owner: string;

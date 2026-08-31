@@ -5,7 +5,7 @@
    * Displays top countries driving traffic with flags and stats
    */
 
-  import { Globe, MapPin } from 'lucide-svelte';
+  import { Globe, MapPin } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';

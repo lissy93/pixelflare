@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
-  import { Lock, Key, Download, Image as ImageIcon, Shield, Lightbulb } from 'lucide-svelte';
+  import { Lock, Key, Download, Image as ImageIcon, Shield, Lightbulb } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {

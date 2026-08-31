@@ -2,7 +2,7 @@
   import { page } from '$app/stores';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
-  import { Search as SearchIcon, X, Filter as FilterIcon } from 'lucide-svelte';
+  import { Search as SearchIcon, X, Filter as FilterIcon } from '@lucide/svelte';
   import SearchBar from '$lib/components/search/SearchBar.svelte';
   import SearchResults from '$lib/components/search/SearchResults.svelte';
   import SearchFilters from '$lib/components/search/SearchFilters.svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ExifReader from 'exifreader';
-  import { Scale, User, BadgeInfo, FileCheck } from 'lucide-svelte';
+  import { Scale, User, BadgeInfo, FileCheck } from '@lucide/svelte';
   import { LICENSES, isCustomLicenseKey, parseCustomLicenseId } from '@pixflare/config';
   import type { LicenseMetadata } from '@pixflare/config';
   import { licenseStore } from '$lib/stores/library-state/licenses.svelte';

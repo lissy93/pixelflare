@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { Snippet, ComponentType } from 'svelte';
-  import type { Icon } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
+  import type { LucideIcon } from '@lucide/svelte';
 
   interface Props {
     title?: string;
     description?: string;
-    icon?: ComponentType<Icon>;
+    icon?: LucideIcon;
     id?: string;
     children: Snippet;
   }

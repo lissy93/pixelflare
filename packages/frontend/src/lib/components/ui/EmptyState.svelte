@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
 
   const {
     icon,
@@ -16,16 +16,16 @@
     iconSize = 16,
     fullWidth = false,
   }: {
-    icon?: ComponentType;
+    icon?: Component;
     title: string;
     description?: string;
     actionText?: string;
-    actionIcon?: ComponentType;
+    actionIcon?: Component;
     actionHref?: string;
     actionOnClick?: () => void;
     actions?: Array<{
       text: string;
-      icon?: ComponentType;
+      icon?: Component;
       href?: string;
       onClick?: () => void;
       variant?: string;

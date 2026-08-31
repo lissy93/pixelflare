@@ -5,7 +5,7 @@
    * Donut chart showing bandwidth distribution across variants (original, w128, w256, etc.).
    */
 
-  import { PieChart } from 'lucide-svelte';
+  import { PieChart } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { t, m } from '$lib/utils/language';

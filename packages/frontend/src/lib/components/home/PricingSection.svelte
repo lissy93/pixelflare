@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { Check, X, Zap, TriangleAlert, DollarSign, ChevronDown, Telescope } from 'lucide-svelte';
+  import { Check, X, Zap, TriangleAlert, DollarSign, ChevronDown, Telescope } from '@lucide/svelte';
   import '$lib/styles/card-base.css';
   import { t, m } from '$lib/utils/language';
   import { browser } from '$app/environment';

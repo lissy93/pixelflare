@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { Tags, Plus } from 'lucide-svelte';
+  import { Tags, Plus } from '@lucide/svelte';
   import { createTag, updateTag, deleteTag } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';

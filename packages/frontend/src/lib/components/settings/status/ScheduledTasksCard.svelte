@@ -8,7 +8,7 @@
     Database,
     BarChart3,
     HardDrive,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import SettingsCard from '../SettingsCard.svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { DetailedStatusResponse } from '@pixflare/shared/types';

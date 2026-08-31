@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { Folder, Plus, LayoutGrid, Table } from 'lucide-svelte';
+  import { Folder, Plus, LayoutGrid, Table } from '@lucide/svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { PAGINATION } from '@pixflare/config';
   import type { UsageStatsResource, AlbumResource } from '$shared/types';

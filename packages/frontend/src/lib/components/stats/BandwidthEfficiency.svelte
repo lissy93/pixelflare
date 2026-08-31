@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Zap, TrendingDown, AlertCircle } from 'lucide-svelte';
+  import { Zap, TrendingDown, AlertCircle } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';

@@ -16,10 +16,10 @@
     Contrast,
     Scan,
     Layers,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
   import type { Tool } from './imageEditorTypes';
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
 
   interface Props {
     activeTool: Tool;
@@ -67,7 +67,7 @@
 
   const filterButtons: {
     type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold';
-    icon: ComponentType;
+    icon: Component;
     label: string;
   }[] = [
     { type: 'grayscale', icon: ImageIcon, label: 'Grayscale' },
@@ -77,7 +77,7 @@
 
   const advancedFilters: {
     type: 'grayscale' | 'invert' | 'contrast' | 'edges' | 'threshold';
-    icon: ComponentType;
+    icon: Component;
     label: string;
   }[] = [
     { type: 'edges', icon: Scan, label: 'Edge Detect' },

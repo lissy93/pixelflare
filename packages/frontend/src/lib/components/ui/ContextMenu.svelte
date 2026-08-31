@@ -1,10 +1,10 @@
 <script lang="ts">
   import { scale } from 'svelte/transition';
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
 
   export interface ContextMenuItem {
     label: string;
-    icon?: ComponentType;
+    icon?: Component;
     action: () => void;
     separator?: boolean;
     danger?: boolean;

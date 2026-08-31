@@ -13,8 +13,8 @@
     HardDrive,
     UserRound,
     ExternalLink,
-  } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  } from '@lucide/svelte';
+  import type { Component } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import { onMount } from 'svelte';
   import { DEFAULT_ALBUM } from '@pixflare/config';
@@ -32,7 +32,7 @@
   interface NavLink {
     href: string;
     labelKey: () => string;
-    icon: ComponentType;
+    icon: Component;
     bottom?: boolean;
     count?: number;
   }

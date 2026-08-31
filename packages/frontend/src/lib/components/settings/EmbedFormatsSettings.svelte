@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Code } from 'lucide-svelte';
+  import { Code } from '@lucide/svelte';
   import {
     getEnabledEmbedFormats,
     setEnabledEmbedFormats,

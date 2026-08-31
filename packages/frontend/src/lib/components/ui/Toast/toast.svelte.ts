@@ -8,7 +8,7 @@ import {
   TriangleAlert as WarningIcon,
   X as ErrorIcon,
   Loader as LoadingIcon,
-} from 'lucide-svelte';
+} from '@lucide/svelte';
 import type { IconComponent, MergedToastOptions, Toast, ToastOptions, ToastType } from './types';
 import { logger } from '$lib/utils/logger';
 

@@ -3,7 +3,7 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import { Loader2, Upload } from 'lucide-svelte';
+  import { Loader2, Upload } from '@lucide/svelte';
   import { handleError } from '$lib/utils/errors';
   import { albumsStore } from '$lib/stores/library-state/albums.svelte';
   import toast from '$lib/components/ui/Toast';

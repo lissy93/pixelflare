@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { RefreshCw, ChevronDown } from 'lucide-svelte';
+  import { RefreshCw, ChevronDown } from '@lucide/svelte';
   import { slide } from 'svelte/transition';
   import { getDetailedSystemStatus } from '$lib/api/client';
   import AppStatusCard from '$lib/components/settings/status/AppStatusCard.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Clock, X, Trash2 } from 'lucide-svelte';
+  import { Clock, X, Trash2 } from '@lucide/svelte';
   import { getRecentSearches, clearRecentSearches, removeRecentSearch } from '$lib/utils/search';
   import type { RecentSearch } from '$lib/utils/search';
   import { t, m } from '$lib/utils/language';

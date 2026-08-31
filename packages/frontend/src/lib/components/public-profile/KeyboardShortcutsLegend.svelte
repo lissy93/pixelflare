@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Keyboard, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { Keyboard, ChevronDown, ChevronUp } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Shortcut {

@@ -3,7 +3,7 @@
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
   import type { EncryptionStatusResponse } from '@pixflare/shared/types';
-  import { Download, Key, TriangleAlert } from 'lucide-svelte';
+  import { Download, Key, TriangleAlert } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {

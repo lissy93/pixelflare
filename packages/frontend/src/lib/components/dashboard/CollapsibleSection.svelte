@@ -1,6 +1,6 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
-  import { ChevronRight } from 'lucide-svelte';
+  import { ChevronRight } from '@lucide/svelte';
   import { getCollapseState, setCollapseState } from '$lib/utils/homepage-sections';
   import type { Snippet } from 'svelte';
 

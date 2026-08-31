@@ -1,5 +1,5 @@
 import type { Image } from 'image-js';
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 
 export type Tool = 'rotate' | 'resize' | 'crop' | 'filters' | 'compress' | 'adjustments' | null;
 
@@ -15,13 +15,13 @@ export interface HistoryEntry {
 
 export interface ToolButton {
   id: Tool;
-  icon: ComponentType;
+  icon: Component;
   label: string;
   onClick?: () => void;
 }
 
 export interface QuickActionButton {
-  icon: ComponentType;
+  icon: Component;
   label: string;
   onClick: () => void;
 }

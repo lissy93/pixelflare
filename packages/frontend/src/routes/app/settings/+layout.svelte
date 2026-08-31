@@ -1,6 +1,6 @@
 <script lang="ts">
   import SettingsSidebar from '$lib/components/settings/SettingsSidebar.svelte';
-  import { ChevronDown } from 'lucide-svelte';
+  import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { t, m } from '$lib/utils/language';
   import { page } from '$app/state';

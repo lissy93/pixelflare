@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
-  import { X } from 'lucide-svelte';
+  import { X } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {

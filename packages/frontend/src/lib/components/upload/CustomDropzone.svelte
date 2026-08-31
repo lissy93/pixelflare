@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Upload, Link, Clipboard, Plus, Monitor, Camera, Archive } from 'lucide-svelte';
+  import { Upload, Link, Clipboard, Plus, Monitor, Camera, Archive } from '@lucide/svelte';
   import type Uppy from '@uppy/core';
   import JSZip from 'jszip';
   import toast from '$lib/components/ui/Toast/toast.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { parallax } from '$lib/actions/parallax';
   import { onMount } from 'svelte';
@@ -17,11 +17,11 @@
     Globe,
     Shield,
     Bot,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface CloudflareService {
-    icon: ComponentType;
+    icon: Component;
     name: string;
     description: string;
     usage: string;

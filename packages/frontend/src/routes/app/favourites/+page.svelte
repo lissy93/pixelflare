@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { Star } from 'lucide-svelte';
+  import { Star } from '@lucide/svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import { listFavourites } from '$lib/api/client';

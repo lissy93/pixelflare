@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Heart } from 'lucide-svelte';
+  import { Heart } from '@lucide/svelte';
   import CollapsibleSection from './CollapsibleSection.svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';

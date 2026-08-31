@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { MapPin, AlertCircle, ArrowLeft } from 'lucide-svelte';
+  import { MapPin, AlertCircle, ArrowLeft } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { CountryTimelineData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';

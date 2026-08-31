@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Eye, Trash2, Edit } from 'lucide-svelte';
+  import { Eye, Trash2, Edit } from '@lucide/svelte';
   import { getTagColorClass } from '$lib/constants/colors';
   import { tooltip } from '$lib/actions/tooltip';
   import type { TagResource } from '$shared/types';

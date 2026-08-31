@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType } from 'svelte';
+  import type { Component } from 'svelte';
   import {
     Clock,
     Globe,
@@ -15,14 +15,14 @@
     Shield,
     Palette,
     FileType,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { t, m } from '$lib/utils/language';
 
   type FeatureSize = 'mini' | 'small' | 'medium' | 'large';
 
   interface Feature {
-    icon: ComponentType;
+    icon: Component;
     title: string;
     description: string;
     size: FeatureSize;

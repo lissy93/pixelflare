@@ -10,7 +10,7 @@
     Info,
     GlobeLock,
     PackageCheck,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { CustomDomainResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
 

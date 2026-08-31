@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash2, Clock, AlertTriangle, Power, PowerOff } from 'lucide-svelte';
+  import { Trash2, Clock, AlertTriangle, Power, PowerOff } from '@lucide/svelte';
   import { formatDateTime } from '$lib/utils/format';
   import type { WebhookResource, UpdateWebhookRequest } from '$shared/types';
 

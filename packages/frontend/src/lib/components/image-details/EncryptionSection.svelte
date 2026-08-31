@@ -2,7 +2,7 @@
   import { generateImageToken } from '$lib/api/client';
   import { getUserMessage, handleError } from '$lib/utils/errors';
   import type { ImageResource } from '@pixflare/shared/types';
-  import { Lock, Key, Copy, Check, Clock, Share2, ExternalLink, ChevronDown } from 'lucide-svelte';
+  import { Lock, Key, Copy, Check, Clock, Share2, ExternalLink, ChevronDown } from '@lucide/svelte';
   import toast from '$lib/components/ui/Toast';
   import { t, m } from '$lib/utils/language';
   import { encodeTokenToBase64url } from '$lib/utils/access-code';

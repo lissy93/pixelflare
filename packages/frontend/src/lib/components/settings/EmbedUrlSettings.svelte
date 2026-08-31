@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Link2, Globe } from 'lucide-svelte';
+  import { Link2, Globe } from '@lucide/svelte';
   import OptionButton from './OptionButton.svelte';
   import {
     getEmbedPreferences,

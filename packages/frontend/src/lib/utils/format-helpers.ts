@@ -5,8 +5,8 @@
  */
 
 import type { UsageStatsResource } from '@pixflare/shared/types';
-import { Zap, ImageIcon } from 'lucide-svelte';
-import type { ComponentType } from 'svelte';
+import { Zap, ImageIcon } from '@lucide/svelte';
+import type { Component } from 'svelte';
 
 export interface FormatMetrics {
   format: string;
@@ -87,7 +87,7 @@ export function getFormatColor(format: string): string {
 /**
  * Get icon for format
  */
-export function getFormatIcon(format: string): ComponentType {
+export function getFormatIcon(format: string): Component {
   const normalized = format.toLowerCase();
   if (normalized === 'avif' || normalized === 'webp') {
     return Zap; // Modern formats

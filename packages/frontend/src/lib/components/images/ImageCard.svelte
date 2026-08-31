@@ -16,7 +16,7 @@
     Bomb,
     Lock,
     Trash,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';

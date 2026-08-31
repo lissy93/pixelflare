@@ -5,7 +5,7 @@
    * Dual-axis chart showing requests and bandwidth usage over time.
    */
 
-  import { ChartSpline, ArrowRight } from 'lucide-svelte';
+  import { ChartSpline, ArrowRight } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';

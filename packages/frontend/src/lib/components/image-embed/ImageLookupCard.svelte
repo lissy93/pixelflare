@@ -4,7 +4,7 @@
   import { t, m } from '$lib/utils/language';
   import InlineAlert from '$lib/components/ui/InlineAlert.svelte';
   import type { ImageResource } from '@pixflare/shared/types';
-  import { Image } from 'lucide-svelte';
+  import { Image } from '@lucide/svelte';
 
   interface Props {
     onImageStarted?: (imageId: string) => void;

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ImageResource } from '$shared/types';
-  import { Image as ImageIcon } from 'lucide-svelte';
+  import { Image as ImageIcon } from '@lucide/svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { tagsStore } from '$lib/stores/library-state/tags.svelte';

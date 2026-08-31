@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Share2, Mail, Link } from 'lucide-svelte';
+  import { Share2, Mail, Link } from '@lucide/svelte';
   import { handleError } from '$lib/utils/errors';
 
   interface Props {

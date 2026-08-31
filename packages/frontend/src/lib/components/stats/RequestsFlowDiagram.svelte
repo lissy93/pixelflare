@@ -6,7 +6,7 @@
    * Includes top N selector to control how many images are displayed.
    */
 
-  import { ChartNetwork } from 'lucide-svelte';
+  import { ChartNetwork } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';
   import SankeyChart from '$lib/components/charts/SankeyChart.svelte';

@@ -8,7 +8,7 @@
     Table,
     Tag,
     ChevronDown,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { TagResource } from '$shared/types';
 
   import type { AlbumResource } from '$shared/types';

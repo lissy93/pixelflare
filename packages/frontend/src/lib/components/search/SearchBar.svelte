@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search, LoaderCircle } from 'lucide-svelte';
+  import { Search, LoaderCircle } from '@lucide/svelte';
   import { searchStore } from '$lib/stores/search.svelte';
   import { t, m } from '$lib/utils/language';
 

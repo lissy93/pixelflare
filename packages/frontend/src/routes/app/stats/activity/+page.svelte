@@ -10,7 +10,7 @@
     RotateCcw,
     FileClock,
     ExternalLink,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { AuditLogTimelineEntry, AuditLogStats } from '@pixflare/shared/types';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';

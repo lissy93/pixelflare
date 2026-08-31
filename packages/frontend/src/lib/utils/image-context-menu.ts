@@ -10,7 +10,7 @@ import {
   FolderInput,
   RefreshCw,
   Download,
-} from 'lucide-svelte';
+} from '@lucide/svelte';
 import { goto } from '$app/navigation';
 import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
 import type { ImageResource } from '$shared/types';

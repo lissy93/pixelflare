@@ -6,7 +6,7 @@
    * Supports both standalone (stats page) and embedded (albums page) modes.
    */
 
-  import { Folder, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-svelte';
+  import { Folder, ArrowUpDown, ArrowUp, ArrowDown } from '@lucide/svelte';
   import type { UsageStatsResource, AlbumResource } from '@pixflare/shared/types';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { formatBytes } from '$lib/utils/format';

@@ -5,7 +5,7 @@
    * Comprehensive bandwidth efficiency metrics and optimization recommendations
    */
 
-  import { Zap, TrendingDown, Lightbulb, CheckCircle2, AlertCircle, Info } from 'lucide-svelte';
+  import { Zap, TrendingDown, Lightbulb, CheckCircle2, AlertCircle, Info } from '@lucide/svelte';
   import type { VariantSummary, VariantClassification } from '$lib/utils/variant-helpers';
   import { getOptimizationRecommendation } from '$lib/utils/variant-helpers';
   import { formatBytes } from '$lib/utils/format';

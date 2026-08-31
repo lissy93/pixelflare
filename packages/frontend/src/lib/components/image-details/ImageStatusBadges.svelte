@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Album, Link, Lock } from 'lucide-svelte';
+  import { Album, Link, Lock } from '@lucide/svelte';
   import TagChip from '$lib/components/images/TagChip.svelte';
   import type { ImageResource, TagResource } from '@pixflare/shared';
   import { t, m } from '$lib/utils/language';

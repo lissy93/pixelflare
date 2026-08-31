@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import { ChevronLeft, ChevronRight, ChevronDown, Key, Telescope } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight, ChevronDown, Key, Telescope } from '@lucide/svelte';
   import { slide, fade } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ProgressiveImage from '$lib/components/ui/ProgressiveImage.svelte';

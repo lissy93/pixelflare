@@ -5,7 +5,7 @@
    * Displays key variant metrics in card format with loading skeletons
    */
 
-  import { Layers, TrendingUp, Zap, Award } from 'lucide-svelte';
+  import { Layers, TrendingUp, Zap, Award } from '@lucide/svelte';
   import type { VariantSummary, VariantClassification } from '$lib/utils/variant-helpers';
   import { formatBytes, formatNumber } from '$lib/utils/format';
 

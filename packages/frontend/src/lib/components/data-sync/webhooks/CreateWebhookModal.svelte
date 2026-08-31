@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleCheck, ShieldEllipsis, Copy, Check } from 'lucide-svelte';
+  import { CircleCheck, ShieldEllipsis, Copy, Check } from '@lucide/svelte';
   import toast from '$lib/components/ui/Toast';
   import type { CreateWebhookRequest, WebhookEvent } from '$shared/types';
 

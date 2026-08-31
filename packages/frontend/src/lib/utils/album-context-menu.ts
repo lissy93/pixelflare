@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, Download, ExternalLink, Link } from 'lucide-svelte';
+import { Eye, Pencil, Trash2, Download, ExternalLink, Link } from '@lucide/svelte';
 import { goto } from '$app/navigation';
 import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
 import type { AlbumResource } from '$shared/types';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { Camera, RefreshCw, X } from 'lucide-svelte';
+  import { Camera, RefreshCw, X } from '@lucide/svelte';
   import type Uppy from '@uppy/core';
   import Modal from '$lib/components/ui/Modal.svelte';
   import toast from '$lib/components/ui/Toast';

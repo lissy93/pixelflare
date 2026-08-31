@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LogOut } from 'lucide-svelte';
+  import { LogOut } from '@lucide/svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { getUserInfo, type UserInfo } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';

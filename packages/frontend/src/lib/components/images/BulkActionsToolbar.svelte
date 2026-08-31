@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { invalidate } from '$app/navigation';
-  import { Tags, Link, Trash2, X, CheckSquare, Download, Undo2, Trash } from 'lucide-svelte';
+  import { Tags, Link, Trash2, X, CheckSquare, Download, Undo2, Trash } from '@lucide/svelte';
   import type { ImageResource, TagResource } from '$shared/types';
   import { updateImage, deleteImage, restoreImage, permanentlyDeleteImage } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';

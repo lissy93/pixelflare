@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Save, User } from 'lucide-svelte';
+  import { Save, User } from '@lucide/svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import { getUserInfo, type UserInfo, getProfile, updateProfile } from '$lib/api/client';
   import type { ProfileResource } from '@pixflare/shared/types';

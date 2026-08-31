@@ -7,7 +7,7 @@
    */
 
   import { untrack } from 'svelte';
-  import { CircleAlert, ArrowLeft } from 'lucide-svelte';
+  import { CircleAlert, ArrowLeft } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { ImageFlowData } from '$lib/api/client';
   import PageMeta from '$lib/components/PageMeta.svelte';

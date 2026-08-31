@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ChartColumn, TrendingUp } from 'lucide-svelte';
+  import { ChartColumn, TrendingUp } from '@lucide/svelte';
   import type { ImageResource, ImageStatsResource } from '@pixflare/shared/types';
   import { getImageStats } from '$lib/api/client';
   import { formatBytes, formatNumber } from '$lib/utils/format';

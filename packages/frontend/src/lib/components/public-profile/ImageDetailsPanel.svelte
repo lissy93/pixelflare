@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Calendar, FileType, HardDrive, Ruler, Scale } from 'lucide-svelte';
+  import { Calendar, FileType, HardDrive, Ruler, Scale } from '@lucide/svelte';
   import { formatDateTime, formatBytes } from '$lib/utils/format';
   import type { ImageResource } from '@pixflare/shared/types';
   import { t, m } from '$lib/utils/language';

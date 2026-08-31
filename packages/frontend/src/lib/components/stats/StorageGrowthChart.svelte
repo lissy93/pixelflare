@@ -6,7 +6,7 @@
    * Left axis: total image count | Right axis: total storage bytes
    */
 
-  import { HardDrive } from 'lucide-svelte';
+  import { HardDrive } from '@lucide/svelte';
   import { echartsAction } from '$lib/actions/echarts';
   import { getEChartsBaseOptions, getEChartsTheme } from '$lib/utils/echarts-theme';
   import { formatChartDate, formatCompactNumber } from '$lib/utils/chart-helpers';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { Code, Upload, FolderOpen, Search, Settings, BarChart3, FileCode } from 'lucide-svelte';
+  import { Code, Upload, FolderOpen, Search, Settings, BarChart3, FileCode } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 

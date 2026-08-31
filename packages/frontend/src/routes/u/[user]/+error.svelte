@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { User, House, Search } from 'lucide-svelte';
+  import { User, House, Search } from '@lucide/svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import { t, m } from '$lib/utils/language';
 

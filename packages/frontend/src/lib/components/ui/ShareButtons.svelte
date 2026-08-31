@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Share2, Link, Code, Download, Check } from 'lucide-svelte';
+  import { Share2, Link, Code, Download, Check } from '@lucide/svelte';
   import toast from './Toast';
   import { handleError } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';

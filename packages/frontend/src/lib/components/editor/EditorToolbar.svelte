@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Undo, Redo, X, Check } from 'lucide-svelte';
+  import { Undo, Redo, X, Check } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
 
   interface Props {

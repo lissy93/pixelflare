@@ -12,7 +12,7 @@
     ChevronDown,
     ChevronUp,
     CircleX,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {

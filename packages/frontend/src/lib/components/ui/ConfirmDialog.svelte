@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TriangleAlert } from 'lucide-svelte';
+  import { TriangleAlert } from '@lucide/svelte';
   import { fade, fly } from 'svelte/transition';
   import InlineAlert from './InlineAlert.svelte';
 

@@ -5,7 +5,7 @@
    * Lists and analyzes user-created custom variants
    */
 
-  import { Wand2, TriangleAlert, CircleCheck, ChevronDown, ChevronUp } from 'lucide-svelte';
+  import { Wand2, TriangleAlert, CircleCheck, ChevronDown, ChevronUp } from '@lucide/svelte';
   import type { VariantMetrics } from '$lib/utils/variant-helpers';
   import { formatBytes, formatNumber } from '$lib/utils/format';
 

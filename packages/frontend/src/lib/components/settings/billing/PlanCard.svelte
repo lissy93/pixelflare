@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { BillingPlanInfo } from '@pixflare/shared/types';
-  import { CheckCircle } from 'lucide-svelte';
+  import { CheckCircle } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface Props {

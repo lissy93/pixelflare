@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Search } from 'lucide-svelte';
+  import { Search } from '@lucide/svelte';
   import { goto } from '$app/navigation';
   import { t, m } from '$lib/utils/language';
 

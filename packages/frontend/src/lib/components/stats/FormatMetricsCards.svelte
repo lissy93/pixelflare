@@ -8,7 +8,7 @@
    * - Best performing format
    */
 
-  import { Zap, TrendingDown, Award } from 'lucide-svelte';
+  import { Zap, TrendingDown, Award } from '@lucide/svelte';
   import MetricCard from '$lib/components/charts/MetricCard.svelte';
   import type { FormatInsights } from '$lib/utils/format-helpers';
   const {

@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { authStore } from '$lib/stores/auth.svelte';
   import { handleError } from '$lib/utils/errors';
-  import { Home, LogOut, CircleArrowRight } from 'lucide-svelte';
+  import { Home, LogOut, CircleArrowRight } from '@lucide/svelte';
   import type { UserInfo } from '$lib/api/client';
 
   interface Props {

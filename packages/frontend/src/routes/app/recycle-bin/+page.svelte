@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
-  import { Search, Trash2, TriangleAlert, Clock } from 'lucide-svelte';
+  import { Search, Trash2, TriangleAlert, Clock } from '@lucide/svelte';
   import ImageGrid from '$lib/components/images/ImageGrid.svelte';
   import Pagination from '$lib/components/images/Pagination.svelte';
   import { listImages, permanentlyDeleteImage } from '$lib/api/client';

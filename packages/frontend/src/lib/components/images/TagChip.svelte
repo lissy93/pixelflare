@@ -6,7 +6,7 @@
    * making API calls for each tag instance across many images.
    */
 
-  import { Tag } from 'lucide-svelte';
+  import { Tag } from '@lucide/svelte';
 
   interface Props {
     tag: string;

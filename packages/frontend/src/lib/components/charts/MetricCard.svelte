@@ -5,8 +5,8 @@
    * Enhanced metric display card with trend indicator and icon.
    */
 
-  import { TrendingUp, TrendingDown } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  import { TrendingUp, TrendingDown } from '@lucide/svelte';
+  import type { Component } from 'svelte';
   import { formatPercentage } from '$lib/utils/chart-helpers';
 
   const {
@@ -18,7 +18,7 @@
     loading = false,
     color = '',
   }: {
-    icon: ComponentType;
+    icon: Component;
     title: string;
     value: string;
     trend?: number;

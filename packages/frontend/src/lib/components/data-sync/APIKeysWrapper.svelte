@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { BookText, Key, KeyRound, Plus } from 'lucide-svelte';
+  import { BookText, Key, KeyRound, Plus } from '@lucide/svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';

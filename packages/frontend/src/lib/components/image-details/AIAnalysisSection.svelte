@@ -6,7 +6,7 @@
     TriangleAlert,
     Sparkles,
     ChevronDown,
-  } from 'lucide-svelte';
+  } from '@lucide/svelte';
   import type { ImageResource, AIAnalysisResource } from '@pixflare/shared/types';
   import { getImageAI, analyzeImageAI } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';

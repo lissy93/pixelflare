@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scale, fade } from 'svelte/transition';
-  import { Cog } from 'lucide-svelte';
+  import { Cog } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 </script>
 

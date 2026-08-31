@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ChevronDown, ChevronRight, Trash2 } from 'lucide-svelte';
+  import { ChevronDown, ChevronRight, Trash2 } from '@lucide/svelte';
   import SettingsCard from '$lib/components/settings/SettingsCard.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { listImages, bulkDeleteImages } from '$lib/api/client';

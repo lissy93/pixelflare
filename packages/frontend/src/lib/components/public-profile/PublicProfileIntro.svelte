@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Image, Sparkles } from 'lucide-svelte';
+  import { Image, Sparkles } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 </script>
 

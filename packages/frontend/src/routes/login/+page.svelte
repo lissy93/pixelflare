@@ -4,7 +4,7 @@
   import { getUserInfo, type UserInfo, API_BASE_URL } from '$lib/api/client';
   import { t, m } from '$lib/utils/language';
   import { handleError, getUserMessage } from '$lib/utils/errors';
-  import { XCircle, AlertTriangle, Home, CheckCircle2, RotateCcw } from 'lucide-svelte';
+  import { XCircle, AlertTriangle, Home, CheckCircle2, RotateCcw } from '@lucide/svelte';
   import AuthenticationMethodCard from '$lib/components/settings/account/AuthenticationMethodCard.svelte';
   import LoginPageButtons from '$lib/components/settings/account/LoginPageButtons.svelte';
   import LoginWelcomeInfo from '$lib/components/home/LoginWelcomeInfo.svelte';

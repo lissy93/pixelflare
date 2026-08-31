@@ -1,6 +1,6 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
-  import { ChevronDown, ChevronRight, Globe } from 'lucide-svelte';
+  import { ChevronDown, ChevronRight, Globe } from '@lucide/svelte';
   import { formatNumber } from '$lib/utils/format';
   import type { GroupedReferrerDomain } from '$lib/utils/referrer-helpers';
 

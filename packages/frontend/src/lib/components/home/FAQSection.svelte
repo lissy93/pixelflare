@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { HelpCircle, ChevronDown } from 'lucide-svelte';
+  import { HelpCircle, ChevronDown } from '@lucide/svelte';
   import { t, m } from '$lib/utils/language';
 
   interface FAQ {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Folder } from 'lucide-svelte';
+  import { Folder } from '@lucide/svelte';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import { updateAlbum, deleteAlbum } from '$lib/api/client';

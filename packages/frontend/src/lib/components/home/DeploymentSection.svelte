@@ -1,7 +1,8 @@
 <script lang="ts">
   import { scrollReveal } from '$lib/actions/scrollReveal';
   import { tooltip } from '$lib/actions/tooltip';
-  import { GitFork, Key, Rocket, Github, GitBranch, Layers, Package, Zap } from 'lucide-svelte';
+  import { GitFork, Key, Rocket, GitBranch, Layers, Package, Zap } from '@lucide/svelte';
+  import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
   import { t, m } from '$lib/utils/language';
   import '$lib/styles/card-base.css';
 
@@ -33,7 +34,7 @@
       <!-- Top header -->
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-400/10 rounded-full mb-3">
-          <Github size={14} class="text-pink-400" />
+          <GithubIcon size={14} class="text-pink-400" />
           <span class="text-xs font-medium text-pink-400 uppercase tracking-wider"
             >{t(m.home_deployment_badge)}</span
           >
@@ -118,7 +119,7 @@
                 class="workflow-node"
                 use:tooltip={{ text: t(m.home_deployment_workflow_github_tooltip), delay: 300 }}
               >
-                <Github size={24} />
+                <GithubIcon size={24} />
                 <span>{t(m.home_deployment_workflow_github_label)}</span>
               </div>
               <div class="workflow-arrow-h">→</div>
@@ -189,7 +190,7 @@
             rel="noopener noreferrer"
             class="btn btn-pink-400 gap-2"
           >
-            <Github size={18} />
+            <GithubIcon size={18} />
             {t(m.home_deployment_cta_button)}
           </a>
         </div>

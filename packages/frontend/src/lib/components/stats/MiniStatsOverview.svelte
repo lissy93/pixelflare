@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Activity, HardDrive, Image, Database } from 'lucide-svelte';
+  import { Activity, HardDrive, Image, Database } from '@lucide/svelte';
   import { ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { getUserUsageStats } from '$lib/api/client';

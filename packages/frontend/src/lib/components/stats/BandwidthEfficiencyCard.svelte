@@ -8,7 +8,7 @@
    * - All custom variants grouped as "Custom Variants"
    */
 
-  import { PieChart, ArrowRight } from 'lucide-svelte';
+  import { PieChart, ArrowRight } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatBytes } from '$lib/utils/format';
   import { classifyVariants, getVariantLabel } from '$lib/utils/variant-helpers';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Image as ImageIcon } from 'lucide-svelte';
+  import { Image as ImageIcon } from '@lucide/svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import ImageCard from '$lib/components/images/ImageCard.svelte';

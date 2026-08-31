@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
-  import { X, Upload, Image as ImageIcon, AlertCircle } from 'lucide-svelte';
+  import { X, Upload, Image as ImageIcon, AlertCircle } from '@lucide/svelte';
   import type { ImageResource } from '$shared/types';
   import { replaceImage, uploadImageFile, completeImageUpload } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';

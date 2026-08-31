@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { AlertCircle, TriangleAlert, CheckCircle, Info } from 'lucide-svelte';
-  import type { ComponentType } from 'svelte';
+  import { AlertCircle, TriangleAlert, CheckCircle, Info } from '@lucide/svelte';
+  import type { Component } from 'svelte';
 
   interface Props {
     type?: 'error' | 'warning' | 'success' | 'info';
@@ -10,7 +10,7 @@
 
   const { type = 'info', message, class: className }: Props = $props();
 
-  const _icons: Record<string, ComponentType> = {
+  const _icons: Record<string, Component> = {
     error: AlertCircle,
     warning: TriangleAlert,
     success: CheckCircle,

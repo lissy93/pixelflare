@@ -5,7 +5,7 @@
    * World map showing requests by country.
    */
 
-  import { Map as MapIcon, ArrowRight } from 'lucide-svelte';
+  import { Map as MapIcon, ArrowRight } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
