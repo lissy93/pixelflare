@@ -18,7 +18,7 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview",
-    "deploy": "vitepress build && wrangler pages deploy .vitepress/dist --project-name pixflare-production-docs",
+    "deploy": "vitepress build && wrangler pages deploy .vitepress/dist --project-name pixflare-production-docs --branch main",
     "lint": "eslint .vitepress",
     "lint:fix": "eslint .vitepress --fix",
     "type-check": "tsc --noEmit",

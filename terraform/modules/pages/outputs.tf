@@ -20,5 +20,5 @@ output "custom_domain_status" {
 
 output "deploy_command" {
   description = "Command to deploy the frontend"
-  value       = "npx wrangler pages deploy packages/frontend/.svelte-kit/cloudflare --project-name=${cloudflare_pages_project.frontend.name}"
+  value       = "npx wrangler pages deploy packages/frontend/.svelte-kit/cloudflare --project-name=${cloudflare_pages_project.frontend.name} --branch=${var.production_branch}"
 }

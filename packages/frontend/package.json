@@ -18,7 +18,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler pages deploy .svelte-kit/cloudflare --project-name pixflare-production-frontend",
+    "deploy": "vite build && wrangler pages deploy .svelte-kit/cloudflare --project-name pixflare-production-frontend --branch main",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "type-check": "pnpm run check",
