@@ -48,6 +48,8 @@ export interface AlbumResource {
   created_at: string;
   updated_at: string;
   cover_url?: string | null;
+  color?: string | null;
+  is_favourited?: boolean;
 }
 
 export interface TagResource {

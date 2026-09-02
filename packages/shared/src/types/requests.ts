@@ -66,6 +66,8 @@ export interface UpdateAlbumRequest {
   title?: string;
   description?: string;
   permission?: 'public' | 'private';
+  color?: string | null;
+  is_favourited?: boolean;
 }
 
 export interface CreateTagRequest {

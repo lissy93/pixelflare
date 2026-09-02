@@ -127,6 +127,7 @@ erDiagram
         text title
         text description
         text permission
+        text color
         text created_at
         text updated_at
     }
@@ -478,6 +479,7 @@ erDiagram
 | `title`       | `text` - **NOT NULL**                                                     |
 | `description` | `text`                                                                    |
 | `permission`  | `text` - **NOT NULL**, **DEFAULT:** `private`<br/>_'public' or 'private'_ |
+| `color`       | `text`<br/>_Palette colour name, shared with tags_                        |
 | `created_at`  | `text` - **NOT NULL**                                                     |
 | `updated_at`  | `text` - **NOT NULL**                                                     |
 
@@ -932,15 +934,16 @@ pnpm migrate:d1:local
 | 0000 | [`030_add_storage_tracking.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/030_add_storage_tracking.sql)               | Migration 030: Add storage tracking to analytics_daily                    | 51    |
 | 0000 | [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql)                         | Custom Licenses table for user-created license definitions                | 22    |
 | 0000 | [`032_images_listing_index.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/032_images_listing_index.sql)               | Index for owner-scoped image listings sorted by newest first              | 3     |
+| 0000 | [`033_album_color_favourite.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/033_album_color_favourite.sql)             | Add colour and favourite settings to albums                               | 8     |
 
-**Latest Migration:** [`032_images_listing_index.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/032_images_listing_index.sql)
+**Latest Migration:** [`033_album_color_favourite.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/033_album_color_favourite.sql)
 
 ---
 
 :::info Documentation Statistics
-**21 tables** · **256 columns** · **36 indexes** · **3 foreign keys** · **34 migrations**
+**21 tables** · **257 columns** · **36 indexes** · **3 foreign keys** · **35 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-08-29
+Last updated: 2026-09-02
 :::

@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, Download, ExternalLink, Link } from '@lucide/svelte';
+import { Eye, Pencil, Trash2, Download, ExternalLink, ImagePlus, Link, Star } from '@lucide/svelte';
 import { goto } from '$app/navigation';
 import type { ContextMenuItem } from '$lib/components/ui/ContextMenu.svelte';
 import type { AlbumResource } from '$shared/types';
@@ -6,15 +6,17 @@ import { downloadAlbum } from '$lib/actions/album-actions';
 import { authStore } from '$lib/stores/auth.svelte';
 import toast from '$lib/components/ui/Toast';
 import { handleError } from '$lib/utils/errors';
+import { t, m } from '$lib/utils/language';
 
 export interface AlbumContextMenuOptions {
   album: AlbumResource;
   onEdit?: () => void;
   onDelete?: () => void;
+  onToggleFavourite?: () => void;
 }
 
 export function getAlbumContextMenuItems(options: AlbumContextMenuOptions): ContextMenuItem[] {
-  const { album, onEdit, onDelete } = options;
+  const { album, onEdit, onDelete, onToggleFavourite } = options;
 
   const handleView = () => {
     goto(`/app/albums/${album.album}`);
@@ -43,6 +45,10 @@ export function getAlbumContextMenuItems(options: AlbumContextMenuOptions): Cont
     downloadAlbum(album.album, album.title, album.count);
   };
 
+  const handleUpload = () => {
+    goto(`/app/upload?album=${album.album}`);
+  };
+
   const items: ContextMenuItem[] = [
     { label: 'View Album', icon: Eye, action: handleView },
     { label: 'Open in New Tab', icon: ExternalLink, action: handleOpenNewTab },
@@ -52,7 +58,16 @@ export function getAlbumContextMenuItems(options: AlbumContextMenuOptions): Cont
     items.push({ label: 'Copy Public Link', icon: Link, action: handleCopyPublicLink });
   }
 
+  items.push({ label: t(m.upload_uploadImage), icon: ImagePlus, action: handleUpload });
   items.push({ label: 'Download Album', icon: Download, action: handleDownload });
+
+  if (onToggleFavourite) {
+    items.push({
+      label: album.is_favourited ? t(m.albums_removeFromFavourites) : t(m.albums_addToFavourites),
+      icon: Star,
+      action: onToggleFavourite,
+    });
+  }
 
   if (onEdit) {
     items.push({ label: 'Edit Album', icon: Pencil, action: onEdit, separator: true });

@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createMockDb, createMockEnv } from '@/__tests__/utils/test-helpers';
 import { ConflictError, ValidationError } from '@/lib/errors';
-import { createAlbum, deleteAlbum } from '@/services/albums';
+import { createAlbum, deleteAlbum, updateAlbum } from '@/services/albums';
 
 // Mock the database module
 vi.mock('../../../database/schema', () => ({
@@ -14,6 +14,8 @@ vi.mock('../../../database/schema', () => ({
     album_slug: 'album_slug',
     title: 'title',
     description: 'description',
+    color: 'color',
+    is_favourited: 'is_favourited',
     created_at: 'created_at',
     updated_at: 'updated_at',
   },
@@ -70,6 +72,89 @@ describe('createAlbum', () => {
     await expect(createAlbum(mockDb, 'user@example.com', albumData, mockEnv)).rejects.toThrow(
       ConflictError
     );
+  });
+});
+
+describe('updateAlbum', () => {
+  let mockDb: ReturnType<typeof createMockDb>;
+  let mockEnv: ReturnType<typeof createMockEnv>;
+
+  beforeEach(() => {
+    mockDb = createMockDb();
+    mockEnv = createMockEnv();
+    vi.clearAllMocks();
+  });
+
+  /** Wire up update().set().where().returning() and capture what was set */
+  function mockUpdate() {
+    const setSpy = vi.fn().mockReturnValue({
+      where: vi.fn().mockReturnValue({
+        returning: vi.fn().mockResolvedValue([{ album_slug: 'test-album' }]),
+      }),
+    });
+    mockDb.update = vi.fn().mockReturnValue({ set: setSpy });
+
+    // getAlbum builds the return value: first selects the row, then counts images
+    const albumChain = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnValue({
+        limit: vi.fn().mockResolvedValue([
+          {
+            album_slug: 'test-album',
+            title: 'Test Album',
+            description: null,
+            permission: 'private',
+            color: 'blue',
+            is_favourited: true,
+            created_at: '2025-01-01T00:00:00.000Z',
+            updated_at: '2025-01-01T00:00:00.000Z',
+          },
+        ]),
+      }),
+    };
+    const countChain = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockResolvedValue([{ count: 0 }]),
+    };
+    mockDb.select = vi.fn().mockReturnValueOnce(albumChain).mockReturnValueOnce(countChain);
+
+    return setSpy;
+  }
+
+  it('should persist colour and favourite changes', async () => {
+    const setSpy = mockUpdate();
+
+    const result = await updateAlbum(
+      mockDb,
+      'user@example.com',
+      'test-album',
+      { color: 'blue', is_favourited: true },
+      mockEnv
+    );
+
+    expect(setSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ color: 'blue', is_favourited: true })
+    );
+    expect(result?.color).toBe('blue');
+    expect(result?.is_favourited).toBe(true);
+  });
+
+  it('should clear the colour when passed null', async () => {
+    const setSpy = mockUpdate();
+
+    await updateAlbum(mockDb, 'user@example.com', 'test-album', { color: null }, mockEnv);
+
+    expect(setSpy).toHaveBeenCalledWith(expect.objectContaining({ color: null }));
+  });
+
+  it('should leave colour and favourite untouched when not supplied', async () => {
+    const setSpy = mockUpdate();
+
+    await updateAlbum(mockDb, 'user@example.com', 'test-album', { title: 'Renamed' }, mockEnv);
+
+    const updates = setSpy.mock.calls[0][0];
+    expect(updates).not.toHaveProperty('color');
+    expect(updates).not.toHaveProperty('is_favourited');
   });
 });
 

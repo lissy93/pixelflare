@@ -417,6 +417,14 @@ export const AlbumResourceSchema = z
       example: 'https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb',
       description: 'URL of album cover image (if set)',
     }),
+    color: z.string().nullable().optional().openapi({
+      example: 'blue',
+      description: 'Palette colour name used for the album icon (if set)',
+    }),
+    is_favourited: z.boolean().optional().openapi({
+      example: true,
+      description: 'Whether the album is favourited, favourites are listed first',
+    }),
   })
   .openapi('AlbumResource');
 

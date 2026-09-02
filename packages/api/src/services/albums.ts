@@ -5,7 +5,7 @@
  */
 
 import { albums, images } from '@database';
-import { eq, and, sql, isNull } from 'drizzle-orm';
+import { eq, and, asc, desc, sql, isNull } from 'drizzle-orm';
 import { DEFAULT_ALBUM } from '@pixflare/config';
 import type {
   AlbumResource,
@@ -25,7 +25,11 @@ import { triggerWebhooks } from '@/services/webhooks';
  */
 export async function listAlbums(db: Database, owner: string): Promise<AlbumResource[]> {
   // Get all albums
-  const albumRows = await db.select().from(albums).where(eq(albums.owner, owner));
+  const albumRows = await db
+    .select()
+    .from(albums)
+    .where(eq(albums.owner, owner))
+    .orderBy(desc(albums.is_favourited), asc(albums.album_slug));
 
   // Get image counts for each album
   const countResults = await db
@@ -48,6 +52,8 @@ export async function listAlbums(db: Database, owner: string): Promise<AlbumReso
     description: album.description,
     permission: (album.permission || 'private') as 'public' | 'private',
     count: countsByAlbum.get(album.album_slug) || 0,
+    color: album.color,
+    is_favourited: album.is_favourited,
     created_at: album.created_at,
     updated_at: album.updated_at,
   }));
@@ -89,6 +95,8 @@ export async function getAlbum(
     description: album.description,
     permission: (album.permission || 'private') as 'public' | 'private',
     count,
+    color: album.color,
+    is_favourited: album.is_favourited,
     created_at: album.created_at,
     updated_at: album.updated_at,
   };
@@ -131,6 +139,8 @@ export async function createAlbum(
     description: request.description || null,
     permission: request.permission || 'private',
     count: 0,
+    color: null,
+    is_favourited: false,
     created_at: timestamp,
     updated_at: timestamp,
   };
@@ -164,6 +174,14 @@ export async function updateAlbum(
 
   if (request.permission !== undefined) {
     updates.permission = request.permission;
+  }
+
+  if (request.color !== undefined) {
+    updates.color = request.color;
+  }
+
+  if (request.is_favourited !== undefined) {
+    updates.is_favourited = request.is_favourited;
   }
 
   const result = await db

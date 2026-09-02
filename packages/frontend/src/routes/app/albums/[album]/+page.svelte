@@ -1,5 +1,7 @@
 <script lang="ts">
   import {
+    Folder,
+    Star,
     EllipsisVertical,
     Pencil,
     Trash2,
@@ -15,10 +17,11 @@
   import ImagesViewContainer from '$lib/components/images/ImagesViewContainer.svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ShareModal from '$lib/components/ui/ShareModal.svelte';
-  import { updateAlbum, deleteAlbum, listImages } from '$lib/api/client';
+  import EditAlbumModal from '$lib/components/albums/EditAlbumModal.svelte';
+  import { deleteAlbum, listImages } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import toast from '$lib/components/ui/Toast';
-  import { PAGINATION } from '@pixflare/config';
+  import { PAGINATION, DEFAULT_ALBUM } from '@pixflare/config';
   import { loadMoreImages, setupInfiniteScroll } from '$lib/utils/pagination';
   import { downloadAlbum } from '$lib/actions/album-actions';
   import { authStore } from '$lib/stores/auth.svelte';
@@ -27,8 +30,7 @@
   import type { AlbumResource, ImageResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { tooltip } from '$lib/actions/tooltip';
-
-  const DEFAULT_ALBUM = 'images';
+  import { getTagColorClass } from '$lib/constants/colors';
 
   const { data } = $props();
 
@@ -39,12 +41,6 @@
   let showEditModal = $state(false);
   let showDeleteDialog = $state(false);
   let showShareModal = $state(false);
-  let editingAlbum = $state({
-    title: '',
-    description: '',
-    permission: 'private' as 'public' | 'private',
-  });
-  let updating = $state(false);
   let deleting = $state(false);
   let downloading = $state(false);
   let prefetchTriggered = $state(false);
@@ -97,11 +93,6 @@
   }
 
   function openEditModal() {
-    editingAlbum = {
-      title: album.title,
-      description: album.description || '',
-      permission: album.permission,
-    };
     showEditModal = true;
   }
 
@@ -109,31 +100,9 @@
     showDeleteDialog = true;
   }
 
-  async function handleUpdate() {
-    if (updating) return;
-
-    updating = true;
-
-    try {
-      const updatedAlbum = await updateAlbum(album.album, {
-        title: editingAlbum.title,
-        description: editingAlbum.description || undefined,
-        permission: editingAlbum.permission,
-      });
-
-      album = updatedAlbum;
-      showEditModal = false;
-      toast.success(t(m.toast_album_updated));
-      albumsStore.refresh();
-    } catch (err) {
-      handleError(err, {
-        operation: 'Update album',
-        component: 'AlbumPage',
-        toast: 'Failed to update album',
-      });
-    } finally {
-      updating = false;
-    }
+  async function handleAlbumSaved(updated: AlbumResource) {
+    album = updated;
+    albumsStore.refresh();
   }
 
   async function handleDelete() {
@@ -188,9 +157,22 @@
   <div class="flex items-start justify-between gap-4">
     <div class="flex-1 min-w-0">
       <div class="flex items-center gap-3">
+        {#if album.color}
+          <div class="p-2 {getTagColorClass(album.color)} text-black rounded-lg">
+            <Folder class="w-5 h-5" />
+          </div>
+        {/if}
         <h1 class="text-3xl font-bold truncate">
           {album.title}
         </h1>
+        {#if album.is_favourited}
+          <span
+            class="shrink-0"
+            use:tooltip={{ text: t(m.albums_favouriteLabel), position: 'bottom' }}
+          >
+            <Star class="w-5 h-5 text-warning fill-current" />
+          </span>
+        {/if}
         {#if album.permission === 'public' && owner}
           <a
             href="/u/{owner}/{album.album}"
@@ -308,93 +290,7 @@
 </div>
 
 <!-- Edit Modal -->
-<dialog class="modal" class:modal-open={showEditModal}>
-  <div class="modal-box">
-    <h3 class="font-bold text-lg mb-4">{t(m.albums_edit)}</h3>
-
-    <form
-      onsubmit={(e) => {
-        e.preventDefault();
-        handleUpdate();
-      }}
-      class="space-y-4"
-    >
-      <div class="form-control w-full">
-        <label for="title" class="label">
-          <span class="label-text font-medium">{t(m.albums_title_label)}</span>
-        </label>
-        <input
-          id="title"
-          type="text"
-          bind:value={editingAlbum.title}
-          placeholder={t(m.albums_title_placeholder)}
-          disabled={updating}
-          class="input input-bordered w-full
-                 focus:input-primary focus:outline-none transition-colors duration-200"
-          required
-        />
-      </div>
-
-      <div class="form-control w-full">
-        <label for="description" class="label">
-          <span class="label-text font-medium">{t(m.albums_description_label)}</span>
-        </label>
-        <textarea
-          id="description"
-          bind:value={editingAlbum.description}
-          rows="3"
-          disabled={updating}
-          class="textarea textarea-bordered w-full resize-none
-                 focus:textarea-primary focus:outline-none transition-colors duration-200"
-        ></textarea>
-      </div>
-
-      <div class="form-control w-full">
-        <label for="permission" class="label">
-          <span class="label-text font-medium">{t(m.albums_publicProfilePermission)}</span>
-        </label>
-        <select
-          id="permission"
-          bind:value={editingAlbum.permission}
-          class="select select-bordered w-full focus:select-primary focus:outline-none"
-          disabled={updating}
-        >
-          <option value="private"
-            >{t(m.albums_visibilityPrivate)} - {t(m.albums_notListedOnProfile)}</option
-          >
-          <option value="public"
-            >{t(m.albums_visibilityPublic)} - {t(m.albums_listedOnProfile)}</option
-          >
-        </select>
-        <div class="label">
-          <span class="label-text-alt opacity-70">
-            {t(m.albums_publicProfilePermissionHint)}
-          </span>
-        </div>
-      </div>
-
-      <div class="modal-action">
-        <button
-          type="button"
-          class="btn btn-ghost min-w-24"
-          onclick={() => (showEditModal = false)}
-          disabled={updating}
-        >
-          {t(m.common_cancel)}
-        </button>
-        <button type="submit" class="btn btn-primary min-w-24" disabled={updating}>
-          {#if updating}
-            <span class="loading loading-spinner loading-sm"></span>
-          {/if}
-          {t(m.common_save)}
-        </button>
-      </div>
-    </form>
-  </div>
-  <form method="dialog" class="modal-backdrop">
-    <button onclick={() => (showEditModal = false)}>{t(m.common_close)}</button>
-  </form>
-</dialog>
+<EditAlbumModal bind:isOpen={showEditModal} {album} onSave={handleAlbumSaved} />
 
 <!-- Delete Confirmation Dialog -->
 <ConfirmDialog

@@ -118,6 +118,8 @@ export const albums = sqliteTable(
     title: text('title').notNull(),
     description: text('description'),
     permission: text('permission').notNull().default('private'), // 'public' or 'private'
+    color: text('color'), // Palette colour name, shared with tags
+    is_favourited: integer('is_favourited', { mode: 'boolean' }).notNull().default(false),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),
   },

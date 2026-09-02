@@ -97,4 +97,50 @@ describe('albumsRouter', () => {
       expect(res.status).toBe(404);
     });
   });
+
+  describe('PATCH /albums/:album', () => {
+    const patch = (body: unknown) =>
+      new Request('http://localhost/albums/test-album', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    it('should accept colour and favourite settings', async () => {
+      mockUpdateAlbum.mockResolvedValue(createMockAlbum({ color: 'blue', is_favourited: true }));
+
+      const res = await app.fetch(patch({ color: 'blue', is_favourited: true }), mockEnv);
+
+      expect(res.status).toBe(200);
+      expect(mockUpdateAlbum).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.any(String),
+        'test-album',
+        expect.objectContaining({ color: 'blue', is_favourited: true }),
+        expect.anything()
+      );
+    });
+
+    it('should accept a null colour to clear it', async () => {
+      mockUpdateAlbum.mockResolvedValue(createMockAlbum({ color: null }));
+
+      const res = await app.fetch(patch({ color: null }), mockEnv);
+
+      expect(res.status).toBe(200);
+      expect(mockUpdateAlbum).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.any(String),
+        'test-album',
+        expect.objectContaining({ color: null }),
+        expect.anything()
+      );
+    });
+
+    it('should reject a non-boolean is_favourited', async () => {
+      const res = await app.fetch(patch({ is_favourited: 'yes' }), mockEnv);
+
+      expect(res.status).toBe(400);
+      expect(mockUpdateAlbum).not.toHaveBeenCalled();
+    });
+  });
 });

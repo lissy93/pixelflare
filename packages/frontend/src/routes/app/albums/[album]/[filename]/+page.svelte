@@ -47,6 +47,7 @@
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { t, m } from '$lib/utils/language';
   import { tagsStore } from '$lib/stores/library-state/tags.svelte';
+  import { albumsStore } from '$lib/stores/library-state/albums.svelte';
 
   const [send, receive] = crossfade({
     duration: 300,
@@ -145,6 +146,7 @@
       tokenGenerationError = false;
 
       tagsStore.fetch();
+      albumsStore.fetch();
       const imagesRes = await listImages({ album, limit: 200 });
       albumImages = imagesRes.data;
       const foundIndex = albumImages.findIndex((img) => img.filename === filename);
