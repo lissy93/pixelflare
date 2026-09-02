@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Folder } from '@lucide/svelte';
+  import { invalidate } from '$app/navigation';
   import type { AlbumResource } from '$shared/types';
   import { t, m } from '$lib/utils/language';
   import { isSectionCollapsed } from '$lib/utils/homepage-sections';
@@ -19,12 +20,15 @@
   const emptyTitle = $derived.by(() => t(m.dashboard_albums_empty));
   const emptyDescription = $derived.by(() => t(m.dashboard_albums_emptyDescription));
 
-  function handleAlbumUpdate() {
+  // Reload page data too, the rendered list comes from the page load not the store
+  async function handleAlbumUpdate() {
     albumsStore.refresh();
+    await invalidate(() => true);
   }
 
-  function handleAlbumDelete() {
+  async function handleAlbumDelete() {
     albumsStore.refresh();
+    await invalidate(() => true);
   }
 </script>
 

@@ -103,6 +103,8 @@ export const MAX_IMAGE_TITLE_LENGTH = 255;
 
 export const MAX_TAG_DESCRIPTION_LENGTH = 200;
 
+export const MAX_COLOR_LENGTH = 20; // Palette colour name, eg "fuchsia"
+
 export const MAX_IMAGE_TITLE_TRUNCATION = 128; // for generated titles
 
 /**

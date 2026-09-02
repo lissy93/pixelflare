@@ -462,19 +462,23 @@ interface AlbumResource {
   created_at: string;
   updated_at: string;
   cover_url?: string | null;
+  color?: string | null;
+  is_favourited?: boolean;
 }
 ```
 
-| Field         | Type      | Required   |
-| ------------- | --------- | ---------- |
-| `album`       | `string`  | Yes        |
-| `title`       | `string`  | Yes        |
-| `description` | `string   | null`      | Yes |
-| `permission`  | `'public' | 'private'` | Yes |
-| `count`       | `number`  | Yes        |
-| `created_at`  | `string`  | Yes        |
-| `updated_at`  | `string`  | Yes        |
-| `cover_url`   | `string   | null`      | No  |
+| Field           | Type      | Required   |
+| --------------- | --------- | ---------- |
+| `album`         | `string`  | Yes        |
+| `title`         | `string`  | Yes        |
+| `description`   | `string   | null`      | Yes |
+| `permission`    | `'public' | 'private'` | Yes |
+| `count`         | `number`  | Yes        |
+| `created_at`    | `string`  | Yes        |
+| `updated_at`    | `string`  | Yes        |
+| `cover_url`     | `string   | null`      | No  |
+| `color`         | `string   | null`      | No  |
+| `is_favourited` | `boolean` | No         |
 
 ---
 

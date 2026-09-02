@@ -6,7 +6,6 @@
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import {
-    Star,
     Clock,
     Loader,
     CircleAlert,
@@ -20,6 +19,7 @@
   import { LICENSES } from '@pixflare/config';
   import { DEFAULT_ALBUM } from '@pixflare/config';
   import ContextMenu from '$lib/components/ui/ContextMenu.svelte';
+  import FavouriteButton from '$lib/components/ui/FavouriteButton.svelte';
   import { getImageContextMenuItems } from '$lib/utils/image-context-menu';
   import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
   import EditImageModal from '$lib/components/images/EditImageModal.svelte';
@@ -545,24 +545,12 @@
     {/if}
 
     <!-- Favourite Star Button -->
-    {#if isHovered || isFavourited}
-      <button
-        class="absolute top-2 right-2 btn btn-circle btn-sm {isFavourited
-          ? 'btn-warning'
-          : 'btn-ghost bg-base-100/80'} transition-all"
-        in:fly={{ x: 6, y: -6, duration: 200, opacity: 0 }}
-        out:fade={{ duration: 150 }}
-        onclick={toggleFavourite}
-        disabled={favouriteLoading}
-        aria-label={isFavourited ? 'Remove from favourites' : 'Add to favourites'}
-      >
-        {#if favouriteLoading}
-          <span class="loading loading-spinner loading-xs"></span>
-        {:else}
-          <Star class="w-4 h-4 {isFavourited ? 'fill-current' : ''}" />
-        {/if}
-      </button>
-    {/if}
+    <FavouriteButton
+      {isFavourited}
+      loading={favouriteLoading}
+      visible={isHovered}
+      onToggle={toggleFavourite}
+    />
   </figure>
 
   <!-- Info -->

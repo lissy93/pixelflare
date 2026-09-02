@@ -32,7 +32,7 @@ We also have [Interactive API Documentation](https://pixelflare.cc/api/v1/docs) 
 :::
 
 :::info Note
-The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Aug 2026 from version 1.0.0 of the spec. It contains all 64 endpoints, 15 resource groups and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Sep 2026 from version 1.0.0 of the spec. It contains all 64 endpoints, 15 resource groups and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
 It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 
@@ -2804,6 +2804,14 @@ Creates a new album for organizing images. Album slugs must be unique and contai
   - **Type:** `string`
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
+- **`color`** <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Palette colour name used for the album icon (if set)
+  - **Example:** `"blue"`
+- **`is_favourited`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Whether the album is favourited, favourites are listed first
+  - **Example:** `true`
 
 **400:** Bad Request - Invalid input or validation error
 
@@ -2940,6 +2948,14 @@ Returns details about a specific album, including image count. Returns 401 if un
   - **Type:** `string`
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
+- **`color`** <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Palette colour name used for the album icon (if set)
+  - **Example:** `"blue"`
+- **`is_favourited`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Whether the album is favourited, favourites are listed first
+  - **Example:** `true`
 
 **401:** Unauthorised - Authentication required
 
@@ -3039,6 +3055,14 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Type:** `"public" | "private"`
   - **Description:** Change public profile permission
   - **Example:** `"public"`
+- **`color`** <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Palette colour name for the album icon, null to clear
+  - **Example:** `"blue"`
+- **`is_favourited`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Whether the album is favourited, favourites are listed first
+  - **Example:** `true`
 
 **Responses:**
 
@@ -3074,6 +3098,14 @@ Updates an album's title or description. The album slug cannot be changed. Retur
   - **Type:** `string`
   - **Description:** URL of album cover image (if set)
   - **Example:** `"https://cdn.pixelflare.cc/user/vacation/cover.jpg/thumb"`
+- **`color`** <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Palette colour name used for the album icon (if set)
+  - **Example:** `"blue"`
+- **`is_favourited`** <span class="optional-badge">optional</span>
+  - **Type:** `boolean`
+  - **Description:** Whether the album is favourited, favourites are listed first
+  - **Example:** `true`
 
 **400:** Bad Request - Invalid input or validation error
 

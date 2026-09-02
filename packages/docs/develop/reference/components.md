@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**304 components** across **27 categories**
+**306 components** across **27 categories**
 :::
 
 :::tip Auto-generated
@@ -20,19 +20,23 @@ Generated from [`frontend/src`](https://github.com/Lissy93/pixelflare/tree/main/
 
 ### albums
 
-2 components
+3 components
 
 #### AlbumCard
 
 **Path:** [`lib/components/albums/AlbumCard.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/albums/AlbumCard.svelte)
 
-Context Menu
+svelte-ignore a11y_no_static_element_interactions
 
 #### CreateAlbumModal
 
 **Path:** [`lib/components/albums/CreateAlbumModal.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/albums/CreateAlbumModal.svelte)
 
 Backdrop
+
+#### EditAlbumModal
+
+**Path:** [`lib/components/albums/EditAlbumModal.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/albums/EditAlbumModal.svelte)
 
 ---
 
@@ -1522,7 +1526,7 @@ Server Error Alert
 
 ### ui
 
-17 components
+18 components
 
 #### Breadcrumb
 
@@ -1545,6 +1549,10 @@ Backdrop
 #### EmptyState
 
 **Path:** [`lib/components/ui/EmptyState.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/EmptyState.svelte)
+
+#### FavouriteButton
+
+**Path:** [`lib/components/ui/FavouriteButton.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/ui/FavouriteButton.svelte)
 
 #### GithubIcon
 
@@ -1676,6 +1684,7 @@ Album Selection
 | ---------------------------- | ------------------------ | -------------------------------------- |
 | `AlbumCard`                  | albums                   | `lib/components/albums`                |
 | `CreateAlbumModal`           | albums                   | `lib/components/albums`                |
+| `EditAlbumModal`             | albums                   | `lib/components/albums`                |
 | `StatCard`                   | analytics                | `lib/components/analytics`             |
 | `UsageChart`                 | analytics                | `lib/components/analytics`             |
 | `BarChart`                   | charts                   | `lib/components/charts`                |
@@ -1955,6 +1964,7 @@ Album Selection
 | `ContextMenu`                | ui                       | `lib/components/ui`                    |
 | `CopyInput`                  | ui                       | `lib/components/ui`                    |
 | `EmptyState`                 | ui                       | `lib/components/ui`                    |
+| `FavouriteButton`            | ui                       | `lib/components/ui`                    |
 | `GithubIcon`                 | ui                       | `lib/components/ui`                    |
 | `InlineAlert`                | ui                       | `lib/components/ui`                    |
 | `LoadingSpinner`             | ui                       | `lib/components/ui`                    |

@@ -12,6 +12,7 @@ import {
   MAX_ALT_TEXT_LENGTH,
   MAX_ALBUM_SLUG_LENGTH,
   MAX_ALBUM_TITLE_LENGTH,
+  MAX_COLOR_LENGTH,
   MAX_ALBUM_DESCRIPTION_LENGTH,
   MAX_TAG_DESCRIPTION_LENGTH,
   MAX_API_KEY_EXPIRATION_DAYS,
@@ -403,6 +404,14 @@ export const schemas = {
       permission: z.enum(['public', 'private']).optional().openapi({
         example: 'public',
         description: 'Change public profile permission',
+      }),
+      color: z.string().max(MAX_COLOR_LENGTH).nullable().optional().openapi({
+        example: 'blue',
+        description: 'Palette colour name for the album icon, null to clear',
+      }),
+      is_favourited: z.boolean().optional().openapi({
+        example: true,
+        description: 'Whether the album is favourited, favourites are listed first',
       }),
     })
     .openapi('UpdateAlbumRequest'),
