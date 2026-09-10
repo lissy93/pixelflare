@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-02T00:00:00Z",
+  "title": "Design System: Pixelflare Homepage",
+  "extensions": {
+    "scope": "Homepage only: everything under .pf-home in src/routes/+page.svelte, tokens in src/lib/styles/home-world.css. The rest of the app uses the Tailwind 4 + DaisyUI 5 theme from src/app.css. Tokens are scoped to .pf-home, not :root, so snippets below use literal light-build values.",
+    "colorMeta": {
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#9fd8ff",
+        "dark": "#0d2140",
+        "tonalRamp": [
+          "oklch(22% 0.06 240)",
+          "oklch(34% 0.08 240)",
+          "oklch(46% 0.1 240)",
+          "oklch(58% 0.11 240)",
+          "oklch(70% 0.11 240)",
+          "oklch(80% 0.09 240)",
+          "oklch(86% 0.07 240)",
+          "oklch(95% 0.03 240)"
+        ]
+      },
+      "sky-deep": {
+        "role": "secondary",
+        "displayName": "Sky Deep",
+        "canonical": "#6dc0f7",
+        "dark": "#163a66",
+        "tonalRamp": [
+          "oklch(22% 0.06 240)",
+          "oklch(34% 0.09 240)",
+          "oklch(46% 0.12 240)",
+          "oklch(58% 0.13 240)",
+          "oklch(70% 0.13 240)",
+          "oklch(78% 0.11 240)",
+          "oklch(86% 0.08 240)",
+          "oklch(95% 0.03 240)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#12161c",
+        "dark": "#eaf3ff",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(25% 0.01 250)",
+          "oklch(35% 0.01 250)",
+          "oklch(45% 0.01 250)",
+          "oklch(58% 0.01 250)",
+          "oklch(72% 0.01 250)",
+          "oklch(86% 0.01 250)",
+          "oklch(96% 0.005 250)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#2c3a4a",
+        "dark": "#b9cbe0",
+        "tonalRamp": [
+          "oklch(15% 0.02 250)",
+          "oklch(25% 0.03 250)",
+          "oklch(35% 0.03 250)",
+          "oklch(45% 0.03 250)",
+          "oklch(58% 0.03 250)",
+          "oklch(72% 0.03 250)",
+          "oklch(86% 0.02 250)",
+          "oklch(96% 0.01 250)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "dark": "#101b2e",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(58% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "#12161c",
+        "dark": "#eaf3ff",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(25% 0.01 250)",
+          "oklch(35% 0.01 250)",
+          "oklch(45% 0.01 250)",
+          "oklch(58% 0.01 250)",
+          "oklch(72% 0.01 250)",
+          "oklch(86% 0.01 250)",
+          "oklch(96% 0.005 250)"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted",
+        "canonical": "#4b5a6b",
+        "dark": "#a4b6cb",
+        "tonalRamp": [
+          "oklch(15% 0.02 250)",
+          "oklch(25% 0.03 250)",
+          "oklch(35% 0.03 250)",
+          "oklch(45% 0.03 250)",
+          "oklch(58% 0.03 250)",
+          "oklch(72% 0.03 250)",
+          "oklch(86% 0.02 250)",
+          "oklch(96% 0.01 250)"
+        ]
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Paper Line",
+        "canonical": "#dbe6f2",
+        "dark": "#24375a",
+        "tonalRamp": [
+          "oklch(15% 0.02 240)",
+          "oklch(25% 0.03 240)",
+          "oklch(35% 0.03 240)",
+          "oklch(45% 0.03 240)",
+          "oklch(58% 0.03 240)",
+          "oklch(72% 0.03 240)",
+          "oklch(86% 0.02 240)",
+          "oklch(96% 0.01 240)"
+        ]
+      },
+      "brick-red": {
+        "role": "primary",
+        "displayName": "Brick Red",
+        "canonical": "#e5322d",
+        "dark": "#ef4a45",
+        "tonalRamp": [
+          "oklch(20% 0.08 28)",
+          "oklch(30% 0.12 28)",
+          "oklch(40% 0.16 28)",
+          "oklch(50% 0.2 28)",
+          "oklch(60% 0.22 28)",
+          "oklch(72% 0.16 28)",
+          "oklch(85% 0.08 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "brick-red-deep": {
+        "role": "primary",
+        "displayName": "Brick Red Deep",
+        "canonical": "#c4231f",
+        "dark": "#d8332e",
+        "tonalRamp": [
+          "oklch(20% 0.08 28)",
+          "oklch(30% 0.12 28)",
+          "oklch(40% 0.16 28)",
+          "oklch(50% 0.2 28)",
+          "oklch(60% 0.22 28)",
+          "oklch(72% 0.16 28)",
+          "oklch(85% 0.08 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "build-yellow": {
+        "role": "primary",
+        "displayName": "Build Yellow",
+        "canonical": "#ffcd00",
+        "dark": "#ffd23f",
+        "tonalRamp": [
+          "oklch(20% 0.05 90)",
+          "oklch(32% 0.08 90)",
+          "oklch(45% 0.11 90)",
+          "oklch(58% 0.14 90)",
+          "oklch(72% 0.17 90)",
+          "oklch(85% 0.18 90)",
+          "oklch(92% 0.12 90)",
+          "oklch(97% 0.05 90)"
+        ]
+      },
+      "guide-blue": {
+        "role": "secondary",
+        "displayName": "Guide Blue",
+        "canonical": "#1266c8",
+        "dark": "#6cb4ff",
+        "tonalRamp": [
+          "oklch(20% 0.08 255)",
+          "oklch(30% 0.12 255)",
+          "oklch(40% 0.15 255)",
+          "oklch(50% 0.17 255)",
+          "oklch(60% 0.17 255)",
+          "oklch(72% 0.13 255)",
+          "oklch(85% 0.07 255)",
+          "oklch(95% 0.03 255)"
+        ]
+      },
+      "go-green": {
+        "role": "secondary",
+        "displayName": "Go Green",
+        "canonical": "#15803d",
+        "dark": "#4ade80",
+        "tonalRamp": [
+          "oklch(20% 0.06 150)",
+          "oklch(30% 0.09 150)",
+          "oklch(40% 0.12 150)",
+          "oklch(50% 0.14 150)",
+          "oklch(60% 0.15 150)",
+          "oklch(72% 0.14 150)",
+          "oklch(85% 0.09 150)",
+          "oklch(95% 0.04 150)"
+        ]
+      },
+      "cloudflare-orange": {
+        "role": "tertiary",
+        "displayName": "Cloudflare Orange",
+        "canonical": "#f6821f",
+        "dark": "#f6821f",
+        "tonalRamp": [
+          "oklch(20% 0.06 55)",
+          "oklch(32% 0.1 55)",
+          "oklch(45% 0.14 55)",
+          "oklch(58% 0.17 55)",
+          "oklch(70% 0.18 55)",
+          "oklch(80% 0.14 55)",
+          "oklch(88% 0.09 55)",
+          "oklch(96% 0.04 55)"
+        ]
+      },
+      "stud": {
+        "role": "neutral",
+        "displayName": "Stud",
+        "canonical": "rgb(18 22 28 / 0.14)",
+        "dark": "rgb(234 243 255 / 0.12)",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(25% 0.01 250)",
+          "oklch(35% 0.01 250)",
+          "oklch(45% 0.01 250)",
+          "oklch(58% 0.01 250)",
+          "oklch(72% 0.01 250)",
+          "oklch(86% 0.01 250)",
+          "oklch(96% 0.005 250)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only, with the rotating red piece word and dashed-underlined seat word."
+      },
+      "numeral": {
+        "displayName": "Step Numeral",
+        "purpose": "Two-digit step number on the rail of every step head. Decorative, aria-hidden."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "pf-h2 of each step, exactly one pf-hl red word underlined in ink."
+      },
+      "title": { "displayName": "Title", "purpose": "pf-cell-title and row titles inside sheets." },
+      "body": {
+        "displayName": "Body",
+        "purpose": "pf-sub under each headline, ink-soft, max 44rem."
+      },
+      "cell": {
+        "displayName": "Cell Text",
+        "purpose": "pf-cell-text and row descriptions, paper-muted."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sheet tabs and step tabs, uppercase and tracked."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "pf-code sheets, file paths in tabs, the embed line."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-rest",
+        "value": "0 10px 24px -14px rgb(18 22 28 / 0.35)",
+        "purpose": "Every pf-sheet, pf-cells and pf-btn at rest. Night build: 0 10px 24px -14px rgb(0 0 0 / 0.6)."
+      },
+      {
+        "name": "button-lift",
+        "value": "0 14px 26px -14px rgb(18 22 28 / 0.45)",
+        "purpose": "pf-btn on hover, paired with translateY(-2px)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "lift",
+        "value": "160ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Button transform on hover; background and shadow use 160ms ease."
+      },
+      {
+        "name": "row",
+        "value": "140ms ease",
+        "purpose": "Row and contents-strip background and border colour."
+      },
+      {
+        "name": "page-in",
+        "value": "260ms ease-out",
+        "purpose": "Preview or code sheet swap: fade with a 6px rise. The hero frame uses 320ms with fade only."
+      },
+      {
+        "name": "word-in",
+        "value": "520ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Rotating headline words rise 0.35em into place."
+      },
+      {
+        "name": "seat",
+        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one authored moment: the piece drops 9rem from 1.2 scale into its dashed seat."
+      },
+      { "name": "rotate-piece", "value": "5000ms", "purpose": "Interval for the hero piece word." },
+      {
+        "name": "rotate-seat",
+        "value": "3600ms",
+        "purpose": "Interval for the hero seat word and diagram frame."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce, accessibilityStore.reduceMotion",
+        "purpose": "Timers never start, keyframes and button transforms are off, smooth scroll is off."
+      }
+    ],
+    "breakpoints": [
+      { "name": "hero-stack", "value": "1023px" },
+      { "name": "four-to-two", "value": "1000px to 1100px" },
+      { "name": "spread-stack", "value": "900px" },
+      { "name": "cta-stack", "value": "800px" },
+      { "name": "checklist-single", "value": "700px" },
+      { "name": "compact-tabs", "value": "640px" },
+      { "name": "single-column", "value": "560px" },
+      { "name": "sketch-single", "value": "480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one red action per step: Get Started, Start Free, Read API Docs, View on GitHub in strips.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Get Started <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1.35rem; border: 2px solid #12161c; border-radius: 12px; background: #ffffff; color: #12161c; font-family: Geist, ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px -14px rgb(18 22 28 / 0.35); transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease, box-shadow 160ms ease; } .ds-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -14px rgb(18 22 28 / 0.45); } .ds-btn:active { transform: translateY(0); } .ds-btn:focus-visible { outline: 3px solid #ffcd00; outline-offset: 2px; } .ds-btn-primary { background: #e5322d; color: #ffffff; } .ds-btn-primary:hover { background: #c4231f; }"
+    },
+    {
+      "name": "Keyline Button",
+      "kind": "button",
+      "refersTo": "button-keyline",
+      "description": "Paper button with ink keyline: the GitHub button next to the primary, docs links, expanders.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg> Read the docs</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0.7rem 1.35rem; border: 2px solid #12161c; border-radius: 12px; background: #ffffff; color: #12161c; font-family: Geist, ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px -14px rgb(18 22 28 / 0.35); transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease, box-shadow 160ms ease; } .ds-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -14px rgb(18 22 28 / 0.45); } .ds-btn:active { transform: translateY(0); } .ds-btn:focus-visible { outline: 3px solid #ffcd00; outline-offset: 2px; }"
+    },
+    {
+      "name": "Call-out Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "White 1:1 sheet with an ink corner tab. Red tab marks the live thing, yellow marks the finished state, mono tab carries a file path.",
+      "html": "<div class=\"ds-sheet\"><span class=\"ds-sheet-tab ds-sheet-tab-red\">Live dashboard</span><p class=\"ds-sheet-title\">Real stats page</p><p class=\"ds-sheet-text\">Every sheet shows the real thing at 1:1 with an ink keyline around it.</p></div>",
+      "css": ".ds-sheet { position: relative; padding: 2.5rem 1.25rem 1.25rem; background: #ffffff; color: #12161c; border: 2px solid #12161c; border-radius: 16px; box-shadow: 0 10px 24px -14px rgb(18 22 28 / 0.35); font-family: Geist, ui-sans-serif, system-ui, sans-serif; } .ds-sheet-tab { position: absolute; top: -2px; left: -2px; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; background: #12161c; color: #ffffff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 16px 0 10px 0; white-space: nowrap; } .ds-sheet-tab-red { background: #e5322d; color: #ffffff; } .ds-sheet-tab-yellow { background: #ffcd00; color: #12161c; } .ds-sheet-title { margin: 0 0 0.35rem; font-weight: 700; font-size: 1rem; line-height: 1.3; } .ds-sheet-text { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #4b5a6b; }"
+    },
+    {
+      "name": "Divided Sheet",
+      "kind": "card",
+      "refersTo": "cell",
+      "description": "One sheet ruled into cells by 2px ink grout. Replaces any grid of floating cards.",
+      "html": "<div class=\"ds-cells\"><div class=\"ds-cell\"><div class=\"ds-cell-head\"><span class=\"ds-icon ds-icon-sky\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg></span><span class=\"ds-count\">01</span></div><h3 class=\"ds-cell-title\">Global performance</h3><p class=\"ds-cell-text\">Served from the edge, close to the reader.</p></div><div class=\"ds-cell\"><div class=\"ds-cell-head\"><span class=\"ds-icon ds-icon-sky\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg></span><span class=\"ds-count\">02</span></div><h3 class=\"ds-cell-title\">Reliability</h3><p class=\"ds-cell-text\">Never compressed, expired or deleted unless you say so.</p></div></div>",
+      "css": ".ds-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #12161c; border: 2px solid #12161c; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 24px -14px rgb(18 22 28 / 0.35); font-family: Geist, ui-sans-serif, system-ui, sans-serif; } .ds-cell { background: #ffffff; color: #12161c; padding: clamp(1.1rem, 2vw, 1.5rem); min-width: 0; } .ds-cell-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; } .ds-count { font-weight: 900; font-size: 1.1rem; letter-spacing: -0.04em; color: #4b5a6b; font-variant-numeric: tabular-nums; } .ds-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 2px solid #12161c; border-radius: 10px; background: #ffffff; color: #12161c; } .ds-icon-sky { background: #9fd8ff; color: #12161c; } .ds-cell-title { margin: 0 0 0.35rem; font-weight: 700; font-size: 1rem; line-height: 1.3; } .ds-cell-text { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #4b5a6b; }"
+    },
+    {
+      "name": "Picker Row",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "Selectable part in a picker sheet. Selected row shows the ink keyline, sky tint and a red icon box.",
+      "html": "<div class=\"ds-rows\"><button type=\"button\" class=\"ds-row\" aria-selected=\"true\"><span class=\"ds-icon ds-icon-red\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg></span><span><span class=\"ds-row-title\">Seamless uploads</span><span class=\"ds-row-text\">Drag, paste or POST. Files land in R2 untouched.</span></span></button><button type=\"button\" class=\"ds-row\"><span class=\"ds-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></span><span><span class=\"ds-row-title\">AI search</span><span class=\"ds-row-text\">Find images by what is in them.</span></span></button></div>",
+      "css": ".ds-rows { display: grid; gap: 0.2rem; padding: 0.75rem; background: #ffffff; border: 2px solid #12161c; border-radius: 16px; font-family: Geist, ui-sans-serif, system-ui, sans-serif; } .ds-row { display: flex; align-items: flex-start; gap: 0.85rem; width: 100%; padding: 0.8rem 0.9rem; border: 2px solid transparent; border-radius: 10px; background: transparent; color: #12161c; text-align: left; cursor: pointer; font: inherit; transition: background-color 140ms ease, border-color 140ms ease; } .ds-row:hover { background: color-mix(in srgb, #9fd8ff 35%, #ffffff); } .ds-row[aria-selected='true'] { background: color-mix(in srgb, #9fd8ff 45%, #ffffff); border-color: #12161c; } .ds-row:focus-visible { outline: 3px solid #ffcd00; outline-offset: -3px; } .ds-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 2px solid #12161c; border-radius: 10px; background: #ffffff; color: #12161c; } .ds-icon-red { background: #e5322d; color: #ffffff; } .ds-row-title { display: block; font-weight: 700; font-size: 0.95rem; line-height: 1.3; } .ds-row-text { display: block; font-size: 0.82rem; line-height: 1.45; color: #4b5a6b; margin-top: 0.15rem; }"
+    },
+    {
+      "name": "Inventory Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Yellow pill with ink keyline for badges like Most popular or AI.",
+      "html": "<span class=\"ds-tag\">Most popular</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border: 2px solid #12161c; border-radius: 999px; background: #ffcd00; color: #12161c; font-family: Geist, ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }"
+    },
+    {
+      "name": "Step Head",
+      "kind": "nav",
+      "refersTo": "step-tab",
+      "description": "Top of every step: ink rule, 900-weight numeral on the rail, headline with one red underlined word, subtitle, then a yellow step tag with red swatch.",
+      "html": "<header class=\"ds-step-head\"><div class=\"ds-step-num\" aria-hidden=\"true\">01</div><div><div class=\"ds-step-tab\">Core features</div><h2 class=\"ds-h2\">Everything a <span class=\"ds-hl\">CDN</span> should do</h2><p class=\"ds-sub\">The parts in the box, and what each one is for.</p></div></header>",
+      "css": ".ds-step-head { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: clamp(1rem, 3vw, 2.5rem); align-items: start; border-top: 2px solid #12161c; padding-top: clamp(1.25rem, 2.5vw, 2rem); background: #9fd8ff; color: #12161c; font-family: Geist, ui-sans-serif, system-ui, sans-serif; } .ds-step-num { font-size: clamp(3.5rem, 8vw, 6.5rem); font-weight: 900; line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; } .ds-step-tab { position: absolute; top: 0; right: 0; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border: 2px solid #12161c; border-radius: 999px; background: #ffffff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; } .ds-step-tab::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 2px; background: #e5322d; border: 2px solid #12161c; } .ds-h2 { margin: 0; font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; } .ds-hl { color: #e5322d; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.12em; text-decoration-color: #12161c; } .ds-sub { margin: 0.85rem 0 0; max-width: 44rem; font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.55; color: #2c3a4a; }"
+    },
+    {
+      "name": "Code Sheet",
+      "kind": "custom",
+      "refersTo": "code",
+      "description": "Mono block inside a sheet for curl requests, responses and the embed line.",
+      "html": "<pre class=\"ds-code\"><code>curl -X POST https://pixelflare.cc/api/v1/images \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -F \"file=@photo.jpg\"</code></pre>",
+      "css": ".ds-code { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.55; white-space: pre; overflow-x: auto; padding: 0.9rem 1rem; border: 2px solid #dbe6f2; border-radius: 10px; background: color-mix(in srgb, #9fd8ff 14%, #ffffff); color: #12161c; }"
+    },
+    {
+      "name": "Guide Arrow",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Dashed red guide arrow that points a piece at its seat.",
+      "html": "<svg class=\"ds-arrow\" viewBox=\"0 0 200 180\" width=\"160\" aria-hidden=\"true\"><path class=\"ds-dashed\" d=\"M190 6 C 190 70, 30 60, 30 150\"/><path class=\"ds-head\" d=\"M30 176 L17 152 L43 152 Z\"/></svg>",
+      "css": ".ds-arrow { color: #e5322d; } .ds-arrow path { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; } .ds-arrow .ds-dashed { stroke-dasharray: 6 8; } .ds-arrow .ds-head { fill: currentColor; stroke: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Build-Instruction Booklet",
+    "overview": "The homepage is a brick-set instruction book. One image is the piece, the visitor's README, blog, email or site is the seat, and every section is a numbered step that clicks it into place. The page is sky blue and ruled by a stud grid; everything drawn on it is either black 2px keyline ink or a white call-out sheet with a corner tab. Brick red is reserved for the piece being placed and the one action that places it. Build yellow marks inventory: tags, ticks, the focus ring. Dashed red guide arrows show where a piece goes.\n\nIt is a flat, printed world. Depth comes from keylines and from sheets sitting on the page, not from shadows or glass. Density is booklet density: big numerals and headlines with generous step spacing, then tightly packed cells inside each sheet. Cheerful, literal, a little toy-like, and honest: the piece in the hero diagram is a real file served from pixelflare.cc, and the sheets show real screenshots and real curl requests at 1:1.\n\nScope: this world applies to the homepage only. It lives under the .pf-home root in src/routes/+page.svelte and is styled by src/lib/styles/home-world.css plus the components in src/lib/components/home/. The rest of the app (dashboard, docs, login) still uses the incumbent Tailwind 4 + DaisyUI 5 theme system from src/app.css with Geist and the --color-primary-* blue ramp. The homepage must keep working under every DaisyUI theme the site offers; it switches to its own \"night build\" tokens under the dark themes listed in home-world.css (dark, dracula, night, synthwave, dim, sunset, business) and ignores the theme's own palette otherwise.",
+    "keyCharacteristics": [
+      "Sky-blue page with a 24px stud grid; white sheets with 2px ink keylines on top of it",
+      "Every section is a numbered step: oversized numeral on the rail, heavy headline with one red word, then a yellow inventory tag",
+      "Brick red means \"the piece\" and \"the primary action\"; it is never decoration",
+      "Build yellow means inventory and attention: tags, ticks, focus rings, the finished \"live\" state",
+      "Grouped content is one sheet divided by keylines, never a grid of floating cards",
+      "One shadow, soft and offset, on sheets and buttons; no other depth effects",
+      "Real things at 1:1: live CDN images, real screenshots, real curl commands",
+      "One authored motion moment (the piece seating into the document); everything else is a short fade"
+    ],
+    "rules": [
+      {
+        "name": "The One Piece Rule",
+        "body": "Brick red marks the piece and the action that places it. On any step there is one red button at most, one red word in the headline, and red icon boxes only for the selected row. Never red backgrounds, red borders on sheets, or red as a decorative accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Ink Rule",
+        "body": "Text on a yellow or red fill is a literal colour (#12161c on yellow, #ffffff on red), not a theme token, so it stays legible in every DaisyUI theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Paper Rule",
+        "body": "Hover, selected and \"current\" states inside a sheet are the sky mixed into paper (25% to 45%), never a new hue. Sky tint on white reads as \"this cell is picked up\".",
+        "section": "colors"
+      },
+      {
+        "name": "The One Red Word Rule",
+        "body": "Every headline highlights exactly one phrase with pf-hl, and inside pf-h2 that phrase is also underlined in ink. Never two highlights, never a highlight in body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heavy Numeral Rule",
+        "body": "Anything that counts (step numbers, part counts, stats, sub-step badges) is 900 weight, negative tracked, tabular. Numbers are the booklet's signposts and must look like it.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "Sheets and buttons get the rest shadow and nothing else does. Icon boxes, tags, tabs, cells, rows and code blocks are keyline-only.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Keyline Is The Edge Rule",
+        "body": "If two things need separating, draw a 2px line (ink between sheets and cells, paper-line inside a sheet). Never separate with a shadow, a background shift alone, or whitespace that pretends to be a border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put every group of content on one sheet: either a pf-sheet with a tab or a pf-cells sheet divided by 2px ink grout.",
+      "Do draw every edge as a 2px keyline: ink on the sky page, paper-line inside a sheet.",
+      "Do give every section a StepHead with its two-digit numeral, tab, one red word and a subtitle, and add it to the contents strip.",
+      "Do use brick red for one action per step and for the part that is selected or being placed, and build yellow for tags, ticks and focus rings (3px outline).",
+      "Do use lucide icons at stroke 2.25 inside a pf-icon box; pick the box colour by role (sky neutral, yellow inventory, red selected, orange Cloudflare only).",
+      "Do show real things at 1:1: live CDN URLs, real screenshots in zero-padding image sheets, real curl in pf-code.",
+      "Do keep numerals at 900 with tabular figures and negative tracking.",
+      "Do write layout with logical properties so RTL mirrors for free, and test the section under a dark DaisyUI theme."
+    ],
+    "donts": [
+      "Don't use gradient text, glass or blur, or dark gradient backgrounds. The page is flat sky and flat paper.",
+      "Don't float cards in a grid with gaps and individual shadows. Divide one sheet with keylines instead.",
+      "Don't add a second shadow, an inner shadow, or a shadow on anything that is not a sheet or a button.",
+      "Don't use red as a background, a border on sheets, or on more than one button per step.",
+      "Don't use theme-driven colour on yellow or red fills; their text is fixed #12161c and #ffffff.",
+      "Don't reach for DaisyUI or Tailwind colour utilities inside .pf-home; use the --pf-* tokens so the night build swaps correctly.",
+      "Don't use Cloudflare orange outside step 07.",
+      "Don't add new motion beyond a short fade; the seating animation is the one authored moment, and every timer or keyframe must be off under reduced motion.",
+      "Don't add copy, numbers or testimonials to sketches; greeked lines and the real dino stand in for text and images."
+    ]
+  }
+}

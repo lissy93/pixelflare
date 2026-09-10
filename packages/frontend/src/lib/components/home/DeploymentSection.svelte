@@ -1,255 +1,258 @@
 <script lang="ts">
-  import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { tooltip } from '$lib/actions/tooltip';
-  import { GitFork, Key, Rocket, GitBranch, Layers, Package, Zap } from '@lucide/svelte';
+  import {
+    GitFork,
+    Key,
+    Rocket,
+    GitBranch,
+    Layers,
+    Package,
+    Zap,
+    ArrowRight,
+  } from '@lucide/svelte';
+  import { LINKS } from '@pixflare/config';
+  import CtaStrip from '$lib/components/home/CtaStrip.svelte';
+  import StepHead from '$lib/components/home/StepHead.svelte';
   import GithubIcon from '$lib/components/ui/GithubIcon.svelte';
+  import { tooltip } from '$lib/actions/tooltip';
   import { t, m } from '$lib/utils/language';
-  import '$lib/styles/card-base.css';
 
   const steps = [
     {
       icon: GitFork,
-      titleKey: 'home_deployment_step1_title',
-      descriptionKey: 'home_deployment_step1_description',
+      title: t(m.home_deployment_step1_title),
+      description: t(m.home_deployment_step1_description),
     },
     {
       icon: Key,
-      titleKey: 'home_deployment_step2_title',
-      descriptionKey: 'home_deployment_step2_description',
+      title: t(m.home_deployment_step2_title),
+      description: t(m.home_deployment_step2_description),
     },
     {
       icon: Rocket,
-      titleKey: 'home_deployment_step3_title',
-      descriptionKey: 'home_deployment_step3_description',
+      title: t(m.home_deployment_step3_title),
+      description: t(m.home_deployment_step3_description),
+    },
+  ];
+
+  const pipeline = [
+    {
+      icon: GithubIcon,
+      label: t(m.home_deployment_workflow_github_label),
+      tip: t(m.home_deployment_workflow_github_tooltip),
+    },
+    {
+      icon: GitBranch,
+      label: t(m.home_deployment_workflow_actions_label),
+      tip: t(m.home_deployment_workflow_actions_tooltip),
+    },
+    {
+      icon: Layers,
+      label: t(m.home_deployment_workflow_terraform_label),
+      tip: t(m.home_deployment_workflow_terraform_tooltip),
+    },
+    {
+      icon: Package,
+      label: t(m.home_deployment_workflow_wrangler_label),
+      tip: t(m.home_deployment_workflow_wrangler_tooltip),
+    },
+    {
+      icon: Zap,
+      label: t(m.home_deployment_workflow_live_label),
+      tip: t(m.home_deployment_workflow_live_tooltip),
     },
   ];
 </script>
 
-<section
-  id="deployment"
-  class="min-h-[calc(100vh-3rem)] py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-200 to-base-200/60"
->
-  <div class="container mx-auto px-4">
-    <div class="max-w-5xl mx-auto">
-      <!-- Top header -->
-      <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-400/10 rounded-full mb-3">
-          <GithubIcon size={14} class="text-pink-400" />
-          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider"
-            >{t(m.home_deployment_badge)}</span
-          >
-        </div>
-        <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html t(m.home_deployment_title, {
-            minutes: `<span class="text-pink-400">${t(m.home_deployment_title_minutes)}</span>`,
-          })}
-        </h2>
-        <p class="text-base text-base-content/60 max-w-xl mx-auto">
-          {t(m.home_deployment_subtitle)}
-        </p>
-      </div>
+<section id="deployment" class="pf-step pf-studs">
+  <div class="pf-container">
+    <StepHead num="06" tab={t(m.home_deployment_badge)} subtitle={t(m.home_deployment_subtitle)}>
+      {#snippet title()}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html t(m.home_deployment_title, {
+          minutes: `<span class="pf-hl">${t(m.home_deployment_title_minutes)}</span>`,
+        })}
+      {/snippet}
+    </StepHead>
 
-      <!-- Two Cards Side by Side -->
-      <div
-        class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
-        use:scrollReveal={{ stagger: 60, staggerSelector: '.deploy-card', duration: 600 }}
-      >
-        <!-- Left Card: Steps -->
-        <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
-          <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
-              {t(m.home_deployment_steps_heading)}
-            </h3>
-            <div class="flex flex-col gap-4">
-              {#each steps as step, i}
-                {@const Icon = step.icon}
-                <div class="flex items-start gap-3">
-                  <div
-                    class="  flex
-										items-center
-										justify-center
-										w-8
-										h-8
-										min-w-8
-										rounded-full
-										text-[oklch(var(--p))]
-										text-sm
-										bg-pink-400/80
-										font-bold"
-                  >
-                    {i + 1}
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                      <Icon size={16} class="text-pink-400" />
-                      <span class="font-semibold text-sm"
-                        >{t(
-                          m[step.titleKey as keyof typeof m] as (
-                            inputs?: Record<string, unknown>,
-                            options?: Record<string, unknown>
-                          ) => string
-                        )}</span
-                      >
-                    </div>
-                    <p class="text-xs text-base-content/60">
-                      {t(
-                        m[step.descriptionKey as keyof typeof m] as (
-                          inputs?: Record<string, unknown>,
-                          options?: Record<string, unknown>
-                        ) => string
-                      )}
-                    </p>
-                  </div>
+    <div class="spread">
+      <div class="pf-sheet steps">
+        <span class="pf-sheet-tab">{t(m.home_deployment_steps_heading)}</span>
+        <ol>
+          {#each steps as step, i (step.title)}
+            {@const Icon = step.icon}
+            <li>
+              <span class="sub-num">{i + 1}</span>
+              <div>
+                <div class="step-title">
+                  <Icon size={16} strokeWidth={2.5} />
+                  {step.title}
                 </div>
-              {/each}
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Card: Workflow Diagram -->
-        <div class="deploy-card card-base bg-base-100/80 backdrop-blur border border-base-300/50">
-          <div class="card-body p-6">
-            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
-              {t(m.home_deployment_workflow_heading)}
-            </h3>
-            <div class="workflow-diagram flex items-center justify-center gap-2 flex-wrap">
-              <!-- GitHub -->
-              <div
-                class="workflow-node"
-                use:tooltip={{ text: t(m.home_deployment_workflow_github_tooltip), delay: 300 }}
-              >
-                <GithubIcon size={24} />
-                <span>{t(m.home_deployment_workflow_github_label)}</span>
+                <p class="pf-muted">{step.description}</p>
               </div>
-              <div class="workflow-arrow-h">→</div>
-
-              <!-- Actions -->
-              <div
-                class="workflow-node"
-                use:tooltip={{ text: t(m.home_deployment_workflow_actions_tooltip), delay: 300 }}
-              >
-                <GitBranch size={24} />
-                <span>{t(m.home_deployment_workflow_actions_label)}</span>
-              </div>
-              <div class="workflow-arrow-h">→</div>
-
-              <!-- Terraform -->
-              <div
-                class="workflow-node workflow-node-sm"
-                use:tooltip={{ text: t(m.home_deployment_workflow_terraform_tooltip), delay: 300 }}
-              >
-                <Layers size={22} />
-                <span>{t(m.home_deployment_workflow_terraform_label)}</span>
-              </div>
-              <span class="text-base-content/40 text-sm">+</span>
-
-              <!-- Wrangler -->
-              <div
-                class="workflow-node workflow-node-sm"
-                use:tooltip={{ text: t(m.home_deployment_workflow_wrangler_tooltip), delay: 300 }}
-              >
-                <Package size={22} />
-                <span>{t(m.home_deployment_workflow_wrangler_label)}</span>
-              </div>
-              <div class="workflow-arrow-h">→</div>
-
-              <!-- Live -->
-              <div
-                class="workflow-node workflow-node-live"
-                use:tooltip={{ text: t(m.home_deployment_workflow_live_tooltip), delay: 300 }}
-              >
-                <Zap size={24} />
-                <span class="font-semibold">{t(m.home_deployment_workflow_live_label)}</span>
-              </div>
-            </div>
-            <div>
-              <p>
-                {t(m.home_deployment_workflow_description)}
-              </p>
-            </div>
-          </div>
-        </div>
+            </li>
+          {/each}
+        </ol>
       </div>
 
-      <!-- CTA Card -->
-      <div
-        class="card-base bg-gradient-to-r from-pink-400/10 via-pink-400/5 to-pink-400/10 backdrop-blur border border-pink-400/20"
-        use:scrollReveal={{ duration: 600, delay: 100 }}
-      >
-        <div class="card-body p-6 flex flex-row items-center justify-between">
-          <div>
-            <h3 class="font-bold text-lg mb-1">{t(m.home_deployment_cta_title)}</h3>
-            <p class="text-sm text-base-content/60">
-              {t(m.home_deployment_cta_description)}
-            </p>
-          </div>
-          <a
-            href="https://github.com/lissy93/pixelflare"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-pink-400 gap-2"
-          >
-            <GithubIcon size={18} />
-            {t(m.home_deployment_cta_button)}
-          </a>
-        </div>
+      <div class="pf-sheet flow">
+        <span class="pf-sheet-tab pf-sheet-tab--red">{t(m.home_deployment_workflow_heading)}</span>
+        <ol class="pipeline">
+          {#each pipeline as node, i (node.label)}
+            {@const Icon = node.icon}
+            <li>
+              <div
+                class="node"
+                class:node--live={i === pipeline.length - 1}
+                use:tooltip={{ text: node.tip, delay: 250 }}
+              >
+                <Icon size={22} strokeWidth={2.25} />
+                <span>{node.label}</span>
+              </div>
+              {#if i < pipeline.length - 1}
+                <ArrowRight class="link" size={18} strokeWidth={2.5} aria-hidden="true" />
+              {/if}
+            </li>
+          {/each}
+        </ol>
+        <p class="flow-text pf-muted">{t(m.home_deployment_workflow_description)}</p>
       </div>
     </div>
+
+    <CtaStrip
+      title={t(m.home_deployment_cta_title)}
+      description={t(m.home_deployment_cta_description)}
+      href={LINKS.github}
+      label={t(m.home_deployment_cta_button)}
+      icon={GithubIcon}
+    />
   </div>
 </section>
 
 <style>
-  .workflow-node {
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .steps,
+  .flow {
+    padding: 2.5rem 1.5rem 1.5rem;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps ol {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .steps li {
     display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .sub-num {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    border: var(--pf-line) solid var(--pf-ink);
+    background: var(--pf-red);
+    color: var(--pf-fixed-paper);
+    font-weight: 900;
+    font-size: 1.05rem;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    padding-top: 0.35rem;
+  }
+
+  .steps p,
+  .flow-text {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .pipeline li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .node {
+    display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.75rem;
-    background: oklch(var(--b2));
-    border: 1px solid oklch(var(--bc) / 0.1);
-    border-radius: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: oklch(var(--bc) / 0.8);
-    text-align: center;
-    cursor: help;
-    transition: all 0.2s ease;
+    gap: 0.35rem;
+    min-width: 5.25rem;
+    padding: 0.75rem 0.6rem;
+    border: var(--pf-line) solid var(--pf-ink);
+    border-radius: var(--pf-radius-sm);
+    background: color-mix(in srgb, var(--pf-sky) 30%, var(--pf-paper));
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: default;
   }
 
-  .workflow-node:hover {
-    background: oklch(var(--b3));
-    border-color: oklch(var(--p) / 0.2);
-    transform: translateY(-2px);
+  .node--live {
+    background: var(--pf-yellow);
+    color: var(--pf-fixed-ink);
   }
 
-  .workflow-node-sm {
-    padding: 0.625rem;
-    font-size: 0.7rem;
+  .pipeline :global(.link) {
+    color: var(--pf-red);
   }
 
-  .workflow-node-live {
-    background: linear-gradient(135deg, oklch(var(--p) / 0.15), oklch(var(--a) / 0.15));
-    border-color: oklch(var(--p) / 0.3);
-    color: oklch(var(--p));
+  .flow-text {
+    margin-top: 0.5rem;
   }
 
-  .workflow-node-live:hover {
-    background: linear-gradient(135deg, oklch(var(--p) / 0.2), oklch(var(--a) / 0.2));
-  }
-
-  .workflow-arrow-h {
-    font-size: 1.25rem;
-    color: oklch(var(--p));
-    font-weight: bold;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .workflow-node {
-      transition: none;
+  @media (max-width: 900px) {
+    .spread {
+      grid-template-columns: 1fr;
     }
-    .workflow-node:hover {
-      transform: none;
+  }
+
+  @media (max-width: 640px) {
+    .pipeline,
+    .pipeline li {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .node {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0.9rem;
+    }
+    .pipeline :global(.link) {
+      align-self: center;
+      transform: rotate(90deg);
+    }
+    :global([dir='rtl']) .pipeline :global(.link) {
+      transform: rotate(-90deg);
     }
   }
 </style>

@@ -1,0 +1,476 @@
+/**
+ * Homepage visual world, scoped under .pf-home so the rest of the app,
+ * which is DaisyUI-themed, is untouched by any of it
+ */
+
+.pf-home {
+  --pf-sky: #9fd8ff;
+  --pf-sky-deep: #6dc0f7;
+  --pf-ink: #12161c;
+  --pf-ink-soft: #2c3a4a;
+  --pf-paper: #ffffff;
+  --pf-paper-ink: #12161c;
+  --pf-paper-muted: #4b5a6b;
+  --pf-paper-line: #dbe6f2;
+  --pf-red: #e5322d;
+  --pf-red-deep: #c4231f;
+  --pf-yellow: #ffcd00;
+  --pf-blue: #1266c8;
+  --pf-green: #15803d;
+  --pf-amber: #8a5a00;
+  --pf-orange: #f6821f;
+  --pf-grid: rgb(18 22 28 / 0.14);
+
+  /* Red and yellow stay saturated in both themes, so text on them is fixed */
+  --pf-fixed-ink: #12161c;
+  --pf-fixed-paper: #ffffff;
+
+  --pf-line: 2px;
+  --pf-radius: 16px;
+  --pf-radius-sm: 10px;
+  --pf-shadow: 0 10px 24px -14px rgb(18 22 28 / 0.35);
+  --pf-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  background-color: var(--pf-sky);
+  color: var(--pf-ink);
+  font-family: var(--font-geist);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every DaisyUI theme with isDark, per THEME_CONFIGS in stores/ui-state/theme.svelte.ts */
+:is(
+    [data-theme='dark'],
+    [data-theme='dracula'],
+    [data-theme='night'],
+    [data-theme='synthwave'],
+    [data-theme='dim'],
+    [data-theme='sunset'],
+    [data-theme='business']
+  )
+  .pf-home {
+  --pf-sky: #0d2140;
+  --pf-sky-deep: #163a66;
+  --pf-ink: #eaf3ff;
+  --pf-ink-soft: #b9cbe0;
+  --pf-paper: #101b2e;
+  --pf-paper-ink: #eaf3ff;
+  --pf-paper-muted: #a4b6cb;
+  --pf-paper-line: #24375a;
+  --pf-red: #ef4a45;
+  --pf-red-deep: #d8332e;
+  --pf-yellow: #ffd23f;
+  --pf-blue: #6cb4ff;
+  --pf-green: #4ade80;
+  --pf-amber: #ffc94d;
+  --pf-grid: rgb(234 243 255 / 0.12);
+  --pf-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.6);
+}
+
+/* Stud grid ruling the page */
+.pf-studs {
+  background-image: radial-gradient(circle, var(--pf-grid) 1.5px, transparent 1.6px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+}
+
+.pf-step {
+  position: relative;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.pf-container {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* Step header: numeral on the rail, then heading, subtitle, tab */
+.pf-step-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+  border-top: var(--pf-line) solid var(--pf-ink);
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.pf-step-num {
+  font-size: clamp(3.5rem, 8vw, 6.5rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pf-ink);
+}
+
+.pf-step-tag {
+  margin-top: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pf-h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--pf-ink);
+}
+
+.pf-hl {
+  color: var(--pf-red);
+}
+
+.pf-h2 .pf-hl {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--pf-ink);
+}
+
+.pf-sub {
+  margin-top: 0.85rem;
+  max-width: 44rem;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--pf-ink-soft);
+  text-wrap: pretty;
+}
+
+/* White 1:1 call-out sheet */
+.pf-sheet {
+  position: relative;
+  background: var(--pf-paper);
+  color: var(--pf-paper-ink);
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: var(--pf-radius);
+  box-shadow: var(--pf-shadow);
+}
+
+.pf-sheet-tab {
+  position: absolute;
+  top: calc(-1 * var(--pf-line));
+  inset-inline-start: calc(-1 * var(--pf-line));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--pf-ink);
+  color: var(--pf-paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--pf-radius) 0 var(--pf-radius-sm) 0;
+  max-width: calc(100% + var(--pf-line) * 2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+
+.pf-sheet-tab--mono {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--pf-mono);
+  font-size: 0.72rem;
+}
+
+.pf-sheet-tab--yellow {
+  background: var(--pf-yellow);
+  color: var(--pf-fixed-ink);
+}
+
+.pf-sheet-tab--red {
+  background: var(--pf-red);
+  color: var(--pf-fixed-paper);
+}
+
+/* Inventory tag: yellow pill with ink keyline */
+.pf-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: 999px;
+  background: var(--pf-yellow);
+  color: var(--pf-fixed-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Yellow check chip, for lists of what you get */
+.pf-tick {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: 6px;
+  background: var(--pf-yellow);
+  color: var(--pf-fixed-ink);
+}
+
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.35rem;
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: 12px;
+  background: var(--pf-paper);
+  color: var(--pf-paper-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+  box-shadow: var(--pf-shadow);
+}
+
+.pf-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -14px rgb(18 22 28 / 0.45);
+}
+
+.pf-btn:active {
+  transform: translateY(0);
+}
+
+.pf-btn:focus-visible {
+  outline: 3px solid var(--pf-yellow);
+  outline-offset: 2px;
+}
+
+.pf-btn--primary {
+  background: var(--pf-red);
+  color: var(--pf-fixed-paper);
+}
+
+.pf-btn--primary:hover {
+  background: var(--pf-red-deep);
+}
+
+.pf-btn--lg {
+  min-height: 3.5rem;
+  padding: 0.9rem 1.75rem;
+  font-size: 1.05rem;
+}
+
+.pf-btn--sm {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+
+.pf-btn--icon {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 12px;
+}
+
+/* Selectable rows (feature pickers) */
+.pf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: var(--pf-line) solid transparent;
+  border-radius: var(--pf-radius-sm);
+  background: transparent;
+  color: var(--pf-paper-ink);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.pf-row:hover {
+  background: color-mix(in srgb, var(--pf-sky) 35%, var(--pf-paper));
+}
+
+.pf-row[aria-selected='true'] {
+  background: color-mix(in srgb, var(--pf-sky) 45%, var(--pf-paper));
+  border-color: var(--pf-ink);
+}
+
+.pf-row:focus-visible {
+  outline: 3px solid var(--pf-yellow);
+  outline-offset: -3px;
+}
+
+/* Ink keyline icon box */
+.pf-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: var(--pf-radius-sm);
+  background: var(--pf-paper);
+  color: var(--pf-paper-ink);
+}
+
+.pf-icon--red {
+  background: var(--pf-red);
+  color: var(--pf-fixed-paper);
+}
+
+.pf-icon--yellow {
+  background: var(--pf-yellow);
+  color: var(--pf-fixed-ink);
+}
+
+.pf-icon--sky {
+  background: var(--pf-sky);
+  color: var(--pf-fixed-ink);
+}
+
+.pf-icon--orange {
+  background: var(--pf-orange);
+  color: var(--pf-fixed-ink);
+}
+
+/* Greeked text line, sized by the --w it is given */
+.pf-greek {
+  width: var(--w, 100%);
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--pf-paper-line);
+}
+
+.pf-code {
+  font-family: var(--pf-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  border: var(--pf-line) solid var(--pf-paper-line);
+  border-radius: var(--pf-radius-sm);
+  background: color-mix(in srgb, var(--pf-sky) 14%, var(--pf-paper));
+  color: var(--pf-paper-ink);
+}
+
+/* Dashed guide arrow */
+.pf-arrow {
+  color: var(--pf-red);
+}
+
+.pf-arrow path {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.pf-arrow .dashed {
+  stroke-dasharray: 6 8;
+}
+
+.pf-arrow .head {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Divided sheet: cells separated by keylines, never floating cards */
+.pf-cells {
+  display: grid;
+  gap: var(--pf-line);
+  background: var(--pf-ink);
+  border: var(--pf-line) solid var(--pf-ink);
+  border-radius: var(--pf-radius);
+  overflow: hidden;
+  box-shadow: var(--pf-shadow);
+}
+
+.pf-cell {
+  background: var(--pf-paper);
+  color: var(--pf-paper-ink);
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+
+.pf-cell-title {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  margin-bottom: 0.35rem;
+}
+
+.pf-cell-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--pf-paper-muted);
+}
+
+/* Verdict marks in tables and feature lists */
+.pf-ok {
+  color: var(--pf-green);
+}
+
+.pf-warn {
+  color: var(--pf-amber);
+}
+
+.pf-no {
+  color: var(--pf-red);
+}
+
+.pf-muted {
+  color: var(--pf-paper-muted);
+}
+
+.pf-ink-soft {
+  color: var(--pf-ink-soft);
+}
+
+/* Turning a page of the booklet */
+.pf-page-in {
+  animation: pf-page-in 260ms ease-out both;
+}
+
+@keyframes pf-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-btn,
+  .pf-row {
+    transition: none;
+  }
+  .pf-btn:hover {
+    transform: none;
+  }
+  .pf-page-in {
+    animation: none;
+  }
+}

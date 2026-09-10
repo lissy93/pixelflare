@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { scrollReveal } from '$lib/actions/scrollReveal';
-  import { Check, X, Zap, TriangleAlert, DollarSign, ChevronDown, Telescope } from '@lucide/svelte';
-  import '$lib/styles/card-base.css';
-  import { t, m } from '$lib/utils/language';
+  import { Check, X, TriangleAlert, DollarSign, ChevronDown, Telescope } from '@lucide/svelte';
+  import { LINKS } from '@pixflare/config';
   import { browser } from '$app/environment';
+  import StepHead from '$lib/components/home/StepHead.svelte';
+  import { t, m } from '$lib/utils/language';
   import { PLAN_AVAILABILITY, type PlanAvailability } from '$lib/utils/pricing';
 
   let expandedCostBreakdown = $state(false);
@@ -37,9 +37,8 @@
     ctaLink: string;
     popular?: boolean;
     selfHosted?: boolean;
-    color: string;
     badge?: string;
-    hideSection?: boolean;
+    planKey: keyof PlanAvailability;
   }
 
   interface CostItem {
@@ -50,14 +49,6 @@
     selfHosted: string;
   }
 
-  const getBtnClasses = (tier: PricingTier) => {
-    if (tier.selfHosted)
-      return 'btn btn-sm border-2 bg-sky-400/10 hover:bg-sky-400/20 border-sky-500 border-0';
-    return tier.popular
-      ? 'btn btn-lg bg-sky-400 hover:bg-sky-500 text-white border-0'
-      : 'btn btn-sm bg-sky-500 hover:bg-sky-600 text-white border-0';
-  };
-
   const subscriptionCost: CostItem = {
     service: t(m.home_pricing_cost_service_subscription),
     free: '$0',
@@ -66,7 +57,7 @@
     selfHosted: '$0',
   };
 
-  const cloudfareCosts: CostItem[] = [
+  const cloudflareCosts: CostItem[] = [
     {
       service: t(m.home_pricing_cost_service_r2_storage),
       free: '$0',
@@ -242,7 +233,7 @@
     { name: t(m.home_pricing_feature_zero_lock_in), ...PLAN_AVAILABILITY.ALL },
   ];
 
-  const allTiers: PricingTier[] = [
+  const tiers: PricingTier[] = [
     {
       name: t(m.home_pricing_plan_free),
       price: '$0',
@@ -251,7 +242,7 @@
       features: [t(m.home_pricing_free_no_compression), t(m.home_pricing_free_edge_limit)],
       cta: t(m.home_pricing_cta_free),
       ctaLink: '/app',
-      color: 'sky-500',
+      planKey: 'free',
     },
     {
       name: t(m.home_pricing_plan_starter),
@@ -267,7 +258,7 @@
       ],
       cta: t(m.home_pricing_cta_starter),
       ctaLink: '/app',
-      color: 'sky-500',
+      planKey: 'starter',
     },
     {
       name: t(m.home_pricing_plan_pro),
@@ -285,8 +276,8 @@
       cta: t(m.home_pricing_cta_pro),
       ctaLink: '/app',
       popular: true,
-      color: 'sky-400',
       badge: t(m.home_pricing_badge_most_popular),
+      planKey: 'pro',
     },
     {
       name: t(m.home_pricing_plan_self_hosted),
@@ -296,405 +287,461 @@
       features: [t(m.home_pricing_self_hosted_feature_1), t(m.home_pricing_self_hosted_feature_2)],
       antiFeatures: [t(m.home_pricing_self_hosted_antifeature_1)],
       cta: t(m.home_pricing_cta_self_hosted),
-      ctaLink: 'https://pixelflare.cc/docs/deploy',
+      ctaLink: `${LINKS.docs}/deploy`,
       selfHosted: true,
-      color: 'sky-500',
+      planKey: 'selfHosted',
     },
   ];
 
-  const enterpriseTier: PricingTier = {
-    name: t(m.home_pricing_plan_enterprise),
-    price: t(m.home_pricing_enterprise_price),
-    period: t(m.home_pricing_enterprise_period),
-    description: t(m.home_pricing_enterprise_description),
-    features: [
-      t(m.home_pricing_enterprise_feature_1),
-      t(m.home_pricing_enterprise_feature_2),
-      t(m.home_pricing_enterprise_feature_3),
-      t(m.home_pricing_enterprise_feature_4),
-      t(m.home_pricing_enterprise_feature_5),
-      t(m.home_pricing_enterprise_feature_6),
-      t(m.home_pricing_enterprise_feature_7),
-      t(m.home_pricing_enterprise_feature_8),
-    ],
-    cta: t(m.home_pricing_cta_enterprise),
-    ctaLink: '/contact',
-    color: 'sky-500',
-    hideSection: true,
-  };
+  const planColumns: { key: keyof PlanAvailability; label: string }[] = [
+    { key: 'free', label: t(m.home_pricing_feature_comparison_table_header_free) },
+    { key: 'starter', label: t(m.home_pricing_feature_comparison_table_header_starter) },
+    { key: 'pro', label: t(m.home_pricing_feature_comparison_table_header_pro) },
+    { key: 'selfHosted', label: t(m.home_pricing_feature_comparison_table_header_self_hosted) },
+  ];
 </script>
 
-<section
-  id="pricing"
-  class="min-h-[calc(100vh-3rem)] py-12 md:py-20 relative overflow-hidden bg-gradient-to-b from-base-200 to-base-100"
->
-  <div class="container mx-auto px-4">
-    <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-12" use:scrollReveal={{ duration: 600 }}>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-sky-500/10 rounded-full mb-3">
-          <Zap size={14} class="text-sky-500" />
-          <span class="text-xs font-medium text-sky-500 uppercase tracking-wider"
-            >{t(m.home_pricing_badge_affordable)}</span
-          >
-        </div>
-        <h2 class="text-3xl md:text-4xl font-bold mb-3">
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html t(m.home_pricing_title, {
-            transparent: `<span class="text-sky-500">${t(m.home_pricing_title_transparent)}</span>`,
-          })}
-        </h2>
-        <p class="text-base text-base-content/70 max-w-2xl mx-auto">
-          {t(m.home_pricing_subtitle)}
-        </p>
-      </div>
+<section id="pricing" class="pf-step pf-studs">
+  <div class="pf-container">
+    <StepHead
+      num="08"
+      tab={t(m.home_pricing_badge_affordable)}
+      subtitle={t(m.home_pricing_subtitle)}
+    >
+      {#snippet title()}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html t(m.home_pricing_title, {
+          transparent: `<span class="pf-hl">${t(m.home_pricing_title_transparent)}</span>`,
+        })}
+      {/snippet}
+    </StepHead>
 
-      <!-- All Pricing Tiers -->
-      <div
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"
-        use:scrollReveal={{ stagger: 100, staggerSelector: '.pricing-card', duration: 600 }}
-      >
-        {#each allTiers as tier, i}
-          <div
-            class="pricing-card card-base bg-base-100 border {tier.popular
-              ? 'border-sky-400/50 ring-2 ring-sky-400/20'
-              : 'border-base-300/50'} relative opacity-0 flex flex-col"
-            use:scrollReveal={{ duration: 600, delay: i * 100 }}
-          >
-            {#if tier.popular && tier.badge}
-              <div
-                class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-sky-400 text-white text-xs font-semibold rounded-full"
-              >
-                {tier.badge}
-              </div>
+    <div class="pf-cells tiers">
+      {#each tiers as tier, i (tier.name)}
+        <div class="pf-cell tier" class:tier--popular={tier.popular}>
+          {#if tier.popular && tier.badge}
+            <span class="pf-tag popular">{tier.badge}</span>
+          {/if}
+          <h3 class="tier-name">{tier.name}</h3>
+          <p class="pf-cell-text">{tier.description}</p>
+          <div class="price">
+            <span class="amount">{tier.price}</span>
+            <span class="period">/{tier.period}</span>
+          </div>
+
+          <ul class="perks">
+            {#each tier.features as feature (feature)}
+              <li>
+                <Check size={16} strokeWidth={2.5} class="pf-ok" />
+                <span>{feature}</span>
+              </li>
+            {/each}
+            {#if tier.antiFeatures}
+              {#each tier.antiFeatures as antiFeature (antiFeature)}
+                <li>
+                  <TriangleAlert size={16} strokeWidth={2.5} class="pf-warn" />
+                  <span>{antiFeature}</span>
+                </li>
+              {/each}
             {/if}
+          </ul>
 
-            <div class="card-body p-6 flex flex-col flex-1">
-              <!-- Top content wrapper with flex-1 -->
-              <div class="flex-1">
-                <h3 class="text-xl font-bold mb-1">{tier.name}</h3>
-                <p class="text-xs text-base-content/60 mb-1">{tier.description}</p>
+          <div class="note" class:note--good={!tier.selfHosted}>
+            {tier.selfHosted
+              ? t(m.home_pricing_self_hosted_usage_note)
+              : t(m.home_pricing_no_hidden_fees)}
+          </div>
 
-                <div class="mb-4">
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-3xl font-bold">{tier.price}</span>
-                    <span class="text-sm text-base-content/60">/{tier.period}</span>
-                  </div>
-                </div>
+          <button
+            type="button"
+            class="pf-btn pf-btn--sm included"
+            aria-expanded={!!expandedCardFeatures[i]}
+            onclick={() => (expandedCardFeatures[i] = !expandedCardFeatures[i])}
+          >
+            {t(m.home_pricing_included_features)}
+            <ChevronDown size={14} class={expandedCardFeatures[i] ? 'rotate-180' : ''} />
+          </button>
 
-                <ul class="space-y-2">
-                  {#each tier.features as feature}
-                    <li class="flex items-start gap-2">
-                      <Check size={16} class="text-success flex-shrink-0 mt-0.5" />
-                      <span class="text-xs">{feature}</span>
-                    </li>
-                  {/each}
-                  {#if tier.antiFeatures}
-                    {#each tier.antiFeatures as antiFeature}
-                      <li class="flex items-start gap-2">
-                        <TriangleAlert size={16} class="text-warning flex-shrink-0 mt-0.5" />
-                        <span class="text-xs">{antiFeature}</span>
-                      </li>
-                    {/each}
+          {#if expandedCardFeatures[i]}
+            <ul class="included-list">
+              {#each features as feature (feature.name)}
+                {@const available = feature[tier.planKey]}
+                <li class:off={!available}>
+                  {#if available}
+                    <Check size={12} strokeWidth={3} class="pf-ok" />
+                  {:else}
+                    <X size={12} strokeWidth={3} class="pf-no" />
                   {/if}
-                </ul>
-              </div>
+                  <span>{feature.name}</span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
 
-              {#if tier.selfHosted}
-                <div class="mb-4 text-xs text-base-content/60">
-                  <div class="font-semibold mb-1">{t(m.home_pricing_self_hosted_usage_note)}</div>
-                </div>
-              {:else}
-                <div class="mb-4 text-xs">
-                  <div class="font-semibold text-success">{t(m.home_pricing_no_hidden_fees)}</div>
-                </div>
-              {/if}
+          <a href={tier.ctaLink} class="pf-btn choose" class:pf-btn--primary={tier.popular}>
+            {tier.cta}
+          </a>
+        </div>
+      {/each}
+    </div>
 
-              <button
-                onclick={() => (expandedCardFeatures[i] = !expandedCardFeatures[i])}
-                class="btn btn-sm w-full mb-3"
-              >
-                {t(m.home_pricing_included_features)}
-                <ChevronDown
-                  size={14}
-                  class="transition-transform duration-300 {expandedCardFeatures[i]
-                    ? 'rotate-180'
-                    : ''}"
-                />
-              </button>
-
-              {#if expandedCardFeatures[i]}
-                <div class="mb-4 max-h-40 overflow-y-auto text-xs space-y-1 animate-slide-down">
-                  {#each features as feature}
-                    {@const planKey =
-                      i === 0 ? 'free' : i === 1 ? 'starter' : i === 2 ? 'pro' : 'selfHosted'}
-                    {@const available = feature[planKey as keyof PlanAvailability]}
-                    <div class="flex items-center gap-1.5 text-base-content/60">
-                      {#if available}
-                        <Check size={12} class="text-success flex-shrink-0" />
-                      {:else}
-                        <X size={12} class="text-error flex-shrink-0" />
-                      {/if}
-                      <span class:opacity-50={!available}>{feature.name}</span>
-                    </div>
+    <div class="tables">
+      <div class="pf-sheet expander">
+        <button
+          type="button"
+          class="expander-head"
+          onclick={toggleFeatureComparison}
+          aria-expanded={expandedFeatureComparison}
+        >
+          <span class="pf-icon pf-icon--sky"><Telescope size={18} strokeWidth={2.25} /></span>
+          <span class="expander-title">{t(m.home_pricing_feature_comparison_title)}</span>
+          <ChevronDown
+            size={20}
+            class="chev {expandedFeatureComparison ? 'rotate-180' : ''}"
+            aria-hidden="true"
+          />
+        </button>
+        {#if expandedFeatureComparison}
+          <div class="expander-body">
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="start"
+                      >{t(m.home_pricing_feature_comparison_table_header_feature)}</th
+                    >
+                    {#each planColumns as col (col.key)}
+                      <th>{col.label}</th>
+                    {/each}
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each features as feature (feature.name)}
+                    <tr>
+                      <td class="start">{feature.name}</td>
+                      {#each planColumns as col (col.key)}
+                        <td>
+                          {#if feature[col.key]}
+                            <Check size={18} strokeWidth={2.5} class="pf-ok" />
+                          {:else}
+                            <X size={18} strokeWidth={2.5} class="pf-no" />
+                          {/if}
+                        </td>
+                      {/each}
+                    </tr>
                   {/each}
-                </div>
-              {/if}
-
-              <a href={tier.ctaLink} class="{getBtnClasses(tier)} w-full">
-                {tier.cta}
-              </a>
+                </tbody>
+              </table>
             </div>
+            <p class="fine">{t(m.home_pricing_feature_comparison_note_1)}</p>
+            <p class="fine">{t(m.home_pricing_feature_comparison_note_2)}</p>
           </div>
-        {/each}
+        {/if}
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <!-- Expandable Feature Comparison -->
-        <div
-          class="mb-6 card-base bg-base-100 border border-base-300/50 overflow-hidden"
-          use:scrollReveal={{ duration: 600, delay: 400 }}
+      <div class="pf-sheet expander">
+        <button
+          type="button"
+          class="expander-head"
+          onclick={toggleCostBreakdown}
+          aria-expanded={expandedCostBreakdown}
         >
-          <button
-            onclick={toggleFeatureComparison}
-            class="w-full cursor-pointer hover:bg-base-200/50 transition-all p-4 flex items-center justify-between"
-          >
-            <div class="flex items-center gap-3">
-              <Telescope size={20} class="text-sky-400" />
-              <span class="font-semibold text-sm">{t(m.home_pricing_feature_comparison_title)}</span
-              >
-            </div>
-            <ChevronDown
-              size={20}
-              class="text-base-content/60 transition-transform duration-300 {expandedFeatureComparison
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedFeatureComparison}
-            <div class="px-4 pb-4 border-t border-base-300/50 pt-4 animate-slide-down">
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                  <thead>
-                    <tr class="border-b border-base-300">
-                      <th class="text-left py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_feature)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_free)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_starter)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_pro)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_self_hosted)}</th
-                      >
+          <span class="pf-icon pf-icon--sky"><DollarSign size={18} strokeWidth={2.25} /></span>
+          <span class="expander-title">{t(m.home_pricing_cost_breakdown_title)}</span>
+          <ChevronDown
+            size={20}
+            class="chev {expandedCostBreakdown ? 'rotate-180' : ''}"
+            aria-hidden="true"
+          />
+        </button>
+        {#if expandedCostBreakdown}
+          <div class="expander-body">
+            <div class="scroll">
+              <table class="costs">
+                <thead>
+                  <tr>
+                    <th class="start">{t(m.home_pricing_cost_breakdown_table_header_service)}</th>
+                    <th>{t(m.home_pricing_cost_breakdown_table_header_free)}</th>
+                    <th>{t(m.home_pricing_cost_breakdown_table_header_starter)}</th>
+                    <th>{t(m.home_pricing_cost_breakdown_table_header_pro)}</th>
+                    <th>{t(m.home_pricing_cost_breakdown_table_header_self_hosted)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="subscription">
+                    <td class="start">{subscriptionCost.service}</td>
+                    <td class="good">{subscriptionCost.free}</td>
+                    <td>{subscriptionCost.starter}</td>
+                    <td>{subscriptionCost.pro}</td>
+                    <td class="good">{subscriptionCost.selfHosted}</td>
+                  </tr>
+                  {#each cloudflareCosts as cost (cost.service)}
+                    <tr>
+                      <td class="start">{cost.service}</td>
+                      <td class="good">{cost.free}</td>
+                      <td class="good">{cost.starter}</td>
+                      <td class="good">{cost.pro}</td>
+                      <td class={cost.selfHosted === '$0' ? 'good' : 'paid'}>{cost.selfHosted}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {#each features as feature, i}
-                      <tr class="border-b border-base-300/50 {i % 2 === 0 ? 'bg-base-200/30' : ''}">
-                        <td class="py-2.5 px-2">{feature.name}</td>
-                        <td class="text-center py-2.5 px-2">
-                          {#if feature.free}
-                            <Check size={18} class="text-success inline-block" />
-                          {:else}
-                            <X size={18} class="text-error inline-block" />
-                          {/if}
-                        </td>
-                        <td class="text-center py-2.5 px-2">
-                          {#if feature.starter}
-                            <Check size={18} class="text-success inline-block" />
-                          {:else}
-                            <X size={18} class="text-error inline-block" />
-                          {/if}
-                        </td>
-                        <td class="text-center py-2.5 px-2">
-                          {#if feature.pro}
-                            <Check size={18} class="text-success inline-block" />
-                          {:else}
-                            <X size={18} class="text-error inline-block" />
-                          {/if}
-                        </td>
-                        <td class="text-center py-2.5 px-2">
-                          {#if feature.selfHosted}
-                            <Check size={18} class="text-success inline-block" />
-                          {:else}
-                            <X size={18} class="text-error inline-block" />
-                          {/if}
-                        </td>
-                      </tr>
-                    {/each}
-                  </tbody>
-                </table>
-              </div>
-              <p class="text-xs text-base-content/50 italic mt-1">
-                {t(m.home_pricing_feature_comparison_note_1)}
-              </p>
-              <p class="text-xs text-base-content/50 italic mt-1">
-                {t(m.home_pricing_feature_comparison_note_2)}
-              </p>
-            </div>
-          {/if}
-        </div>
-
-        <!-- Expandable Cost Breakdown -->
-        <div
-          class="mb-6 card-base bg-base-100 border border-base-300/50 overflow-hidden"
-          use:scrollReveal={{ duration: 600, delay: 450 }}
-        >
-          <button
-            onclick={toggleCostBreakdown}
-            class="w-full cursor-pointer hover:bg-base-200/50 transition-all p-4 flex items-center justify-between"
-          >
-            <div class="flex items-center gap-3">
-              <DollarSign size={20} class="text-sky-400" />
-              <span class="font-semibold text-sm">{t(m.home_pricing_cost_breakdown_title)}</span>
-            </div>
-            <ChevronDown
-              size={20}
-              class="text-base-content/60 transition-transform duration-300 {expandedCostBreakdown
-                ? 'rotate-180'
-                : ''}"
-            />
-          </button>
-          {#if expandedCostBreakdown}
-            <div class="px-4 pb-4 border-t border-base-300/50 pt-4 animate-slide-down">
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                  <thead>
-                    <tr class="border-b border-base-300">
-                      <th class="text-left py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_service)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_free)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_starter)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_pro)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_self_hosted)}</th
-                      >
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <!-- Subscription Cost Row -->
-                    <tr class="border-b border-base-300 bg-sky-500/10">
-                      <td class="py-3 px-2 font-semibold">{subscriptionCost.service}</td>
-                      <td class="text-right py-3 px-2 font-mono font-semibold text-success">
-                        {subscriptionCost.free}
-                      </td>
-                      <td class="text-right py-3 px-2 font-mono font-semibold text-sky-500">
-                        {subscriptionCost.starter}
-                      </td>
-                      <td class="text-right py-3 px-2 font-mono font-semibold text-sky-500">
-                        {subscriptionCost.pro}
-                      </td>
-                      <td class="text-right py-3 px-2 font-mono font-semibold text-success">
-                        {subscriptionCost.selfHosted}
-                      </td>
-                    </tr>
-
-                    <!-- Infrastructure Costs -->
-                    {#each cloudfareCosts as cost, i}
-                      <tr class="border-b border-base-300/50 {i % 2 === 0 ? 'bg-base-200/30' : ''}">
-                        <td class="py-2.5 px-2">{cost.service}</td>
-                        <td class="text-right py-2.5 px-2 font-mono text-success">{cost.free}</td>
-                        <td class="text-right py-2.5 px-2 font-mono text-success">{cost.starter}</td
-                        >
-                        <td class="text-right py-2.5 px-2 font-mono text-success">{cost.pro}</td>
-                        <td
-                          class="text-right py-2.5 px-2 font-mono {cost.selfHosted === '$0'
-                            ? 'text-success'
-                            : 'text-warning font-semibold'}">{cost.selfHosted}</td
-                        >
-                      </tr>
-                    {/each}
-                  </tbody>
-                </table>
-              </div>
-              <p class="text-xs text-base-content/50 italic mt-1">
-                {t(m.home_pricing_cost_breakdown_note_0)}
-              </p>
-              <p class="text-xs text-base-content/50 italic mt-1">
-                {t(m.home_pricing_cost_breakdown_note_1)}
-              </p>
-              <p class="text-xs text-base-content/50 italic mt-1">
-                {t(m.home_pricing_cost_breakdown_note_2)}
-              </p>
-            </div>
-          {/if}
-        </div>
-      </div>
-
-      <!-- Enterprise Tier Banner -->
-      {#if !enterpriseTier.hideSection}
-        <div
-          class="card-base bg-gradient-to-r from-sky-500/10 via-sky-500/5 to-sky-500/10 border border-sky-500/20"
-          use:scrollReveal={{ duration: 600, delay: 500 }}
-        >
-          <div class="card-body p-8">
-            <div
-              class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            >
-              <div class="flex-1">
-                <h3 class="text-2xl font-bold mb-2">{enterpriseTier.name}</h3>
-                <p class="text-base-content/60 mb-4">{enterpriseTier.description}</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                  {#each enterpriseTier.features as feature}
-                    <div class="flex items-center gap-2">
-                      <Check size={16} class="text-success flex-shrink-0" />
-                      <span class="text-sm">{feature}</span>
-                    </div>
                   {/each}
-                </div>
-              </div>
-              <div class="flex flex-col items-start md:items-end gap-4">
-                <div class="text-right">
-                  <div class="text-3xl font-bold mb-1">{enterpriseTier.price}</div>
-                  <div class="text-sm text-base-content/60">{enterpriseTier.period}</div>
-                </div>
-                <a
-                  href={enterpriseTier.ctaLink}
-                  class="btn btn-lg bg-sky-500 hover:bg-sky-600 text-white border-0"
-                >
-                  {enterpriseTier.cta}
-                </a>
-              </div>
+                </tbody>
+              </table>
             </div>
+            <p class="fine">{t(m.home_pricing_cost_breakdown_note_0)}</p>
+            <p class="fine">{t(m.home_pricing_cost_breakdown_note_1)}</p>
+            <p class="fine">{t(m.home_pricing_cost_breakdown_note_2)}</p>
           </div>
-        </div>
-      {/if}
+        {/if}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .animate-slide-down {
-    animation: slideDown 0.3s ease-out;
+  .tiers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+    overflow: visible;
   }
 
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
+  .tier {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .tier--popular {
+    background: color-mix(in srgb, var(--pf-sky) 28%, var(--pf-paper));
+  }
+
+  .popular {
+    position: absolute;
+    top: -0.9rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+  }
+
+  :global([dir='rtl']) .popular {
+    transform: translateX(50%);
+  }
+
+  .tier-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0.25rem 0 0;
+  }
+
+  .tier .pf-cell-text {
+    margin: 0;
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin-block: 0.4rem 0.2rem;
+  }
+
+  .amount {
+    font-size: 2.4rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .period {
+    font-size: 0.85rem;
+    color: var(--pf-paper-muted);
+  }
+
+  .perks {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    flex: 1;
+  }
+
+  .perks li,
+  .included-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .perks li :global(svg),
+  .included-list li :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+  }
+
+  .note {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--pf-paper-muted);
+    margin-top: 0.5rem;
+  }
+
+  .note--good {
+    color: var(--pf-green);
+  }
+
+  .included {
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .included :global(svg) {
+    transition: transform 200ms ease;
+  }
+
+  .included-list {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    list-style: none;
+    font-size: 0.78rem;
+    max-height: 11rem;
+    overflow-y: auto;
+    color: var(--pf-paper-muted);
+  }
+
+  .included-list .off {
+    opacity: 0.55;
+  }
+
+  .choose {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .expander {
+    overflow: hidden;
+  }
+
+  .expander-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .expander-head:hover {
+    background: color-mix(in srgb, var(--pf-sky) 25%, var(--pf-paper));
+  }
+
+  .expander-head:focus-visible {
+    outline: 3px solid var(--pf-yellow);
+    outline-offset: -3px;
+  }
+
+  .expander-title {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .expander-head :global(.chev) {
+    transition: transform 200ms ease;
+    color: var(--pf-paper-muted);
+  }
+
+  .expander-body {
+    border-top: var(--pf-line) solid var(--pf-ink);
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--pf-paper-line);
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: 700;
+    border-bottom: var(--pf-line) solid var(--pf-ink);
+  }
+
+  .start {
+    text-align: start;
+    white-space: normal;
+  }
+
+  td :global(svg) {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .costs td:not(.start) {
+    font-family: var(--pf-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .subscription {
+    background: color-mix(in srgb, var(--pf-sky) 30%, var(--pf-paper));
+    font-weight: 700;
+  }
+
+  .good {
+    color: var(--pf-green);
+  }
+
+  .paid {
+    color: var(--pf-amber);
+    font-weight: 700;
+  }
+
+  .fine {
+    font-size: 0.78rem;
+    color: var(--pf-paper-muted);
+    margin: 0.6rem 0 0;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1100px) {
+    .tiers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
+    .tables {
+      grid-template-columns: 1fr;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .animate-slide-down {
-      animation: none;
+  @media (max-width: 600px) {
+    .tiers {
+      grid-template-columns: 1fr;
     }
   }
 </style>
