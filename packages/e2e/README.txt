@@ -109,7 +109,7 @@ make e2e                # Run the tests!
 -------------------------------------------------------------------------------
 PREREQUISITES
 -------------------------------------------------------------------------------
-- Node.js >= 18.0.0
+- Node.js ^22.13.0 || ^24.0.0 || >=26.0.0
 - PixelFlare account with API token
 - Production or staging environment access
 

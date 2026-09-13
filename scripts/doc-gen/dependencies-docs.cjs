@@ -173,7 +173,7 @@ Internal packages in the monorepo.
     md += `| Engine | Version |\n`;
     md += `|--------|--------|\n`;
     Object.entries(rootPackage.engines).forEach(([engine, version]) => {
-      md += `| ${engine} | \`${version}\` |\n`;
+      md += `| ${engine} | \`${version.replace(/\|/g, '\\|')}\` |\n`;
     });
   }
 

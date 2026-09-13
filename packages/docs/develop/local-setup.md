@@ -13,9 +13,9 @@ This guide walks you through setting up Pixelflare for local development. The se
 
 Before you start, you'll need these tools installed:
 
-### Node.js 20+
+### Node.js 22.13+
 
-The project requires Node.js 20 or higher (22 recommended). Check your version:
+The project requires Node.js 22.13+, 24 or 26+ (24 recommended). Check your version:
 
 ```bash
 node --version
@@ -23,7 +23,7 @@ node --version
 
 If you need to install or update Node.js, grab it from [nodejs.org](https://nodejs.org) or use a version manager like [nvm](https://github.com/nvm-sh/nvm) or [fnm](https://github.com/Schniz/fnm).
 
-### pnpm 9+
+### pnpm 9.5+
 
 I use pnpm for package management. It's faster than npm and handles the monorepo workspace well. Check if you have it:
 
