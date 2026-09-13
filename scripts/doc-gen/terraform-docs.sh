@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Terraform Docs Generator
 # > Generates Terraform infrastructure reference using terraform-docs CLI.
 # Inputs: terraform/*.tf, terraform/HEADER.md, terraform/FOOTER.md
@@ -14,6 +14,10 @@ DOCS_FILE="$PROJECT_ROOT/packages/docs/deploy/reference/terraform.md"
 echo "Generating Terraform documentation..."
 
 if ! command -v terraform-docs &> /dev/null; then
+    if [ -z "${CI:-}" ]; then
+        echo "Skipping: terraform-docs is not installed (CI still checks these docs)"
+        exit 0
+    fi
     echo "Error: terraform-docs is not installed"
     echo "Install with: brew install terraform-docs (macOS) or see https://terraform-docs.io/"
     exit 1
