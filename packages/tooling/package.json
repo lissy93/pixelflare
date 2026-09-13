@@ -40,6 +40,6 @@
     "prettier": "catalog:",
     "prettier-plugin-svelte": "^4.1.1",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.68.0"
+    "typescript-eslint": "^8.69.0"
   }
 }
