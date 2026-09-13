@@ -345,7 +345,7 @@
   "docs_prerequisites": "1. 先决条件",
   "docs_cloudflareAccount": "Cloudflare 账户",
   "docs_githubAccount": "GitHub 账户",
-  "docs_nodeAndPnpm": "Node.js 20+ 和 pnpm",
+  "docs_nodeAndPnpm": "Node.js 22.13+ 和 pnpm",
   "docs_configuration": "2. 配置",
   "docs_apiReference": "API 参考",
   "docs_apiDescription": "Pixelflare 提供 RESTful API 用于编程访问。",

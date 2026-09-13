@@ -956,7 +956,7 @@
   "docs_prerequisites": "1. Voraussetzungen",
   "docs_cloudflareAccount": "Cloudflare-Konto",
   "docs_githubAccount": "GitHub-Konto",
-  "docs_nodeAndPnpm": "Node.js 20+ und pnpm",
+  "docs_nodeAndPnpm": "Node.js 22.13+ und pnpm",
   "docs_configuration": "2. Konfiguration",
   "docs_apiReference": "API-Referenz",
   "docs_apiDescription": "Pixelflare bietet eine RESTful-API für programmatischen Zugriff.",

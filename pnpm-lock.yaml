@@ -85,7 +85,7 @@ importers:
         specifier: workspace:*
         version: link:../tooling
       '@vitest/coverage-v8':
-        specifier: 4.1.11
+        specifier: ^4.1.11
         version: 4.1.11(vitest@4.1.11)
       drizzle-kit:
         specifier: ^0.31.10
@@ -7082,7 +7082,7 @@ snapshots:
   '@docsearch/js@3.8.2(@algolia/client-search@5.57.0)(preact-render-to-string@6.5.11)(search-insights@2.17.3)':
     dependencies:
       '@docsearch/react': 3.8.2(@algolia/client-search@5.57.0)(search-insights@2.17.3)
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     transitivePeerDependencies:
       - '@algolia/client-search'
       - '@types/react'
@@ -8610,7 +8610,7 @@ snapshots:
       '@uppy/google-photos-picker': 2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))
       clsx: 2.1.1
       dequal: 2.0.3
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
       pretty-bytes: 7.1.2
     transitivePeerDependencies:
       - preact-render-to-string
@@ -8625,7 +8625,7 @@ snapshots:
       nanoid: 5.1.16
       p-queue: 9.3.3
       p-retry: 6.2.1
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     transitivePeerDependencies:
       - preact-render-to-string
 
@@ -8637,7 +8637,7 @@ snapshots:
       classnames: 2.5.1
       lodash: 4.18.1
       nanoid: 5.1.16
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
       shallow-equal: 3.1.0
     transitivePeerDependencies:
       - preact-render-to-string
@@ -8645,21 +8645,21 @@ snapshots:
   '@uppy/drag-drop@6.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))':
     dependencies:
       '@uppy/core': 6.0.0(preact-render-to-string@6.5.11(preact@10.29.8))
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     transitivePeerDependencies:
       - preact-render-to-string
 
   '@uppy/google-drive-picker@2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))':
     dependencies:
       '@uppy/core': 6.0.0(preact-render-to-string@6.5.11(preact@10.29.8))
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     transitivePeerDependencies:
       - preact-render-to-string
 
   '@uppy/google-photos-picker@2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))':
     dependencies:
       '@uppy/core': 6.0.0(preact-render-to-string@6.5.11(preact@10.29.8))
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     transitivePeerDependencies:
       - preact-render-to-string
 
@@ -8667,7 +8667,7 @@ snapshots:
     dependencies:
       '@uppy/components': 2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(@uppy/google-drive-picker@2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8)))(@uppy/google-photos-picker@2.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))
       '@uppy/core': 6.0.0(preact-render-to-string@6.5.11(preact@10.29.8))
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
       svelte: 5.57.0(@typescript-eslint/types@8.69.0)
     optionalDependencies:
       '@uppy/dashboard': 6.0.0(@uppy/core@6.0.0(preact-render-to-string@6.5.11(preact@10.29.8)))(preact-render-to-string@6.5.11(preact@10.29.8))
@@ -10645,12 +10645,12 @@ snapshots:
 
   preact-render-to-string@6.5.11(preact@10.29.8):
     dependencies:
-      preact: 10.29.8(preact-render-to-string@6.5.11(preact@10.29.8))
+      preact: 10.29.8(preact-render-to-string@6.5.11)
     optional: true
 
   preact@10.24.3: {}
 
-  preact@10.29.8(preact-render-to-string@6.5.11(preact@10.29.8)):
+  preact@10.29.8(preact-render-to-string@6.5.11):
     optionalDependencies:
       preact-render-to-string: 6.5.11(preact@10.29.8)
 

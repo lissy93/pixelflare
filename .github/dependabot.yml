@@ -3,9 +3,12 @@ version: 2
 
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
+      day: saturday
+      time: '09:00'
+      timezone: Europe/London
     cooldown:
       default-days: 7
     commit-message:
@@ -18,24 +21,50 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: saturday
+      time: '09:00'
+      timezone: Europe/London
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+      semver-major-days: 14
     commit-message:
       prefix: deps
     groups:
-      dev-dependencies:
-        dependency-type: development
+      # Everything non-breaking in one PR, whether prod, dev or catalog
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+      # Major updates be one-per-PR, except families which must move together
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+        update-types: [major]
+      uppy:
+        patterns: ['@uppy/*']
+        update-types: [major]
+      tailwind:
+        patterns: ['tailwindcss', '@tailwindcss/*']
+        update-types: [major]
+      # Security fixes skip the schedule and cooldown, bundled into one ASAP PR
+      security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: terraform
     directory: /terraform
     schedule:
-      interval: monthly
+      interval: weekly
+      day: saturday
+      time: '09:00'
+      timezone: Europe/London
     cooldown:
       default-days: 7
     commit-message:
       prefix: infra
+    groups:
+      terraform:
+        patterns: ['*']
     ignore:
-      # Cloudflare v5 is a rewrite, needs a state migration not a version bump
+      # TODO: Update this stuff proper, needs some migration/re-write
       - dependency-name: cloudflare/cloudflare
         update-types: ['version-update:semver-major']

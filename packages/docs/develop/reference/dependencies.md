@@ -318,10 +318,10 @@ Complete list of third-party packages.
 
 ## Engine Requirements
 
-| Engine | Version    |
-| ------ | ---------- |
-| node   | `>=20.0.0` |
-| pnpm   | `>=9.0.0`  |
+| Engine | Version                               |
+| ------ | ------------------------------------- |
+| node   | `^22.13.0 \|\| ^24.0.0 \|\| >=26.0.0` |
+| pnpm   | `>=9.5.0`                             |
 
 ---
 

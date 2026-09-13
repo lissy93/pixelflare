@@ -59,14 +59,14 @@ graph LR
 
 Install these tools before starting:
 
-| Tool      | Version | Purpose                | Install                                        |
-| --------- | ------- | ---------------------- | ---------------------------------------------- |
-| Git       | Any     | Clone repository       | [git-scm.com](https://git-scm.com/downloads)   |
-| Node.js   | 20+     | JavaScript runtime     | [nodejs.org](https://nodejs.org/)              |
-| pnpm      | 8+      | Package manager        | `npm install -g pnpm`                          |
-| Terraform | 1.5+    | Infrastructure as code | [terraform.io](https://terraform.io/downloads) |
-| Wrangler  | Latest  | Cloudflare CLI         | `npm install -g wrangler`                      |
-| Make      | Any     | Run deployment scripts | Usually pre-installed                          |
+| Tool      | Version           | Purpose                | Install                                        |
+| --------- | ----------------- | ---------------------- | ---------------------------------------------- |
+| Git       | Any               | Clone repository       | [git-scm.com](https://git-scm.com/downloads)   |
+| Node.js   | 22.13+, 24 or 26+ | JavaScript runtime     | [nodejs.org](https://nodejs.org/)              |
+| pnpm      | 9.5+              | Package manager        | `npm install -g pnpm`                          |
+| Terraform | 1.5+              | Infrastructure as code | [terraform.io](https://terraform.io/downloads) |
+| Wrangler  | Latest            | Cloudflare CLI         | `npm install -g wrangler`                      |
+| Make      | Any               | Run deployment scripts | Usually pre-installed                          |
 
 You'll also need:
 
