@@ -32,10 +32,10 @@
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.2"
+    "drizzle-orm": "^0.45.3"
   },
   "devDependencies": {
     "@pixflare/tooling": "workspace:*",
-    "drizzle-kit": "^0.31.10"
+    "drizzle-kit": "^0.31.11"
   }
 }
