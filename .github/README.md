@@ -129,8 +129,11 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 
 ## Tech Overview
 
-
 ### Technical Highlights
+Pixelflare is ultra fast, scalable, cost efficient and easily usable by both humans and machines.
+
+<details>
+<summary>Philosophies</summary>
 
 <table>
 <tr>
@@ -201,10 +204,15 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 </tr>
 </table>
 
+</details>
+
 ### Architecture
 
 Pixelflare runs entirely at the edge on Cloudflare's global network. Zero traditional servers, instant worldwide deployment, automatic scaling.<br>
 (This might look like a lot, but it's all orchestrated with Terraform and deployed with Wrangler, so setting it up is as easy as running `make deploy`).
+
+<details>
+<summary>Architecture diagram</summary>
 
 ```mermaid
 graph TB
@@ -257,6 +265,7 @@ graph TB
     style Analytics fill:#3f51b5,color:#fff
 ```
 
+</details>
 
 ### Tech Stack
 
@@ -388,6 +397,9 @@ Infra is provisioned with Terraform, and apps deployed with Wrangler, triggered 
 
 The project is organised as a monorepo. The frontend and backend are in their own packages, and there's also packages for shared config which gets shared between multipls packages. Each package follows the same structure, and has the same commands (like `npm run` for `dev`, `build`, `test`, `lint`, etc), and if you run any of these commands from the top-level project root, it will run for all packages (e.g. `npm run lint` will run the lint command for all packages)
 
+<details>
+<summary>Directory listing</summary>
+
 ```
 pixelflare/
 ├── .github/                # GH files, workflows and templates
@@ -407,6 +419,8 @@ pixelflare/
 ├── package.json            # Root package and workspace config
 └── Makefile                # Entrypoint for all project commands
 ```
+
+</details>
 
 
 ---
