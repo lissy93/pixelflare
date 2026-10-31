@@ -3,7 +3,7 @@
   import { settingsStore } from '$lib/stores/ui-state/settings.svelte';
   import { Moon, Sun, Monitor } from '@lucide/svelte';
   import { tooltip } from '$lib/actions/tooltip';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { goto } from '$app/navigation';
   import { t, m } from '$lib/utils/language';
 

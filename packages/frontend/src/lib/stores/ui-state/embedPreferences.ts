@@ -3,7 +3,7 @@
  * Syncs with user settings API and caches in localStorage
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { getUserSettings, updateUserSettings } from '$lib/api/client';
 import type { UrlFormat } from '@pixflare/shared/types';
 import { handleWarn } from '$lib/utils/errors';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import {
     Home,
     CloudUpload,
@@ -39,7 +39,7 @@
 
   const { onNavigate, collapsed = false }: Props = $props();
 
-  const isActive = (path: string) => $page.url.pathname === path;
+  const isActive = (path: string) => page.url.pathname === path;
 
   let profileUrl = $state<string | null>(null);
 

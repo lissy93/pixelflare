@@ -1,4 +1,4 @@
-import type { Handle, HandleServerError } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 
 export const handle: Handle = async ({ event, resolve }) => {
   const response = await resolve(event, {
@@ -24,16 +24,16 @@ export const handle: Handle = async ({ event, resolve }) => {
  * Global error handler for SSR errors
  * Ensures sensitive error details never leak to clients
  */
-export const handleError: HandleServerError = async ({ error, status, message }) => {
+export const handleError: HandleServerError = ({ kind, error }) => {
+  // Kit 3 routes our own error(...) calls through here too, they're already safe and not worth logging
+  if (kind === 'app') return error;
+
   // Log error server-side for debugging (Cloudflare logs)
   console.error('SSR Error:', {
-    status,
-    message,
-    error: error instanceof Error ? error.message : String(error),
+    kind,
+    error: error instanceof Error ? error.message : error,
   });
 
-  // Return safe, user-friendly error message
-  return {
-    message: status === 500 ? 'Something went wrong. Please try again.' : message,
-  };
+  // Framework errors (404s etc) already carry a safe message, anything unexpected stays generic
+  return kind === 'unknown' ? { message: 'Something went wrong. Please try again.' } : error;
 };

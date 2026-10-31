@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { User, House, Search } from '@lucide/svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import { t, m } from '$lib/utils/language';
 
-  const status = $page.status;
-  const username = $page.params.user;
+  const status = page.status;
+  const username = page.params.user;
 </script>
 
 <svelte:head>
@@ -28,7 +28,7 @@
       <div class="card-body text-center space-y-4">
         <h2 class="text-2xl font-bold">Error {status}</h2>
         <p class="opacity-70">
-          {$page.error?.message || t(m.error_unexpectedError)}
+          {page.error?.message || t(m.error_unexpectedError)}
         </p>
         <a href="/" class="btn btn-primary">{t(m.common_goHome)}</a>
       </div>

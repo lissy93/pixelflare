@@ -1,5 +1,5 @@
 // src/lib/utils/logger.ts
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };

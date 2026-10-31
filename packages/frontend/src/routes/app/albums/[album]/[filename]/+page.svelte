@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { fade, fly, crossfade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
@@ -131,8 +131,11 @@
 
   // Data loading
   async function loadImage(isRetry = false) {
-    const album = $page.params.album;
-    const filename = $page.params.filename;
+    const album = page.params.album;
+    const filename = page.params.filename;
+
+    // Always set on this route, page.params is just typed across every route now
+    if (!album || !filename) return;
 
     if (lastLoadedFilename === filename && !isRetry) {
       return;
@@ -197,13 +200,13 @@
   // Navigation
   function navigateToPrevious() {
     if (!hasPrevious || !previousImage) return;
-    const album = $page.params.album;
+    const album = page.params.album;
     goto(`/app/albums/${album}/${previousImage.filename}`);
   }
 
   function navigateToNext() {
     if (!hasNext || !nextImage) return;
-    const album = $page.params.album;
+    const album = page.params.album;
     goto(`/app/albums/${album}/${nextImage.filename}`);
   }
 
@@ -509,7 +512,7 @@
   });
 
   $effect(() => {
-    const currentFilename = $page.params.filename;
+    const currentFilename = page.params.filename;
     if (currentFilename !== lastLoadedFilename) {
       loadImage();
     }
@@ -528,7 +531,7 @@
   $effect(() => {
     if (!loading && hasNext && nextImage) {
       const timeout = setTimeout(() => {
-        const album = $page.params.album;
+        const album = page.params.album;
         const nextUrl = `/app/albums/${album}/${nextImage.filename}`;
 
         // Prefetch next page data (SvelteKit route)
@@ -557,7 +560,7 @@
 
 <PageMeta
   route="image"
-  dynamic={{ imageName: image?.filename || 'Image', albumName: $page.params.album }}
+  dynamic={{ imageName: image?.filename || 'Image', albumName: page.params.album ?? '' }}
   ogContext={{ imageUrl: image?.urls?.default }}
 />
 
@@ -566,12 +569,12 @@
 {:else if notFound}
   <NotFound
     title={t(m.images_imageNotFound)}
-    message={`The image "${$page.params.filename}" could not be found in the "${$page.params.album}" album.`}
+    message={`The image "${page.params.filename}" could not be found in the "${page.params.album}" album.`}
     icon={Cat}
     actions={[
       {
         label: 'View Album',
-        href: `/app/albums/${$page.params.album}`,
+        href: `/app/albums/${page.params.album}`,
         icon: Album,
         variant: 'primary',
       },
@@ -779,7 +782,7 @@
 <MoveImageModal
   bind:isOpen={showMoveModal}
   {image}
-  currentAlbum={$page.params.album}
+  currentAlbum={page.params.album ?? ''}
   onSuccess={handleMoveSuccess}
   onCancel={() => (showMoveModal = false)}
 />

@@ -7,7 +7,7 @@
   import { initializeLanguage, t, m } from '$lib/utils/language';
   import { recoverPendingUploads } from '$lib/utils/pendingUploads';
   import toast, { Toaster } from '$lib/components/ui/Toast';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { logger } from '$lib/utils/logger';
   import { handleError, handleWarn, setToastHandler } from '$lib/utils/errors';
 

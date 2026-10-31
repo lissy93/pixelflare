@@ -3,7 +3,7 @@
   import { Check, X, Zap, TriangleAlert, DollarSign, ChevronDown, Telescope } from '@lucide/svelte';
   import '$lib/styles/card-base.css';
   import { t, m } from '$lib/utils/language';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { PLAN_AVAILABILITY, type PlanAvailability } from '$lib/utils/pricing';
 
   let expandedCostBreakdown = $state(false);

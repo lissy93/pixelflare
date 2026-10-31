@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { Album } from '@lucide/svelte';
   import NotFound from '$lib/components/ui/NotFound.svelte';
   import { t, m } from '$lib/utils/language';
 
-  const status = $page.status;
-  const albumSlug = $page.params.album;
+  const status = page.status;
+  const albumSlug = page.params.album;
 </script>
 
 <svelte:head>
@@ -29,7 +29,7 @@
       <div class="card-body text-center space-y-4">
         <h2 class="text-2xl font-bold">Error {status}</h2>
         <p class="opacity-70">
-          {$page.error?.message || 'An unexpected error occurred'}
+          {page.error?.message || 'An unexpected error occurred'}
         </p>
         <a href="/app/albums" class="btn btn-primary">{t(m.albums_goBackToAlbums)}</a>
       </div>

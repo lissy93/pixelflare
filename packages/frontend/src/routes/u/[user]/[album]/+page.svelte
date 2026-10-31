@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { Folder, Image, User, Home } from '@lucide/svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -25,7 +25,7 @@
     return profile.name || profile.owner;
   });
 
-  const currentUrl = $derived($page.url.href);
+  const currentUrl = $derived(page.url.href);
 
   const firstImageUrl = $derived.by(() => {
     if (images.length > 0) {
@@ -39,7 +39,7 @@
       ? createItemListSchema({
           images: images.map((img) => ({
             filename: img.filename,
-            pageUrl: `${$page.url.origin}/u/${owner}/${album.album}/${img.filename}`,
+            pageUrl: `${page.url.origin}/u/${owner}/${album.album}/${img.filename}`,
             imageUrl: img.urls.default,
             thumbnailUrl: img.urls.variants.w256 || img.urls.default,
           })),
@@ -53,7 +53,7 @@
       description: album.description || undefined,
       url: currentUrl,
       creatorName: displayName,
-      creatorUrl: `${$page.url.origin}/u/${owner}`,
+      creatorUrl: `${page.url.origin}/u/${owner}`,
       datePublished: album.created_at,
       dateModified: album.updated_at,
       itemList,
@@ -62,8 +62,8 @@
 
   const breadcrumbSchema = $derived(
     createBreadcrumbSchema([
-      { name: 'Home', url: $page.url.origin },
-      { name: displayName, url: `${$page.url.origin}/u/${owner}` },
+      { name: 'Home', url: page.url.origin },
+      { name: displayName, url: `${page.url.origin}/u/${owner}` },
       { name: album.title, url: currentUrl },
     ])
   );
@@ -91,7 +91,7 @@
   publishedTime={album.created_at}
   modifiedTime={album.updated_at}
   authorName={displayName}
-  authorUrl={`${$page.url.origin}/u/${owner}`}
+  authorUrl={`${page.url.origin}/u/${owner}`}
 />
 
 <div class="space-y-6">

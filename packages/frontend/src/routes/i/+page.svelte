@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import ImageLookupCard from '$lib/components/image-embed/ImageLookupCard.svelte';
@@ -12,7 +12,7 @@
 
   // Extract from URL - this is instant and reactive
   const initialImageId = $derived.by(() => {
-    const urlParams = $page.url.searchParams;
+    const urlParams = page.url.searchParams;
     const idFromUrl = urlParams.get('id') || urlParams.keys().next().value;
     if (idFromUrl && /^[a-z0-9]{6}$/i.test(idFromUrl)) {
       return idFromUrl.toLowerCase();
@@ -55,9 +55,9 @@
   const onImageStarted = (imageId: string) => {
     manualImageId = imageId;
     selectedImage = null;
-    const url = new URL($page.url);
+    const url = new URL(page.url.href);
     url.searchParams.set('id', imageId);
-    goto(url.toString(), { replaceState: true, noScroll: true, keepFocus: true });
+    goto(url.toString(), { replace: true, reset: false });
   };
 
   const onImageFetched = (image: ImageResource) => {
@@ -67,9 +67,9 @@
   const onImageError = () => {
     selectedImage = null;
     // Clear the URL parameter to hide components
-    const url = new URL($page.url);
+    const url = new URL(page.url.href);
     url.searchParams.delete('id');
-    goto(url.toString(), { replaceState: true, noScroll: true, keepFocus: true });
+    goto(url.toString(), { replace: true, reset: false });
   };
 </script>
 

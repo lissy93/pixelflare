@@ -4,7 +4,7 @@
  * Handles default upload settings from URL parameters and user preferences
  */
 
-import type { Page } from '@sveltejs/kit';
+import type { Page } from '$app/state';
 import {
   LICENSES,
   EXPIRATION_OPTIONS,

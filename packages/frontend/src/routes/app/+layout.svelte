@@ -7,7 +7,7 @@
   import { Menu, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { sidebarStore } from '$lib/stores/ui-state/sidebar.svelte';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { onMount } from 'svelte';
   import { t, m } from '$lib/utils/language';
 

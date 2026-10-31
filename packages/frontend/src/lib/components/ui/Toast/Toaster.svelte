@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { dismiss, toasts } from './toast.svelte';
 
   const { zIndex = 50 }: { zIndex?: number } = $props();

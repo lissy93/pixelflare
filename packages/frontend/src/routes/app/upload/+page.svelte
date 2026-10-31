@@ -2,7 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { Loader2, Upload } from '@lucide/svelte';
   import { handleError } from '$lib/utils/errors';
   import { albumsStore } from '$lib/stores/library-state/albums.svelte';
@@ -98,7 +98,7 @@
       bulkSettings.bulkEmbedLicense = savedDefaults.embedLicense;
 
     // Parse and apply URL defaults (can override saved defaults)
-    const urlDefaults = parseUploadDefaults($page);
+    const urlDefaults = parseUploadDefaults(page);
     const applied = applyUploadDefaults(urlDefaults, {
       selectedAlbum,
       bulkTags: bulkSettings.bulkTags,

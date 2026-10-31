@@ -3,7 +3,7 @@
    * PageMeta Component
    * Renders reactive head metadata with i18n support
    */
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { t, m } from '$lib/utils/language';
   import { PAGE_METADATA, DEFAULT_METADATA, BASE_TITLE_SUFFIX } from '$lib/config/page-metadata';
   import { getOgImageUrl, getAbsoluteOgImageUrl, type OgImageContext } from '$lib/utils/og-image';
@@ -96,7 +96,7 @@
   const fullTitle = $derived(`${title} - ${BASE_TITLE_SUFFIX}`);
 
   // Canonical URL
-  const canonicalUrl = $derived($page.url.href);
+  const canonicalUrl = $derived(page.url.href);
 
   // OG Image
   const ogImage = $derived.by(() => {
@@ -123,7 +123,7 @@
 
   // Generate hreflang URLs for all languages
   const hreflangUrls = $derived.by(() => {
-    const baseUrl = $page.url.pathname;
+    const baseUrl = page.url.pathname;
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://pixflare.cc';
     return supportedLanguages.map((lang) => ({
       lang,
