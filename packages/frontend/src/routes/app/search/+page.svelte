@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import { goto } from '$app/navigation';
   import { Search as SearchIcon, X, Filter as FilterIcon } from '@lucide/svelte';
@@ -20,15 +20,15 @@
   let showDesktopFilters = $state(false);
 
   // Get all params from URL
-  const urlQuery = $derived($page.url.searchParams.get('q') || '');
-  const urlSort = $derived(($page.url.searchParams.get('sort') || 'relevance') as SortOption);
-  const urlAlbum = $derived($page.url.searchParams.get('album') || undefined);
-  const goToFirst = $derived($page.url.searchParams.get('go-to-first') === 'true');
+  const urlQuery = $derived(page.url.searchParams.get('q') || '');
+  const urlSort = $derived((page.url.searchParams.get('sort') || 'relevance') as SortOption);
+  const urlAlbum = $derived(page.url.searchParams.get('album') || undefined);
+  const goToFirst = $derived(page.url.searchParams.get('go-to-first') === 'true');
 
   // Support multiple tags via 'tags' param (comma-separated) or multiple 'tag' params
   const urlTags = $derived(() => {
-    const tagsParam = $page.url.searchParams.get('tags');
-    const tagParams = $page.url.searchParams.getAll('tag');
+    const tagsParam = page.url.searchParams.get('tags');
+    const tagParams = page.url.searchParams.getAll('tag');
 
     if (tagsParam) {
       return tagsParam
@@ -41,8 +41,8 @@
     return [];
   });
 
-  const urlDateFrom = $derived($page.url.searchParams.get('from') || undefined);
-  const urlDateTo = $derived($page.url.searchParams.get('to') || undefined);
+  const urlDateFrom = $derived(page.url.searchParams.get('from') || undefined);
+  const urlDateTo = $derived(page.url.searchParams.get('to') || undefined);
 
   // Track previous values to prevent infinite loops
   let prevQuery = $state('');
@@ -101,7 +101,7 @@
   });
 
   function updateURL(updates: Record<string, string | undefined>) {
-    const params = new URLSearchParams($page.url.searchParams);
+    const params = new URLSearchParams(page.url.search);
 
     Object.entries(updates).forEach(([key, value]) => {
       if (value) {
@@ -111,7 +111,7 @@
       }
     });
 
-    goto(`?${params}`, { replaceState: true, keepFocus: true, noScroll: true });
+    goto(`?${params}`, { replace: true, reset: false });
   }
 
   function handleSearchInput(query: string) {

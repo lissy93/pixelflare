@@ -2,7 +2,7 @@
  * Theme Store - Dark/Light/Auto mode management
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 export type Theme =
   | 'light'

@@ -7,9 +7,9 @@
   import { initializeLanguage, t, m } from '$lib/utils/language';
   import { recoverPendingUploads } from '$lib/utils/pendingUploads';
   import toast, { Toaster } from '$lib/components/ui/Toast';
-  import { browser } from '$app/environment';
-  import { logger } from '$lib/utils/logger';
-  import { handleError, handleWarn, setToastHandler } from '$lib/utils/errors';
+  import { beforeNavigate } from '$app/navigation';
+  import { updated } from '$app/state';
+  import { handleError, setToastHandler } from '$lib/utils/errors';
 
   const { children } = $props();
 
@@ -19,7 +19,7 @@
     else toast.error(message, { duration: 7000 });
   });
 
-  onMount(async () => {
+  onMount(() => {
     // Catch unhandled promise rejections for logging
     window.addEventListener('unhandledrejection', (event) => {
       handleError(event.reason, { operation: 'Unhandled promise rejection', component: 'global' });
@@ -41,53 +41,12 @@
         component: 'Layout',
       });
     });
+  });
 
-    // Register service worker for PWA support (production builds only)
-    if (browser) {
-      try {
-        // Check if service worker is available
-        if ('serviceWorker' in navigator) {
-          const { registerSW } = await import('virtual:pwa-register');
-          registerSW({
-            immediate: true,
-            onNeedRefresh() {
-              logger.info('New version available - reload to update', { component: 'PWA' });
-            },
-            onOfflineReady() {
-              logger.info('App ready to work offline', { component: 'PWA' });
-            },
-            onRegistered(registration) {
-              logger.info('Service Worker registered', { component: 'PWA' });
-
-              // Check for updates every hour
-              if (registration) {
-                setInterval(
-                  () => {
-                    registration.update().catch((err) => {
-                      handleWarn(err, {
-                        operation: 'Service Worker update check',
-                        component: 'PWA',
-                      });
-                    });
-                  },
-                  60 * 60 * 1000
-                );
-              }
-            },
-            onRegisterError(error) {
-              handleError(error, {
-                operation: 'Service Worker registration',
-                component: 'PWA',
-              });
-            },
-          });
-        }
-      } catch (err) {
-        // PWA not available (development mode or build failed to generate SW)
-        // This is expected in dev mode - service worker is only generated in production builds
-        logger.debug('Service Worker not available', { component: 'PWA', error: err });
-      }
-    }
+  // Swap to a new deploy on the next page change, query-only navs (like search) stay put
+  beforeNavigate(({ willUnload, from, to }) => {
+    const changingPage = to?.url.pathname !== from?.url.pathname;
+    if (updated.current && !willUnload && to && changingPage) location.href = to.url.href;
   });
 </script>
 

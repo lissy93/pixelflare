@@ -5,7 +5,7 @@
  * - Database: Cross-device persistence via API
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type {
   UserSettingsResponse,
   AccessibilitySettings,

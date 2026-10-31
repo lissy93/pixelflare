@@ -81,7 +81,6 @@ Complete list of all external dependencies with licenses.
 | [@uppy/svelte](https://uppy.io)                                                                                | Unknown                                                                        | <span class="license-unknown">ⓘ Unknown</span>             | Frontend            |
 | [@uppy/thumbnail-generator](https://uppy.io)                                                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
 | [@uppy/xhr-upload](https://uppy.io)                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [@vite-pwa/sveltekit](https://github.com/vite-pwa/sveltekit#readme)                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
 | [@vite-pwa/vitepress](https://github.com/vite-pwa/vitepress#readme)                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [@vitest/coverage-v8](https://vitest.dev/guide/coverage)                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
 | [@vueuse/core](https://github.com/vueuse/vueuse#readme)                                                        | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
@@ -118,17 +117,16 @@ Complete list of all external dependencies with licenses.
 | [typescript](https://www.typescriptlang.org/)                                                                  | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Tooling   |
 | [typescript-eslint](https://typescript-eslint.io/packages/typescript-eslint)                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
 | [vite](https://vite.dev)                                                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
-| [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
+| [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [vitepress](https://vitepress.dev/)                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [vitest](https://vitest.dev)                                                                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
-| [workbox-build](https://github.com/GoogleChrome/workbox)                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Frontend      |
-| [workbox-window](https://github.com/GoogleChrome/workbox)                                                      | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
+| [workbox-build](https://github.com/GoogleChrome/workbox)                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [wrangler](https://github.com/cloudflare/workers-sdk#readme)                                                   | [MIT OR Apache-2.0](https://tldrlegal.com/license/mit-license)                 | <span class="license-permissive">✓ Permissive</span>       | Pixflare            |
 | [zod](https://zod.dev)                                                                                         | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API                 |
 
 ### License Summary
 
-<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B52%2C6%2C5%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
+<img src="https://quickchart.io/chart?w=600&h=300&c=%7B%22type%22%3A%22doughnut%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22MIT%22%2C%22Apache-2.0%22%2C%22ISC%22%2C%22MIT%20OR%20Apache-2.0%22%2C%22BSD-2-Clause%22%2C%22Unknown%22%2C%22MPL-2.0%22%2C%22(MIT%20OR%20GPL-3.0-or-later)%22%2C%220BSD%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B50%2C6%2C5%2C2%2C1%2C1%2C1%2C1%2C1%5D%2C%22backgroundColor%22%3A%5B%22%2310b981%22%2C%22%2314b8a6%22%2C%22%2306b6d4%22%2C%22%230ea5e9%22%2C%22%233b82f6%22%2C%22%236366f1%22%2C%22%238b5cf6%22%2C%22%23a855f7%22%2C%22%23d946ef%22%5D%7D%5D%7D%2C%22options%22%3A%7B%22plugins%22%3A%7B%22legend%22%3A%7B%22position%22%3A%22right%22%7D%2C%22title%22%3A%7B%22display%22%3Atrue%2C%22text%22%3A%22License%20Distribution%22%7D%7D%7D%7D" alt="License Distribution" />
 
 <style>
 .license-permissive { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 500; white-space: nowrap; }
@@ -299,10 +297,10 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 ---
 
 :::info Generation Summary
-**10 workspace packages** · **70 external dependencies** · **9 license types**
+**10 workspace packages** · **68 external dependencies** · **9 license types**
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 
-Last updated: 2026-08-31
+Last updated: 2026-10-31
 :::
 <!-- END_license-info -->

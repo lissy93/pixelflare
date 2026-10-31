@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { User, House, UserRoundSearch } from '@lucide/svelte';
   import PageMeta from '$lib/components/PageMeta.svelte';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -37,7 +37,7 @@
     return `https://github.com/${profile.github}`;
   });
 
-  const currentUrl = $derived($page.url.href);
+  const currentUrl = $derived(page.url.href);
 
   const personSchema = $derived(
     createPersonSchema({
@@ -55,7 +55,7 @@
 
   const breadcrumbSchema = $derived(
     createBreadcrumbSchema([
-      { name: 'Home', url: $page.url.origin },
+      { name: 'Home', url: page.url.origin },
       { name: displayName, url: currentUrl },
     ])
   );

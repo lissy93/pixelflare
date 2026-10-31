@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { ChevronLeft, ChevronRight, ChevronDown, Key, Telescope } from '@lucide/svelte';
   import { slide, fade } from 'svelte/transition';
   import PageMeta from '$lib/components/PageMeta.svelte';
@@ -51,7 +51,7 @@
     return image.urls.variants.w256 || image.urls.default;
   });
 
-  const currentUrl = $derived($page.url.href);
+  const currentUrl = $derived(page.url.href);
 
   const imageSchema = $derived(
     createImageObjectSchema({
@@ -66,16 +66,16 @@
       uploadDate: image.created_at,
       license: image.license && image.license !== 'none' ? image.license : undefined,
       creatorName: displayName,
-      creatorUrl: `${$page.url.origin}/u/${owner}`,
+      creatorUrl: `${page.url.origin}/u/${owner}`,
       tags: image.tags && image.tags.length > 0 ? image.tags : undefined,
     })
   );
 
   const breadcrumbSchema = $derived(
     createBreadcrumbSchema([
-      { name: 'Home', url: $page.url.origin },
-      { name: displayName, url: `${$page.url.origin}/u/${owner}` },
-      { name: album.title, url: `${$page.url.origin}/u/${owner}/${album.album}` },
+      { name: 'Home', url: page.url.origin },
+      { name: displayName, url: `${page.url.origin}/u/${owner}` },
+      { name: album.title, url: `${page.url.origin}/u/${owner}/${album.album}` },
       { name: image.filename, url: currentUrl },
     ])
   );
@@ -268,7 +268,7 @@
   publishedTime={image.created_at}
   modifiedTime={image.updated_at}
   authorName={displayName}
-  authorUrl={`${$page.url.origin}/u/${owner}`}
+  authorUrl={`${page.url.origin}/u/${owner}`}
   tags={image.tags && image.tags.length > 0 ? image.tags : undefined}
 />
 

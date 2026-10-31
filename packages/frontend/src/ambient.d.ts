@@ -1,6 +1,3 @@
-/// <reference types="vite-plugin-pwa/client" />
-/// <reference types="vite-plugin-pwa/info" />
-
 declare module '$env/dynamic/public' {
   export const PUBLIC_LOG_LEVEL: string;
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { beforeNavigate } from '$app/navigation';
   import { authStore } from '$lib/stores/auth.svelte';
   import { Menu, X, Telescope, FileText, Code2 } from '@lucide/svelte';
@@ -18,7 +18,7 @@
   const overviewPages = getOverviewPages(docsManifest);
   const docsSections = groupDocsBySection(docsManifest, ['Deploy', 'Develop', 'Usage']);
 
-  const currentPath = $derived($page.url.pathname);
+  const currentPath = $derived(page.url.pathname);
 
   // svelte-ignore state_referenced_locally
   let isVisible = $state(!hideOnTop);

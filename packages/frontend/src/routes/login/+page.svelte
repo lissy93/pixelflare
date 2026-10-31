@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { getUserInfo, type UserInfo, API_BASE_URL } from '$lib/api/client';
   import { t, m } from '$lib/utils/language';
   import { handleError, getUserMessage } from '$lib/utils/errors';
@@ -44,8 +44,8 @@
     allProviders.filter((p) => enabledProviderIds.has(p.authJsId || p.id))
   );
 
-  const callbackUrl = $derived($page.url.searchParams.get('callbackUrl') || '/app');
-  const showLogoutMessage = $derived($page.url.searchParams.get('logged_out') === 'true');
+  const callbackUrl = $derived(page.url.searchParams.get('callbackUrl') || '/app');
+  const showLogoutMessage = $derived(page.url.searchParams.get('logged_out') === 'true');
 
   // Constants
   const getFormId = (providerId: string) => `oauth-form-${providerId}`;

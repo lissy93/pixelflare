@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
 
   onMount(() => {
     function handleKeydown(e: KeyboardEvent) {
@@ -10,7 +10,7 @@
         e.preventDefault();
 
         // If not on search page, navigate there
-        if (!$page.url.pathname.startsWith('/app/search')) {
+        if (!page.url.pathname.startsWith('/app/search')) {
           goto('/app/search');
         }
 
