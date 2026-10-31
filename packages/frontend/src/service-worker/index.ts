@@ -1,20 +1,21 @@
 /**
  * Service Worker
  *
- * Precaches the build output and static files, then serves them cache-first.
- * Everything else (pages, API, auth, CDN images) is left to the network
+ * Precaches build and static files and serves them cache-first, everything else hits the network
  */
 
 import { dev, version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { self } from '$app/service-worker';
 
-const CACHE = `pixflare-${version}`;
+const PREFIX = 'pixflare-';
+const CACHE = `${PREFIX}${version}`;
+const LEGACY_CACHE = `workbox-precache-v2-${self.registration.scope}`;
 
-// Manifest paths are relative to the base path, which is also where this worker is served from
+// Manifest paths are relative to where the worker is served
 const toPathname = ({ path }: { path: string }) => new URL(path, self.location.href).pathname;
 
-// Kit registers the worker in dev too, where caching would just serve stale files
+// Kit registers us in dev too, don't cache there
 const BUILD = dev ? [] : immutable.map(toPathname);
 const STATIC = dev ? [] : assets.map(toPathname);
 const PRECACHED = new Set([...BUILD, ...STATIC]);
@@ -23,7 +24,7 @@ async function precache() {
   const cache = await caches.open(CACHE);
   const toFetch = [...STATIC];
 
-  // Build files are content hashed so never change, reuse last deploy's copy instead of re-downloading
+  // Hashed build files never change, so reuse the last deploy's copies
   for (const path of BUILD) {
     const previous = await caches.match(path);
     if (previous) await cache.put(path, previous);
@@ -33,9 +34,11 @@ async function precache() {
   await cache.addAll(toFetch);
 }
 
+// Cache storage is shared with the /docs worker, so only clear our own
 async function deleteOldCaches() {
   for (const key of await caches.keys()) {
-    if (key !== CACHE) await caches.delete(key);
+    const ours = key.startsWith(PREFIX) || key === LEGACY_CACHE;
+    if (ours && key !== CACHE) await caches.delete(key);
   }
 }
 

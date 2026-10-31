@@ -43,10 +43,9 @@
     });
   });
 
-  // Kit polls for new deploys, swap over when the user next changes page rather than mid-task
-  // (same-route navs like search-as-you-type stay client side)
+  // Swap to a new deploy on the next page change, query-only navs (like search) stay put
   beforeNavigate(({ willUnload, from, to }) => {
-    const changingPage = to?.route.id !== from?.route.id;
+    const changingPage = to?.url.pathname !== from?.url.pathname;
     if (updated.current && !willUnload && to && changingPage) location.href = to.url.href;
   });
 </script>

@@ -7,7 +7,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    // Kit 3 no longer reads svelte.config.js, all its config lives here now
     sveltekit({
       preprocess: vitePreprocess(),
       adapter: adapter({
@@ -20,7 +19,7 @@ export default defineConfig({
         assets: '',
         relative: false,
       },
-      // Deprecated in favour of #lib subpath imports, but moving 1k+ imports is its own job
+      // Deprecated, kept until $lib imports move to #lib
       alias: {
         $lib: './src/lib',
         '$lib/*': './src/lib/*',

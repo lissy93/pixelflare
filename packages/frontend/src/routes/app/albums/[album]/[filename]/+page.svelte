@@ -134,7 +134,7 @@
     const album = page.params.album;
     const filename = page.params.filename;
 
-    // Always set on this route, page.params is just typed across every route now
+    // Always set on this route, kit just types them as optional
     if (!album || !filename) return;
 
     if (lastLoadedFilename === filename && !isRetry) {

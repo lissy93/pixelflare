@@ -25,7 +25,7 @@ export const handle: Handle = async ({ event, resolve }) => {
  * Ensures sensitive error details never leak to clients
  */
 export const handleError: HandleServerError = ({ kind, error }) => {
-  // Kit 3 routes our own error(...) calls through here too, they're already safe and not worth logging
+  // Our own error() calls, already safe to show
   if (kind === 'app') return error;
 
   // Log error server-side for debugging (Cloudflare logs)
@@ -34,6 +34,6 @@ export const handleError: HandleServerError = ({ kind, error }) => {
     error: error instanceof Error ? error.message : error,
   });
 
-  // Framework errors (404s etc) already carry a safe message, anything unexpected stays generic
+  // 404s etc are safe as is, hide anything unexpected
   return kind === 'unknown' ? { message: 'Something went wrong. Please try again.' } : error;
 };
