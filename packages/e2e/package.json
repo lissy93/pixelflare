@@ -16,7 +16,7 @@
   "author": "Alicia Sykes <https://aliciasykes.com>",
   "license": "MIT",
   "dependencies": {
-    "dotenv": "^18.0.8",
+    "dotenv": "^18.0.9",
     "sharp": "^0.35.5"
   }
 }
