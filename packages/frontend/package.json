@@ -47,7 +47,7 @@
     "@cloudflare/workers-types": "catalog:",
     "@libsql/client": "^0.18.0",
     "@pixflare/tooling": "workspace:*",
-    "@sveltejs/adapter-cloudflare": "^7.2.9",
+    "@sveltejs/adapter-cloudflare": "^8.0.1",
     "@sveltejs/kit": "^2.70.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/forms": "^0.5.11",
