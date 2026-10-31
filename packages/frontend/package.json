@@ -15,7 +15,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && wrangler pages deploy .svelte-kit/cloudflare --project-name pixflare-production-frontend --branch main",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "type-check": "pnpm run check",
     "lint": "eslint .",
@@ -55,7 +55,6 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/topojson-client": "^3.1.5",
-    "@vite-pwa/sveltekit": "^1.1.0",
     "autoprefixer": "^10.6.1",
     "daisyui": "^5.7.50",
     "postcss": "^8.5.31",
@@ -63,9 +62,6 @@
     "svelte-check": "^4.7.7",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
-    "vite": "^8.3.5",
-    "vite-plugin-pwa": "^2.0.0",
-    "workbox-build": "^7.4.1",
-    "workbox-window": "^7.4.1"
+    "vite": "^8.3.5"
   }
 }

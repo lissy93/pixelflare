@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**10 workspace packages** · **33 dependencies** · **37 dev dependencies**
+**10 workspace packages** · **33 dependencies** · **35 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -144,7 +144,7 @@ Internal packages in the monorepo.
 - `topojson-client`
 - `tslib`
 
-**Dev Dependencies (23):**
+**Dev Dependencies (19):**
 
 - `@cloudflare/workers-types`
 - `@libsql/client`
@@ -157,7 +157,6 @@ Internal packages in the monorepo.
 - `@tailwindcss/vite`
 - `@types/node`
 - `@types/topojson-client`
-- `@vite-pwa/sveltekit`
 - `autoprefixer`
 - `daisyui`
 - `postcss`
@@ -166,9 +165,6 @@ Internal packages in the monorepo.
 - `tailwindcss`
 - `tsx`
 - `vite`
-- `vite-plugin-pwa`
-- `workbox-build`
-- `workbox-window`
 
 ---
 
@@ -271,7 +267,6 @@ Complete list of third-party packages.
 | `@uppy/svelte`                      | prod | @pixflare/frontend                |
 | `@uppy/thumbnail-generator`         | prod | @pixflare/frontend                |
 | `@uppy/xhr-upload`                  | prod | @pixflare/frontend                |
-| `@vite-pwa/sveltekit`               | dev  |                                   |
 | `@vite-pwa/vitepress`               | dev  |                                   |
 | `@vitest/coverage-v8`               | dev  |                                   |
 | `@vueuse/core`                      | dev  |                                   |
@@ -308,11 +303,10 @@ Complete list of third-party packages.
 | `typescript`                        | dev  | @pixflare/tooling                 |
 | `typescript-eslint`                 | dev  | @pixflare/tooling                 |
 | `vite`                              | dev  |                                   |
-| `vite-plugin-pwa`                   | dev  | @pixflare/frontend                |
+| `vite-plugin-pwa`                   | dev  |                                   |
 | `vitepress`                         | dev  |                                   |
 | `vitest`                            | dev  |                                   |
-| `workbox-build`                     | dev  | @pixflare/frontend                |
-| `workbox-window`                    | dev  |                                   |
+| `workbox-build`                     | dev  |                                   |
 | `wrangler`                          | dev  |                                   |
 | `zod`                               | prod | @pixflare/api                     |
 
