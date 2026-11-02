@@ -11,6 +11,7 @@ import { createRouter } from '@/lib/router';
 import { auditLoggerMiddleware } from '@/middleware/audit-logger';
 import { authMiddleware } from '@/middleware/auth';
 import { createGlobalRateLimitMiddleware } from '@/middleware/global-rate-limit';
+import { mcpRoute } from '@/schemas/mcp';
 import { cdnRouter } from '../cdn';
 import { albumsRouter } from './albums';
 import { analyticsRouter } from './analytics';
@@ -37,6 +38,9 @@ export const apiRouter = createRouter();
 
 // Register Bearer security scheme
 registerSecurityScheme(apiRouter);
+
+// MCP is served outside this router (see routes/mcp.ts), so only register its docs
+apiRouter.openAPIRegistry.registerPath(mcpRoute);
 
 // Configure OpenAPI metadata (includes webhooks)
 apiRouter.doc('/openapi.json', openApiConfig);

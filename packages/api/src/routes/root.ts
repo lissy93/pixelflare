@@ -3,7 +3,7 @@
  */
 
 import { Hono } from 'hono';
-import { SITE, LINKS, LEGAL, AUTHOR } from '@pixflare/config';
+import { SITE, LINKS, LEGAL, AUTHOR, MCP_PATH } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getVersion, getEnvironment } from '@/lib/env';
 import { tryAuthenticate } from '@/middleware/auth';
@@ -38,6 +38,7 @@ rootRouter.get('/', async (c) => {
       web_ui: baseUrl,
       docs: LINKS.docs,
       api_spec: `${baseUrl}/api/v1/docs`,
+      mcp: `${baseUrl}/api/v1${MCP_PATH}`,
       github: LINKS.github,
     },
     legal: {

@@ -9,6 +9,7 @@
 import type { ExportedHandlerScheduledHandler } from '@cloudflare/workers-types';
 import { initAuthConfig, authHandler } from '@hono/auth-js';
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { MCP_PATH } from '@pixflare/config';
 import type {
   Env,
   VariantQueueMessage,
@@ -27,6 +28,7 @@ import { handleVariantQueue } from '@/queue/variant-consumer';
 import { handleWebhookQueue } from '@/queue/webhook-consumer';
 import { apiRouter } from '@/routes/api';
 import { cdnRouter } from '@/routes/cdn';
+import { createMcpRouter } from '@/routes/mcp';
 import { rootRouter } from '@/routes/root';
 import { createAuthConfig } from './lib/authjs';
 
@@ -199,6 +201,12 @@ app.on(['GET', 'POST'], '/auth/*', async (c, next) => {
   }
   return c.json({ code: 'NOT_FOUND', message: 'Auth.js not configured' }, 404);
 });
+
+// MCP endpoint, before /v1 so apiRouter's middleware only runs on each tool call's inner request
+app.route(
+  `/v1${MCP_PATH}`,
+  createMcpRouter((req, c) => app.request(req, undefined, c.env, c.executionCtx))
+);
 
 // Mount routers
 app.route('/v1', apiRouter); // Private API routes
