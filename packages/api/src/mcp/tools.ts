@@ -105,7 +105,8 @@ export const TOOLS: McpTool[] = [
 const ANNOTATIONS: Record<ScopedMethod, ToolAnnotations> = {
   GET: { readOnlyHint: true, openWorldHint: false },
   POST: { destructiveHint: false, openWorldHint: false },
-  PATCH: { idempotentHint: true, openWorldHint: false },
+  // not idempotent, as a relative expiry like 30d is recomputed from now on every call
+  PATCH: { openWorldHint: false },
   DELETE: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
 };
 
