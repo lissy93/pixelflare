@@ -214,6 +214,14 @@ describe('MCP endpoint', () => {
       });
     });
 
+    it('wraps array responses in an object for legacy clients', async () => {
+      const images = [{ id: 'a' }, { id: 'b' }];
+      dispatch.mockResolvedValueOnce(Response.json(images));
+      const res = await legacy('tools/call', { name: 'get_image', arguments: { id: 'a,b' } });
+
+      expect((await rpc(res)).result?.structuredContent).toEqual({ result: images });
+    });
+
     it('returns REST errors as isError results', async () => {
       dispatch.mockResolvedValueOnce(
         Response.json({ code: 'NOT_FOUND', message: 'Image not found' }, { status: 404 })
