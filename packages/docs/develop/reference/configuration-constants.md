@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**278 constants** across **28 categories**
+**282 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -1465,6 +1465,38 @@ IMAGE_QUALITY_PRESETS.default;
 
 ---
 
+## Mcp
+
+**Source:** [`config/src/mcp.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/mcp.ts)
+
+### `MCP_PATH`
+
+```typescript
+'/mcp';
+```
+
+### `MCP_SERVER_NAME`
+
+```typescript
+'pixelflare';
+```
+
+### `MCP_MAX_BODY_BYTES`
+
+```typescript
+64 * 1024;
+```
+
+### `MCP_INSTRUCTIONS`
+
+```typescript
+[
+  "Manage the user's Pixelflare image library: images, albums and tags.",
+  'To upload, call creat...
+```
+
+---
+
 ## Mime Types
 
 **Source:** [`config/src/mime-types.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/mime-types.ts)
@@ -2062,5 +2094,5 @@ false;
 
 ---
 
-**Total Categories:** 28
-**Total Constants:** 278
+**Total Categories:** 29
+**Total Constants:** 282

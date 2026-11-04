@@ -74,16 +74,17 @@ export const authMiddleware = createMiddleware<{ Bindings: Env; Variables: { aut
   }
 );
 
+// Scopes only restrict API keys, sessions get full access
+export function hasScopes(auth: AuthContext, ...requiredScopes: string[]): boolean {
+  return !auth.isApiKey || requiredScopes.every((scope) => auth.scopes?.includes(scope));
+}
+
 export function requireScopes(...requiredScopes: string[]) {
   return createMiddleware<{ Bindings: Env; Variables: { auth: AuthContext } }>(async (c, next) => {
     const auth = c.get('auth');
     if (!auth) return unauthorized(c);
 
-    if (!auth.isApiKey) return next();
-
-    const hasAllScopes = requiredScopes.every((scope) => auth.scopes?.includes(scope));
-
-    if (!hasAllScopes) {
+    if (!hasScopes(auth, ...requiredScopes)) {
       return c.json(
         {
           code: 'FORBIDDEN',

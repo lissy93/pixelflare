@@ -29,6 +29,7 @@
     "@aws-sdk/client-s3": "^3.1156.0",
     "@hono/auth-js": "^1.1.1",
     "@hono/zod-openapi": "^1.6.3",
+    "@modelcontextprotocol/server": "2.4.0",
     "@pixflare/config": "workspace:*",
     "@pixflare/shared": "workspace:*",
     "@scalar/hono-api-reference": "^0.12.14",

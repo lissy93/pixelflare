@@ -6,7 +6,7 @@
 
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { MiddlewareHandler } from 'hono';
-import type { Env } from '@pixflare/shared/types';
+import type { ApiKeyScope, Env } from '@pixflare/shared/types';
 import { getDb, type Database } from '@/lib/db';
 import { validationHook } from '@/lib/validation-hook';
 import type { AuthContext } from '@/middleware/auth';
@@ -41,35 +41,31 @@ export function createRouter() {
   return router;
 }
 
+export type ScopedMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+/**
+ * Scope each HTTP method needs
+ * Common pattern: GET = read, POST/PATCH = write, DELETE = delete
+ */
+export const METHOD_SCOPES: Record<ScopedMethod, ApiKeyScope> = {
+  GET: 'read',
+  POST: 'write',
+  PATCH: 'write',
+  DELETE: 'delete',
+};
+
 /**
  * Apply scope requirements based on HTTP method
- * Common pattern: GET = read, POST/PATCH = write, DELETE = delete
  */
 export function requireScopesByMethod(): MiddlewareHandler<RouterContext> {
   return async (c, next) => {
-    const method = c.req.method;
+    const scope: ApiKeyScope | undefined = METHOD_SCOPES[c.req.method as ScopedMethod];
+    if (!scope) return next();
 
     type AuthOnlyContext = { Bindings: Env; Variables: { auth: AuthContext } };
-
-    if (method === 'GET') {
-      return requireScopes('read')(
-        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
-        next
-      );
-    }
-    if (method === 'POST' || method === 'PATCH') {
-      return requireScopes('write')(
-        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
-        next
-      );
-    }
-    if (method === 'DELETE') {
-      return requireScopes('delete')(
-        c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
-        next
-      );
-    }
-
-    await next();
+    return requireScopes(scope)(
+      c as unknown as Parameters<MiddlewareHandler<AuthOnlyContext>>[0],
+      next
+    );
   };
 }

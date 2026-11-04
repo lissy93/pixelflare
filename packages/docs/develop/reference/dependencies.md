@@ -9,7 +9,7 @@ priority: 45
 Complete inventory of package dependencies across the project.
 
 :::info Dependencies Overview
-**10 workspace packages** · **33 dependencies** · **35 dev dependencies**
+**10 workspace packages** · **34 dependencies** · **35 dev dependencies**
 :::
 
 :::tip Auto-generated
@@ -26,13 +26,14 @@ Internal packages in the monorepo.
 
 **Path:** [`packages/api`](https://github.com/Lissy93/pixelflare/tree/main/packages/api)
 
-**Dependencies (12):**
+**Dependencies (13):**
 
 - `@auth/core`
 - `@auth/drizzle-adapter`
 - `@aws-sdk/client-s3`
 - `@hono/auth-js`
 - `@hono/zod-openapi`
+- `@modelcontextprotocol/server`
 - `@pixflare/config`
 - `@pixflare/shared`
 - `@scalar/hono-api-reference`
@@ -252,6 +253,7 @@ Complete list of third-party packages.
 | `@inlang/paraglide-js`              | prod | @pixflare/i18n                    |
 | `@libsql/client`                    | dev  |                                   |
 | `@lucide/svelte`                    | prod | @pixflare/frontend                |
+| `@modelcontextprotocol/server`      | prod | @pixflare/api                     |
 | `@scalar/hono-api-reference`        | prod | @pixflare/api                     |
 | `@sveltejs/adapter-cloudflare`      | dev  |                                   |
 | `@sveltejs/kit`                     | dev  |                                   |

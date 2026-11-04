@@ -268,6 +268,15 @@ export const openApiConfig = {
       description: 'Check API health, service status, and system information.',
     },
     {
+      name: 'MCP',
+      description:
+        'Model Context Protocol endpoint, so AI assistants can manage your library with an API key.',
+      externalDocs: {
+        url: 'https://pixelflare.cc/docs/usage/mcp',
+        description: 'MCP Guide',
+      },
+    },
+    {
       name: 'Public Profiles',
       description:
         'Public (unauthenticated) endpoints for viewing user profiles, albums, and images. No authentication required.',
@@ -305,7 +314,7 @@ export const openApiConfig = {
     },
     {
       name: 'Misc',
-      tags: ['Status'],
+      tags: ['Status', 'MCP'],
     },
   ],
   // security: [{ Bearer: [] }], // If set, then auth explicitly required for all endpoints.

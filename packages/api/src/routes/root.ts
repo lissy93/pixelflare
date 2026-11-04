@@ -3,8 +3,9 @@
  */
 
 import { Hono } from 'hono';
-import { SITE, LINKS, LEGAL, AUTHOR } from '@pixflare/config';
+import { SITE, LINKS, LEGAL, AUTHOR, MCP_PATH } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
+import { buildApiUrl } from '@pixflare/shared/urls';
 import { getVersion, getEnvironment } from '@/lib/env';
 import { tryAuthenticate } from '@/middleware/auth';
 
@@ -32,12 +33,13 @@ rootRouter.get('/', async (c) => {
       title,
       message,
       icon: `${baseUrl}${SITE.icon}`,
-      schema: `${baseUrl}/api/v1/openapi.json`,
+      schema: buildApiUrl(c.env.API_HOST, '/v1/openapi.json'),
     },
     links: {
       web_ui: baseUrl,
       docs: LINKS.docs,
-      api_spec: `${baseUrl}/api/v1/docs`,
+      api_spec: buildApiUrl(c.env.API_HOST, '/v1/docs'),
+      mcp: buildApiUrl(c.env.API_HOST, `/v1${MCP_PATH}`),
       github: LINKS.github,
     },
     legal: {

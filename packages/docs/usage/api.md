@@ -32,7 +32,7 @@ We also have [Interactive API Documentation](https://pixelflare.cc/api/v1/docs) 
 :::
 
 :::info Note
-The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Sep 2026 from version 1.0.0 of the spec. It contains all 64 endpoints, 15 resource groups and 88 (43 GET · 25 POST · 8 PATCH · 12 DELETE).
+The below content was auto-generated from our [`openapi.json`](https://pixelflare.cc/api/v1/openapi.json)in Nov 2026 from version 1.0.0 of the spec. It contains all 65 endpoints, 16 resource groups and 89 (26 POST · 43 GET · 8 PATCH · 12 DELETE).
 It will re-generate on the next major update, unless triggered sooner with `make docs-gen`.
 :::
 
@@ -59,6 +59,7 @@ It will re-generate on the next major update, unless triggered sooner with `make
   - [Image Serving](#image-serving)
 - **Misc**
   - [Status](#status)
+  - [MCP](#mcp)
 
 ---
 
@@ -7083,6 +7084,60 @@ Returns all-time platform statistics including total images, users, requests, an
 **Responses:**
 
 **200:** Global statistics
+
+---
+
+### MCP
+
+Model Context Protocol endpoint, so AI assistants can manage your library with an API key.
+
+[📖 MCP Guide](https://pixelflare.cc/docs/usage/mcp)
+
+#### <span class="method-badge method-post">POST</span> /mcp {#post-mcp}
+
+> [!WARNING] Authentication Required
+> This endpoint requires authentication: Bearer
+
+Model Context Protocol endpoint for AI assistants, over stateless Streamable HTTP. Requires an API key, and only lists the tools its scopes allow. Each tool call runs as the matching REST request. Returns 401 without an API key, 405 for anything but POST, 413 for bodies over 64 KB, or 415 for non - JSON bodies.
+
+**Request Body:**
+
+- **`jsonrpc`** <span class="required-badge">required</span>
+  - **Type:** `"2.0"`
+  - **Description:**
+- **`id`** <span class="optional-badge">optional</span>
+  - **Type:** `any`
+  - **Description:**
+- **`method`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:**
+  - **Example:** `"tools/list"`
+- **`params`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:**
+
+**Responses:**
+
+**200:** JSON-RPC response (older clients may get it as an SSE stream)
+
+**202:** Notification accepted
+
+**401:** Unauthorised - Authentication required
+
+**Response 401:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
 
 ---
 

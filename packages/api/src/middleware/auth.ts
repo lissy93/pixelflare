@@ -9,6 +9,7 @@
 export type { AuthContext, AccessJwtClaims } from './auth/index';
 export {
   authMiddleware,
+  hasScopes,
   requireScopes,
   tryAuthenticate,
   verifyAccessJwt,
