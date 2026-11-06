@@ -93,7 +93,7 @@ ChatGPT and most claude.ai connectors can't connect yet. They only sign in with 
 | Tool            | What it does                                                        | Scope    |
 | --------------- | ------------------------------------------------------------------- | -------- |
 | `list_images`   | Search and filter images by album, tag or date, a page at a time    | `read`   |
-| `get_image`     | Get one image, with its CDN, variant and short URLs                 | `read`   |
+| `get_image`     | Get one image, with its CDN and variant URLs                        | `read`   |
 | `list_albums`   | List your albums                                                    | `read`   |
 | `list_tags`     | List your tags, most used first                                     | `read`   |
 | `get_usage`     | Show how many images you have against your plan's limit             | `read`   |

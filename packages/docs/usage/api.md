@@ -265,7 +265,7 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Example:** `"cc-by"`
 - **`visibility`** <span class="optional-badge">optional</span>
   - **Type:** `"public" | "private" | "unlisted"`
-  - **Description:** Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public
+  - **Description:** Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to unlisted
   - **Example:** `"public"`
 - **`expiration`** <span class="optional-badge">optional</span>
   - **Type:** `string`

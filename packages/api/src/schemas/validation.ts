@@ -254,7 +254,7 @@ export const schemas = {
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
         description:
-          'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public',
+          'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to unlisted',
       }),
       expiration: z.string().optional().openapi({
         example: '30d',

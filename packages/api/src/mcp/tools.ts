@@ -44,7 +44,7 @@ export const TOOLS: McpTool[] = [
     name: 'get_image',
     method: 'GET',
     path: '/images/{id}',
-    description: 'Get one image by ID, with its CDN, variant and short URLs.',
+    description: 'Get one image by ID, with its CDN and variant URLs.',
   },
   {
     name: 'create_image',
