@@ -1,4 +1,4 @@
-import type { VariantPreset } from '@pixflare/config';
+import type { ExpirationKey, VariantPreset } from '@pixflare/config';
 import type { ApiKeyScope } from './auth';
 
 export interface PaginatedResponse<T> {
@@ -15,7 +15,7 @@ export interface CreateImageRequest {
   nsfw?: boolean;
   license?: string;
   visibility?: 'public' | 'private' | 'unlisted';
-  expiration?: string;
+  expiration?: ExpirationKey;
   encrypt?: boolean;
   embed_license?: boolean;
   turnstile_token?: string;
@@ -33,7 +33,7 @@ export interface UpdateImageRequest {
   nsfw?: boolean;
   license?: string;
   visibility?: 'public' | 'private' | 'unlisted';
-  expiration?: string;
+  expiration?: ExpirationKey;
   is_private?: boolean;
   embed_license?: boolean;
 }
@@ -48,7 +48,7 @@ export interface ReplaceImageRequest {
   nsfw?: boolean;
   license?: string;
   visibility?: 'public' | 'private' | 'unlisted';
-  expiration?: string;
+  expiration?: ExpirationKey;
 }
 
 export interface GenerateVariantsRequest {

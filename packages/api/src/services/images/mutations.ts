@@ -38,6 +38,12 @@ import { triggerWebhooks } from '@/services/webhooks';
 import { getImage } from './queries';
 import { imageToResource } from './utils';
 
+// Absolute expiry date for a preset, counted from now. null means never
+function expiryDate(key: ExpirationKey): string | null {
+  const duration = EXPIRATION_OPTIONS.find((opt) => opt.key === key)?.duration;
+  return duration ? new Date(Date.now() + duration).toISOString() : null;
+}
+
 /**
  * Create a new image record
  */
@@ -68,12 +74,7 @@ export async function createImage(
   // Normalize tags
   const tagSlugs = (request.tags || []).map((tag) => normalizeSlug(tag));
 
-  // Calculate expiration date from expiration key
-  const expirationKey = (request.expiration as ExpirationKey) || DEFAULT_EXPIRATION;
-  const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-  const expirationDate = expirationOption?.duration
-    ? new Date(Date.now() + expirationOption.duration).toISOString()
-    : null;
+  const expirationDate = expiryDate(request.expiration ?? DEFAULT_EXPIRATION);
 
   // Handle encryption
   let isEncrypted = 0;
@@ -341,11 +342,7 @@ export async function updateImage(
 
   // Handle expiration
   if (request.expiration !== undefined) {
-    const expirationKey = request.expiration as ExpirationKey;
-    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-    updates.expiration_date = expirationOption?.duration
-      ? new Date(Date.now() + expirationOption.duration).toISOString()
-      : null;
+    updates.expiration_date = expiryDate(request.expiration);
   }
 
   // Handle privacy setting
@@ -584,11 +581,7 @@ export async function replaceImage(
 
   // Handle expiration
   if (request.expiration !== undefined) {
-    const expirationKey = request.expiration as ExpirationKey;
-    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-    updates.expiration_date = expirationOption?.duration
-      ? new Date(Date.now() + expirationOption.duration).toISOString()
-      : null;
+    updates.expiration_date = expiryDate(request.expiration);
   }
 
   // Update image record

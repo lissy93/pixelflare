@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { EXPIRATION_OPTIONS } from '@pixflare/config';
 import { openApiConfig } from '@/lib/api-docs-config';
 import {
   TOOLS,
@@ -71,6 +72,14 @@ describe('MCP tool schemas', () => {
       if (!hasBody) expect(operation.requestBody).toBeUndefined();
     }
   );
+
+  // agents only learn the valid presets from this enum
+  it.each(['create_image', 'update_image'])('%s lists the expiration presets', (name) => {
+    expect(schemaOf(name).properties.expiration).toMatchObject({
+      type: 'string',
+      enum: EXPIRATION_OPTIONS.map((opt) => opt.key),
+    });
+  });
 
   it('merges path params with the request body', () => {
     const schema = schemaOf('update_image');

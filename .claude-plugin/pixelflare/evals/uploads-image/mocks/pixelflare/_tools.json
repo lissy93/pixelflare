@@ -92,7 +92,8 @@
           },
           "expiration": {
             "type": "string",
-            "description": "When should this expire? Try \"7d\", \"30d\", or \"never\""
+            "enum": ["forever", "1hour", "1day", "1week", "1month", "1year"],
+            "description": "How long until it expires and is deleted. Defaults to forever"
           },
           "encrypt": {
             "type": "boolean",
