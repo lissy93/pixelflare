@@ -800,6 +800,16 @@
       "learn": false
     },
     {
+      "title": "MCP Server",
+      "description": "Let AI assistants manage your images over the Model Context Protocol",
+      "url": "/usage/mcp",
+      "section": "Usage",
+      "subsection": "Mcp",
+      "priority": 55,
+      "featured": false,
+      "learn": false
+    },
+    {
       "title": "Terraform Configuration Reference",
       "description": "Complete Terraform variable and output reference for Pixelflare deployment",
       "url": "/deploy/reference/terraform",
@@ -840,5 +850,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-08-29T16:13:59.825Z"
+  "generatedAt": "2026-11-06T16:18:16.103Z"
 }
