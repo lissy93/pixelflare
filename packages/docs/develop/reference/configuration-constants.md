@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**282 constants** across **29 categories**
+**283 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -1481,6 +1481,15 @@ IMAGE_QUALITY_PRESETS.default;
 'pixelflare';
 ```
 
+### `MCP_SERVER_INFO`
+
+```typescript
+{
+  title: SITE.title,
+  description: 'Upload, organise and embed your Pixelflare images',
+  website...
+```
+
 ### `MCP_MAX_BODY_BYTES`
 
 ```typescript
@@ -2095,4 +2104,4 @@ false;
 ---
 
 **Total Categories:** 29
-**Total Constants:** 282
+**Total Constants:** 283
