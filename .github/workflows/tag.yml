@@ -36,6 +36,7 @@ permissions:
 
 env:
   IS_MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+  PLUGIN_MANIFEST: .claude-plugin/pixelflare/.claude-plugin/plugin.json
 
 jobs:
   tag:
@@ -74,7 +75,15 @@ jobs:
             const { owner, repo } = context.repo;
             const pull_number = context.payload.pull_request.number;
 
-            const shipping = [/^packages\//, /^terraform\//, /^scripts\//, /^Makefile$/, /^pnpm-lock\.yaml$/];
+            // plugin changes ship too, as installs only update on a new version
+            const shipping = [
+              /^packages\//,
+              /^terraform\//,
+              /^scripts\//,
+              /^\.claude-plugin\//,
+              /^Makefile$/,
+              /^pnpm-lock\.yaml$/,
+            ];
 
             const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number });
             const shipped = files.some((f) => shipping.some((p) => p.test(f.filename)));
@@ -124,6 +133,8 @@ jobs:
             npm version patch --no-git-tag-version
           fi
           VERSION=$(node -p "require('./package.json').version")
+          # the plugin shares this version, so installs update with each release
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" "$PLUGIN_MANIFEST"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Commit version change
@@ -135,7 +146,7 @@ jobs:
           set -euo pipefail
           git config user.name 'Liss-Bot'
           git config user.email 'liss-bot@d0h.co'
-          git add package.json
+          git add package.json "$PLUGIN_MANIFEST"
           if git diff --cached --quiet; then
             echo "Already at $VERSION, nothing to commit"
             exit 0
