@@ -1,0 +1,20 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "pixelflare",
+  "owner": {
+    "name": "Alicia Sykes",
+    "url": "https://github.com/lissy93"
+  },
+  "metadata": {
+    "description": "Pixelflare's plugin for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "pixelflare",
+      "source": "./.claude-plugin/pixelflare",
+      "description": "Upload, organise and embed your Pixelflare images",
+      "category": "productivity",
+      "tags": ["images", "image-hosting", "cdn", "alt-text"]
+    }
+  ]
+}

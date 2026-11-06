@@ -16,11 +16,20 @@ The endpoint is `https://pixelflare.cc/api/v1/mcp`. On a self-hosted instance, s
 2. Put the key in an environment variable called `PIXELFLARE_API_KEY`, rather than pasting it into config files.
 3. Add the server to your client, using one of the snippets below.
 
-The key stays in your client's config, so the model never sees it.
+Your client sends the key with each request, so it never goes into the chat.
 
 ### Claude Code
 
-Add this to `.mcp.json` in your project. Claude Code fills in `${PIXELFLARE_API_KEY}` when it starts.
+The easiest way is the Pixelflare plugin. It connects the server, asks for your key when you install it, and teaches Claude how to upload images and use their URLs.
+
+```
+/plugin marketplace add lissy93/pixelflare
+/plugin install pixelflare@pixelflare
+```
+
+The plugin keeps your key in your system's credential store, so you can skip step 2. To change the key, or to use a self-hosted instance, run `/plugin configure pixelflare@pixelflare` and restart Claude Code. To get new versions, turn on auto-update for `pixelflare` under `/plugin` → Marketplaces.
+
+To set it up by hand instead, add this to `.mcp.json` in your project. Claude Code fills in `${PIXELFLARE_API_KEY}` when it starts.
 
 ```json
 {
