@@ -3,24 +3,26 @@
  *
  * Handles direct file uploads via signed URLs
  * Route: PUT /v1/upload/:id
+ * The signed URL is the only credential, so this runs before auth
  */
 
-import { UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
+import { ConflictError, UnauthorizedError, NotFoundError, ValidationError } from '@/lib/errors';
 import { createRouter } from '@/lib/router';
 import { getLogger } from '@/middleware/logging';
-import { getImageById } from '@/services/images';
+import { claimUploadToken, getImageById, releaseUploadToken } from '@/services/images';
 
 export const uploadRouter = createRouter();
 
 /**
  * Upload file to storage
  * This endpoint is called by the client after receiving a signed upload URL
- * from POST /v1/images
+ * from POST /v1/images or POST /v1/images/:id/replace
  */
 uploadRouter.put('/:id', async (c) => {
   const logger = getLogger(c);
   const imageId = c.req.param('id');
-  const auth = c.get('auth'); // Now available from auth middleware
+  const db = c.get('db');
+  let claimedTokenId: string | undefined;
 
   try {
     // Verify upload token
@@ -30,35 +32,15 @@ uploadRouter.put('/:id', async (c) => {
     }
 
     const { verifyUploadToken } = await import('@/lib/storage');
-    const isValid = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
-    if (!isValid) {
+    const tokenId = await verifyUploadToken(token, imageId, c.env.UPLOAD_TOKEN_SECRET);
+    if (!tokenId) {
       throw new UnauthorizedError('Invalid or expired upload token');
     }
 
     // Get image record
-    const db = c.get('db');
     const imageRecord = await getImageById(db, imageId);
     if (!imageRecord) {
       throw new NotFoundError('Image not found quite yet');
-    }
-
-    // Security: Verify authenticated user owns this image
-    if (imageRecord.owner !== auth.owner) {
-      logger.warn('Upload attempt for image owned by different user', {
-        imageId,
-        imageOwner: imageRecord.owner,
-        requestOwner: auth.owner,
-      });
-      throw new UnauthorizedError('You do not have permission to upload to this image');
-    }
-
-    // Get file data
-    const fileData = await c.req.arrayBuffer();
-    if (!fileData || fileData.byteLength === 0) {
-      throw new ValidationError('No file data provided', {
-        imageId,
-        receivedBytes: fileData?.byteLength || 0,
-      });
     }
 
     // Import upload services
@@ -69,8 +51,30 @@ uploadRouter.put('/:id', async (c) => {
       markImageAsUploaded: markUploaded,
     } = await import('@/services/upload');
 
-    // Validate file size (both header and actual body)
+    // Check the header's size first, so a huge upload is refused before it's read
     validateFileSize(c.req.header('content-length'), imageId);
+
+    // Claim the URL before reading the body, so it can only write one file
+    const claim = await claimUploadToken(db, imageRecord, tokenId);
+    if (claim === 'done') {
+      // repeating a finished upload, like a retry, succeeds without writing
+      return c.json({ success: true, message: 'File already uploaded', imageId }, 200);
+    }
+    if (claim === 'taken') {
+      throw new ConflictError('This upload URL has already been used or replaced');
+    }
+    claimedTokenId = tokenId;
+
+    // Get file data
+    const fileData = await c.req.arrayBuffer();
+    if (!fileData || fileData.byteLength === 0) {
+      throw new ValidationError('No file data provided', {
+        imageId,
+        receivedBytes: fileData?.byteLength || 0,
+      });
+    }
+
+    // Check the body's size too, as the header can be missing or wrong
     validateFileSize(String(fileData.byteLength), imageId);
 
     // Prepare metadata
@@ -193,8 +197,18 @@ uploadRouter.put('/:id', async (c) => {
 
     return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
   } catch (error) {
+    // Give the URL back so the client can retry, unless the record was deleted
+    if (claimedTokenId) {
+      try {
+        await releaseUploadToken(db, imageId, claimedTokenId);
+      } catch (releaseError) {
+        logger.warn('Failed to release upload token', { imageId, error: releaseError });
+      }
+    }
+
     if (
       error instanceof UnauthorizedError ||
+      error instanceof ConflictError ||
       error instanceof NotFoundError ||
       error instanceof ValidationError
     ) {

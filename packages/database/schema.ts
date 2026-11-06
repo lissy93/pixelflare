@@ -167,6 +167,7 @@ export const images = sqliteTable(
     is_encrypted: integer('is_encrypted').notNull().default(0), // Whether image is encrypted at rest
     key_version: integer('key_version'), // TMK version used to wrap the CEK
     embed_license: integer('embed_license').notNull().default(0), // Whether to embed license in file metadata
+    upload_token_id: text('upload_token_id'), // Id of the newest upload URL
   },
   (table) => ({
     ownerFilenameUnique: uniqueIndex('images_owner_filename_unique').on(

@@ -161,7 +161,7 @@ describe('toToolResult', () => {
     expect(result.content).toHaveLength(2);
     expect(result.content[1]).toEqual({
       type: 'text',
-      text: `Upload the file with: curl -T <file> -H "Authorization: Bearer $PIXELFLARE_API_KEY" "${url}"`,
+      text: `Upload the file with: curl -sS -T <file> '${url}'`,
     });
   });
 

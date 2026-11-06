@@ -46,29 +46,41 @@ describe('storage utilities', () => {
   });
 
   describe('verifyUploadToken', () => {
-    it('should verify valid upload token', async () => {
+    it("should verify valid upload token, returning the token's id", async () => {
       const imageId = 'img123';
-      const { url } = await generateSignedUploadUrl(imageId, 'api.example.com', 'test-secret');
+      const { url, tokenId } = await generateSignedUploadUrl(
+        imageId,
+        'api.example.com',
+        'test-secret'
+      );
       const token = new URL(url).searchParams.get('token')!;
 
-      const isValid = await verifyUploadToken(token, imageId, 'test-secret');
+      expect(await verifyUploadToken(token, imageId, 'test-secret')).toBe(tokenId);
+    });
 
-      expect(isValid).toBe(true);
+    it('should give each URL its own token id', async () => {
+      const first = await generateSignedUploadUrl('img123', 'api.example.com', 'test-secret');
+      const second = await generateSignedUploadUrl('img123', 'api.example.com', 'test-secret');
+
+      expect(first.tokenId).not.toBe(second.tokenId);
     });
 
     it('should reject invalid upload token', async () => {
-      const isValid = await verifyUploadToken('invalid-token', 'img123', 'test-secret');
-
-      expect(isValid).toBe(false);
+      expect(await verifyUploadToken('invalid-token', 'img123', 'test-secret')).toBeNull();
     });
 
     it('should reject token for wrong image ID', async () => {
       const { url } = await generateSignedUploadUrl('img123', 'api.example.com', 'test-secret');
       const token = new URL(url).searchParams.get('token')!;
 
-      const isValid = await verifyUploadToken(token, 'img456', 'test-secret');
+      expect(await verifyUploadToken(token, 'img456', 'test-secret')).toBeNull();
+    });
 
-      expect(isValid).toBe(false);
+    it('should reject token signed with another secret', async () => {
+      const { url } = await generateSignedUploadUrl('img123', 'api.example.com', 'other-secret');
+      const token = new URL(url).searchParams.get('token')!;
+
+      expect(await verifyUploadToken(token, 'img123', 'test-secret')).toBeNull();
     });
 
     it('should reject expired token', async () => {
@@ -79,9 +91,19 @@ describe('storage utilities', () => {
       });
       const token = btoa(payload);
 
-      const isValid = await verifyUploadToken(token, 'img123', 'test-secret');
+      expect(await verifyUploadToken(token, 'img123', 'test-secret')).toBeNull();
+    });
 
-      expect(isValid).toBe(false);
+    it('should reject an expired token with a valid signature', async () => {
+      const { url } = await generateSignedUploadUrl(
+        'img123',
+        'api.example.com',
+        'test-secret',
+        -60
+      );
+      const token = new URL(url).searchParams.get('token')!;
+
+      expect(await verifyUploadToken(token, 'img123', 'test-secret')).toBeNull();
     });
   });
 

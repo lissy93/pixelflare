@@ -59,7 +59,10 @@ apiRouter.route('/public/users', publicRouter);
 const { handleStripeWebhook } = await import('./billing-webhook');
 apiRouter.post('/billing/webhook', handleStripeWebhook);
 
-// Apply auth middleware to all API routes (except public routes and webhook)
+// Mount uploads BEFORE auth middleware, as the signed URL is the credential
+apiRouter.route('/upload', uploadRouter);
+
+// Apply auth middleware to all API routes (except the ones above)
 // Auth middleware handles all modes: Cloudflare Access, Auth.js, API keys, no-auth, and mock auth
 apiRouter.use('*', authMiddleware);
 
@@ -88,7 +91,6 @@ apiRouter.route('/profile', profileRouter);
 apiRouter.route('/custom-domain', customDomainRouter);
 apiRouter.route('/encryption', encryptionRouter);
 apiRouter.route('/status', statusRouter);
-apiRouter.route('/upload', uploadRouter);
 apiRouter.route('/user', userRouter);
 apiRouter.route('/webhooks', webhooksRouter);
 

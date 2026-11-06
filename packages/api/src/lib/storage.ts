@@ -18,11 +18,14 @@ export async function generateSignedUploadUrl(
   apiHost: string,
   uploadSecret: string,
   expiresIn: number = PRESIGNED_URL_EXPIRATION_SECONDS
-): Promise<{ url: string; expiresAt: string }> {
+): Promise<{ url: string; expiresAt: string; tokenId: string }> {
   const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
+  // Saved on the image too, so each URL works once and a newer one replaces it
+  const tokenId = crypto.randomUUID();
+
   // Generate a secure upload token with HMAC signature
-  const uploadToken = await generateUploadToken(imageId, expiresAt, uploadSecret);
+  const uploadToken = await generateUploadToken(imageId, tokenId, expiresAt, uploadSecret);
 
   // Ensure apiHost has a protocol (HTTPS by default, HTTP for localhost/dev)
   const isLocal =
@@ -30,10 +33,13 @@ export async function generateSignedUploadUrl(
   const protocol = isLocal ? 'http' : 'https';
   const hostWithProtocol = apiHost.startsWith('http') ? apiHost : `${protocol}://${apiHost}`;
 
-  // Return URL pointing to our upload endpoint
-  const url = `${hostWithProtocol}/v1/upload/${imageId}?token=${uploadToken}`;
+  // Encoded, as base64 can hold a + that would otherwise read as a space
+  const token = encodeURIComponent(uploadToken);
 
-  return { url, expiresAt };
+  // Return URL pointing to our upload endpoint
+  const url = `${hostWithProtocol}/v1/upload/${imageId}?token=${token}`;
+
+  return { url, expiresAt, tokenId };
 }
 
 /**
@@ -42,11 +48,13 @@ export async function generateSignedUploadUrl(
  */
 async function generateUploadToken(
   imageId: string,
+  tokenId: string,
   expiresAt: string,
   uploadSecret: string
 ): Promise<string> {
   const payload = JSON.stringify({
     imageId,
+    tokenId,
     expiresAt,
   });
 
@@ -70,32 +78,31 @@ async function generateUploadToken(
 }
 
 /**
- * Verify upload token signature and expiration
+ * Verify upload token signature and expiration, returning its id or null
  * SECURITY: Validates HMAC signature to prevent token forgery
  */
 export async function verifyUploadToken(
   token: string,
   imageId: string,
   uploadSecret: string
-): Promise<boolean> {
+): Promise<string | null> {
   try {
     const parts = token.split('.');
     if (parts.length !== 2) {
-      return false;
+      return null;
     }
 
     const [payloadB64, signature] = parts;
     const payload = JSON.parse(atob(payloadB64));
 
-    // Check if token is for the correct image
-    if (payload.imageId !== imageId) {
-      return false;
+    // Check if token is for the correct image, and has an id (old ones don't)
+    if (payload.imageId !== imageId || typeof payload.tokenId !== 'string') {
+      return null;
     }
 
-    // Check if token has expired
-    const expiresAt = new Date(payload.expiresAt);
-    if (expiresAt < new Date()) {
-      return false;
+    // Check if token has expired, counting an unreadable date as expired
+    if (!(new Date(payload.expiresAt).getTime() > Date.now())) {
+      return null;
     }
 
     // Verify HMAC signature
@@ -119,9 +126,9 @@ export async function verifyUploadToken(
       encoder.encode(JSON.stringify(payload))
     );
 
-    return valid;
+    return valid ? payload.tokenId : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

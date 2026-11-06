@@ -20,7 +20,7 @@ sequenceDiagram
     API-->>U: 4. {imageId, uploadUrl, token}
 
     U->>API: 5. PUT /v1/upload/:id?token=xxx<br/>(binary image data)
-    API->>API: 6. Validate token<br/>Strip EXIF (if enabled)
+    API->>D1: 6. Validate token, claim it<br/>(single use), strip EXIF
     API->>R2: 7. Store at<br/>{owner}/{album}/{filename}
     API->>D1: 8. Update uploaded=1
     API->>Q: 9. Enqueue variant generation

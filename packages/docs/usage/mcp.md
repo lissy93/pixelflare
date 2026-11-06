@@ -13,7 +13,7 @@ The endpoint is `https://pixelflare.cc/api/v1/mcp`. On a self-hosted instance, s
 ## Setup
 
 1. Create an API key in [Settings → API Keys](https://pixelflare.cc/app/settings/api-keys). The assistant only gets the tools that the key's scopes allow, so a read-only key is a good place to start.
-2. Put the key in an environment variable called `PIXELFLARE_API_KEY`, rather than pasting it into config files. The upload command reads it from there too.
+2. Put the key in an environment variable called `PIXELFLARE_API_KEY`, rather than pasting it into config files.
 3. Add the server to your client, using one of the snippets below.
 
 The key stays in your client's config, so the model never sees it.
@@ -110,9 +110,11 @@ Every tool call goes through the normal REST API. It gets the same validation, r
 Uploads take two steps. `create_image` creates the image and returns a signed upload URL, along with a ready-made command.
 
 ```bash
-curl -T photo.jpg -H "Authorization: Bearer $PIXELFLARE_API_KEY" "https://pixelflare.cc/api/v1/upload/abc123?token=..."
+curl -T photo.jpg 'https://pixelflare.cc/api/v1/upload/abc123?token=...'
 ```
 
-Assistants that can run shell commands, such as Claude Code, Cursor and VS Code, will run it for you. The upload URL expires after an hour.
+The signed URL is the upload's only credential, so the command doesn't need your API key. It works once and expires after an hour.
+
+Assistants that can run shell commands, such as Claude Code, Cursor and VS Code, will run it for you.
 
 Chat-only clients can manage your existing images, but they can't upload files yet.
