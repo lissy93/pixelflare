@@ -8,6 +8,14 @@ priority: 25
 
 All available commands for development, building, testing, and deployment.
 
+## Quick Start
+
+```bash
+make setup      # First-time setup
+make dev        # Start development
+pnpm docs:gen   # Generate documentation
+```
+
 :::info Commands Overview
 **33 Make targets** · **22 npm scripts**
 :::
@@ -84,13 +92,3 @@ Run with: `pnpm <script>` or `npm run <script>`
 | `clean`            | `rm -rf node_modules packages/*/node_modules packages/*/.svelte-kit packages/docs/.vitepress/dist`                                                                                                  |
 | `docs:gen`         | `node scripts/doc-gen/index.cjs`                                                                                                                                                                    |
 | `hold-my-beer`     | `pnpm docs:gen && pnpm lint && pnpm type-check && pnpm format && pnpm test`                                                                                                                         |
-
----
-
-**Quick Start:**
-
-```bash
-make setup      # First-time setup
-make dev        # Start development
-pnpm docs:gen   # Generate documentation
-```

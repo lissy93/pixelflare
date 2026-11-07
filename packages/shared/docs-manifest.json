@@ -211,16 +211,6 @@
       "learn": false
     },
     {
-      "title": "Docker Deployment",
-      "description": "Run Pixelflare on any Docker-compatible platform or container environment",
-      "url": "/deploy/docker-deployment",
-      "section": "Deploy",
-      "subsection": "Docker-deployment",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Encryption",
       "description": "Configure end-to-end encryption for images at rest with AES-256-GCM and hierarchical key management",
       "url": "/deploy/config/encryption",
@@ -451,16 +441,6 @@
       "learn": false
     },
     {
-      "title": "Documentation Components",
-      "description": "Guide to using custom Vue components in Pixelflare documentation",
-      "url": "/develop/reference/doc-components",
-      "section": "Develop",
-      "subsection": "Reference",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Encryption",
       "description": "End-to-end encryption for images at rest with HMAC-signed access tokens",
       "url": "/develop/encryption",
@@ -486,16 +466,6 @@
       "url": "/develop/github-actions",
       "section": "Develop",
       "subsection": "Github-actions",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "GitHub Embed Test",
-      "description": "Testing the GitHubFileEmbed component",
-      "url": "/develop/github-embed-test",
-      "section": "Develop",
-      "subsection": "Github-embed-test",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -850,5 +820,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-11-06T16:18:16.103Z"
+  "generatedAt": "2026-11-07T20:45:30.366Z"
 }
