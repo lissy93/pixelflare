@@ -36,11 +36,18 @@ const buildTree = () => {
           url: isLeaf ? page.url : undefined,
           description: isLeaf ? page.description : undefined,
           children: new Map(),
-          isExpanded: true, // Expanded by default
+          isExpanded: index === 0, // Only top-level sections start open
         });
       }
       current = current.children.get(part)!;
     });
+  });
+
+  // List each section's pages first, with sub-sections at the end
+  root.children.forEach((section) => {
+    section.children = new Map(
+      [...section.children].sort(([, a], [, b]) => Number(!a.url) - Number(!b.url))
+    );
   });
 
   return root;
