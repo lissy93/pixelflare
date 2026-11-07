@@ -13,6 +13,14 @@ import { claimUploadToken, getImageById, releaseUploadToken } from '@/services/i
 
 export const uploadRouter = createRouter();
 
+// Let an upload finish even if the client disconnects
+uploadRouter.use('/:id', async (c, next) => {
+  const ctx = c.executionCtx;
+  const handled = next();
+  ctx.waitUntil(handled);
+  await handled;
+});
+
 /**
  * Upload file to storage
  * This endpoint is called by the client after receiving a signed upload URL

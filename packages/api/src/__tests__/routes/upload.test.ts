@@ -43,6 +43,7 @@ vi.mock('@/lib/storage', async (importOriginal) => ({
 }));
 
 const env = createMockEnv();
+const ctx = { waitUntil: vi.fn(), passThroughOnException: vi.fn(), props: {} };
 
 // the real api router, so these also prove the route runs before auth
 const app = new OpenAPIHono<{ Bindings: Env; Variables: { logger: Logger } }>();
@@ -67,8 +68,13 @@ const tokenFor = async (imageId: string, expiresIn?: number) =>
   (await signedUrl(imageId, expiresIn)).query;
 
 // no Authorization header, just like curl -T with the signed URL
-const put = (query: string) =>
-  app.request(`/v1/upload/img123${query}`, { method: 'PUT', body: 'image bytes' }, env);
+const put = (query: string, init?: RequestInit) =>
+  app.request(
+    `/v1/upload/img123${query}`,
+    { method: 'PUT', body: 'image bytes', ...init },
+    env,
+    ctx
+  );
 
 const errorMessage = async (res: Response) =>
   (await res.json<{ error: { message: string } }>()).error.message;
@@ -156,13 +162,37 @@ describe('PUT /v1/upload/:id', () => {
     expect(mockMarkUploaded).not.toHaveBeenCalled();
   });
 
+  it('gives the URL back when the upload is cut off', async () => {
+    const cutOff = new ReadableStream({
+      pull: (controller) => controller.error(new Error('Network connection lost.')),
+    });
+    const { query, tokenId } = await signedUrl('img123');
+
+    const res = await put(query, { body: cutOff, duplex: 'half' } as RequestInit);
+
+    expect(res.status).toBe(400);
+    expect(mockRelease).toHaveBeenCalledWith(mockDb, 'img123', tokenId);
+    expect(mockUploadToR2).not.toHaveBeenCalled();
+  });
+
+  it('keeps the request alive until the upload finishes', async () => {
+    let store!: () => void;
+    mockUploadToR2.mockReturnValueOnce(new Promise<void>((resolve) => (store = resolve)));
+
+    const res = put(await tokenFor('img123'));
+    await vi.waitFor(() => expect(mockUploadToR2).toHaveBeenCalled());
+    const [[handled]] = ctx.waitUntil.mock.calls;
+    expect(await Promise.race([handled, Promise.resolve('pending')])).toBe('pending');
+    store();
+    await handled;
+
+    expect(mockMarkUploaded).toHaveBeenCalled();
+    expect((await res).status).toBe(200);
+  });
+
   it('turns away an oversized upload before claiming the URL', async () => {
     const { query } = await signedUrl('img123');
-    const res = await app.request(
-      `/v1/upload/img123${query}`,
-      { method: 'PUT', body: 'image bytes', headers: { 'content-length': '999999999' } },
-      env
-    );
+    const res = await put(query, { headers: { 'content-length': '999999999' } });
 
     expect(res.status).toBe(400);
     expect(await errorMessage(res)).toBe('File too large');
