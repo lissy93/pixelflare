@@ -49,10 +49,10 @@ graph LR
     M -->|Yes| N[Live!]
     M -->|No| O[Check Logs]
 
-    style N fill:#22c55e
-    style O fill:#ef4444
-    style D fill:#3b82f6
-    style E fill:#3b82f6
+    style N fill:#22c55e,color:#000
+    style O fill:#ef4444,color:#000
+    style D fill:#3b82f6,color:#000
+    style E fill:#3b82f6,color:#000
 ```
 
 ## Prerequisites

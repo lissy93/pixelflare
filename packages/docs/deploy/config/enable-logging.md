@@ -81,9 +81,9 @@ graph LR
     E -->|10% sample| F[Logpush Service]
     F -->|Every 5 min| G[R2 Bucket]
 
-    style D fill:#e3f2fd
-    style E fill:#fff3e0
-    style G fill:#e8f5e9
+    style D fill:#e3f2fd,color:#000
+    style E fill:#fff3e0,color:#000
+    style G fill:#e8f5e9,color:#000
 ```
 
 ### What Gets Logged

@@ -116,8 +116,8 @@ flowchart TB
     AJSReturn --> Done
     MockReturn --> Done
 
-    style CFA fill:#F6821F
-    style AJS fill:#4A90E2
-    style MOCK fill:#FFD700
-    style Done fill:#90E24A
+    style CFA fill:#F6821F,color:#000
+    style AJS fill:#4A90E2,color:#000
+    style MOCK fill:#FFD700,color:#000
+    style Done fill:#90E24A,color:#000
 ```
