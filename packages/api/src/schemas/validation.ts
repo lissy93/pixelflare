@@ -60,7 +60,7 @@ const licenseSchema = z.preprocess(
     .optional()
 );
 
-/** Expiry preset. never was in older docs, so it still works as forever */
+/** Expiry preset, with never accepted as forever */
 export const expirationSchema = z
   .preprocess(
     (val) => (val === 'never' ? 'forever' : val),

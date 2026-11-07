@@ -38,7 +38,7 @@ import { triggerWebhooks } from '@/services/webhooks';
 import { getImage } from './queries';
 import { imageToResource } from './utils';
 
-// Absolute expiry date for a preset, counted from now. null means never
+// Expiry date for a preset, counted from now, or null for never
 function expiryDate(key: ExpirationKey): string | null {
   const duration = EXPIRATION_OPTIONS.find((opt) => opt.key === key)?.duration;
   return duration ? new Date(Date.now() + duration).toISOString() : null;

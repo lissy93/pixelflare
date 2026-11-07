@@ -73,7 +73,6 @@ describe('MCP tool schemas', () => {
     }
   );
 
-  // agents only learn the valid presets from this enum
   it.each(['create_image', 'update_image'])('%s lists the expiration presets', (name) => {
     expect(schemaOf(name).properties.expiration).toMatchObject({
       type: 'string',

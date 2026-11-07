@@ -145,7 +145,6 @@ describe('imagesRouter', () => {
         mockEnv
       );
 
-    // an unknown value used to clear the expiry instead of failing
     it('rejects an unknown expiration without touching the image', async () => {
       const res = await patch({ expiration: '30d' });
 

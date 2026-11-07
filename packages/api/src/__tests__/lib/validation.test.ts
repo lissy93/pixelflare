@@ -292,7 +292,7 @@ describe('expiration', () => {
       expect(parse(key).data?.expiration).toBe(key);
     });
 
-    it('treats never as forever, as older docs used it', () => {
+    it('treats never as forever', () => {
       expect(parse('never').data?.expiration).toBe('forever');
     });
 
@@ -302,7 +302,6 @@ describe('expiration', () => {
       expect(result.data?.expiration).toBeUndefined();
     });
 
-    // these all used to be saved as never expiring
     it.each(['30d', '7d', '1d', '', 'FOREVER', 3600, null])('rejects %j', (value) => {
       expect(parse(value).success).toBe(false);
     });
