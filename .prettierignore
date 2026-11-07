@@ -83,3 +83,6 @@ wrangler.staging.toml
 wrangler.*.toml
 !wrangler.dev.toml
 !wrangler.pages.toml
+
+# Mocked tool output, not markdown
+.claude-plugin/*/evals/**/mocks/

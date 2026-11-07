@@ -1,0 +1,35 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "pixelflare",
+  "displayName": "Pixelflare",
+  "version": "0.1.28",
+  "description": "Upload, organise and embed your Pixelflare images",
+  "author": {
+    "name": "Alicia Sykes",
+    "url": "https://aliciasykes.com"
+  },
+  "homepage": "https://pixelflare.cc/docs/usage/mcp",
+  "repository": "https://github.com/lissy93/pixelflare",
+  "license": "MIT",
+  "keywords": ["images", "image-hosting", "cdn", "mcp"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://pixelflare.cc/docs/usage/mcp",
+  "supportUrl": "https://github.com/lissy93/pixelflare/issues",
+  "privacyPolicyUrl": "https://pixelflare.cc/docs/legal/privacy",
+  "termsOfServiceUrl": "https://pixelflare.cc/docs/legal/terms",
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "API key",
+      "description": "Create one at https://pixelflare.cc/app/settings/api-keys",
+      "sensitive": true,
+      "required": true
+    },
+    "api_url": {
+      "type": "string",
+      "title": "API URL",
+      "description": "Only change this if you self-host. Leave off the trailing slash.",
+      "default": "https://pixelflare.cc/api"
+    }
+  }
+}

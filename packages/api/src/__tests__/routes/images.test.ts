@@ -134,5 +134,31 @@ describe('imagesRouter', () => {
 
       expect(res.status).toBe(200);
     });
+
+    const patch = (body: unknown) =>
+      app.fetch(
+        new Request('http://localhost/images/img123', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        mockEnv
+      );
+
+    it('rejects an unknown expiration without touching the image', async () => {
+      const res = await patch({ expiration: '30d' });
+
+      expect(res.status).toBe(400);
+      expect(mockUpdateImage).not.toHaveBeenCalled();
+    });
+
+    it('passes never through as forever', async () => {
+      mockUpdateImage.mockResolvedValue(createMockImage());
+
+      const res = await patch({ expiration: 'never' });
+
+      expect(res.status).toBe(200);
+      expect(mockUpdateImage.mock.calls[0]?.[3]).toMatchObject({ expiration: 'forever' });
+    });
   });
 });

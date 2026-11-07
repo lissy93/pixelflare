@@ -133,7 +133,16 @@ describe('MCP endpoint', () => {
       );
       expect(init.result).toMatchObject({
         protocolVersion: LEGACY,
-        serverInfo: { name: 'pixelflare' },
+        serverInfo: {
+          name: 'pixelflare',
+          title: 'Pixelflare',
+          icons: [
+            {
+              src: 'https://pixelflare.cc/logo.png',
+              mimeType: 'image/png',
+            },
+          ],
+        },
         capabilities: { tools: {} },
       });
       expect(init.result?.instructions).toContain('create_image');

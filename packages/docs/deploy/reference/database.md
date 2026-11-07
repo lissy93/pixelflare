@@ -162,6 +162,7 @@ erDiagram
         integer is_encrypted
         integer key_version
         integer embed_license
+        text upload_token_id
     }
 
     tags {
@@ -522,6 +523,7 @@ erDiagram
 | `is_encrypted`     | `integer` - **NOT NULL**, **DEFAULT:** `0`<br/>_Whether image is encrypted at rest_        |
 | `key_version`      | `integer`<br/>_TMK version used to wrap the CEK_                                           |
 | `embed_license`    | `integer` - **NOT NULL**, **DEFAULT:** `0`<br/>_Whether to embed license in file metadata_ |
+| `upload_token_id`  | `text`<br/>_Id of the newest upload URL_                                                   |
 
 **Indexes:**
 
@@ -935,15 +937,16 @@ pnpm migrate:d1:local
 | 0000 | [`031_custom_licenses.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/031_custom_licenses.sql)                         | Custom Licenses table for user-created license definitions                | 22    |
 | 0000 | [`032_images_listing_index.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/032_images_listing_index.sql)               | Index for owner-scoped image listings sorted by newest first              | 3     |
 | 0000 | [`033_album_color_favourite.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/033_album_color_favourite.sql)             | Add colour and favourite settings to albums                               | 8     |
+| 0000 | [`034_image_upload_token.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/034_image_upload_token.sql)                   | Track each image's newest upload URL, so every URL works only once        | 4     |
 
-**Latest Migration:** [`033_album_color_favourite.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/033_album_color_favourite.sql)
+**Latest Migration:** [`034_image_upload_token.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/034_image_upload_token.sql)
 
 ---
 
 :::info Documentation Statistics
-**21 tables** · **257 columns** · **36 indexes** · **3 foreign keys** · **35 migrations**
+**21 tables** · **258 columns** · **36 indexes** · **3 foreign keys** · **36 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 
-Last updated: 2026-09-02
+Last updated: 2026-11-06
 :::

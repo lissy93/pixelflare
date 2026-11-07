@@ -125,7 +125,9 @@ export const createImageRoute = createRoute({
   tags: ['Images'],
   summary: 'Create image',
   description:
-    'Creates a new image resource and returns a signed upload URL. The image file should be uploaded to the returned upload URL within 1 hour. Returns 401 if unauthorized.',
+    'Creates a new image resource and returns a signed upload URL. PUT the image file to ' +
+    'that URL within 1 hour. It needs no other authentication, and works once. ' +
+    'Returns 401 if unauthorized.',
   security: [{ Bearer: ['write'] }],
   request: {
     body: {

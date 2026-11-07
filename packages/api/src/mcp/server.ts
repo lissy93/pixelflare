@@ -4,7 +4,12 @@
  */
 
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
-import { MCP_INSTRUCTIONS, MCP_MAX_BODY_BYTES, MCP_SERVER_NAME } from '@pixflare/config';
+import {
+  MCP_INSTRUCTIONS,
+  MCP_MAX_BODY_BYTES,
+  MCP_SERVER_INFO,
+  MCP_SERVER_NAME,
+} from '@pixflare/config';
 import { ApiError } from '@/lib/errors';
 import { createLogger } from '@/lib/logger';
 import { hasScopes, type AuthContext } from '@/middleware/auth';
@@ -24,7 +29,7 @@ export function handleMcp({ request, auth, version, dispatch }: McpRequest): Pro
 
   const createServer = () => {
     const server = new McpServer(
-      { name: MCP_SERVER_NAME, version },
+      { name: MCP_SERVER_NAME, version, ...MCP_SERVER_INFO },
       // a key's tools never change, so listen streams close straight away
       { instructions: MCP_INSTRUCTIONS, capabilities: { tools: { listChanged: false } } }
     );

@@ -83,3 +83,6 @@ wrangler.*.toml
 packages/docs/.vitepress/cache/
 packages/docs/.vitepress/dist/
 packages/docs/.vitepress/cache
+
+# claude plugin eval output
+.claude-plugin/pixelflare/evals/results/

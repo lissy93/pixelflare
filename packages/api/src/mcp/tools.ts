@@ -44,14 +44,15 @@ export const TOOLS: McpTool[] = [
     name: 'get_image',
     method: 'GET',
     path: '/images/{id}',
-    description: 'Get one image by ID, with its CDN, variant and short URLs.',
+    description: 'Get one image by ID, with its CDN and variant URLs.',
   },
   {
     name: 'create_image',
     method: 'POST',
     path: '/images',
     description:
-      'Create an image record and get a signed upload URL. The result ends with a curl command that uploads the file, which needs PIXELFLARE_API_KEY set in the shell.',
+      'Create an image record and get a signed upload URL, plus a curl command to upload ' +
+      'the file. The URL needs no API key, works once and expires after an hour.',
     omit: ['turnstile_token'],
     // without it the upload skips EXIF/GPS stripping
     required: ['content_type'],
@@ -105,7 +106,7 @@ export const TOOLS: McpTool[] = [
 const ANNOTATIONS: Record<ScopedMethod, ToolAnnotations> = {
   GET: { readOnlyHint: true, openWorldHint: false },
   POST: { destructiveHint: false, openWorldHint: false },
-  // not idempotent, as a relative expiry like 30d is recomputed from now on every call
+  // not idempotent, as a relative expiry like 1day is recomputed from now on every call
   PATCH: { openWorldHint: false },
   DELETE: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
 };
@@ -235,8 +236,8 @@ interface ApiBody extends ApiError {
 
 const text = (value: string) => ({ type: 'text' as const, text: value });
 
-const uploadCommand = (url: string) =>
-  `Upload the file with: curl -T <file> -H "Authorization: Bearer $PIXELFLARE_API_KEY" "${url}"`;
+// single quotes keep the url literal in sh and PowerShell alike
+const uploadCommand = (url: string) => `Upload the file with: curl -sS -T <file> '${url}'`;
 
 /** JSON becomes structured content (plus the same as text), errors become isError results */
 export async function toToolResult(res: Response): Promise<CallToolResult> {

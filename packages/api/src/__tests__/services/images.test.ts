@@ -55,6 +55,7 @@ describe('images service', () => {
         key_version: null,
         permission: 'inherit',
         embed_license: 0,
+        upload_token_id: null,
       };
 
       const result = imageToResource(image, ['nature', 'travel'], 'cdn.example.com', false);

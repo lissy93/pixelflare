@@ -1,0 +1,12 @@
+{
+  "description": "Says how to fix a missing API key or a broken API URL",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-start.sh" }
+        ]
+      }
+    ]
+  }
+}

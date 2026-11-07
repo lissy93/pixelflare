@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
+import { EXPIRATION_OPTIONS } from '@pixflare/config';
 import { ValidationError } from '@/lib/errors';
 import { schemas, validateBody } from '@/schemas/validation';
 
@@ -273,5 +274,36 @@ describe('validateBody', () => {
     await expect(validateBody(mockContext as any, schemas.createImage)).rejects.toThrow(
       'Invalid JSON body'
     );
+  });
+});
+
+describe('expiration', () => {
+  const keys = EXPIRATION_OPTIONS.map((opt) => opt.key);
+  const cases = [
+    ['createImage', schemas.createImage, { filename: 'test.jpg' }],
+    ['updateImage', schemas.updateImage, {}],
+    ['replaceImage', schemas.replaceImage, {}],
+  ] as const;
+
+  describe.each(cases)('schemas.%s', (_name, schema, base) => {
+    const parse = (expiration?: unknown) => schema.safeParse({ ...base, expiration });
+
+    it.each(keys)('accepts %s', (key) => {
+      expect(parse(key).data?.expiration).toBe(key);
+    });
+
+    it('treats never as forever', () => {
+      expect(parse('never').data?.expiration).toBe('forever');
+    });
+
+    it('leaves it unset when omitted', () => {
+      const result = parse();
+      expect(result.success).toBe(true);
+      expect(result.data?.expiration).toBeUndefined();
+    });
+
+    it.each(['30d', '7d', '1d', '', 'FOREVER', 3600, null])('rejects %j', (value) => {
+      expect(parse(value).success).toBe(false);
+    });
   });
 });

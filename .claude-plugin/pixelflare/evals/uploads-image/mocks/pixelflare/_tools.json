@@ -1,0 +1,116 @@
+{
+  "tools": [
+    {
+      "name": "create_image",
+      "description": "Create an image record and get a signed upload URL. The result ends with a curl command that uploads the file. The URL needs no API key, works once and expires after an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Your image filename with extension"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "MIME type - we'll detect it if you don't provide it"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "File size in bytes - max 100MB"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Width in pixels - we'll extract this from your file"
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Height in pixels - we'll extract this too"
+          },
+          "album": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Album to file the image in - defaults to \"images\""
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags for organising your images"
+          },
+          "strip_metadata": {
+            "type": "boolean",
+            "description": "Remove EXIF data from the image"
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Alt text for accessibility"
+          },
+          "nsfw": {
+            "type": "boolean",
+            "description": "Is this image NSFW?"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all-rights-reserved",
+                  "cc0",
+                  "pd",
+                  "cc-by",
+                  "cc-by-sa",
+                  "cc-by-nc",
+                  "cc-by-nc-sa",
+                  "cc-by-nd",
+                  "cc-by-nc-nd",
+                  "mit",
+                  "apache-2.0",
+                  "gpl-3.0"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^custom:[a-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "License for your image"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["public", "private", "unlisted"],
+            "description": "Who can see this? public (show in \"all images\" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to unlisted"
+          },
+          "expiration": {
+            "type": "string",
+            "enum": ["forever", "1hour", "1day", "1week", "1month", "1year"],
+            "description": "How long until it expires and is deleted. Defaults to forever"
+          },
+          "encrypt": {
+            "type": "boolean",
+            "description": "Encrypt image at rest with AES-256-GCM"
+          },
+          "embed_license": {
+            "type": "boolean",
+            "description": "Embed license information in file metadata (XMP/IPTC/EXIF)"
+          }
+        },
+        "required": ["filename", "content_type"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

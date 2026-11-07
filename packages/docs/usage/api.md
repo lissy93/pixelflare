@@ -216,7 +216,7 @@ Returns a paginated list of images with optional filtering by album, tags, searc
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
 
-Creates a new image resource and returns a signed upload URL. The image file should be uploaded to the returned upload URL within 1 hour. Returns 401 if unauthorized.
+Creates a new image resource and returns a signed upload URL. PUT the image file to that URL within 1 hour. It needs no other authentication, and works once. Returns 401 if unauthorized.
 
 **Request Body:**
 
@@ -265,12 +265,12 @@ Creates a new image resource and returns a signed upload URL. The image file sho
   - **Example:** `"cc-by"`
 - **`visibility`** <span class="optional-badge">optional</span>
   - **Type:** `"public" | "private" | "unlisted"`
-  - **Description:** Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public
+  - **Description:** Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to unlisted
   - **Example:** `"public"`
 - **`expiration`** <span class="optional-badge">optional</span>
-  - **Type:** `string`
-  - **Description:** When should this expire? Try "7d", "30d", or "never"
-  - **Example:** `"30d"`
+  - **Type:** `"forever" | "1hour" | "1day" | "1week" | "1month" | "1year"`
+  - **Description:** How long until it expires and is deleted. Defaults to forever
+  - **Example:** `"1week"`
 - **`encrypt`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
   - **Description:** Encrypt image at rest with AES-256-GCM
@@ -589,9 +589,9 @@ Updates image metadata (filename, album, tags, alt text, etc.). Returns 401 if u
   - **Description:** Change visibility - public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only)
   - **Example:** `"private"`
 - **`expiration`** <span class="optional-badge">optional</span>
-  - **Type:** `string`
-  - **Description:** Change when it expires
-  - **Example:** `"never"`
+  - **Type:** `"forever" | "1hour" | "1day" | "1week" | "1month" | "1year"`
+  - **Description:** Change when it expires, counted from now. forever removes the expiry
+  - **Example:** `"forever"`
 - **`is_private`** <span class="optional-badge">optional</span>
   - **Type:** `boolean`
   - **Description:** Alternative way to set privacy
@@ -2395,9 +2395,9 @@ Replace an existing image file with a new one while preserving the image ID, fil
   - **Description:** Update visibility when replacing
   - **Example:** `"public"`
 - **`expiration`** <span class="optional-badge">optional</span>
-  - **Type:** `string`
-  - **Description:** Update expiration when replacing
-  - **Example:** `"30d"`
+  - **Type:** `"forever" | "1hour" | "1day" | "1week" | "1month" | "1year"`
+  - **Description:** Update expiration when replacing, counted from now
+  - **Example:** `"1month"`
 
 **Responses:**
 

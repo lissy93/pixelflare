@@ -20,6 +20,7 @@ import {
   MAX_FILENAME_LEN,
   PAGINATION,
   MAX_VARIANT_NAME_LENGTH,
+  EXPIRATION_OPTIONS,
   type LicenseKey,
 } from '@pixflare/config';
 import { ValidationError } from '@/lib/errors';
@@ -58,6 +59,14 @@ const licenseSchema = z.preprocess(
     ])
     .optional()
 );
+
+/** Expiry preset, with never accepted as forever */
+export const expirationSchema = z
+  .preprocess(
+    (val) => (val === 'never' ? 'forever' : val),
+    z.enum(EXPIRATION_OPTIONS.map((opt) => opt.key))
+  )
+  .optional();
 
 /**
  * Validate request body against a Zod schema
@@ -254,11 +263,11 @@ export const schemas = {
       visibility: z.enum(['public', 'private', 'unlisted']).optional().openapi({
         example: 'public',
         description:
-          'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to public',
+          'Who can see this? public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only). Defaults to unlisted',
       }),
-      expiration: z.string().optional().openapi({
-        example: '30d',
-        description: 'When should this expire? Try "7d", "30d", or "never"',
+      expiration: expirationSchema.openapi({
+        example: '1week',
+        description: 'How long until it expires and is deleted. Defaults to forever',
       }),
       encrypt: z.boolean().optional().openapi({
         example: false,
@@ -326,9 +335,9 @@ export const schemas = {
         description:
           'Change visibility - public (show in "all images" + accessible to anyone), unlisted (in album if album is public + accessible with link), or private (never on profile + owner only)',
       }),
-      expiration: z.string().optional().openapi({
-        example: 'never',
-        description: 'Change when it expires',
+      expiration: expirationSchema.openapi({
+        example: 'forever',
+        description: 'Change when it expires, counted from now. forever removes the expiry',
       }),
       is_private: z.boolean().optional().openapi({
         example: false,
@@ -587,9 +596,9 @@ export const schemas = {
         example: 'public',
         description: 'Update visibility when replacing',
       }),
-      expiration: z.string().optional().openapi({
-        example: '30d',
-        description: 'Update expiration when replacing',
+      expiration: expirationSchema.openapi({
+        example: '1month',
+        description: 'Update expiration when replacing, counted from now',
       }),
     })
     .openapi('ReplaceImageRequest'),

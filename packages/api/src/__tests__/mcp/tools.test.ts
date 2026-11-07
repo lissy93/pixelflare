@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { EXPIRATION_OPTIONS } from '@pixflare/config';
 import { openApiConfig } from '@/lib/api-docs-config';
 import {
   TOOLS,
@@ -71,6 +72,13 @@ describe('MCP tool schemas', () => {
       if (!hasBody) expect(operation.requestBody).toBeUndefined();
     }
   );
+
+  it.each(['create_image', 'update_image'])('%s lists the expiration presets', (name) => {
+    expect(schemaOf(name).properties.expiration).toMatchObject({
+      type: 'string',
+      enum: EXPIRATION_OPTIONS.map((opt) => opt.key),
+    });
+  });
 
   it('merges path params with the request body', () => {
     const schema = schemaOf('update_image');
@@ -161,7 +169,7 @@ describe('toToolResult', () => {
     expect(result.content).toHaveLength(2);
     expect(result.content[1]).toEqual({
       type: 'text',
-      text: `Upload the file with: curl -T <file> -H "Authorization: Bearer $PIXELFLARE_API_KEY" "${url}"`,
+      text: `Upload the file with: curl -sS -T <file> '${url}'`,
     });
   });
 

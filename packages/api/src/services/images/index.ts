@@ -9,6 +9,8 @@ export { listImages, getImageById, getImage, getImagesBatch } from './queries';
 export {
   createImage,
   markImageAsUploaded,
+  claimUploadToken,
+  releaseUploadToken,
   updateImage,
   deleteImage,
   restoreImage,

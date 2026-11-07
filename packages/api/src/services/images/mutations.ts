@@ -38,6 +38,12 @@ import { triggerWebhooks } from '@/services/webhooks';
 import { getImage } from './queries';
 import { imageToResource } from './utils';
 
+// Expiry date for a preset, counted from now, or null for never
+function expiryDate(key: ExpirationKey): string | null {
+  const duration = EXPIRATION_OPTIONS.find((opt) => opt.key === key)?.duration;
+  return duration ? new Date(Date.now() + duration).toISOString() : null;
+}
+
 /**
  * Create a new image record
  */
@@ -68,12 +74,7 @@ export async function createImage(
   // Normalize tags
   const tagSlugs = (request.tags || []).map((tag) => normalizeSlug(tag));
 
-  // Calculate expiration date from expiration key
-  const expirationKey = (request.expiration as ExpirationKey) || DEFAULT_EXPIRATION;
-  const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-  const expirationDate = expirationOption?.duration
-    ? new Date(Date.now() + expirationOption.duration).toISOString()
-    : null;
+  const expirationDate = expiryDate(request.expiration ?? DEFAULT_EXPIRATION);
 
   // Handle encryption
   let isEncrypted = 0;
@@ -84,6 +85,13 @@ export async function createImage(
     isEncrypted = 1;
     keyVersion = encryptionResult.version;
   }
+
+  // Sign the URL first, so the record can store its token's id
+  const {
+    url: uploadUrl,
+    expiresAt,
+    tokenId,
+  } = await generateSignedUploadUrl(id, apiHost, uploadSecret);
 
   // Create image record with client-provided metadata
   const imageRecord: Image = {
@@ -116,6 +124,7 @@ export async function createImage(
     is_encrypted: isEncrypted,
     key_version: keyVersion,
     embed_license: request.embed_license ? 1 : 0,
+    upload_token_id: tokenId,
   };
 
   await db.insert(images).values(imageRecord);
@@ -146,9 +155,6 @@ export async function createImage(
     await db.insert(imageTags).values(tagRecords);
   }
 
-  // Generate upload URL with HMAC-signed token
-  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(id, apiHost, uploadSecret);
-
   const resource = imageToResource(imageRecord, tagSlugs, cdnHost);
   resource.upload = { upload_url: uploadUrl, expires_at: expiresAt };
 
@@ -176,6 +182,42 @@ export async function markImageAsUploaded(
 
   // Trigger webhooks (awaited to ensure execution before response)
   await triggerWebhooks(db, env, owner, 'image.uploaded', { image_id: imageId });
+}
+
+const claimedTokenId = (tokenId: string) => `claimed:${tokenId}`;
+
+/** Claim an upload URL before its file is read, so each URL uploads once */
+export async function claimUploadToken(
+  db: Database,
+  image: Pick<Image, 'id' | 'uploaded' | 'upload_token_id'>,
+  tokenId: string
+): Promise<'claimed' | 'done' | 'taken'> {
+  // claimed already, so this is a retry or the first upload is still running
+  if (image.upload_token_id === claimedTokenId(tokenId)) {
+    return image.uploaded ? 'done' : 'taken';
+  }
+
+  // only matches the unclaimed token, so just one of two racing requests wins
+  const result = await db
+    .update(images)
+    .set({ upload_token_id: claimedTokenId(tokenId) })
+    .where(and(eq(images.id, image.id), eq(images.upload_token_id, tokenId)))
+    .run();
+  return result.meta.changes > 0 ? 'claimed' : 'taken';
+}
+
+/** Hand an upload URL back after a failed upload, so it can be retried */
+export async function releaseUploadToken(
+  db: Database,
+  imageId: string,
+  tokenId: string
+): Promise<void> {
+  const claimed = claimedTokenId(tokenId);
+  await db
+    .update(images)
+    .set({ upload_token_id: tokenId })
+    .where(and(eq(images.id, imageId), eq(images.upload_token_id, claimed)))
+    .run();
 }
 
 /**
@@ -300,11 +342,7 @@ export async function updateImage(
 
   // Handle expiration
   if (request.expiration !== undefined) {
-    const expirationKey = request.expiration as ExpirationKey;
-    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-    updates.expiration_date = expirationOption?.duration
-      ? new Date(Date.now() + expirationOption.duration).toISOString()
-      : null;
+    updates.expiration_date = expiryDate(request.expiration);
   }
 
   // Handle privacy setting
@@ -498,11 +536,19 @@ export async function replaceImage(
     throw new Error('Cannot replace encrypted images. Please decrypt the image first.');
   }
 
+  // A fresh upload URL, whose id makes the older ones stop working
+  const {
+    url: uploadUrl,
+    expiresAt,
+    tokenId,
+  } = await generateSignedUploadUrl(imageId, apiHost, uploadSecret);
+
   // Prepare updates for the image record
   const updates: Partial<Image> = {
     updated_at: timestamp,
     uploaded: 0, // Mark as not uploaded until new file arrives
     variants_ready: '[]', // Clear variants list
+    upload_token_id: tokenId,
   };
 
   // Update file metadata if provided
@@ -535,11 +581,7 @@ export async function replaceImage(
 
   // Handle expiration
   if (request.expiration !== undefined) {
-    const expirationKey = request.expiration as ExpirationKey;
-    const expirationOption = EXPIRATION_OPTIONS.find((opt) => opt.key === expirationKey);
-    updates.expiration_date = expirationOption?.duration
-      ? new Date(Date.now() + expirationOption.duration).toISOString()
-      : null;
+    updates.expiration_date = expiryDate(request.expiration);
   }
 
   // Update image record
@@ -580,13 +622,6 @@ export async function replaceImage(
       await db.insert(imageTags).values(tagRecords);
     }
   }
-
-  // Generate upload URL with HMAC-signed token
-  const { url: uploadUrl, expiresAt } = await generateSignedUploadUrl(
-    imageId,
-    apiHost,
-    uploadSecret
-  );
 
   // Get updated image
   const updatedImage = await getImage(db, owner, imageId, cdnHost);

@@ -13,14 +13,23 @@ The endpoint is `https://pixelflare.cc/api/v1/mcp`. On a self-hosted instance, s
 ## Setup
 
 1. Create an API key in [Settings → API Keys](https://pixelflare.cc/app/settings/api-keys). The assistant only gets the tools that the key's scopes allow, so a read-only key is a good place to start.
-2. Put the key in an environment variable called `PIXELFLARE_API_KEY`, rather than pasting it into config files. The upload command reads it from there too.
+2. Put the key in an environment variable called `PIXELFLARE_API_KEY`, rather than pasting it into config files.
 3. Add the server to your client, using one of the snippets below.
 
-The key stays in your client's config, so the model never sees it.
+Your client sends the key with each request, so it never goes into the chat.
 
 ### Claude Code
 
-Add this to `.mcp.json` in your project. Claude Code fills in `${PIXELFLARE_API_KEY}` when it starts.
+The easiest way is the Pixelflare plugin. It connects the server, asks for your key when you install it, and teaches Claude how to upload images and use their URLs.
+
+```
+/plugin marketplace add lissy93/pixelflare
+/plugin install pixelflare@pixelflare
+```
+
+The plugin keeps your key in your system's credential store, so you can skip step 2. To change the key, or to use a self-hosted instance, run `/plugin configure pixelflare@pixelflare` and restart Claude Code. To get new versions, turn on auto-update for `pixelflare` under `/plugin` → Marketplaces.
+
+To set it up by hand instead, add this to `.mcp.json` in your project. Claude Code fills in `${PIXELFLARE_API_KEY}` when it starts.
 
 ```json
 {
@@ -93,7 +102,7 @@ ChatGPT and most claude.ai connectors can't connect yet. They only sign in with 
 | Tool            | What it does                                                        | Scope    |
 | --------------- | ------------------------------------------------------------------- | -------- |
 | `list_images`   | Search and filter images by album, tag or date, a page at a time    | `read`   |
-| `get_image`     | Get one image, with its CDN, variant and short URLs                 | `read`   |
+| `get_image`     | Get one image, with its CDN and variant URLs                        | `read`   |
 | `list_albums`   | List your albums                                                    | `read`   |
 | `list_tags`     | List your tags, most used first                                     | `read`   |
 | `get_usage`     | Show how many images you have against your plan's limit             | `read`   |
@@ -110,9 +119,11 @@ Every tool call goes through the normal REST API. It gets the same validation, r
 Uploads take two steps. `create_image` creates the image and returns a signed upload URL, along with a ready-made command.
 
 ```bash
-curl -T photo.jpg -H "Authorization: Bearer $PIXELFLARE_API_KEY" "https://pixelflare.cc/api/v1/upload/abc123?token=..."
+curl -T photo.jpg 'https://pixelflare.cc/api/v1/upload/abc123?token=...'
 ```
 
-Assistants that can run shell commands, such as Claude Code, Cursor and VS Code, will run it for you. The upload URL expires after an hour.
+The signed URL is the upload's only credential, so the command doesn't need your API key. It works once and expires after an hour.
+
+Assistants that can run shell commands, such as Claude Code, Cursor and VS Code, will run it for you.
 
 Chat-only clients can manage your existing images, but they can't upload files yet.

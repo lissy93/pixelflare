@@ -6,7 +6,7 @@
 
 import { createRoute, z } from '@hono/zod-openapi';
 import { ErrorResponses } from './resources';
-import { schemas } from './validation';
+import { expirationSchema, schemas } from './validation';
 
 // ====================================================================================
 // Zod Schemas
@@ -76,7 +76,7 @@ const UploadDefaultsSchema = z.object({
   stripMetadata: z.boolean(),
   preserveExtension: z.boolean(),
   visibility: z.enum(VALID_VISIBILITY),
-  expiration: z.string().optional(),
+  expiration: expirationSchema,
 });
 
 const SavedCustomVariantSchema = z.object({
