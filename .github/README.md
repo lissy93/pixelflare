@@ -25,6 +25,7 @@
   - [Deploy](#deploy)
   - [Develop](#develop)
   - [Consume](#consume)
+  - [Agents](#agents)
   - [Managed Instance](#managed-instance)
 - [Attributions](#attributions)
 - [License](#license)
@@ -488,6 +489,21 @@ https://images.yourdomain.com/{album}/{filename}
 
 # On-the-fly transformations
 https://pixelflare.cc/{user}/{album}/{filename}?width=300&height=200&fit=cover
+```
+
+### Agents
+
+> See [MCP Docs](https://pixelflare.cc/docs/usage/mcp) for setup in other clients, like Cursor and VS Code.<br>
+> AI assistants can then browse, upload and organise your images, within your API key's scopes.
+
+```bash
+# Claude Code: install the plugin, then paste in your API key when asked
+/plugin marketplace add lissy93/pixelflare
+/plugin install pixelflare@pixelflare
+
+# Other MCP clients: add the endpoint, sending your API key as a header
+https://pixelflare.cc/api/v1/mcp
+Authorization: Bearer $PIXELFLARE_API_KEY
 ```
 
 ### Managed Instance
