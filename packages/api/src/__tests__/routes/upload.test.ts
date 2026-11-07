@@ -6,13 +6,15 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
 import { createMockEnv, createMockImage, createMockLogger } from '@/__tests__/utils/test-helpers';
+import { ValidationError } from '@/lib/errors';
 import type { Logger } from '@/lib/logger';
 import { generateSignedUploadUrl } from '@/lib/storage';
 import { errorHandler } from '@/middleware/error-handler';
 import { apiRouter } from '@/routes/api';
 
+const mockDb = { delete: vi.fn() };
 vi.mock('@/lib/db', () => ({
-  getDb: vi.fn(() => ({})),
+  getDb: vi.fn(() => mockDb),
 }));
 
 const mockGetImageById = vi.fn();
@@ -85,7 +87,11 @@ describe('PUT /v1/upload/:id', () => {
     const res = await put(query);
 
     expect(res.status).toBe(200);
-    expect(mockClaim).toHaveBeenCalledWith({}, expect.objectContaining({ id: 'img123' }), tokenId);
+    expect(mockClaim).toHaveBeenCalledWith(
+      mockDb,
+      expect.objectContaining({ id: 'img123' }),
+      tokenId
+    );
     expect(await res.json()).toMatchObject({ success: true, imageId: 'img123' });
     expect(mockUploadToR2).toHaveBeenCalledWith(
       env.R2_BUCKET,
@@ -94,7 +100,7 @@ describe('PUT /v1/upload/:id', () => {
       expect.objectContaining({ owner: 'user@example.com' }),
       undefined
     );
-    expect(mockMarkUploaded).toHaveBeenCalledWith({}, 'img123', env, 'user@example.com');
+    expect(mockMarkUploaded).toHaveBeenCalledWith(mockDb, 'img123', env, 'user@example.com');
   });
 
   it('rejects a request without a token', async () => {
@@ -132,7 +138,21 @@ describe('PUT /v1/upload/:id', () => {
     const res = await put(query);
 
     expect(res.status).toBe(400);
-    expect(mockRelease).toHaveBeenCalledWith({}, 'img123', tokenId);
+    expect(mockRelease).toHaveBeenCalledWith(mockDb, 'img123', tokenId);
+    expect(mockMarkUploaded).not.toHaveBeenCalled();
+  });
+
+  it('keeps the image when the file fails to write', async () => {
+    mockUploadToR2.mockRejectedValueOnce(
+      new ValidationError('Failed to upload image to storage after multiple attempts')
+    );
+    const { query, tokenId } = await signedUrl('img123');
+
+    const res = await put(query);
+
+    expect(res.status).toBe(400);
+    expect(mockDb.delete).not.toHaveBeenCalled();
+    expect(mockRelease).toHaveBeenCalledWith(mockDb, 'img123', tokenId);
     expect(mockMarkUploaded).not.toHaveBeenCalled();
   });
 

@@ -154,50 +154,19 @@ uploadRouter.put('/:id', async (c) => {
       encrypted: !!encryptionMetadata,
     });
 
-    // Critical: If R2 upload fails, rollback database record to prevent orphaned entries
-    try {
-      await uploadToR2(c.env.R2_BUCKET, r2Key, processedData, metadata, encryptionMetadata);
-      logger.info('Successfully uploaded to R2', {
-        imageId,
-        r2Key,
-        size: processedData.byteLength,
-      });
-    } catch (uploadError) {
-      // R2 upload failed - delete database record to maintain consistency
-      logger.error('R2 upload failed, rolling back database record', uploadError, { imageId });
-
-      const { images: imagesTable, imageTags } = await import('@database');
-      const { eq } = await import('drizzle-orm');
-
-      try {
-        // Delete image tags first (foreign key constraint)
-        await db.delete(imageTags).where(eq(imageTags.image_id, imageId));
-        // Delete image record
-        await db.delete(imagesTable).where(eq(imagesTable.id, imageId));
-        logger.info('Successfully rolled back database record', { imageId });
-      } catch (rollbackError) {
-        // Rollback failed - log critical error for manual intervention
-        logger.error(
-          'CRITICAL: Failed to rollback database after R2 upload failure',
-          rollbackError,
-          {
-            imageId,
-            owner: imageRecord.owner,
-            filename: imageRecord.filename,
-          }
-        );
-      }
-
-      // Re-throw original upload error
-      throw uploadError;
-    }
+    await uploadToR2(c.env.R2_BUCKET, r2Key, processedData, metadata, encryptionMetadata);
+    logger.info('Successfully uploaded to R2', {
+      imageId,
+      r2Key,
+      size: processedData.byteLength,
+    });
 
     // Mark image as uploaded (sets uploaded=1, triggers variant generation)
     await markUploaded(db, imageId, c.env, imageRecord.owner);
 
     return c.json({ success: true, message: 'File uploaded successfully', imageId }, 200);
   } catch (error) {
-    // Give the URL back so the client can retry, unless the record was deleted
+    // Give the URL back so the client can retry
     if (claimedTokenId) {
       try {
         await releaseUploadToken(db, imageId, claimedTokenId);
