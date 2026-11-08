@@ -55,6 +55,7 @@ Thumbs.db
 *.swo
 *~
 .claude/
+.impeccable/
 CLAUDE.md
 
 # Cache
