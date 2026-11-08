@@ -292,7 +292,7 @@
     },
     {
       "title": "Queues",
-      "description": "Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification",
+      "description": "Configure Cloudflare Queues for variant tracking, AI classification, S3 backups, custom domain verification and webhook delivery",
       "url": "/deploy/config/queues",
       "section": "Deploy",
       "subsection": "Config",
@@ -820,5 +820,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-11-07T20:45:30.366Z"
+  "generatedAt": "2026-11-08T14:53:40.296Z"
 }

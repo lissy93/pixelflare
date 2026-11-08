@@ -1,22 +1,22 @@
 ---
 title: Queues
-description: Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification
+description: Configure Cloudflare Queues for variant tracking, AI classification, S3 backups, custom domain verification and webhook delivery
 mermaid: true
 head:
   - - meta
     - name: keywords
-      content: cloudflare queues, async processing, background jobs, variant generation, s3 backup, custom domain verification, queue consumer, message queue
+      content: cloudflare queues, async processing, background jobs, image variants, ai classification, s3 backup, custom domain verification, webhook delivery, queue consumer, message queue
   - - meta
     - property: og:title
       content: Queues - Pixflare Documentation
   - - meta
     - property: og:description
-      content: Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification without blocking user requests
+      content: Configure Cloudflare Queues to run backups, domain checks, webhooks and AI classification in the background without blocking user requests
 ---
 
 # Queues
 
-Handle time-consuming tasks asynchronously without blocking user requests. Pixflare uses three queues for variant generation, S3 backup, and custom domain verification.
+Run slow work in the background, so requests return straight away. Pixelflare uses four queues: variants (plus AI classification), S3 backups, custom domain verification, and webhook delivery.
 
 ## Setup
 
@@ -30,127 +30,144 @@ Queues are provisioned by Terraform and bound in `wrangler.toml`. They cost $5/m
 
 ## Why They're Needed
 
-Some operations take too long to run synchronously:
+Some work is too slow, or too unreliable, to do while someone waits:
 
-- **Variant generation** - Creating 8 different image sizes can take 5-15 seconds
-- **S3 backup** - Uploading to external storage adds latency
-- **Domain verification** - DNS propagation requires polling over 20 minutes
+- **AI classification** - Running the image models would slow every upload down
+- **S3 backup** - Uploading to external storage adds latency, and can fail
+- **Domain verification** - Cloudflare can take a while to verify a custom hostname, so it has to be checked repeatedly
+- **Webhooks** - The receiving server might be slow or offline, so deliveries need retries
 
-Running these in-request would timeout Workers (max 30s CPU time) and frustrate users waiting for uploads to finish.
+Running these in-request would risk hitting Workers' time limits, and keep users waiting for uploads to finish.
 
 ## How It Works
 
-After an upload completes, the API returns immediately while queues process in the background:
+After an upload completes, the API returns immediately and queues the slower work:
 
-1. **Upload endpoint** stores the image in R2 and enqueues a variant generation job
-2. **Queue consumer** fetches the job, generates variants, stores them, and triggers AI if enabled
-3. **Frontend polls** the API to check when variants are ready (typically 10-30 seconds)
+1. **Upload completes** and the API queues one message per variant size (w128, w256, etc.)
+2. **Variants are generated on demand** by the CDN the first time each size is requested, then cached in R2
+3. **Queue consumer** records each variant against the image in D1, and runs AI classification if it's enabled
 
-Messages are processed in batches (configurable per queue) with automatic retries on failure.
+Backups, domain checks and webhooks work the same way: something queues a message, and a consumer picks it up in the background. Messages are processed in batches, and failed ones are retried automatically.
 
-## The Three Queues
+## The Queues
 
 ### Variant Queue
 
-- **Purpose**: Generate image variants (w128, w256, etc.) and run AI classification
+- **Purpose**: Record which variants each image has, and run AI classification
 - **Batch size**: 5 messages
-- **Timeout**: 30 seconds per batch
-- **Retries**: 3 attempts with exponential backoff
+- **Batch timeout**: 30 seconds
+- **Retries**: Up to 3
 
 ```mermaid
 flowchart TB
     subgraph VQueue["Queue"]
         direction LR
-        VTrigger[Image Upload Complete] --> VEnqueue["Enqueue to VARIANT_QUEUE<br/>Message: imageId, owner"]
+        VTrigger[Upload Complete or<br/>Variant First Served] --> VEnqueue["Enqueue to VARIANT_QUEUE<br/>Message: imageId, variant"]
         VEnqueue --> VConsumer["Queue Consumer<br/>Batch: 5, Timeout: 30s"]
     end
 
-    subgraph VGenerate["Generate"]
+    subgraph VRecord["Record"]
         direction LR
-        VFetch[Fetch Original from R2] --> VGen["Generate 8 Variants:<br/>w128, w256, w512, w1024,<br/>w1536, w2048, thumb, og-image"]
-        VGen --> VStore[Store to R2<br/>owner/album/file/variant]
+        VCheck[Check Variant<br/>Exists in R2] --> VUpdate[Add to variants_ready<br/>in D1]
     end
 
-    subgraph VSave["Save"]
+    subgraph VClassify["Classify"]
         direction LR
-        VUpdate[Update D1<br/>variants_ready array] --> VCheck{AI Enabled?}
-        VCheck -->|Yes| VAI[Trigger AI Classification]
-        VCheck -->|No| VDone[Complete]
+        VAIEnabled{AI Enabled?} -->|Yes| VAI[Run AI Classification<br/>on the Original]
+        VAIEnabled -->|No| VDone[Complete]
         VAI --> VDone
     end
 
-    VQueue --> VGenerate --> VSave
+    VQueue --> VRecord --> VClassify
 
     style VTrigger fill:#90E24A,color:#000
 ```
 
 ### Backup Queue
 
-- **Purpose**: Sync images to S3-compatible storage
+- **Purpose**: Copy original images to your S3-compatible storage
 - **Batch size**: 10 messages
-- **Timeout**: 60 seconds per batch
-- **Retries**: 3 attempts
+- **Batch timeout**: 60 seconds
+- **Retries**: Up to 3, with a delay between each
 
 ```mermaid
 flowchart TB
     subgraph BQueue["Queue"]
         direction LR
-        BTrigger[Upload/Delete Event] --> BEnqueue["Enqueue to BACKUP_QUEUE<br/>Message: imageId, action"]
+        BTrigger[Nightly or<br/>Manual Sync] --> BEnqueue["Enqueue to BACKUP_QUEUE<br/>Message: imageId, owner"]
         BEnqueue --> BConsumer["Queue Consumer<br/>Batch: 10, Timeout: 60s"]
     end
 
-    subgraph BUpload["Upload"]
+    subgraph BSync["Sync"]
         direction LR
-        BFetch[Fetch from R2] --> BEncrypt[Encrypt if Configured]
-        BEncrypt --> BS3[Upload to S3-compatible<br/>AWS/MinIO/Backblaze]
+        BFetch[Fetch Original from R2] --> BS3[Upload to S3-compatible<br/>AWS/MinIO/Backblaze]
     end
 
-    subgraph BSave["Save"]
-        direction LR
-        BUpdate[Update backup_status in D1] --> BDone[Complete]
-    end
-
-    BQueue --> BCheck{Action Type}
-    BCheck -->|upload| BUpload
-    BCheck -->|delete| BDelete[Delete from S3]
-    BUpload --> BSave
-    BDelete --> BSave
+    BQueue --> BCheck{Plan Includes<br/>Backups?}
+    BCheck -->|Yes| BSync
+    BCheck -->|No| BSkip[Skip]
+    BSync -->|Success| BDone[Mark as Synced in D1]
+    BSync -->|Error| BFail[Mark as Failed<br/>and Retry Later]
 
     style BTrigger fill:#4A90E2,color:#000
 ```
 
 ### Custom Domain Queue
 
-- **Purpose**: Poll Cloudflare API for DNS verification status
+- **Purpose**: Check with Cloudflare until a new custom domain is verified
 - **Batch size**: 5 messages
-- **Timeout**: 30 seconds per batch
+- **Batch timeout**: 30 seconds
 - **Retries**: Up to 40 checks (every 30 seconds for 20 minutes)
 
 ```mermaid
 flowchart TB
     subgraph DQueue["Queue"]
         direction LR
-        DTrigger[Domain Verification Request] --> DEnqueue["Enqueue to CUSTOM_DOMAIN_QUEUE<br/>Message: domainId, hostname"]
+        DTrigger[Custom Domain Added] --> DEnqueue["Enqueue to CUSTOM_DOMAIN_QUEUE<br/>Message: owner, hostname"]
         DEnqueue --> DConsumer["Queue Consumer<br/>Batch: 5, Timeout: 30s"]
     end
 
-    DQueue --> DDNSCheck[Check DNS Records<br/>CNAME + TXT]
-    DDNSCheck --> DVerified{DNS Valid?}
-    DVerified -->|Yes| DActivate[Activate Custom Hostname<br/>via Cloudflare for SaaS API]
-    DVerified -->|No| DRetry{Retry Count < 40?}
-    DRetry -->|Yes| DRequeue[Re-enqueue with Delay]
-    DRetry -->|No| DFail[Mark as Failed]
-    DActivate --> DUpdate[Update status in D1]
-    DFail --> DUpdate
+    DQueue --> DCheck[Ask Cloudflare for the<br/>Hostname Status]
+    DCheck --> DStatus{Status?}
+    DStatus -->|Active| DActive[Mark Active in D1<br/>and Cache in KV]
+    DStatus -->|Pending| DRetry{Checks < 40?}
+    DStatus -->|Error or Blocked| DFail[Save Error to D1]
+    DRetry -->|Yes| DRequeue[Check Again in 30s]
+    DRetry -->|No| DStop[Stop Checking]
     DRequeue --> DQueue
-    DUpdate --> DDone[Complete]
 
     style DTrigger fill:#E2904A,color:#000
 ```
 
+### Webhook Queue
+
+- **Purpose**: Deliver signed webhook events to your endpoints
+- **Batch size**: 10 messages
+- **Batch timeout**: 30 seconds
+- **Retries**: Up to 3, with a delay between each
+
+```mermaid
+flowchart TB
+    subgraph WQueue["Queue"]
+        direction LR
+        WTrigger[Event Fired<br/>e.g. image.uploaded] --> WEnqueue["Enqueue to WEBHOOK_QUEUE<br/>One message per webhook"]
+        WEnqueue --> WConsumer["Queue Consumer<br/>Batch: 10, Timeout: 30s"]
+    end
+
+    WQueue --> WSend[POST Signed Payload<br/>to Your URL]
+    WSend --> WOk{Delivered?}
+    WOk -->|Yes| WDone[Complete]
+    WOk -->|No| WRetry{Retries < 3?}
+    WRetry -->|Yes| WWait[Retry After a Delay]
+    WRetry -->|No| WGiveUp[Give Up]
+    WWait --> WQueue
+
+    style WTrigger fill:#E24A90,color:#000
+```
+
 ## Scheduled Jobs
 
-Alongside the queues, three daily cron triggers handle cleanup, analytics and backup sync.
+Alongside the queues, three daily cron jobs handle cleanup, analytics and backup sync.
 
 ```mermaid
 flowchart LR
@@ -158,14 +175,15 @@ flowchart LR
     Cron2[Daily 2 AM UTC:<br/>Analytics Aggregation]
     Cron3[Daily 3 AM UTC:<br/>Backup Sync]
 
-    Cron1 --> Clean1[Delete Expired Soft-deletes]
-    Cron1 --> Clean2[Remove Orphaned Variants]
+    Cron1 --> Clean1[Expire and Purge<br/>Deleted Images]
+    Cron1 --> Clean2[Clean Up Orphaned Uploads]
+    Cron1 --> Clean3[Trim Old Audit Logs]
+    Cron1 --> Clean4[Retry Variant Jobs<br/>That Missed the Queue]
 
-    Cron2 --> Agg1[Roll up View Counts]
-    Cron2 --> Agg2[Generate Daily/Monthly Stats]
+    Cron2 --> Agg1[Roll Up Daily Analytics]
+    Cron2 --> Agg2[Snapshot Storage Usage]
 
-    Cron3 --> Sync1[Queue Pending Images]
-    Cron3 --> Sync2[Verify Backup Status]
+    Cron3 --> Sync1[Queue Pending Images<br/>for Backup]
 
     style Cron1 fill:#7B42BC,color:#fff
     style Cron2 fill:#7B42BC,color:#fff
@@ -180,4 +198,4 @@ To disable queues (development only):
 ENABLE_QUEUES='false'
 ```
 
-Uploads will still work but variants won't be generated, backups won't sync, and custom domains won't verify. Images will only have the `original` variant.
+Uploads still work, and variants are still generated when they're first requested. But variants won't be recorded in D1, AI classification won't run automatically, backups won't sync, webhooks won't be delivered, and custom domains won't be re-checked (you can still verify one manually from settings).

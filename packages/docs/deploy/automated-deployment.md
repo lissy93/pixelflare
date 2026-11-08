@@ -24,33 +24,45 @@ head:
 
 ## Overview
 
-The deployment process provisions ~20 Cloudflare resources and deploys your application in a single command:
+You do the setup once, then `make deploy` runs steps 2 to 5, provisioning ~20 Cloudflare resources and deploying your application in a single command:
 
 ```mermaid
-graph LR
-    subgraph Setup
+flowchart TB
+    subgraph Setup["1. Setup"]
+        direction LR
         A[Install Tools] --> B[Fork & Clone]
         B --> C[Configure .env]
     end
 
-    subgraph Deployment["make deploy"]
+    subgraph Provision["2. Provision"]
+        direction LR
         D[Preflight Checks] --> E[Terraform Apply]
         E --> F[Generate Config]
-        F --> G[Install & Build]
-        G --> H[DB Migrations]
-        H --> I[Deploy Workers]
-        I --> J[Deploy Frontend]
-        J --> K[Set Secrets]
-        K --> L[Smoke Tests]
     end
 
-    C --> D
-    L --> M{Success?}
-    M -->|Yes| N[Live!]
-    M -->|No| O[Check Logs]
+    subgraph Build["3. Build"]
+        direction LR
+        G[Install & Build] --> H[DB Migrations]
+    end
 
-    style N fill:#22c55e,color:#000
-    style O fill:#ef4444,color:#000
+    subgraph Ship["4. Deploy"]
+        direction LR
+        I[Deploy Workers] --> J[Deploy Frontend]
+        J --> K[Deploy Docs]
+        K --> L[Set Secrets]
+    end
+
+    subgraph Verify["5. Verify"]
+        direction LR
+        M[Smoke Tests] --> N{Success?}
+        N -->|Yes| O[Live!]
+        N -->|No| P[Check Logs]
+    end
+
+    Setup --> Provision --> Build --> Ship --> Verify
+
+    style O fill:#22c55e,color:#000
+    style P fill:#ef4444,color:#000
     style D fill:#3b82f6,color:#000
     style E fill:#3b82f6,color:#000
 ```
