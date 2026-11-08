@@ -26,11 +26,12 @@ const buildTree = () => {
 
   filteredPages.forEach((page: any) => {
     const parts = page.url.split('/').filter(Boolean);
+    const isFolderIndex = page.url.endsWith('/');
     let current = root;
 
     parts.forEach((part: string, index: number) => {
       if (!current.children.has(part)) {
-        const isLeaf = index === parts.length - 1;
+        const isLeaf = index === parts.length - 1 && !isFolderIndex;
         current.children.set(part, {
           title: isLeaf ? page.title : part.charAt(0).toUpperCase() + part.slice(1),
           url: isLeaf ? page.url : undefined,
@@ -41,6 +42,9 @@ const buildTree = () => {
       }
       current = current.children.get(part)!;
     });
+
+    // Sub-sections take their name from their index page
+    if (isFolderIndex && parts.length > 1) current.title = page.title;
   });
 
   // List each section's pages first, with sub-sections at the end
