@@ -13,22 +13,9 @@
 ## Contents
 
 - [Overview](#overview)
-  - [Features](#features)
-  - [Screenshot](#screenshot)
-  - [Motivation](#motivation)
-- [Tech Overview](#tech-overview)
-  - [Technical Highlights](#technical-highlights)
-  - [Architecture](#architecture)
-  - [Tech Stack](#tech-stack)
-  - [File Structure](#file-structure)
 - [Usage](#usage)
-  - [Deploy](#deploy)
-  - [Develop](#develop)
-  - [Consume](#consume)
-  - [Agents](#agents)
-  - [Managed Instance](#managed-instance)
+- [Technical Architecture](#tech-overview)
 - [Attributions](#attributions)
-- [License](#license)
 
 ---
 
@@ -125,8 +112,102 @@ _**Deploy your own Imgur alternative on Cloudflare!**_
 
 </details>
 
+---
+
+## Usage
+
+
+### Consume
+
+> See [CDN Usage Docs](https://pixelflare.cc/docs/usage/cdn) for all options and examples.<br>
+> The web UI will help you build URLs for your images, in exact sizes, configurations, and more.
+
+```bash
+# Full path with album organization
+https://pixelflare.cc/{user}/{album}/{filename}
+
+# With preset variant (w512, thumb, og-image, etc.)
+https://pixelflare.cc/{user}/{album}/{filename}/{variant}
+
+# Short URL via unique ID
+https://pixelflare.cc/i/{imageId}
+
+# Short URL via unique ID with variant and format
+https://pixelflare.cc/i/{imageId}.{format}/{variant}
+
+# Custom domain support
+https://images.yourdomain.com/{album}/{filename}
+
+# On-the-fly transformations
+https://pixelflare.cc/{user}/{album}/{filename}?width=300&height=200&fit=cover
+```
+
+### Agents
+
+> See [MCP Docs](https://pixelflare.cc/docs/usage/mcp) for enabling your AI assistant to upload and manage images
+
+```bash
+# Claude Code: install the plugin, then paste in your API key when asked
+/plugin marketplace add lissy93/pixelflare
+/plugin install pixelflare@pixelflare
+
+# Other MCP clients: add the endpoint, sending your API key as a header
+https://pixelflare.cc/api/v1/mcp
+Authorization: Bearer $PIXELFLARE_API_KEY
+```
+
+### Develop
+
+> See [Development Docs](https://pixelflare.cc/docs/develop/) for detailed setup instructions
+
+```bash
+# Clone and install
+git clone https://github.com/lissy93/pixelflare.git
+cd pixelflare
+pnpm install
+
+# Setup local environment
+pnpm setup:local
+
+# Configure (optional)
+vi .env
+
+# Start dev servers (API + Frontend + I18n)
+pnpm dev
+```
+
+### Deploy
+
+> See the [Deploy Docs](https://pixelflare.cc/docs/deploy/) for step-by-step deployment guide
+
+```bash
+# Clone and install
+git clone https://github.com/lissy93/pixelflare.git
+cd pixelflare
+pnpm install
+
+# Configure (add your Cloudflare credentials)
+cp .env.example .env
+vi .env
+
+# Deploy everything to Cloudflare
+make deploy
+```
+
+### Managed Instance
+
+Don't want to go through the faf of self-hosting? No worries, you can use the
+hosted instance at **[pixelflare.cc](https://pixelflare.cc)**!
+
+It's free to get started with, and also has a Pro plan for additional usage,
+which is charged at pretty much cost price. So you won't find a better value
+image hosting solution anywhere!
+
+Oh, and you can still use your own custom domain, and sync your images to your
+own S3 bucket as well, so there's no vendor lock-in 😇
 
 ---
+
 
 ## Tech Overview
 
@@ -422,101 +503,6 @@ pixelflare/
 ```
 
 </details>
-
-
----
-
-## Usage
-
-### Deploy
-
-> See the [Deploy Docs](https://pixelflare.cc/docs/deploy/) for step-by-step deployment guide
-
-```bash
-# Clone and install
-git clone https://github.com/lissy93/pixelflare.git
-cd pixelflare
-pnpm install
-
-# Configure (add your Cloudflare credentials)
-cp .env.example .env
-vi .env
-
-# Deploy everything to Cloudflare
-make deploy
-```
-
-### Develop
-
-> See [Development Docs](https://pixelflare.cc/docs/develop/) for detailed setup instructions
-
-```bash
-# Clone and install
-git clone https://github.com/lissy93/pixelflare.git
-cd pixelflare
-pnpm install
-
-# Setup local environment
-pnpm setup:local
-
-# Configure (optional)
-vi .env
-
-# Start dev servers (API + Frontend + I18n)
-pnpm dev
-```
-
-### Consume
-
-> See [CDN Usage Docs](https://pixelflare.cc/docs/usage/cdn) for all options and examples.<br>
-> The web UI will help you build URLs for your images, in exact sizes, configurations, and more.
-
-```bash
-# Full path with album organization
-https://pixelflare.cc/{user}/{album}/{filename}
-
-# With preset variant (w512, thumb, og-image, etc.)
-https://pixelflare.cc/{user}/{album}/{filename}/{variant}
-
-# Short URL via unique ID
-https://pixelflare.cc/i/{imageId}
-
-# Short URL via unique ID with variant and format
-https://pixelflare.cc/i/{imageId}.{format}/{variant}
-
-# Custom domain support
-https://images.yourdomain.com/{album}/{filename}
-
-# On-the-fly transformations
-https://pixelflare.cc/{user}/{album}/{filename}?width=300&height=200&fit=cover
-```
-
-### Agents
-
-> See [MCP Docs](https://pixelflare.cc/docs/usage/mcp) for setup in other clients, like Cursor and VS Code.<br>
-> AI assistants can then browse, upload and organise your images, within your API key's scopes.
-
-```bash
-# Claude Code: install the plugin, then paste in your API key when asked
-/plugin marketplace add lissy93/pixelflare
-/plugin install pixelflare@pixelflare
-
-# Other MCP clients: add the endpoint, sending your API key as a header
-https://pixelflare.cc/api/v1/mcp
-Authorization: Bearer $PIXELFLARE_API_KEY
-```
-
-### Managed Instance
-
-Don't want to go through the faf of self-hosting? No worries, you can use the
-hosted instance at **[pixelflare.cc](https://pixelflare.cc)**!
-
-It's free to get started with, and also has a Pro plan for additional usage,
-which is charged at pretty much cost price. So you won't find a better value
-image hosting solution anywhere!
-
-Oh, and you can still use your own custom domain, and sync your images to your
-own S3 bucket as well, so there's no vendor lock-in 😇
 
 ---
 
