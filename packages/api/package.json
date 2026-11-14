@@ -26,23 +26,23 @@
   "dependencies": {
     "@auth/core": "^0.41.3",
     "@auth/drizzle-adapter": "^1.11.3",
-    "@aws-sdk/client-s3": "^3.1156.0",
+    "@aws-sdk/client-s3": "^3.1164.0",
     "@hono/auth-js": "^1.1.1",
     "@hono/zod-openapi": "^1.6.3",
     "@modelcontextprotocol/server": "2.4.0",
     "@pixflare/config": "workspace:*",
     "@pixflare/shared": "workspace:*",
-    "@scalar/hono-api-reference": "^0.12.14",
+    "@scalar/hono-api-reference": "^0.12.18",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.13",
-    "stripe": "^23.0.1",
+    "hono": "^4.13.17",
+    "stripe": "^23.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@pixflare/tooling": "workspace:*",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.1.0",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.0"
   }
 }
