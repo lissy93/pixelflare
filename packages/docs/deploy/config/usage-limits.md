@@ -5,17 +5,11 @@ head:
   - - meta
     - name: keywords
       content: usage limits, upload quotas, plan tiers, resource limits, image quotas, free tier, storage limits, user quotas
-  - - meta
-    - property: og:title
-      content: Usage Limits - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure per-user upload quotas with plan tiers (Free, Starter, Pro) to prevent abuse and manage resource allocation with automatic enforcement and KV caching
 ---
 
 # Usage Limits
 
-Enforce per-user image upload quotas to prevent abuse and manage resource allocation. Pixflare includes three built-in plan tiers with different limits.
+Enforce per-user image upload quotas to prevent abuse and manage resource allocation. Pixelflare includes three built-in plan tiers with different limits.
 
 ## Why It's Needed
 
@@ -35,7 +29,7 @@ When disabled (default), users can upload unlimited images.
 
 ### Default Plan Tiers
 
-Pixflare includes three hardcoded plan tiers:
+Pixelflare includes three hardcoded plan tiers:
 
 - **Free**: 100 images max
 - **Starter**: 1,000 images max
@@ -72,10 +66,10 @@ pnpm --filter @pixflare/config build && pnpm --filter @pixflare/api build && pnp
 
 ## How it Works
 
-When a user uploads an image, Pixflare checks their current image count against their plan limit. If they're at or over the limit (with 1% grace margin), the upload is rejected with a 403 error.
+When a user uploads an image, Pixelflare checks their current image count against their plan limit. If they're at or over the limit (with 1% grace margin), the upload is rejected with a 403 error.
 
 Usage counts are cached in KV for 5 minutes to avoid hammering the database on every upload. The cache invalidates when users delete images.
 
 **Grace percentage**: Users can upload 1% over their limit to prevent frustrating edge cases where the count fluctuates due to concurrent deletes/uploads. So free tier users effectively get 101 images before hard rejection.
 
-**No bandwidth limits**: Pixflare only limits image count, not storage size or bandwidth. All plans can upload any file size (up to 100MB single file limit) and serve unlimited bandwidth.
+**No bandwidth limits**: Pixelflare only limits image count, not storage size or bandwidth. All plans can upload any file size (up to 100MB single file limit) and serve unlimited bandwidth.

@@ -5,10 +5,10 @@ priority: 15
 hidden: true
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare Cost Analysis - Image CDN Pricing Comparison
   - - meta
-    - name: og:description
+    - property: og:description
       content: Transparent cost comparison of Pixelflare vs AWS, Azure, GCP, Cloudinary, and Imgix with real numbers
 ---
 

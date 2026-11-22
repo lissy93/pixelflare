@@ -1,6 +1,12 @@
-# Development References
+---
+title: Reference
+description: Auto-generated reference for Pixelflare's CLI commands, config constants, security settings, components, types, queue messages and dependencies
+hidden: true
+---
 
-This section includes auto-generated reference documentation for various parts of Pixelflare's codebase.
+# Developer Reference
+
+Reference docs generated straight from the Pixelflare codebase, so they always match the code. Run `pnpm docs:gen` to update them.
 
 <script setup>
 import SectionIndex from '../../.vitepress/components/SectionIndex.vue'

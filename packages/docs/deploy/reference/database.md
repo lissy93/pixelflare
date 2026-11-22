@@ -7,12 +7,6 @@ head:
   - - meta
     - name: keywords
       content: database schema, d1 database, sqlite, drizzle orm, schema reference
-  - - meta
-    - property: og:title
-      content: Database Schema Reference - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Auto-generated reference for D1 database schema with ERD and table details
 ---
 
 # Database Schema Reference

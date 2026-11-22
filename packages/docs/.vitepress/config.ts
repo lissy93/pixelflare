@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress';
+import { defineConfig, type HeadConfig } from 'vitepress';
 import { writeFileSync, readdirSync, readFileSync, statSync, existsSync } from 'fs';
 import { resolve, join } from 'path';
 import type { DocManifest, DocPage } from '@pixflare/shared';
@@ -72,10 +72,10 @@ export default withPwa(
         },
       ],
       ['meta', { name: 'theme-color', content: '#3be6f6ff' }],
-      ['meta', { name: 'og:type', content: 'website' }],
-      ['meta', { name: 'og:locale', content: 'en' }],
-      ['meta', { name: 'og:site_name', content: 'Pixelflare Documentation' }],
-      ['meta', { name: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:locale', content: 'en_US' }],
+      ['meta', { property: 'og:site_name', content: 'Pixelflare Documentation' }],
+      ['meta', { property: 'og:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
       ['meta', { name: 'twitter:image', content: 'https://pixelflare.cc/docs/og-image.png' }],
       // Plausible Analytics
@@ -101,13 +101,14 @@ export default withPwa(
     },
 
     sitemap: {
-      hostname: 'https://pixelflare.cc',
+      // Sitemap URLs skip the base, so it goes on the hostname
+      hostname: 'https://pixelflare.cc/docs/',
       transformItems: (items) => {
         return items.map((item) => ({
           ...item,
           lastmod: new Date().toISOString(),
           changefreq: 'weekly',
-          priority: item.url === '/docs/' ? 1.0 : 0.8,
+          priority: item.url === '' ? 1.0 : 0.8,
         }));
       },
     },
@@ -123,17 +124,30 @@ export default withPwa(
       ];
     },
 
-    // Add canonical URLs and structured data to each page
+    // Add canonical URLs, social meta and structured data to each page
     transformPageData(pageData) {
       const baseUrl = 'https://pixelflare.cc/docs';
-      const canonicalUrl = `${baseUrl}${pageData.relativePath}`
+      const canonicalUrl = `${baseUrl}/${pageData.relativePath}`
         .replace(/\/index\.md$/, '/')
         .replace(/\.md$/, '');
 
       pageData.frontmatter.head ??= [];
+      const head: HeadConfig[] = pageData.frontmatter.head;
 
       // Add canonical URL
-      pageData.frontmatter.head.push(['link', { rel: 'canonical', href: canonicalUrl }]);
+      head.push(['link', { rel: 'canonical', href: canonicalUrl }]);
+
+      // Fill in any social card tags the page hasn't set itself
+      const hasMeta = (property: string) =>
+        head.some(([tag, attrs]) => tag === 'meta' && attrs.property === property);
+      const socialMeta: Record<string, string | undefined> = {
+        'og:url': canonicalUrl,
+        'og:title': pageData.title && `${pageData.title} - Pixelflare Docs`,
+        'og:description': pageData.description,
+      };
+      for (const [property, content] of Object.entries(socialMeta)) {
+        if (content && !hasMeta(property)) head.push(['meta', { property, content }]);
+      }
 
       // Add structured data (JSON-LD)
       const structuredData = {
@@ -164,11 +178,7 @@ export default withPwa(
         },
       };
 
-      pageData.frontmatter.head.push([
-        'script',
-        { type: 'application/ld+json' },
-        JSON.stringify(structuredData),
-      ]);
+      head.push(['script', { type: 'application/ld+json' }, JSON.stringify(structuredData)]);
     },
 
     themeConfig: {

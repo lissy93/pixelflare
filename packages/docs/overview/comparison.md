@@ -3,10 +3,10 @@ title: Comparison
 description: How Pixelflare compares to other image hosting solutions
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare vs Alternatives
   - - meta
-    - name: og:description
+    - property: og:description
       content: Compare Pixelflare with popular image hosts and CDNs
 ---
 

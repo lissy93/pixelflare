@@ -5,12 +5,6 @@ head:
   - - meta
     - name: keywords
       content: security best practices, authentication security, api key security, oauth security, secret management, https
-  - - meta
-    - property: og:title
-      content: Auth Security Best Practices - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Learn authentication security best practices for Pixelflare deployments including secret management and API key handling
 ---
 
 # Auth Security Best Practices

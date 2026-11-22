@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: oauth, sso, single sign-on, auth.js, github oauth, google oauth, openid connect
-  - - meta
-    - property: og:title
-      content: OAuth SSO - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Setup OAuth single sign-on with Auth.js and GitHub for direct authentication without Zero Trust limits
 ---
 
 # OAuth

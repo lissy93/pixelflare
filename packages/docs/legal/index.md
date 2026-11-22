@@ -3,10 +3,10 @@ title: Legal Documents
 description: Terms, policies, and legal information for Pixelflare
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare Legal Documents
   - - meta
-    - name: og:description
+    - property: og:description
       content: Privacy policy, terms of service, copyright policy, and other legal documents
 ---
 

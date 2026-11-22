@@ -1,5 +1,12 @@
 ---
 layout: home
+title: Pixelflare Docs
+titleTemplate: Self-Hosted Image CDN on Cloudflare
+description: Docs for Pixelflare, the open source image CDN you host on Cloudflare. Deploy, configure and use your own Imgur alternative, or build on it.
+head:
+  - - meta
+    - property: og:title
+      content: Pixelflare Docs - Self-Hosted Image CDN on Cloudflare
 
 hero:
   name: 'Pixelflare'

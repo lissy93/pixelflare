@@ -5,12 +5,6 @@ head:
   - - meta
     - name: keywords
       content: authentication troubleshooting, auth errors, jwt errors, oauth errors, session errors, csrf errors
-  - - meta
-    - property: og:title
-      content: Authentication Troubleshooting - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Troubleshoot common authentication issues including JWT validation, CSRF, and OAuth configuration problems
 ---
 
 # Auth Troubleshooting

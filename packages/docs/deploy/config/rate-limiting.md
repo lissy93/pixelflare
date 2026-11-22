@@ -1,16 +1,10 @@
 ---
 title: Rate Limiting
-description: Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixflare instance
+description: Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixelflare instance
 head:
   - - meta
     - name: keywords
       content: rate limiting, api rate limits, cloudflare workers kv, abuse prevention, rate limit configuration, plan-based limits, scope multipliers
-  - - meta
-    - property: og:title
-      content: Rate Limiting - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Learn how rate limiting works in Pixflare with plan-based limits, scope multipliers, and automatic fail-open behavior
 mermaid: true
 ---
 

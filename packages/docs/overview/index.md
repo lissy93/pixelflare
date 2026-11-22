@@ -8,10 +8,10 @@ head:
     - name: keywords
       content: image CDN, self-hosted image hosting, Cloudflare CDN, Imgur alternative, image management, open source CDN
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare - Self-Hosted Image CDN for Cloudflare
   - - meta
-    - name: og:description
+    - property: og:description
       content: Deploy your own Imgur alternative on Cloudflare. Free, fast, and fully under your control.
 ---
 

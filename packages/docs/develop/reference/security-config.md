@@ -1,22 +1,16 @@
 ---
 title: Security Configuration Reference
-description: Security headers, CSP, CORS, rate limiting, and validation rules for Pixflare CDN
+description: Security headers, CSP, CORS, rate limiting, and validation rules for Pixelflare CDN
 priority: 63
 head:
   - - meta
     - name: keywords
       content: security headers, CSP, CORS, rate limiting, content security policy, XSS protection, input validation, HSTS
-  - - meta
-    - property: og:title
-      content: Security Configuration Reference - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Complete reference for security configuration including CSP, CORS, rate limiting, and validation rules
 ---
 
 # Security Configuration Reference
 
-Pixflare implements defense-in-depth security with multiple layers of protection:
+Pixelflare implements defense-in-depth security with multiple layers of protection:
 
 - **Content Security Policy (CSP)** - Controls which resources browsers can load
 - **Security Headers** - HTTP headers that enhance browser security

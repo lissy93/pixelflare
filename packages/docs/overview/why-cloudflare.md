@@ -5,10 +5,10 @@ priority: 12
 hidden: true
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Why Cloudflare? The Infrastructure Behind Pixelflare
   - - meta
-    - name: og:description
+    - property: og:description
       content: Comprehensive analysis with real benchmarks showing why Cloudflare's platform delivers superior cost, performance, and scale
 ---
 
