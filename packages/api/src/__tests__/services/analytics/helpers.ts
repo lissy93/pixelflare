@@ -3,8 +3,7 @@
  */
 
 import type { DatabaseSync } from 'node:sqlite';
-import type { RolledUpDays } from '@/services/analytics/dimensions';
-import { createSqliteD1 } from '../../utils/sqlite-d1';
+import type { RolledUpDays } from '@/services/analytics/rollups';
 
 export interface Traffic {
   date: string;
@@ -18,16 +17,18 @@ export interface Traffic {
   bytes?: number;
 }
 
-/* Fresh database with just the analytics tables */
-export function createAnalyticsDb() {
-  return createSqliteD1([
-    '008_analytics_aggregation.sql',
-    '009_fix_analytics_nullable.sql',
-    '010_add_referrer_tracking.sql',
-    '029_add_format_tracking.sql',
-    '030_add_storage_tracking.sql',
-    '035_analytics_daily_dimensions.sql',
-  ]);
+/* Add an image and the user it belongs to, so queries that join images can find it */
+export function insertImage(db: DatabaseSync, id: string, owner = 'alice'): void {
+  const created = '2026-01-01T00:00:00Z';
+  db.prepare('INSERT OR IGNORE INTO users (owner, created_at, updated_at) VALUES (?, ?, ?)').run(
+    owner,
+    created,
+    created
+  );
+  db.prepare(
+    `INSERT INTO images (id, owner, album_slug, filename, created_at, updated_at)
+     VALUES (?, ?, 'holidays', ?, ?, ?)`
+  ).run(id, owner, `${id}.jpg`, created, created);
 }
 
 /* Record traffic like the real writers, bumping the image row and the owner's totals row */
@@ -73,4 +74,14 @@ export function dimensionRows(db: DatabaseSync, owner: string, dimension: string
        WHERE owner = ? AND dimension = ? ORDER BY date, value`
     )
     .all(owner, dimension);
+}
+
+/* Rolled up per-image rows for one owner */
+export function imageRollupRows(db: DatabaseSync, owner: string) {
+  return db
+    .prepare(
+      `SELECT date, image_id, variant, requests, bandwidth_bytes FROM analytics_daily_images
+       WHERE owner = ? ORDER BY date, image_id, variant`
+    )
+    .all(owner);
 }

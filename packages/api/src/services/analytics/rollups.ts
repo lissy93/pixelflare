@@ -1,15 +1,16 @@
 /**
- * Analytics Service - Daily Dimension Rollups
+ * Analytics Service - Daily Rollups
  *
- * Nightly per-day totals for each variant, format, country and referrer, so breakdowns stay
- * cheap at scale. Days outside the rolled up run (today, or not backfilled yet) read raw rows.
+ * Per-day totals for each variant, format, country and referrer, and for each image, so
+ * breakdowns, flows and request sorting stay cheap at scale. Days outside the rolled up run
+ * (today, or not backfilled yet) are read from raw rows instead.
  */
 
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
 import { ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS } from '@pixflare/config';
 import { addDaysToDate } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
-import { ALWAYS, getMarkers, setMarker, type SqlCondition } from './markers';
+import { ALWAYS, getMarkers, setMarker, type SqlFragment } from './markers';
 
 export type AnalyticsDimension = 'variant' | 'format' | 'country' | 'referrer';
 
@@ -20,14 +21,14 @@ export const ANALYTICS_DIMENSIONS: readonly AnalyticsDimension[] = [
   'referrer',
 ];
 
-/* The unbroken run of days held in analytics_daily_dimensions, both ends included */
+/* The unbroken run of days held in the rollup tables, both ends included */
 export interface RolledUpDays {
   from: string;
   through: string;
 }
 
-/* Date range to read, and which days the rollup table can answer for */
-export interface DimensionRange {
+/* Date range to read, and which days the rollup tables can answer for */
+export interface AnalyticsRange {
   startDate: string;
   endDate: string;
   rolledUp: RolledUpDays | null;
@@ -42,12 +43,15 @@ export interface DimensionDayRow {
 
 export type DimensionTotalRow = Omit<DimensionDayRow, 'date'>;
 
+type DateSpan = [from: string, to: string];
+
 const ROLLED_UP_FROM_KEY = 'dimensions_rolled_up_from';
 const ROLLED_UP_THROUGH_KEY = 'dimensions_rolled_up_through';
 
 // Every writer pairs an owner's image rows with a totals row, so these list a day's owners
 const USER_TOTALS_FILTER =
   "image_id = '' AND variant = '' AND requested_format = '' AND country = '' AND referrer = ''";
+const DAYS_OWNERS = `SELECT owner FROM analytics_daily WHERE date = ? AND ${USER_TOTALS_FILTER}`;
 
 const earlier = (a: string, b: string) => (a < b ? a : b);
 const later = (a: string, b: string) => (a > b ? a : b);
@@ -72,7 +76,7 @@ function dimensionSql(dimension: AnalyticsDimension): { value: string; filter: s
   }
 }
 
-/* Get the run of rolled up days, or null before the first nightly rollup */
+/* Get the run of rolled up days, or null before the first rollup */
 export async function getRolledUpDays(rawDb: D1Database): Promise<RolledUpDays | null> {
   const markers = await getMarkers(rawDb, [ROLLED_UP_FROM_KEY, ROLLED_UP_THROUGH_KEY]);
   const from = markers.get(ROLLED_UP_FROM_KEY);
@@ -80,41 +84,65 @@ export async function getRolledUpDays(rawDb: D1Database): Promise<RolledUpDays |
   return from && through ? { from, through } : null;
 }
 
-/* Rolled up days from the dimensions table, and any others in range summed from raw rows */
+/* A rollup table for the days it covers and raw rows either side, as one subquery */
+function unionQuery(
+  { startDate, endDate, rolledUp }: AnalyticsRange,
+  rolledUpPart: (span: DateSpan) => SqlFragment,
+  rawPart: (span: DateSpan) => SqlFragment
+): SqlFragment {
+  // Each part is a tight (owner, date) range, so raw reads only touch the days they need
+  const parts = rolledUp
+    ? [
+        rawPart([startDate, earlier(endDate, addDaysToDate(rolledUp.from, -1))]),
+        rolledUpPart([later(startDate, rolledUp.from), earlier(endDate, rolledUp.through)]),
+        rawPart([later(startDate, addDaysToDate(rolledUp.through, 1)), endDate]),
+      ]
+    : [rawPart([startDate, endDate])];
+
+  // Parts for empty spans still run but match nothing, keeping the SQL shape the same
+  return {
+    sql: parts.map((part) => part.sql).join('\nUNION ALL\n'),
+    params: parts.flatMap((part) => part.params),
+  };
+}
+
+/* Each day's requests and bandwidth for one dimension, as rows of date and value */
 function dimensionRowsQuery(
   owner: string,
   dimension: AnalyticsDimension,
-  { startDate, endDate, rolledUp }: DimensionRange
-): { sql: string; params: string[] } {
+  range: AnalyticsRange
+): SqlFragment {
   const { value, filter } = dimensionSql(dimension);
-  const parts: string[] = [];
-  const params: string[] = [];
+  return unionQuery(
+    range,
+    ([from, to]) => ({
+      sql: `SELECT date, value, requests, bandwidth_bytes FROM analytics_daily_dimensions
+        WHERE owner = ? AND dimension = ? AND date >= ? AND date <= ?`,
+      params: [owner, dimension, from, to],
+    }),
+    ([from, to]) => ({
+      sql: `SELECT date, ${value} AS value, requests, bandwidth_bytes FROM analytics_daily
+        WHERE owner = ? AND date >= ? AND date <= ? AND image_id != '' ${filter}`,
+      params: [owner, from, to],
+    })
+  );
+}
 
-  // Each part is a tight (owner, date) range, so raw reads only touch the days they need
-  const addRaw = (from: string, to: string) => {
-    if (from > to) return;
-    parts.push(`SELECT date, ${value} AS value, requests, bandwidth_bytes
-      FROM analytics_daily
-      WHERE owner = ? AND date >= ? AND date <= ? AND image_id != '' ${filter}`);
-    params.push(owner, from, to);
-  };
-  const addRolledUp = (from: string, to: string) => {
-    if (from > to) return;
-    parts.push(`SELECT date, value, requests, bandwidth_bytes
-      FROM analytics_daily_dimensions
-      WHERE owner = ? AND dimension = ? AND date >= ? AND date <= ?`);
-    params.push(owner, dimension, from, to);
-  };
-
-  if (rolledUp) {
-    addRaw(startDate, earlier(endDate, addDaysToDate(rolledUp.from, -1)));
-    addRolledUp(later(startDate, rolledUp.from), earlier(endDate, rolledUp.through));
-    addRaw(later(startDate, addDaysToDate(rolledUp.through, 1)), endDate);
-  } else {
-    addRaw(startDate, endDate);
-  }
-
-  return { sql: parts.join('\nUNION ALL\n'), params };
+/* Each day's requests and bandwidth per image and variant, for flows and request sorting */
+export function imageRowsQuery(owner: string, range: AnalyticsRange): SqlFragment {
+  return unionQuery(
+    range,
+    ([from, to]) => ({
+      sql: `SELECT image_id, variant, requests, bandwidth_bytes FROM analytics_daily_images
+        WHERE owner = ? AND date >= ? AND date <= ?`,
+      params: [owner, from, to],
+    }),
+    ([from, to]) => ({
+      sql: `SELECT image_id, variant, requests, bandwidth_bytes FROM analytics_daily
+        WHERE owner = ? AND date >= ? AND date <= ? AND image_id != ''`,
+      params: [owner, from, to],
+    })
+  );
 }
 
 /* Requests and bandwidth for each value of a dimension on each day, oldest first */
@@ -122,7 +150,7 @@ export async function getDimensionByDay(
   rawDb: D1Database,
   owner: string,
   dimension: AnalyticsDimension,
-  range: DimensionRange
+  range: AnalyticsRange
 ): Promise<DimensionDayRow[]> {
   const { sql, params } = dimensionRowsQuery(owner, dimension, range);
   const result = await rawDb
@@ -142,7 +170,7 @@ export async function getDimensionTotals(
   rawDb: D1Database,
   owner: string,
   dimension: AnalyticsDimension,
-  range: DimensionRange,
+  range: AnalyticsRange,
   limit?: number
 ): Promise<DimensionTotalRow[]> {
   const { sql, params } = dimensionRowsQuery(owner, dimension, range);
@@ -159,14 +187,19 @@ export async function getDimensionTotals(
   return result.results;
 }
 
-/* Clear then refill one day's rollup for every owner, if the condition holds when it runs */
+/* Clear then refill one day in both rollup tables, if the condition holds when it runs */
 function replaceDayStatements(
   rawDb: D1Database,
   date: string,
-  onlyIf: SqlCondition
+  onlyIf: SqlFragment
 ): D1PreparedStatement[] {
+  const clear = (table: string) =>
+    rawDb
+      .prepare(`DELETE FROM ${table} WHERE date = ? AND ${onlyIf.sql}`)
+      .bind(date, ...onlyIf.params);
+
   // Going through each owner's totals row lets SQLite use the (owner, date) index, not a scan
-  const inserts = ANALYTICS_DIMENSIONS.map((dimension) => {
+  const dimensionInserts = ANALYTICS_DIMENSIONS.map((dimension) => {
     const { value, filter } = dimensionSql(dimension);
     return rawDb
       .prepare(
@@ -175,17 +208,28 @@ function replaceDayStatements(
          SELECT owner, ?, date, ${value}, SUM(requests), SUM(bandwidth_bytes)
          FROM analytics_daily
          WHERE date = ? AND image_id != '' ${filter} AND ${onlyIf.sql}
-           AND owner IN (SELECT owner FROM analytics_daily WHERE date = ? AND ${USER_TOTALS_FILTER})
+           AND owner IN (${DAYS_OWNERS})
          GROUP BY owner, 4`
       )
       .bind(dimension, date, ...onlyIf.params, date);
   });
+  const imageInsert = rawDb
+    .prepare(
+      `INSERT INTO analytics_daily_images
+         (owner, date, image_id, variant, requests, bandwidth_bytes)
+       SELECT owner, date, image_id, variant, SUM(requests), SUM(bandwidth_bytes)
+       FROM analytics_daily
+       WHERE date = ? AND image_id != '' AND ${onlyIf.sql}
+         AND owner IN (${DAYS_OWNERS})
+       GROUP BY owner, image_id, variant`
+    )
+    .bind(date, ...onlyIf.params, date);
 
   return [
-    rawDb
-      .prepare(`DELETE FROM analytics_daily_dimensions WHERE date = ? AND ${onlyIf.sql}`)
-      .bind(date, ...onlyIf.params),
-    ...inserts,
+    clear('analytics_daily_dimensions'),
+    clear('analytics_daily_images'),
+    ...dimensionInserts,
+    imageInsert,
   ];
 }
 
@@ -241,8 +285,8 @@ function planRollup(
   return dates;
 }
 
-/* Roll finished days into the dimensions table, one transaction each so a failure resumes */
-export async function rollupDailyDimensions(
+/* Roll finished days into the rollup tables, one transaction each so a failure resumes */
+export async function rollupAnalyticsDays(
   rawDb: D1Database,
   throughDate: string
 ): Promise<string[]> {
@@ -254,18 +298,19 @@ export async function rollupDailyDimensions(
   if (dates.length === 0) return dates;
 
   for (const date of dates) {
-    const results = await rawDb.batch(rollupDayStatements(rawDb, date));
+    // Two deletes come first, then an insert per dimension and one for images
+    const [, , ...inserts] = await rawDb.batch(rollupDayStatements(rawDb, date));
     const rows = Object.fromEntries(
-      ANALYTICS_DIMENSIONS.map((dimension, i) => [dimension, results[i + 1]?.meta.changes ?? 0])
+      [...ANALYTICS_DIMENSIONS, 'images'].map((name, i) => [name, inserts.at(i)?.meta.changes ?? 0])
     );
-    logger.info('Rolled up analytics dimensions', { date, rows });
+    logger.info('Rolled up analytics day', { date, rows });
   }
 
   const progress = { ...(await getRolledUpDays(rawDb)), throughDate, oldestDate };
   if (!progress.through || progress.through < throughDate) {
-    logger.warn('Analytics dimension rollup is behind, will catch up on the next run', progress);
+    logger.warn('Analytics rollup is behind, will catch up on the next run', progress);
   } else {
-    logger.info('Analytics dimension rollup finished', progress);
+    logger.info('Analytics rollup finished', progress);
   }
 
   return dates;

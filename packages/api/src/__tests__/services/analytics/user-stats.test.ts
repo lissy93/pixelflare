@@ -5,13 +5,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { Env } from '@pixflare/shared/types';
 import { getDateDaysAgo } from '@/lib/analytics';
-import { rollupDailyDimensions } from '@/services/analytics/dimensions';
+import { rollupAnalyticsDays } from '@/services/analytics/rollups';
 import {
   getCountryTimeline,
   getReferrerTimeline,
   getUserUsageStats,
 } from '@/services/analytics/user-stats';
-import { createAnalyticsDb, recordTraffic } from './helpers';
+import { createSqliteD1 } from '../../utils/sqlite-d1';
+import { recordTraffic } from './helpers';
 
 vi.mock('@/services/analytics/storage', () => ({
   getStorageUsage: vi.fn().mockResolvedValue({ total_images: 3, total_bytes: 3000 }),
@@ -23,7 +24,7 @@ const today = getDateDaysAgo(0);
 
 /* A few days of traffic for alice, plus some for bob to keep out of her stats */
 function seedStats() {
-  const analytics = createAnalyticsDb();
+  const analytics = createSqliteD1();
   const { db } = analytics;
   recordTraffic(db, {
     date: getDateDaysAgo(3),
@@ -58,7 +59,7 @@ function seedStats() {
 describe('getUserUsageStats', () => {
   it('returns totals and breakdowns across rolled up and raw days', async () => {
     const { d1 } = seedStats();
-    await rollupDailyDimensions(d1, yesterday);
+    await rollupAnalyticsDays(d1, yesterday);
 
     const stats = await getUserUsageStats(env, {}, d1, 'alice', 7);
 
@@ -89,7 +90,7 @@ describe('getUserUsageStats', () => {
     const { d1 } = seedStats();
     const before = await getUserUsageStats(env, {}, d1, 'alice', 7);
 
-    await rollupDailyDimensions(d1, yesterday);
+    await rollupAnalyticsDays(d1, yesterday);
     const after = await getUserUsageStats(env, {}, d1, 'alice', 7);
 
     expect(after).toEqual(before);
@@ -129,7 +130,7 @@ describe('getUserUsageStats', () => {
 describe('timelines', () => {
   it('groups referrer URLs by domain across rolled up and raw days', async () => {
     const { d1 } = seedStats();
-    await rollupDailyDimensions(d1, yesterday);
+    await rollupAnalyticsDays(d1, yesterday);
 
     const timeline = await getReferrerTimeline(d1, 'alice', 7);
 
@@ -141,7 +142,7 @@ describe('timelines', () => {
 
   it('returns the top countries per day', async () => {
     const { d1 } = seedStats();
-    await rollupDailyDimensions(d1, yesterday);
+    await rollupAnalyticsDays(d1, yesterday);
 
     const timeline = await getCountryTimeline(d1, 'alice', 7, 0, 1);
 

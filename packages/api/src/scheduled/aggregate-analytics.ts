@@ -17,7 +17,7 @@ import { logger } from '@/lib/logger';
 import {
   importLiveTraffic,
   importNextFinishedDay,
-  rollupDailyDimensions,
+  rollupAnalyticsDays,
   snapshotStorageToD1,
 } from '@/services/analytics';
 import { cleanupOldAnalyticsDaily } from '@/services/analytics/cleanup';
@@ -92,8 +92,8 @@ export async function handleScheduledAggregation(env: Env, now = new Date()) {
   const liveRows = credentials
     ? await runStep('Live analytics import', () => importLiveTraffic(env, credentials, env.DB, now))
     : undefined;
-  const rolledUpDays = await runStep('Analytics dimension rollup', () =>
-    rollupDailyDimensions(env.DB, yesterday)
+  const rolledUpDays = await runStep('Analytics rollup', () =>
+    rollupAnalyticsDays(env.DB, yesterday)
   );
   const housekeeping = await runStep('Analytics housekeeping', () =>
     runDailyHousekeeping(env, today)

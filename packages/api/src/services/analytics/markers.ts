@@ -6,13 +6,13 @@
 
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
 
-/* A SQL condition and its bound values, to gate a statement on state at the moment it runs */
-export interface SqlCondition {
+/* A piece of SQL and its bound values, like a condition checked at the moment it runs */
+export interface SqlFragment {
   sql: string;
   params: string[];
 }
 
-export const ALWAYS: SqlCondition = { sql: 'true', params: [] };
+export const ALWAYS: SqlFragment = { sql: 'true', params: [] };
 
 /* Get the markers that have been set, keyed by name */
 export async function getMarkers(rawDb: D1Database, keys: string[]): Promise<Map<string, string>> {
@@ -56,7 +56,7 @@ export function moveMarker(
 }
 
 /* True while a marker still holds a value, for gating writes inside a batch */
-export function markerHolds(key: string, value: string): SqlCondition {
+export function markerHolds(key: string, value: string): SqlFragment {
   return { sql: '(SELECT value FROM analytics_meta WHERE key = ?) = ?', params: [key, value] };
 }
 

@@ -12,8 +12,9 @@ import {
   importLiveTraffic,
   importNextFinishedDay,
 } from '@/services/analytics/aggregation';
-import { getRolledUpDays, rollupDailyDimensions } from '@/services/analytics/dimensions';
-import { createAnalyticsDb, dimensionRows, recordTraffic, setRolledUp } from './helpers';
+import { getRolledUpDays, rollupAnalyticsDays } from '@/services/analytics/rollups';
+import { createSqliteD1 } from '../../utils/sqlite-d1';
+import { dimensionRows, imageRollupRows, recordTraffic, setRolledUp } from './helpers';
 
 vi.mock('@/lib/analytics-engine', () => ({ queryTraffic: vi.fn() }));
 
@@ -49,7 +50,7 @@ beforeEach(() => vi.mocked(queryTraffic).mockReset().mockResolvedValue([]));
 
 describe('importAnalyticsDay', () => {
   it('replaces the day with Analytics Engine data, however many times it runs', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     const date = '2026-11-21';
     recordTraffic(db, { date, imageId: 'img1', country: 'GB', requests: 5 });
     recordTraffic(db, { date, owner: 'bob', country: 'US', requests: 2, bytes: 200 });
@@ -70,21 +71,26 @@ describe('importAnalyticsDay', () => {
     expect(dayRows(db, 'bob', date).map((row) => row.requests)).toEqual([2, 2]);
   });
 
-  it('refreshes the breakdowns of a day that was already rolled up, in the same go', async () => {
-    const { db, d1 } = createAnalyticsDb();
-    recordTraffic(db, { date: yesterday, country: 'GB', requests: 5 });
-    await rollupDailyDimensions(d1, yesterday);
-    vi.mocked(queryTraffic).mockResolvedValue([traffic('img1', 'GB', 6)]);
+  it('refreshes the rollups of a day that was already rolled up, in the same go', async () => {
+    const { db, d1 } = createSqliteD1();
+    recordTraffic(db, { date: yesterday, imageId: 'img1', country: 'GB', requests: 5 });
+    await rollupAnalyticsDays(d1, yesterday);
+    vi.mocked(queryTraffic).mockResolvedValue([traffic('img1', 'GB', 6), traffic('img2', 'FR', 1)]);
 
     await importAnalyticsDay(credentials, d1, yesterday);
 
     expect(dimensionRows(db, 'alice', 'country')).toEqual([
+      { date: yesterday, value: 'FR', requests: 1, bandwidth_bytes: 100 },
       { date: yesterday, value: 'GB', requests: 6, bandwidth_bytes: 600 },
+    ]);
+    expect(imageRollupRows(db, 'alice')).toEqual([
+      { date: yesterday, image_id: 'img1', variant: 'w800', requests: 6, bandwidth_bytes: 600 },
+      { date: yesterday, image_id: 'img2', variant: 'w800', requests: 1, bandwidth_bytes: 100 },
     ]);
   });
 
   it('leaves days outside the rolled up run to the backfill, so the run has no gaps', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     setRolledUp(db, { from: getDateDaysAgo(3), through: yesterday });
     vi.mocked(queryTraffic).mockResolvedValue([traffic('img1', 'GB', 6)]);
 
@@ -105,7 +111,7 @@ describe('importNextFinishedDay', () => {
       .run(date);
 
   it('imports the oldest day not done yet, going back a week at most', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
 
     expect(await importNextFinishedDay(credentials, d1, now)).toBe('2026-11-15');
     setLastImported(db, '2026-11-19');
@@ -118,7 +124,7 @@ describe('importNextFinishedDay', () => {
   });
 
   it('waits for a day to settle, and does nothing once up to date', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
 
     setLastImported(db, '2026-11-20');
     expect(await importNextFinishedDay(credentials, d1, new Date('2026-11-22T00:30:00Z'))).toBe(
@@ -132,7 +138,7 @@ describe('importNextFinishedDay', () => {
 
 describe('importLiveTraffic', () => {
   it('starts the clock on its first run, then adds each new stretch to today', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
 
     expect(
       await importLiveTraffic(liveEnv, credentials, d1, new Date('2026-11-22T12:00:30Z'))
@@ -153,7 +159,7 @@ describe('importLiveTraffic', () => {
   });
 
   it('lets only one of two overlapping runs import, so nothing is doubled or skipped', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     await importLiveTraffic(liveEnv, credentials, d1, new Date('2026-11-22T12:00:30Z'));
     vi.mocked(queryTraffic).mockResolvedValue([traffic('img1', 'GB', 2)]);
 
@@ -171,7 +177,7 @@ describe('importLiveTraffic', () => {
   });
 
   it('starts a new day at midnight, leaving the rest of yesterday to the day import', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('live_imported_until', ?)").run(
       '2026-11-21T23:50:00.000Z'
     );
@@ -186,7 +192,7 @@ describe('importLiveTraffic', () => {
   });
 
   it('leaves today to realtime writes while they are on', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     await importLiveTraffic(liveEnv, credentials, d1, new Date('2026-11-22T12:00:00Z'));
 
     await importLiveTraffic({} as Env, credentials, d1, new Date('2026-11-22T12:15:00Z'));

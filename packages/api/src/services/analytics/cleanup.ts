@@ -38,9 +38,9 @@ export async function cleanupOldAnalyticsDaily(
   });
 
   try {
-    // Only delete days already rolled up to analytics_monthly, and their breakdowns with them
-    const [dailyResult, dimensionsResult] = await rawDb.batch(
-      ['analytics_daily', 'analytics_daily_dimensions'].map((table) =>
+    // Only delete days already rolled up to analytics_monthly, and their rollups with them
+    const [dailyResult, ...rollupResults] = await rawDb.batch(
+      ['analytics_daily', 'analytics_daily_dimensions', 'analytics_daily_images'].map((table) =>
         rawDb
           .prepare(
             `DELETE FROM ${table}
@@ -57,7 +57,10 @@ export async function cleanupOldAnalyticsDaily(
 
     logger.info('Analytics cleanup completed', {
       deletedRows: deletedCount,
-      deletedDimensionRows: dimensionsResult?.meta?.changes || 0,
+      deletedRollupRows: rollupResults.reduce(
+        (sum: number, result: { meta?: { changes?: number } }) => sum + (result.meta?.changes || 0),
+        0
+      ),
       cutoffDate: cutoffDateStr,
     });
 

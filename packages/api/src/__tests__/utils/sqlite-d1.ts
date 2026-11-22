@@ -3,12 +3,17 @@
  * Lets SQL and migrations be tested for real, rather than against mocks
  */
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import type { D1Database } from '@cloudflare/workers-types';
 
 const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '../../../../database/migrations');
+
+// Every migration in order, so tests run against the real schema
+const ALL_MIGRATIONS = readdirSync(MIGRATIONS_DIR)
+  .filter((name) => name.endsWith('.sql'))
+  .sort();
 
 class SqliteStatement {
   private params: SQLInputValue[] = [];
@@ -43,10 +48,10 @@ class SqliteStatement {
   }
 }
 
-/* Fresh in-memory database with the given migrations, batches run as one transaction like D1 */
-export function createSqliteD1(migrations: string[]) {
+/* Fresh in-memory database with the full schema, batches run as one transaction like D1 */
+export function createSqliteD1() {
   const db = new DatabaseSync(':memory:');
-  for (const name of migrations) {
+  for (const name of ALL_MIGRATIONS) {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only our own migrations
     db.exec(readFileSync(path.join(MIGRATIONS_DIR, name), 'utf8'));
   }

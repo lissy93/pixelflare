@@ -8,6 +8,7 @@
 
 import type { Env, ImageStatsResource, ImageFlowRow } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
+import { getRolledUpDays, imageRowsQuery } from './rollups';
 
 /**
  * Get image request flows for Sankey diagram
@@ -29,31 +30,25 @@ export async function getImageFlows(
 
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
   const startDate = getDateDaysAgo(days + offset - 1);
+  const rolledUp = await getRolledUpDays(rawDb);
+  const { sql, params } = imageRowsQuery(owner, { startDate, endDate, rolledUp });
 
-  // Query for top images flow (for Sankey diagram)
-  // Get top images by request count, with their album and variant breakdown
+  // Totals first, so the images join only touches one row per image and variant
   const topImagesFlow: any = await rawDb
     .prepare(
       `
-      SELECT
-        i.owner,
-        i.album_slug,
-        i.filename,
-        i.id as image_id,
-        a.variant,
-        SUM(a.requests) as requests
-      FROM analytics_daily a
-      JOIN images i ON a.image_id = i.id
-      WHERE a.owner = ?
-        AND a.date >= ?
-        AND a.date <= ?
-        AND a.image_id != ''
-      GROUP BY i.id, a.variant
-      ORDER BY requests DESC
+      SELECT i.owner, i.album_slug, i.filename, i.id as image_id, t.variant, t.requests
+      FROM (
+        SELECT image_id, variant, SUM(requests) as requests
+        FROM (${sql})
+        GROUP BY image_id, variant
+      ) t
+      JOIN images i ON i.id = t.image_id
+      ORDER BY t.requests DESC
       LIMIT ?
     `
     )
-    .bind(owner, startDate, endDate, limit)
+    .bind(...params, limit)
     .all();
 
   return (topImagesFlow.results || []) as ImageFlowRow[];

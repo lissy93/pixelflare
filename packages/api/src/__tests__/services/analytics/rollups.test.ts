@@ -10,9 +10,10 @@ import {
   getDimensionByDay,
   getDimensionTotals,
   getRolledUpDays,
-  rollupDailyDimensions,
-} from '@/services/analytics/dimensions';
-import { createAnalyticsDb, dimensionRows, recordTraffic, setRolledUp } from './helpers';
+  rollupAnalyticsDays,
+} from '@/services/analytics/rollups';
+import { createSqliteD1 } from '../../utils/sqlite-d1';
+import { dimensionRows, imageRollupRows, recordTraffic, setRolledUp } from './helpers';
 
 const yesterday = getDateDaysAgo(1);
 const today = getDateDaysAgo(0);
@@ -21,9 +22,9 @@ const today = getDateDaysAgo(0);
 const daysBack = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => getDateDaysAgo(from + i));
 
-describe('rollupDailyDimensions', () => {
+describe('rollupAnalyticsDays', () => {
   it('totals each dimension per owner and merges both spellings of original', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     recordTraffic(db, { date: yesterday, variant: '', format: '', country: 'GB', requests: 2 });
     recordTraffic(db, { date: yesterday, variant: 'original', format: 'webp', country: 'FR' });
     recordTraffic(db, {
@@ -38,7 +39,7 @@ describe('rollupDailyDimensions', () => {
     });
     recordTraffic(db, { date: yesterday, owner: 'bob', country: 'US', requests: 7 });
 
-    expect(await rollupDailyDimensions(d1, yesterday)).toEqual([yesterday]);
+    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual([yesterday]);
 
     const row = (value: string, requests: number, bandwidth_bytes: number) => ({
       date: yesterday,
@@ -63,16 +64,28 @@ describe('rollupDailyDimensions', () => {
     expect(await getRolledUpDays(d1)).toEqual({ from: yesterday, through: yesterday });
   });
 
+  it('totals each image and variant per day', async () => {
+    const { db, d1 } = createSqliteD1();
+    recordTraffic(db, { date: yesterday, imageId: 'img1', country: 'GB', requests: 2 });
+    recordTraffic(db, { date: yesterday, imageId: 'img1', country: 'FR', requests: 3 });
+    recordTraffic(db, { date: yesterday, imageId: 'img2', variant: 'w256', requests: 1 });
+
+    await rollupAnalyticsDays(d1, yesterday);
+
+    expect(imageRollupRows(db, 'alice')).toEqual([
+      { date: yesterday, image_id: 'img1', variant: 'w800', requests: 5, bandwidth_bytes: 200 },
+      { date: yesterday, image_id: 'img2', variant: 'w256', requests: 1, bandwidth_bytes: 100 },
+    ]);
+  });
+
   it('backfills older days newest first, a few per run, back to the oldest analytics', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     for (const date of daysBack(1, MAX_DAYS + 3)) {
       recordTraffic(db, { date });
     }
 
-    expect(await rollupDailyDimensions(d1, yesterday)).toEqual(daysBack(1, MAX_DAYS));
-    expect(await rollupDailyDimensions(d1, yesterday)).toEqual(
-      daysBack(MAX_DAYS + 1, MAX_DAYS + 3)
-    );
+    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual(daysBack(1, MAX_DAYS));
+    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual(daysBack(MAX_DAYS + 1, MAX_DAYS + 3));
     expect(await getRolledUpDays(d1)).toEqual({
       from: getDateDaysAgo(MAX_DAYS + 3),
       through: yesterday,
@@ -80,12 +93,12 @@ describe('rollupDailyDimensions', () => {
   });
 
   it('catches up missed nights, oldest first, before backfilling any further', async () => {
-    const { db, d1 } = createAnalyticsDb();
+    const { db, d1 } = createSqliteD1();
     recordTraffic(db, { date: getDateDaysAgo(MAX_DAYS + 20) });
     setRolledUp(db, { from: getDateDaysAgo(MAX_DAYS + 10), through: getDateDaysAgo(MAX_DAYS + 2) });
 
     const missed = daysBack(2, MAX_DAYS + 1).reverse();
-    expect(await rollupDailyDimensions(d1, yesterday)).toEqual(missed);
+    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual(missed);
     expect(await getRolledUpDays(d1)).toEqual({
       from: getDateDaysAgo(MAX_DAYS + 10),
       through: getDateDaysAgo(2),
@@ -96,13 +109,13 @@ describe('rollupDailyDimensions', () => {
 describe('dimension reads', () => {
   /* Traffic before, inside and after the run of days the first rollup covers */
   async function seedAcrossTheRun() {
-    const analytics = createAnalyticsDb();
+    const analytics = createSqliteD1();
     const seed = (date: string, country: string, requests: number) =>
       recordTraffic(analytics.db, { date, country, requests, bytes: requests * 100 });
     seed(getDateDaysAgo(MAX_DAYS + 3), 'GB', 2);
     seed(getDateDaysAgo(3), 'FR', 3);
     seed(yesterday, 'GB', 5);
-    await rollupDailyDimensions(analytics.d1, yesterday);
+    await rollupAnalyticsDays(analytics.d1, yesterday);
     seed(today, 'US', 1);
     return analytics;
   }

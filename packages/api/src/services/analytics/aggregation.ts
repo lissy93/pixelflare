@@ -21,7 +21,6 @@ import {
 } from '@/lib/analytics';
 import { queryTraffic, type TrafficRow } from '@/lib/analytics-engine';
 import { logger } from '@/lib/logger';
-import { refreshRollupStatements } from './dimensions';
 import {
   ALWAYS,
   clearMarker,
@@ -29,8 +28,9 @@ import {
   markerHolds,
   moveMarker,
   setMarker,
-  type SqlCondition,
+  type SqlFragment,
 } from './markers';
+import { refreshRollupStatements } from './rollups';
 
 // Last day imported in full, and how far into today the live import has got
 const IMPORTED_DAY_KEY = 'last_aggregation_date';
@@ -150,7 +150,7 @@ function trafficStatements(
   rawDb: D1Database,
   date: string,
   rows: TrafficRow[],
-  { replace, onlyIf = ALWAYS }: { replace: boolean; onlyIf?: SqlCondition }
+  { replace, onlyIf = ALWAYS }: { replace: boolean; onlyIf?: SqlFragment }
 ): D1PreparedStatement[] {
   if (rows.length === 0) return [];
   const owners = JSON.stringify([...new Set(rows.map((row) => row.owner))]);

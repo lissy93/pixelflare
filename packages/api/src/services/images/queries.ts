@@ -19,8 +19,13 @@ import { getCurrentDateUTC, getDateDaysAgo } from '@/lib/analytics';
 import type { Database } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
 import { imageIsVisible } from '@/lib/query-conditions';
+import { getRolledUpDays, imageRowsQuery } from '@/services/analytics';
 import { getFavouriteStatuses, isFavourited } from '../favourites';
 import { buildFtsQuery, imageToResource } from './utils';
+
+// Raw SQL twin of imageIsVisible, for the queries that can't go through drizzle
+const VISIBLE_IMAGE_SQL = `i.deleted_at IS NULL AND (i.expiration_date IS NULL
+  OR i.expiration_date > strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
 /**
  * List images with pagination
@@ -73,7 +78,7 @@ export async function listImages(
 
       const deletedClause = params.include_deleted
         ? '1=1' // Include all
-        : 'i.deleted_at IS NULL AND (i.expiration_date IS NULL OR i.expiration_date > strftime("%Y-%m-%dT%H:%M:%fZ", "now"))';
+        : VISIBLE_IMAGE_SQL;
 
       const albumClause = params.album ? `AND i.album_slug = ?` : '';
 
@@ -247,14 +252,15 @@ export async function listImages(
       return { data: [], next_cursor: null };
     }
   } else if (sort === 'requests' && d1) {
-    // Sort by total requests from analytics_daily (uses raw D1 + offset pagination)
-    const endDate = getCurrentDateUTC();
-    const startDate = getDateDaysAgo(30);
+    // Sort by total requests over the last 30 days (uses raw D1 + offset pagination)
+    const requestCounts = imageRowsQuery(owner, {
+      startDate: getDateDaysAgo(30),
+      endDate: getCurrentDateUTC(),
+      rolledUp: await getRolledUpDays(d1),
+    });
     const pageOffset = params.offset || 0;
 
-    const deletedClause = params.include_deleted
-      ? '1=1'
-      : 'i.deleted_at IS NULL AND (i.expiration_date IS NULL OR i.expiration_date > strftime("%Y-%m-%dT%H:%M:%fZ", "now"))';
+    const deletedClause = params.include_deleted ? '1=1' : VISIBLE_IMAGE_SQL;
 
     const albumClause = params.album ? `AND i.album_slug = ?` : '';
     const tags = Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : [];
@@ -277,8 +283,7 @@ export async function listImages(
       FROM images i
       LEFT JOIN (
         SELECT image_id, SUM(requests) as total_requests
-        FROM analytics_daily
-        WHERE owner = ? AND date >= ? AND date <= ? AND image_id != ''
+        FROM (${requestCounts.sql})
         GROUP BY image_id
       ) a ON a.image_id = i.id
       ${tagJoins}
@@ -293,9 +298,7 @@ export async function listImages(
     `;
 
     const queryParams = [
-      owner,
-      startDate,
-      endDate,
+      ...requestCounts.params,
       ...tags.map((t) => normalizeSlug(t)),
       ...(params.is_favourited !== undefined ? [owner] : []),
       owner,

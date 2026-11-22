@@ -21,8 +21,8 @@ export default defineConfig({
         log.includes('INFO') &&
         (log.includes('cleanup completed') ||
           log.includes('Starting webhook delivery cleanup') ||
-          log.includes('Rolled up analytics dimensions') ||
-          log.includes('Analytics dimension rollup finished'))
+          log.includes('Rolled up analytics day') ||
+          log.includes('Analytics rollup finished'))
       ) {
         return false;
       }
@@ -45,7 +45,7 @@ export default defineConfig({
           // Cache tests - expected warnings
           'Cache purge skipped',
           // Analytics rollup and auth tests - expected warnings
-          'Analytics dimension rollup is behind',
+          'Analytics rollup is behind',
           'Analytics aggregation skipped',
           'Invalid Auth.js session token',
         ];

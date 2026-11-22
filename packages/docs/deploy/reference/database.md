@@ -933,13 +933,14 @@ pnpm migrate:d1:local
 | 0000 | [`033_album_color_favourite.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/033_album_color_favourite.sql)             | Add colour and favourite settings to albums                                      | 8     |
 | 0000 | [`034_image_upload_token.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/034_image_upload_token.sql)                   | Track each image's newest upload URL, so every URL works only once               | 4     |
 | 0000 | [`035_analytics_daily_dimensions.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/035_analytics_daily_dimensions.sql)   | Pre-aggregated daily breakdowns, so the stats dashboard reads a few rows per day | 24    |
+| 0000 | [`036_analytics_daily_images.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/036_analytics_daily_images.sql)           | Per-image daily totals, for the flows view and sorting images by requests        | 21    |
 
-**Latest Migration:** [`035_analytics_daily_dimensions.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/035_analytics_daily_dimensions.sql)
+**Latest Migration:** [`036_analytics_daily_images.sql`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/migrations/036_analytics_daily_images.sql)
 
 ---
 
 :::info Documentation Statistics
-**21 tables** · **258 columns** · **36 indexes** · **3 foreign keys** · **37 migrations**
+**21 tables** · **258 columns** · **36 indexes** · **3 foreign keys** · **38 migrations**
 
 Auto-generated from [`database/schema.ts`](https://github.com/Lissy93/pixelflare/blob/main/packages/database/schema.ts) and [`database/migrations/`](https://github.com/Lissy93/pixelflare/tree/main/packages/database/migrations). Run `pnpm docs:gen` to update.
 

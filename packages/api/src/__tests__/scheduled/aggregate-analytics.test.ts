@@ -8,7 +8,8 @@ import { queryTraffic } from '@/lib/analytics-engine';
 import { handleScheduledAggregation } from '@/scheduled/aggregate-analytics';
 import { snapshotStorageToD1 } from '@/services/analytics';
 import { cleanupOldAnalyticsDaily } from '@/services/analytics/cleanup';
-import { createAnalyticsDb, dimensionRows, recordTraffic } from '../services/analytics/helpers';
+import { dimensionRows, recordTraffic } from '../services/analytics/helpers';
+import { createSqliteD1 } from '../utils/sqlite-d1';
 
 vi.mock('@/lib/analytics-engine', () => ({ queryTraffic: vi.fn() }));
 vi.mock('@/services/analytics/cleanup', async (importOriginal) => {
@@ -32,7 +33,7 @@ const importEnv = {
 
 /* Analytics db that's imported everything up to the day before yesterday */
 function setUp(env: object) {
-  const { db, d1 } = createAnalyticsDb();
+  const { db, d1 } = createSqliteD1();
   db.prepare(
     "INSERT OR REPLACE INTO analytics_meta (key, value) VALUES ('last_aggregation_date', ?)"
   ).run('2026-11-20');

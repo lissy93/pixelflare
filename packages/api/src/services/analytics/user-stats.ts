@@ -17,8 +17,8 @@ import {
   getDimensionTotals,
   getRolledUpDays,
   type AnalyticsDimension,
-  type DimensionRange,
-} from './dimensions';
+  type AnalyticsRange,
+} from './rollups';
 import { getStorageUsage } from './storage';
 
 /**
@@ -224,7 +224,7 @@ async function getUsageBreakdowns(
   const wanted = new Set<AnalyticsDimension>(
     ANALYTICS_DIMENSIONS.filter((dimension) => include === undefined || include.has(dimension))
   );
-  const range: DimensionRange = {
+  const range: AnalyticsRange = {
     startDate,
     endDate,
     rolledUp: wanted.size > 0 ? await getRolledUpDays(rawDb) : null,
