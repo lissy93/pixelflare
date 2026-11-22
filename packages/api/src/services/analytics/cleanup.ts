@@ -38,23 +38,26 @@ export async function cleanupOldAnalyticsDaily(
   });
 
   try {
-    // Delete rows older than retention period
-    // Only delete data that's already been rolled up to analytics_monthly
-    const result = await rawDb
-      .prepare(
-        `DELETE FROM analytics_daily
-         WHERE date < ?
-         AND SUBSTR(date, 1, 7) IN (
-           SELECT year_month FROM analytics_monthly
-         )`
+    // Only delete days already rolled up to analytics_monthly, and their breakdowns with them
+    const [dailyResult, dimensionsResult] = await rawDb.batch(
+      ['analytics_daily', 'analytics_daily_dimensions'].map((table) =>
+        rawDb
+          .prepare(
+            `DELETE FROM ${table}
+             WHERE date < ?
+             AND SUBSTR(date, 1, 7) IN (
+               SELECT year_month FROM analytics_monthly
+             )`
+          )
+          .bind(cutoffDateStr)
       )
-      .bind(cutoffDateStr)
-      .run();
+    );
 
-    const deletedCount = result?.meta?.changes || 0;
+    const deletedCount = dailyResult?.meta?.changes || 0;
 
     logger.info('Analytics cleanup completed', {
       deletedRows: deletedCount,
+      deletedDimensionRows: dimensionsResult?.meta?.changes || 0,
       cutoffDate: cutoffDateStr,
     });
 

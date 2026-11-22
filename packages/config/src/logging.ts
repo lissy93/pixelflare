@@ -10,6 +10,12 @@
 export const VERY_SLOW_REQUEST_THRESHOLD_MS = 5000;
 
 /**
+ * How many levels of error.cause to follow when logging or classifying an error
+ * Drizzle wraps D1 errors, so the real reason is usually one level down
+ */
+export const ERROR_CAUSE_MAX_DEPTH = 5;
+
+/**
  * Log sampling rates for different environments
  */
 export const LOG_SAMPLING_RATES = {

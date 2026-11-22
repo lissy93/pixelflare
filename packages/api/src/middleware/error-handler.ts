@@ -59,7 +59,8 @@ export function errorHandler(
   // Log the error with appropriate level
   if (apiError.statusCode >= 500) {
     // Server errors - log with full details
-    logger.error('Internal server error', err, {
+    const label = apiError.statusCode === 503 ? 'Service unavailable' : 'Internal server error';
+    logger.error(label, err, {
       path: c.req.path,
       method: c.req.method,
       statusCode: apiError.statusCode,

@@ -202,43 +202,40 @@ export async function aggregateDailyToD1(
       // Track unique owners for storage snapshots
       uniqueOwners.add(row.owner);
 
-      // Insert per-image stats
-      await rawDb
-        .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
-           DO UPDATE SET
-             requests = requests + excluded.requests,
-             bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
-        )
-        .bind(
-          row.owner,
-          date,
-          row.imageId,
-          row.variant,
-          row.requestedFormat,
-          row.country,
-          row.referrer,
-          row.requests,
-          row.bandwidthBytes
-        )
-        .run();
-
+      // Per-image stats and the owner's totals go in together, so one never lands alone
+      await rawDb.batch([
+        rawDb
+          .prepare(
+            `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+             DO UPDATE SET
+               requests = requests + excluded.requests,
+               bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
+          )
+          .bind(
+            row.owner,
+            date,
+            row.imageId,
+            row.variant,
+            row.requestedFormat,
+            row.country,
+            row.referrer,
+            row.requests,
+            row.bandwidthBytes
+          ),
+        rawDb
+          .prepare(
+            `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
+             VALUES (?, ?, '', '', '', '', '', ?, ?)
+             ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
+             DO UPDATE SET
+               requests = requests + excluded.requests,
+               bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
+          )
+          .bind(row.owner, date, row.requests, row.bandwidthBytes),
+      ]);
       insertedCount++;
-
-      // Also update user totals (empty strings for aggregates)
-      await rawDb
-        .prepare(
-          `INSERT INTO analytics_daily (owner, date, image_id, variant, requested_format, country, referrer, requests, bandwidth_bytes)
-           VALUES (?, ?, '', '', '', '', '', ?, ?)
-           ON CONFLICT (owner, date, image_id, variant, requested_format, country, referrer)
-           DO UPDATE SET
-             requests = requests + excluded.requests,
-             bandwidth_bytes = bandwidth_bytes + excluded.bandwidth_bytes`
-        )
-        .bind(row.owner, date, row.requests, row.bandwidthBytes)
-        .run();
     }
 
     // Update metadata to track last aggregation

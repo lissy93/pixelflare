@@ -19,7 +19,10 @@ export default defineConfig({
       // Suppress INFO logs from cleanup operations
       if (
         log.includes('INFO') &&
-        (log.includes('cleanup completed') || log.includes('Starting webhook delivery cleanup'))
+        (log.includes('cleanup completed') ||
+          log.includes('Starting webhook delivery cleanup') ||
+          log.includes('Rolled up analytics dimensions') ||
+          log.includes('Analytics dimension rollup finished'))
       ) {
         return false;
       }
@@ -41,6 +44,10 @@ export default defineConfig({
           'KV error',
           // Cache tests - expected warnings
           'Cache purge skipped',
+          // Analytics rollup and auth tests - expected warnings
+          'Analytics dimension rollup is behind',
+          'Analytics aggregation skipped',
+          'Invalid Auth.js session token',
         ];
 
         if (expectedErrors.some((err) => log.includes(err))) {

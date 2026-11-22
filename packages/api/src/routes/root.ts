@@ -7,6 +7,7 @@ import { SITE, LINKS, LEGAL, AUTHOR, MCP_PATH } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { buildApiUrl } from '@pixflare/shared/urls';
 import { getVersion, getEnvironment } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { tryAuthenticate } from '@/middleware/auth';
 
 export const rootRouter = new Hono<{ Bindings: Env }>();
@@ -14,7 +15,13 @@ export const rootRouter = new Hono<{ Bindings: Env }>();
 rootRouter.get('/', async (c) => {
   const version = getVersion(c.env);
   const environment = getEnvironment(c.env);
-  const authenticated = (await tryAuthenticate(c)) !== null;
+  // The welcome page should still load if the auth lookup fails
+  const authenticated = await tryAuthenticate(c)
+    .then((auth) => auth !== null)
+    .catch((error) => {
+      logger.warn('Auth check failed on the welcome page', { error });
+      return false;
+    });
   const url = new URL(c.req.url);
   const baseUrl = `${url.protocol}//${url.host}`;
   const alive = true; // you are reading this, so i guess so

@@ -31,9 +31,10 @@ export async function loadUsageStats(selectedPeriod: number): Promise<{
       requestManager.request(`usage-stats-${selectedPeriod}-0`, () =>
         getUserUsageStats(selectedPeriod, 0)
       ),
+      // Previous period only feeds the trend percentages, so skip the breakdowns
       requestManager
-        .request(`usage-stats-${selectedPeriod}-${selectedPeriod}`, () =>
-          getUserUsageStats(selectedPeriod, selectedPeriod)
+        .request(`usage-stats-${selectedPeriod}-${selectedPeriod}-totals`, () =>
+          getUserUsageStats(selectedPeriod, selectedPeriod, [])
         )
         .catch((err) => {
           handleError(err, { operation: 'Load previous period stats' });

@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**286 constants** across **29 categories**
+**289 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -280,6 +280,12 @@ ANALYTICS_DATASET_DEFAULT
 90
 ```
 
+### `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS`
+
+```ts
+7
+```
+
 ### `ANALYTICS_UNKNOWN_COUNTRY`
 
 ```ts
@@ -302,6 +308,12 @@ true
 
 ```ts
 20
+```
+
+### `ANALYTICS_TOP_REFERRERS_LIMIT`
+
+```ts
+50
 ```
 
 ---
@@ -2333,6 +2345,14 @@ Very slow request threshold in milliseconds.
 5000
 ```
 
+### `ERROR_CAUSE_MAX_DEPTH`
+
+How many levels of error.cause to follow when logging or classifying an error.
+
+```ts
+5
+```
+
 ### `LOG_SAMPLING_RATES`
 
 Log sampling rates for different environments.
@@ -3354,6 +3374,6 @@ Message for locked expiration.
 ---
 
 **Total Categories:** 29
-**Total Constants:** 286
+**Total Constants:** 289
 
 <!-- prettier-ignore-end -->

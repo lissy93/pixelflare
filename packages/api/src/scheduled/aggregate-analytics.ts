@@ -8,10 +8,24 @@
  */
 
 import type { Env } from '@pixflare/shared/types';
-import { getDateDaysAgo } from '@/lib/analytics';
+import { getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { aggregateDailyToD1, snapshotStorageToD1 } from '@/services/analytics';
+import {
+  aggregateDailyToD1,
+  rollupDailyDimensions,
+  snapshotStorageToD1,
+} from '@/services/analytics';
+
+/* Roll finished days into the dashboard breakdowns, never failing the job as reads fall back */
+async function rollupDimensions(env: Env, throughDate: string): Promise<void> {
+  if (!isAnalyticsEnabled(env)) return;
+  try {
+    await rollupDailyDimensions(env.DB, throughDate);
+  } catch (error) {
+    logger.error('Analytics dimension rollup failed (non-fatal)', error, { through: throughDate });
+  }
+}
 
 /**
  * Scheduled handler for daily analytics aggregation
@@ -40,7 +54,13 @@ export async function handleScheduledAggregation(env: Env): Promise<{
     }
 
     // Run daily aggregation and monthly rollup (if needed)
-    const result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
+    let result: Awaited<ReturnType<typeof aggregateDailyToD1>>;
+    try {
+      result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
+    } finally {
+      // Runs even if aggregation fails, so the dashboard stays quick to load either way
+      await rollupDimensions(env, yesterday);
+    }
     logger.info('Successfully aggregated analytics data', {
       date: yesterday,
       rowsAggregated: result.rowsAggregated,

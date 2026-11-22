@@ -166,3 +166,10 @@ export function getDateDaysAgo(days: number): string {
   date.setUTCDate(date.getUTCDate() - days);
   return date.toISOString().split('T')[0];
 }
+
+/* Shift a YYYY-MM-DD date by a number of days (UTC) */
+export function addDaysToDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().split('T')[0];
+}

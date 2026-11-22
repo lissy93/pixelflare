@@ -278,7 +278,7 @@ export async function listImages(
       LEFT JOIN (
         SELECT image_id, SUM(requests) as total_requests
         FROM analytics_daily
-        WHERE date >= ? AND date <= ?
+        WHERE owner = ? AND date >= ? AND date <= ? AND image_id != ''
         GROUP BY image_id
       ) a ON a.image_id = i.id
       ${tagJoins}
@@ -293,6 +293,7 @@ export async function listImages(
     `;
 
     const queryParams = [
+      owner,
       startDate,
       endDate,
       ...tags.map((t) => normalizeSlug(t)),

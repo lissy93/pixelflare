@@ -4,6 +4,7 @@
  */
 
 import type { Context } from 'hono';
+import { ERROR_CAUSE_MAX_DEPTH } from '@pixflare/config';
 
 export interface ErrorDetails {
   [key: string]: unknown;
@@ -146,10 +147,37 @@ export function unauthorized(c: Context, message: string = 'Authentication requi
   return c.json({ code: 'UNAUTHORIZED', message }, 401 as any);
 }
 
+// D1 failures that pass on their own, see developers.cloudflare.com/d1/observability/debug-d1
+const TRANSIENT_D1_ERRORS = [
+  'D1 DB is overloaded',
+  'Network connection lost',
+  'D1 DB reset because its code was updated',
+  'Internal error while starting up D1 DB storage',
+  'Internal error in D1 DB storage',
+  'Replica disconnected from primary',
+  'Cannot resolve D1 DB due to transient issue on remote node',
+];
+
+/* Whether the database failed for a passing reason, so the request is worth trying again */
+export function isTransientDatabaseError(error: unknown): boolean {
+  // Drizzle wraps the D1 error, so look down the cause chain too
+  let current = error;
+  for (let depth = 0; current instanceof Error && depth <= ERROR_CAUSE_MAX_DEPTH; depth++) {
+    const { message } = current;
+    if (TRANSIENT_D1_ERRORS.some((transient) => message.includes(transient))) return true;
+    current = current.cause;
+  }
+  return false;
+}
+
 /*  Helper to convert any error to an ApiError  */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) {
     return error;
+  }
+
+  if (isTransientDatabaseError(error)) {
+    return new ServiceUnavailableError('The service is busy right now, please try again shortly');
   }
 
   if (error instanceof Error) {

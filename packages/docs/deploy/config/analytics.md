@@ -69,6 +69,7 @@ sequenceDiagram
     AE-->>Cron: Aggregated rows
     Cron->>D1: Insert/update analytics_daily<br/>+ analytics_monthly
     Cron->>D1: Update analytics_meta<br/>last_aggregation_date
+    Cron->>D1: Roll finished days into<br/>analytics_daily_dimensions
 ```
 
 ### Data Collected
@@ -87,7 +88,7 @@ No personally identifiable information is collected. No IP addresses, user agent
 
 ### Storage Schema
 
-Data is stored in three D1 tables:
+Data is stored in four D1 tables:
 
 **analytics_daily** - Per-day metrics grouped by owner, image, variant, and country
 
@@ -99,6 +100,12 @@ Data is stored in three D1 tables:
 
 ```sql
 (owner, year_month, requests, bandwidth_bytes)
+```
+
+**analytics_daily_dimensions** - Per-day totals for each variant, format, country and referrer, rolled up nightly so the dashboard breakdowns read a few rows per day instead of every combination in `analytics_daily`. Days that haven't been rolled up yet, like today or ones still waiting to be backfilled, are read from `analytics_daily` directly.
+
+```sql
+(owner, dimension, date, value, requests, bandwidth_bytes)
 ```
 
 **analytics_meta** - Job tracking metadata
@@ -117,6 +124,7 @@ The cron job runs daily at 2 AM UTC:
 3. Inserts into `analytics_daily` table (upserts to handle duplicates)
 4. Updates `analytics_monthly` with monthly totals
 5. Records aggregation metadata for monitoring
+6. Rolls yesterday into `analytics_daily_dimensions`, then backfills older days newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed night catches up gently
 
 This approach provides long-term storage beyond Analytics Engine's retention period and enables efficient dashboard queries.
 
