@@ -8,69 +8,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const prettier = require('prettier');
+const { parseConstants } = require('./lib/ts-constants.cjs');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '../..');
 
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
-
-const extractAllConstants = (filePath) => {
-  const content = fs.readFileSync(filePath, 'utf-8');
-  const constants = [];
-  const lines = content.split('\n');
-
-  for (let i = 0; i < lines.length; i++) {
-    const match = lines[i].match(/^export const (\w+)\s*[:=]\s*/);
-    if (!match) continue;
-
-    const name = match[1];
-
-    // Extract JSDoc comment
-    let comment = '';
-    for (let j = i - 1; j >= 0; j--) {
-      const line = lines[j].trim();
-      if (line.startsWith('/**')) {
-        for (let k = j; k < i; k++) {
-          const l = lines[k].trim();
-          if (l === '/**' || l === '*/') continue;
-          if (l.startsWith('*')) comment += l.substring(1).trim() + ' ';
-        }
-        break;
-      }
-      if (line.startsWith('//') && !line.startsWith('// ===')) {
-        comment = line.substring(2).trim();
-        break;
-      }
-      if (line === '' || line === '*/' || line.startsWith('*') || line.startsWith('export') || line.startsWith('// ===')) continue;
-      break;
-    }
-
-    // Extract value (single or multiline)
-    let value = '';
-    let depth = 0;
-    let started = false;
-    for (let j = i; j < lines.length; j++) {
-      const line = lines[j];
-      if (!started && line.includes('=')) {
-        value = line.substring(line.indexOf('=') + 1).trim();
-        started = true;
-      } else if (started) {
-        value += '\n' + line;
-      }
-
-      depth += (line.match(/[{[(]/g) || []).length;
-      depth -= (line.match(/[}\])]/g) || []).length;
-
-      if (started && (line.includes(';') || line.includes('as const')) && depth === 0) break;
-    }
-
-    value = value.replace(/;$/, '').replace(/\s*as const\s*$/, '').trim();
-    constants.push({ name, value, comment: comment.trim() });
-  }
-
-  return constants;
-};
 
 const categorize = (constants) => {
   const categories = {
@@ -105,21 +50,19 @@ const categorize = (constants) => {
 };
 
 const generateMarkdown = (categories, totalCount) => {
-  let md = '';
+  // Prettier would add `;` to bare values in ts blocks, so this section is left unformatted
+  let md = '<!-- prettier-ignore-start -->\n\n';
 
   Object.entries(categories).forEach(([category, items]) => {
     md += `## ${category}\n\n`;
 
-    items.forEach(({ name, value, comment }) => {
+    items.forEach(({ name, value, description }) => {
       md += `### \`${name}\`\n\n`;
-      // Only show comment if it exists and isn't exactly the category name
-      if (comment && comment !== category) {
-        md += `${comment}\n\n`;
-      }
+      if (description) md += `${description}\n\n`;
 
-      const isLong = value.length > 80 || value.includes('\n') || value.includes('{');
+      const isLong = value.length > 80 || /[\n{`]/.test(value);
       if (isLong) {
-        md += `\`\`\`typescript\n${value}\n\`\`\`\n\n`;
+        md += `\`\`\`ts\n${value}\n\`\`\`\n\n`;
       } else {
         md += `**Value:** \`${value}\`\n\n`;
       }
@@ -133,7 +76,8 @@ const generateMarkdown = (categories, totalCount) => {
   md += `**${totalCount} security constants** across **${categoryCount} categories**\n\n`;
   md += `Auto-generated from [\`config/src/security.ts\`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/security.ts) and [\`config/src/headers.ts\`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/headers.ts). Run \`pnpm docs:gen\` to update.\n\n`;
   md += `Last updated: ${new Date().toISOString().split('T')[0]}\n`;
-  md += `:::\n`;
+  md += `:::\n\n`;
+  md += `<!-- prettier-ignore-end -->\n`;
 
   return md;
 };
@@ -164,8 +108,9 @@ const main = async () => {
   log('Generating security configuration documentation...');
 
   try {
-    const securityConstants = extractAllConstants(securityInput);
-    const headersConstants = extractAllConstants(headersInput);
+    const prettierOptions = await prettier.resolveConfig(output);
+    const securityConstants = await parseConstants(securityInput, prettierOptions);
+    const headersConstants = await parseConstants(headersInput, prettierOptions);
     const allConstants = [...securityConstants, ...headersConstants];
 
     const categories = categorize(allConstants);

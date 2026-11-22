@@ -625,7 +625,7 @@ Owner username constraints.
 ```ts
 {
   STRIPE: {
-    API_VERSION: '2026-09-30.endive',
+    API_VERSION: '2026-10-28.endive',
     PRICES: {
       STARTER_MONTHLY: 'price_1Sg72uGhjQljVLzv8lLWAKEN',
       STARTER_ANNUAL: 'price_1Sg72uGhjQljVLzvPE7LwaYY',
@@ -1483,6 +1483,8 @@ Allows certain pages to be embedded if host is the same origin.
 ```
 
 ### `REFERRER_POLICY`
+
+This controls how much referrer information is sent when users navigate away from your site.
 
 ```ts
 'strict-origin-when-cross-origin'

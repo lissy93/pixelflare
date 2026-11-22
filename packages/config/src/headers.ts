@@ -100,7 +100,6 @@ export const X_FRAME_OPTIONS_SAMEORIGIN = 'SAMEORIGIN';
  * This controls how much referrer information is sent when users navigate away from your site.
  * The API and CDN uses it, and strict means we respect privacy but still send origin for same-origin requests.
  */
-
 export const REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
 /**

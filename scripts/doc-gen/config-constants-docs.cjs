@@ -9,8 +9,8 @@
 const fs = require('fs');
 const path = require('path');
 const prettier = require('prettier');
-const ts = require('typescript');
-const { leadingDoc, titleCase } = require('./lib/text.cjs');
+const { titleCase } = require('./lib/text.cjs');
+const { parseConstants } = require('./lib/ts-constants.cjs');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
@@ -39,55 +39,6 @@ const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 // Values longer than this get tucked into a collapsible block
 const COLLAPSE_AFTER_LINES = 25;
 
-const printer = ts.createPrinter({ removeComments: true });
-
-// Drops `as const`, `satisfies` and other type-only syntax from a value
-const stripTypeSyntax = (context) => {
-  const visit = (node) =>
-    ts.isAsExpression(node) || ts.isSatisfiesExpression(node)
-      ? ts.visitNode(node.expression, visit)
-      : ts.visitEachChild(node, visit, context);
-  return (node) => ts.visitNode(node, visit);
-};
-
-/** Print a value without comments, formatted as Prettier would but with no `;` */
-const formatValue = async (node, sourceFile, prettierOptions) => {
-  const [value] = ts.transform(node, [stripTypeSyntax]).transformed;
-  const code = printer.printNode(ts.EmitHint.Expression, value, sourceFile);
-  const options = { ...prettierOptions, parser: 'typescript', printWidth: 80 };
-  const formatted = await prettier.format(`export default ${code}`, options);
-  return formatted.trim().replace(/^export default /, '').replace(/;$/, '');
-};
-
-/** Every exported constant in a config file, with its value and description */
-const parseConfigFile = async (filePath, prettierOptions) => {
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    fs.readFileSync(filePath, 'utf-8'),
-    ts.ScriptTarget.Latest,
-    true
-  );
-  const constants = [];
-
-  for (const statement of sourceFile.statements) {
-    const exported = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-    if (!ts.isVariableStatement(statement) || !exported) continue;
-
-    for (const declaration of statement.declarationList.declarations) {
-      const init = declaration.initializer;
-      if (!init || ts.isArrowFunction(init) || ts.isFunctionExpression(init)) continue;
-
-      constants.push({
-        name: declaration.name.getText(sourceFile),
-        description: leadingDoc(statement, sourceFile),
-        value: await formatValue(init, sourceFile, prettierOptions),
-      });
-    }
-  }
-
-  return constants;
-};
-
 const parseAllConfigs = async (configDir, output) => {
   const prettierOptions = await prettier.resolveConfig(output);
   const files = fs.readdirSync(configDir).sort()
@@ -98,7 +49,7 @@ const parseAllConfigs = async (configDir, output) => {
   const byCategory = {};
 
   for (const file of files) {
-    const constants = await parseConfigFile(file, prettierOptions);
+    const constants = await parseConstants(file, prettierOptions);
     const category = path.basename(file, '.ts');
 
     constants.forEach(c => allConstants.push(c));
