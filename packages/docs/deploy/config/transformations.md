@@ -7,18 +7,12 @@ head:
   - - meta
     - name: keywords
       content: image transformations, image resizing, cloudflare image resizing, cdn optimization, webp, avif, image presets
-  - - meta
-    - property: og:title
-      content: Image Transformations - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Learn how to configure and use image transformations for automatic resizing, format conversion, and optimization
 mermaid: true
 ---
 
 # Image Transformations
 
-Image transformations let you serve optimized versions of your images automatically. Instead of manually creating multiple sizes, Pixflare generates them on-demand and caches them at the edge.
+Image transformations let you serve optimized versions of your images automatically. Instead of manually creating multiple sizes, Pixelflare generates them on-demand and caches them at the edge.
 
 ## Why transformations matter
 
@@ -30,23 +24,17 @@ Serving the right image size saves bandwidth, speeds up your site, and improves 
 - No manual work: Request any size via URL, generated on first use
 - Edge caching: Transformed images cached globally for instant delivery
 
-Pixflare includes 9 built-in presets: `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` (width-constrained), `thumb` (128x128 square), `og-image` (1200x630 social cards), and `original` (unmodified). All variants use quality 85, auto-negotiate format (AVIF/WebP), and strip EXIF metadata by default.
+Pixelflare includes 9 built-in presets: `w128`, `w256`, `w512`, `w1024`, `w1536`, `w2048` (width-constrained), `thumb` (128x128 square), `og-image` (1200x630 social cards), and `original` (unmodified). All variants use quality 85, auto-negotiate format (AVIF/WebP), and strip EXIF metadata by default.
 
 ## Setup
 
-Configure transformations with the following environment variables:
+Transformations need one environment variable, a public custom domain for your R2 bucket:
 
 ```bash
-# Required - public R2 custom domain (needed for Cloudflare Image Resizing)
 R2_CUSTOM_DOMAIN='r2.yourdomain.com'
-
-# Optional - control available presets
-ALLOWED_VARIANTS='["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]'
-DEFAULT_VARIANT='w1024'
-
-# Optional - enable background variant storage (requires queues)
-ENABLE_QUEUES='true'
 ```
+
+The presets themselves are set in code, see [Adding Custom Presets](#adding-custom-presets).
 
 ### R2 Custom Domain
 
@@ -57,7 +45,7 @@ Transformations require a public custom domain on your R2 bucket:
 3. Configure DNS as instructed
 4. Set `R2_CUSTOM_DOMAIN` in your config
 
-Without this, Pixflare falls back to serving original images only.
+Without this, Pixelflare can't resize or convert images, so it serves the originals instead.
 
 ### Adding Custom Presets
 
@@ -65,7 +53,7 @@ To add new variants, edit `packages/config/src/image-variants.ts` and add your p
 
 ## How it Works
 
-When a user requests an image variant, Pixflare checks if it's already been generated. If so, it's served instantly from R2. If not, Cloudflare Image Resizing transforms it on-demand, serves it immediately, then stores it for next time.
+When a user requests an image variant, Pixelflare checks if it's already been generated. If so, it's served straight from R2. If not, Cloudflare Image Resizing transforms it on demand, and Pixelflare serves it immediately, then saves it to R2 for next time. The variant queue then records it against the image, so it shows up in the web app.
 
 ```mermaid
 sequenceDiagram
@@ -97,9 +85,9 @@ sequenceDiagram
         R2-->>API: Original image data
         API->>CF: Transform on-demand<br/>(via cf.image fetch option)
         CF-->>API: Transformed image
-        API->>Queue: Enqueue background generation
         API-->>Client: 200 with transformed image
-        Queue-->>R2: Store variant for next time
+        API->>R2: Store variant for next time
+        API->>Queue: Record the new variant
     end
 ```
 
@@ -109,28 +97,31 @@ Images use multi-layer caching for performance:
 
 - **Edge cache**: Cloudflare caches all images globally with 1-year TTL (immutable URLs)
 - **R2 storage**: Pre-generated variants stored permanently until image deletion
-- **Rate limiting**: KV-based limits prevent abuse of on-demand generation (100 req/60s per IP)
+- **Rate limiting**: KV-based limits prevent abuse of on-demand generation (1,000 new variants per minute per IP)
 
 Cache invalidation happens automatically when you delete an image via the Cloudflare API (requires `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN`).
 
 ## Pricing
 
-Transformations work on the free Workers tier via on-demand generation. Images are served instantly but variants aren't stored.
+Transformations use Cloudflare Images, which is billed per unique transformation each month. The same transformation requested again in the same month only counts once, and format and quality changes don't count as new ones.
 
-On the paid Workers plan ($5/month), enable queues with `ENABLE_QUEUES='true'` to persist variants in R2 for faster subsequent requests. See the [Queues documentation](/deploy/config/queues) for setup.
+- **Free plan**: 5,000 unique transformations a month. After that, new transformations fail until the next month, but you're never charged
+- **Paid plans**: 5,000 included, then $0.50 per 1,000
+
+Since each variant is saved to R2 after its first request, most traffic is served from storage rather than transformed again. See [Cloudflare's Images pricing](https://developers.cloudflare.com/images/pricing/) for the latest.
 
 ## Customization
 
-Custom presets can configure width, height, fit mode (scale-down, cover, contain), format (AVIF, WebP, JPEG), quality (1-100), gravity for smart cropping, and various effects. Edit `packages/config/src/image-variants.ts` to add your own presets with specific dimensions and options. Cloudflare Image Resizing supports up to 4096x4096px.
+Custom presets can configure width, height, fit mode (scale-down, cover, contain), format (AVIF, WebP, JPEG), quality (1-100), gravity for smart cropping, and various effects. Edit `packages/config/src/image-variants.ts` to add your own presets with specific dimensions and options. Cloudflare can transform images up to 12,000px on the longest side, and 70 MB.
 
 ## Security & Performance
 
 ### Built-in protections
 
-- **Rate limiting**: On-demand generation limited to 100 requests per 60 seconds per IP (pre-generated variants unlimited)
+- **Rate limiting**: On-demand generation is limited to 1,000 new variants per minute per IP, and custom transforms to 10 per minute (already generated variants are unlimited)
 - **Privacy**: Private images require authentication (API key, JWT, or owner verification)
 - **Immutable caching**: 1-year TTL on images with automatic edge caching across 300+ Cloudflare locations
-- **Format negotiation**: Automatic AVIF/WebP serving based on browser support (60% smaller than JPEG)
+- **Format negotiation**: Automatic AVIF/WebP serving based on browser support
 - **Lazy generation**: Variants only created when requested, not on upload
 - **CORS enabled**: Images embeddable anywhere with optimized preflight caching
 

@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: s3 backup, image backup, automatic backup, aws s3, minio, backblaze, s3-compatible storage, backup sync, encrypted credentials
-  - - meta
-    - property: og:title
-      content: S3 Backups - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure automatic image backups to S3-compatible storage with encrypted credentials, allowing users to sync images to AWS S3, MinIO, Backblaze, or any S3-compatible provider
 ---
 
 # S3 Backups
@@ -44,7 +38,7 @@ This cron job queues up to 100 pending images per user for background sync.
 
 ## How it Works
 
-Users configure their S3 destination via the API. Images are synced in the background after upload and on a nightly schedule.
+Users set up their destination in the web app, under **Settings → Data backup/sync**, or through the API. New uploads are marked as pending, then copied over by the nightly sync, which queues up to 100 pending images per user. Users can also hit **Sync Now** to queue them straight away.
 
 ```mermaid
 sequenceDiagram
@@ -55,35 +49,29 @@ sequenceDiagram
     participant R2
     participant S3 as User's S3 Bucket
 
-    User->>API: POST /v1/backup/config<br/>(endpoint, bucket, credentials)
+    User->>API: Save backup config<br/>(endpoint, bucket, credentials)
     API->>API: Encrypt credentials with<br/>BACKUP_ENCRYPTION_KEY
     API->>KV: Store encrypted credentials
     API->>API: Save config to D1
     API-->>User: Config saved
 
-    Note over User,S3: Later: Image Upload
+    Note over API,Queue: Nightly cron (3 AM UTC), or Sync Now
 
-    User->>API: Upload image
-    API->>R2: Store original
-    API->>Queue: Enqueue backup job<br/>(image_id, owner)
-    API-->>User: Upload complete
-
-    Note over Queue,S3: Background Processing
-
-    Queue->>API: Process backup message
-    API->>KV: Fetch encrypted credentials
-    API->>API: Decrypt credentials
-    API->>R2: Fetch image data
-    API->>S3: Upload to user's bucket
-    S3-->>API: Success
-    API->>API: Update backup_status: synced
-
-    Note over API,S3: Nightly Cron (3 AM UTC)
-
-    API->>API: Find users with enabled backups
     API->>API: Find pending images (max 100/user)
     API->>Queue: Batch enqueue pending images
+
+    Note over Queue,S3: Background processing
+
+    Queue->>API: Process backup message
+    API->>KV: Fetch and decrypt credentials
+    API->>R2: Fetch image
+    API->>S3: Upload to user's bucket
+    API->>API: Set backup_status: synced
 ```
+
+Images are copied exactly as they're stored in R2, so encrypted images stay encrypted in the backup. Users need their exported key bundle to decrypt them.
+
+On instances with paid plans, backups are a premium feature, so only users on a paid plan can use them. Without billing, everyone can.
 
 ### User Configuration
 
@@ -110,6 +98,12 @@ POST /v1/backup/config
 POST /v1/backup/test
 ```
 
+**Sync now** (queues up to 100 pending images):
+
+```bash
+POST /v1/backup/sync
+```
+
 **Get stats:**
 
 ```bash
@@ -121,12 +115,12 @@ GET /v1/backup/stats
 
 Each image has a `backup_status` field:
 
-- **pending**: Waiting to be synced (default after upload)
+- **pending**: Waiting for the next sync (default after upload)
 - **syncing**: Currently uploading to S3
 - **synced**: Successfully backed up
 - **failed**: Upload failed (error in `backup_error` field)
 
-Failed images are retried on the next nightly sync.
+Failed images aren't picked up again by later syncs, so check `backup_error` to see what went wrong.
 
 ## S3 Providers
 

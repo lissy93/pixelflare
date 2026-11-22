@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: cloudflare queues, async processing, background jobs, image variants, ai classification, s3 backup, custom domain verification, webhook delivery, queue consumer, message queue
-  - - meta
-    - property: og:title
-      content: Queues - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure Cloudflare Queues to run backups, domain checks, webhooks and AI classification in the background without blocking user requests
 ---
 
 # Queues
@@ -26,7 +20,9 @@ Enable queues with:
 ENABLE_QUEUES='true'
 ```
 
-Queues are provisioned by Terraform and bound in `wrangler.toml`. They cost $5/month on Cloudflare (includes 1 million operations).
+Queues are provisioned by Terraform and bound in `wrangler.toml`.
+
+They work on Cloudflare's free plan, which includes 10,000 queue operations a day. The $5/month Workers Paid plan includes 1 million a month, then $0.40 per extra million. Delivering one message usually takes three operations (a write, a read and a delete), and each retry adds a read. See [Cloudflare's Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/) for the latest.
 
 ## Why They're Needed
 

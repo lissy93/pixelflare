@@ -246,7 +246,7 @@ variable "enable_worker_routes" {
 }
 
 variable "enable_queues" {
-  description = "Enable Cloudflare Queues for async variant generation (requires Workers Paid plan). When disabled, requested variants will serve original images instead."
+  description = "Enable Cloudflare Queues for background jobs, like backups, webhooks and AI classification. The Workers Free plan includes 10,000 operations a day."
   type        = bool
   default     = true
 }
