@@ -2,7 +2,7 @@
   /**
    * FormatDistributionDonut Component
    *
-   * Dual-ring donut chart showing:
+   * Dual-ring donut chart of requests and bandwidth by format:
    * - Inner ring: Request distribution by format
    * - Outer ring: Bandwidth distribution by format
    */

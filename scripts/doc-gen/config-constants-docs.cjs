@@ -8,6 +8,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const prettier = require('prettier');
+const ts = require('typescript');
+const { leadingDoc, titleCase } = require('./lib/text.cjs');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
@@ -33,34 +36,60 @@ const parseArgs = () => {
 
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
-const parseConfigFile = (filePath) => {
-  const content = fs.readFileSync(filePath, 'utf-8');
-  const fileName = path.basename(filePath, '.ts');
+// Values longer than this get tucked into a collapsible block
+const COLLAPSE_AFTER_LINES = 25;
+
+const printer = ts.createPrinter({ removeComments: true });
+
+// Drops `as const`, `satisfies` and other type-only syntax from a value
+const stripTypeSyntax = (context) => {
+  const visit = (node) =>
+    ts.isAsExpression(node) || ts.isSatisfiesExpression(node)
+      ? ts.visitNode(node.expression, visit)
+      : ts.visitEachChild(node, visit, context);
+  return (node) => ts.visitNode(node, visit);
+};
+
+/** Print a value without comments, formatted as Prettier would but with no `;` */
+const formatValue = async (node, sourceFile, prettierOptions) => {
+  const [value] = ts.transform(node, [stripTypeSyntax]).transformed;
+  const code = printer.printNode(ts.EmitHint.Expression, value, sourceFile);
+  const options = { ...prettierOptions, parser: 'typescript', printWidth: 80 };
+  const formatted = await prettier.format(`export default ${code}`, options);
+  return formatted.trim().replace(/^export default /, '').replace(/;$/, '');
+};
+
+/** Every exported constant in a config file, with its value and description */
+const parseConfigFile = async (filePath, prettierOptions) => {
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    fs.readFileSync(filePath, 'utf-8'),
+    ts.ScriptTarget.Latest,
+    true
+  );
   const constants = [];
 
-  // Extract exported constants
-  const exportRegex = /export const (\w+)(?:\s*:\s*[^=]+)?\s*=\s*([^;]+)/g;
-  let match;
+  for (const statement of sourceFile.statements) {
+    const exported = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    if (!ts.isVariableStatement(statement) || !exported) continue;
 
-  while ((match = exportRegex.exec(content)) !== null) {
-    const [, name, value] = match;
+    for (const declaration of statement.declarationList.declarations) {
+      const init = declaration.initializer;
+      if (!init || ts.isArrowFunction(init) || ts.isFunctionExpression(init)) continue;
 
-    // Skip function definitions
-    if (value.trim().startsWith('(') || value.includes('=>')) continue;
-
-    // Clean up the value
-    let cleanValue = value.trim();
-    if (cleanValue.length > 100) {
-      cleanValue = cleanValue.substring(0, 100) + '...';
+      constants.push({
+        name: declaration.name.getText(sourceFile),
+        description: leadingDoc(statement, sourceFile),
+        value: await formatValue(init, sourceFile, prettierOptions),
+      });
     }
-
-    constants.push({ name, value: cleanValue, file: fileName });
   }
 
   return constants;
 };
 
-const parseAllConfigs = (configDir) => {
+const parseAllConfigs = async (configDir, output) => {
+  const prettierOptions = await prettier.resolveConfig(output);
   const files = fs.readdirSync(configDir).sort()
     .filter(f => f.endsWith('.ts') && f !== 'index.ts')
     .map(f => path.join(configDir, f));
@@ -68,8 +97,8 @@ const parseAllConfigs = (configDir) => {
   const allConstants = [];
   const byCategory = {};
 
-  files.forEach(file => {
-    const constants = parseConfigFile(file);
+  for (const file of files) {
+    const constants = await parseConfigFile(file, prettierOptions);
     const category = path.basename(file, '.ts');
 
     constants.forEach(c => allConstants.push(c));
@@ -77,7 +106,7 @@ const parseAllConfigs = (configDir) => {
     if (constants.length > 0) {
       byCategory[category] = constants;
     }
-  });
+  }
 
   return { allConstants, byCategory };
 };
@@ -86,6 +115,7 @@ const generateMarkdown = (data) => {
   const { allConstants, byCategory } = data;
   const categoryCount = Object.keys(byCategory).length;
 
+  // Prettier would add `;` to bare values in ts blocks, so the body is left unformatted
   let md = `---
 title: Configuration Constants
 description: Application configuration constants and defaults
@@ -104,6 +134,8 @@ Centralized configuration constants from the [\`@pixflare/config\`](https://gith
 Generated from [\`config/src/\`](https://github.com/Lissy93/pixelflare/tree/main/packages/config/src). Run \`pnpm docs:gen\` to update.
 :::
 
+<!-- prettier-ignore-start -->
+
 `;
 
   // Sort categories alphabetically
@@ -111,24 +143,23 @@ Generated from [\`config/src/\`](https://github.com/Lissy93/pixelflare/tree/main
 
   categories.forEach(category => {
     const constants = byCategory[category];
-    const title = category
-      .split('-')
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
-
-    md += `## ${title}\n\n`;
+    md += `## ${titleCase(category)}\n\n`;
     md += `**Source:** [\`config/src/${category}.ts\`](https://github.com/Lissy93/pixelflare/blob/main/packages/config/src/${category}.ts)\n\n`;
 
     constants.forEach(c => {
       md += `### \`${c.name}\`\n\n`;
-      md += `\`\`\`typescript\n${c.value}\n\`\`\`\n\n`;
+      if (c.description) md += `${c.description}\n\n`;
+      const block = `\`\`\`ts\n${c.value}\n\`\`\`\n\n`;
+      const long = c.value.split('\n').length > COLLAPSE_AFTER_LINES;
+      md += long ? `::: details Show value\n\n${block}:::\n\n` : block;
     });
 
     md += `---\n\n`;
   });
 
   md += `**Total Categories:** ${categoryCount}\n`;
-  md += `**Total Constants:** ${allConstants.length}`;
+  md += `**Total Constants:** ${allConstants.length}\n\n`;
+  md += `<!-- prettier-ignore-end -->\n`;
 
   return md;
 };
@@ -143,7 +174,7 @@ const main = async () => {
       throw new Error(`Config directory not found: ${config.input}`);
     }
 
-    const data = parseAllConfigs(config.input);
+    const data = await parseAllConfigs(config.input, config.output);
 
     const markdown = generateMarkdown(data);
     const changed = await writeDoc(config.output, markdown);

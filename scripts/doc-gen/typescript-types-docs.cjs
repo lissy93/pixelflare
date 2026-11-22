@@ -8,6 +8,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const ts = require('typescript');
+const { leadingDoc } = require('./lib/text.cjs');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
@@ -33,41 +35,46 @@ const parseArgs = () => {
 
 const log = (msg, indent = 0) => console.log('  '.repeat(indent) + msg);
 
+// Just the resource and config shapes, not request bodies or queue messages
+const DOCUMENTED_INTERFACE = /^\w+(Resource|Config|Options|Info|Status|Env)$/;
+
+const printer = ts.createPrinter({ removeComments: true });
+
+// One-line type for the table, with inline object shapes shortened to `object`
+const typeLabel = (node) => {
+  if (ts.isTypeLiteralNode(node)) return 'object';
+  if (ts.isUnionTypeNode(node)) return node.types.map(typeLabel).join(' | ');
+  if (ts.isArrayTypeNode(node)) return `${typeLabel(node.elementType)}[]`;
+  return node.getText().replace(/\s+/g, ' ');
+};
+
+/** Every documented interface in the types folder, with its fields */
 const parseTypes = (dirPath) => {
-  const content = fs
-    .readdirSync(dirPath)
-    .sort()
-    .filter((f) => f.endsWith('.ts'))
-    .map((f) => fs.readFileSync(path.join(dirPath, f), 'utf-8'))
-    .join('\n');
   const types = [];
+  const files = fs.readdirSync(dirPath).sort().filter((f) => f.endsWith('.ts'));
 
-  // Find exported interfaces (excluding QueueMessage ones)
-  const interfaceRegex = /export interface (\w+(?:Resource|Config|Options|Info|Status|Env))\s*{([^}]+)}/g;
-  let match;
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(dirPath, file), 'utf-8');
+    const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
 
-  while ((match = interfaceRegex.exec(content)) !== null) {
-    const [, name, body] = match;
-    const fields = [];
+    for (const node of sourceFile.statements) {
+      if (!ts.isInterfaceDeclaration(node)) continue;
+      if (!DOCUMENTED_INTERFACE.test(node.name.text)) continue;
 
-    // Parse fields
-    const lines = body.split('\n');
-    lines.forEach(line => {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('//')) return;
+      const fields = node.members.filter(ts.isPropertySignature).map((member) => ({
+        name: member.name.getText(sourceFile),
+        type: member.type ? typeLabel(member.type) : 'unknown',
+        optional: !!member.questionToken,
+      }));
+      const code = printer.printNode(ts.EmitHint.Unspecified, node, sourceFile);
 
-      const fieldMatch = trimmed.match(/^(\w+)(\??):\s*([^;]+);?/);
-      if (fieldMatch) {
-        const [, fieldName, optional, fieldType] = fieldMatch;
-        fields.push({
-          name: fieldName,
-          type: fieldType.trim(),
-          optional: !!optional,
-        });
-      }
-    });
-
-    types.push({ name, fields });
+      types.push({
+        name: node.name.text,
+        description: leadingDoc(node, sourceFile),
+        code: code.replace(/^export /, ''),
+        fields,
+      });
+    }
   }
 
   return types;
@@ -96,21 +103,16 @@ Generated from [\`shared/src/types\`](https://github.com/Lissy93/pixelflare/blob
 
   types.forEach(type => {
     md += `## ${type.name}\n\n`;
-    md += `\`\`\`typescript\ninterface ${type.name} {\n`;
-
-    type.fields.forEach(field => {
-      const optionalMark = field.optional ? '?' : '';
-      md += `  ${field.name}${optionalMark}: ${field.type};\n`;
-    });
-
-    md += `}\n\`\`\`\n\n`;
+    if (type.description) md += `${type.description}\n\n`;
+    md += `\`\`\`typescript\n${type.code}\n\`\`\`\n\n`;
 
     if (type.fields.length > 0) {
       md += `| Field | Type | Required |\n`;
       md += `|-------|------|----------|\n`;
       type.fields.forEach(field => {
         const required = field.optional ? 'No' : 'Yes';
-        md += `| \`${field.name}\` | \`${field.type}\` | ${required} |\n`;
+        // Pipes in a union would otherwise end the table cell
+        md += `| \`${field.name}\` | \`${field.type.replace(/\|/g, '\\|')}\` | ${required} |\n`;
       });
       md += `\n`;
     }
