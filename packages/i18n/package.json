@@ -41,7 +41,7 @@
     "check:all": "pnpm run check:hardcoded && pnpm run check:invalid-keys && pnpm run check:unused-keys && pnpm run check:consistency && pnpm run check:missing-translations"
   },
   "dependencies": {
-    "@inlang/paraglide-js": "^2.29.1"
+    "@inlang/paraglide-js": "^3.2.2"
   },
   "devDependencies": {
     "@pixflare/tooling": "workspace:*"

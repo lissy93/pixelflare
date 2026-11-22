@@ -2,7 +2,7 @@
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pixelflare",
   "displayName": "Pixelflare",
-  "version": "0.1.29",
+  "version": "0.1.32",
   "description": "Upload, organise and embed your Pixelflare images",
   "author": {
     "name": "Alicia Sykes",
