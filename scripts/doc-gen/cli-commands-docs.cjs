@@ -75,6 +75,14 @@ priority: 25
 
 All available commands for development, building, testing, and deployment.
 
+## Quick Start
+
+\`\`\`bash
+make setup      # First-time setup
+make dev        # Start development
+pnpm docs:gen   # Generate documentation
+\`\`\`
+
 :::info Commands Overview
 **${makeTargets.length} Make targets** · **${npmScripts.length} npm scripts**
 :::
@@ -98,15 +106,6 @@ Run with: \`pnpm <script>\` or \`npm run <script>\`
 | Script | Command |
 |--------|---------|
 ${npmScripts.map(s => `| \`${s.name}\` | \`${s.command}\` |`).join('\n')}
-
----
-
-**Quick Start:**
-\`\`\`bash
-make setup      # First-time setup
-make dev        # Start development
-pnpm docs:gen   # Generate documentation
-\`\`\`
 `;
 
   return md;

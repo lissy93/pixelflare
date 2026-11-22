@@ -1,165 +1,123 @@
 ---
 title: CI/CD Pipeline
-description: Complete guide to our GitHub Actions CI workflow with automated checks, testing, and quality gates for pull requests
-keywords: [ci/cd, github actions, continuous integration, automated testing, code quality]
+description: How Pixelflare's GitHub Actions workflows check pull requests, tag versions, deploy to Cloudflare and draft releases
 mermaid: true
+head:
+  - - meta
+    - name: keywords
+      content: ci/cd, github actions, continuous integration, continuous deployment, automated testing, release workflow
 ---
 
 # CI/CD Pipeline
 
-We're using GitHub Actions for CI/CD and other automations. We've got the following workflows:
+Pixelflare uses GitHub Actions to check every change, and to ship it once it's merged. The workflows live in [`.github/workflows`](https://github.com/lissy93/pixelflare/tree/main/.github/workflows):
 
-- [CI](#ci-workflow) - Checks everything is kosher. Runs when a PR is opened
-- [Deploy](#deploy-workflow) - Deploys Pixelflare to production. Runs when `main` branch is updated
+| Workflow               | Runs when                            | What it does                                          |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------- |
+| [🚦 CI](#ci)           | A pull request is opened or updated  | Lints, tests and builds everything the change touches |
+| [🔖 Tag](#tag)         | A pull request is merged into `main` | Bumps the version and pushes a `v*` tag               |
+| [🚀 Deploy](#deploy)   | A `v*` tag is pushed                 | Deploys everything to Cloudflare                      |
+| [🚀 Release](#release) | A `v*.*.0` tag is pushed             | Drafts a GitHub release with the built workers        |
+| [🪞 Mirror](#mirror)   | A `v*` tag is pushed, and weekly     | Copies the repo to Codeberg                           |
 
----
-
-## CI Workflow
-
-The CI workflow (in [`.github/workflows/ci.yml`](https://github.com/Lissy93/pixelflare/blob/main/.github/workflows/ci.yml)) runs whenever a pull request is opened/updated, and runs tests and quality checks, to ensure code is good to go.
-
-This works as a matrix, since we have multiple packages, so checks (like lint, format, typecheck, test, code QL, security, etc) need to run in parallel.
-
-```mermaid
-graph TD
-    A[Push/PR] --> B[Setup & Install]
-    A --> R[Dependency Review]
-    B --> C[Build]
-    B --> D[Lint]
-    B --> E[Format]
-    B --> F[i18n Checks]
-    C --> G[TypeCheck]
-    C --> H[Tests]
-    C --> I[CI Summary]
-    D --> I
-    E --> I
-    F --> I
-    G --> I
-    H --> I
-    R --> I
-    I --> J{All Required Passed?}
-    J -->|Yes| K[Ready to Merge]
-    J -->|No| L[Blocked]
-
-    style A fill:#E0E0E0,stroke:#616161,color:#000
-    style B fill:#81D4FA,stroke:#01579B,color:#000
-    style C fill:#64B5F6,stroke:#1565C0,color:#000
-    style D fill:#64B5F6,stroke:#1565C0,color:#000
-    style E fill:#64B5F6,stroke:#1565C0,color:#000
-    style F fill:#FFF176,stroke:#F57F17,color:#000
-    style G fill:#64B5F6,stroke:#1565C0,color:#000
-    style H fill:#64B5F6,stroke:#1565C0,color:#000
-    style R fill:#90CAF9,stroke:#1976D2,color:#000
-    style I fill:#CE93D8,stroke:#7B1FA2,color:#000
-    style J fill:#E1BEE7,stroke:#8E24AA,color:#000
-    style K fill:#81C784,stroke:#2E7D32,color:#000
-    style L fill:#EF9A9A,stroke:#C62828,color:#000
-```
-
-#### Caching Strategy
-
-We cache aggressively to keep CI fast:
-
-1. **pnpm store** - Shared package cache
-2. **node_modules** - Installed dependencies (keyed by commit SHA)
-3. **Build artifacts** - Compiled packages (keyed by commit SHA)
-
-Jobs restore these caches so they don't reinstall or rebuild unnecessarily.
-
-#### Checks Covered
-
-| Check                 | Packages         | Command                                | Required | Description                                             |
-| --------------------- | ---------------- | -------------------------------------- | -------- | ------------------------------------------------------- |
-| **Build**             | All              | `pnpm run build`                       | ✅       | Compiles TypeScript and builds all packages             |
-| **TypeCheck**         | All (9)          | `pnpm --filter <pkg> run type-check`   | ✅       | Validates TypeScript types with `tsc` or `svelte-check` |
-| **Lint**              | All (9)          | `pnpm --filter <pkg> run lint`         | ✅       | Runs ESLint across all packages                         |
-| **Format**            | All (9)          | `pnpm --filter <pkg> run format:check` | ✅       | Checks Prettier formatting                              |
-| **Tests**             | `@pixflare/api`  | `pnpm --filter <pkg> run test`         | ✅       | Runs Vitest test suites                                 |
-| **Dependency Review** | N/A              | GitHub Action                          | ⚠️       | Scans for vulnerable dependencies (PRs only)            |
-| **i18n Checks**       | `@pixflare/i18n` | `node scripts/stats.js`                | ⚠️       | Translation coverage and quality                        |
-
-**Legend:** ✅ = Required (blocks PR) | ⚠️ = Optional (warnings only)
+So a merged pull request flows through like this:
 
 ```mermaid
-graph LR
-    A[Setup] --> B[Build]
-    A --> C[Lint]
-    A --> D[Format]
-    A --> E[i18n]
-    B --> F[TypeCheck]
-    B --> G[Tests]
+flowchart LR
+    PR[PR Merged] --> Tag[Tag: Bump Version]
+    Tag --> Deploy[Deploy]
+    Tag --> Release["Release (v*.*.0 only)"]
+    Tag --> Mirror[Mirror]
+    Deploy --> Live[Live!]
+
+    style PR fill:#E0E0E0,stroke:#616161,color:#000
+    style Tag fill:#90CAF9,stroke:#1976D2,color:#000
+    style Deploy fill:#CE93D8,stroke:#7B1FA2,color:#000
+    style Release fill:#FFF176,stroke:#F57F17,color:#000
+    style Mirror fill:#FFF176,stroke:#F57F17,color:#000
+    style Live fill:#81C784,stroke:#2E7D32,color:#000
 ```
 
----
+If you're deploying your own fork with these, see [Deploying with GitHub Actions](/deploy/github-actions) for the secrets you need.
 
-## Deploy Workflow
+## CI
 
-The deploy workflow (in [`.github/workflows/deploy.yml`](https://github.com/Lissy93/pixelflare/blob/main/.github/workflows/deploy.yml)) automatically deploys Pixelflare to production whenever code is merged to `main`, or can be triggered manually via workflow dispatch.
+[`ci.yml`](https://github.com/lissy93/pixelflare/blob/main/.github/workflows/ci.yml) runs on every pull request, on pushes to `main`, and on demand. It needs no secrets, so it works for pull requests from forks too.
 
-This is a sequential deployment pipeline that handles infrastructure provisioning, building, and deploying all components of the CDN platform to Cloudflare.
-
-#### Deployment Steps
-
-The workflow runs a series of Make targets in a specific order to ensure safe, reliable deployments:
-
-1. **Setup** - Configures Node.js, pnpm, and Terraform with caching
-2. **Secrets** - Generates `.env` file from GitHub secrets
-3. **Pre-flight** - Validates environment and dependencies
-4. **Infrastructure** - Applies Terraform changes for Cloudflare resources
-5. **Non-Terraform Resources** - Sets up resources that can't be managed by Terraform
-6. **Build** - Installs dependencies and builds all packages
-7. **Database** - Runs D1 migrations
-8. **Deploy** - Deploys Workers, frontend (Pages), and docs
-9. **Secrets** - Sets Worker environment variables
-10. **Smoke Tests** - Validates deployment health
-
-#### Why Make?
-
-We use Make targets instead of inline scripts because:
-
-- Deployment logic can be tested locally (`make deploy-*`)
-- Same commands work in CI and on developer machines
-- Better organization and reusability
-- Easier to maintain and debug
+On a pull request, it first works out which files changed, and only runs the jobs that care about them. A docs-only change skips the tests, for example. Pushes to `main` run everything.
 
 ```mermaid
-graph TD
-    A[Push to main] --> B[Setup Tools]
-    B --> C[Generate .env]
-    C --> D[Pre-flight Checks]
-    D --> E[Generate TF Vars]
-    E --> F[Apply Terraform]
-    F --> G[Non-Terraform Setup]
-    G --> H[Generate Wrangler Config]
-    H --> I[Install Dependencies]
-    I --> J[Build Packages]
-    J --> K[Migrate Database]
-    K --> L[Deploy Workers]
-    L --> M[Deploy Frontend]
-    M --> N[Deploy Docs]
-    N --> O[Set Worker Secrets]
-    O --> P[Smoke Tests]
-    P --> Q{Tests Pass?}
-    Q -->|Yes| R[Deployed ✓]
-    Q -->|No| S[Rollback Alert]
+flowchart LR
+    Changes[Detect Changes] --> Jobs[Quality, Test, Build, Docs, ...]
+    Secrets[Secrets Scan] --> Verdict
+    Jobs --> Verdict{All Passed?}
+    Verdict -->|Yes| Merge[Ready to Merge]
+    Verdict -->|No| Blocked[Blocked]
 
-    style A fill:#E0E0E0,stroke:#616161,color:#000
-    style B fill:#81D4FA,stroke:#01579B,color:#000
-    style C fill:#CE93D8,stroke:#7B1FA2,color:#000
-    style D fill:#90CAF9,stroke:#1976D2,color:#000
-    style E fill:#64B5F6,stroke:#1565C0,color:#000
-    style F fill:#64B5F6,stroke:#1565C0,color:#000
-    style G fill:#64B5F6,stroke:#1565C0,color:#000
-    style H fill:#64B5F6,stroke:#1565C0,color:#000
-    style I fill:#90CAF9,stroke:#1976D2,color:#000
-    style J fill:#90CAF9,stroke:#1976D2,color:#000
-    style K fill:#FFB74D,stroke:#E65100,color:#000
-    style L fill:#BA68C8,stroke:#6A1B9A,color:#FFF
-    style M fill:#BA68C8,stroke:#6A1B9A,color:#FFF
-    style N fill:#BA68C8,stroke:#6A1B9A,color:#FFF
-    style O fill:#CE93D8,stroke:#7B1FA2,color:#000
-    style P fill:#FFF176,stroke:#F57F17,color:#000
-    style Q fill:#E1BEE7,stroke:#8E24AA,color:#000
-    style R fill:#81C784,stroke:#2E7D32,color:#000
-    style S fill:#EF9A9A,stroke:#C62828,color:#000
+    style Changes fill:#E0E0E0,stroke:#616161,color:#000
+    style Jobs fill:#90CAF9,stroke:#1976D2,color:#000
+    style Secrets fill:#90CAF9,stroke:#1976D2,color:#000
+    style Verdict fill:#E1BEE7,stroke:#8E24AA,color:#000
+    style Merge fill:#81C784,stroke:#2E7D32,color:#000
+    style Blocked fill:#EF9A9A,stroke:#C62828,color:#000
 ```
+
+| Job             | Runs when these change             | What it checks                                                     |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------ |
+| 🧹 Lint         | Packages or root config            | `pnpm lint` across every package                                   |
+| 💅 Format       | Packages or root config            | `pnpm format:check` across every package                           |
+| 🔤 Types        | Packages or root config            | `pnpm type-check` across every package                             |
+| 🧪 Test         | Any package except frontend & docs | `pnpm test`                                                        |
+| 🏗️ Build        | Packages or root config            | Every package builds, and the frontend, docs and i18n output exist |
+| 🌐 Translations | `i18n` or `frontend`               | Translation keys are valid, and reports coverage                   |
+| 📄 Docs         | Packages, Terraform, `Makefile`    | Re-runs `pnpm docs:gen` and fails if the generated docs are stale  |
+| ☁️ Workers      | Any package except frontend & docs | The API and gateway workers bundle with a Wrangler dry run         |
+| 🧬 Migrations   | Database migrations                | Existing migrations weren't edited, renamed or deleted             |
+| 🏔️ Terraform    | `terraform/`                       | `terraform fmt` and `terraform validate`                           |
+| 🐚 Shell        | Shell scripts or `Makefile`        | ShellCheck                                                         |
+| 🤖 Workflows    | `.github/`                         | actionlint and zizmor                                              |
+| 🔑 Secrets      | Always                             | TruffleHog scans the git history for leaked credentials            |
+| 🔒 Dependencies | `package.json` or the lockfile     | Flags new dependencies with moderate or worse vulnerabilities      |
+
+Finally, **🤘 Final Verdict** collects every result into one summary table, and fails if any job did. That's the one check a pull request needs to pass.
+
+Most of these you can run before pushing, with `pnpm hold-my-beer`. It regenerates the docs, then lints, type checks, formats and tests everything. See [Commands](/develop/commands) for the rest.
+
+## Tag
+
+[`tag.yml`](https://github.com/lissy93/pixelflare/blob/main/.github/workflows/tag.yml) runs when a pull request is merged into `main`. Every package deploys together, so the whole repo shares one version, kept in the root `package.json`.
+
+- If the pull request changed something that ships (`packages/`, `terraform/`, `scripts/`, the Claude Code plugin, the `Makefile` or the lockfile), it bumps the patch version, commits it to `main`, and pushes a `v*` tag
+- If the pull request already bumped the version itself, it uses that one instead
+- If nothing that ships changed, it does nothing
+
+You can also run it by hand from `main`, with a version number or blank for the next patch. It pushes with a personal access token (`BOT_TOKEN`), since tags pushed with GitHub's built-in token don't start other workflows.
+
+## Deploy
+
+[`deploy.yml`](https://github.com/lissy93/pixelflare/blob/main/.github/workflows/deploy.yml) deploys a tagged commit to production, and can also be run by hand. Its steps are the same `make` targets that `make deploy` runs locally, so you can test any of them on your own machine:
+
+1. **Setup:** Node, pnpm and Terraform, then builds `.env` from the GitHub secrets
+2. **Pre-flight checks:** tools, credentials and domain
+3. **Infrastructure:** Terraform apply, the resources Terraform can't manage, then the Wrangler config
+4. **Build:** installs dependencies, type checks, runs the tests and builds every package
+5. **Database:** applies new D1 migrations
+6. **Deploy:** the workers, then the frontend, then these docs
+7. **Secrets:** sets the Worker secrets
+8. **Smoke tests:** checks the live deployment responds
+
+Deploys run one at a time, and a new one never cancels one that's already running.
+
+## Release
+
+[`release.yml`](https://github.com/lissy93/pixelflare/blob/main/.github/workflows/release.yml) drafts a GitHub release for tags ending in `.0`, like `v1.3.0`. Patch tags still deploy, they just don't get a release.
+
+Each release includes the source, the built API and gateway worker bundles, and their checksums. The builds are reproducible, so anyone can rebuild a tag and compare its checksum with the `bundle_sha256` that a running instance reports at `/v1/status`.
+
+## Mirror
+
+[`mirror.yml`](https://github.com/lissy93/pixelflare/blob/main/.github/workflows/mirror.yml) copies the repo to [Codeberg](https://codeberg.org/alicia/pixelflare) on every tag, and once a week.
+
+## Keeping Actions Up to Date
+
+Every third-party action is pinned to a commit hash, so a compromised tag can't change what runs. [Dependabot](https://github.com/lissy93/pixelflare/blob/main/.github/dependabot.yml) opens weekly pull requests to update them, along with the npm dependencies.

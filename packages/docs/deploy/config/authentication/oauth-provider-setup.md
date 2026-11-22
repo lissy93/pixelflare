@@ -5,12 +5,6 @@ head:
   - - meta
     - name: keywords
       content: oauth setup, github oauth, google oauth, microsoft oauth, azure ad, entra id, oauth credentials, auth.js providers
-  - - meta
-    - property: og:title
-      content: OAuth Provider Setup Guide - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Complete guide to setting up OAuth providers (GitHub, Google, Microsoft) for Auth.js authentication in Pixflare
 ---
 
 # OAuth Provider Setup

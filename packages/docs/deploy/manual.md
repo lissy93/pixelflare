@@ -252,11 +252,7 @@ If enabling Stripe billing (`STRIPE_ENABLED=true`):
 
 #### Image Processing Configuration
 
-| Variable           | Value                                                               | Description                         |
-| ------------------ | ------------------------------------------------------------------- | ----------------------------------- |
-| `ALLOWED_VARIANTS` | `["w128","w256","w512","w1024","w1536","w2048","thumb","og-image"]` | Allowed image variants (JSON array) |
-| `DEFAULT_VARIANT`  | `w1024`                                                             | Default variant to serve            |
-| `MAX_UPLOAD_BYTES` | `104857600`                                                         | Max upload size (100MB)             |
+Image sizes and upload limits are set in code rather than with variables. Edit the presets in [`image-variants.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/image-variants.ts), and the 100 MB upload limit (`MAX_FILE_SIZE`) in [`upload-constraints.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/upload-constraints.ts).
 
 #### Retention & Cleanup
 
@@ -706,7 +702,7 @@ PIXFLARE_URL=https://yourdomain.com ./tasks/13-smoke-tests.sh
 ### 8.2 Manual Checks
 
 1. **Frontend**: Visit `https://yourdomain.com` - should show login page
-2. **API**: Visit `https://yourdomain.com/api/v1/health` - should return `{"status":"ok"}`
+2. **API**: Visit `https://yourdomain.com/api/health` - should return `{"status":"ok"}`
 3. **Authentication**: Log in via Cloudflare Access
 4. **Upload**: Try uploading an image
 5. **CDN**: Access uploaded image via CDN URL

@@ -2,7 +2,6 @@
 title: Commands
 description: All npm scripts for development, testing, linting, and deployment
 order: 25
-gh-embed: true
 ---
 
 # Commands

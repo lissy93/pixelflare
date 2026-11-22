@@ -1,21 +1,18 @@
 ---
 title: Semantic Search
-description: Configure Vectorize for AI-powered semantic image search using natural language and vector embeddings
+description: Set up Cloudflare Vectorize to store embeddings of AI image captions, ready for natural language image search
 head:
   - - meta
     - name: keywords
       content: semantic search, vectorize, ai search, image search, embedding search, natural language search, vector search, bge base, cloudflare vectorize
-  - - meta
-    - property: og:title
-      content: Semantic Search - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure Cloudflare Vectorize for AI-powered semantic image search using natural language descriptions with 768-dimensional embeddings from BGE Base model
 ---
 
 # Semantic Search
 
-Enable semantic image search using Cloudflare Vectorize to index AI-generated captions as embeddings. Users can search by natural language descriptions instead of just keywords.
+Store AI-generated captions as embeddings in Cloudflare Vectorize, the groundwork for searching images by meaning rather than keywords.
+
+> [!NOTE]
+> Embeddings are stored, but search doesn't query them yet. Searching already matches AI captions and labels by keyword though, see [Current Implementation Status](#current-implementation-status).
 
 ## Why It's Useful
 

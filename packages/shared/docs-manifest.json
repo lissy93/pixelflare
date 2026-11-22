@@ -211,16 +211,6 @@
       "learn": false
     },
     {
-      "title": "Docker Deployment",
-      "description": "Run Pixelflare on any Docker-compatible platform or container environment",
-      "url": "/deploy/docker-deployment",
-      "section": "Deploy",
-      "subsection": "Docker-deployment",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Encryption",
       "description": "Configure end-to-end encryption for images at rest with AES-256-GCM and hierarchical key management",
       "url": "/deploy/config/encryption",
@@ -231,8 +221,8 @@
       "learn": false
     },
     {
-      "title": "GitHub Actions CI/CD",
-      "description": "Configure automated deployment using GitHub Actions workflows",
+      "title": "GitHub Actions",
+      "description": "Deploy Pixelflare from your own fork with GitHub Actions, either with one click or automatically on each new release",
       "url": "/deploy/github-actions",
       "section": "Deploy",
       "subsection": "Github-actions",
@@ -252,7 +242,7 @@
     },
     {
       "title": "Monitoring & Alerts",
-      "description": "Configure health checks, notifications, and observability for your Pixflare CDN deployment",
+      "description": "Configure health checks, notifications, and observability for your Pixelflare CDN deployment",
       "url": "/deploy/config/monitoring",
       "section": "Deploy",
       "subsection": "Config",
@@ -302,7 +292,7 @@
     },
     {
       "title": "Queues",
-      "description": "Configure Cloudflare Queues for async processing of variant generation, S3 backup, and custom domain verification",
+      "description": "Configure Cloudflare Queues for variant tracking, AI classification, S3 backups, custom domain verification and webhook delivery",
       "url": "/deploy/config/queues",
       "section": "Deploy",
       "subsection": "Config",
@@ -312,7 +302,7 @@
     },
     {
       "title": "Rate Limiting",
-      "description": "Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixflare instance",
+      "description": "Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixelflare instance",
       "url": "/deploy/config/rate-limiting",
       "section": "Deploy",
       "subsection": "Config",
@@ -332,7 +322,7 @@
     },
     {
       "title": "Semantic Search",
-      "description": "Configure Vectorize for AI-powered semantic image search using natural language and vector embeddings",
+      "description": "Set up Cloudflare Vectorize to store embeddings of AI image captions, ready for natural language image search",
       "url": "/deploy/config/semantic-search",
       "section": "Deploy",
       "subsection": "Config",
@@ -342,7 +332,7 @@
     },
     {
       "title": "Support",
-      "description": "Get support and help for self-hosted Pixelflare deployments",
+      "description": "Where to get help with a self-hosted Pixelflare instance, and how to report a bug so it can be fixed quickly",
       "url": "/deploy/resolving-issues/self-hosted-support",
       "section": "Deploy",
       "subsection": "Resolving-issues",
@@ -402,7 +392,7 @@
     },
     {
       "title": "CI/CD Pipeline",
-      "description": "Complete guide to our GitHub Actions CI workflow with automated checks, testing, and quality gates for pull requests",
+      "description": "How Pixelflare's GitHub Actions workflows check pull requests, tag versions, deploy to Cloudflare and draft releases",
       "url": "/develop/ci-cd",
       "section": "Develop",
       "subsection": "Ci-cd",
@@ -422,7 +412,7 @@
     },
     {
       "title": "Contributing",
-      "description": "How to contribute to Pixelflare",
+      "description": "How to contribute to Pixelflare, from reporting bugs and translating to opening your first pull request",
       "url": "/develop/contributing",
       "section": "Develop",
       "subsection": "Contributing",
@@ -441,21 +431,11 @@
       "learn": false
     },
     {
-      "title": "Deployment Workflow",
-      "description": "How deployment works",
+      "title": "Development Workflow",
+      "description": "The day-to-day process for working on Pixelflare, from making a change and checking it locally to merging and deploying",
       "url": "/develop/workflow",
       "section": "Develop",
       "subsection": "Workflow",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "Documentation Components",
-      "description": "Guide to using custom Vue components in Pixelflare documentation",
-      "url": "/develop/reference/doc-components",
-      "section": "Develop",
-      "subsection": "Reference",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -476,26 +456,6 @@
       "url": "/develop/error-handling",
       "section": "Develop",
       "subsection": "Error-handling",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "GitHub Actions",
-      "description": "CI/CD workflows",
-      "url": "/develop/github-actions",
-      "section": "Develop",
-      "subsection": "Github-actions",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
-      "title": "GitHub Embed Test",
-      "description": "Testing the GitHubFileEmbed component",
-      "url": "/develop/github-embed-test",
-      "section": "Develop",
-      "subsection": "Github-embed-test",
       "priority": 50,
       "featured": false,
       "learn": false
@@ -542,7 +502,7 @@
     },
     {
       "title": "Testing",
-      "description": "Running and writing tests",
+      "description": "How to run and write Pixelflare's tests, from the Vitest unit tests for the API to the end-to-end suite that checks a live instance",
       "url": "/develop/testing",
       "section": "Develop",
       "subsection": "Testing",
@@ -562,7 +522,7 @@
     },
     {
       "title": "Validation",
-      "description": "Input validation with Zod",
+      "description": "How the Pixelflare API validates every request with Zod schemas, which also type the handlers and generate the OpenAPI docs",
       "url": "/develop/validation",
       "section": "Develop",
       "subsection": "Validation",
@@ -651,16 +611,6 @@
       "learn": false
     },
     {
-      "title": "Untitled",
-      "description": "",
-      "url": "/legal/legal-terms-self-hosted",
-      "section": "Legal",
-      "subsection": "Legal-terms-self-hosted",
-      "priority": 50,
-      "featured": false,
-      "learn": false
-    },
-    {
       "title": "Attributions",
       "description": "Thank you to our sponsors, contributors, and the open-source community",
       "url": "/overview/attributions",
@@ -691,7 +641,7 @@
     },
     {
       "title": "Analytics",
-      "description": "View image and bandwidth analytics",
+      "description": "See how your images are used in Pixelflare, with requests, bandwidth, top images, countries, referrers and storage over time",
       "url": "/usage/ui/analytics",
       "section": "Usage",
       "subsection": "Ui",
@@ -721,7 +671,7 @@
     },
     {
       "title": "Data Management",
-      "description": "Backup, restore, and manage your data",
+      "description": "Back up your Pixelflare images to your own S3 storage, download and export your data, restore deleted images, or close your account",
       "url": "/usage/data-management",
       "section": "Usage",
       "subsection": "Data-management",
@@ -731,7 +681,7 @@
     },
     {
       "title": "Image Options",
-      "description": "Configuring image metadata and options",
+      "description": "What each Pixelflare image option does, from visibility, expiry and licenses to alt text, tags, metadata stripping and encryption",
       "url": "/usage/ui/image-options",
       "section": "Usage",
       "subsection": "Ui",
@@ -741,7 +691,7 @@
     },
     {
       "title": "Images",
-      "description": "Managing images in the web interface",
+      "description": "Browse, view, share and manage your images in the Pixelflare web app, including embed codes, bulk actions and the recycle bin",
       "url": "/usage/ui/images",
       "section": "Usage",
       "subsection": "Ui",
@@ -751,7 +701,7 @@
     },
     {
       "title": "Organization",
-      "description": "Organizing images with albums, tags, and favorites",
+      "description": "Keep your Pixelflare images organized with albums, tags and favourites, and choose what appears on your public profile",
       "url": "/usage/ui/organization",
       "section": "Usage",
       "subsection": "Ui",
@@ -761,7 +711,7 @@
     },
     {
       "title": "Search",
-      "description": "Searching and filtering images",
+      "description": "Find any image in Pixelflare by filename, alt text, tags, album or what's in it, and narrow results with filters",
       "url": "/usage/ui/search",
       "section": "Usage",
       "subsection": "Ui",
@@ -771,7 +721,7 @@
     },
     {
       "title": "Settings",
-      "description": "User settings and preferences",
+      "description": "A guide to every page in Pixelflare's settings, from your profile, theme and upload defaults to API keys, webhooks, custom domains and backups",
       "url": "/usage/ui/settings",
       "section": "Usage",
       "subsection": "Ui",
@@ -781,7 +731,7 @@
     },
     {
       "title": "Uploads",
-      "description": "Uploading images via the web interface",
+      "description": "All the ways to upload images to Pixelflare, from drag and drop and pasting to URLs, ZIPs, screenshots and your camera",
       "url": "/usage/ui/uploads",
       "section": "Usage",
       "subsection": "Ui",
@@ -841,7 +791,7 @@
     },
     {
       "title": "Security Configuration Reference",
-      "description": "Security headers, CSP, CORS, rate limiting, and validation rules for Pixflare CDN",
+      "description": "Security headers, CSP, CORS, rate limiting, and validation rules for Pixelflare CDN",
       "url": "/develop/reference/security-config",
       "section": "Develop",
       "subsection": "Reference",
@@ -850,5 +800,5 @@
       "learn": false
     }
   ],
-  "generatedAt": "2026-11-06T16:18:16.103Z"
+  "generatedAt": "2026-11-22T16:36:12.876Z"
 }

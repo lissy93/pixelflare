@@ -166,15 +166,18 @@ All Cloudflare resources are managed by Terraform. The terraform.tfstate file is
 
 ### Backing up Terraform state
 
-If using local state (not recommended for production):
+State lives in the private `pixflare-terraform-state` R2 bucket (see [Terraform State](/deploy/automated-deployment#terraform-state)). It holds your generated secrets, including the encryption key, so losing it is far worse than losing a deploy.
 
-1. Copy terraform.tfstate to a secure location after each deployment
-2. Consider using remote state (Terraform Cloud or S3 backend)
+So take your own copy after any infrastructure change:
 
-If using remote state:
+```bash
+set -a; source .env; set +a   # from the repo root, loads the state bucket keys
+cd terraform
+terraform init
+terraform state pull > pixelflare-state-backup.tfstate
+```
 
-- Terraform Cloud: Automatic versioning and backups
-- S3 backend: Enable versioning on the state bucket
+Keep that file somewhere safe and private, never in git.
 
 ### Recovering infrastructure
 

@@ -14,7 +14,7 @@
 
 /**
  * Tells browsers and CDN to cache response for x amount of time (1 year here),
- * and to treat it as immutable (becos it won't change).
+ * and to treat it as immutable (because it won't change).
  */
 export const CACHE_CONTROL_IMMUTABLE = 'public, max-age=31536000, immutable';
 
@@ -62,7 +62,7 @@ export const CORS_CDN_METHODS = 'GET, HEAD, OPTIONS';
 export const CORS_API_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 
 /**
- * Specified which HTTP headers browser are allowd to send in CORS requests
+ * Specifies which HTTP headers browsers are allowed to send in CORS requests
  * Used by CDN and the API.
  * The only reason you'd need to modify this one, is if you're adding your own
  * authentication methods which need custom headers
@@ -86,12 +86,12 @@ export const X_CONTENT_TYPE_OPTIONS = 'nosniff';
 
 /**
  * Prevents API routes from being embedded in iframes/frames/objects,
- * becase that would open you up to clickjacking attacks.
+ * because that would open you up to clickjacking attacks.
  */
 export const X_FRAME_OPTIONS_DENY = 'DENY';
 
 /**
- * Allows certain pages to be embeded if host is the same origin
+ * Allows certain pages to be embedded if host is the same origin
  * If you need cross-origin embedding, adjust CSP frame-ancestors directive instead
  */
 export const X_FRAME_OPTIONS_SAMEORIGIN = 'SAMEORIGIN';
@@ -100,7 +100,6 @@ export const X_FRAME_OPTIONS_SAMEORIGIN = 'SAMEORIGIN';
  * This controls how much referrer information is sent when users navigate away from your site.
  * The API and CDN uses it, and strict means we respect privacy but still send origin for same-origin requests.
  */
-
 export const REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
 /**
@@ -141,7 +140,7 @@ export const CROSS_ORIGIN_OPENER_POLICY = 'same-origin';
 // ============================================================================
 
 /**
- * Blocks all content loading for API routes (except /docs), becaue API returns JSON only
+ * Blocks all content loading for API routes (except /docs), because the API returns JSON only
  */
 export const CSP_API = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
@@ -182,8 +181,6 @@ export const CSP_API_DOCS =
   "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com https://fonts.scalar.com; connect-src 'self' https://cdn.jsdelivr.net;";
 
 /**
- * CSP_AUTHJS
- *
  * Content Security Policy for Auth.js routes (/auth/*). Allows Auth.js to function properly with:
  * - Inline scripts for CSRF token handling
  * - Images from authjs.dev for provider logos
@@ -212,7 +209,7 @@ export const CONTENT_DISPOSITION_ATTACHMENT = 'attachment';
 // ============================================================================
 
 /**
- * The name of the header used for request trading IDs,
+ * The name of the header used for request tracing IDs,
  * we use this for logging and debugging
  */
 export const X_REQUEST_ID = 'X-Request-ID';

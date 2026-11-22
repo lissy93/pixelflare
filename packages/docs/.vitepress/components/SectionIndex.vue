@@ -36,8 +36,6 @@ const sectionPages = pages
         <p v-if="page.description" class="page-description">{{ page.description }}</p>
       </a>
     </nav>
-
-    <p v-if="!sectionPages.length" class="empty-state">No pages found in this section.</p>
   </div>
 </template>
 
@@ -114,12 +112,5 @@ const sectionPages = pages
       font-size: 0.85rem;
     }
   }
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--vp-c-text-2);
-  font-style: italic;
 }
 </style>

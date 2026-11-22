@@ -5,10 +5,10 @@ priority: 12
 hidden: true
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Why Cloudflare? The Infrastructure Behind Pixelflare
   - - meta
-    - name: og:description
+    - property: og:description
       content: Comprehensive analysis with real benchmarks showing why Cloudflare's platform delivers superior cost, performance, and scale
 ---
 
@@ -810,13 +810,6 @@ All data sourced from official documentation and third-party benchmarks:
   background: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
   border-radius: 0.5rem;
-  transition: all 0.2s ease;
-}
-
-.cta-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .cta-card h3 {

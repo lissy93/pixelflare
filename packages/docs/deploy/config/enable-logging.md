@@ -6,17 +6,11 @@ head:
   - - meta
     - name: keywords
       content: cloudflare logpush, worker logs, production logging, r2 storage, log aggregation, observability, monitoring
-  - - meta
-    - property: og:title
-      content: Production Logging - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure Logpush to store Worker logs in R2 for compliance, debugging, and long-term analysis
 ---
 
 # Production Logging
 
-Pixflare can automatically push Worker logs to R2 for long-term storage. This gives you historical logs for compliance, troubleshooting production issues, and analyzing patterns over time. Cloudflare keeps real-time logs for only 24 hours, so Logpush is essential for preserving your log history.
+Pixelflare can automatically push Worker logs to R2 for long-term storage. This gives you historical logs for compliance, troubleshooting production issues, and analyzing patterns over time. Cloudflare keeps real-time logs for only 24 hours, so Logpush is essential for preserving your log history.
 
 Logpush captures errors, warnings, and slow requests - the stuff you actually care about - while skipping routine debug logs that would just waste storage and money.
 
@@ -81,9 +75,9 @@ graph LR
     E -->|10% sample| F[Logpush Service]
     F -->|Every 5 min| G[R2 Bucket]
 
-    style D fill:#e3f2fd
-    style E fill:#fff3e0
-    style G fill:#e8f5e9
+    style D fill:#e3f2fd,color:#000
+    style E fill:#fff3e0,color:#000
+    style G fill:#e8f5e9,color:#000
 ```
 
 ### What Gets Logged

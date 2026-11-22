@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { summarise, titleCase } = require('./lib/text.cjs');
 const { writeDoc } = require('./lib/write-doc.cjs');
 
 const SCRIPT_DIR = __dirname;
@@ -51,30 +52,25 @@ const findSvelteFiles = (dir, files = []) => {
   return files;
 };
 
+// The @component comment Svelte tools show, or a docblock opening the script
+const COMPONENT_DOC = /<!--\s*@component([\s\S]*?)-->|^\s*<script[^>]*>\s*(\/\*\*[\s\S]*?\*\/)/;
+
 const extractComponentDescription = (filePath) => {
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-
-    // Look for JSDoc style comments at the beginning
-    const jsdocMatch = content.match(/<!--\s*@component\s*([\s\S]*?)-->/);
-    if (jsdocMatch) {
-      return jsdocMatch[1].trim();
-    }
-
-    // Look for first HTML comment
-    const commentMatch = content.match(/<!--\s*(.*?)\s*-->/);
-    if (commentMatch) {
-      const comment = commentMatch[1].trim();
-      if (!comment.startsWith('@') && comment.length < 100) {
-        return comment;
-      }
-    }
-
-    return null;
-  } catch (error) {
-    return null;
-  }
+  const match = fs.readFileSync(filePath, 'utf-8').match(COMPONENT_DOC);
+  return match ? summarise(match[1] ?? match[2]) : null;
 };
+
+/** Name routes by their URL, since every route file is +page, +layout or +error */
+const componentName = (relativePath) => {
+  const fileName = path.basename(relativePath, '.svelte');
+  if (!fileName.startsWith('+')) return fileName;
+  const route = `/${path.dirname(relativePath).split(path.sep).slice(1).join('/')}`;
+  return fileName === '+page' ? route : `${route} (${fileName.slice(1)})`;
+};
+
+// Route URLs make poor anchors, "/" slugs to nothing and "/app" clashes with the page root
+const routeAnchor = (name) =>
+  `route${name.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}`.toLowerCase();
 
 const categorizeComponents = (files, baseDir) => {
   const categories = new Map();
@@ -87,15 +83,14 @@ const categorizeComponents = (files, baseDir) => {
     let category = 'Other';
     if (parts.includes('lib')) {
       const libIndex = parts.indexOf('lib');
-      if (parts[libIndex + 1] === 'components' && parts.length > libIndex + 2) {
-        category = parts[libIndex + 2];
+      // Only components inside a subfolder have a category, the rest go in Other
+      if (parts[libIndex + 1] === 'components' && parts.length > libIndex + 3) {
+        category = titleCase(parts[libIndex + 2]);
       }
     } else if (parts.includes('routes')) {
       category = 'Routes';
     }
 
-    const fileName = path.basename(file);
-    const componentName = fileName.replace('.svelte', '');
     const description = extractComponentDescription(file);
 
     if (!categories.has(category)) {
@@ -103,7 +98,7 @@ const categorizeComponents = (files, baseDir) => {
     }
 
     categories.get(category).push({
-      name: componentName,
+      name: componentName(relativePath),
       path: relativePath,
       description
     });
@@ -152,7 +147,8 @@ Generated from [\`frontend/src\`](https://github.com/Lissy93/pixelflare/tree/mai
     md += `${components.length} component${components.length !== 1 ? 's' : ''}\n\n`;
 
     components.forEach(comp => {
-      md += `#### ${comp.name}\n\n`;
+      const anchor = category === 'Routes' ? ` {#${routeAnchor(comp.name)}}` : '';
+      md += `#### ${comp.name}${anchor}\n\n`;
       const githubPath = comp.path.replace(/\\/g, '/');
       md += `**Path:** [\`${comp.path}\`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/${githubPath})\n\n`;
       if (comp.description) {

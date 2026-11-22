@@ -1,16 +1,10 @@
 ---
 title: Rate Limiting
-description: Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixflare instance
+description: Understand and configure rate limits to prevent API abuse while ensuring fair usage across your Pixelflare instance
 head:
   - - meta
     - name: keywords
       content: rate limiting, api rate limits, cloudflare workers kv, abuse prevention, rate limit configuration, plan-based limits, scope multipliers
-  - - meta
-    - property: og:title
-      content: Rate Limiting - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Learn how rate limiting works in Pixflare with plan-based limits, scope multipliers, and automatic fail-open behavior
 mermaid: true
 ---
 
@@ -68,19 +62,19 @@ The system checks rate limits in this order:
 
 The rate limiting system consists of three main parts:
 
-**Global middleware** ([`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/middleware/global-rate-limit.ts))
+**Global middleware** ([`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/middleware/global-rate-limit.ts))
 
 - Applied to all `/v1/*` API routes
 - Handles both authenticated and public requests
 - Sets rate limit headers on every response
 
-**Rate limit engine** ([`packages/api/src/lib/rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/lib/rate-limit.ts))
+**Rate limit engine** ([`packages/api/src/lib/rate-limit.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/lib/rate-limit.ts))
 
 - Core token bucket implementation
 - Fail-open behavior (allows requests if KV is down)
 - Returns limit, remaining, and reset time
 
-**Plan tier calculator** ([`packages/api/src/lib/rate-limit-utils.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/lib/rate-limit-utils.ts))
+**Plan tier calculator** ([`packages/api/src/lib/rate-limit-utils.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/lib/rate-limit-utils.ts))
 
 - Fetches user's subscription tier
 - Caches plan info for 5 minutes
@@ -137,7 +131,7 @@ Image serving has different limits based on the operation:
 
 ## Configuration
 
-All rate limit values are defined in [`packages/config/src/api.ts`](https://github.com/pixflare/pixflare/blob/main/packages/config/src/api.ts):
+All rate limit values are defined in [`packages/config/src/api.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/config/src/api.ts):
 
 ```typescript
 export const RATE_LIMITS = {
@@ -351,7 +345,7 @@ Plan tier info is cached for 5 minutes. Wait up to 5 minutes for the cache to ex
 
 ### Rate limits not working at all
 
-Verify the global middleware is applied. Check [`packages/api/src/index.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/index.ts) line 65:
+Verify the global middleware is applied. Check [`packages/api/src/index.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/index.ts) line 65:
 
 ```typescript
 app.use('/v1/*', createGlobalRateLimitMiddleware());
@@ -385,4 +379,4 @@ The global middleware uses these key formats:
 - Authenticated: `ratelimit:global:{owner}:{scope}`
 - Public: `ratelimit:global:public:{ip}`
 
-This means each user gets separate limits per scope. If you want to share limits across scopes, you'd need to modify the key generation in [`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/pixflare/pixflare/blob/main/packages/api/src/middleware/global-rate-limit.ts).
+This means each user gets separate limits per scope. If you want to share limits across scopes, you'd need to modify the key generation in [`packages/api/src/middleware/global-rate-limit.ts`](https://github.com/lissy93/pixelflare/blob/main/packages/api/src/middleware/global-rate-limit.ts).

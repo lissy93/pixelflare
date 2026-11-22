@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: analytics, cloudflare analytics engine, cdn tracking, bandwidth monitoring, usage stats, graphql api, privacy-friendly analytics
-  - - meta
-    - property: og:title
-      content: Analytics - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Track CDN request patterns, bandwidth usage, and image popularity with privacy-friendly Cloudflare Analytics Engine
 ---
 
 # Analytics
@@ -37,7 +31,7 @@ The API token needs Analytics:Read permissions to query Analytics Engine during 
 
 ### Aggregation Modes
 
-Pixflare supports two analytics modes that can run simultaneously:
+Pixelflare supports two analytics modes that can run simultaneously:
 
 1. **Real-time** - Writes directly to D1 on every image request for instant dashboard updates
 2. **Batch** - Aggregates Analytics Engine data daily via cron job for efficiency

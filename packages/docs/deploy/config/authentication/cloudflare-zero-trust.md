@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: cloudflare zero trust, cloudflare access, identity management, oauth provider, sso, enterprise auth
-  - - meta
-    - property: og:title
-      content: Cloudflare Zero Trust - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure Cloudflare Zero Trust for enterprise-grade authentication with GitHub, Google, and other identity providers
 ---
 
 # Cloudflare Zero Trust

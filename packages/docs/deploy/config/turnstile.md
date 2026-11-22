@@ -6,12 +6,6 @@ head:
   - - meta
     - name: keywords
       content: turnstile, cloudflare turnstile, bot protection, captcha alternative, anti-bot, spam prevention, invisible captcha, browser fingerprinting
-  - - meta
-    - property: og:title
-      content: Turnstile - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Configure Cloudflare Turnstile for invisible bot protection without user friction, preventing automated spam and abuse with client-side browser fingerprinting
 ---
 
 # Turnstile

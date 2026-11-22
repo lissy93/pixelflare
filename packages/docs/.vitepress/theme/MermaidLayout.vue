@@ -120,4 +120,9 @@ watch([() => page.value.relativePath, isDark], () => {
   max-width: 100%;
   height: auto;
 }
+
+/* Keep labels at the line height mermaid sized their boxes for */
+.mermaid-container p {
+  line-height: inherit;
+}
 </style>

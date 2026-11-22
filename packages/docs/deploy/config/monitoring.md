@@ -1,16 +1,10 @@
 ---
 title: Monitoring & Alerts
-description: Configure health checks, notifications, and observability for your Pixflare CDN deployment
+description: Configure health checks, notifications, and observability for your Pixelflare CDN deployment
 head:
   - - meta
     - name: keywords
       content: monitoring, alerts, health checks, notifications, observability, cloudflare notifications, slack alerts, email alerts, uptime monitoring
-  - - meta
-    - property: og:title
-      content: Monitoring & Alerts - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Set up automated health checks, email and Slack notifications, and comprehensive observability for production deployments
 mermaid: true
 ---
 
@@ -206,7 +200,7 @@ curl https://your-domain.com/api/v1/status | jq
   "status": "ok",
   "timestamp": "2025-01-26T12:00:00.000Z",
   "app": {
-    "name": "Pixflare API",
+    "name": "Pixelflare API",
     "version": "1.0.0",
     "environment": "production"
   },

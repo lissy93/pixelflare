@@ -8,12 +8,6 @@ head:
   - - meta
     - name: keywords
       content: deployment, cloudflare deployment, image cdn deployment, pixelflare setup, infrastructure as code, terraform
-  - - meta
-    - property: og:title
-      content: Deployment Overview - Pixflare Documentation
-  - - meta
-    - property: og:description
-      content: Deploy your own image CDN on Cloudflare's edge network with automated Terraform scripts in 30 minutes
 ---
 
 # Deployment

@@ -5,10 +5,10 @@ priority: 20
 featured: true
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare Features
   - - meta
-    - name: og:description
+    - property: og:description
       content: Image CDN, transformations, analytics, and more
 ---
 

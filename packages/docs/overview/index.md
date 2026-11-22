@@ -8,10 +8,10 @@ head:
     - name: keywords
       content: image CDN, self-hosted image hosting, Cloudflare CDN, Imgur alternative, image management, open source CDN
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare - Self-Hosted Image CDN for Cloudflare
   - - meta
-    - name: og:description
+    - property: og:description
       content: Deploy your own Imgur alternative on Cloudflare. Free, fast, and fully under your control.
 ---
 
@@ -114,13 +114,6 @@ Video hosting isn't on the cards - this is for images. If you need a full digita
   background: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
   border-radius: 0.5rem;
-  transition: all 0.2s ease;
-}
-
-.cta-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .cta-card h3 {

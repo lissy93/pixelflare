@@ -167,28 +167,24 @@ Use functions from [`lib/security-validation.ts`](https://github.com/Lissy93/pix
 import {
   validateFilename,
   validateSlug,
+  validateContentType,
   sanitizeText,
-  validateURL,
-  verifyImageMagicBytes,
 } from '@/lib/security-validation';
 
-// Prevent path traversal
+// Prevent path traversal and blocked file types
 const safeFilename = validateFilename(userInput);
 
 // Prevent SQL injection in slugs (defense in depth)
 const safeSlug = validateSlug(albumSlug);
 
+// Only allow accepted image types
+const contentType = validateContentType(c.req.header('Content-Type'));
+
 // Strip HTML/script tags
 const safeText = sanitizeText(userDescription);
-
-// Prevent SSRF attacks
-const safeUrl = validateURL(importUrl);
-
-// Verify file is actually an image
-if (!verifyImageMagicBytes(fileBuffer, contentType)) {
-  throw new ValidationError('File type mismatch');
-}
 ```
+
+The first three throw a `ValidationError` on bad input, while `sanitizeText` just cleans the text up. See [Validation](/develop/validation) for how these fit into the request schemas.
 
 ### What We Block
 
@@ -199,8 +195,6 @@ Defined in [`config/src/security.ts`](https://github.com/Lissy93/pixelflare/blob
 - **Prototype pollution**: `__proto__`, `constructor`, `prototype`
 - **Hidden files**: Starting with `.`
 - **Null bytes**: `\0` characters
-- **Private IPs**: Localhost, 10.x, 192.168.x, 172.16-31.x
-- **Suspicious URLs**: `file://`, `gopher://`, etc.
 
 ## Cryptography
 

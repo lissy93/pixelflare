@@ -443,13 +443,7 @@ const justGoodStuff = allFeatures.filter((f) => f.highlight);
     background: var(--vp-c-bg-soft);
     border: 1px solid var(--vp-c-divider);
     border-radius: 0.375rem;
-    transition: all 0.15s ease;
     cursor: help;
-
-    &:hover {
-      background: var(--vp-c-bg-alt);
-      transform: translateY(-1px) scale(1.02);
-    }
 
     @media (max-width: 768px) {
       padding: 0.4rem;
@@ -477,6 +471,16 @@ const justGoodStuff = allFeatures.filter((f) => f.highlight);
       @media (max-width: 768px) {
         font-size: 0.75rem;
       }
+    }
+  }
+
+  a.feature {
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: var(--vp-c-bg-alt);
+      transform: translateY(-1px) scale(1.02);
     }
   }
 }
@@ -518,7 +522,6 @@ const justGoodStuff = allFeatures.filter((f) => f.highlight);
         background: var(--vp-c-bg-soft);
         border: 1px solid var(--vp-c-divider);
         border-radius: 0.5rem;
-        transition: all 0.2s ease;
 
         .feature-header {
           display: flex;
@@ -527,10 +530,6 @@ const justGoodStuff = allFeatures.filter((f) => f.highlight);
           h4 {
             margin: 0;
           }
-        }
-
-        &:hover {
-          transform: scale(1.02);
         }
 
         @media (max-width: 768px) {
