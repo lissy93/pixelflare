@@ -5,42 +5,39 @@ mermaid: true
 head:
   - - meta
     - name: keywords
-      content: analytics, cloudflare analytics engine, cdn tracking, bandwidth monitoring, usage stats, graphql api, privacy-friendly analytics
+      content: analytics, cloudflare analytics engine, cdn tracking, bandwidth monitoring, usage stats, analytics engine sql api, privacy-friendly analytics
 ---
 
 # Analytics
 
-Track image requests, bandwidth usage, geographic distribution, and variant popularity across your CDN. Powers the stats dashboard and helps you understand how your images are being served without compromising user privacy.
+Pixelflare counts every image it serves and the bandwidth used, by image, variant, format, country and referrer. That's what the stats dashboard shows you.
 
 ## Setup
 
-Analytics is enabled by default and requires no configuration. However, you'll want to set up batch aggregation for optimal performance:
+Analytics is on by default through `ENABLE_ANALYTICS`, and works with no extra setup by writing each image request straight to D1. On a busy site, let the Analytics Engine import fill D1 instead. That saves a D1 write on every request:
 
 ```bash
-# Required for batch aggregation (cron job)
+# Needed to read traffic back out of Analytics Engine
 CLOUDFLARE_ACCOUNT_ID='your-account-id'
-CLOUDFLARE_API_TOKEN='your-api-token-with-analytics-read'
+CLOUDFLARE_API_TOKEN='your-api-token'        # Needs Account Analytics Read
 
-# Optional: Configure behaviour
-ANALYTICS_REALTIME_ENABLED='true'   # Write to D1 immediately (default: true)
-ANALYTICS_BATCH_ENABLED='true'      # Aggregate via cron job (default: true)
-ANALYTICS_RETENTION_DAYS='90'       # Data retention period (default: 90)
+# Optional: configure behaviour
+ANALYTICS_REALTIME_ENABLED='false'           # Leave D1 to the import (default: true)
+ANALYTICS_BATCH_ENABLED='true'               # Record traffic in Analytics Engine (default: true)
+ANALYTICS_AGGREGATION_CRON='*/15 * * * *'    # How often the import runs (default: every 15 minutes)
+ANALYTICS_RETENTION_DAYS='90'                # How long daily rows are kept (default: 90)
 ```
 
-The API token needs Analytics:Read permissions to query Analytics Engine during batch aggregation.
+### Realtime Writes and the Import
 
-### Aggregation Modes
+The CDN records every image it serves in Analytics Engine. The dashboard reads from D1, though, and there are two ways for requests to get there.
 
-Pixelflare supports two analytics modes that can run simultaneously:
+1. **Realtime on, the default.** The CDN also writes each request straight to D1, so today's stats are instant. With credentials set, the import still replaces each finished day with Analytics Engine's figures.
+2. **Realtime off, with credentials.** The CDN makes no analytics writes to D1. Every 15 minutes the import adds the latest traffic to today's figures, about 10 minutes behind, and an hour after midnight UTC it replaces the finished day in full. This is the one to use on a busy site.
 
-1. **Real-time** - Writes directly to D1 on every image request for instant dashboard updates
-2. **Batch** - Aggregates Analytics Engine data daily via cron job for efficiency
-
-You can run both (recommended), one, or neither. Running both provides immediate feedback while the cron job backfills and validates data.
+With realtime off and no credentials, nothing reaches D1 and the dashboard stays empty. The analytics job logs a warning once a day when it's set up like that.
 
 ## How It Works
-
-Every CDN image request is tracked with privacy-friendly metrics:
 
 ```mermaid
 sequenceDiagram
@@ -48,186 +45,164 @@ sequenceDiagram
     participant CDN as CDN Route
     participant AE as Analytics Engine
     participant D1 as D1 Database
-    participant Cron as Cron Job (2 AM UTC)
+    participant Job as Analytics Job (every 15 min)
 
     User->>CDN: GET /user/album/file
     CDN->>CDN: Serve image from R2
-
-    par Real-time Tracking
-        CDN->>D1: Write to analytics_daily<br/>owner, date, imageId, variant,<br/>country, requests, bandwidth
-    and Analytics Engine
-        CDN->>AE: Write data point<br/>same data + request_id
+    CDN->>AE: Write data point
+    opt Realtime on
+        CDN->>D1: Add to analytics_daily
     end
-
     CDN-->>User: Return image
 
-    Note over AE: Raw time-series data<br/>retained by Cloudflare
-
-    Note over Cron: Daily at 2 AM UTC
-
-    Cron->>AE: Query via GraphQL API<br/>yesterday's data
-    AE-->>Cron: Aggregated rows
-    Cron->>D1: Insert/update analytics_daily<br/>+ analytics_monthly
-    Cron->>D1: Update analytics_meta<br/>last_aggregation_date
-    Cron->>D1: Roll finished days into<br/>analytics_daily_dimensions
+    Job->>AE: Query via the SQL API
+    AE-->>Job: Traffic, weighted for sampling
+    Job->>D1: Replace a finished day, or add today's latest traffic
+    Job->>D1: Roll finished days into the rollup tables
+    Note over Job,D1: Once a day, a storage snapshot and old row cleanup
 ```
 
 ### Data Collected
 
-For each image request, the following is tracked:
+Each image served records:
 
-- **Owner** - User who owns the image (hashed identifier)
-- **Image ID** - Specific image being served
-- **Variant** - Which size/format (original, w1024, thumb, etc.)
-- **Status Code** - HTTP response code (200, 404, 403, etc.)
-- **Country** - ISO country code from `CF-IPCountry` header
-- **Bandwidth** - Bytes transferred (response size)
-- **Request Count** - Always 1 (for aggregation)
+- **Owner.** The username of whoever owns the image.
+- **Image ID.** The image that was served.
+- **Variant.** Which size was served, like `original`, `w1024` or `thumb`.
+- **Requested format.** The format it was converted to, like `webp` or `avif`, if any.
+- **Country.** The ISO country code from Cloudflare's geolocation.
+- **Referrer.** The page the request came from, up to 2048 characters, or `Direct`.
+- **Bandwidth.** The bytes sent.
 
-No personally identifiable information is collected. No IP addresses, user agents, or referers are stored.
+Only images that were actually served get counted, so failed requests like 404s don't show up. Pixelflare doesn't store IP addresses or user agents. It does keep referrer URLs, so the dashboard can show where traffic comes from, and those can include query strings.
 
 ### Storage Schema
 
-Data is stored in four D1 tables:
+Analytics lives in these D1 tables.
 
-**analytics_daily** - Per-day metrics grouped by owner, image, variant, and country
+**analytics_daily.** One row per owner, day, image and combination of variant, format, country and referrer. A row with an empty `image_id` holds the owner's totals for the day, plus a snapshot of their storage.
 
 ```sql
-(owner, date, image_id, variant, country, requests, bandwidth_bytes)
+(owner, date, image_id, variant, requested_format, country, referrer,
+ requests, bandwidth_bytes, total_images, total_bytes)
 ```
 
-**analytics_monthly** - Pre-computed monthly totals per user
+**analytics_monthly.** Monthly totals per owner, which outlive the daily rows.
 
 ```sql
 (owner, year_month, requests, bandwidth_bytes)
 ```
 
-**analytics_daily_dimensions** - Per-day totals for each variant, format, country and referrer, rolled up nightly so the dashboard breakdowns read a few rows per day instead of every combination in `analytics_daily`. Days that haven't been rolled up yet, like today or ones still waiting to be backfilled, are read from `analytics_daily` directly.
+**analytics_daily_dimensions.** Per-day totals for each variant, format, country and referrer, so the usage breakdowns read one row per value per day instead of every combination in `analytics_daily`.
 
 ```sql
 (owner, dimension, date, value, requests, bandwidth_bytes)
 ```
 
-**analytics_meta** - Job tracking metadata
+**analytics_daily_images.** Per-day totals for each image and variant, for the flows view and sorting images by requests.
+
+```sql
+(owner, date, image_id, variant, requests, bandwidth_bytes)
+```
+
+**analytics_meta.** How far the analytics job has got, like the last day imported in full and which days are rolled up.
 
 ```sql
 (key, value, updated_at)
--- Example: ('last_aggregation_date', '2025-01-05', '2025-01-06T02:00:00Z')
 ```
 
-### Batch Aggregation Process
+The two rollup tables cover an unbroken run of finished days. For anything outside that run, like today or days still waiting to be backfilled, the dashboard reads `analytics_daily` directly, so it never misses a day.
 
-The cron job runs daily at 2 AM UTC:
+### The Analytics Job
 
-1. Queries Analytics Engine via Cloudflare's GraphQL API for yesterday's data
-2. Aggregates by owner + date + image_id + variant + country
-3. Inserts into `analytics_daily` table (upserts to handle duplicates)
-4. Updates `analytics_monthly` with monthly totals
-5. Records aggregation metadata for monitoring
-6. Rolls yesterday into `analytics_daily_dimensions`, then backfills older days newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed night catches up gently
+The job runs on `ANALYTICS_AGGREGATION_CRON`, every 15 minutes by default. Each run:
 
-This approach provides long-term storage beyond Analytics Engine's retention period and enables efficient dashboard queries.
+1. Imports the oldest finished day that hasn't been imported yet, going back up to a week. It replaces that day's rows for every owner Analytics Engine has data for, so a rerun never double counts. After importing the 1st of a month, it rolls the previous month into `analytics_monthly`.
+2. With realtime off, adds the traffic since the last run to today's rows.
+3. Rolls finished days into the rollup tables, newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed run catches up gently.
+4. Once a day, snapshots each owner's storage and removes old daily rows. If the snapshot fails, the next run tries it again.
+
+Each step is separate, so one failing doesn't stop the others, and the job logs every failure. When an import changes a day that's already rolled up, it refreshes that day's rollups in the same transaction, so the two can't disagree.
 
 ## API Endpoints
 
-Query analytics via the REST API:
+All analytics endpoints live under `/v1/analytics` and need the `read` scope.
 
-### User Overview
+- `GET /usage` returns totals and daily figures, plus breakdowns by variant, format, country and referrer.
+- `GET /images/{id}` returns stats for one image, or for up to 100 comma-separated IDs.
+- `GET /flows` returns the busiest images and variants.
+- `GET /referrers/timeline` and `GET /countries/timeline` return daily figures for the top referrers or countries.
+- `GET /usage-limits` returns current usage against plan limits.
 
-```bash
-GET /v1/analytics/overview?days=30
-```
-
-Returns total requests, bandwidth, top images, and geographic distribution.
-
-### Per-Image Stats
-
-```bash
-GET /v1/analytics/images/:imageId?days=30
-```
-
-Returns requests and bandwidth broken down by variant, country, and time series.
-
-### Query Parameters
-
-- `days` - Number of days to query (default: 30, max: 90)
-- `start` - Start date (YYYY-MM-DD)
-- `end` - End date (YYYY-MM-DD)
+The stats endpoints take `days`, 30 by default and 90 at most, and `offset`, which moves the window back to compare with an earlier period. `/usage` also takes `include` to pick which breakdowns come back, where an empty value means totals only, and `simple=true` for daily totals over longer ranges. The [API reference](/usage/api#analytics) has every parameter and response.
 
 ## Advanced Configuration
 
-### Custom Cron Schedule
+### Schedule
 
-Change when aggregation runs:
+Change how often the analytics job runs.
 
 ```bash
-ANALYTICS_AGGREGATION_CRON='0 2 * * *'  # Default: 2 AM UTC daily
+ANALYTICS_AGGREGATION_CRON='*/15 * * * *'  # Default: every 15 minutes
 ```
 
-Uses standard cron syntax. Running more frequently doesn't help much since data is batched by day.
+With realtime off, this sets how fresh today's stats are. A daily schedule works too, but traffic after each run then waits a day to reach D1, and so does the retry for anything that failed.
 
 ### Retention Period
 
-Control how long analytics data is kept:
+Control how long D1 keeps daily analytics rows.
 
 ```bash
 ANALYTICS_RETENTION_DAYS='90'  # Default: 90 days
 ```
 
-Older data is automatically purged during the cleanup cron job (runs at 1 AM UTC).
+Once a day the job removes daily rows older than this, and their rollups, as long as their month is already in `analytics_monthly`. Only the import fills that table, so without the import credentials daily rows are kept for good.
 
 ### Disable Analytics
 
-To disable analytics entirely:
+To turn analytics off completely, set this in your deploy config and redeploy.
 
 ```bash
-# Don't set ANALYTICS binding in wrangler.toml
-# Or disable both modes:
-ANALYTICS_REALTIME_ENABLED='false'
-ANALYTICS_BATCH_ENABLED='false'
+ENABLE_ANALYTICS='false'
 ```
 
-CDN requests will still work but no stats will be collected.
+It's read when the worker config is generated, which then leaves out the Analytics Engine binding. For a manual deploy, remove the `ANALYTICS` binding from the worker instead. Images still serve as normal, but nothing gets counted.
 
 ## Performance Considerations
 
-### Real-time vs Batch
+### D1 Load
 
-- **Real-time** - Higher D1 write load (one write per request) but instant dashboard updates
-- **Batch** - Lower D1 load (one aggregation job per day) but dashboard lags by up to 24 hours
-- **Both** - Combines instant feedback with efficient aggregation (recommended)
+- **Realtime.** Two small D1 writes per image request, one for the image's row and one for the owner's totals.
+- **Import.** A few batched writes every 15 minutes, plus one transaction a day that rewrites the finished day, about one row per combination of image, variant, format, country and referrer.
+- **Dashboard.** The usage breakdowns, flows and sorting images by requests read the rollup tables, so they stay quick however busy an account gets. Stats for a single image read its raw rows.
 
-### Cost Implications
+Realtime is fine for most sites. On a busy one, I'd turn it off. Serving an image then makes no analytics writes to D1, which leaves D1 to the dashboard and the CDN's own lookups.
 
-Analytics Engine is free for the first 10 million events/month, then $0.05 per million events.
+### Cost
 
-D1 database writes:
-
-- Real-time: 2 writes per image request (per-image + user totals)
-- Batch: ~100-1000 writes per day (depending on traffic)
-
-For most use cases, real-time is negligible. Batch mode is always recommended as it's dirt cheap and provides a reliable data source.
+Analytics Engine and D1 each have their own pricing. See the [Analytics Engine pricing](https://developers.cloudflare.com/analytics/analytics-engine/pricing/) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages.
 
 ## Limitations
 
-- Maximum query range: 90 days
-- Analytics Engine data is write-only from Workers (can't query directly)
-- Batch aggregation requires Cloudflare API credentials
-- Country detection relies on Cloudflare's IP geolocation (generally accurate but not perfect)
-- Data is aggregated daily, not hourly (sufficient for most use cases)
+- Queries cover 90 days at most, apart from `simple` usage stats
+- The import needs Cloudflare API credentials
+- Analytics Engine keeps data for three months, so older days can't be imported again
+- The import reads the `pixflare_cdn_metrics` dataset, so keep that dataset name
+- Countries come from Cloudflare's IP geolocation, which is good but not perfect
+- With realtime off, today's figures run about 10 to 25 minutes behind
 
 ## Troubleshooting
 
 ### Dashboard shows no data
 
-1. Check Analytics Engine binding exists in `wrangler.toml`
-2. Verify `ANALYTICS_REALTIME_ENABLED` isn't set to `false`
-3. Confirm images are being served (check CDN routes)
-4. Wait 24 hours for batch aggregation if only using batch mode
+1. Check the worker has the `ANALYTICS` binding, which `ENABLE_ANALYTICS` adds when deploying
+2. If `ANALYTICS_REALTIME_ENABLED` is `false`, check the import credentials are set
+3. Check the CDN routes are actually serving images
+4. With realtime off, wait for the next run, and until an hour past midnight UTC for yesterday in full
 
-### Batch aggregation fails
+### Import fails
 
 1. Verify `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set correctly
-2. Check API token has Analytics:Read permission
-3. Review Worker logs for GraphQL errors
-4. Ensure Analytics Engine dataset name matches (default: `pixflare_cdn_metrics`)
+2. Check the API token has the Account Analytics Read permission
+3. Look in the Worker logs for `Analytics day import failed` or `Live analytics import failed`. The error's cause has the message from Analytics Engine
+4. Ensure the Analytics Engine dataset is named `pixflare_cdn_metrics`

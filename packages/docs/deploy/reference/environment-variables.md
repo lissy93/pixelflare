@@ -1063,7 +1063,7 @@ Write each image request straight to D1, when off the Analytics Engine import do
 
 ### `ANALYTICS_BATCH_ENABLED`
 
-Enable batch analytics aggregation
+Record traffic in Analytics Engine, for the import to read back into D1
 
 - **Type:** `boolean` <span class="default-value">(default: true)</span>
 - **Required:** <span class="optional-badge">optional</span>
@@ -1711,7 +1711,7 @@ KV_CACHE=
 # Write each image request straight to D1, when off the Analytics Engine import does it
 # ANALYTICS_REALTIME_ENABLED=true
 
-# Enable batch analytics aggregation
+# Record traffic in Analytics Engine, for the import to read back into D1
 # ANALYTICS_BATCH_ENABLED=true
 
 # Upload Configuration

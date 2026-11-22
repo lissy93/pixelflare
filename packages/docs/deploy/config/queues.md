@@ -163,12 +163,12 @@ flowchart TB
 
 ## Scheduled Jobs
 
-Alongside the queues, three daily cron jobs handle cleanup, analytics and backup sync.
+Alongside the queues, three cron jobs handle cleanup, analytics and backup sync.
 
 ```mermaid
 flowchart LR
     Cron1[Daily 1 AM UTC:<br/>Cleanup Job]
-    Cron2[Daily 2 AM UTC:<br/>Analytics Aggregation]
+    Cron2[Every 15 Minutes:<br/>Analytics Import]
     Cron3[Daily 3 AM UTC:<br/>Backup Sync]
 
     Cron1 --> Clean1[Expire and Purge<br/>Deleted Images]
@@ -176,8 +176,9 @@ flowchart LR
     Cron1 --> Clean3[Trim Old Audit Logs]
     Cron1 --> Clean4[Retry Variant Jobs<br/>That Missed the Queue]
 
-    Cron2 --> Agg1[Roll Up Daily Analytics]
-    Cron2 --> Agg2[Snapshot Storage Usage]
+    Cron2 --> Agg1[Import Traffic from<br/>Analytics Engine]
+    Cron2 --> Agg2[Roll Up Finished Days]
+    Cron2 --> Agg3[Daily Storage Snapshot<br/>and Cleanup]
 
     Cron3 --> Sync1[Queue Pending Images<br/>for Backup]
 

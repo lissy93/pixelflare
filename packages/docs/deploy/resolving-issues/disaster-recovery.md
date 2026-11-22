@@ -113,22 +113,21 @@ KV stores image metadata cache, encrypted S3 credentials, and Tenant Master Keys
 
 ## Analytics Engine
 
-Analytics data is written to Cloudflare's Analytics Engine and aggregated nightly to D1 tables (analytics_daily, analytics_monthly).
+Analytics data is written to Cloudflare's Analytics Engine, and the analytics job imports it into D1 (`analytics_daily`, its rollup tables and `analytics_monthly`).
 
 **Protection**: Covered by D1 Time Travel (see above)
 
 Notes:
 
-- Raw Analytics Engine data is retained for 90 days by Cloudflare
-- Aggregated data in D1 can be restored using Time Travel
-- If you restore D1 to a previous date, you'll lose aggregated analytics after that date
-- Raw analytics for the lost period can be re-aggregated by re-running the cron job
+- Cloudflare keeps raw Analytics Engine data for three months
+- Analytics in D1 can be restored using Time Travel
+- After restoring D1 to an earlier point, the analytics job re-imports up to a week of missing days from Analytics Engine by itself, as long as the import is set up
 
-### Re-aggregating analytics
+### Re-importing analytics
 
-If analytics data is lost or corrupted:
+The analytics job tracks the last day it imported in full, so after a restore it carries on from there, one day per run, as far back as a week. For a longer gap, raise `ANALYTICS_IMPORT_CATCHUP_DAYS` in `packages/config/src/analytics.ts` and redeploy until it's caught up, then set it back. Days older than three months are gone from Analytics Engine, so only whatever monthly totals were in the restored D1 survive. Storage snapshots only ever live in D1, so they can't be re-imported.
 
-// TODO: Document manual re-aggregation procedure from Analytics Engine to D1
+Setups with only realtime writes, and no import, lose any analytics after the restore point.
 
 ## Workers AI & Vectorize
 
@@ -205,7 +204,7 @@ Maximum acceptable data loss for each scenario:
 - D1 database: Point-in-time (within 30 days)
 - R2 images: Depends on user backup frequency (usually 24 hours)
 - KV data: // TODO: Will be 24 hours once automated backups are implemented
-- Analytics: 24 hours (nightly aggregation)
+- Analytics: traffic for the last week comes back on its own when the import is set up, and up to three months by raising the catch-up window. Otherwise, back to the restore point
 
 ## Testing Recovery Procedures
 

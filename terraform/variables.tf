@@ -403,13 +403,13 @@ variable "analytics_dataset_name" {
 }
 
 variable "analytics_realtime_enabled" {
-  description = "Enable real-time D1 writes for immediate dashboard availability (higher D1 usage). If false, only batch aggregation is used."
+  description = "Write each image request straight to D1 for instant stats (higher D1 usage). If false, the Analytics Engine import fills D1 instead."
   type        = bool
   default     = true
 }
 
 variable "analytics_batch_enabled" {
-  description = "Enable daily batch aggregation from Analytics Engine to D1 (recommended for production). Requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets."
+  description = "Record traffic in Analytics Engine, for the analytics job to import into D1. The import needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets."
   type        = bool
   default     = true
 }

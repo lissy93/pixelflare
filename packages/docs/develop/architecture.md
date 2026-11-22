@@ -385,7 +385,7 @@ See [Queue Configuration](/deploy/config/queues) for tuning batch sizes and time
 Cron triggers run these jobs:
 
 - **01:00 UTC** - Cleanup expired/deleted images
-- **02:00 UTC** - Analytics aggregation
+- **Every 15 minutes** - Analytics import and rollups
 - **03:00 UTC** - S3 backup sync (if configured)
 
 Schedules are defined in `wrangler.toml`. Jobs are idempotent and can be safely retried.

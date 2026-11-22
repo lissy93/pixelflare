@@ -747,7 +747,7 @@ const ENV_SCHEMA = {
       category: 'feature-flags',
       required: false,
       default: true,
-      description: 'Enable batch analytics aggregation',
+      description: 'Record traffic in Analytics Engine, for the import to read back into D1',
       usedIn: ['terraform', 'wrangler'],
       terraformVar: 'analytics_batch_enabled',
       wranglerVar: 'ANALYTICS_BATCH_ENABLED',

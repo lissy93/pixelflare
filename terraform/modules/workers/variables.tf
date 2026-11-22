@@ -189,7 +189,7 @@ variable "analytics_realtime_enabled" {
 }
 
 variable "analytics_batch_enabled" {
-  description = "Enable batch aggregation for analytics"
+  description = "Record traffic in Analytics Engine for the import"
   type        = bool
   default     = true
 }
