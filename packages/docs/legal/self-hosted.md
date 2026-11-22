@@ -34,6 +34,10 @@ Alicia Sykes and Pixelflare contributors are not liable for:
 
 Pixelflare is provided under the [MIT License](/legal/license) "as is" without warranty of any kind, express or implied.
 
+## No Support
+
+No support is provided for self-hosted instances. Support is only available to paying customers of any commercial services offered by the author.
+
 ## Indemnification
 
 You agree to indemnify and hold harmless Alicia Sykes and Pixelflare contributors from any claims arising from your operation of a Pixelflare instance or actions of your users.

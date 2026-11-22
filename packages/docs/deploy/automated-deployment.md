@@ -7,20 +7,20 @@ featured: true
 mermaid: true
 head:
   - - meta
-    - name: og:title
+    - property: og:title
       content: Pixelflare Automated Deployment
   - - meta
-    - name: og:description
+    - property: og:description
       content: Self-host your own image CDN on Cloudflare in 30 minutes
 ---
 
 # Automated Deployment
 
 > [!TIP]
-> Prefer to do things manually, or want to understand the steps involved? Checkout the [this guide](/deploy/manual)
+> Prefer to do things manually, or want to understand the steps involved? Check out the [manual deployment guide](/deploy/manual)
 
-> [!INFO] TL'DR
-> Fork, clone, cd, install, add env vars (API key and domain), then run `make deploy`
+> [!INFO] TL;DR
+> Fork, clone, cd, install, add env vars (API key, domain and Terraform state keys), then run `make deploy`
 
 ## Overview
 
@@ -185,10 +185,33 @@ CLOUDFLARE_API_TOKEN='your-api-token'     # From step 2
 DOMAIN='yourdomain.com'                   # Your domain (needs to be Cloudflare)
 ```
 
-That's it! Everything else has sensible defaults or is auto-generated.
+Everything else has sensible defaults or is generated for you.
 
 > [!NOTE]
 > Optional: Set `ACCESS_TEAM_DOMAIN='your-team-name'` to customize your Cloudflare Access subdomain (e.g., `your-team.cloudflareaccess.com`).
+
+### Terraform State
+
+Terraform keeps a record of everything it creates, along with the secrets it generates, in a state file. Pixelflare stores it in a private R2 bucket, so it's never lost, and deploys from your machine and from [GitHub Actions](/deploy/github-actions) stay in sync.
+
+Create the bucket:
+
+```bash
+npx wrangler r2 bucket create pixflare-terraform-state
+```
+
+Then in the Cloudflare dashboard, go to **R2 Object Storage → Manage API Tokens**, and create an Account API token with **Object Read & Write**, limited to just that bucket. Add its keys to `.env`:
+
+```bash
+AWS_ACCESS_KEY_ID='<r2 access key id>'
+AWS_SECRET_ACCESS_KEY='<r2 secret access key>'
+AWS_ENDPOINT_URL_S3='https://<account-id>.r2.cloudflarestorage.com'
+```
+
+They have AWS names because that's what Terraform's S3 backend reads, but nothing talks to AWS.
+
+> [!WARNING]
+> Keep this bucket private, and don't delete it. Without the state, Terraform would generate new secrets, including your encryption key, and try to recreate your live resources.
 
 ### Optional Configuration
 
@@ -228,7 +251,7 @@ Your deployment provisions:
 - R2 bucket (`pixflare-production-images`)
 - D1 database (`pixflare-production-db`)
 - KV namespace (`pixflare-production-cache`)
-- 3 Queues (variant processing, backups, custom domains)
+- 4 Queues (variants, backups, custom domains, webhooks)
 
 **Workers:**
 
@@ -258,7 +281,7 @@ Once deployment completes, some smoke tests will run and check that everything i
 You can also test this yourself, for example:
 
 - **Frontend**: `https://yourdomain.com`
-- **API Health**: `https://yourdomain.com/api/v1/health`
+- **API Health**: `https://yourdomain.com/api/health`
 - **API Docs**: `https://yourdomain.com/api/v1/docs`
 
 You should now be able to login and get started!
@@ -281,7 +304,25 @@ Quick checks:
 
 ## Deployment Options
 
-See the [`Makefile`](https://github.com/lissy93/pixelflare/blob/main/Makefile) for more all commands.
+`make deploy` runs every step. To skip some, or deploy just one part, run the script behind it with any of these options:
+
+```bash
+./scripts/deploy.sh production --workers-only
+```
+
+| Option               | What it does                                                 |
+| -------------------- | ------------------------------------------------------------ |
+| `--skip-terraform`   | Skips Terraform, for when your infrastructure hasn't changed |
+| `--skip-tests`       | Skips the test suite                                         |
+| `--skip-build`       | Skips building the packages                                  |
+| `--skip-migrations`  | Skips the D1 database migrations                             |
+| `--skip-secrets`     | Skips setting the Worker secrets                             |
+| `--skip-smoke-tests` | Skips the checks at the end                                  |
+| `--workers-only`     | Deploys the Workers, but not the frontend or docs            |
+| `--frontend-only`    | Deploys the frontend and docs, but not the Workers           |
+| `--dry-run`          | Lists the steps it would run, without running them           |
+
+Each step is also its own `make` target, like `make terraform-apply` or `make deploy-workers`, which is handy for re-running the one that failed. Run `make help` to see them all.
 
 ## Updating Pixelflare
 

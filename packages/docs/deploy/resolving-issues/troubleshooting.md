@@ -161,17 +161,16 @@ terraform init
 
 **Solution**: Set `AUTH_MODE=cloudflare` (or `authjs`/`none`) in `.env` file.
 
-### Queues Without Paid Plan
+### Queues Stop Working on the Free Plan
 
-**Error**: Queues created but not working, or queue consumer errors.
+**Error**: Background jobs (backups, webhooks, AI classification) stop running partway through the day.
 
-**Cause**: Cloudflare Queues require Workers Paid plan ($5/month).
+**Cause**: On the Workers Free plan, Queues include 10,000 operations a day, and each message takes about three. A busy instance can run out.
 
 **Solution**:
 
-1. Upgrade to Workers Paid in [Cloudflare Dashboard](https://dash.cloudflare.com)
-2. Or disable queues: Set `ENABLE_QUEUES=false` in `.env` and redeploy
-3. Note: Without queues, image variants won't be generated automatically
+1. Upgrade to Workers Paid in the [Cloudflare Dashboard](https://dash.cloudflare.com), which includes 1 million operations a month
+2. Or disable queues: set `ENABLE_QUEUES=false` in `.env` and redeploy. See [Queues](/deploy/config/queues#disabling) for what stops working without them
 
 ### Terraform Worker Script Read Error
 
@@ -399,7 +398,7 @@ cat packages/api/wrangler.production.toml | grep -A 3 "d1_databases"
    ```bash
    wrangler tail --config packages/api/wrangler.production.toml
    ```
-4. Queues require Workers Paid plan ($5/month)
+4. On the Workers Free plan, check you haven't used up the 10,000 daily queue operations
 
 ## Configuration Issues
 
@@ -482,13 +481,4 @@ make deploy-workers
 
 ## Getting Help
 
-Still stuck?
-
-1. Check [GitHub Discussions](https://github.com/lissy93/pixelflare/discussions) for similar issues
-2. Review [deployment logs](/deploy/resolving-issues/logs) for specific error messages
-3. Search [existing issues](https://github.com/lissy93/pixelflare/issues)
-4. Open a new issue with:
-   - Error message (full text)
-   - Steps to reproduce
-   - Your environment (OS, Node version, etc.)
-   - Relevant logs (redact secrets!)
+Still stuck? See [Getting Help](/deploy/resolving-issues/self-hosted-support) for where to look next, and how to report a bug.
