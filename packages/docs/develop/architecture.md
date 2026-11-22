@@ -428,7 +428,7 @@ The build process uses:
 - **[pnpm](https://pnpm.io/)** - Manages monorepo dependencies and workspaces
 - **GitHub Actions** - CI/CD for automated deployments
 
-Deployments are triggered via `pnpm deploy` which builds and deploys all packages in order. See [GitHub Actions](/deploy/github-actions) for automated deployment setup.
+Deployments run with `make deploy`, which provisions, builds and deploys every package in order. See [CI/CD Pipeline](/develop/ci-cd) for how GitHub Actions runs it on each release.
 
 ## Key Design Decisions
 
