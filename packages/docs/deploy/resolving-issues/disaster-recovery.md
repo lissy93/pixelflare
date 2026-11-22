@@ -113,7 +113,7 @@ KV stores image metadata cache, encrypted S3 credentials, and Tenant Master Keys
 
 ## Analytics Engine
 
-Analytics data is written to Cloudflare's Analytics Engine, and the analytics job imports it into D1 (`analytics_daily`, its rollup tables and `analytics_monthly`).
+Analytics data is written to Cloudflare's Analytics Engine, and the analytics job imports it into `analytics_daily` in D1, then builds the rollup tables and `analytics_monthly` from that.
 
 **Protection**: Covered by D1 Time Travel (see above)
 
@@ -125,7 +125,7 @@ Notes:
 
 ### Re-importing analytics
 
-The analytics job tracks the last day it imported in full, so after a restore it carries on from there, one day per run, as far back as a week. For a longer gap, raise `ANALYTICS_IMPORT_CATCHUP_DAYS` in `packages/config/src/analytics.ts` and redeploy until it's caught up, then set it back. Days older than three months are gone from Analytics Engine, so only whatever monthly totals were in the restored D1 survive. Storage snapshots only ever live in D1, so they can't be re-imported.
+The analytics job tracks the last day it imported in full, so after a restore it carries on from there, one day per run, as far back as a week. For a longer gap, raise `ANALYTICS_IMPORT_CATCHUP_DAYS` in `packages/config/src/analytics.ts` and redeploy until it's caught up, then set it back. Days older than three months are gone from Analytics Engine, so for those only what was in the restored D1 survives. Storage snapshots only ever live in D1, so they can't be re-imported.
 
 Setups with only realtime writes, and no import, lose any analytics after the restore point.
 

@@ -3,8 +3,10 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
+import { ANALYTICS_CLEANUP_CHUNK_ROWS, ANALYTICS_CLEANUP_MAX_CHUNKS } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDateDaysAgo } from '@/lib/analytics';
+import { cleanupOldAnalytics, rollupSettledMonth } from '@/services/analytics/retention';
 import { rollupAnalyticsDays } from '@/services/analytics/rollups';
 import {
   getCountryTimeline,
@@ -12,7 +14,7 @@ import {
   getUserUsageStats,
 } from '@/services/analytics/user-stats';
 import { createSqliteD1 } from '../../utils/sqlite-d1';
-import { recordTraffic } from './helpers';
+import { recordBusyDay, recordTraffic } from './helpers';
 
 vi.mock('@/services/analytics/storage', () => ({
   getStorageUsage: vi.fn().mockResolvedValue({ total_images: 3, total_bytes: 3000 }),
@@ -150,5 +152,28 @@ describe('timelines', () => {
       { date: getDateDaysAgo(3), country_code: 'GB', requests: 2, bandwidth_bytes: 200 },
       { date: yesterday, country_code: 'GB', requests: 5, bandwidth_bytes: 500 },
     ]);
+  });
+});
+
+describe('getUserUsageStats in simple mode', () => {
+  it('shows a month cleanup is partway through at its full monthly total', async () => {
+    const { db, d1 } = createSqliteD1();
+    const month = getDateDaysAgo(200).slice(0, 7);
+    const [year, monthNumber] = month.split('-').map(Number);
+    const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    recordTraffic(db, { date: `${month}-10`, requests: 400 });
+    recordTraffic(db, { date: `${month}-20`, requests: 220 });
+    recordBusyDay(db, `${month}-20`, ANALYTICS_CLEANUP_CHUNK_ROWS * ANALYTICS_CLEANUP_MAX_CHUNKS);
+    await rollupSettledMonth(d1, new Date());
+    // Gets through the 10th, then runs out of deletes partway through the 20th
+    await cleanupOldAnalytics(d1, 90, today);
+
+    const stats = await getUserUsageStats(env, {}, d1, 'alice', 9999, 0, true);
+
+    const monthDays = stats.requests.by_day?.filter((day) => day.date.startsWith(month)) ?? [];
+    expect(monthDays).toHaveLength(daysInMonth);
+    expect(new Set(monthDays.map((day) => day.count))).toEqual(
+      new Set([Math.round(620 / daysInMonth)])
+    );
   });
 });

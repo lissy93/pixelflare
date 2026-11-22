@@ -11,6 +11,7 @@ import { ANALYTICS_TOP_REFERRERS_LIMIT } from '@pixflare/config';
 import type { Env, UsageStatsResource } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
 import { extractDomain } from '@/lib/analytics-utils';
+import { getDailyTrimmedThrough } from './retention';
 import {
   ANALYTICS_DIMENSIONS,
   getDimensionByDay,
@@ -81,7 +82,7 @@ export async function getUserUsageStats(
     .bind(owner, startDate, endDate)
     .all();
 
-  const by_day: any[] = Array.from(dailyStats.results || []);
+  let by_day: any[] = Array.from(dailyStats.results || []);
   const total_bytes = by_day.reduce((acc: number, row: any) => acc + (row.bytes || 0), 0);
   const total_count = by_day.reduce((acc: number, row: any) => acc + (row.count || 0), 0);
 
@@ -110,8 +111,14 @@ export async function getUserUsageStats(
   };
 
   // In simple mode, skip expensive queries and return only daily arrays.
-  // For dates older than the ~90-day daily retention window, fill in from analytics_monthly.
+  // For dates older than the daily retention window, fill in from analytics_monthly.
   if (simple) {
+    // Once cleanup starts on a month only its monthly total is whole, so that's used instead
+    const trimmedThrough = await getDailyTrimmedThrough(rawDb);
+    if (trimmedThrough) {
+      by_day = by_day.filter((row: any) => row.date.substring(0, 7) > trimmedThrough);
+    }
+
     // Find year-months that have no daily rows (cleaned up after monthly rollup)
     const presentMonths = new Set<string>(by_day.map((row: any) => row.date.substring(0, 7)));
     const absentMonths: string[] = [];

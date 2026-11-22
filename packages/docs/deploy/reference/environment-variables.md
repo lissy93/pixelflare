@@ -1118,18 +1118,15 @@ Maximum upload size in bytes
 
 ### `ANALYTICS_RETENTION_DAYS`
 
-Number of days to retain analytics data
+Days to keep daily analytics, after which they shrink to monthly totals
 
-- **Type:** `number` <span class="default-value">(default: 90)</span>
+- **Type:** `number` <span class="default-value">(default: 400)</span>
 - **Required:** <span class="optional-badge">optional</span>
-- **Default:** `90`
+- **Default:** `400`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
-- **Validation:** `1-365`
+- **Validation:** `1-3650`
 - **Terraform:** `analytics_retention_days`
 - **Wrangler:** `ANALYTICS_RETENTION_DAYS`
-
-> [!WARNING] Known Issue
-> Defined but NOT used in cleanup job - uses hard-coded value
 
 ### `SOFT_DELETE_RETENTION_DAYS`
 
@@ -1729,8 +1726,8 @@ KV_CACHE=
 # Analytics & Retention
 # -----------------------
 
-# Number of days to retain analytics data
-# ANALYTICS_RETENTION_DAYS=90
+# Days to keep daily analytics, after which they shrink to monthly totals
+# ANALYTICS_RETENTION_DAYS=400
 
 # Number of days to retain soft-deleted images
 # SOFT_DELETE_RETENTION_DAYS=30

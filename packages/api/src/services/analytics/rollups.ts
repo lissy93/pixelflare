@@ -49,7 +49,7 @@ const ROLLED_UP_FROM_KEY = 'dimensions_rolled_up_from';
 const ROLLED_UP_THROUGH_KEY = 'dimensions_rolled_up_through';
 
 // Every writer pairs an owner's image rows with a totals row, so these list a day's owners
-const USER_TOTALS_FILTER =
+export const USER_TOTALS_FILTER =
   "image_id = '' AND variant = '' AND requested_format = '' AND country = '' AND referrer = ''";
 const DAYS_OWNERS = `SELECT owner FROM analytics_daily WHERE date = ? AND ${USER_TOTALS_FILTER}`;
 
@@ -253,8 +253,8 @@ export function refreshRollupStatements(rawDb: D1Database, date: string): D1Prep
   return replaceDayStatements(rawDb, date, inRun);
 }
 
-/* Oldest day with any analytics, which is as far back as the backfill needs to go */
-async function getOldestAnalyticsDate(rawDb: D1Database): Promise<string | null> {
+/* Oldest day with any analytics, read off the totals rows date index so it stays cheap */
+export async function getOldestAnalyticsDate(rawDb: D1Database): Promise<string | null> {
   const row = await rawDb
     .prepare(`SELECT MIN(date) AS date FROM analytics_daily WHERE ${USER_TOTALS_FILTER}`)
     .first<{ date: string | null }>();

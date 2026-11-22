@@ -1,7 +1,7 @@
 /**
  * Analytics Service - Daily Aggregation
  *
- * Imports traffic from Analytics Engine into D1, plus the monthly rollup and storage snapshots
+ * Imports traffic from Analytics Engine into D1, plus the daily storage snapshot
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- D1 rows here are dynamically typed */
@@ -39,71 +39,6 @@ const LIVE_IMPORTED_UNTIL_KEY = 'live_imported_until';
 const MINUTE_MS = 60 * 1000;
 const dateOf = (time: Date) => time.toISOString().slice(0, 10);
 const startOfDay = (date: string) => new Date(`${date}T00:00:00Z`);
-
-/**
- * Aggregate previous month's daily data into monthly totals
- * Called on the 1st of each month to compress old data
- */
-async function aggregateMonthlyData(rawDb: any, yearMonth: string): Promise<number> {
-  // Validate yearMonth format (YYYY-MM)
-  if (!/^\d{4}-\d{2}$/.test(yearMonth)) {
-    throw new Error(`Invalid yearMonth format: ${yearMonth} (expected YYYY-MM)`);
-  }
-
-  logger.info('Aggregating monthly data', { yearMonth });
-
-  // Aggregate all daily data for the given month into monthly totals
-  const result = await rawDb
-    .prepare(
-      `INSERT INTO analytics_monthly (owner, year_month, requests, bandwidth_bytes)
-       SELECT
-         owner,
-         ? as year_month,
-         SUM(requests) as requests,
-         SUM(bandwidth_bytes) as bandwidth_bytes
-       FROM analytics_daily
-       WHERE date LIKE ? || '-%'
-         AND image_id = ''
-         AND variant = ''
-         AND requested_format = ''
-         AND country = ''
-         AND referrer = ''
-       GROUP BY owner
-       ON CONFLICT (owner, year_month)
-       DO UPDATE SET
-         requests = excluded.requests,
-         bandwidth_bytes = excluded.bandwidth_bytes`
-    )
-    .bind(yearMonth, yearMonth)
-    .run();
-
-  const rowsAffected = result?.meta?.changes || 0;
-  logger.info('Monthly aggregation completed', { yearMonth, rowsAffected });
-  return rowsAffected;
-}
-
-/**
- * Check if we should run monthly aggregation (on 1st of month)
- * Returns the year-month string for the previous month if we should aggregate
- */
-function shouldRunMonthlyAggregation(date: string): string | null {
-  const currentDate = new Date(date);
-  const dayOfMonth = currentDate.getUTCDate();
-
-  // Only run on the 1st of the month
-  if (dayOfMonth !== 1) {
-    return null;
-  }
-
-  // Calculate previous month
-  const prevMonth = new Date(currentDate);
-  prevMonth.setUTCMonth(prevMonth.getUTCMonth() - 1);
-
-  const year = prevMonth.getUTCFullYear();
-  const month = String(prevMonth.getUTCMonth() + 1).padStart(2, '0');
-
-  return `${year}-${month}`;
-}
 
 /**
  * Snapshot current storage usage (total_images, total_bytes) into analytics_daily for all owners.
@@ -244,18 +179,17 @@ export async function importAnalyticsDay(
     setMarker(rawDb, IMPORTED_DAY_KEY, date, 'MAX'),
   ]);
   logger.info('Imported a day of analytics', { date, rows: rows.length });
-
-  const yearMonth = shouldRunMonthlyAggregation(date);
-  if (yearMonth) {
-    try {
-      const monthlyRollupRows = await aggregateMonthlyData(rawDb, yearMonth);
-      logger.info('Monthly rollup completed', { yearMonth, rowsAffected: monthlyRollupRows });
-    } catch (error) {
-      logger.error('Monthly rollup failed (non-fatal)', error, { yearMonth });
-    }
-  }
-
   return rows.length;
+}
+
+/* Days before this have finished, once Analytics Engine has had a while to catch up on them */
+function settledDate(now: Date): string {
+  return dateOf(new Date(now.getTime() - ANALYTICS_DAY_IMPORT_DELAY_MINUTES * MINUTE_MS));
+}
+
+/* Oldest day the import may still rewrite, as it goes back a week for any day it missed */
+export function oldestImportableDate(now: Date): string {
+  return addDaysToDate(settledDate(now), -ANALYTICS_IMPORT_CATCHUP_DAYS);
 }
 
 /* Import the oldest finished day not yet imported, one per run so each run stays light */
@@ -264,12 +198,8 @@ export async function importNextFinishedDay(
   rawDb: D1Database,
   now: Date
 ): Promise<string | null> {
-  // A day only counts as finished once Analytics Engine has had a while to catch up on it
-  const settledDate = dateOf(
-    new Date(now.getTime() - ANALYTICS_DAY_IMPORT_DELAY_MINUTES * MINUTE_MS)
-  );
-  const lastFinished = addDaysToDate(settledDate, -1);
-  const earliest = addDaysToDate(settledDate, -ANALYTICS_IMPORT_CATCHUP_DAYS);
+  const lastFinished = addDaysToDate(settledDate(now), -1);
+  const earliest = oldestImportableDate(now);
 
   const lastImported = (await getMarkers(rawDb, [IMPORTED_DAY_KEY])).get(IMPORTED_DAY_KEY);
   const nextDay = lastImported ? addDaysToDate(lastImported, 1) : earliest;

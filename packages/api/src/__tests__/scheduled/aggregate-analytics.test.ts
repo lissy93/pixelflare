@@ -7,15 +7,10 @@ import type { Env } from '@pixflare/shared/types';
 import { queryTraffic } from '@/lib/analytics-engine';
 import { handleScheduledAggregation } from '@/scheduled/aggregate-analytics';
 import { snapshotStorageToD1 } from '@/services/analytics';
-import { cleanupOldAnalyticsDaily } from '@/services/analytics/cleanup';
 import { dimensionRows, recordTraffic } from '../services/analytics/helpers';
 import { createSqliteD1 } from '../utils/sqlite-d1';
 
 vi.mock('@/lib/analytics-engine', () => ({ queryTraffic: vi.fn() }));
-vi.mock('@/services/analytics/cleanup', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/services/analytics/cleanup')>();
-  return { cleanupOldAnalyticsDaily: vi.fn(actual.cleanupOldAnalyticsDaily) };
-});
 vi.mock('@/services/analytics', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/analytics')>()),
   snapshotStorageToD1: vi.fn().mockResolvedValue(0),
@@ -43,7 +38,6 @@ function setUp(env: object) {
 beforeEach(() => {
   vi.mocked(queryTraffic).mockReset().mockResolvedValue([]);
   vi.mocked(snapshotStorageToD1).mockClear();
-  vi.mocked(cleanupOldAnalyticsDaily).mockClear();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -115,16 +109,16 @@ describe('handleScheduledAggregation', () => {
     expect([first.housekeeping, second.housekeeping]).toEqual([false, true]);
   });
 
-  it('leaves a failed cleanup for tomorrow instead of retrying it every run', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { env } = setUp(importEnv);
-    vi.mocked(cleanupOldAnalyticsDaily).mockRejectedValueOnce(new Error('D1 DB is overloaded'));
+  it('rolls up finished months and trims what has passed the retention window', async () => {
+    const { db, env } = setUp({ ...importEnv, ANALYTICS_RETENTION_DAYS: '30' });
+    recordTraffic(db, { date: '2026-09-10', requests: 2 });
 
-    const first = await handleScheduledAggregation(env, now);
-    const second = await handleScheduledAggregation(env, nextRun);
+    const result = await handleScheduledAggregation(env, now);
 
-    expect([first.housekeeping, second.housekeeping]).toEqual([true, false]);
-    expect(cleanupOldAnalyticsDaily).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ rolledUpMonth: '2026-09', removedRows: 2 });
+    expect(db.prepare('SELECT owner, year_month, requests FROM analytics_monthly').all()).toEqual([
+      { owner: 'alice', year_month: '2026-09', requests: 2 },
+    ]);
   });
 
   it('does nothing when analytics is turned off', async () => {

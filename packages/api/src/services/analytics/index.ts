@@ -10,3 +10,4 @@ export { getUserUsageStats, getReferrerTimeline, getCountryTimeline } from './us
 export { getImageFlows, getImageStats, getImageStatsSummaryBatch } from './image-stats';
 export { importLiveTraffic, importNextFinishedDay, snapshotStorageToD1 } from './aggregation';
 export { getRolledUpDays, imageRowsQuery, rollupAnalyticsDays } from './rollups';
+export { cleanupOldAnalytics, rollupSettledMonth } from './retention';

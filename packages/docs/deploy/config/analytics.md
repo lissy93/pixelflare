@@ -25,7 +25,7 @@ CLOUDFLARE_API_TOKEN='your-api-token'        # Needs Account Analytics Read
 ANALYTICS_REALTIME_ENABLED='false'           # Leave D1 to the import (default: true)
 ANALYTICS_BATCH_ENABLED='true'               # Record traffic in Analytics Engine (default: true)
 ANALYTICS_AGGREGATION_CRON='*/15 * * * *'    # How often the import runs (default: every 15 minutes)
-ANALYTICS_RETENTION_DAYS='90'                # How long daily rows are kept (default: 90)
+ANALYTICS_RETENTION_DAYS='400'               # How long daily rows are kept (default: 400)
 ```
 
 ### Realtime Writes and the Import
@@ -59,7 +59,7 @@ sequenceDiagram
     AE-->>Job: Traffic, weighted for sampling
     Job->>D1: Replace a finished day, or add today's latest traffic
     Job->>D1: Roll finished days into the rollup tables
-    Note over Job,D1: Once a day, a storage snapshot and old row cleanup
+    Note over Job,D1: Plus a daily storage snapshot, and old months trimmed to monthly totals
 ```
 
 ### Data Collected
@@ -87,7 +87,7 @@ Analytics lives in these D1 tables.
  requests, bandwidth_bytes, total_images, total_bytes)
 ```
 
-**analytics_monthly.** Monthly totals per owner, which outlive the daily rows.
+**analytics_monthly.** Monthly totals per owner, which outlive the daily rows. A month is added about a week after it ends, once the import can no longer change it.
 
 ```sql
 (owner, year_month, requests, bandwidth_bytes)
@@ -117,10 +117,12 @@ The two rollup tables cover an unbroken run of finished days. For anything outsi
 
 The job runs on `ANALYTICS_AGGREGATION_CRON`, every 15 minutes by default. Each run:
 
-1. Imports the oldest finished day that hasn't been imported yet, going back up to a week. It replaces that day's rows for every owner Analytics Engine has data for, so a rerun never double counts. After importing the 1st of a month, it rolls the previous month into `analytics_monthly`.
+1. Imports the oldest finished day that hasn't been imported yet, going back up to a week. It replaces that day's rows for every owner Analytics Engine has data for, so a rerun never double counts.
 2. With realtime off, adds the traffic since the last run to today's rows.
 3. Rolls finished days into the rollup tables, newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed run catches up gently.
-4. Once a day, snapshots each owner's storage and removes old daily rows. If the snapshot fails, the next run tries it again.
+4. Once a day, snapshots each owner's storage. If the snapshot fails, the next run tries it again.
+5. Rolls the oldest finished month that isn't in `analytics_monthly` yet into it.
+6. Removes daily rows past the retention period, a few thousand at a time. See [Retention Period](#retention-period).
 
 Each step is separate, so one failing doesn't stop the others, and the job logs every failure. When an import changes a day that's already rolled up, it refreshes that day's rollups in the same transaction, so the two can't disagree.
 
@@ -153,10 +155,12 @@ With realtime off, this sets how fresh today's stats are. A daily schedule works
 Control how long D1 keeps daily analytics rows.
 
 ```bash
-ANALYTICS_RETENTION_DAYS='90'  # Default: 90 days
+ANALYTICS_RETENTION_DAYS='400'  # Default: 400 days
 ```
 
-Once a day the job removes daily rows older than this, and their rollups, as long as their month is already in `analytics_monthly`. Only the import fills that table, so without the import credentials daily rows are kept for good.
+Once a whole month is older than this, the job removes its daily rows and their rollups, leaving its totals in `analytics_monthly`. It never removes a month before it's there. Each delete takes at most 5,000 rows and a run does at most 20, so a backlog clears over as many runs as it needs, up to about 10 million rows a day on the default schedule, without holding up the dashboard or the CDN.
+
+The 90-day stats view compares against the 90 days before it, so keep this at 180 or more. Past the retention period, the requests heatmap spreads each month's total evenly across its days.
 
 ### Disable Analytics
 

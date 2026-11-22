@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**293 constants** across **29 categories**
+**295 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -271,7 +271,7 @@ ANALYTICS_DATASET_DEFAULT
 ### `ANALYTICS_RETENTION_DAYS_DEFAULT`
 
 ```ts
-90
+400
 ```
 
 ### `ANALYTICS_IMPORT_LAG_MINUTES`
@@ -308,6 +308,18 @@ ANALYTICS_DATASET_DEFAULT
 
 ```ts
 7
+```
+
+### `ANALYTICS_CLEANUP_CHUNK_ROWS`
+
+```ts
+5000
+```
+
+### `ANALYTICS_CLEANUP_MAX_CHUNKS`
+
+```ts
+20
 ```
 
 ### `ANALYTICS_UNKNOWN_COUNTRY`
@@ -3398,6 +3410,6 @@ Message for locked expiration.
 ---
 
 **Total Categories:** 29
-**Total Constants:** 293
+**Total Constants:** 295
 
 <!-- prettier-ignore-end -->

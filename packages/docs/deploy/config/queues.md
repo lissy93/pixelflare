@@ -178,7 +178,8 @@ flowchart LR
 
     Cron2 --> Agg1[Import Traffic from<br/>Analytics Engine]
     Cron2 --> Agg2[Roll Up Finished Days]
-    Cron2 --> Agg3[Daily Storage Snapshot<br/>and Cleanup]
+    Cron2 --> Agg3[Daily Storage Snapshot]
+    Cron2 --> Agg4[Trim Old Days<br/>to Monthly Totals]
 
     Cron3 --> Sync1[Queue Pending Images<br/>for Backup]
 

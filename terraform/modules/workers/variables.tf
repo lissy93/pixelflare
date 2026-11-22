@@ -207,9 +207,9 @@ variable "cleanup_cron" {
 }
 
 variable "analytics_retention_days" {
-  description = "Days to retain analytics data"
+  description = "Days to keep daily analytics, after which they shrink to monthly totals"
   type        = number
-  default     = 90
+  default     = 400
 }
 
 variable "soft_delete_retention_days" {

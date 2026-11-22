@@ -1,8 +1,8 @@
 /**
  * Scheduled Analytics Job
  *
- * Imports traffic from Analytics Engine, rolls up the dashboard breakdowns and does the daily
- * housekeeping. Fine to run often, and every 15 minutes keeps today's stats live.
+ * Imports traffic from Analytics Engine, rolls up the dashboard breakdowns, snapshots storage once
+ * a day and trims old analytics. Fine to run often, and every 15 minutes keeps today's stats live.
  */
 
 import { ANALYTICS_RETENTION_DAYS_DEFAULT } from '@pixflare/config';
@@ -15,12 +15,13 @@ import {
 } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 import {
+  cleanupOldAnalytics,
   importLiveTraffic,
   importNextFinishedDay,
   rollupAnalyticsDays,
+  rollupSettledMonth,
   snapshotStorageToD1,
 } from '@/services/analytics';
-import { cleanupOldAnalyticsDaily } from '@/services/analytics/cleanup';
 import { getMarkers, setMarker } from '@/services/analytics/markers';
 
 const HOUSEKEEPING_DATE_KEY = 'housekeeping_date';
@@ -49,7 +50,7 @@ function retentionDays(env: Env): number {
   return days;
 }
 
-/* Once-a-day jobs, yesterday's storage snapshot and trimming old analytics */
+/* Once a day, yesterday's storage snapshot */
 async function runDailyHousekeeping(env: Env, today: string): Promise<boolean> {
   const lastRun = (await getMarkers(env.DB, [HOUSEKEEPING_DATE_KEY])).get(HOUSEKEEPING_DATE_KEY);
   if (lastRun && lastRun >= today) return false;
@@ -67,8 +68,6 @@ async function runDailyHousekeeping(env: Env, today: string): Promise<boolean> {
   );
   if (snapshotted === undefined) return false;
 
-  // Cleanup can wait, and retrying a big delete every few minutes would only add load
-  await runStep('Analytics cleanup', () => cleanupOldAnalyticsDaily(env.DB, retentionDays(env)));
   await setMarker(env.DB, HOUSEKEEPING_DATE_KEY, today, 'MAX').run();
   return true;
 }
@@ -98,6 +97,20 @@ export async function handleScheduledAggregation(env: Env, now = new Date()) {
   const housekeeping = await runStep('Analytics housekeeping', () =>
     runDailyHousekeeping(env, today)
   );
+  // Both are a quick no-op most runs, and doing a little each run keeps any backlog gentle
+  const rolledUpMonth = await runStep('Monthly analytics rollup', () =>
+    rollupSettledMonth(env.DB, now)
+  );
+  const removedRows = await runStep('Analytics cleanup', () =>
+    cleanupOldAnalytics(env.DB, retentionDays(env), today)
+  );
 
-  return { importedDay, liveRows, rolledUpDays: rolledUpDays?.length, housekeeping };
+  return {
+    importedDay,
+    liveRows,
+    rolledUpDays: rolledUpDays?.length,
+    housekeeping,
+    rolledUpMonth,
+    removedRows,
+  };
 }

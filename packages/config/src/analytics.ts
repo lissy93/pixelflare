@@ -25,8 +25,8 @@ export const ANALYTICS_DATASET_DEFAULT = 'pixflare_cdn_metrics';
 // For backward compatibility
 export const ANALYTICS_DATASET = ANALYTICS_DATASET_DEFAULT;
 
-// How long to retain analytics data in D1
-export const ANALYTICS_RETENTION_DAYS_DEFAULT = 90;
+// How long D1 keeps daily analytics, a bit over a year so the requests heatmap stays daily
+export const ANALYTICS_RETENTION_DAYS_DEFAULT = 400;
 
 // How long Analytics Engine gets to settle before a stretch of traffic is imported into D1
 export const ANALYTICS_IMPORT_LAG_MINUTES = 10;
@@ -45,6 +45,12 @@ export const ANALYTICS_IMPORT_WRITE_CHUNK = 500;
 
 // Most days the nightly job rolls up per run, so a backlog clears gently over a few nights
 export const ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS = 7;
+
+// Rows per cleanup delete, small enough that CDN and dashboard queries barely wait on it
+export const ANALYTICS_CLEANUP_CHUNK_ROWS = 5000;
+
+// Most cleanup deletes per run, so a backlog clears over a few runs rather than in one burst
+export const ANALYTICS_CLEANUP_MAX_CHUNKS = 20;
 
 // Country code for unknown/unspecified countries
 export const ANALYTICS_UNKNOWN_COUNTRY = 'XX';

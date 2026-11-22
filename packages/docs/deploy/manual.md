@@ -258,7 +258,7 @@ Image sizes and upload limits are set in code rather than with variables. Edit t
 
 | Variable                     | Value          | Description                    |
 | ---------------------------- | -------------- | ------------------------------ |
-| `ANALYTICS_RETENTION_DAYS`   | `90`           | Days to keep analytics         |
+| `ANALYTICS_RETENTION_DAYS`   | `400`          | Days to keep daily analytics   |
 | `SOFT_DELETE_RETENTION_DAYS` | `30`           | Days before permanent deletion |
 | `CLEANUP_CRON`               | `0 1 * * *`    | Cleanup schedule (1 AM UTC)    |
 | `ANALYTICS_AGGREGATION_CRON` | `*/15 * * * *` | Analytics import and rollups   |

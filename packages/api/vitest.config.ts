@@ -22,7 +22,9 @@ export default defineConfig({
         (log.includes('cleanup completed') ||
           log.includes('Starting webhook delivery cleanup') ||
           log.includes('Rolled up analytics day') ||
-          log.includes('Analytics rollup finished'))
+          log.includes('Analytics rollup finished') ||
+          log.includes('Rolled up analytics month') ||
+          log.includes('Removed old analytics'))
       ) {
         return false;
       }

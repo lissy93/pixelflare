@@ -433,9 +433,9 @@ variable "backup_sync_cron" {
 }
 
 variable "analytics_retention_days" {
-  description = "Number of days to retain analytics data in D1"
+  description = "Days to keep daily analytics in D1, after which they shrink to monthly totals"
   type        = number
-  default     = 90
+  default     = 400
 }
 
 variable "soft_delete_retention_days" {

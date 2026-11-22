@@ -59,6 +59,16 @@ export function recordTraffic(db: DatabaseSync, traffic: Traffic): void {
   upsert.run(owner, date, '', '', '', '', '', requests, bytes);
 }
 
+/* A day with so many image rows that one cleanup run can't get through them all */
+export function recordBusyDay(db: DatabaseSync, date: string, rows: number): void {
+  recordTraffic(db, { date });
+  db.prepare(
+    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+     INSERT INTO analytics_daily (owner, date, image_id, variant, requests)
+     SELECT 'alice', ?, 'busy' || i, 'w800', 1 FROM n`
+  ).run(rows, date);
+}
+
 /* Set the rolled up run directly, to set up a missed night */
 export function setRolledUp(db: DatabaseSync, { from, through }: RolledUpDays): void {
   const upsert = db.prepare('INSERT OR REPLACE INTO analytics_meta (key, value) VALUES (?, ?)');
