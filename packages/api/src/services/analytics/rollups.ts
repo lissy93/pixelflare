@@ -145,6 +145,39 @@ export function imageRowsQuery(owner: string, range: AnalyticsRange): SqlFragmen
   );
 }
 
+/* Request and bandwidth rows for these images, which callers must have checked are the owner's */
+export function selectedImageRowsQuery(
+  owner: string,
+  imageIds: string[],
+  range: AnalyticsRange
+): SqlFragment {
+  const ids = JSON.stringify(imageIds);
+  return unionQuery(
+    range,
+    // Listing the days lets this seek each day and image on the key, not read every image's rows
+    ([from, to]) => ({
+      sql: `SELECT image_id, requests, bandwidth_bytes FROM analytics_daily_images
+        WHERE owner = ? AND date IN (SELECT value FROM json_each(?))
+          AND image_id IN (SELECT value FROM json_each(?))`,
+      params: [owner, JSON.stringify(datesBetween(from, to)), ids],
+    }),
+    // image_id != '' unlocks the partial image index, which an owner filter would swap out
+    ([from, to]) => ({
+      sql: `SELECT image_id, requests, bandwidth_bytes FROM analytics_daily
+        WHERE image_id IN (SELECT value FROM json_each(?)) AND image_id != ''
+          AND date >= ? AND date <= ?`,
+      params: [ids, from, to],
+    })
+  );
+}
+
+/* Every date from one to the other, both included, or none if they're the wrong way round */
+function datesBetween(from: string, to: string): string[] {
+  const dates: string[] = [];
+  for (let date = from; date <= to; date = addDaysToDate(date, 1)) dates.push(date);
+  return dates;
+}
+
 /* Requests and bandwidth for each value of a dimension on each day, oldest first */
 export async function getDimensionByDay(
   rawDb: D1Database,

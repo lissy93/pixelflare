@@ -99,7 +99,7 @@ Analytics lives in these D1 tables.
 (owner, dimension, date, value, requests, bandwidth_bytes)
 ```
 
-**analytics_daily_images.** Per-day totals for each image and variant, for the flows view and sorting images by requests.
+**analytics_daily_images.** Per-day totals for each image and variant, for the flows view, sorting images by requests and the request and bandwidth totals in the images table.
 
 ```sql
 (owner, date, image_id, variant, requests, bandwidth_bytes)
@@ -178,7 +178,7 @@ It's read when the worker config is generated, which then leaves out the Analyti
 
 - **Realtime.** Two small D1 writes per image request, one for the image's row and one for the owner's totals.
 - **Import.** A few batched writes every 15 minutes, plus one transaction a day that rewrites the finished day, about one row per combination of image, variant, format, country and referrer.
-- **Dashboard.** The usage breakdowns, flows and sorting images by requests read the rollup tables, so they stay quick however busy an account gets. Stats for a single image read its raw rows.
+- **Dashboard.** The usage breakdowns, flows and sorting images by requests read the rollup tables, so they stay quick however busy an account gets. Stats for a single image read just that image's raw rows, through the image index.
 
 Realtime is fine for most sites. On a busy one, I'd turn it off. Serving an image then makes no analytics writes to D1, which leaves D1 to the dashboard and the CDN's own lookups.
 

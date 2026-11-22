@@ -8,7 +8,7 @@
 
 import type { Env, ImageStatsResource, ImageFlowRow } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
-import { getRolledUpDays, imageRowsQuery } from './rollups';
+import { getRolledUpDays, imageRowsQuery, selectedImageRowsQuery } from './rollups';
 
 /**
  * Get image request flows for Sankey diagram
@@ -55,12 +55,13 @@ export async function getImageFlows(
 }
 
 /**
- * Get summary stats (totals only) for multiple images in a single query.
- * Returns total_count and total_bytes per image — no breakdowns.
+ * Get summary stats (totals only) for multiple images, mostly from the image rollup
+ * Returns total_count and total_bytes per image, with no breakdowns
  */
 export async function getImageStatsSummaryBatch(
   env: Env,
   rawDb: any,
+  owner: string,
   imageIds: string[],
   days: number = 30,
   offset: number = 0
@@ -79,22 +80,15 @@ export async function getImageStatsSummaryBatch(
     }));
   }
 
-  const placeholders = imageIds.map(() => '?').join(',');
+  const rolledUp = await getRolledUpDays(rawDb);
+  const { sql, params } = selectedImageRowsQuery(owner, imageIds, { startDate, endDate, rolledUp });
   const result: any = await rawDb
     .prepare(
-      `
-      SELECT
-        image_id,
-        SUM(requests) as total_count,
-        SUM(bandwidth_bytes) as total_bytes
-      FROM analytics_daily
-      WHERE image_id IN (${placeholders})
-        AND date >= ?
-        AND date <= ?
-      GROUP BY image_id
-    `
+      `SELECT image_id, SUM(requests) AS total_count, SUM(bandwidth_bytes) AS total_bytes
+       FROM (${sql})
+       GROUP BY image_id`
     )
-    .bind(...imageIds, startDate, endDate)
+    .bind(...params)
     .all();
 
   const rows = result.results || [];
@@ -144,7 +138,7 @@ export async function getImageStats(
     };
   }
 
-  // Query D1 analytics_daily for this specific image
+  // This image's rows, repeating image_id != '' so the partial image index gets used
   const dailyStats: any = await rawDb
     .prepare(
       `
@@ -157,6 +151,7 @@ export async function getImageStats(
         SUM(requests) as count
       FROM analytics_daily
       WHERE image_id = ?
+        AND image_id != ''
         AND date >= ?
         AND date <= ?
       GROUP BY date, variant, requested_format, country
@@ -205,6 +200,7 @@ export async function getImageStats(
         SUM(bandwidth_bytes) as bandwidth_bytes
       FROM analytics_daily
       WHERE image_id = ?
+        AND image_id != ''
         AND date >= ?
         AND date <= ?
         AND referrer != ''

@@ -15,12 +15,21 @@ const ALL_MIGRATIONS = readdirSync(MIGRATIONS_DIR)
   .filter((name) => name.endsWith('.sql'))
   .sort();
 
+// D1 turns down any statement binding more than this
+const D1_MAX_BOUND_PARAMS = 100;
+
+interface ExecutedStatement {
+  sql: string;
+  params: SQLInputValue[];
+}
+
 class SqliteStatement {
   private params: SQLInputValue[] = [];
 
   constructor(
     private readonly db: DatabaseSync,
-    readonly sql: string
+    readonly sql: string,
+    private readonly executed: ExecutedStatement[]
   ) {}
 
   bind(...params: SQLInputValue[]): this {
@@ -29,12 +38,12 @@ class SqliteStatement {
   }
 
   all<T>(): Promise<{ results: T[]; success: true; meta: object }> {
-    const results = this.db.prepare(this.sql).all(...this.params) as T[];
+    const results = this.prepared().all(...this.params) as T[];
     return Promise.resolve({ results, success: true, meta: {} });
   }
 
   first<T>(): Promise<T | null> {
-    const row = this.db.prepare(this.sql).get(...this.params) as T | undefined;
+    const row = this.prepared().get(...this.params) as T | undefined;
     return Promise.resolve(row ?? null);
   }
 
@@ -43,8 +52,14 @@ class SqliteStatement {
   }
 
   runSync(): { success: true; meta: { changes: number } } {
-    const { changes } = this.db.prepare(this.sql).run(...this.params);
+    const { changes } = this.prepared().run(...this.params);
     return { success: true, meta: { changes: Number(changes) } };
+  }
+
+  private prepared() {
+    if (this.params.length > D1_MAX_BOUND_PARAMS) throw new Error('D1: too many SQL variables');
+    this.executed.push({ sql: this.sql, params: this.params });
+    return this.db.prepare(this.sql);
   }
 }
 
@@ -56,8 +71,9 @@ export function createSqliteD1() {
     db.exec(readFileSync(path.join(MIGRATIONS_DIR, name), 'utf8'));
   }
 
+  const executed: ExecutedStatement[] = [];
   const d1 = {
-    prepare: (sql: string) => new SqliteStatement(db, sql),
+    prepare: (sql: string) => new SqliteStatement(db, sql, executed),
     batch: (statements: SqliteStatement[]) => {
       db.exec('BEGIN');
       try {
@@ -71,5 +87,25 @@ export function createSqliteD1() {
     },
   };
 
-  return { db, d1: d1 as unknown as D1Database };
+  const tables = new Set(
+    db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((row) => row.name)
+  );
+
+  /* Start watching for tables read in full, though it only spots ones queried without an alias */
+  const watchScans = () => {
+    const from = executed.length;
+    return () =>
+      executed.slice(from).flatMap(({ sql, params }) =>
+        db
+          .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+          .all(...params)
+          .map((row) => /^SCAN (\w+)/.exec(String(row.detail))?.[1])
+          .filter((name) => name !== undefined && tables.has(name))
+      );
+  };
+
+  return { db, d1: d1 as unknown as D1Database, watchScans };
 }
