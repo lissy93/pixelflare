@@ -309,7 +309,7 @@ Add scheduled jobs for automated tasks:
 2. Under **Cron Triggers**, click **Add Cron Trigger**
 3. Add three schedules:
    - `0 1 * * *` - Daily cleanup (soft-deleted images)
-   - `0 2 * * *` - Analytics aggregation
+   - `*/15 * * * *` - Analytics import and rollups
    - `0 3 * * *` - S3 backup sync
 
 ![Cron triggers ](https://pixelflare.cc/alicia/screenshots/pasted-1767530935442-0/w1024)

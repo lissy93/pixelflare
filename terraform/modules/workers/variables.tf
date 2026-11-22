@@ -197,7 +197,7 @@ variable "analytics_batch_enabled" {
 variable "analytics_aggregation_cron" {
   description = "Cron schedule for analytics aggregation"
   type        = string
-  default     = "0 2 * * *"
+  default     = "*/15 * * * *"
 }
 
 variable "cleanup_cron" {

@@ -5,7 +5,7 @@
 
 import { images, albums, users } from '@database';
 import { isNull, sql } from 'drizzle-orm';
-import { CORE_SERVICES, QUEUE_BINDINGS } from '@pixflare/config';
+import { ANALYTICS_CRON_DEFAULT, CORE_SERVICES, QUEUE_BINDINGS } from '@pixflare/config';
 import type { Env, DependencyStatus, ScheduledJobInfo, BindingInfo } from '@pixflare/shared/types';
 import type { Database } from './db';
 import { isProduction } from './env';
@@ -339,7 +339,7 @@ export function getScheduledJobsInfo(env: Env): ScheduledJobInfo[] {
     jobs.push({
       name: 'analytics_aggregation',
       enabled: true,
-      schedule: '0 2 * * *', // Daily at 2 AM
+      schedule: env.ANALYTICS_AGGREGATION_CRON || ANALYTICS_CRON_DEFAULT,
       description: 'Analytics data aggregation and rollup',
     });
   }

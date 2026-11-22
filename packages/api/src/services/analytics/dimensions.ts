@@ -9,6 +9,7 @@ import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types'
 import { ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS } from '@pixflare/config';
 import { addDaysToDate } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
+import { ALWAYS, getMarkers, setMarker, type SqlCondition } from './markers';
 
 export type AnalyticsDimension = 'variant' | 'format' | 'country' | 'referrer';
 
@@ -73,12 +74,9 @@ function dimensionSql(dimension: AnalyticsDimension): { value: string; filter: s
 
 /* Get the run of rolled up days, or null before the first nightly rollup */
 export async function getRolledUpDays(rawDb: D1Database): Promise<RolledUpDays | null> {
-  const { results } = await rawDb
-    .prepare('SELECT key, value FROM analytics_meta WHERE key IN (?, ?)')
-    .bind(ROLLED_UP_FROM_KEY, ROLLED_UP_THROUGH_KEY)
-    .all<{ key: string; value: string }>();
-  const from = results.find((row) => row.key === ROLLED_UP_FROM_KEY)?.value;
-  const through = results.find((row) => row.key === ROLLED_UP_THROUGH_KEY)?.value;
+  const markers = await getMarkers(rawDb, [ROLLED_UP_FROM_KEY, ROLLED_UP_THROUGH_KEY]);
+  const from = markers.get(ROLLED_UP_FROM_KEY);
+  const through = markers.get(ROLLED_UP_THROUGH_KEY);
   return from && through ? { from, through } : null;
 }
 
@@ -161,8 +159,12 @@ export async function getDimensionTotals(
   return result.results;
 }
 
-/* Statements that replace one day's rollup for every owner, run together as a transaction */
-function rollupDayStatements(rawDb: D1Database, date: string): D1PreparedStatement[] {
+/* Clear then refill one day's rollup for every owner, if the condition holds when it runs */
+function replaceDayStatements(
+  rawDb: D1Database,
+  date: string,
+  onlyIf: SqlCondition
+): D1PreparedStatement[] {
   // Going through each owner's totals row lets SQLite use the (owner, date) index, not a scan
   const inserts = ANALYTICS_DIMENSIONS.map((dimension) => {
     const { value, filter } = dimensionSql(dimension);
@@ -172,30 +174,39 @@ function rollupDayStatements(rawDb: D1Database, date: string): D1PreparedStateme
            (owner, dimension, date, value, requests, bandwidth_bytes)
          SELECT owner, ?, date, ${value}, SUM(requests), SUM(bandwidth_bytes)
          FROM analytics_daily
-         WHERE date = ? AND image_id != '' ${filter}
+         WHERE date = ? AND image_id != '' ${filter} AND ${onlyIf.sql}
            AND owner IN (SELECT owner FROM analytics_daily WHERE date = ? AND ${USER_TOTALS_FILTER})
          GROUP BY owner, 4`
       )
-      .bind(dimension, date, date);
+      .bind(dimension, date, ...onlyIf.params, date);
   });
 
-  // Widen the rolled up run to take in this day, never shrink it
-  const widenRun = (key: string, pick: 'MIN' | 'MAX') =>
-    rawDb
-      .prepare(
-        `INSERT INTO analytics_meta (key, value, updated_at) VALUES (?, ?, datetime('now'))
-         ON CONFLICT (key) DO UPDATE SET
-           value = ${pick}(value, excluded.value),
-           updated_at = excluded.updated_at`
-      )
-      .bind(key, date);
-
   return [
-    rawDb.prepare('DELETE FROM analytics_daily_dimensions WHERE date = ?').bind(date),
+    rawDb
+      .prepare(`DELETE FROM analytics_daily_dimensions WHERE date = ? AND ${onlyIf.sql}`)
+      .bind(date, ...onlyIf.params),
     ...inserts,
-    widenRun(ROLLED_UP_FROM_KEY, 'MIN'),
-    widenRun(ROLLED_UP_THROUGH_KEY, 'MAX'),
   ];
+}
+
+/* Roll up one day and widen the run to take it in, never shrinking it */
+function rollupDayStatements(rawDb: D1Database, date: string): D1PreparedStatement[] {
+  return [
+    ...replaceDayStatements(rawDb, date, ALWAYS),
+    setMarker(rawDb, ROLLED_UP_FROM_KEY, date, 'MIN'),
+    setMarker(rawDb, ROLLED_UP_THROUGH_KEY, date, 'MAX'),
+  ];
+}
+
+/* Refresh a day's rollup inside a writer's batch, only if the day's in the run when it runs */
+export function refreshRollupStatements(rawDb: D1Database, date: string): D1PreparedStatement[] {
+  // Checked at run time, so a rollup landing between planning and writing still gets refreshed
+  const inRun = {
+    sql: `? BETWEEN (SELECT value FROM analytics_meta WHERE key = ?)
+      AND (SELECT value FROM analytics_meta WHERE key = ?)`,
+    params: [date, ROLLED_UP_FROM_KEY, ROLLED_UP_THROUGH_KEY],
+  };
+  return replaceDayStatements(rawDb, date, inRun);
 }
 
 /* Oldest day with any analytics, which is as far back as the backfill needs to go */
@@ -215,9 +226,8 @@ function planRollup(
   const dates: string[] = [];
   const hasRoom = () => dates.length < ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS;
 
-  // Days since the last run, always redoing the latest in case more data has landed for it
-  let date =
-    rolledUp && rolledUp.through < throughDate ? addDaysToDate(rolledUp.through, 1) : throughDate;
+  // Days since the last run
+  let date = rolledUp ? addDaysToDate(rolledUp.through, 1) : throughDate;
   for (; date <= throughDate && hasRoom(); date = addDaysToDate(date, 1)) {
     dates.push(date);
   }
@@ -241,6 +251,7 @@ export async function rollupDailyDimensions(
     getOldestAnalyticsDate(rawDb),
   ]);
   const dates = planRollup(rolledUp, throughDate, oldestDate);
+  if (dates.length === 0) return dates;
 
   for (const date of dates) {
     const results = await rawDb.batch(rollupDayStatements(rawDb, date));

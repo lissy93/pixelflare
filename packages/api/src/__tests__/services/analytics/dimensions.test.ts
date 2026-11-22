@@ -63,19 +63,6 @@ describe('rollupDailyDimensions', () => {
     expect(await getRolledUpDays(d1)).toEqual({ from: yesterday, through: yesterday });
   });
 
-  it('redoes yesterday on a rerun, picking up late data without double counting', async () => {
-    const { db, d1 } = createAnalyticsDb();
-    recordTraffic(db, { date: yesterday, requests: 2, bytes: 200 });
-    await rollupDailyDimensions(d1, yesterday);
-
-    recordTraffic(db, { date: yesterday, requests: 3, bytes: 300 });
-    await rollupDailyDimensions(d1, yesterday);
-
-    expect(dimensionRows(db, 'alice', 'country')).toEqual([
-      { date: yesterday, value: 'GB', requests: 5, bandwidth_bytes: 500 },
-    ]);
-  });
-
   it('backfills older days newest first, a few per run, back to the oldest analytics', async () => {
     const { db, d1 } = createAnalyticsDb();
     for (const date of daysBack(1, MAX_DAYS + 3)) {
@@ -83,10 +70,9 @@ describe('rollupDailyDimensions', () => {
     }
 
     expect(await rollupDailyDimensions(d1, yesterday)).toEqual(daysBack(1, MAX_DAYS));
-    expect(await rollupDailyDimensions(d1, yesterday)).toEqual([
-      yesterday,
-      ...daysBack(MAX_DAYS + 1, MAX_DAYS + 3),
-    ]);
+    expect(await rollupDailyDimensions(d1, yesterday)).toEqual(
+      daysBack(MAX_DAYS + 1, MAX_DAYS + 3)
+    );
     expect(await getRolledUpDays(d1)).toEqual({
       from: getDateDaysAgo(MAX_DAYS + 3),
       through: yesterday,

@@ -12,8 +12,8 @@
 /** Default cron schedule for cleanup job (daily at 1 AM UTC) */
 export const CLEANUP_CRON_DEFAULT = '0 1 * * *';
 
-/** Default cron schedule for analytics aggregation (daily at 2 AM UTC) */
-export const ANALYTICS_CRON_DEFAULT = '0 2 * * *';
+/** Default cron schedule for the analytics import and rollups (every 15 minutes) */
+export const ANALYTICS_CRON_DEFAULT = '*/15 * * * *';
 
 /** Default cron schedule for S3 backup sync (daily at 3 AM UTC) */
 export const BACKUP_SYNC_CRON_DEFAULT = '0 3 * * *';

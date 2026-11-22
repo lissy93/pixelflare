@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**289 constants** across **29 categories**
+**293 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -250,12 +250,6 @@ true
 true
 ```
 
-### `ANALYTICS_AGGREGATION_CRON_DEFAULT`
-
-```ts
-'0 2 * * *'
-```
-
 ### `ANALYTICS_AGGREGATION_DAYS_DEFAULT`
 
 ```ts
@@ -278,6 +272,36 @@ ANALYTICS_DATASET_DEFAULT
 
 ```ts
 90
+```
+
+### `ANALYTICS_IMPORT_LAG_MINUTES`
+
+```ts
+10
+```
+
+### `ANALYTICS_DAY_IMPORT_DELAY_MINUTES`
+
+```ts
+60
+```
+
+### `ANALYTICS_IMPORT_CATCHUP_DAYS`
+
+```ts
+7
+```
+
+### `ANALYTICS_IMPORT_PAGE_SIZE`
+
+```ts
+10000
+```
+
+### `ANALYTICS_IMPORT_WRITE_CHUNK`
+
+```ts
+500
 ```
 
 ### `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS`
@@ -2663,10 +2687,10 @@ Default cron schedule for cleanup job (daily at 1 AM UTC).
 
 ### `ANALYTICS_CRON_DEFAULT`
 
-Default cron schedule for analytics aggregation (daily at 2 AM UTC).
+Default cron schedule for the analytics import and rollups (every 15 minutes).
 
 ```ts
-'0 2 * * *'
+'*/15 * * * *'
 ```
 
 ### `BACKUP_SYNC_CRON_DEFAULT`
@@ -3374,6 +3398,6 @@ Message for locked expiration.
 ---
 
 **Total Categories:** 29
-**Total Constants:** 289
+**Total Constants:** 293
 
 <!-- prettier-ignore-end -->

@@ -1,109 +1,103 @@
 /**
- * Scheduled Analytics Aggregation Job
+ * Scheduled Analytics Job
  *
- * Runs daily at 2 AM UTC to aggregate Analytics Engine data to D1.
- * This provides long-term storage (90+ days) and efficient querying for dashboards.
- *
- * Cron schedule: "0 2 * * *" (every day at 2 AM UTC)
+ * Imports traffic from Analytics Engine, rolls up the dashboard breakdowns and does the daily
+ * housekeeping. Fine to run often, and every 15 minutes keeps today's stats live.
  */
 
+import { ANALYTICS_RETENTION_DAYS_DEFAULT } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
-import { getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
-import { getDb } from '@/lib/db';
+import {
+  addDaysToDate,
+  getAnalyticsImportCredentials,
+  isAnalyticsEnabled,
+  isRealtimeAnalyticsEnabled,
+} from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 import {
-  aggregateDailyToD1,
+  importLiveTraffic,
+  importNextFinishedDay,
   rollupDailyDimensions,
   snapshotStorageToD1,
 } from '@/services/analytics';
+import { cleanupOldAnalyticsDaily } from '@/services/analytics/cleanup';
+import { getMarkers, setMarker } from '@/services/analytics/markers';
 
-/* Roll finished days into the dashboard breakdowns, never failing the job as reads fall back */
-async function rollupDimensions(env: Env, throughDate: string): Promise<void> {
-  if (!isAnalyticsEnabled(env)) return;
+const HOUSEKEEPING_DATE_KEY = 'housekeeping_date';
+
+/* Run one part of the job, logging a failure without stopping the rest */
+async function runStep<T>(name: string, step: () => Promise<T>): Promise<T | undefined> {
   try {
-    await rollupDailyDimensions(env.DB, throughDate);
+    return await step();
   } catch (error) {
-    logger.error('Analytics dimension rollup failed (non-fatal)', error, { through: throughDate });
+    logger.error(`${name} failed`, error);
+    return undefined;
   }
 }
 
-/**
- * Scheduled handler for daily analytics aggregation
- */
-export async function handleScheduledAggregation(env: Env): Promise<{
-  date: string;
-  rowsAggregated: number;
-  rowsInserted: number;
-  monthlyRollupRows?: number;
-  cleanupDeletedRows?: number;
-}> {
-  logger.info('Starting daily analytics aggregation job');
-
-  const drizzleDb = getDb(env.DB);
-
-  // Aggregate yesterday's data (use previous day since we run at 2 AM)
-  const yesterday = getDateDaysAgo(1);
-
-  try {
-    // Snapshot storage regardless of Analytics Engine availability, so run first
-    try {
-      const snapshotted = await snapshotStorageToD1(env.DB, yesterday);
-      logger.info('Storage snapshot completed', { date: yesterday, snapshotted });
-    } catch (snapshotError) {
-      logger.error('Storage snapshot failed (non-fatal)', snapshotError, { date: yesterday });
-    }
-
-    // Run daily aggregation and monthly rollup (if needed)
-    let result: Awaited<ReturnType<typeof aggregateDailyToD1>>;
-    try {
-      result = await aggregateDailyToD1(env, drizzleDb, env.DB, yesterday);
-    } finally {
-      // Runs even if aggregation fails, so the dashboard stays quick to load either way
-      await rollupDimensions(env, yesterday);
-    }
-    logger.info('Successfully aggregated analytics data', {
-      date: yesterday,
-      rowsAggregated: result.rowsAggregated,
-      rowsInserted: result.rowsInserted,
-      monthlyRollupRows: result.monthlyRollupRows,
+/* Retention from config, falling back to the default if it's missing or nonsense */
+function retentionDays(env: Env): number {
+  if (!env.ANALYTICS_RETENTION_DAYS) return ANALYTICS_RETENTION_DAYS_DEFAULT;
+  const days = parseInt(env.ANALYTICS_RETENTION_DAYS, 10);
+  if (isNaN(days) || days < 0) {
+    logger.warn('Invalid ANALYTICS_RETENTION_DAYS, using default', {
+      configuredValue: env.ANALYTICS_RETENTION_DAYS,
+      usingDefault: ANALYTICS_RETENTION_DAYS_DEFAULT,
     });
-
-    // Clean up old daily data after successful aggregation
-    let cleanupDeletedRows: number | undefined;
-    try {
-      const { cleanupOldAnalyticsDaily } = await import('@/services/analytics/cleanup');
-      const retentionDays = env.ANALYTICS_RETENTION_DAYS
-        ? parseInt(env.ANALYTICS_RETENTION_DAYS, 10)
-        : 90;
-
-      // Validate parsed retention days
-      if (isNaN(retentionDays) || retentionDays < 0) {
-        logger.warn('Invalid ANALYTICS_RETENTION_DAYS, using default', {
-          configuredValue: env.ANALYTICS_RETENTION_DAYS,
-          usingDefault: 90,
-        });
-        cleanupDeletedRows = await cleanupOldAnalyticsDaily(env.DB, 90);
-      } else {
-        cleanupDeletedRows = await cleanupOldAnalyticsDaily(env.DB, retentionDays);
-      }
-
-      logger.info('Analytics cleanup completed', { deletedRows: cleanupDeletedRows });
-    } catch (cleanupError) {
-      // Cleanup failure is non-fatal
-      logger.error('Analytics cleanup failed (non-fatal)', cleanupError);
-    }
-
-    return {
-      date: yesterday,
-      rowsAggregated: result.rowsAggregated,
-      rowsInserted: result.rowsInserted,
-      ...(result.monthlyRollupRows !== undefined && {
-        monthlyRollupRows: result.monthlyRollupRows,
-      }),
-      ...(cleanupDeletedRows !== undefined && { cleanupDeletedRows }),
-    };
-  } catch (error) {
-    logger.error('Failed to aggregate analytics data', error, { date: yesterday });
-    throw error;
+    return ANALYTICS_RETENTION_DAYS_DEFAULT;
   }
+  return days;
+}
+
+/* Once-a-day jobs, yesterday's storage snapshot and trimming old analytics */
+async function runDailyHousekeeping(env: Env, today: string): Promise<boolean> {
+  const lastRun = (await getMarkers(env.DB, [HOUSEKEEPING_DATE_KEY])).get(HOUSEKEEPING_DATE_KEY);
+  if (lastRun && lastRun >= today) return false;
+
+  if (!isRealtimeAnalyticsEnabled(env) && !getAnalyticsImportCredentials(env)) {
+    logger.warn(
+      'Analytics has no way into D1, turn on realtime or add Analytics Engine credentials'
+    );
+  }
+
+  // A missed snapshot is lost for good, so it gets retried on the next run
+  const yesterday = addDaysToDate(today, -1);
+  const snapshotted = await runStep('Storage snapshot', () =>
+    snapshotStorageToD1(env.DB, yesterday)
+  );
+  if (snapshotted === undefined) return false;
+
+  // Cleanup can wait, and retrying a big delete every few minutes would only add load
+  await runStep('Analytics cleanup', () => cleanupOldAnalyticsDaily(env.DB, retentionDays(env)));
+  await setMarker(env.DB, HOUSEKEEPING_DATE_KEY, today, 'MAX').run();
+  return true;
+}
+
+/**
+ * Scheduled handler for the analytics job
+ */
+export async function handleScheduledAggregation(env: Env, now = new Date()) {
+  if (!isAnalyticsEnabled(env)) {
+    logger.info('Analytics disabled, skipping the analytics job');
+    return {};
+  }
+
+  const today = now.toISOString().slice(0, 10);
+  const yesterday = addDaysToDate(today, -1);
+  const credentials = getAnalyticsImportCredentials(env);
+
+  const importedDay = credentials
+    ? await runStep('Analytics day import', () => importNextFinishedDay(credentials, env.DB, now))
+    : null;
+  const liveRows = credentials
+    ? await runStep('Live analytics import', () => importLiveTraffic(env, credentials, env.DB, now))
+    : undefined;
+  const rolledUpDays = await runStep('Analytics dimension rollup', () =>
+    rollupDailyDimensions(env.DB, yesterday)
+  );
+  const housekeeping = await runStep('Analytics housekeeping', () =>
+    runDailyHousekeeping(env, today)
+  );
+
+  return { importedDay, liveRows, rolledUpDays: rolledUpDays?.length, housekeeping };
 }

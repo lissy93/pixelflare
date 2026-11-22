@@ -16,9 +16,6 @@ export const ANALYTICS_REALTIME_ENABLED_DEFAULT = true;
 // Enable batch aggregation from Analytics Engine to D1
 export const ANALYTICS_BATCH_ENABLED_DEFAULT = true;
 
-// Cron schedule for analytics aggregation
-export const ANALYTICS_AGGREGATION_CRON_DEFAULT = '0 2 * * *';
-
 // Number of days worth of data to aggregate per batch job
 export const ANALYTICS_AGGREGATION_DAYS_DEFAULT = 1;
 
@@ -30,6 +27,21 @@ export const ANALYTICS_DATASET = ANALYTICS_DATASET_DEFAULT;
 
 // How long to retain analytics data in D1
 export const ANALYTICS_RETENTION_DAYS_DEFAULT = 90;
+
+// How long Analytics Engine gets to settle before a stretch of traffic is imported into D1
+export const ANALYTICS_IMPORT_LAG_MINUTES = 10;
+
+// How long after midnight a day gets imported in full, so late Analytics Engine data makes it in
+export const ANALYTICS_DAY_IMPORT_DELAY_MINUTES = 60;
+
+// How many days back the import retries a day it missed (Analytics Engine keeps three months)
+export const ANALYTICS_IMPORT_CATCHUP_DAYS = 7;
+
+// Rows per Analytics Engine SQL page
+export const ANALYTICS_IMPORT_PAGE_SIZE = 10000;
+
+// Rows per D1 insert, which stays under D1's 2MB value limit even with long referrer URLs
+export const ANALYTICS_IMPORT_WRITE_CHUNK = 500;
 
 // Most days the nightly job rolls up per run, so a backlog clears gently over a few nights
 export const ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS = 7;
