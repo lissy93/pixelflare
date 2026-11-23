@@ -164,7 +164,7 @@ describe('getUserUsageStats in simple mode', () => {
     recordTraffic(db, { date: `${month}-10`, requests: 400 });
     recordTraffic(db, { date: `${month}-20`, requests: 220 });
     recordBusyDay(db, `${month}-20`, ANALYTICS_CLEANUP_CHUNK_ROWS * ANALYTICS_CLEANUP_MAX_CHUNKS);
-    await rollupSettledMonth(d1, new Date());
+    await rollupSettledMonth(d1, today);
     // Gets through the 10th, then runs out of deletes partway through the 20th
     await cleanupOldAnalytics(d1, 90, today);
 

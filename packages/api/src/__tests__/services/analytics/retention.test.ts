@@ -7,9 +7,9 @@ import { describe, it, expect } from 'vitest';
 import { ANALYTICS_CLEANUP_CHUNK_ROWS, ANALYTICS_CLEANUP_MAX_CHUNKS } from '@pixflare/config';
 import { cleanupOldAnalytics, rollupSettledMonth } from '@/services/analytics';
 import { createSqliteD1 } from '../../utils/sqlite-d1';
-import { recordBusyDay, recordTraffic } from './helpers';
+import { recordBusyDay, recordTraffic, setImportedUntil } from './helpers';
 
-const now = new Date('2026-11-22T12:00:00Z');
+const today = '2026-11-22';
 
 const ROLLUP_TABLES = ['analytics_daily_dimensions', 'analytics_daily_images'];
 
@@ -41,18 +41,19 @@ function recordRolledUpDay(db: DatabaseSync, date: string): void {
 }
 
 describe('rollupSettledMonth', () => {
-  it('rolls up one finished month per run, once the import can no longer change it', async () => {
+  it('rolls up one finished month per run, once the import has moved past it', async () => {
     const { db, d1 } = createSqliteD1();
     recordTraffic(db, { date: '2026-09-10', requests: 2 });
     recordTraffic(db, { date: '2026-09-20', requests: 3 });
     recordTraffic(db, { date: '2026-09-15', owner: 'bob', requests: 7 });
     recordTraffic(db, { date: '2026-10-31', requests: 4 });
 
-    const beforeImport = new Date('2026-11-08T00:30:00Z');
-    expect(await rollupSettledMonth(d1, beforeImport)).toBe('2026-09');
-    // Until 1am on the 8th the import can still redo the 31st
-    expect(await rollupSettledMonth(d1, beforeImport)).toBeNull();
-    expect(await rollupSettledMonth(d1, new Date('2026-11-08T01:30:00Z'))).toBe('2026-10');
+    // The import is still adding the last few minutes of the 31st
+    setImportedUntil(db, '2026-10-31T23:50:00.000Z');
+    expect(await rollupSettledMonth(d1, '2026-11-01')).toBe('2026-09');
+    expect(await rollupSettledMonth(d1, '2026-11-01')).toBeNull();
+    setImportedUntil(db, '2026-11-01T00:00:00.000Z');
+    expect(await rollupSettledMonth(d1, '2026-11-01')).toBe('2026-10');
 
     expect(monthlyRows(db)).toEqual([
       { owner: 'alice', year_month: '2026-09', requests: 5 },
@@ -70,7 +71,7 @@ describe('rollupSettledMonth', () => {
        VALUES ('alice', '2026-09', 99, 0)`
     ).run();
 
-    await rollupSettledMonth(d1, now);
+    await rollupSettledMonth(d1, today);
 
     expect(monthlyRows(db)).toEqual([
       { owner: 'alice', year_month: '2026-09', requests: 99 },
@@ -81,7 +82,7 @@ describe('rollupSettledMonth', () => {
   it('does nothing before there are any analytics', async () => {
     const { db, d1 } = createSqliteD1();
 
-    expect(await rollupSettledMonth(d1, now)).toBeNull();
+    expect(await rollupSettledMonth(d1, today)).toBeNull();
     expect(monthlyRows(db)).toEqual([]);
   });
 });

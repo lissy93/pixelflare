@@ -121,13 +121,13 @@ Notes:
 
 - Cloudflare keeps raw Analytics Engine data for three months
 - Analytics in D1 can be restored using Time Travel
-- After restoring D1 to an earlier point, the analytics job re-imports up to a week of missing days from Analytics Engine by itself, as long as the import is set up
+- After restoring D1 to an earlier point, the analytics job re-imports the missing traffic from Analytics Engine by itself, as long as realtime writes are off and the import is set up
 
 ### Re-importing analytics
 
-The analytics job tracks the last day it imported in full, so after a restore it carries on from there, one day per run, as far back as a week. For a longer gap, raise `ANALYTICS_IMPORT_CATCHUP_DAYS` in `packages/config/src/analytics.ts` and redeploy until it's caught up, then set it back. Days older than three months are gone from Analytics Engine, so for those only what was in the restored D1 survives. Storage snapshots only ever live in D1, so they can't be re-imported.
+With realtime writes off, the analytics job keeps track of how far its import has got, and that's restored along with everything else. So after a restore it carries on from the restore point, up to an hour of traffic per run, until it's caught up. Traffic older than three months is gone from Analytics Engine, so for that only what was in the restored D1 survives. Storage snapshots only ever live in D1, so they can't be re-imported.
 
-Setups with only realtime writes, and no import, lose any analytics after the restore point.
+With realtime writes on, the import stays idle, so any analytics after the restore point are lost.
 
 ## Workers AI & Vectorize
 
@@ -204,7 +204,7 @@ Maximum acceptable data loss for each scenario:
 - D1 database: Point-in-time (within 30 days)
 - R2 images: Depends on user backup frequency (usually 24 hours)
 - KV data: // TODO: Will be 24 hours once automated backups are implemented
-- Analytics: traffic for the last week comes back on its own when the import is set up, and up to three months by raising the catch-up window. Otherwise, back to the restore point
+- Analytics: with realtime off and the import set up, everything since the restore point comes back on its own, up to three months. Otherwise, back to the restore point
 
 ## Testing Recovery Procedures
 

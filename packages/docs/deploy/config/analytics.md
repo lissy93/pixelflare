@@ -32,8 +32,10 @@ ANALYTICS_RETENTION_DAYS='400'               # How long daily rows are kept (def
 
 The CDN records every image it serves in Analytics Engine. The dashboard reads from D1, though, and there are two ways for requests to get there.
 
-1. **Realtime on, the default.** The CDN also writes each request straight to D1, so today's stats are instant. With credentials set, the import still replaces each finished day with Analytics Engine's figures.
-2. **Realtime off, with credentials.** The CDN makes no analytics writes to D1. Every 15 minutes the import adds the latest traffic to today's figures, about 10 minutes behind, and an hour after midnight UTC it replaces the finished day in full. This is the one to use on a busy site.
+1. **Realtime on, the default.** The CDN also writes each request straight to D1, so today's stats are instant. The import stays idle, so a realtime write that fails isn't made up later.
+2. **Realtime off, with credentials.** The CDN makes no analytics writes to D1. Every 15 minutes the import adds the traffic since its last run, about 10 minutes behind. This is the one to use on a busy site.
+
+Switching between the two isn't seamless. When you turn realtime off, the import starts counting from its first run after the deploy, so the few minutes in between don't reach D1, and nothing gets counted twice. Turning it back on drops anything the import hadn't caught up on yet.
 
 With realtime off and no credentials, nothing reaches D1 and the dashboard stays empty. The analytics job logs a warning once a day when it's set up like that.
 
@@ -55,9 +57,11 @@ sequenceDiagram
     end
     CDN-->>User: Return image
 
-    Job->>AE: Query via the SQL API
-    AE-->>Job: Traffic, weighted for sampling
-    Job->>D1: Replace a finished day, or add today's latest traffic
+    opt Realtime off
+        Job->>AE: Query via the SQL API
+        AE-->>Job: Traffic, weighted for sampling
+        Job->>D1: Add the traffic since the last run
+    end
     Job->>D1: Roll finished days into the rollup tables
     Note over Job,D1: Plus a daily storage snapshot, and old months trimmed to monthly totals
 ```
@@ -87,7 +91,7 @@ Analytics lives in these D1 tables.
  requests, bandwidth_bytes, total_images, total_bytes)
 ```
 
-**analytics_monthly.** Monthly totals per owner, which outlive the daily rows. A month is added about a week after it ends, once the import can no longer change it.
+**analytics_monthly.** Monthly totals per owner, which outlive the daily rows. A month is added once it's over and the import has finished with its last day.
 
 ```sql
 (owner, year_month, requests, bandwidth_bytes)
@@ -105,7 +109,7 @@ Analytics lives in these D1 tables.
 (owner, date, image_id, variant, requests, bandwidth_bytes)
 ```
 
-**analytics_meta.** How far the analytics job has got, like the last day imported in full and which days are rolled up.
+**analytics_meta.** How far the analytics job has got, like how far the import has reached and which days are rolled up.
 
 ```sql
 (key, value, updated_at)
@@ -117,12 +121,11 @@ The two rollup tables cover an unbroken run of finished days. For anything outsi
 
 The job runs on `ANALYTICS_AGGREGATION_CRON`, every 15 minutes by default. Each run:
 
-1. Imports the oldest finished day that hasn't been imported yet, going back up to a week. It replaces that day's rows for every owner Analytics Engine has data for, so a rerun never double counts.
-2. With realtime off, adds the traffic since the last run to today's rows.
-3. Rolls finished days into the rollup tables, newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed run catches up gently.
-4. Once a day, snapshots each owner's storage. If the snapshot fails, the next run tries it again.
-5. Rolls the oldest finished month that isn't in `analytics_monthly` yet into it.
-6. Removes daily rows past the retention period, a few thousand at a time. See [Retention Period](#retention-period).
+1. With realtime off, adds the traffic since the last run. It takes at most `ANALYTICS_IMPORT_MAX_WINDOW_MINUTES` (an hour) per run, less if that would be more than `ANALYTICS_IMPORT_MAX_ROWS` rows, and never runs past midnight in one go. So after a gap it catches up in small steps.
+2. Rolls days the import has finished with into the rollup tables, newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed run catches up gently.
+3. Once a day, snapshots each owner's storage. If the snapshot fails, the next run tries it again.
+4. Rolls the oldest finished month that isn't in `analytics_monthly` yet into it.
+5. Removes daily rows past the retention period, a thousand at a time. See [Retention Period](#retention-period).
 
 Each step is separate, so one failing doesn't stop the others, and the job logs every failure. When an import changes a day that's already rolled up, it refreshes that day's rollups in the same transaction, so the two can't disagree.
 
@@ -158,7 +161,7 @@ Control how long D1 keeps daily analytics rows.
 ANALYTICS_RETENTION_DAYS='400'  # Default: 400 days
 ```
 
-Once a whole month is older than this, the job removes its daily rows and their rollups, leaving its totals in `analytics_monthly`. It never removes a month before it's there. Each delete takes at most 5,000 rows and a run does at most 20, so a backlog clears over as many runs as it needs, up to about 10 million rows a day on the default schedule, without holding up the dashboard or the CDN.
+Once a whole month is older than this, the job removes its daily rows and their rollups, leaving its totals in `analytics_monthly`. It never removes a month before it's there. Each delete takes at most 1,000 rows and a run does at most 6, so a backlog clears over as many runs as it needs, up to about half a million rows a day on the default schedule, rather than in one heavy burst.
 
 The 90-day stats view compares against the 90 days before it, so keep this at 180 or more. Past the retention period, the requests heatmap spreads each month's total evenly across its days.
 
@@ -177,7 +180,7 @@ It's read when the worker config is generated, which then leaves out the Analyti
 ### D1 Load
 
 - **Realtime.** Two small D1 writes per image request, one for the image's row and one for the owner's totals.
-- **Import.** A few batched writes every 15 minutes, plus one transaction a day that rewrites the finished day, about one row per combination of image, variant, format, country and referrer.
+- **Import.** One small batched write every 15 minutes, with a row per combination of image, variant, format, country and referrer seen since the last run. It stays under `ANALYTICS_IMPORT_MAX_ROWS` unless a single minute has more than that, which it imports anyway and logs a warning about.
 - **Dashboard.** The usage breakdowns, flows and sorting images by requests read the rollup tables, so they stay quick however busy an account gets. Stats for a single image read just that image's raw rows, through the image index.
 
 Realtime is fine for most sites. On a busy one, I'd turn it off. Serving an image then makes no analytics writes to D1, which leaves D1 to the dashboard and the CDN's own lookups.
@@ -190,10 +193,11 @@ Analytics Engine and D1 each have their own pricing. See the [Analytics Engine p
 
 - Queries cover 90 days at most, apart from `simple` usage stats
 - The import needs Cloudflare API credentials
-- Analytics Engine keeps data for three months, so older days can't be imported again
+- Analytics Engine keeps data for three months, so the import can't catch up on anything older
 - The import reads the `pixflare_cdn_metrics` dataset, so keep that dataset name
 - Countries come from Cloudflare's IP geolocation, which is good but not perfect
 - With realtime off, today's figures run about 10 to 25 minutes behind
+- Traffic that reaches Analytics Engine more than 10 minutes late isn't imported
 
 ## Troubleshooting
 
@@ -202,11 +206,11 @@ Analytics Engine and D1 each have their own pricing. See the [Analytics Engine p
 1. Check the worker has the `ANALYTICS` binding, which `ENABLE_ANALYTICS` adds when deploying
 2. If `ANALYTICS_REALTIME_ENABLED` is `false`, check the import credentials are set
 3. Check the CDN routes are actually serving images
-4. With realtime off, wait for the next run, and until an hour past midnight UTC for yesterday in full
+4. With realtime off, wait for the next run
 
 ### Import fails
 
 1. Verify `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set correctly
 2. Check the API token has the Account Analytics Read permission
-3. Look in the Worker logs for `Analytics day import failed` or `Live analytics import failed`. The error's cause has the message from Analytics Engine
+3. Look in the Worker logs for `Live analytics import failed`. The error's cause has the message from Analytics Engine
 4. Ensure the Analytics Engine dataset is named `pixflare_cdn_metrics`

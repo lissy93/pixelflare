@@ -7,7 +7,7 @@ import type { Env } from '@pixflare/shared/types';
 import { queryTraffic } from '@/lib/analytics-engine';
 import { handleScheduledAggregation } from '@/scheduled/aggregate-analytics';
 import { snapshotStorageToD1 } from '@/services/analytics';
-import { dimensionRows, recordTraffic } from '../services/analytics/helpers';
+import { dimensionRows, recordTraffic, setImportedUntil } from '../services/analytics/helpers';
 import { createSqliteD1 } from '../utils/sqlite-d1';
 
 vi.mock('@/lib/analytics-engine', () => ({ queryTraffic: vi.fn() }));
@@ -26,12 +26,10 @@ const importEnv = {
   CLOUDFLARE_API_TOKEN: 'token',
 };
 
-/* Analytics db that's imported everything up to the day before yesterday */
+/* Analytics db whose import has got as far as a quarter to twelve today */
 function setUp(env: object) {
   const { db, d1 } = createSqliteD1();
-  db.prepare(
-    "INSERT OR REPLACE INTO analytics_meta (key, value) VALUES ('last_aggregation_date', ?)"
-  ).run('2026-11-20');
+  setImportedUntil(db, '2026-11-22T11:45:00.000Z');
   return { db, env: { DB: d1, ...env } as unknown as Env };
 }
 
@@ -42,24 +40,25 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('handleScheduledAggregation', () => {
-  it('imports yesterday, rolls it up and does the daily housekeeping', async () => {
+  it('imports new traffic, rolls up finished days and does the housekeeping', async () => {
     const { db, env } = setUp(importEnv);
+    recordTraffic(db, { date: yesterday, requests: 4, bytes: 400 });
     vi.mocked(queryTraffic).mockResolvedValueOnce([
       {
         owner: 'alice',
         imageId: 'img1',
         variant: 'w800',
         requestedFormat: '',
-        country: 'GB',
+        country: 'FR',
         referrer: 'Direct',
-        requests: 4,
-        bandwidthBytes: 400,
+        requests: 1,
+        bandwidthBytes: 100,
       },
     ]);
 
     const result = await handleScheduledAggregation(env, now);
 
-    expect(result).toMatchObject({ importedDay: yesterday, housekeeping: true });
+    expect(result).toMatchObject({ liveRows: 1, housekeeping: true });
     expect(dimensionRows(db, 'alice', 'country')).toEqual([
       { date: yesterday, value: 'GB', requests: 4, bandwidth_bytes: 400 },
     ]);
@@ -74,8 +73,20 @@ describe('handleScheduledAggregation', () => {
 
     const result = await handleScheduledAggregation(env, now);
 
-    expect(result).toMatchObject({ importedDay: undefined, housekeeping: true });
+    expect(result).toMatchObject({ liveRows: undefined, housekeeping: true });
     expect(dimensionRows(db, 'alice', 'country')).toHaveLength(1);
+  });
+
+  it("leaves yesterday out of the rollup while the import's still working through it", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { db, env } = setUp(importEnv);
+    setImportedUntil(db, `${yesterday}T23:30:00.000Z`);
+    recordTraffic(db, { date: yesterday });
+    vi.mocked(queryTraffic).mockRejectedValue(new Error('Analytics Engine query failed: 500'));
+
+    await handleScheduledAggregation(env, now);
+
+    expect(dimensionRows(db, 'alice', 'country')).toEqual([]);
   });
 
   it('works from realtime rows alone without Analytics Engine credentials', async () => {
@@ -86,6 +97,10 @@ describe('handleScheduledAggregation', () => {
 
     expect(queryTraffic).not.toHaveBeenCalled();
     expect(dimensionRows(db, 'alice', 'country')).toHaveLength(1);
+    // Realtime covers everything, so the import's old place is dropped rather than resumed later
+    expect(db.prepare("SELECT 1 FROM analytics_meta WHERE key = 'live_imported_until'").get()).toBe(
+      undefined
+    );
   });
 
   it('only does the housekeeping once a day', async () => {

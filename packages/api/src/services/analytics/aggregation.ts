@@ -8,9 +8,9 @@
 
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
 import {
-  ANALYTICS_DAY_IMPORT_DELAY_MINUTES,
-  ANALYTICS_IMPORT_CATCHUP_DAYS,
   ANALYTICS_IMPORT_LAG_MINUTES,
+  ANALYTICS_IMPORT_MAX_ROWS,
+  ANALYTICS_IMPORT_MAX_WINDOW_MINUTES,
   ANALYTICS_IMPORT_WRITE_CHUNK,
 } from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
@@ -22,7 +22,6 @@ import {
 import { queryTraffic, type TrafficRow } from '@/lib/analytics-engine';
 import { logger } from '@/lib/logger';
 import {
-  ALWAYS,
   clearMarker,
   getMarkers,
   markerHolds,
@@ -32,8 +31,7 @@ import {
 } from './markers';
 import { refreshRollupStatements } from './rollups';
 
-// Last day imported in full, and how far into today the live import has got
-const IMPORTED_DAY_KEY = 'last_aggregation_date';
+// How far the import has got through Analytics Engine's traffic, as an ISO timestamp
 const LIVE_IMPORTED_UNTIL_KEY = 'live_imported_until';
 
 const MINUTE_MS = 60 * 1000;
@@ -80,30 +78,18 @@ export async function snapshotStorageToD1(rawDb: any, date: string): Promise<num
   return rows.length;
 }
 
-/* Statements writing imported traffic for one day, then recounting each owner's totals row */
+/* Statements adding imported traffic to one day, then recounting each owner's totals row */
 function trafficStatements(
   rawDb: D1Database,
   date: string,
   rows: TrafficRow[],
-  { replace, onlyIf = ALWAYS }: { replace: boolean; onlyIf?: SqlFragment }
+  onlyIf: SqlFragment
 ): D1PreparedStatement[] {
   if (rows.length === 0) return [];
   const owners = JSON.stringify([...new Set(rows.map((row) => row.owner))]);
   const statements: D1PreparedStatement[] = [];
 
-  // Only owners in this import are cleared, so a gap in Analytics Engine never wipes realtime rows
-  if (replace) {
-    statements.push(
-      rawDb
-        .prepare(
-          `DELETE FROM analytics_daily
-           WHERE date = ? AND image_id != '' AND owner IN (SELECT value FROM json_each(?))`
-        )
-        .bind(date, owners)
-    );
-  }
-
-  // Rows go in as JSON chunks, so a busy day is a handful of statements rather than thousands
+  // Rows go in as JSON chunks, so a busy slice is a handful of statements rather than thousands
   for (let i = 0; i < rows.length; i += ANALYTICS_IMPORT_WRITE_CHUNK) {
     const chunk = rows
       .slice(i, i + ANALYTICS_IMPORT_WRITE_CHUNK)
@@ -161,95 +147,79 @@ function trafficStatements(
   return statements;
 }
 
-/* Replace a finished day with what Analytics Engine recorded, so a rerun never double counts */
-export async function importAnalyticsDay(
-  credentials: AnalyticsEngineCredentials,
-  rawDb: D1Database,
-  date: string
-): Promise<number> {
-  const rows = await queryTraffic(
-    credentials,
-    startOfDay(date),
-    startOfDay(addDaysToDate(date, 1))
-  );
-
-  await rawDb.batch([
-    ...trafficStatements(rawDb, date, rows, { replace: true }),
-    ...refreshRollupStatements(rawDb, date),
-    setMarker(rawDb, IMPORTED_DAY_KEY, date, 'MAX'),
-  ]);
-  logger.info('Imported a day of analytics', { date, rows: rows.length });
-  return rows.length;
+/* Oldest day the import may still add traffic to, so every day before it is final */
+export async function getOldestOpenDate(rawDb: D1Database, today: string): Promise<string> {
+  const markers = await getMarkers(rawDb, [LIVE_IMPORTED_UNTIL_KEY]);
+  const importedUntil = markers.get(LIVE_IMPORTED_UNTIL_KEY);
+  const importing = importedUntil && dateOf(new Date(importedUntil));
+  return importing && importing < today ? importing : today;
 }
 
-/* Days before this have finished, once Analytics Engine has had a while to catch up on them */
-function settledDate(now: Date): string {
-  return dateOf(new Date(now.getTime() - ANALYTICS_DAY_IMPORT_DELAY_MINUTES * MINUTE_MS));
-}
-
-/* Oldest day the import may still rewrite, as it goes back a week for any day it missed */
-export function oldestImportableDate(now: Date): string {
-  return addDaysToDate(settledDate(now), -ANALYTICS_IMPORT_CATCHUP_DAYS);
-}
-
-/* Import the oldest finished day not yet imported, one per run so each run stays light */
-export async function importNextFinishedDay(
-  credentials: AnalyticsEngineCredentials,
-  rawDb: D1Database,
-  now: Date
-): Promise<string | null> {
-  const lastFinished = addDaysToDate(settledDate(now), -1);
-  const earliest = oldestImportableDate(now);
-
-  const lastImported = (await getMarkers(rawDb, [IMPORTED_DAY_KEY])).get(IMPORTED_DAY_KEY);
-  const nextDay = lastImported ? addDaysToDate(lastImported, 1) : earliest;
-  const date = nextDay > earliest ? nextDay : earliest;
-  if (date > lastFinished) return null;
-
-  await importAnalyticsDay(credentials, rawDb, date);
-  return date;
-}
-
-/* Add traffic since the last run to today's rows, keeping stats live without per-request writes */
+/* Add the traffic since the last run, keeping stats live without a D1 write per image request */
 export async function importLiveTraffic(
   env: Env,
-  credentials: AnalyticsEngineCredentials,
+  credentials: AnalyticsEngineCredentials | null,
   rawDb: D1Database,
   now: Date
 ): Promise<number> {
-  // Realtime writes already cover today, and the clock restarts if they're ever turned off
+  // Realtime writes already cover each day, and the clock restarts if they're ever turned off
   if (isRealtimeAnalyticsEnabled(env)) {
     await clearMarker(rawDb, LIVE_IMPORTED_UNTIL_KEY).run();
     return 0;
   }
 
-  const until = new Date(now.getTime() - ANALYTICS_IMPORT_LAG_MINUTES * MINUTE_MS);
-  until.setUTCSeconds(0, 0);
+  const latest = new Date(now.getTime() - ANALYTICS_IMPORT_LAG_MINUTES * MINUTE_MS);
+  latest.setUTCSeconds(0, 0);
   const lastUntil = (await getMarkers(rawDb, [LIVE_IMPORTED_UNTIL_KEY])).get(
     LIVE_IMPORTED_UNTIL_KEY
   );
 
-  // The first run only starts the clock, earlier traffic arrives with the full day import
+  // The first run starts the clock from now, as realtime writes may have only just stopped
   if (!lastUntil) {
-    await setMarker(rawDb, LIVE_IMPORTED_UNTIL_KEY, until.toISOString(), 'MAX').run();
+    const start = new Date(Math.ceil(now.getTime() / MINUTE_MS) * MINUTE_MS);
+    await setMarker(rawDb, LIVE_IMPORTED_UNTIL_KEY, start.toISOString(), 'MAX').run();
     return 0;
   }
+  // Without credentials the clock just waits, and catches up once they're added
+  if (!credentials) return 0;
 
-  // Each day's rows start fresh at midnight, as the day import covers the rest of yesterday
-  const date = dateOf(until);
-  const from = new Date(Math.max(new Date(lastUntil).getTime(), startOfDay(date).getTime()));
+  // Each run takes one capped slice of one day, so catching up after a gap stays a few small writes
+  const from = new Date(lastUntil);
+  const date = dateOf(from);
+  let until = new Date(
+    Math.min(
+      latest.getTime(),
+      from.getTime() + ANALYTICS_IMPORT_MAX_WINDOW_MINUTES * MINUTE_MS,
+      startOfDay(addDaysToDate(date, 1)).getTime()
+    )
+  );
   if (from >= until) return 0;
 
-  const rows = await queryTraffic(credentials, from, until);
+  // A busy slice is halved until it fits, down to a single minute
+  let rows = await queryTraffic(credentials, from, until);
+  while (rows.length > ANALYTICS_IMPORT_MAX_ROWS && until.getTime() - from.getTime() > MINUTE_MS) {
+    const minutes = Math.ceil((until.getTime() - from.getTime()) / MINUTE_MS / 2);
+    until = new Date(from.getTime() + minutes * MINUTE_MS);
+    rows = await queryTraffic(credentials, from, until);
+  }
+  if (rows.length > ANALYTICS_IMPORT_MAX_ROWS) {
+    logger.warn('A single minute of traffic is over the import row limit', {
+      from,
+      rows: rows.length,
+    });
+  }
+
   // Gated on the marker still being where this run started, so overlapping runs never double up
   await rawDb.batch([
-    ...trafficStatements(rawDb, date, rows, {
-      replace: false,
-      onlyIf: markerHolds(LIVE_IMPORTED_UNTIL_KEY, lastUntil),
-    }),
+    ...trafficStatements(rawDb, date, rows, markerHolds(LIVE_IMPORTED_UNTIL_KEY, lastUntil)),
     ...refreshRollupStatements(rawDb, date),
     moveMarker(rawDb, LIVE_IMPORTED_UNTIL_KEY, lastUntil, until.toISOString()),
   ]);
-  logger.info('Imported live analytics', { from, until, rows: rows.length });
+  logger.info('Imported live analytics', {
+    from,
+    until,
+    rows: rows.length,
+    caughtUp: until.getTime() === latest.getTime(),
+  });
   return rows.length;
 }
