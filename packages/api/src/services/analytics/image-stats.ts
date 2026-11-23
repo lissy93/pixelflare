@@ -8,6 +8,7 @@
 
 import type { Env, ImageStatsResource, ImageFlowRow } from '@pixflare/shared/types';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
+import { getRolledUpDays, imageRowsQuery, selectedImageRowsQuery } from './rollups';
 
 /**
  * Get image request flows for Sankey diagram
@@ -29,43 +30,38 @@ export async function getImageFlows(
 
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
   const startDate = getDateDaysAgo(days + offset - 1);
+  const rolledUp = await getRolledUpDays(rawDb);
+  const { sql, params } = imageRowsQuery(owner, { startDate, endDate, rolledUp });
 
-  // Query for top images flow (for Sankey diagram)
-  // Get top images by request count, with their album and variant breakdown
+  // Totals first, so the images join only touches one row per image and variant
   const topImagesFlow: any = await rawDb
     .prepare(
       `
-      SELECT
-        i.owner,
-        i.album_slug,
-        i.filename,
-        i.id as image_id,
-        a.variant,
-        SUM(a.requests) as requests
-      FROM analytics_daily a
-      JOIN images i ON a.image_id = i.id
-      WHERE a.owner = ?
-        AND a.date >= ?
-        AND a.date <= ?
-        AND a.image_id != ''
-      GROUP BY i.id, a.variant
-      ORDER BY requests DESC
+      SELECT i.owner, i.album_slug, i.filename, i.id as image_id, t.variant, t.requests
+      FROM (
+        SELECT image_id, variant, SUM(requests) as requests
+        FROM (${sql})
+        GROUP BY image_id, variant
+      ) t
+      JOIN images i ON i.id = t.image_id
+      ORDER BY t.requests DESC
       LIMIT ?
     `
     )
-    .bind(owner, startDate, endDate, limit)
+    .bind(...params, limit)
     .all();
 
   return (topImagesFlow.results || []) as ImageFlowRow[];
 }
 
 /**
- * Get summary stats (totals only) for multiple images in a single query.
- * Returns total_count and total_bytes per image — no breakdowns.
+ * Get summary stats (totals only) for multiple images, mostly from the image rollup
+ * Returns total_count and total_bytes per image, with no breakdowns
  */
 export async function getImageStatsSummaryBatch(
   env: Env,
   rawDb: any,
+  owner: string,
   imageIds: string[],
   days: number = 30,
   offset: number = 0
@@ -84,22 +80,15 @@ export async function getImageStatsSummaryBatch(
     }));
   }
 
-  const placeholders = imageIds.map(() => '?').join(',');
+  const rolledUp = await getRolledUpDays(rawDb);
+  const { sql, params } = selectedImageRowsQuery(owner, imageIds, { startDate, endDate, rolledUp });
   const result: any = await rawDb
     .prepare(
-      `
-      SELECT
-        image_id,
-        SUM(requests) as total_count,
-        SUM(bandwidth_bytes) as total_bytes
-      FROM analytics_daily
-      WHERE image_id IN (${placeholders})
-        AND date >= ?
-        AND date <= ?
-      GROUP BY image_id
-    `
+      `SELECT image_id, SUM(requests) AS total_count, SUM(bandwidth_bytes) AS total_bytes
+       FROM (${sql})
+       GROUP BY image_id`
     )
-    .bind(...imageIds, startDate, endDate)
+    .bind(...params)
     .all();
 
   const rows = result.results || [];
@@ -149,7 +138,7 @@ export async function getImageStats(
     };
   }
 
-  // Query D1 analytics_daily for this specific image
+  // This image's rows, repeating image_id != '' so the partial image index gets used
   const dailyStats: any = await rawDb
     .prepare(
       `
@@ -162,6 +151,7 @@ export async function getImageStats(
         SUM(requests) as count
       FROM analytics_daily
       WHERE image_id = ?
+        AND image_id != ''
         AND date >= ?
         AND date <= ?
       GROUP BY date, variant, requested_format, country
@@ -210,6 +200,7 @@ export async function getImageStats(
         SUM(bandwidth_bytes) as bandwidth_bytes
       FROM analytics_daily
       WHERE image_id = ?
+        AND image_id != ''
         AND date >= ?
         AND date <= ?
         AND referrer != ''

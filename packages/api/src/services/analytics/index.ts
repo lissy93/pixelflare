@@ -8,4 +8,6 @@ export type { UsageStatsResource, ImageStatsResource, ImageFlowRow } from '@pixf
 export { getStorageUsage } from './storage';
 export { getUserUsageStats, getReferrerTimeline, getCountryTimeline } from './user-stats';
 export { getImageFlows, getImageStats, getImageStatsSummaryBatch } from './image-stats';
-export { aggregateDailyToD1, snapshotStorageToD1 } from './aggregation';
+export { importLiveTraffic, importNextFinishedDay, snapshotStorageToD1 } from './aggregation';
+export { getRolledUpDays, imageRowsQuery, rollupAnalyticsDays } from './rollups';
+export { cleanupOldAnalytics, rollupSettledMonth } from './retention';

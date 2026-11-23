@@ -1052,7 +1052,7 @@ Fallback origin hostname for custom domains (e.g., domains.pixelflare.cc)
 
 ### `ANALYTICS_REALTIME_ENABLED`
 
-Enable realtime analytics tracking
+Write each image request straight to D1, when off the Analytics Engine import does it
 
 - **Type:** `boolean` <span class="default-value">(default: true)</span>
 - **Required:** <span class="optional-badge">optional</span>
@@ -1063,7 +1063,7 @@ Enable realtime analytics tracking
 
 ### `ANALYTICS_BATCH_ENABLED`
 
-Enable batch analytics aggregation
+Record traffic in Analytics Engine, for the import to read back into D1
 
 - **Type:** `boolean` <span class="default-value">(default: true)</span>
 - **Required:** <span class="optional-badge">optional</span>
@@ -1118,18 +1118,15 @@ Maximum upload size in bytes
 
 ### `ANALYTICS_RETENTION_DAYS`
 
-Number of days to retain analytics data
+Days to keep daily analytics, after which they shrink to monthly totals
 
-- **Type:** `number` <span class="default-value">(default: 90)</span>
+- **Type:** `number` <span class="default-value">(default: 400)</span>
 - **Required:** <span class="optional-badge">optional</span>
-- **Default:** `90`
+- **Default:** `400`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
-- **Validation:** `1-365`
+- **Validation:** `1-3650`
 - **Terraform:** `analytics_retention_days`
 - **Wrangler:** `ANALYTICS_RETENTION_DAYS`
-
-> [!WARNING] Known Issue
-> Defined but NOT used in cleanup job - uses hard-coded value
 
 ### `SOFT_DELETE_RETENTION_DAYS`
 
@@ -1160,13 +1157,13 @@ Cron schedule for cleanup job (daily at 1 AM UTC)
 
 ### `ANALYTICS_AGGREGATION_CRON`
 
-Cron schedule for analytics aggregation (daily at 2 AM UTC)
+Analytics import schedule, often enough to keep stats live with realtime off
 
-- **Type:** `string` <span class="default-value">(default: "0 2 * * *")</span>
+- **Type:** `string` <span class="default-value">(default: "*/15 * * * *")</span>
 - **Required:** <span class="optional-badge">optional</span>
-- **Default:** `"0 2 * * *"`
+- **Default:** `"*/15 * * * *"`
 - **Used in:** <span class="usage-badge">Terraform</span> <span class="usage-badge">Wrangler Config</span>
-- **Example:** `0 2 * * *`
+- **Example:** `*/15 * * * *`
 - **Validation:** `Valid cron expression`
 - **Terraform:** `analytics_aggregation_cron`
 
@@ -1708,10 +1705,10 @@ KV_CACHE=
 # Fallback origin hostname for custom domains (e.g., domains.pixelflare.cc)
 # CUSTOM_DOMAIN_FALLBACK_CNAME=domains.pixelflare.cc
 
-# Enable realtime analytics tracking
+# Write each image request straight to D1, when off the Analytics Engine import does it
 # ANALYTICS_REALTIME_ENABLED=true
 
-# Enable batch analytics aggregation
+# Record traffic in Analytics Engine, for the import to read back into D1
 # ANALYTICS_BATCH_ENABLED=true
 
 # Upload Configuration
@@ -1729,8 +1726,8 @@ KV_CACHE=
 # Analytics & Retention
 # -----------------------
 
-# Number of days to retain analytics data
-# ANALYTICS_RETENTION_DAYS=90
+# Days to keep daily analytics, after which they shrink to monthly totals
+# ANALYTICS_RETENTION_DAYS=400
 
 # Number of days to retain soft-deleted images
 # SOFT_DELETE_RETENTION_DAYS=30
@@ -1738,8 +1735,8 @@ KV_CACHE=
 # Cron schedule for cleanup job (daily at 1 AM UTC)
 # CLEANUP_CRON=0 1 * * *
 
-# Cron schedule for analytics aggregation (daily at 2 AM UTC)
-# ANALYTICS_AGGREGATION_CRON=0 2 * * *
+# Analytics import schedule, often enough to keep stats live with realtime off
+# ANALYTICS_AGGREGATION_CRON=*/15 * * * *
 
 # Cron schedule for backup sync (daily at 3 AM UTC)
 # BACKUP_SYNC_CRON=0 3 * * *

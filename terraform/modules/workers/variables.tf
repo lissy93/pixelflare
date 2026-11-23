@@ -189,7 +189,7 @@ variable "analytics_realtime_enabled" {
 }
 
 variable "analytics_batch_enabled" {
-  description = "Enable batch aggregation for analytics"
+  description = "Record traffic in Analytics Engine for the import"
   type        = bool
   default     = true
 }
@@ -197,7 +197,7 @@ variable "analytics_batch_enabled" {
 variable "analytics_aggregation_cron" {
   description = "Cron schedule for analytics aggregation"
   type        = string
-  default     = "0 2 * * *"
+  default     = "*/15 * * * *"
 }
 
 variable "cleanup_cron" {
@@ -207,9 +207,9 @@ variable "cleanup_cron" {
 }
 
 variable "analytics_retention_days" {
-  description = "Days to retain analytics data"
+  description = "Days to keep daily analytics, after which they shrink to monthly totals"
   type        = number
-  default     = 90
+  default     = 400
 }
 
 variable "soft_delete_retention_days" {

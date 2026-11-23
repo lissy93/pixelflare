@@ -3,7 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createLogger, Logger } from '@/lib/logger';
+import { ERROR_CAUSE_MAX_DEPTH } from '@pixflare/config';
+import { createLogger, Logger, serializeError } from '@/lib/logger';
 
 describe('Logger', () => {
   let logger: Logger;
@@ -125,5 +126,44 @@ describe('Logger', () => {
       prodLogger.error('Error occurred', error);
       expect(consoleErrorSpy).toHaveBeenCalled();
     });
+
+    it('should include the cause of a wrapped error', () => {
+      const prodLogger = createLogger({}, 'production');
+      const d1Error = new Error('D1_ERROR: D1 DB is overloaded');
+      prodLogger.error('Query failed', new Error('Failed query: select 1', { cause: d1Error }));
+
+      const logged = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+      expect(logged.error.message).toBe('Failed query: select 1');
+      expect(logged.error.cause.message).toBe('D1_ERROR: D1 DB is overloaded');
+    });
+
+    it('should log errors passed in context, rather than an empty object', () => {
+      const prodLogger = createLogger({}, 'production');
+      prodLogger.warn('Side job failed', { error: new Error('Network connection lost') });
+
+      const logged = JSON.parse(consoleWarnSpy.mock.calls[0][0]);
+      expect(logged.error).toMatchObject({ name: 'Error', message: 'Network connection lost' });
+    });
+  });
+});
+
+describe('serializeError', () => {
+  it('should follow the cause chain', () => {
+    const error = new Error('outer', { cause: new Error('middle', { cause: 'inner' }) });
+
+    expect(serializeError(error)).toMatchObject({
+      message: 'outer',
+      cause: { message: 'middle', cause: { name: 'Error', message: 'inner' } },
+    });
+  });
+
+  it('should stop following causes after a few levels', () => {
+    const looped = new Error('looped');
+    looped.cause = looped;
+
+    let depth = 0;
+    for (let level = serializeError(looped); level.cause; level = level.cause) depth++;
+
+    expect(depth).toBe(ERROR_CAUSE_MAX_DEPTH);
   });
 });

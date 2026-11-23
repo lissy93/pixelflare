@@ -9,7 +9,7 @@ priority: 30
 Centralized configuration constants from the [`@pixflare/config`](https://github.com/Lissy93/pixelflare/tree/main/packages/config) package.
 
 :::info Constants Overview
-**286 constants** across **29 categories**
+**295 constants** across **29 categories**
 :::
 
 :::tip Auto-generated
@@ -250,12 +250,6 @@ true
 true
 ```
 
-### `ANALYTICS_AGGREGATION_CRON_DEFAULT`
-
-```ts
-'0 2 * * *'
-```
-
 ### `ANALYTICS_AGGREGATION_DAYS_DEFAULT`
 
 ```ts
@@ -277,7 +271,55 @@ ANALYTICS_DATASET_DEFAULT
 ### `ANALYTICS_RETENTION_DAYS_DEFAULT`
 
 ```ts
-90
+400
+```
+
+### `ANALYTICS_IMPORT_LAG_MINUTES`
+
+```ts
+10
+```
+
+### `ANALYTICS_DAY_IMPORT_DELAY_MINUTES`
+
+```ts
+60
+```
+
+### `ANALYTICS_IMPORT_CATCHUP_DAYS`
+
+```ts
+7
+```
+
+### `ANALYTICS_IMPORT_PAGE_SIZE`
+
+```ts
+10000
+```
+
+### `ANALYTICS_IMPORT_WRITE_CHUNK`
+
+```ts
+500
+```
+
+### `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS`
+
+```ts
+7
+```
+
+### `ANALYTICS_CLEANUP_CHUNK_ROWS`
+
+```ts
+5000
+```
+
+### `ANALYTICS_CLEANUP_MAX_CHUNKS`
+
+```ts
+20
 ```
 
 ### `ANALYTICS_UNKNOWN_COUNTRY`
@@ -302,6 +344,12 @@ true
 
 ```ts
 20
+```
+
+### `ANALYTICS_TOP_REFERRERS_LIMIT`
+
+```ts
+50
 ```
 
 ---
@@ -2333,6 +2381,14 @@ Very slow request threshold in milliseconds.
 5000
 ```
 
+### `ERROR_CAUSE_MAX_DEPTH`
+
+How many levels of error.cause to follow when logging or classifying an error.
+
+```ts
+5
+```
+
 ### `LOG_SAMPLING_RATES`
 
 Log sampling rates for different environments.
@@ -2643,10 +2699,10 @@ Default cron schedule for cleanup job (daily at 1 AM UTC).
 
 ### `ANALYTICS_CRON_DEFAULT`
 
-Default cron schedule for analytics aggregation (daily at 2 AM UTC).
+Default cron schedule for the analytics import and rollups (every 15 minutes).
 
 ```ts
-'0 2 * * *'
+'*/15 * * * *'
 ```
 
 ### `BACKUP_SYNC_CRON_DEFAULT`
@@ -3354,6 +3410,6 @@ Message for locked expiration.
 ---
 
 **Total Categories:** 29
-**Total Constants:** 286
+**Total Constants:** 295
 
 <!-- prettier-ignore-end -->

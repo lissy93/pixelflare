@@ -125,9 +125,16 @@ analyticsRouter.openapi(getImageStatsRoute, async (c) => {
     const ownedSet = new Set(results.filter((r) => r.owner === auth.owner).map((r) => r.id));
     const ownedImageIds = ids.filter((id) => ownedSet.has(id));
 
-    // Summary mode: single aggregated query (much faster)
+    // Summary mode: totals only, mostly from the image rollup (much faster)
     if (useSummary) {
-      const stats = await getImageStatsSummaryBatch(c.env, c.env.DB, ownedImageIds, days, offset);
+      const stats = await getImageStatsSummaryBatch(
+        c.env,
+        c.env.DB,
+        auth.owner,
+        ownedImageIds,
+        days,
+        offset
+      );
       return c.json(stats, 200);
     }
 

@@ -180,7 +180,7 @@ function generateWranglerConfig(config, environment) {
   // Cron Triggers
   const crons = [
     config.cleanup_cron || '0 1 * * *',
-    config.analytics_aggregation_cron || '0 2 * * *',
+    config.analytics_aggregation_cron || '*/15 * * * *',
     config.backup_sync_cron || '0 3 * * *'
   ];
   lines.push('[triggers]');

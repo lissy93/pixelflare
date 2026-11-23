@@ -238,8 +238,8 @@ These help in status endpoints but are optional:
 | `ENABLE_AI_CLASSIFICATION`   | `false` | Enable AI image tagging            |
 | `ENABLE_AI_NSFW_DETECTION`   | `false` | Enable NSFW detection              |
 | `ENABLE_CUSTOM_DOMAINS`      | `false` | Enable user custom domains         |
-| `ANALYTICS_REALTIME_ENABLED` | `true`  | Enable real-time analytics         |
-| `ANALYTICS_BATCH_ENABLED`    | `true`  | Enable batch analytics aggregation |
+| `ANALYTICS_REALTIME_ENABLED` | `true`  | Write each request straight to D1  |
+| `ANALYTICS_BATCH_ENABLED`    | `true`  | Record traffic in Analytics Engine |
 | `STRIPE_ENABLED`             | `false` | Enable Stripe billing              |
 
 #### Stripe Configuration (Optional)
@@ -256,13 +256,13 @@ Image sizes and upload limits are set in code rather than with variables. Edit t
 
 #### Retention & Cleanup
 
-| Variable                     | Value       | Description                      |
-| ---------------------------- | ----------- | -------------------------------- |
-| `ANALYTICS_RETENTION_DAYS`   | `90`        | Days to keep analytics           |
-| `SOFT_DELETE_RETENTION_DAYS` | `30`        | Days before permanent deletion   |
-| `CLEANUP_CRON`               | `0 1 * * *` | Cleanup schedule (1 AM UTC)      |
-| `ANALYTICS_AGGREGATION_CRON` | `0 2 * * *` | Analytics aggregation (2 AM UTC) |
-| `BACKUP_SYNC_CRON`           | `0 3 * * *` | Backup sync (3 AM UTC)           |
+| Variable                     | Value          | Description                    |
+| ---------------------------- | -------------- | ------------------------------ |
+| `ANALYTICS_RETENTION_DAYS`   | `400`          | Days to keep daily analytics   |
+| `SOFT_DELETE_RETENTION_DAYS` | `30`           | Days before permanent deletion |
+| `CLEANUP_CRON`               | `0 1 * * *`    | Cleanup schedule (1 AM UTC)    |
+| `ANALYTICS_AGGREGATION_CRON` | `*/15 * * * *` | Analytics import and rollups   |
+| `BACKUP_SYNC_CRON`           | `0 3 * * *`    | Backup sync (3 AM UTC)         |
 
 ### 2.5 Configure Secrets
 
@@ -286,18 +286,18 @@ Add these two secrets (click **Add variable** → **Encrypt** for each):
 
 #### Optional Secrets
 
-| Secret                       | When Required                                             |
-| ---------------------------- | --------------------------------------------------------- |
-| `TURNSTILE_SECRET_KEY`       | If using Turnstile CAPTCHA                                |
-| `AUTH_SECRET`                | If using Auth.js authentication (`AUTH_MODE=authjs`)      |
-| `GITHUB_OAUTH_CLIENT_SECRET` | If using GitHub OAuth with Auth.js                        |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | If using Google OAuth with Auth.js                        |
-| `CLOUDFLARE_API_TOKEN`       | If enabling custom domains or analytics batch aggregation |
-| `CLOUDFLARE_ACCOUNT_ID`      | Required for analytics batch aggregation                  |
-| `STRIPE_SECRET_KEY`          | If enabling Stripe billing                                |
-| `STRIPE_WEBHOOK_SECRET`      | If enabling Stripe billing                                |
-| `BACKUP_ENCRYPTION_KEY`      | If enabling S3 backups                                    |
-| `ENCRYPTION_ROOT_KEY`        | If enabling image encryption feature                      |
+| Secret                       | When Required                                        |
+| ---------------------------- | ---------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`       | If using Turnstile CAPTCHA                           |
+| `AUTH_SECRET`                | If using Auth.js authentication (`AUTH_MODE=authjs`) |
+| `GITHUB_OAUTH_CLIENT_SECRET` | If using GitHub OAuth with Auth.js                   |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | If using Google OAuth with Auth.js                   |
+| `CLOUDFLARE_API_TOKEN`       | If enabling custom domains or the analytics import   |
+| `CLOUDFLARE_ACCOUNT_ID`      | Required for the analytics import                    |
+| `STRIPE_SECRET_KEY`          | If enabling Stripe billing                           |
+| `STRIPE_WEBHOOK_SECRET`      | If enabling Stripe billing                           |
+| `BACKUP_ENCRYPTION_KEY`      | If enabling S3 backups                               |
+| `ENCRYPTION_ROOT_KEY`        | If enabling image encryption feature                 |
 
 See [Environmental Variable Listing](/deploy/reference/environment-variables) for all variables and secrets.
 
@@ -309,7 +309,7 @@ Add scheduled jobs for automated tasks:
 2. Under **Cron Triggers**, click **Add Cron Trigger**
 3. Add three schedules:
    - `0 1 * * *` - Daily cleanup (soft-deleted images)
-   - `0 2 * * *` - Analytics aggregation
+   - `*/15 * * * *` - Analytics import and rollups
    - `0 3 * * *` - S3 backup sync
 
 ![Cron triggers ](https://pixelflare.cc/alicia/screenshots/pasted-1767530935442-0/w1024)
@@ -572,13 +572,13 @@ Then add Worker binding via dashboard:
 
 Analytics Engine is auto-created on first write - no manual setup needed.
 
-To enable:
+To enable it, add a Worker binding:
 
-1. Add Worker environment variable: `ENABLE_ANALYTICS=true`
-2. Add Worker binding:
-   - Type: **Analytics Engine**
-   - Variable name: `ANALYTICS`
-   - Dataset: `pixflare_cdn_metrics`
+- Type: **Analytics Engine**
+- Variable name: `ANALYTICS`
+- Dataset: `pixflare_cdn_metrics`
+
+To import traffic back into D1 rather than writing each request there, also set the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets. See [Analytics](/deploy/config/analytics) for the options.
 
 ### 7.4 Subdomain Redirects (Optional)
 

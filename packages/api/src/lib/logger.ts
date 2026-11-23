@@ -4,7 +4,11 @@
  * In prod, can output JSON logs to be parsed by connected aggregators
  */
 
-import { SLOW_REQUEST_THRESHOLD_MS, LOG_REQUEST_ID_LENGTH } from '@pixflare/config';
+import {
+  ERROR_CAUSE_MAX_DEPTH,
+  LOG_REQUEST_ID_LENGTH,
+  SLOW_REQUEST_THRESHOLD_MS,
+} from '@pixflare/config';
 
 // Global environment storage (set by worker initialization)
 let globalEnvironment: string | undefined;
@@ -25,16 +29,41 @@ export interface LogContext {
   [key: string]: unknown;
 }
 
+export interface SerializedError {
+  name: string;
+  message: string;
+  stack?: string;
+  cause?: SerializedError;
+}
+
 interface LogEntry {
   level: LogLevel;
   message: string;
   timestamp: string;
   context?: LogContext;
-  error?: {
-    name: string;
-    message: string;
-    stack?: string;
+  error?: SerializedError;
+}
+
+/* Turn an error and its causes into plain fields, as wrapped errors hide the real reason */
+export function serializeError(error: unknown, depth = 0): SerializedError {
+  if (!(error instanceof Error)) {
+    return { name: 'Error', message: String(error) };
+  }
+
+  const serialized: SerializedError = {
+    name: error.name,
+    message: error.message,
+    stack: error.stack,
   };
+  if (error.cause !== undefined && depth < ERROR_CAUSE_MAX_DEPTH) {
+    serialized.cause = serializeError(error.cause, depth + 1);
+  }
+  return serialized;
+}
+
+/* Errors in log context would otherwise stringify to {} */
+function jsonLogReplacer(_key: string, value: unknown): unknown {
+  return value instanceof Error ? serializeError(value) : value;
 }
 
 export class Logger {
@@ -68,18 +97,7 @@ export class Logger {
 
   /* Log an error message */
   error(message: string, error?: Error | unknown, meta?: LogContext): void {
-    const errorInfo =
-      error instanceof Error
-        ? {
-            name: error.name,
-            message: error.message,
-            stack: error.stack,
-          }
-        : error
-          ? { name: 'Error', message: String(error) }
-          : undefined;
-
-    this.log('error', message, meta, errorInfo);
+    this.log('error', message, meta, error ? serializeError(error) : undefined);
   }
 
   /**
@@ -127,16 +145,10 @@ export class Logger {
       // Flatten context fields to top level for easier querying
       ...(entry.context || {}),
       // Include error details if present
-      ...(entry.error && {
-        error: {
-          name: entry.error.name,
-          message: entry.error.message,
-          stack: entry.error.stack,
-        },
-      }),
+      ...(entry.error && { error: entry.error }),
     };
 
-    this.writeToConsole(entry.level, JSON.stringify(logData));
+    this.writeToConsole(entry.level, JSON.stringify(logData, jsonLogReplacer));
   }
 
   /* Write to appropriate console method based on log level */
@@ -209,6 +221,9 @@ export class Logger {
         stackLines.forEach((line) => {
           console.error(`${colors.gray}    ${line.trim()}${colors.reset}`);
         });
+      }
+      for (let cause = entry.error.cause; cause; cause = cause.cause) {
+        console.error(`${colors.red}    caused by ${cause.name}: ${cause.message}${colors.reset}`);
       }
     } else {
       // Concise one-line output for non-errors

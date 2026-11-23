@@ -12,6 +12,8 @@ import {
   ConflictError,
   RateLimitError,
   InternalError,
+  ServiceUnavailableError,
+  isTransientDatabaseError,
   isOperationalError,
   toApiError,
 } from '@/lib/errors';
@@ -181,5 +183,30 @@ describe('toApiError', () => {
 
     expect(result).toBeInstanceOf(InternalError);
     expect(result.message).toBe('string error');
+  });
+
+  it('should turn an overloaded database into a 503, even when drizzle wraps it', () => {
+    const d1Error = new Error(
+      'D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.'
+    );
+    const wrapped = new Error('Failed query: select * from users', { cause: d1Error });
+
+    for (const error of [d1Error, wrapped]) {
+      const result = toApiError(error);
+      expect(result).toBeInstanceOf(ServiceUnavailableError);
+      expect(result.statusCode).toBe(503);
+    }
+  });
+});
+
+describe('isTransientDatabaseError', () => {
+  it('should spot passing D1 failures', () => {
+    expect(isTransientDatabaseError(new Error('D1_ERROR: Network connection lost.'))).toBe(true);
+  });
+
+  it('should ignore database errors that a retry would not fix', () => {
+    const error = new Error('Failed query', { cause: new Error('D1_ERROR: no such table: x') });
+
+    expect(isTransientDatabaseError(error)).toBe(false);
   });
 });

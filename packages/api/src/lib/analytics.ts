@@ -14,7 +14,7 @@ const MAX_REFERRER_LENGTH = ANALYTICS_REFERRER_MAX_LENGTH;
  * Sanitize and truncate referrer URL to prevent DoS and database bloat
  * Removes potentially dangerous characters and limits length
  */
-function sanitizeReferrer(referrer: string | null): string {
+export function sanitizeReferrer(referrer: string | null | undefined): string {
   if (!referrer || referrer.trim() === '') {
     return 'Direct';
   }
@@ -55,6 +55,23 @@ export function isAnalyticsEnabled(env: Env): boolean {
   return (env as any).ANALYTICS !== undefined;
 }
 
+/* Whether each image request is also written straight to D1, on unless turned off */
+export function isRealtimeAnalyticsEnabled(env: Env): boolean {
+  return env.ANALYTICS_REALTIME_ENABLED !== 'false';
+}
+
+export interface AnalyticsEngineCredentials {
+  accountId: string;
+  apiToken: string;
+}
+
+/* Credentials to read traffic back from Analytics Engine, or null if it can't be imported */
+export function getAnalyticsImportCredentials(env: Env): AnalyticsEngineCredentials | null {
+  const { CLOUDFLARE_ACCOUNT_ID: accountId, CLOUDFLARE_API_TOKEN: apiToken } = env;
+  const recorded = isAnalyticsEnabled(env) && env.ANALYTICS_BATCH_ENABLED !== 'false';
+  return recorded && accountId && apiToken ? { accountId, apiToken } : null;
+}
+
 /**
  * Write a data point to Analytics Engine and D1 (real-time aggregation)
  * Safely handles missing binding (no-op if analytics disabled)
@@ -92,7 +109,7 @@ export async function writeDataPoint(
   try {
     // Read configuration from environment variables with defaults
     const batchEnabled = env.ANALYTICS_BATCH_ENABLED !== 'false';
-    const realtimeEnabled = env.ANALYTICS_REALTIME_ENABLED !== 'false';
+    const realtimeEnabled = isRealtimeAnalyticsEnabled(env);
 
     // Sanitize and normalize data for storage
     const sanitizedReferrer = sanitizeReferrer(data.referrer);
@@ -165,4 +182,11 @@ export function getDateDaysAgo(days: number): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() - days);
   return date.toISOString().split('T')[0];
+}
+
+/* Shift a YYYY-MM-DD date by a number of days (UTC) */
+export function addDaysToDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().split('T')[0];
 }
