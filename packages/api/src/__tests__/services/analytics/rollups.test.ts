@@ -104,6 +104,22 @@ describe('rollupAnalyticsDays', () => {
       through: getDateDaysAgo(2),
     });
   });
+
+  it("reads just the day it rolls up, rather than the owner's whole history", async () => {
+    const { db, d1, watchPlans } = createSqliteD1();
+    recordTraffic(db, { date: yesterday, referrer: 'https://blog.example.com/post' });
+    const plans = watchPlans();
+
+    await rollupAnalyticsDays(d1, yesterday);
+
+    const rawReads = plans()
+      .filter(({ sql }) => sql.trimStart().startsWith('INSERT INTO analytics_daily_'))
+      .flatMap(({ plan }) =>
+        plan.filter((step) => /^(SCAN|SEARCH) analytics_daily( |$)/.test(step))
+      );
+    expect(rawReads).not.toEqual([]);
+    expect(rawReads.filter((step) => !step.includes('date=?'))).toEqual([]);
+  });
 });
 
 describe('dimension reads', () => {
