@@ -69,6 +69,13 @@ export function recordBusyDay(db: DatabaseSync, date: string, rows: number): voi
   ).run(rows, date);
 }
 
+/* Set how far the Analytics Engine import has got */
+export function setImportedUntil(db: DatabaseSync, time: string): void {
+  db.prepare(
+    "INSERT OR REPLACE INTO analytics_meta (key, value) VALUES ('live_imported_until', ?)"
+  ).run(time);
+}
+
 /* Set the rolled up run directly, to set up a missed night */
 export function setRolledUp(db: DatabaseSync, { from, through }: RolledUpDays): void {
   const upsert = db.prepare('INSERT OR REPLACE INTO analytics_meta (key, value) VALUES (?, ?)');

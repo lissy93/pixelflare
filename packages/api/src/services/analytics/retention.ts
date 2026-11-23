@@ -9,7 +9,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import { ANALYTICS_CLEANUP_CHUNK_ROWS, ANALYTICS_CLEANUP_MAX_CHUNKS } from '@pixflare/config';
 import { addDaysToDate } from '@/lib/analytics';
 import { logger } from '@/lib/logger';
-import { oldestImportableDate } from './aggregation';
+import { getOldestOpenDate } from './aggregation';
 import { getMarkers, setMarker } from './markers';
 import { getOldestAnalyticsDate, USER_TOTALS_FILTER } from './rollups';
 
@@ -60,9 +60,9 @@ export function getDailyTrimmedThrough(rawDb: D1Database): Promise<string | unde
 }
 
 /* Roll the oldest finished month not yet in analytics_monthly into it, one month per run */
-export async function rollupSettledMonth(rawDb: D1Database, now: Date): Promise<string | null> {
-  // A month only settles once the import can no longer rewrite any of its days
-  const firstUnsettled = monthOf(oldestImportableDate(now));
+export async function rollupSettledMonth(rawDb: D1Database, today: string): Promise<string | null> {
+  // A month only settles once the import can no longer add to any of its days
+  const firstUnsettled = monthOf(await getOldestOpenDate(rawDb, today));
   const rolledUpThrough = await getMarker(rawDb, MONTHLY_ROLLED_UP_THROUGH_KEY);
   const month = rolledUpThrough
     ? nextMonth(rolledUpThrough)

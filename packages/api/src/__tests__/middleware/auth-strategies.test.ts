@@ -55,7 +55,9 @@ async function sessionRequest(token?: string) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('authenticateWithAuthJS', () => {
-  beforeEach(() => vi.mocked(getDb).mockReset());
+  beforeEach(() => {
+    vi.mocked(getDb).mockReset();
+  });
 
   it('signs in an existing user without rewriting their Auth.js id', async () => {
     const { update } = fakeDb(() =>
@@ -109,7 +111,9 @@ describe('authenticateWithAuthJS', () => {
 });
 
 describe('verifyApiKey', () => {
-  beforeEach(() => vi.mocked(getDb).mockReset());
+  beforeEach(() => {
+    vi.mocked(getDb).mockReset();
+  });
 
   it('returns null for an unknown key', async () => {
     fakeDb(() => Promise.resolve([]));

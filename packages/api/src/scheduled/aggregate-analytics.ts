@@ -16,8 +16,8 @@ import {
 import { logger } from '@/lib/logger';
 import {
   cleanupOldAnalytics,
+  getOldestOpenDate,
   importLiveTraffic,
-  importNextFinishedDay,
   rollupAnalyticsDays,
   rollupSettledMonth,
   snapshotStorageToD1,
@@ -82,31 +82,27 @@ export async function handleScheduledAggregation(env: Env, now = new Date()) {
   }
 
   const today = now.toISOString().slice(0, 10);
-  const yesterday = addDaysToDate(today, -1);
   const credentials = getAnalyticsImportCredentials(env);
 
-  const importedDay = credentials
-    ? await runStep('Analytics day import', () => importNextFinishedDay(credentials, env.DB, now))
-    : null;
-  const liveRows = credentials
-    ? await runStep('Live analytics import', () => importLiveTraffic(env, credentials, env.DB, now))
-    : undefined;
-  const rolledUpDays = await runStep('Analytics rollup', () =>
-    rollupAnalyticsDays(env.DB, yesterday)
+  const liveRows = await runStep('Live analytics import', () =>
+    importLiveTraffic(env, credentials, env.DB, now)
+  );
+  // Only days the import has finished with get rolled up, so a rollup never misses late traffic
+  const rolledUpDays = await runStep('Analytics rollup', async () =>
+    rollupAnalyticsDays(env.DB, addDaysToDate(await getOldestOpenDate(env.DB, today), -1))
   );
   const housekeeping = await runStep('Analytics housekeeping', () =>
     runDailyHousekeeping(env, today)
   );
   // Both are a quick no-op most runs, and doing a little each run keeps any backlog gentle
   const rolledUpMonth = await runStep('Monthly analytics rollup', () =>
-    rollupSettledMonth(env.DB, now)
+    rollupSettledMonth(env.DB, today)
   );
   const removedRows = await runStep('Analytics cleanup', () =>
     cleanupOldAnalytics(env.DB, retentionDays(env), today)
   );
 
   return {
-    importedDay,
     liveRows,
     rolledUpDays: rolledUpDays?.length,
     housekeeping,

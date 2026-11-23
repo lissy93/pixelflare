@@ -31,11 +31,11 @@ export const ANALYTICS_RETENTION_DAYS_DEFAULT = 400;
 // How long Analytics Engine gets to settle before a stretch of traffic is imported into D1
 export const ANALYTICS_IMPORT_LAG_MINUTES = 10;
 
-// How long after midnight a day gets imported in full, so late Analytics Engine data makes it in
-export const ANALYTICS_DAY_IMPORT_DELAY_MINUTES = 60;
+// Longest stretch of traffic one run imports, so catching up after a gap goes in steps
+export const ANALYTICS_IMPORT_MAX_WINDOW_MINUTES = 60;
 
-// How many days back the import retries a day it missed (Analytics Engine keeps three months)
-export const ANALYTICS_IMPORT_CATCHUP_DAYS = 7;
+// Rows one run aims to stay under, as each is indexed several times and D1 turns away heavy writes
+export const ANALYTICS_IMPORT_MAX_ROWS = 2000;
 
 // Rows per Analytics Engine SQL page
 export const ANALYTICS_IMPORT_PAGE_SIZE = 10000;
@@ -46,11 +46,11 @@ export const ANALYTICS_IMPORT_WRITE_CHUNK = 500;
 // Most days the nightly job rolls up per run, so a backlog clears gently over a few nights
 export const ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS = 7;
 
-// Rows per cleanup delete, small enough that CDN and dashboard queries barely wait on it
-export const ANALYTICS_CLEANUP_CHUNK_ROWS = 5000;
+// Rows per cleanup delete, as each daily row has several indexes and D1 turns away heavy writes
+export const ANALYTICS_CLEANUP_CHUNK_ROWS = 1000;
 
-// Most cleanup deletes per run, so a backlog clears over a few runs rather than in one burst
-export const ANALYTICS_CLEANUP_MAX_CHUNKS = 20;
+// Most cleanup deletes per run, so a backlog clears over many runs rather than in one burst
+export const ANALYTICS_CLEANUP_MAX_CHUNKS = 6;
 
 // Country code for unknown/unspecified countries
 export const ANALYTICS_UNKNOWN_COUNTRY = 'XX';
