@@ -43,8 +43,8 @@ export const ANALYTICS_IMPORT_PAGE_SIZE = 10000;
 // Rows per D1 insert, which stays under D1's 2MB value limit even with long referrer URLs
 export const ANALYTICS_IMPORT_WRITE_CHUNK = 500;
 
-// Most days the nightly job rolls up per run, so a backlog clears gently over a few nights
-export const ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS = 7;
+// Most days one run rolls up, as each takes D1 about a second and it turns away heavy bursts
+export const ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS = 2;
 
 // Rows per cleanup delete, as each daily row has several indexes and D1 turns away heavy writes
 export const ANALYTICS_CLEANUP_CHUNK_ROWS = 1000;

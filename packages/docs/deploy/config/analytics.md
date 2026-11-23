@@ -122,7 +122,7 @@ The two rollup tables cover an unbroken run of finished days. For anything outsi
 The job runs on `ANALYTICS_AGGREGATION_CRON`, every 15 minutes by default. Each run:
 
 1. With realtime off, adds the traffic since the last run. It takes at most `ANALYTICS_IMPORT_MAX_WINDOW_MINUTES` (an hour) per run, less if that would be more than `ANALYTICS_IMPORT_MAX_ROWS` rows, and never runs past midnight in one go. So after a gap it catches up in small steps.
-2. Rolls days the import has finished with into the rollup tables, newest first, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` days per run, so a new install or a missed run catches up gently.
+2. Rolls days the import has finished with into the rollup tables, recent days before backfilling older ones, at most `ANALYTICS_DIMENSION_ROLLUP_MAX_DAYS` (two) days per run. Each day can take D1 a second or so, and a run that does too many overloads it, so a backlog catches up slowly. A year of history takes about two days.
 3. Once a day, snapshots each owner's storage. If the snapshot fails, the next run tries it again.
 4. Rolls the oldest finished month that isn't in `analytics_monthly` yet into it.
 5. Removes daily rows past the retention period, a thousand at a time. See [Retention Period](#retention-period).
