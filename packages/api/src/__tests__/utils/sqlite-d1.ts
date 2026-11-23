@@ -94,18 +94,29 @@ export function createSqliteD1() {
       .map((row) => row.name)
   );
 
-  /* Start watching for tables read in full, though it only spots ones queried without an alias */
-  const watchScans = () => {
+  /* Start collecting the query plan of each statement run from here on */
+  const watchPlans = () => {
     const from = executed.length;
     return () =>
-      executed.slice(from).flatMap(({ sql, params }) =>
-        db
+      executed.slice(from).map(({ sql, params }) => ({
+        sql,
+        plan: db
           .prepare(`EXPLAIN QUERY PLAN ${sql}`)
           .all(...params)
-          .map((row) => /^SCAN (\w+)/.exec(String(row.detail))?.[1])
+          .map((row) => String(row.detail)),
+      }));
+  };
+
+  /* Start watching for tables read in full, though it only spots ones queried without an alias */
+  const watchScans = () => {
+    const plans = watchPlans();
+    return () =>
+      plans().flatMap(({ plan }) =>
+        plan
+          .map((detail) => /^SCAN (\w+)/.exec(detail)?.[1])
           .filter((name) => name !== undefined && tables.has(name))
       );
   };
 
-  return { db, d1: d1 as unknown as D1Database, watchScans };
+  return { db, d1: d1 as unknown as D1Database, watchPlans, watchScans };
 }
