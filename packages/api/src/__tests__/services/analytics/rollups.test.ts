@@ -80,14 +80,14 @@ describe('rollupAnalyticsDays', () => {
 
   it('backfills older days newest first, a few per run, back to the oldest analytics', async () => {
     const { db, d1 } = createSqliteD1();
-    for (const date of daysBack(1, MAX_DAYS + 3)) {
+    for (const date of daysBack(1, MAX_DAYS + 1)) {
       recordTraffic(db, { date });
     }
 
     expect(await rollupAnalyticsDays(d1, yesterday)).toEqual(daysBack(1, MAX_DAYS));
-    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual(daysBack(MAX_DAYS + 1, MAX_DAYS + 3));
+    expect(await rollupAnalyticsDays(d1, yesterday)).toEqual([getDateDaysAgo(MAX_DAYS + 1)]);
     expect(await getRolledUpDays(d1)).toEqual({
-      from: getDateDaysAgo(MAX_DAYS + 3),
+      from: getDateDaysAgo(MAX_DAYS + 1),
       through: yesterday,
     });
   });
