@@ -9,8 +9,8 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { ANALYTICS_TOP_REFERRERS_LIMIT } from '@pixflare/config';
 import type { Env, UsageStatsResource } from '@pixflare/shared/types';
+import { getReferrerHost } from '@pixflare/shared/utils';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
-import { extractDomain } from '@/lib/analytics-utils';
 import { getDailyTrimmedThrough } from './retention';
 import {
   ANALYTICS_DIMENSIONS,
@@ -287,13 +287,15 @@ async function getUsageBreakdowns(
  * Returns daily breakdown for the top N referrer domains
  *
  * @param topN Number of top referrer domains to include (default: 10)
+ * @param onlyHost Return just this domain, for a single referrer's stats
  */
 export async function getReferrerTimeline(
   rawDb: any,
   owner: string,
   days: number = 30,
   offset: number = 0,
-  topN: number = 10
+  topN: number = 10,
+  onlyHost?: string
 ): Promise<Array<{ date: string; domain: string; requests: number; bandwidth_bytes: number }>> {
   const endDate = offset === 0 ? getCurrentDateUTC() : getDateDaysAgo(offset);
   const startDate = getDateDaysAgo(days + offset - 1);
@@ -312,7 +314,8 @@ export async function getReferrerTimeline(
   const domainTotals = new Map<string, number>();
 
   for (const row of results) {
-    const domain = extractDomain(row.value);
+    const domain = getReferrerHost(row.value);
+    if (onlyHost !== undefined && domain !== onlyHost) continue;
     const date = row.date;
     const requests = row.requests;
     const bandwidth_bytes = row.bandwidth_bytes;
@@ -364,13 +367,15 @@ export async function getReferrerTimeline(
  * Returns daily breakdown for the top N countries
  *
  * @param topN Number of top countries to include (default: 10)
+ * @param onlyCountry Return just this country code, for a single country's stats
  */
 export async function getCountryTimeline(
   rawDb: any,
   owner: string,
   days: number = 30,
   offset: number = 0,
-  topN: number = 10
+  topN: number = 10,
+  onlyCountry?: string
 ): Promise<
   Array<{ date: string; country_code: string; requests: number; bandwidth_bytes: number }>
 > {
@@ -392,6 +397,7 @@ export async function getCountryTimeline(
 
   for (const row of results) {
     const country = row.value;
+    if (onlyCountry !== undefined && country !== onlyCountry) continue;
     const date = row.date;
     const requests = row.requests;
     const bandwidth = row.bandwidth_bytes;

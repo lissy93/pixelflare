@@ -195,7 +195,7 @@ analyticsRouter.openapi(getImageFlowsRoute, async (c) => {
  */
 analyticsRouter.openapi(getReferrerTimelineRoute, async (c) => {
   const auth = c.get('auth');
-  const { days: daysStr, offset: offsetStr, top: topStr } = c.req.valid('query');
+  const { days: daysStr, offset: offsetStr, top: topStr, host } = c.req.valid('query');
 
   const days = daysStr
     ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
@@ -203,7 +203,7 @@ analyticsRouter.openapi(getReferrerTimelineRoute, async (c) => {
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
   const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 25) : 25;
 
-  const timeline = await getReferrerTimeline(c.env.DB, auth.owner, days, offset, top);
+  const timeline = await getReferrerTimeline(c.env.DB, auth.owner, days, offset, top, host);
 
   return c.json(timeline, 200);
 });
@@ -213,7 +213,7 @@ analyticsRouter.openapi(getReferrerTimelineRoute, async (c) => {
  */
 analyticsRouter.openapi(getCountryTimelineRoute, async (c) => {
   const auth = c.get('auth');
-  const { days: daysStr, offset: offsetStr, top: topStr } = c.req.valid('query');
+  const { days: daysStr, offset: offsetStr, top: topStr, country } = c.req.valid('query');
 
   const days = daysStr
     ? Math.min(Math.max(parseInt(daysStr, 10), 1), ANALYTICS_MAX_DAYS)
@@ -221,7 +221,7 @@ analyticsRouter.openapi(getCountryTimelineRoute, async (c) => {
   const offset = offsetStr ? Math.max(parseInt(offsetStr, 10), 0) : 0;
   const top = topStr ? Math.min(Math.max(parseInt(topStr, 10), 1), 20) : 10;
 
-  const timeline = await getCountryTimeline(c.env.DB, auth.owner, days, offset, top);
+  const timeline = await getCountryTimeline(c.env.DB, auth.owner, days, offset, top, country);
 
   return c.json(timeline, 200);
 });

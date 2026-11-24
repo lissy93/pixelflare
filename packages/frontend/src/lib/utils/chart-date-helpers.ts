@@ -3,17 +3,19 @@
  * Utilities for filling missing dates in chart data
  */
 
+// Stats dates are UTC days, so ranges are built in UTC to line up with them
+
 /**
  * Generate array of dates for the last N days
  */
 export function generateDateRange(days: number): string[] {
   const dates: string[] = [];
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  today.setUTCHours(0, 0, 0, 0);
 
   for (let i = days - 1; i >= 0; i--) {
     const date = new Date(today);
-    date.setDate(date.getDate() - i);
+    date.setUTCDate(date.getUTCDate() - i);
     dates.push(date.toISOString().split('T')[0]);
   }
 
@@ -27,13 +29,13 @@ export function generateDateRangeBetween(startDate: string, endDate: string): st
   const dates: string[] = [];
   const start = new Date(startDate);
   const end = new Date(endDate);
-  start.setHours(0, 0, 0, 0);
-  end.setHours(0, 0, 0, 0);
+  start.setUTCHours(0, 0, 0, 0);
+  end.setUTCHours(0, 0, 0, 0);
 
   const current = new Date(start);
   while (current <= end) {
     dates.push(current.toISOString().split('T')[0]);
-    current.setDate(current.getDate() + 1);
+    current.setUTCDate(current.getUTCDate() + 1);
   }
 
   return dates;

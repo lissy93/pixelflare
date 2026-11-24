@@ -9,14 +9,17 @@
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatNumber } from '$lib/utils/format';
   import { getCountryName, getCountryFlag } from '$lib/utils/chart-helpers';
+  import { countryStatsHref } from '$lib/utils/stats-loader';
 
   const {
     stats,
+    days,
     loading = false,
     limit,
     showViewAll = false,
   }: {
     stats: UsageStatsResource | null;
+    days: number;
     loading?: boolean;
     limit?: number;
     showViewAll?: boolean;
@@ -86,7 +89,9 @@
                 <td>
                   <div class="flex items-center gap-2">
                     <span class="text-lg">{country.flag}</span>
-                    <span class="truncate">{country.name}</span>
+                    <a href={countryStatsHref(country.code, days)} class="truncate link link-hover">
+                      {country.name}
+                    </a>
                   </div>
                 </td>
                 <td class="text-right font-mono text-sm">{formatNumber(country.count)}</td>
@@ -121,7 +126,12 @@
                 <div class="flex items-center gap-2 flex-1 min-w-0">
                   <span class="badge badge-sm badge-ghost">#{index + 1}</span>
                   <span class="text-lg flex-shrink-0">{country.flag}</span>
-                  <span class="text-sm truncate font-medium">{country.name}</span>
+                  <a
+                    href={countryStatsHref(country.code, days)}
+                    class="text-sm truncate font-medium link link-hover"
+                  >
+                    {country.name}
+                  </a>
                 </div>
               </div>
 

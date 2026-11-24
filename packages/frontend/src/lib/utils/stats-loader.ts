@@ -71,6 +71,16 @@ export async function loadCurrentUsageStats(
   }
 }
 
+/* Stats page for one country, opening at the period being looked at */
+export function countryStatsHref(code: string, days: number): string {
+  return `/app/stats/countries/${encodeURIComponent(code)}?days=${days}`;
+}
+
+/* Stats page for one referrer host, as grouped by getReferrerHost, opening at the same period */
+export function hostStatsHref(host: string, days: number): string {
+  return `/app/stats/referrers/${encodeURIComponent(host)}?days=${days}`;
+}
+
 /**
  * Load image flow data for the given period
  */

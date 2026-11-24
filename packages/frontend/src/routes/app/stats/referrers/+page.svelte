@@ -95,7 +95,7 @@
       showCard={true}
     />
   {:else}
-    <TopReferrersSection limit={25} {stats} {loading} />
+    <TopReferrersSection limit={25} {stats} days={selectedPeriod} {loading} />
 
     <!-- Referrer Timeline Chart -->
     <div class="mt-6">

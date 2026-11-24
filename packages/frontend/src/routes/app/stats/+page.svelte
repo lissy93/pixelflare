@@ -213,12 +213,19 @@
     <!-- Traffic and Geographic Distribution -->
     <div class="grid grid-cols-1 2xl:grid-cols-2 gap-6 mb-6">
       <TrafficChart {stats} {loading} days={selectedPeriod} showViewAll={true} />
-      <GeographicDistribution {stats} {loading} />
+      <GeographicDistribution {stats} days={selectedPeriod} {loading} />
     </div>
 
     <!-- Top Referrers and Bandwidth Efficiency -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-      <TopReferrersSection {stats} {loading} limit={10} showViewAll={true} compact={true} />
+      <TopReferrersSection
+        {stats}
+        days={selectedPeriod}
+        {loading}
+        limit={10}
+        showViewAll={true}
+        compact={true}
+      />
       <BandwidthEfficiencyCard {stats} {loading} />
     </div>
 

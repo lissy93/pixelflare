@@ -9,7 +9,7 @@ priority: 55
 Complete catalog of Svelte components in the frontend application.
 
 :::info Components Overview
-**306 components** across **25 categories**
+**309 components** across **25 categories**
 :::
 
 :::tip Auto-generated
@@ -654,7 +654,7 @@ Renders reactive head metadata with i18n support.
 
 ### Routes
 
-59 components
+61 components
 
 #### / {#route}
 
@@ -808,6 +808,10 @@ Renders reactive head metadata with i18n support.
 
 **Path:** [`routes/app/stats/countries/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/countries/+page.svelte)
 
+#### /app/stats/countries/[code] {#route-app-stats-countries-code}
+
+**Path:** [`routes/app/stats/countries/[code]/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/countries/[code]/+page.svelte)
+
 #### /app/stats/flows {#route-app-stats-flows}
 
 **Path:** [`routes/app/stats/flows/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/flows/+page.svelte)
@@ -819,6 +823,10 @@ Renders reactive head metadata with i18n support.
 #### /app/stats/referrers {#route-app-stats-referrers}
 
 **Path:** [`routes/app/stats/referrers/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/referrers/+page.svelte)
+
+#### /app/stats/referrers/[host] {#route-app-stats-referrers-host}
+
+**Path:** [`routes/app/stats/referrers/[host]/+page.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/routes/app/stats/referrers/[host]/+page.svelte)
 
 #### /app/stats/requests {#route-app-stats-requests}
 
@@ -1136,7 +1144,7 @@ Comprehensive variant usage analytics with detailed breakdowns, optimization met
 
 ### Stats
 
-36 components
+37 components
 
 #### ActivityTimelineChart
 
@@ -1305,6 +1313,12 @@ Displays top referrers (sources) driving traffic to images.
 **Path:** [`lib/components/stats/TrafficChart.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TrafficChart.svelte)
 
 Dual-axis chart showing requests and bandwidth usage over time.
+
+#### TrafficDetail
+
+**Path:** [`lib/components/stats/TrafficDetail.svelte`](https://github.com/Lissy93/pixelflare/blob/main/packages/frontend/src/lib/components/stats/TrafficDetail.svelte)
+
+Requests, bandwidth and share of traffic for one country or referrer host, over time.
 
 #### VariantBandwidthChart
 
@@ -1649,9 +1663,11 @@ Displays an animated placeholder for loading content.
 | `/app/stats/activity`                  | Routes         | `routes/app/stats/activity`            |
 | `/app/stats/albums`                    | Routes         | `routes/app/stats/albums`              |
 | `/app/stats/countries`                 | Routes         | `routes/app/stats/countries`           |
+| `/app/stats/countries/[code]`          | Routes         | `routes/app/stats/countries/[code]`    |
 | `/app/stats/flows`                     | Routes         | `routes/app/stats/flows`               |
 | `/app/stats/images`                    | Routes         | `routes/app/stats/images`              |
 | `/app/stats/referrers`                 | Routes         | `routes/app/stats/referrers`           |
+| `/app/stats/referrers/[host]`          | Routes         | `routes/app/stats/referrers/[host]`    |
 | `/app/stats/requests`                  | Routes         | `routes/app/stats/requests`            |
 | `/app/stats/storage`                   | Routes         | `routes/app/stats/storage`             |
 | `/app/stats/variants`                  | Routes         | `routes/app/stats/variants`            |
@@ -1756,6 +1772,7 @@ Displays an animated placeholder for loading content.
 | `TopImagesSection`                     | Stats          | `lib/components/stats`                 |
 | `TopReferrersSection`                  | Stats          | `lib/components/stats`                 |
 | `TrafficChart`                         | Stats          | `lib/components/stats`                 |
+| `TrafficDetail`                        | Stats          | `lib/components/stats`                 |
 | `VariantBandwidthChart`                | Stats          | `lib/components/stats`                 |
 | `VariantBreakdownTable`                | Stats          | `lib/components/stats/variants`        |
 | `VariantComparisonChart`               | Stats          | `lib/components/stats/variants`        |

@@ -153,6 +153,45 @@ describe('timelines', () => {
       { date: yesterday, country_code: 'GB', requests: 5, bandwidth_bytes: 500 },
     ]);
   });
+
+  it('returns just one country when asked, even outside the top N', async () => {
+    const { d1 } = seedStats();
+    await rollupAnalyticsDays(d1, yesterday);
+
+    const timeline = await getCountryTimeline(d1, 'alice', 7, 0, 1, 'US');
+
+    expect(timeline).toEqual([
+      { date: today, country_code: 'US', requests: 1, bandwidth_bytes: 100 },
+    ]);
+    expect(await getCountryTimeline(d1, 'alice', 7, 0, 10, 'DE')).toEqual([]);
+  });
+
+  it('returns just one host when asked, with www and its other URLs merged in', async () => {
+    const { db, d1 } = seedStats();
+    recordTraffic(db, {
+      date: today,
+      referrer: 'https://www.blog.example.com/',
+      requests: 4,
+      bytes: 400,
+    });
+    await rollupAnalyticsDays(d1, yesterday);
+
+    const timeline = await getReferrerTimeline(d1, 'alice', 7, 0, 1, 'blog.example.com');
+
+    expect(timeline).toEqual([
+      { date: getDateDaysAgo(3), domain: 'blog.example.com', requests: 2, bandwidth_bytes: 200 },
+      { date: getDateDaysAgo(2), domain: 'blog.example.com', requests: 3, bandwidth_bytes: 300 },
+      { date: today, domain: 'blog.example.com', requests: 4, bandwidth_bytes: 400 },
+    ]);
+  });
+
+  it('compares a host against its previous period with an offset', async () => {
+    const { d1 } = seedStats();
+
+    const timeline = await getReferrerTimeline(d1, 'alice', 2, 2, 1, 'blog.example.com');
+
+    expect(timeline.map((row) => row.requests)).toEqual([2, 3]);
+  });
 });
 
 describe('getUserUsageStats in simple mode', () => {

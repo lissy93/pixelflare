@@ -5,17 +5,21 @@
    * World map showing requests by country.
    */
 
+  import { goto } from '$app/navigation';
   import { Map as MapIcon, ArrowRight } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
   import { t, m } from '$lib/utils/language';
+  import { countryStatsHref } from '$lib/utils/stats-loader';
   import WorldMap from '$lib/components/charts/WorldMap.svelte';
 
   const {
     stats,
+    days,
     loading = false,
   }: {
     stats: UsageStatsResource | null;
+    days: number;
     loading?: boolean;
   } = $props();
 
@@ -42,6 +46,7 @@
       }))}
       {loading}
       formatter={formatCompactNumber}
+      onSelect={(code) => void goto(countryStatsHref(code, days))}
     />
   </div>
 </div>
