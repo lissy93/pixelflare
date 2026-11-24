@@ -5,7 +5,12 @@
  */
 
 import { createRoute, z } from '@hono/zod-openapi';
-import { PAGINATION, ANALYTICS_MAX_DAYS, ANALYTICS_DEFAULT_DAYS } from '@pixflare/config';
+import {
+  PAGINATION,
+  ANALYTICS_MAX_DAYS,
+  ANALYTICS_DEFAULT_DAYS,
+  ANALYTICS_REFERRER_MAX_LENGTH,
+} from '@pixflare/config';
 import {
   UsageStatsResourceSchema,
   ImageStatsResourceSchema,
@@ -189,7 +194,7 @@ export const getReferrerTimelineRoute = createRoute({
   tags: ['Analytics'],
   summary: 'Get referrer timeline',
   description:
-    'Returns daily request counts for the top N referrer domains over the specified period. Referrers are grouped by domain for cleaner visualization. Useful for tracking referrer trends. Returns 401 if unauthorized.',
+    'Returns daily request and bandwidth counts for the top N referrer domains over the specified period, or for a single domain when host is given. Referrers are grouped by domain for cleaner visualization. Useful for tracking referrer trends. Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
@@ -207,6 +212,11 @@ export const getReferrerTimelineRoute = createRoute({
       top: z.string().optional().openapi({
         example: '10',
         description: 'Number of top referrer domains to include (default: 10, max: 20)',
+      }),
+      host: z.string().min(1).max(ANALYTICS_REFERRER_MAX_LENGTH).optional().openapi({
+        example: 'example.com',
+        description:
+          'Only return this referrer domain, without www. Use Direct for requests with no referrer.',
       }),
     }),
   },
@@ -226,11 +236,16 @@ export const getReferrerTimelineRoute = createRoute({
                 example: 1250,
                 description: 'Request count for this domain on this date',
               }),
+              bandwidth_bytes: z.number().openapi({
+                example: 5242880,
+                description: 'Bandwidth usage in bytes for this domain on this date',
+              }),
             })
           ),
         },
       },
     },
+    400: ErrorResponses[400],
     401: ErrorResponses[401],
     429: ErrorResponses[429],
     500: ErrorResponses[500],
@@ -247,7 +262,7 @@ export const getCountryTimelineRoute = createRoute({
   tags: ['Analytics'],
   summary: 'Get country timeline',
   description:
-    'Returns daily request and bandwidth counts for the top N countries over the specified period. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.',
+    'Returns daily request and bandwidth counts for the top N countries over the specified period, or for a single country when country is given. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.',
   security: [{ Bearer: ['read'] }],
   request: {
     query: z.object({
@@ -266,6 +281,15 @@ export const getCountryTimelineRoute = createRoute({
         example: '10',
         description: 'Number of top countries to include (default: 10, max: 20)',
       }),
+      country: z
+        .string()
+        .regex(/^(?:[A-Z]{2}|T1)$/, 'Must be a two letter country code')
+        .optional()
+        .openapi({
+          example: 'GB',
+          description:
+            'Only return this country, as an ISO 3166-1 alpha-2 code (XX for unknown, T1 for Tor)',
+        }),
     }),
   },
   responses: {
@@ -292,6 +316,7 @@ export const getCountryTimelineRoute = createRoute({
         },
       },
     },
+    400: ErrorResponses[400],
     401: ErrorResponses[401],
     429: ErrorResponses[429],
     500: ErrorResponses[500],

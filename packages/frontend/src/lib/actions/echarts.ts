@@ -5,7 +5,7 @@
  */
 
 import * as echarts from 'echarts';
-import type { EChartsOption, ECharts } from 'echarts';
+import type { EChartsOption, ECharts, ECElementEvent } from 'echarts';
 
 export interface EChartsActionParams {
   option: EChartsOption;
@@ -13,6 +13,7 @@ export interface EChartsActionParams {
   theme?: 'light' | 'dark' | object;
   notMerge?: boolean;
   lazyUpdate?: boolean;
+  onClick?: (event: ECElementEvent) => void;
 }
 
 /**
@@ -24,6 +25,8 @@ export interface EChartsActionParams {
 export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
   let chart: ECharts | null = null;
   let resizeObserver: ResizeObserver | null = null;
+  // Looked up on each click, so update() can swap the handler without rebinding
+  let onClick = params.onClick;
 
   function init() {
     if (chart) {
@@ -42,6 +45,8 @@ export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
     chart = echarts.init(node, params.theme, {
       renderer: 'canvas',
     });
+
+    chart.on('click', (event) => onClick?.(event));
 
     // Set options
     if (params.option) {
@@ -111,6 +116,7 @@ export function echartsAction(node: HTMLElement, params: EChartsActionParams) {
 
   return {
     update(newParams: EChartsActionParams) {
+      onClick = newParams.onClick;
       if (!chart) return;
 
       // Update options if changed

@@ -12,7 +12,7 @@
   import { getCountryName } from '$lib/utils/chart-helpers';
   import { handleWarn } from '$lib/utils/errors';
   import { t, m } from '$lib/utils/language';
-  import type { EChartsOption } from 'echarts';
+  import type { ECElementEvent, EChartsOption } from 'echarts';
 
   const {
     data,
@@ -20,13 +20,21 @@
     height = '400px',
     formatter,
     label = 'requests',
+    onSelect,
   }: {
     data: Array<{ name: string; value: number }>;
     loading?: boolean;
     height?: string;
     formatter?: (value: number) => string;
     label?: string;
+    onSelect?: (countryCode: string) => void;
   } = $props();
+
+  // Only countries with traffic carry a code, so clicks on empty ones do nothing
+  function handleClick(event: ECElementEvent) {
+    const code = (event.data as { code?: string } | undefined)?.code;
+    if (code) onSelect?.(code);
+  }
 
   let mapReady = $state(false);
 
@@ -138,6 +146,6 @@
   <div
     class="rounded-lg"
     style="height: {height}"
-    use:echartsAction={{ option: chartOption }}
+    use:echartsAction={{ option: chartOption, onClick: onSelect ? handleClick : undefined }}
   ></div>
 {/if}

@@ -11,15 +11,18 @@
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import { formatNumber, formatBytes } from '$lib/utils/format';
   import { groupReferrersByDomain } from '$lib/utils/referrer-helpers';
+  import { hostStatsHref } from '$lib/utils/stats-loader';
 
   const {
     stats,
+    days,
     loading = false,
     limit,
     showViewAll = false,
     compact = false,
   }: {
     stats: UsageStatsResource | null;
+    days: number;
     loading?: boolean;
     limit?: number;
     showViewAll?: boolean;
@@ -138,7 +141,9 @@
                     {:else}
                       <Globe class="w-4 h-4 text-primary/80 shrink-0" />
                     {/if}
-                    <span class="truncate">{domain.display_name}</span>
+                    <a href={hostStatsHref(domain.domain, days)} class="truncate link link-hover">
+                      {domain.display_name}
+                    </a>
                     {#if hasMultipleUrls}
                       <span class="badge badge-sm badge-ghost">{domain.urls.length} URLs</span>
                     {/if}
@@ -233,7 +238,12 @@
                   {:else}
                     <Globe class="w-4 h-4 text-base-content/50 flex-shrink-0" />
                   {/if}
-                  <span class="text-sm truncate font-medium">{domain.display_name}</span>
+                  <a
+                    href={hostStatsHref(domain.domain, days)}
+                    class="text-sm truncate font-medium link link-hover"
+                  >
+                    {domain.display_name}
+                  </a>
                   {#if hasMultipleUrls}
                     <span class="badge badge-xs badge-ghost">{domain.urls.length}</span>
                   {/if}

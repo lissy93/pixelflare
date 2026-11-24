@@ -45,6 +45,10 @@ Each part of the dashboard has its own page, with more detail:
 
 Every image's page has its own **Usage Stats** section, with its requests, bandwidth, top countries and which sizes are used. On the **Images** page, the **Details** view also shows each image's requests and bandwidth, so you can compare them at a glance.
 
+## Stats for One Country or Site
+
+Click a country on the map or in the **Countries** list, or a site in **Referrers**, to open its own page. It shows that country or site's requests, bandwidth and share of your traffic, how they compare with the previous period, and a daily chart. A site's page also lists the pages on it that load your images, if there's more than one.
+
 ## Good to Know
 
 - An image needs a few days of traffic before its own stats fill in

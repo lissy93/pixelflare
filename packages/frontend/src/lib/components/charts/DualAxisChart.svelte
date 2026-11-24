@@ -186,7 +186,8 @@
             }
           }
 
-          if (bandwidthTotal > 0) {
+          // With a single bar series the total would just repeat it
+          if (bandwidthTotal > 0 && variantParams.length > 1) {
             const totalFormatted = rightFormatter ? rightFormatter(bandwidthTotal) : bandwidthTotal;
             content += `<strong>Total Bandwidth: ${totalFormatted}</strong>`;
           }

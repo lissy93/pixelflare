@@ -4410,7 +4410,7 @@ Returns image request flows data for Sankey diagram visualization, showing top i
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
 
-Returns daily request counts for the top N referrer domains over the specified period. Referrers are grouped by domain for cleaner visualization. Useful for tracking referrer trends. Returns 401 if unauthorized.
+Returns daily request and bandwidth counts for the top N referrer domains over the specified period, or for a single domain when host is given. Referrers are grouped by domain for cleaner visualization. Useful for tracking referrer trends. Returns 401 if unauthorized.
 
 **Parameters:**
 
@@ -4426,10 +4426,31 @@ Returns daily request counts for the top N referrer domains over the specified p
   - **Type:** `string`
   - **Description:** Number of top referrer domains to include (default: 10, max: 20)
   - **Example:** `10`
+- **`host`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Only return this referrer domain, without www. Use Direct for requests with no referrer.
+  - **Example:** `example.com`
 
 **Responses:**
 
 **200:** Referrer timeline retrieved successfully
+
+**400:** Bad Request - Invalid input or validation error
+
+**Response 400:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
 
 **401:** Unauthorised - Authentication required
 
@@ -4489,7 +4510,7 @@ Returns daily request counts for the top N referrer domains over the specified p
 > [!WARNING] Authentication Required
 > This endpoint requires authentication: Bearer
 
-Returns daily request and bandwidth counts for the top N countries over the specified period. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.
+Returns daily request and bandwidth counts for the top N countries over the specified period, or for a single country when country is given. Useful for tracking geographic traffic trends. Returns 401 if unauthorized.
 
 **Parameters:**
 
@@ -4505,10 +4526,31 @@ Returns daily request and bandwidth counts for the top N countries over the spec
   - **Type:** `string`
   - **Description:** Number of top countries to include (default: 10, max: 20)
   - **Example:** `10`
+- **`country`** (query) <span class="optional-badge">optional</span>
+  - **Type:** `string`
+  - **Description:** Only return this country, as an ISO 3166-1 alpha-2 code (XX for unknown, T1 for Tor)
+  - **Example:** `GB`
 
 **Responses:**
 
 **200:** Country timeline retrieved successfully
+
+**400:** Bad Request - Invalid input or validation error
+
+**Response 400:**
+
+- **`code`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Machine-readable error code
+  - **Example:** `"VALIDATION_ERROR"`
+- **`message`** <span class="required-badge">required</span>
+  - **Type:** `string`
+  - **Description:** Human-readable error message
+  - **Example:** `"Request validation failed"`
+- **`details`** <span class="optional-badge">optional</span>
+  - **Type:** `object`
+  - **Description:** Additional error details (field-specific validation errors)
+  - **Example:** `{"filename":"Filename is required"}`
 
 **401:** Unauthorised - Authentication required
 

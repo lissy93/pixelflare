@@ -79,7 +79,8 @@ export function getCountryName(code: string): string {
  * Get country flag emoji from ISO code
  */
 export function getCountryFlag(code: string): string {
-  if (!code || code === 'XX') return '🌍';
+  // Cloudflare's XX (unknown) and T1 (Tor) aren't real countries, so they get a globe
+  if (!/^[a-z]{2}$/i.test(code) || code === 'XX') return '🌍';
 
   // Convert ISO code to flag emoji
   const codePoints = code

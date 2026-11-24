@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { goto } from '$app/navigation';
   import { MapPin, AlertCircle, ArrowLeft } from '@lucide/svelte';
   import type { UsageStatsResource } from '@pixflare/shared/types';
   import type { CountryTimelineData } from '$lib/api/client';
@@ -11,7 +12,7 @@
   import TopCountriesSection from '$lib/components/stats/TopCountriesSection.svelte';
   import CountryTimelineChart from '$lib/components/stats/CountryTimelineChart.svelte';
   import WorldMap from '$lib/components/charts/WorldMap.svelte';
-  import { loadCurrentUsageStats } from '$lib/utils/stats-loader';
+  import { countryStatsHref, loadCurrentUsageStats } from '$lib/utils/stats-loader';
   import { getCountryTimeline } from '$lib/api/client';
   import { handleError } from '$lib/utils/errors';
   import { formatCompactNumber } from '$lib/utils/chart-helpers';
@@ -145,12 +146,13 @@
           formatter={mapFormatter}
           label={mapLabel}
           height="450px"
+          onSelect={(code) => void goto(countryStatsHref(code, selectedPeriod))}
         />
       </div>
     </div>
 
     <!-- Top Countries Table -->
-    <TopCountriesSection {stats} {loading} />
+    <TopCountriesSection {stats} days={selectedPeriod} {loading} />
 
     <!-- Country Timeline Chart -->
     <div class="mt-6">

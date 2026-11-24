@@ -141,34 +141,42 @@ export async function getUsageLimits(): Promise<UsageLimitInfo> {
 
 /**
  * Get top referrers' timeline (daily breakdown)
- * Returns daily request counts for the top N referrers
+ * Returns daily request counts for the top N referrers, or just for one host if given
  */
 export async function getReferrerTimeline(
   days: number = 30,
   offset: number = 0,
-  top: number = 10
+  top: number = 10,
+  host?: string
 ): Promise<ReferrerTimelineData[]> {
-  return apiRequest<ReferrerTimelineData[]>(
-    `/v1/analytics/referrers/timeline?days=${days}&offset=${offset}&top=${top}`,
-    {
-      method: 'GET',
-    }
-  );
+  const params = new URLSearchParams({
+    days: String(days),
+    offset: String(offset),
+    top: String(top),
+  });
+  if (host !== undefined) params.set('host', host);
+  return apiRequest<ReferrerTimelineData[]>(`/v1/analytics/referrers/timeline?${params}`, {
+    method: 'GET',
+  });
 }
 
 /**
  * Get top countries' timeline (daily breakdown)
- * Returns daily request and bandwidth counts for the top N countries
+ * Returns daily request and bandwidth counts for the top N countries, or just for one if given
  */
 export async function getCountryTimeline(
   days: number = 30,
   offset: number = 0,
-  top: number = 10
+  top: number = 10,
+  country?: string
 ): Promise<CountryTimelineData[]> {
-  return apiRequest<CountryTimelineData[]>(
-    `/v1/analytics/countries/timeline?days=${days}&offset=${offset}&top=${top}`,
-    {
-      method: 'GET',
-    }
-  );
+  const params = new URLSearchParams({
+    days: String(days),
+    offset: String(offset),
+    top: String(top),
+  });
+  if (country !== undefined) params.set('country', country);
+  return apiRequest<CountryTimelineData[]>(`/v1/analytics/countries/timeline?${params}`, {
+    method: 'GET',
+  });
 }
