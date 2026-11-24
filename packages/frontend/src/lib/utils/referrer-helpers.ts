@@ -3,35 +3,7 @@
  * Helpers for displaying and formatting referrer URLs in analytics
  */
 
-/**
- * Check if referrer is Direct/Unknown (no referrer header)
- */
-export function isDirectReferrer(url: string): boolean {
-  return url === 'Direct' || url === '' || url === 'Unknown' || url === 'Direct/Unknown';
-}
-
-/**
- * Extract domain from full referrer URL
- * Returns the hostname without protocol
- *
- * Examples:
- *   https://example.com/path -> example.com
- *   http://subdomain.example.com:8080/path -> subdomain.example.com
- *   Direct -> Direct
- */
-export function getReferrerDomain(url: string): string {
-  if (isDirectReferrer(url)) {
-    return 'Direct';
-  }
-
-  try {
-    const parsed = new URL(url);
-    return parsed.hostname;
-  } catch {
-    // If URL is malformed, return as-is
-    return url;
-  }
-}
+import { getReferrerHost, isDirectReferrer } from '@pixflare/shared/utils';
 
 /**
  * Format referrer URL for display
@@ -87,34 +59,12 @@ export function getReferrerFavicon(url: string): string | null {
   if (isDirectReferrer(url)) {
     return null;
   }
-  const domain = getReferrerDomain(url);
+  const domain = getReferrerHost(url);
 
   if (domain === 'Direct') {
     return null;
   }
   return `https://favicon.im/${encodeURIComponent(domain)}?throw-error-on-404=true `;
-}
-
-/**
- * Get display name for referrer (shortened for tables/lists)
- *
- * Examples:
- *   https://www.example.com/path -> example.com
- *   https://subdomain.example.com -> subdomain.example.com
- *   Direct -> Direct
- */
-export function getReferrerDisplayName(url: string, includeWww: boolean = false): string {
-  if (isDirectReferrer(url)) {
-    return 'Direct';
-  }
-
-  const domain = getReferrerDomain(url);
-
-  if (!includeWww && domain.startsWith('www.')) {
-    return domain.slice(4);
-  }
-
-  return domain;
 }
 
 /**
@@ -145,12 +95,14 @@ export function parseReferrerDetails(url: string): ReferrerDetails {
 
   try {
     const parsed = new URL(url);
+    // Grouped the same way as the API, so a host's stats page matches its row here
+    const domain = getReferrerHost(url);
     return {
       full_url: url,
-      domain: parsed.hostname,
+      domain,
       path: parsed.pathname + parsed.search + parsed.hash,
       is_direct: false,
-      display_name: getReferrerDisplayName(url),
+      display_name: domain,
       favicon_url: getReferrerFavicon(url),
     };
   } catch {

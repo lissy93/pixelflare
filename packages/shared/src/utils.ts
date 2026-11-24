@@ -111,6 +111,31 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }
 
+// What the referrer column holds for requests sent without a Referer header, old values included
+const DIRECT_REFERRERS = new Set(['', 'Direct', 'Unknown', 'Direct/Unknown']);
+
+/**
+ * Whether a stored referrer means the request had no Referer header
+ */
+export function isDirectReferrer(referrer: string): boolean {
+  return DIRECT_REFERRERS.has(referrer);
+}
+
+/**
+ * Host a referrer URL is grouped under in stats, without www, or 'Direct' if there wasn't one
+ * Anything that doesn't parse as a URL with a host is kept as it is
+ */
+export function getReferrerHost(referrer: string): string {
+  if (isDirectReferrer(referrer)) return 'Direct';
+  try {
+    const { hostname } = new URL(referrer);
+    const host = hostname.startsWith('www.') ? hostname.slice(4) : hostname;
+    return host || referrer;
+  } catch {
+    return referrer;
+  }
+}
+
 /**
  * Create a hash from a string (simple djb2)
  * NOTE: This is NOT cryptographically secure - use crypto API for real hashing

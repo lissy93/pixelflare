@@ -9,8 +9,8 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { ANALYTICS_TOP_REFERRERS_LIMIT } from '@pixflare/config';
 import type { Env, UsageStatsResource } from '@pixflare/shared/types';
+import { getReferrerHost } from '@pixflare/shared/utils';
 import { getCurrentDateUTC, getDateDaysAgo, isAnalyticsEnabled } from '@/lib/analytics';
-import { extractDomain } from '@/lib/analytics-utils';
 import { getDailyTrimmedThrough } from './retention';
 import {
   ANALYTICS_DIMENSIONS,
@@ -312,7 +312,7 @@ export async function getReferrerTimeline(
   const domainTotals = new Map<string, number>();
 
   for (const row of results) {
-    const domain = extractDomain(row.value);
+    const domain = getReferrerHost(row.value);
     const date = row.date;
     const requests = row.requests;
     const bandwidth_bytes = row.bandwidth_bytes;
