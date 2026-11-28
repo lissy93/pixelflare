@@ -67,8 +67,9 @@
       {#if tags.length > 0}
         <span>·</span>
         {#each tags.slice(0, maxVisibleTags) as tag, i}
-          <a href="/app/tags/{tag}" class="hover:underline">#{tag}</a
-          >{#if i < Math.min(tags.length, maxVisibleTags) - 1}<span>,</span>{/if}
+          <a href="/app/tags/{tag}" class="hover:underline">
+            #{tag}
+          </a>{#if i < Math.min(tags.length, maxVisibleTags) - 1}<span>,</span>{/if}
         {/each}
         {#if tags.length > maxVisibleTags}
           <span class="opacity-40">+{tags.length - maxVisibleTags}</span>

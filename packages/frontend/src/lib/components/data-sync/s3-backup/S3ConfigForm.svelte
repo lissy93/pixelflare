@@ -214,9 +214,9 @@
 
   <div class="flex gap-2 justify-end">
     {#if onCancel}
-      <button type="button" class="btn" onclick={onCancel} disabled={saving}
-        >{t(m.common_cancel)}</button
-      >
+      <button type="button" class="btn" onclick={onCancel} disabled={saving}>
+        {t(m.common_cancel)}
+      </button>
     {/if}
     <button type="submit" class="btn btn-primary" disabled={saving}>
       {saving ? 'Saving...' : isEditing ? 'Update Configuration' : 'Save Configuration'}

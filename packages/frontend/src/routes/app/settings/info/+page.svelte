@@ -166,22 +166,27 @@
               target="_blank"
               rel="noopener noreferrer"
               class="link link-primary"
-              >{SITE.title}
+            >
+              {SITE.title}
             </a>
             {t(m.settings_info_licensed_under)}
             <a
               href={LICENSE.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="link link-primary">{LICENSE.name}</a
+              class="link link-primary"
             >
+              {LICENSE.name}
+            </a>
             ©
             <a
               href={LICENSE.authorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="link link-primary">{LICENSE.author}</a
+              class="link link-primary"
             >
+              {LICENSE.author}
+            </a>
             {LICENSE.date}
           </p>
         </div>

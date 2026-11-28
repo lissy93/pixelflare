@@ -91,9 +91,9 @@
     <div class="space-y-4">
       <p class="text-sm text-base-content/70">
         {t(m.settings_saved_variants_save_description)}
-        <a href="/app/settings/embed-settings" class="link link-primary"
-          >{t(m.settings_embed_settings_title)}</a
-        >
+        <a href="/app/settings/embed-settings" class="link link-primary">
+          {t(m.settings_embed_settings_title)}
+        </a>
         {t(m.common_page)}.
       </p>
 

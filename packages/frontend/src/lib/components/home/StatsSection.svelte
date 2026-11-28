@@ -38,9 +38,9 @@
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-500/10 rounded-full mb-3">
           <TrendingUp size={14} class="text-yellow-500" />
-          <span class="text-xs font-medium text-yellow-500 uppercase tracking-wider"
-            >{t(m.home_stats_badge)}</span
-          >
+          <span class="text-xs font-medium text-yellow-500 uppercase tracking-wider">
+            {t(m.home_stats_badge)}
+          </span>
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
           {t(m.home_stats_title_prefix)}

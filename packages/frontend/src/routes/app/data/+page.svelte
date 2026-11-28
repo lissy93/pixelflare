@@ -458,14 +458,14 @@
           theme, language and accessibility options
         </li>
         <li>
-          <a class="text-primary hover:underline" href="/app/settings/embed-settings"
-            >{t(m.settings_imageView)}</a
-          > - Configure image embed and display settings
+          <a class="text-primary hover:underline" href="/app/settings/embed-settings">
+            {t(m.settings_imageView)}
+          </a> - Configure image embed and display settings
         </li>
         <li>
-          <a class="text-primary hover:underline" href="/app/settings/upload-settings"
-            >{t(m.settings_uploadConfig)}</a
-          > - Specify default upload parameters
+          <a class="text-primary hover:underline" href="/app/settings/upload-settings">
+            {t(m.settings_uploadConfig)}
+          </a> - Specify default upload parameters
         </li>
       </ul>
     {/snippet}
@@ -485,9 +485,10 @@
       <p>
         Pixelflare provides data removal tools, to help you manage your data in accordance with
         privacy regulations. Deleted content is retained for a configurable period before permanent
-        eradication. You can view pending removals in the <a href="/app/recycle-bin">recycle bin</a
-        >, to restore or permanently erase them immediately. We will never delete any data without
-        your consent.
+        eradication. You can view pending removals in the <a href="/app/recycle-bin">
+          recycle bin
+        </a>, to restore or permanently erase them immediately. We will never delete any data
+        without your consent.
       </p>
     {/snippet}
 

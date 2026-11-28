@@ -334,9 +334,9 @@
       <div class="text-center mb-12" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-sky-500/10 rounded-full mb-3">
           <Zap size={14} class="text-sky-500" />
-          <span class="text-xs font-medium text-sky-500 uppercase tracking-wider"
-            >{t(m.home_pricing_badge_affordable)}</span
-          >
+          <span class="text-xs font-medium text-sky-500 uppercase tracking-wider">
+            {t(m.home_pricing_badge_affordable)}
+          </span>
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -461,8 +461,9 @@
           >
             <div class="flex items-center gap-3">
               <Telescope size={20} class="text-sky-400" />
-              <span class="font-semibold text-sm">{t(m.home_pricing_feature_comparison_title)}</span
-              >
+              <span class="font-semibold text-sm">
+                {t(m.home_pricing_feature_comparison_title)}
+              </span>
             </div>
             <ChevronDown
               size={20}
@@ -477,21 +478,21 @@
                 <table class="w-full text-sm">
                   <thead>
                     <tr class="border-b border-base-300">
-                      <th class="text-left py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_feature)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_free)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_starter)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_pro)}</th
-                      >
-                      <th class="text-center py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_feature_comparison_table_header_self_hosted)}</th
-                      >
+                      <th class="text-left py-3 px-2 font-semibold">
+                        {t(m.home_pricing_feature_comparison_table_header_feature)}
+                      </th>
+                      <th class="text-center py-3 px-2 font-semibold">
+                        {t(m.home_pricing_feature_comparison_table_header_free)}
+                      </th>
+                      <th class="text-center py-3 px-2 font-semibold">
+                        {t(m.home_pricing_feature_comparison_table_header_starter)}
+                      </th>
+                      <th class="text-center py-3 px-2 font-semibold">
+                        {t(m.home_pricing_feature_comparison_table_header_pro)}
+                      </th>
+                      <th class="text-center py-3 px-2 font-semibold">
+                        {t(m.home_pricing_feature_comparison_table_header_self_hosted)}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -567,21 +568,21 @@
                 <table class="w-full text-sm">
                   <thead>
                     <tr class="border-b border-base-300">
-                      <th class="text-left py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_service)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_free)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_starter)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_pro)}</th
-                      >
-                      <th class="text-right py-3 px-2 font-semibold"
-                        >{t(m.home_pricing_cost_breakdown_table_header_self_hosted)}</th
-                      >
+                      <th class="text-left py-3 px-2 font-semibold">
+                        {t(m.home_pricing_cost_breakdown_table_header_service)}
+                      </th>
+                      <th class="text-right py-3 px-2 font-semibold">
+                        {t(m.home_pricing_cost_breakdown_table_header_free)}
+                      </th>
+                      <th class="text-right py-3 px-2 font-semibold">
+                        {t(m.home_pricing_cost_breakdown_table_header_starter)}
+                      </th>
+                      <th class="text-right py-3 px-2 font-semibold">
+                        {t(m.home_pricing_cost_breakdown_table_header_pro)}
+                      </th>
+                      <th class="text-right py-3 px-2 font-semibold">
+                        {t(m.home_pricing_cost_breakdown_table_header_self_hosted)}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -607,14 +608,17 @@
                       <tr class="border-b border-base-300/50 {i % 2 === 0 ? 'bg-base-200/30' : ''}">
                         <td class="py-2.5 px-2">{cost.service}</td>
                         <td class="text-right py-2.5 px-2 font-mono text-success">{cost.free}</td>
-                        <td class="text-right py-2.5 px-2 font-mono text-success">{cost.starter}</td
-                        >
+                        <td class="text-right py-2.5 px-2 font-mono text-success">
+                          {cost.starter}
+                        </td>
                         <td class="text-right py-2.5 px-2 font-mono text-success">{cost.pro}</td>
                         <td
                           class="text-right py-2.5 px-2 font-mono {cost.selfHosted === '$0'
                             ? 'text-success'
-                            : 'text-warning font-semibold'}">{cost.selfHosted}</td
+                            : 'text-warning font-semibold'}"
                         >
+                          {cost.selfHosted}
+                        </td>
                       </tr>
                     {/each}
                   </tbody>

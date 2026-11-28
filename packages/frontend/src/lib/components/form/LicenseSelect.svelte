@@ -40,9 +40,9 @@
   {#if customLicenses.length > 0}
     <optgroup label="Custom Licenses">
       {#each customLicenses as license}
-        <option value={`custom:${license.id}`} title={license.spdx_identifier || 'Custom license'}
-          >{license.name}</option
-        >
+        <option value={`custom:${license.id}`} title={license.spdx_identifier || 'Custom license'}>
+          {license.name}
+        </option>
       {/each}
     </optgroup>
   {/if}

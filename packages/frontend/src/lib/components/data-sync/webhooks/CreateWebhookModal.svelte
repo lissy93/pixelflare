@@ -153,8 +153,9 @@
             disabled={creating}
             required
           />
-          <span class="label-text-alt opacity-70 mt-1">HTTPS only, no localhost or private IPs</span
-          >
+          <span class="label-text-alt opacity-70 mt-1">
+            HTTPS only, no localhost or private IPs
+          </span>
         </div>
 
         <div class="form-control">

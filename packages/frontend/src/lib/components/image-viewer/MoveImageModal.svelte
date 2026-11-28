@@ -158,13 +158,13 @@
           <p class="font-medium mb-1">Important: URL will change</p>
           <p class="mb-2">
             Moving this image will change its URL from
-            <code class="text-xs bg-base-100/10 px-1 py-0.5 rounded"
-              >/{currentAlbum}/{image.filename}</code
-            >
+            <code class="text-xs bg-base-100/10 px-1 py-0.5 rounded">
+              /{currentAlbum}/{image.filename}
+            </code>
             to
-            <code class="text-xs bg-base-100/10 px-1 py-0.5 rounded"
-              >/{selectedAlbum}/{image.filename}</code
-            >
+            <code class="text-xs bg-base-100/10 px-1 py-0.5 rounded">
+              /{selectedAlbum}/{image.filename}
+            </code>
           </p>
           <p>
             You'll need to update links wherever you're using this image. The old URL will redirect,

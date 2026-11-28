@@ -99,9 +99,9 @@
             <div class="w-2.5 h-2.5 rounded-sm bg-secondary"></div>
             <div class="w-2.5 h-2.5 rounded-sm bg-accent"></div>
           </div>
-          <span class="text-sm truncate flex-1 text-left {isActive ? 'font-medium' : ''}"
-            >{theme.label}</span
-          >
+          <span class="text-sm truncate flex-1 text-left {isActive ? 'font-medium' : ''}">
+            {theme.label}
+          </span>
         </button>
       {/each}
 

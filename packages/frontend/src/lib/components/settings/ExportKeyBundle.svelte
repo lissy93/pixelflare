@@ -71,11 +71,11 @@
 
     <div class="form-control mt-4">
       <label class="label" for="passphrase">
-        <span class="label-text font-medium"
-          >{t(m.settings_encryption_export_password_label)} ({t(m.form_validation_minLength, {
+        <span class="label-text font-medium">
+          {t(m.settings_encryption_export_password_label)} ({t(m.form_validation_minLength, {
             min: MIN_PASSPHRASE_LENGTH,
-          })})</span
-        >
+          })})
+        </span>
       </label>
       <div class="flex gap-2">
         <input

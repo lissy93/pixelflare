@@ -28,8 +28,9 @@
     <ol class="list-decimal list-inside space-y-1 text-sm">
       <li>
         {t(m.apiKeys_generateKey)}
-        <a href="/app/settings/api-keys" class:text-primary={standalone}>{t(m.apiKeys_newApiKey)}</a
-        >
+        <a href="/app/settings/api-keys" class:text-primary={standalone}>
+          {t(m.apiKeys_newApiKey)}
+        </a>
         {t(m.apiKeys_withScopes)}
       </li>
       <li>

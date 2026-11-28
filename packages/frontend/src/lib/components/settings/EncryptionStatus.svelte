@@ -94,9 +94,9 @@
               <td>v{status.tmk_version}</td>
             </tr>
             <tr>
-              <td class="font-medium opacity-70"
-                >{t(m.settings_encryption_status_images_encrypted)}</td
-              >
+              <td class="font-medium opacity-70">
+                {t(m.settings_encryption_status_images_encrypted)}
+              </td>
               <td>{formatNumber(status.encrypted_count)}</td>
             </tr>
             <tr>

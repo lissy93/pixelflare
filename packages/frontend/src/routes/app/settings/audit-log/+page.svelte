@@ -303,9 +303,9 @@
                 <option value="album">{t(m.settings_audit_log_resource_album)}</option>
                 <option value="tag">{t(m.settings_audit_log_resource_tag)}</option>
                 <option value="api_key">{t(m.settings_audit_log_resource_api_key)}</option>
-                <option value="backup_config"
-                  >{t(m.settings_audit_log_resource_backup_config)}</option
-                >
+                <option value="backup_config">
+                  {t(m.settings_audit_log_resource_backup_config)}
+                </option>
                 <option value="favourite">{t(m.settings_audit_log_resource_favourite)}</option>
               </select>
             </div>
@@ -353,9 +353,9 @@
             </div>
 
             <div class="form-control pt-8">
-              <button class="btn btn-sm btn-ghost" onclick={clearFilters}
-                >{t(m.settings_audit_log_clear_filters)}</button
-              >
+              <button class="btn btn-sm btn-ghost" onclick={clearFilters}>
+                {t(m.settings_audit_log_clear_filters)}
+              </button>
             </div>
           </div>
         </div>
@@ -412,8 +412,10 @@
                       {:else}
                         <span
                           class="block text-xs opacity-50 truncate max-w-[120px]"
-                          title={log.resource_id}>{log.resource_id}</span
+                          title={log.resource_id}
                         >
+                          {log.resource_id}
+                        </span>
                       {/if}
                     {/if}
                   </td>

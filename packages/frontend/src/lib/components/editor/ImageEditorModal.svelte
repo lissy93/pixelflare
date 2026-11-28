@@ -613,9 +613,9 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label for="contrast-slider" class="text-sm font-medium">Contrast</label>
-                <span class="text-xs font-mono"
-                  >{contrastAmount > 0 ? '+' : ''}{contrastAmount}</span
-                >
+                <span class="text-xs font-mono">
+                  {contrastAmount > 0 ? '+' : ''}{contrastAmount}
+                </span>
               </div>
               <input
                 id="contrast-slider"
@@ -709,9 +709,9 @@
                   {t(m.editor_apply)}
                 </button>
               {:else}
-                <span class="text-xs opacity-70 text-center w-full"
-                  >{t(m.editor_adjust_preview)}</span
-                >
+                <span class="text-xs opacity-70 text-center w-full">
+                  {t(m.editor_adjust_preview)}
+                </span>
               {/if}
             </div>
           </div>
@@ -1006,9 +1006,9 @@
                         class="range range-sm range-primary w-48"
                         bind:value={quality}
                       />
-                      <span class="text-sm font-mono w-12 text-right"
-                        >{Math.round(quality * 100)}%</span
-                      >
+                      <span class="text-sm font-mono w-12 text-right">
+                        {Math.round(quality * 100)}%
+                      </span>
                     </div>
                   {:else}
                     <span class="text-sm opacity-70">{t(m.editor_pngLossless)}</span>
