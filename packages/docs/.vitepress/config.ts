@@ -32,10 +32,10 @@ export default withPwa(
         display: 'standalone',
         icons: [
           {
-            src: '/docs/logo.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
+            src: '/docs/logo.png',
+            sizes: '152x152',
+            type: 'image/png',
+            purpose: 'any',
           },
         ],
       },
@@ -169,7 +169,7 @@ export default withPwa(
           url: 'https://pixelflare.cc',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://pixelflare.cc/docs/logo.svg',
+            url: 'https://pixelflare.cc/docs/logo.png',
           },
         },
         mainEntityOfPage: {
@@ -182,7 +182,7 @@ export default withPwa(
     },
 
     themeConfig: {
-      logo: '/logo.svg',
+      logo: '/logo.png',
 
       outline: [2, 4],
 
