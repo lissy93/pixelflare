@@ -119,9 +119,9 @@
         </div>
       </div>
       <div class="modal-action">
-        <button type="button" class="btn btn-primary w-full" onclick={handleClose}
-          >{t(m.api_keys_done)}</button
-        >
+        <button type="button" class="btn btn-primary w-full" onclick={handleClose}>
+          {t(m.api_keys_done)}
+        </button>
       </div>
     {:else}
       <form

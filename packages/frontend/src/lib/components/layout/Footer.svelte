@@ -49,21 +49,27 @@
           href="https://github.com/lissy93/pixelflare"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">{t(m.footer_github)}</a
+          rel="noopener noreferrer"
         >
+          {t(m.footer_github)}
+        </a>
         <a href="/docs" class="link link-hover">{t(m.footer_documentation)}</a>
         <a
           href="https://pixelflare.cc/api/v1/docs"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">{t(m.footer_api_spec)}</a
+          rel="noopener noreferrer"
         >
+          {t(m.footer_api_spec)}
+        </a>
         <a
           href="https://apps.aliciasykes.com"
           class="link link-hover"
           target="_blank"
-          rel="noopener noreferrer">{t(m.footer_more_apps)}</a
+          rel="noopener noreferrer"
         >
+          {t(m.footer_more_apps)}
+        </a>
       </nav>
 
       <!-- Legal Section (Fully Dynamic - All Legal Docs) -->
@@ -112,15 +118,19 @@
             href="https://github.com/lissy93"
             target="_blank"
             rel="noopener noreferrer"
-            class="underline">{t(m.footer_aliciaSykes)}</a
+            class="underline"
           >
+            {t(m.footer_aliciaSykes)}
+          </a>
         </p>
         <p>
           {t(m.footer_made_possible)}<a
             href="https://pixelflare.cc/docs/overview/attributions"
             class="underline hover:text-pink-400 transition-colors"
-            aria-label="View sponsors and attributions">{t(m.footer_kind_sponsors)}</a
-          >.
+            aria-label="View sponsors and attributions"
+          >
+            {t(m.footer_kind_sponsors)}
+          </a>.
         </p>
         <div class="flex gap-2 mt-2">
           <a

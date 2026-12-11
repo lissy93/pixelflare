@@ -35,9 +35,9 @@
       <div class="text-center mb-8" use:scrollReveal={{ duration: 600 }}>
         <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-pink-400/10 rounded-full mb-3">
           <GithubIcon size={14} class="text-pink-400" />
-          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider"
-            >{t(m.home_deployment_badge)}</span
-          >
+          <span class="text-xs font-medium text-pink-400 uppercase tracking-wider">
+            {t(m.home_deployment_badge)}
+          </span>
         </div>
         <h2 class="text-3xl md:text-4xl font-bold mb-3">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -83,14 +83,14 @@
                   <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
                       <Icon size={16} class="text-pink-400" />
-                      <span class="font-semibold text-sm"
-                        >{t(
+                      <span class="font-semibold text-sm">
+                        {t(
                           m[step.titleKey as keyof typeof m] as (
                             inputs?: Record<string, unknown>,
                             options?: Record<string, unknown>
                           ) => string
-                        )}</span
-                      >
+                        )}
+                      </span>
                     </div>
                     <p class="text-xs text-base-content/60">
                       {t(

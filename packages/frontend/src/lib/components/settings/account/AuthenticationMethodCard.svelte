@@ -230,8 +230,10 @@
             href="https://pixelflare.cc/docs/deploy/config/authentication"
             target="_blank"
             class="underline font-medium"
-            rel="noopener noreferrer">{t(m.settings_account_auth_docs_link)}</a
+            rel="noopener noreferrer"
           >
+            {t(m.settings_account_auth_docs_link)}
+          </a>
           {t(m.settings_account_auth_docs_suffix)}
         </p>
       </div>

@@ -33,7 +33,7 @@
       })}
     </div>
   </div>
-  <a href="/app/settings/usage" class="btn btn-sm btn-ghost"
-    >{t(m.usage_limit_alert_view_details)}</a
-  >
+  <a href="/app/settings/usage" class="btn btn-sm btn-ghost">
+    {t(m.usage_limit_alert_view_details)}
+  </a>
 </div>

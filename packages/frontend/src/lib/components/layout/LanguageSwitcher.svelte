@@ -103,9 +103,9 @@
           {:else}
             <Globe class="h-4 w-4 flex-shrink-0 opacity-70" />
           {/if}
-          <span class="text-sm truncate flex-1 text-left {isActive ? 'font-bold ' : ''}"
-            >{language.localName}</span
-          >
+          <span class="text-sm truncate flex-1 text-left {isActive ? 'font-bold ' : ''}">
+            {language.localName}
+          </span>
         </button>
       {/each}
     </div>

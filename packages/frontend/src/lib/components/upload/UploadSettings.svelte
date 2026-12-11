@@ -90,9 +90,9 @@
         tooltip={LOCKED_VISIBILITY_MESSAGE}
       >
         {#each VISIBILITY_OPTIONS as visibilityOption}
-          <option value={visibilityOption.key} title={visibilityOption.description}
-            >{visibilityOption.name}</option
-          >
+          <option value={visibilityOption.key} title={visibilityOption.description}>
+            {visibilityOption.name}
+          </option>
         {/each}
       </Select>
 
@@ -105,9 +105,9 @@
         tooltip="Set when all images should automatically be deleted"
       >
         {#each EXPIRATION_OPTIONS as expirationOption}
-          <option value={expirationOption.key} title={expirationOption.description}
-            >{expirationOption.name}</option
-          >
+          <option value={expirationOption.key} title={expirationOption.description}>
+            {expirationOption.name}
+          </option>
         {/each}
       </Select>
 
@@ -124,8 +124,10 @@
             />
             <span
               class="label-text font-medium tooltip tooltip-right"
-              data-tip={NSFW_LOCKED_MESSAGE}>NSFW</span
+              data-tip={NSFW_LOCKED_MESSAGE}
             >
+              NSFW
+            </span>
           </label>
         </div>
 
@@ -141,8 +143,9 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Remove EXIF data from images on upload (applied to all files)"
-              >{t(m.upload_stripMetadata)}</span
             >
+              {t(m.upload_stripMetadata)}
+            </span>
           </label>
         </div>
 
@@ -158,8 +161,9 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Keep the file extension in the filename (applied to all files)"
-              >{t(m.upload_preserveExtension)}</span
             >
+              {t(m.upload_preserveExtension)}
+            </span>
           </label>
         </div>
 
@@ -175,8 +179,9 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Encrypt images at rest with AES-256-GCM (requires encryption to be enabled in settings)"
-              >{t(m.upload_encryptAtRest)}</span
             >
+              {t(m.upload_encryptAtRest)}
+            </span>
           </label>
         </div>
 
@@ -195,8 +200,9 @@
             <span
               class="label-text font-medium tooltip tooltip-right"
               data-tip="Write license information into the image file's metadata (XMP/IPTC)"
-              >Embed License in File</span
             >
+              Embed License in File
+            </span>
           </label>
         </div>
       </div>

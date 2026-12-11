@@ -113,12 +113,12 @@
           class="select select-bordered w-full focus:select-primary focus:outline-none"
           disabled={updating}
         >
-          <option value="private"
-            >{t(m.albums_visibilityPrivate)} - {t(m.albums_notListedOnProfile)}</option
-          >
-          <option value="public"
-            >{t(m.albums_visibilityPublic)} - {t(m.albums_listedOnProfile)}</option
-          >
+          <option value="private">
+            {t(m.albums_visibilityPrivate)} - {t(m.albums_notListedOnProfile)}
+          </option>
+          <option value="public">
+            {t(m.albums_visibilityPublic)} - {t(m.albums_listedOnProfile)}
+          </option>
         </select>
         <div class="label">
           <span class="label-text-alt opacity-70">

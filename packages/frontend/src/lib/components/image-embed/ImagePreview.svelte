@@ -99,9 +99,9 @@
           </div>
           <div class="flex justify-between">
             <span class="text-base-content/60">{t(m.image_embed_preview_format)}:</span>
-            <span class="font-medium uppercase"
-              >{image.info.content_type?.split('/')[1] || 'Unknown'}</span
-            >
+            <span class="font-medium uppercase">
+              {image.info.content_type?.split('/')[1] || 'Unknown'}
+            </span>
           </div>
           {#if fileSize}
             <div class="flex justify-between">

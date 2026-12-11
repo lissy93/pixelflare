@@ -170,11 +170,11 @@
         onclick={handleCtaClick}
         class="cta-button btn btn-primary btn-lg text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-101 group relative overflow-hidden"
       >
-        <span class="relative z-10"
-          >{authStore.isAuthenticated
+        <span class="relative z-10">
+          {authStore.isAuthenticated
             ? t(m.home_hero_cta_authenticated)
-            : t(m.home_hero_cta_default)}</span
-        >
+            : t(m.home_hero_cta_default)}
+        </span>
         <ArrowRight
           class="ml-2 group-hover:translate-x-1 transition-transform relative z-10"
           size={20}

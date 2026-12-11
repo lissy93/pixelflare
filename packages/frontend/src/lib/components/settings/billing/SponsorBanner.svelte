@@ -19,8 +19,10 @@
         href="https://github.com/sponsors/lissy93"
         target="_blank"
         rel="noopener noreferrer"
-        class="link link-hover font-semibold">Become a sponsor</a
+        class="link link-hover font-semibold"
       >
+        Become a sponsor
+      </a>
     {/if}
   </span>
 </div>

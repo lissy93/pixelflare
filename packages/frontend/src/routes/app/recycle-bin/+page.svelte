@@ -212,16 +212,16 @@
           d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
         ></path>
       </svg>
-      <span
-        >Deleted images can be reinstated or immediately erased by right-clicking or using the
-        multi-select</span
-      >
+      <span>
+        Deleted images can be reinstated or immediately erased by right-clicking or using the
+        multi-select
+      </span>
     </div>
     <div class="alert alert-warning alert-soft">
       <TriangleAlert class="w-5 h-5" />
-      <span
-        >Images are automatically permanently deleted {DELETION_RETENTION_DAYS} days after deletion.</span
-      >
+      <span>
+        Images are automatically permanently deleted {DELETION_RETENTION_DAYS} days after deletion.
+      </span>
     </div>
   </div>
 
