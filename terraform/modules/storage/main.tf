@@ -83,6 +83,9 @@ resource "cloudflare_d1_database" "main" {
   account_id = var.account_id
   name       = "${var.name_prefix}-${var.d1_database_name}"
 
+  # Matches the live setting, v5 plans an update on every run without it
+  read_replication = { mode = "disabled" }
+
   # Holds all the metadata, a replace would wipe it
   lifecycle {
     prevent_destroy = true

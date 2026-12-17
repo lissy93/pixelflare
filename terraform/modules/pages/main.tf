@@ -22,6 +22,7 @@ resource "cloudflare_pages_project" "frontend" {
     production = {
       compatibility_date  = var.compatibility_date
       compatibility_flags = var.compatibility_flags
+      fail_open           = false # v5 defaults to true, v4 and the live project use false
 
       # Only set VITE_API_URL if api_host is provided (subdomain mode)
       # If not set, frontend defaults to '/api' (gateway mode)
@@ -33,6 +34,7 @@ resource "cloudflare_pages_project" "frontend" {
     preview = {
       compatibility_date  = var.compatibility_date
       compatibility_flags = var.compatibility_flags
+      fail_open           = false # v5 defaults to true, v4 and the live project use false
 
       # Only set VITE_API_URL if api_host is provided (subdomain mode)
       # If not set, frontend defaults to '/api' (gateway mode)
