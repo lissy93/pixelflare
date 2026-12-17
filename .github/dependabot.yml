@@ -49,6 +49,10 @@ updates:
       security:
         applies-to: security-updates
         patterns: ['*']
+    ignore:
+      # TODO: v9+ drops Cloudflare Pages, so the frontend needs moving to Workers first
+      - dependency-name: '@sveltejs/adapter-cloudflare'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: terraform
     directory: /terraform
