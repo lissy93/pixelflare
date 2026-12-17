@@ -43,6 +43,14 @@ resource "cloudflare_pages_project" "frontend" {
       } : {}
     }
   }
+
+  # Wrangler sets this hash when it deploys the frontend, so leave it to Wrangler
+  lifecycle {
+    ignore_changes = [
+      deployment_configs.production.wrangler_config_hash,
+      deployment_configs.preview.wrangler_config_hash,
+    ]
+  }
 }
 
 # Custom domain for Pages
