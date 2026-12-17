@@ -1,6 +1,6 @@
 output "worker_script_name" {
   description = "Name of the Worker script"
-  value       = cloudflare_workers_script.api.name
+  value       = cloudflare_workers_script.api.script_name
 }
 
 output "worker_script_id" {

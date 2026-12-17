@@ -69,6 +69,6 @@ updates:
       terraform:
         patterns: ['*']
     ignore:
-      # TODO: Update this stuff proper, needs some migration/re-write
+      # Majors rewrite resources and state, so they're done by hand with a reviewed plan
       - dependency-name: cloudflare/cloudflare
         update-types: ['version-update:semver-major']

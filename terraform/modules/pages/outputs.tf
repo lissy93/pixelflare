@@ -10,7 +10,7 @@ output "subdomain" {
 
 output "custom_domain" {
   description = "Custom domain for the Pages project"
-  value       = cloudflare_pages_domain.app.domain
+  value       = cloudflare_pages_domain.app.name
 }
 
 output "custom_domain_status" {

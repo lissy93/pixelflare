@@ -42,11 +42,6 @@ variable "app_domain" {
   type        = string
 }
 
-variable "app_subdomain" {
-  description = "App subdomain (e.g., app)"
-  type        = string
-}
-
 variable "api_host" {
   description = "API host for VITE_API_URL environment variable"
   type        = string

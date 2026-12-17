@@ -34,13 +34,15 @@ moved {
 # ============================================================================
 
 resource "cloudflare_r2_bucket" "images" {
-  account_id = var.account_id
-  name       = "${var.name_prefix}-${var.r2_bucket_name}"
-  location   = var.r2_location
+  account_id    = var.account_id
+  name          = "${var.name_prefix}-${var.r2_bucket_name}"
+  location      = var.r2_location
+  storage_class = var.r2_storage_class
 
-  # Note: storage_class is not yet exposed in Terraform provider
-  # Default storage class is "Standard" which is suitable for CDN use
-  # To change: Use Cloudflare dashboard or Wrangler CLI after creation
+  # Holds every uploaded image, a replace would wipe them
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # ============================================================================
@@ -80,6 +82,14 @@ resource "cloudflare_r2_bucket" "images" {
 resource "cloudflare_d1_database" "main" {
   account_id = var.account_id
   name       = "${var.name_prefix}-${var.d1_database_name}"
+
+  # Matches the live setting, v5 plans an update on every run without it
+  read_replication = { mode = "disabled" }
+
+  # Holds all the metadata, a replace would wipe it
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # KV Namespace for caching
@@ -93,7 +103,7 @@ resource "cloudflare_queue" "variant_queue" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
-  name       = "${var.name_prefix}-image-processing-queue"
+  queue_name = "${var.name_prefix}-image-processing-queue"
 }
 
 # Queue for S3 backup sync
@@ -101,7 +111,7 @@ resource "cloudflare_queue" "backup_queue" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
-  name       = "${var.name_prefix}-backup-queue"
+  queue_name = "${var.name_prefix}-backup-queue"
 }
 
 # Queue for custom domain verification
@@ -109,7 +119,7 @@ resource "cloudflare_queue" "custom_domain_queue" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
-  name       = "${var.name_prefix}-custom-domain-queue"
+  queue_name = "${var.name_prefix}-custom-domain-queue"
 }
 
 # Queue for webhook delivery
@@ -117,7 +127,7 @@ resource "cloudflare_queue" "webhook_queue" {
   count = var.enable_queues ? 1 : 0
 
   account_id = var.account_id
-  name       = "${var.name_prefix}-webhook-queue"
+  queue_name = "${var.name_prefix}-webhook-queue"
 }
 
 # ============================================================================

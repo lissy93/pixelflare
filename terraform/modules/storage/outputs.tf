@@ -35,7 +35,7 @@ output "variant_queue_id" {
 
 output "variant_queue_name" {
   description = "Variant processing queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].name : null
+  value       = var.enable_queues ? cloudflare_queue.variant_queue[0].queue_name : null
 }
 
 output "backup_queue_id" {
@@ -45,7 +45,7 @@ output "backup_queue_id" {
 
 output "backup_queue_name" {
   description = "Backup sync queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].name : null
+  value       = var.enable_queues ? cloudflare_queue.backup_queue[0].queue_name : null
 }
 
 output "custom_domain_queue_id" {
@@ -55,7 +55,7 @@ output "custom_domain_queue_id" {
 
 output "custom_domain_queue_name" {
   description = "Custom domain verification queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.custom_domain_queue[0].name : null
+  value       = var.enable_queues ? cloudflare_queue.custom_domain_queue[0].queue_name : null
 }
 
 output "webhook_queue_id" {
@@ -65,7 +65,7 @@ output "webhook_queue_id" {
 
 output "webhook_queue_name" {
   description = "Webhook delivery queue name (if enabled)"
-  value       = var.enable_queues ? cloudflare_queue.webhook_queue[0].name : null
+  value       = var.enable_queues ? cloudflare_queue.webhook_queue[0].queue_name : null
 }
 
 output "vectorize_index_name" {
