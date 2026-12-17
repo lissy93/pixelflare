@@ -116,7 +116,7 @@ Complete list of all external dependencies with licenses.
 | [tslib](https://www.typescriptlang.org/)                                                                       | [0BSD](https://tldrlegal.com/license/0-bsd)                                    | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
 | [tsx](https://tsx.hirok.io)                                                                                    | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | API, Frontend       |
 | [typescript](https://www.typescriptlang.org/)                                                                  | [Apache-2.0](<https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)>)  | <span class="license-permissive">✓ Permissive</span>       | Pixflare, Tooling   |
-| [typescript-eslint](https://typescript-eslint.io/packages/typescript-eslint)                                   | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
+| [typescript-eslint](https://typescript-eslint.io/packages/typescript-eslint/)                                  | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs, Tooling       |
 | [vite](https://vite.dev)                                                                                       | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Frontend            |
 | [vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa#readme)                                          | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
 | [vitepress](https://vitepress.dev/)                                                                            | [MIT](https://tldrlegal.com/license/mit-license)                               | <span class="license-permissive">✓ Permissive</span>       | Docs                |
@@ -302,6 +302,6 @@ You can read the full license text [here](http://choosealicense.com/licenses/0bs
 
 Auto-generated from all `package.json` files. Run `pnpm docs:gen` to update.
 
-Last updated: 2026-11-02
+Last updated: 2026-12-17
 :::
 <!-- END_license-info -->
