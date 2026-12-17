@@ -27,10 +27,10 @@ resource "cloudflare_ruleset" "r2_protection" {
   kind        = "zone"
   phase       = "http_request_firewall_custom"
 
-  rules {
+  rules = [{
     action      = "block"
     description = "Block direct R2 access (allow only Cloudflare Image Resizing)"
     expression  = "(http.host eq \"${var.r2_custom_domain}\") and not any(http.request.headers[\"via\"][*] contains \"image-resizing\")"
     enabled     = true
-  }
+  }]
 }

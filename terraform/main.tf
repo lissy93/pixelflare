@@ -33,8 +33,10 @@ locals {
 # ============================================================================
 
 data "cloudflare_zone" "main" {
-  account_id = var.cloudflare_account_id
-  name       = var.domain
+  filter = {
+    name    = var.domain
+    account = { id = var.cloudflare_account_id }
+  }
 }
 
 # ============================================================================
@@ -259,9 +261,8 @@ module "pages" {
   account_id = var.cloudflare_account_id
   zone_id    = data.cloudflare_zone.main.id
 
-  project_name  = "${local.name_prefix}-frontend"
-  app_domain    = local.app_domain
-  app_subdomain = var.subdomains.app
+  project_name = "${local.name_prefix}-frontend"
+  app_domain   = local.app_domain
   # When gateway is enabled, don't set api_host - frontend will use relative path '/api'
   # When gateway is disabled, use the subdomain 'api.domain.com'
   api_host = var.enable_gateway ? "" : local.api_domain

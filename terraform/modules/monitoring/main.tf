@@ -42,29 +42,31 @@ resource "cloudflare_healthcheck" "api_status" {
   # Check every 60 seconds
   check_regions = var.health_check_regions
   type          = "HTTPS"
-  port          = 443
-  method        = "GET"
   timeout       = 10
   retries       = 2
   interval      = 60
-
-  # Expect 200 status code
-  expected_codes = ["200"]
-
-  # Check response body contains expected status
-  expected_body = "\"status\":"
-
-  # Follow redirects
-  follow_redirects = false
 
   # Alert on 3 consecutive failures
   consecutive_fails     = 3
   consecutive_successes = 2
 
-  # Headers for the health check
-  header {
-    header = "User-Agent"
-    values = ["Pixelflare-HealthCheck/1.0"]
+  http_config = {
+    port   = 443
+    method = "GET"
+
+    # Expect 200 status code
+    expected_codes = ["200"]
+
+    # Check response body contains expected status
+    expected_body = "\"status\":"
+
+    # Follow redirects
+    follow_redirects = false
+
+    # Headers for the health check
+    header = {
+      "User-Agent" = ["Pixelflare-HealthCheck/1.0"]
+    }
   }
 }
 
@@ -82,32 +84,15 @@ resource "cloudflare_notification_policy" "health_check_failure" {
   enabled     = true
   alert_type  = "health_check_status_notification"
 
-  # Email notifications
-  dynamic "email_integration" {
-    for_each = local.valid_emails
-    content {
-      id = email_integration.value
-    }
-  }
-
-  # Webhook notifications (if configured)
-  dynamic "webhooks_integration" {
-    for_each = local.valid_webhooks
-    content {
-      id = webhooks_integration.value
-    }
-  }
-
-  # PagerDuty integration (if configured)
-  dynamic "pagerduty_integration" {
-    for_each = local.valid_pagerduty
-    content {
-      id = pagerduty_integration.value
-    }
+  # Empty destinations stay null, the API leaves them out
+  mechanisms = {
+    email     = length(local.valid_emails) > 0 ? [for id in local.valid_emails : { id = id }] : null
+    webhooks  = length(local.valid_webhooks) > 0 ? [for id in local.valid_webhooks : { id = id }] : null
+    pagerduty = length(local.valid_pagerduty) > 0 ? [for id in local.valid_pagerduty : { id = id }] : null
   }
 
   # Filter to specific health check
-  filters {
+  filters = {
     health_check_id = var.enable_health_checks ? [cloudflare_healthcheck.api_status[0].id] : []
     status          = ["Unhealthy"]
   }
@@ -123,24 +108,13 @@ resource "cloudflare_notification_policy" "health_check_recovery" {
   enabled     = true
   alert_type  = "health_check_status_notification"
 
-  # Email notifications
-  dynamic "email_integration" {
-    for_each = local.valid_emails
-    content {
-      id = email_integration.value
-    }
-  }
-
-  # Webhook notifications (if configured)
-  dynamic "webhooks_integration" {
-    for_each = local.valid_webhooks
-    content {
-      id = webhooks_integration.value
-    }
+  mechanisms = {
+    email    = length(local.valid_emails) > 0 ? [for id in local.valid_emails : { id = id }] : null
+    webhooks = length(local.valid_webhooks) > 0 ? [for id in local.valid_webhooks : { id = id }] : null
   }
 
   # Filter to recovery status
-  filters {
+  filters = {
     health_check_id = var.enable_health_checks ? [cloudflare_healthcheck.api_status[0].id] : []
     status          = ["Healthy"]
   }

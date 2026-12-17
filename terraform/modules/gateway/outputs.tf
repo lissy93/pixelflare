@@ -1,6 +1,6 @@
 output "gateway_worker_name" {
   description = "Name of the gateway worker"
-  value       = cloudflare_workers_script.gateway.name
+  value       = cloudflare_workers_script.gateway.script_name
 }
 
 output "gateway_route_pattern" {
