@@ -673,7 +673,7 @@ Owner username constraints.
 ```ts
 {
   STRIPE: {
-    API_VERSION: '2026-11-18.endive',
+    API_VERSION: '2026-12-16.endive',
     PRICES: {
       STARTER_MONTHLY: 'price_1Sg72uGhjQljVLzv8lLWAKEN',
       STARTER_ANNUAL: 'price_1Sg72uGhjQljVLzvPE7LwaYY',

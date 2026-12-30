@@ -7,7 +7,7 @@ export const BILLING = {
   // Stripe product/price IDs
   STRIPE: {
     // Pinned Stripe API version, bump alongside the stripe package
-    API_VERSION: '2026-11-18.endive',
+    API_VERSION: '2026-12-16.endive',
 
     // Real Stripe Price IDs (not lookup keys)
     PRICES: {
