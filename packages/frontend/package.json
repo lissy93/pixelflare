@@ -25,15 +25,15 @@
     "fix": "pnpm run lint:fix && pnpm run format"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.91.0",
+    "@lucide/svelte": "^1.94.0",
     "@pixflare/config": "workspace:*",
     "@pixflare/i18n": "workspace:*",
     "@pixflare/shared": "workspace:*",
-    "@uppy/core": "^6.3.2",
-    "@uppy/dashboard": "^6.0.3",
+    "@uppy/core": "^6.4.0",
+    "@uppy/dashboard": "^6.0.4",
     "@uppy/drag-drop": "^6.0.2",
-    "@uppy/svelte": "^6.0.1",
-    "@uppy/thumbnail-generator": "^6.0.2",
+    "@uppy/svelte": "^6.1.0",
+    "@uppy/thumbnail-generator": "^6.0.3",
     "@uppy/xhr-upload": "^6.0.1",
     "echarts": "^6.1.0",
     "exifreader": "^4.58.0",
@@ -48,7 +48,7 @@
     "@libsql/client": "^0.18.0",
     "@pixflare/tooling": "workspace:*",
     "@sveltejs/adapter-cloudflare": "^8.0.3",
-    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
@@ -58,10 +58,10 @@
     "autoprefixer": "^10.7.0",
     "daisyui": "^5.8.2",
     "postcss": "^8.5.35",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.8.0",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }
