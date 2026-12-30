@@ -370,7 +370,7 @@ The rate limiter uses a read-modify-write pattern that isn't atomic. With very h
 
 ### Grace periods
 
-When a subscription expires, users enter a grace period (configurable, typically 3-7 days) where they keep their plan tier. After the grace period, they're downgraded to free tier. The cached plan info respects grace periods automatically.
+When a renewal payment fails, users keep their plan tier until the end of the billing period. After that, or if Stripe marks the subscription as unpaid or cancels it, they're downgraded to free tier. The cached plan info respects grace periods automatically.
 
 ### Custom rate limit keys
 

@@ -10,7 +10,12 @@ import { users } from '@database';
 import { eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { Stripe } from 'stripe';
-import { BILLING, getPlanTierFromPriceId } from '@pixflare/config';
+import {
+  BILLING,
+  getPlanTierFromPriceId,
+  isSubscriptionActive,
+  type SubscriptionStatus,
+} from '@pixflare/config';
 import type { Env } from '@pixflare/shared/types';
 import { getDb } from '@/lib/db';
 import { createLogger } from '@/lib/logger';
@@ -108,10 +113,18 @@ async function handleSubscriptionUpdate(
   const subscriptionId = subscription.id;
   const status = subscription.status;
 
-  // Safely handle current_period_end
+  // Lives on the items since API version 2025-03-31, but older webhook endpoints still send it here
+  const periodEnd =
+    subscription.items?.data[0]?.current_period_end ??
+    (subscription as { current_period_end?: number | null }).current_period_end;
+
+  // A future date grants the grace period, so skip it if never paid for or out of retries
+  const isPaidFor =
+    isSubscriptionActive(status as SubscriptionStatus) ||
+    status === BILLING.SUBSCRIPTION_STATUS.PAST_DUE;
+
   let currentPeriodEnd: string | null = null;
-  const periodEnd = (subscription as { current_period_end?: number | null }).current_period_end;
-  if (periodEnd) {
+  if (periodEnd && isPaidFor) {
     try {
       currentPeriodEnd = new Date(periodEnd * 1000).toISOString();
     } catch {
