@@ -55,10 +55,10 @@ importers:
         version: 3.1194.0
       '@hono/auth-js':
         specifier: ^1.1.2
-        version: 1.1.2(@auth/core@0.41.3)(hono@4.13.28)(react@19.2.1)
+        version: 1.1.2(@auth/core@0.41.3)(hono@5.0.3)(react@19.2.1)
       '@hono/zod-openapi':
         specifier: ^1.6.4
-        version: 1.6.4(hono@4.13.28)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
@@ -70,13 +70,13 @@ importers:
         version: link:../shared
       '@scalar/hono-api-reference':
         specifier: ^0.12.34
-        version: 0.12.34(hono@4.13.28)
+        version: 0.12.34(hono@5.0.3)
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261223.1)(@libsql/client@0.18.0)(@opentelemetry/api@1.9.1)(gel@2.2.0)(kysely@0.28.20)
       hono:
-        specifier: ^4.13.28
-        version: 4.13.28
+        specifier: ^5.0.3
+        version: 5.0.3
       stripe:
         specifier: ^23.4.0
         version: 23.4.0(@types/node@26.6.12)
@@ -4506,9 +4506,9 @@ packages:
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
 
-  hono@4.13.28:
-    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+    engines: {node: '>=22.12.0'}
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
@@ -5496,6 +5496,10 @@ packages:
 
   shell-quote@1.12.0:
     resolution: {integrity: sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q==}
+    engines: {node: '>= 0.4'}
+
+  shell-quote@1.12.1:
+    resolution: {integrity: sha512-sQ6hnTp4V2/qmAV5HniaAkzIuAO6BmdVkf4V98XJEXNP8PMDf5OLyPBGyia3cXuL24QSD3moZ36UFV3FgUyPZA==}
     engines: {node: '>= 0.4'}
 
   shiki@2.5.0:
@@ -7777,23 +7781,23 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/auth-js@1.1.2(@auth/core@0.41.3)(hono@4.13.28)(react@19.2.1)':
+  '@hono/auth-js@1.1.2(@auth/core@0.41.3)(hono@5.0.3)(react@19.2.1)':
     dependencies:
       '@auth/core': 0.41.3
-      hono: 4.13.28
+      hono: 5.0.3
       react: 19.2.1
 
-  '@hono/zod-openapi@1.6.4(hono@4.13.28)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.28)(zod@4.6.7)
-      hono: 4.13.28
+      '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
+      hono: 5.0.3
       openapi3-ts: 4.6.1
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@4.13.28)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.28
+      hono: 5.0.3
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -8465,10 +8469,10 @@ snapshots:
 
   '@scalar/helpers@0.21.5': {}
 
-  '@scalar/hono-api-reference@0.12.34(hono@4.13.28)':
+  '@scalar/hono-api-reference@0.12.34(hono@5.0.3)':
     dependencies:
       '@scalar/client-side-rendering': 0.4.33
-      hono: 4.13.28
+      hono: 5.0.3
 
   '@scalar/schemas@0.25.0':
     dependencies:
@@ -10141,7 +10145,7 @@ snapshots:
       debug: 4.4.3
       env-paths: 3.0.0
       semver: 7.8.6
-      shell-quote: 1.12.0
+      shell-quote: 1.12.1
       which: 4.0.0
     transitivePeerDependencies:
       - supports-color
@@ -10266,7 +10270,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hono@4.13.28: {}
+  hono@5.0.3: {}
 
   hookable@5.5.3: {}
 
@@ -11373,6 +11377,9 @@ snapshots:
   shebang-regex@3.0.0: {}
 
   shell-quote@1.12.0: {}
+
+  shell-quote@1.12.1:
+    optional: true
 
   shiki@2.5.0:
     dependencies:
